@@ -1,7 +1,7 @@
 # Disposable private-attachment test service. Community MinIO is source-only:
 # https://github.com/minio/minio#source-only-distribution
 ARG MINIO_SOURCE_REVISION=7aac2a2c5b7c882e68c1ce017d8256be2feea27f
-FROM golang:1.27.0-alpine@sha256:4c9fe60190a2a3350ddc51de80d0224b8a6698d12bdfc999fee45ea9d6c46dbc AS build
+FROM golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
 ARG MINIO_SOURCE_REVISION
 RUN apk add --no-cache git ca-certificates
 WORKDIR /src
