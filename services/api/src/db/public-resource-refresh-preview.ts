@@ -4,11 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { Pool } from 'pg';
 import { planPublicResourceRefresh, type RefreshListing } from './public-resource-refresh.js';
 
-export async function previewPublicResourceRefresh(pool: Pool, catalog: unknown, now = new Date()) {
-    const client = await pool.connect();
-    try {
-        await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
-        const result = await client.query<RefreshListing>(`SELECT
+/** Live listing state, with the latest applied candidate standing in for the imported snapshot. */
+export const refreshListingsQuery = `SELECT
             l.resource_uri AS "resourceUri", COALESCE(latest.after_value,l.source_snapshot) AS "sourceSnapshot",
             COALESCE(latest.evidence->>'url',l.source_url) AS "sourceUrl",
             COALESCE(latest.evidence->>'retrievedAt',l.source_retrieved_at::text) AS "sourceRetrievedAt",
@@ -23,7 +20,13 @@ export async function previewPublicResourceRefresh(pool: Pool, catalog: unknown,
             LEFT JOIN resource_service_profiles s ON s.resource_uri=l.resource_uri
             LEFT JOIN LATERAL (SELECT after_value,evidence FROM source_refresh_candidates
                 WHERE resource_uri=l.resource_uri AND status='applied'
-                ORDER BY applied_at DESC,candidate_id DESC LIMIT 1) latest ON TRUE`);
+                ORDER BY applied_at DESC,candidate_id DESC LIMIT 1) latest ON TRUE`;
+
+export async function previewPublicResourceRefresh(pool: Pool, catalog: unknown, now = new Date()) {
+    const client = await pool.connect();
+    try {
+        await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
+        const result = await client.query<RefreshListing>(refreshListingsQuery);
         return planPublicResourceRefresh(catalog, result.rows, now);
     } finally {
         try { await client.query('ROLLBACK'); } finally { client.release(); }

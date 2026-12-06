@@ -19,6 +19,7 @@
         "test:integration:attachments": "node ../../scripts/test.mjs attachments",
         "db:seed:resources": "tsx src/db/public-resource-seed.ts",
         "resources:refresh:preview": "tsx src/db/public-resource-refresh-preview.ts",
+        "resources:evidence:renew": "tsx src/db/public-resource-renewal.ts",
         "resources:refresh:cpl": "tsx src/source-refresh/chicago-public-library-cli.ts",
         "resources:refresh:cpl-run": "tsx src/source-refresh/chicago-public-library-run.ts",
         "resources:refresh:persist": "tsx src/source-refresh/source-refresh-persist-cli.ts",

@@ -33,6 +33,29 @@ signal, never an automatic closure. Omitted sources are outside the comparison.
 An unchanged retrieval does not renew source or provider evidence. Original source
 snapshots, source expiry, profile history, and public projections remain untouched.
 
+## Renewing source evidence
+
+Public-source eligibility ends 90 days after `source_retrieved_at`. Previews and
+persisted candidates never extend it. To keep a listing eligible, retrieve the
+source again, rebuild its catalog with the same builder or adapter, and renew:
+
+```sh
+npm run resources:evidence:renew -w @patchwork/api -- /absolute/path/catalog.json
+npm run resources:evidence:renew -w @patchwork/api -- /absolute/path/catalog.json --apply
+```
+
+The command runs the preview policy above against live state. It renews only
+listings that policy classifies as `unchanged` and whose new retrieval date is
+later than the current one and inside the 90-day window. A renewal moves
+`source_retrieved_at`, `source_expires_at` and the record's
+`source_last_verified_at` to the new retrieval, and appends a
+`source-evidence-renewed` audit event with the source and catalog hashes. It
+never changes listing content, `source_snapshot`, claims or profiles. Changed,
+claimed, withdrawn, corrected and absent listings are reported under `kept` and
+expire on their existing date until a reviewer handles them. Without `--apply`
+the command is a dry run. It takes the catalog import lock and fails, renewing
+nothing, if a listing changes while it runs.
+
 ## Chicago Public Library publisher adapter
 
 The first source adapter targets the pinned City of Chicago dataset

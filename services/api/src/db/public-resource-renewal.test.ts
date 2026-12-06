@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import snapshot from './seed-data/chicago-metro-public-resources.json' with { type: 'json' };
+import { parsePublicResourceCatalog } from './public-resource-catalog.js';
+import { planPublicResourceRefresh, type RefreshListing } from './public-resource-refresh.js';
+import { planEvidenceRenewal } from './public-resource-renewal.js';
+
+const now = new Date('2026-12-06T12:00:00Z');
+const original = parsePublicResourceCatalog(snapshot).resources[0]!;
+const uri = `at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/${original.id}`;
+const candidate = (retrievedAt = '2026-12-06') => ({ ...structuredClone(snapshot),
+    sources: Object.fromEntries(Object.entries(snapshot.sources).map(([id, source]) => [id, { ...source, retrievedAt }])),
+    resources: [structuredClone(snapshot.resources[0]!)],
+});
+const listing = (): RefreshListing => ({
+    resourceUri: uri, sourceSnapshot: structuredClone(original), sourceUrl: original.source.url,
+    sourceRetrievedAt: `${original.source.retrievedAt} 00:00:00+00`, recordOrigin: 'sourced-public',
+    contact: { url: original.website, ...(original.phone ? { phone: original.phone } : {}) },
+    claimed: false, listed: true, profileRevision: null, pendingCorrection: false,
+    recordUpdatedAt: '2026-09-08 00:00:00+00', listingUpdatedAt: '2026-09-08 00:00:00+00',
+});
+const renewal = (input: ReturnType<typeof candidate>, live = listing()) =>
+    planEvidenceRenewal(planPublicResourceRefresh(input, [live], now), [live]);
+
+describe('source evidence renewal', () => {
+    it('renews only an unchanged listing with a newer retrieval', () => {
+        const result = renewal(candidate());
+        expect(result.counts).toEqual({ renew: 1 });
+        expect(result.renewals).toEqual([expect.objectContaining({ resourceUri: uri, sourceId: original.sourceId,
+            retrievedAt: '2026-12-06', previousRetrievedAt: listing().sourceRetrievedAt })]);
+    });
+    it('keeps the expiry when the retrieval is not newer', () => {
+        const live = { ...listing(), sourceRetrievedAt: '2026-12-06 00:00:00+00' };
+        expect(renewal(candidate(), live).counts).toEqual({ renew: 0, 'not-newer': 1 });
+    });
+    it('keeps the expiry of changed, protected or absent listings', () => {
+        const changed = candidate(); changed.resources[0]!.usualHours = 'Changed source hours';
+        expect(renewal(changed).kept).toEqual([expect.objectContaining({ disposition: 'review', fields: ['usualHours'] })]);
+        expect(renewal(candidate(), { ...listing(), claimed: true }).counts).toEqual({ renew: 0, review: 1 });
+        const absent = candidate(); absent.resources[0]!.id = 'another-record';
+        expect(renewal(absent).counts).toEqual({ renew: 0, 'new-listing-review': 1, 'missing-review': 1 });
+    });
+    it('refuses evidence outside the 90-day window', () => {
+        expect(renewal(candidate('2026-12-07')).counts).toEqual({ renew: 0, review: 1 });
+        expect(renewal(candidate('2026-09-01')).counts).toEqual({ renew: 0, review: 1 });
+    });
+});
