@@ -1,6 +1,6 @@
 import { completeOAuthResponse } from './http/oauth-completion.js';
 import { createNativeAuthHandler, nativeAuthPaths } from './http/native-auth-handler.js';
-import { renderRegisteredSourceMetrics } from './source-refresh/source-refresh-metrics.js';
+import { renderEvidenceExpiryMetrics, renderRegisteredSourceMetrics } from './source-refresh/source-refresh-metrics.js';
 import { ResourceCorrectionService } from './resource-correction-service.js';
 import { createResourceCorrectionHandler } from './http/resource-correction-handler.js';
 import { SourceRefreshService } from './source-refresh/source-refresh-service.js';
@@ -1041,11 +1041,11 @@ const renderPrometheusMetrics = (): string => {
 
 const renderSourceRefreshMetrics = async (): Promise<string> => {
     if (!postgresPool) return '';
-    try {
-        return await renderRegisteredSourceMetrics(postgresPool);
-    } catch {
-        return '';
-    }
+    const pool = postgresPool;
+    // A failed query omits only its own section from the scrape.
+    const sections = await Promise.all([renderRegisteredSourceMetrics, renderEvidenceExpiryMetrics]
+        .map(render => render(pool).catch(() => '')));
+    return sections.filter(Boolean).join('\n');
 };
 
 const writeJson = (

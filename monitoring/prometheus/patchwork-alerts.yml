@@ -71,6 +71,13 @@ groups:
         for: 1m
         labels: { severity: warning, owner: patchwork-primary-on-call }
         annotations: { runbook_url: "docs/operations/incident-response.md#source-refresh" }
+      - alert: PatchworkSourceEvidenceExpiring
+        expr: patchwork_public_resource_evidence_expiring_listings{environment="staging"} >= 100
+        for: 1h
+        labels: { severity: warning, owner: patchwork-primary-on-call }
+        annotations:
+          summary: "{{ $value }} Patchwork {{ $labels.family }} listings lose source eligibility within 14 days"
+          runbook_url: "docs/operations/incident-response.md#source-evidence-expiry"
       - alert: PatchworkRoutingUnavailable
         expr: up{job="patchwork-routing",environment="staging"} == 0
         for: 5m

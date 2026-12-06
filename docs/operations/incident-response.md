@@ -262,6 +262,22 @@ review, using the exact incident ID and a recorded reason; repeated timer starts
 do not clear it. If rolling back to an older runner, pause its timer before the
 rollback because older code does not enforce quarantine.
 
+### Source evidence expiry
+
+`PatchworkSourceEvidenceExpiring` fires when at least 100 listed listings in one
+source family (`family` label, from `docs/data/source-policies.json`) have source
+evidence that expires within 14 days. Evidence lasts 90 days from retrieval, and an
+expired listing leaves the eligible public address set. The gauge
+`patchwork_public_resource_evidence_expiring_listings` reports every family, so a
+smaller family's count is visible in Prometheus even below the threshold.
+
+A scheduled source renews its own unchanged listings; the listings it keeps for
+review expire unless someone reviews them. Any other family renews only by hand:
+fetch the publisher again, build its catalog, then run a dry run and an applied
+run of `resources:evidence:renew` (see [source refresh](../source-refresh.md)).
+Never extend `source_expires_at` without fresh publisher evidence. The alert
+resolves when the listings renew or expire.
+
 ### Travel routing
 
 Check the OTP actuator health endpoint and `patchwork-staging-routing` logs.

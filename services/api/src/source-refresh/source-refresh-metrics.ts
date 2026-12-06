@@ -32,3 +32,41 @@ export async function renderRegisteredSourceMetrics(pool: Pick<Pool, 'query'>): 
     }
     return lines.join('\n');
 }
+
+/** Families from docs/data/source-policies.json; sourceFamily mirrors scripts/inventory_public_sources.py. */
+export const sourceFamilies = ['cpl', 'hrsa', 'food-networks', 'hud-counseling', 'hud-pha', 'ssa', 'va', 'idhs',
+    'colorado-wic', 'provider-pages'] as const;
+export function sourceFamily(sourceId: string): (typeof sourceFamilies)[number] {
+    if (sourceId === 'cpl') return 'cpl';
+    if (sourceId === 'hrsa' || sourceId === 'hrsa-national') return 'hrsa';
+    if (sourceId === 'food' || sourceId.startsWith('vivery-network-')) return 'food-networks';
+    if (sourceId === 'hud-current') return 'hud-counseling';
+    if (sourceId === 'hud-public-housing-authorities') return 'hud-pha';
+    if (sourceId === 'ssa-field-offices') return 'ssa';
+    if (sourceId === 'va-public-offices') return 'va';
+    if (sourceId.startsWith('idhs-')) return 'idhs';
+    if (sourceId === 'colorado-wic') return 'colorado-wic';
+    return 'provider-pages';
+}
+
+/** Source evidence lasts 90 days; an expired listing leaves the eligible public address set. */
+export const EVIDENCE_EXPIRY_WARNING_DAYS = 14;
+
+export async function renderEvidenceExpiryMetrics(pool: Pick<Pool, 'query'>): Promise<string> {
+    const result = await pool.query<{ source_id: string | null; listings: number }>(`SELECT
+        source_snapshot->>'sourceId' AS source_id, count(*)::integer AS listings
+        FROM public_resource_listings
+        WHERE listed AND source_expires_at > NOW() AND source_expires_at <= NOW() + make_interval(days => $1)
+        GROUP BY 1`, [EVIDENCE_EXPIRY_WARNING_DAYS]);
+    const counts = new Map<string, number>(sourceFamilies.map(family => [family, 0]));
+    for (const row of result.rows) {
+        const family = sourceFamily(row.source_id ?? '');
+        counts.set(family, counts.get(family)! + row.listings);
+    }
+    return [
+        `# HELP patchwork_public_resource_evidence_expiring_listings Listed public-source listings whose source evidence expires within ${EVIDENCE_EXPIRY_WARNING_DAYS} days, by source family.`,
+        '# TYPE patchwork_public_resource_evidence_expiring_listings gauge',
+        ...[...counts].map(([family, listings]) =>
+            `patchwork_public_resource_evidence_expiring_listings{project="patchwork",service="api",family="${family}"} ${listings}`),
+    ].join('\n');
+}

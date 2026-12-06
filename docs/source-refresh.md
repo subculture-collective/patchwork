@@ -68,6 +68,13 @@ do not authorize it (see [source onboarding](./data/source-onboarding.md)).
 Every other source's evidence expires 90 days after its last manual renewal
 unless someone fetches it again and runs the command above.
 
+The API's `/metrics` reports
+`patchwork_public_resource_evidence_expiring_listings{family=...}`: listed
+listings whose evidence expires within 14 days, per source family. Dozor's
+`PatchworkSourceEvidenceExpiring` alert fires at 100 or more in one family, so a
+batch that would lose eligibility together is flagged two weeks ahead (see the
+[incident runbook](./operations/incident-response.md#source-evidence-expiry)).
+
 ## Chicago Public Library publisher adapter
 
 The first source adapter targets the pinned City of Chicago dataset
