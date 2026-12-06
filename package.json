@@ -57,12 +57,15 @@
     },
     "dependencies": {
         "tsx": "4.23.15",
-        "decode-uri-component": "file:vendor/decode-uri-component"
+        "decode-uri-component": "file:vendor/decode-uri-component",
+        "stream-json": "file:vendor/stream-json"
     },
     "overrides": {
         "nanoid": "3.3.18",
         "zod": "4.6.7",
-        "decode-uri-component": "$decode-uri-component"
+        "decode-uri-component": "$decode-uri-component",
+        "minimatch": "11.0.10",
+        "stream-json": "$stream-json"
     },
     "license": "GPL-3.0-or-later"
 }

@@ -1,0 +1,26 @@
+{
+    "name": "stream-json",
+    "version": "3.9.0",
+    "description": "stream-json 3.9.0 JSONL parser with the 1.x entry point MinIO requires",
+    "license": "BSD-3-Clause",
+    "repository": "uhop/stream-json",
+    "author": "Eugene Lazutkin <eugene.lazutkin@gmail.com> (https://www.lazutkin.com/)",
+    "type": "module",
+    "exports": {
+        "./jsonl/Parser.js": "./compat/jsonl-parser.cjs",
+        "./jsonl/parser.js": "./src/jsonl/parser.js",
+        "./package.json": "./package.json"
+    },
+    "dependencies": {
+        "stream-chain": "^4.4.2"
+    },
+    "engines": {
+        "node": ">=22.15.0"
+    },
+    "files": [
+        "compat/jsonl-parser.cjs",
+        "src/jsonl/parser.js",
+        "LICENSE"
+    ],
+    "private": true
+}

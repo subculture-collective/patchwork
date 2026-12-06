@@ -67,6 +67,7 @@ FROM base AS deps
 
 COPY package.json package-lock.json ./
 COPY vendor/decode-uri-component ./vendor/decode-uri-component
+COPY vendor/stream-json ./vendor/stream-json
 COPY apps/mobile/package.json ./apps/mobile/package.json
 COPY apps/web/package.json ./apps/web/package.json
 COPY services/api/package.json ./services/api/package.json
