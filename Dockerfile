@@ -106,6 +106,11 @@ RUN rm -rf /usr/local/lib/node_modules/npm \
     /usr/local/bin/npm \
     /usr/local/bin/npx
 
+# The services run as this fixed non-root identity. They write no files except the
+# API's bind-mounted source-refresh evidence, whose host directory belongs to this group.
+RUN addgroup -S -g 10001 patchwork \
+    && adduser -S -D -H -u 10001 -G patchwork -s /sbin/nologin patchwork
+
 FROM runtime-base AS api-runtime
 
 ARG GIT_SHA
@@ -118,10 +123,6 @@ LABEL org.opencontainers.image.revision="${GIT_SHA}" \
       com.patchwork.ci.run-id="${CI_RUN_ID}" \
       com.patchwork.service="api"
 ENV NODE_ENV=production
-# A fixed non-root identity: hosts grant this group write access to the bind-mounted
-# source-refresh evidence directory, and nothing else in the image is writable to it.
-RUN addgroup -S -g 10001 patchwork \
-    && adduser -S -D -H -u 10001 -G patchwork -s /sbin/nologin patchwork
 USER 10001:10001
 EXPOSE 4000
 CMD ["node", "--import", "tsx", "services/api/src/index.ts"]
@@ -139,6 +140,7 @@ LABEL org.opencontainers.image.revision="${GIT_SHA}" \
       com.patchwork.service="indexer"
 ENV NODE_ENV=production
 EXPOSE 4100
+USER 10001:10001
 CMD ["node", "--import", "tsx", "services/indexer/src/index.ts"]
 
 FROM runtime-base AS moderation-runtime
@@ -154,6 +156,7 @@ LABEL org.opencontainers.image.revision="${GIT_SHA}" \
       com.patchwork.service="moderation-worker"
 ENV NODE_ENV=production
 EXPOSE 4200
+USER 10001:10001
 CMD ["node", "--import", "tsx", "services/moderation-worker/src/index.ts"]
 
 FROM source AS web-build
