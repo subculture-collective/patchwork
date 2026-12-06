@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { parsePublicResourceCatalog, publicResourceSchema } from './public-resource-catalog.js';
+import { catalogCategory, parsePublicResourceCatalog, publicResourceSchema } from './public-resource-catalog.js';
 
 type Catalog = ReturnType<typeof parsePublicResourceCatalog>;
 type Resource = Catalog['resources'][number];
@@ -43,9 +43,12 @@ export function planPublicResourceRefresh(input: unknown, listings: readonly Ref
         const live = existing.get(resourceUri);
         const next = content(resource);
         const raw = live?.sourceSnapshot;
-        const previous = publicResourceSchema.safeParse(raw && typeof raw === 'object'
+        const parsed = publicResourceSchema.safeParse(raw && typeof raw === 'object'
             ? Object.fromEntries(Object.keys(publicResourceSchema.shape).map(key => [key, (raw as Record<string, unknown>)[key]]))
             : raw);
+        // Compare the snapshot as the catalog reads it, so an older CPL import's 'other' is not a change.
+        const previous = parsed.success
+            ? { success: true as const, data: { ...parsed.data, category: catalogCategory(parsed.data) } } : parsed;
         const fields = previous.success ? Object.keys(next).filter(key =>
             !isDeepStrictEqual(next[key as keyof typeof next], previous.data[key as keyof typeof next]),
         ) : Object.keys(next);

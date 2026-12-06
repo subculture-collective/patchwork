@@ -45,6 +45,10 @@ export const publicResourceCatalogSchema = z.object({
 }).strict();
 export type PublicResourceCatalogInput = z.input<typeof publicResourceCatalogSchema>;
 
+/** Chicago Public Library rows are libraries. Imports made before this mapping stored 'other'. */
+export const catalogCategory = (resource: Pick<z.infer<typeof publicResourceSchema>, 'sourceId' | 'category'>) =>
+    resource.sourceId === 'cpl' ? 'library' as const : resource.category;
+
 /** Import provenance establishes a public location, never ownership or endorsement. */
 export function parsePublicResourceCatalog(input: unknown) {
     const catalog = publicResourceCatalogSchema.parse(input);
@@ -63,7 +67,7 @@ export function parsePublicResourceCatalog(input: unknown) {
         ...catalog,
         resources: catalog.resources.map(resource => ({
             ...resource,
-            category: resource.sourceId === 'cpl' ? 'library' as const : resource.category,
+            category: catalogCategory(resource),
             source: catalog.sources[resource.sourceId]!,
             // Source schedules are not a real-time open-now assertion.
             operationalStatus: /closed until further notice/i.test(resource.usualHours)

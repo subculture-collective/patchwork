@@ -37,6 +37,14 @@ describe('source-refresh preview policy', () => {
         expect(plan(input).disposition).toBe('unchanged');
         expect(plan(input).fields).toEqual([]);
     });
+    it('reads a CPL snapshot imported before the library category as unchanged', () => {
+        const input = candidate();
+        input.resources = [structuredClone(snapshot.resources[0]!)];
+        const live = { ...listing(), sourceSnapshot: { ...structuredClone(original), category: 'other' } };
+        expect(original.sourceId).toBe('cpl');
+        expect(plan(input, live).disposition).toBe('unchanged');
+        expect(plan(input, live).fields).toEqual([]);
+    });
     it.each([
         ['claimed', true, 'provider-or-reviewed-profile'],
         ['profileRevision', 2, 'provider-or-reviewed-profile'],
