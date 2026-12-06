@@ -271,6 +271,7 @@ jobs:
                   network=$(docker inspect --format '{{range $name, $network := .NetworkSettings.Networks}}{{$name}}{{end}}' "$HOSTNAME")
                   test -n "$network"
                   docker build --file deploy/ci/minio.Dockerfile \
+                    --build-arg "CI_REVISION=${GITHUB_SHA}" \
                     --tag "patchwork-ci-minio:${GITHUB_RUN_ID}" deploy/ci
                   objects_image=$(docker image inspect --format '{{.Id}}' "patchwork-ci-minio:${GITHUB_RUN_ID}")
                   test -n "$objects_image"

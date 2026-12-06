@@ -15,10 +15,15 @@ RUN CGO_ENABLED=0 go build -p=2 -trimpath -o /out/minio . \
 
 FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 ARG MINIO_SOURCE_REVISION
+# CI passes its commit: the self-hosted runners share one build cache, which
+# otherwise reuses the package layer below until its RUN text changes. Only
+# this stage refreshes; the MinIO build above stays cached.
+ARG CI_REVISION=local
 LABEL org.opencontainers.image.source="https://github.com/minio/minio" \
       org.opencontainers.image.revision="$MINIO_SOURCE_REVISION" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
-RUN apk add --no-cache ca-certificates curl \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache ca-certificates curl \
     && addgroup -g 10001 minio \
     && adduser -D -H -u 10001 -G minio minio \
     && mkdir /data \
