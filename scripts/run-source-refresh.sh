@@ -12,7 +12,14 @@ log() { printf '[%s] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*"; }
 [[ "$max_bytes" =~ ^[0-9]+$ ]] || { log 'ERROR: evidence limit must be an integer.'; exit 2; }
 docker inspect "$container" >/dev/null
 mkdir -p "$host_dir"
-chmod 0750 "$host_dir"
+# The API runs as a non-root uid:gid; its group owns the evidence directory, and the
+# setgid bit keeps that group on new files. Older evidence needs the one-time grant in
+# docs/source-refresh.md.
+api_user="$(docker inspect "$container" --format '{{.Config.User}}')"
+if [[ "$api_user" =~ ^[0-9]+:([0-9]+)$ ]]; then
+    chgrp "${BASH_REMATCH[1]}" "$host_dir"
+fi
+chmod 2770 "$host_dir"
 current_bytes="$(du -sb "$host_dir" | awk '{print $1}')"
 if (( current_bytes >= max_bytes )); then
     log "ERROR: retained evidence uses ${current_bytes} bytes, at or above the ${max_bytes}-byte limit."

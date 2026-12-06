@@ -118,6 +118,11 @@ LABEL org.opencontainers.image.revision="${GIT_SHA}" \
       com.patchwork.ci.run-id="${CI_RUN_ID}" \
       com.patchwork.service="api"
 ENV NODE_ENV=production
+# A fixed non-root identity: hosts grant this group write access to the bind-mounted
+# source-refresh evidence directory, and nothing else in the image is writable to it.
+RUN addgroup -S -g 10001 patchwork \
+    && adduser -S -D -H -u 10001 -G patchwork -s /sbin/nologin patchwork
+USER 10001:10001
 EXPOSE 4000
 CMD ["node", "--import", "tsx", "services/api/src/index.ts"]
 

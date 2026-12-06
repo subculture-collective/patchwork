@@ -162,7 +162,20 @@ The NUC deployment runs this command through the enabled
 `patchwork-source-refresh.timer` after deployment of the signed API image and
 its database migrations. The API container supplies the intended
 database connection and `/srv/patchwork-public/source-refresh` is bind-mounted
-at `/var/lib/patchwork/source-refresh`. The wrapper refuses to run at 2 GiB but
+at `/var/lib/patchwork/source-refresh`. The API image runs as the non-root
+`patchwork` user (uid and gid 10001), so the evidence directory belongs to that
+group: the wrapper sets its group from the container's configured user and keeps
+it at mode `2770`, and new evidence inherits the group. Evidence written while the
+API ran as root needs a one-time grant on the host:
+
+```sh
+dir=/srv/patchwork-public/source-refresh
+sudo chgrp -R 10001 "$dir/raw" "$dir/runs" "$dir/blobs"
+sudo find "$dir/raw" "$dir/runs" "$dir/blobs" -type d -exec chmod g+rwxs {} +
+sudo find "$dir/raw" "$dir/runs" "$dir/blobs" -type f -exec chmod g+r {} +
+```
+
+The wrapper refuses to run at 2 GiB but
 does not delete evidence. It records last-attempt and last-success timestamps in
 `source_refresh_operational_status`; Prometheus alerts on a failed attempt or no
 completed refresh for 36 hours. The timer runs daily at 03:15 America/Chicago
