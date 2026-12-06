@@ -84,7 +84,11 @@ Artifacts are written only after every row validates:
   retrieval time, content type, ETag, Last-Modified value, byte and row counts,
   and raw/normalized hashes.
 - `runs/<timestamp>-<sha-prefix>.catalog.json` is the strictly validated derived
-  source catalog for the read-only refresh preview.
+  source catalog for the read-only refresh preview. Its `retrievedAt` is the
+  date of that fetch, even when the bytes match an earlier run, so the newest
+  catalog can renew source evidence. Manifests written before 2026-12-06 may
+  carry `catalogRetrievedAt`, the earlier date their catalog was normalized with;
+  verification still honours it.
 
 Reusing an artifact path succeeds only when its bytes match exactly. HTTP errors,
 timeouts, redirects, malformed or oversized bytes, partial feeds, duplicate IDs,
@@ -96,7 +100,9 @@ evidence directory is operational state and must stay outside the source tree.
 Migration `0036_source_refresh_candidates.sql` adds append-only source runs and
 candidate state. It changes no existing table and requires no backfill. Runs are
 deduplicated by source ID and exact raw SHA-256; replaying identical evidence
-returns the original run instead of creating duplicate work. Unchanged rows are
+returns the original run instead of creating duplicate work. A later fetch of the
+same bytes has a different catalog hash because of its date; it replays only if
+its normalized resources match the original run's. Unchanged rows are
 retained in the run preview but do not create queue entries.
 
 After producing a read-only preview, persist it with its retained manifest:

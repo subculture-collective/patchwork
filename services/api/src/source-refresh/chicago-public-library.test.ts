@@ -92,33 +92,34 @@ describe('Chicago Public Library publisher adapter', () => {
         await expect(fetchCplPublisherEvidence({ outputDir, baselineIds: baselines(), fetch: fetcher, now: () => now })).resolves.toMatchObject({ manifest: result.manifest });
     });
 
-    it('keeps cross-day replay identity while retaining the latest observation time', async () => {
+    it('dates each catalog with its own fetch and still verifies older manifests', async () => {
         const outputDir = await workspace();
         const raw = encode(rows());
         const fetcher = vi.fn<typeof fetch>(async () => new Response(raw, {
             status: 200, headers: { 'content-type': 'application/json' },
         }));
         const first = await fetchCplPublisherEvidence({ outputDir, baselineIds: baselines(), fetch: fetcher, now: () => now });
-        const later = new Date('2026-10-03T08:00:00Z');
-        const lookup = vi.fn(async () => now);
-        const replay = await fetchCplPublisherEvidence({ outputDir, baselineIds: baselines(), fetch: fetcher,
-            now: () => later, firstRetrievedAt: lookup });
-        expect(lookup).toHaveBeenCalledWith(first.manifest.rawSha256);
-        expect(replay.catalog).toEqual(first.catalog);
-        expect(replay.manifest.normalizedSha256).toBe(first.manifest.normalizedSha256);
-        expect(replay.manifest.retrievedAt).toBe(later.toISOString());
-        expect(first.manifest).not.toHaveProperty('catalogRetrievedAt');
-        expect(replay.manifest.catalogRetrievedAt).toBe(now.toISOString());
-        // Restore audits must re-normalize with the stable catalog date, not the replay's fetch time.
-        expect(await verifyCplEvidence(outputDir, basename(replay.paths.manifestPath)))
+        const later = new Date('2026-12-06T09:43:52.824Z');
+        const refetched = await fetchCplPublisherEvidence({ outputDir, baselineIds: baselines(), fetch: fetcher, now: () => later });
+        expect(refetched.manifest.rawSha256).toBe(first.manifest.rawSha256);
+        expect(refetched.catalog.resources).toEqual(first.catalog.resources);
+        // Identical bytes fetched later are fresh evidence, so the catalog carries the fetch date.
+        expect(refetched.catalog.sources.cpl!.retrievedAt).toBe('2026-12-06');
+        expect(refetched.manifest.retrievedAt).toBe(later.toISOString());
+        expect(refetched.manifest).not.toHaveProperty('catalogRetrievedAt');
+        expect(await verifyCplEvidence(outputDir, basename(refetched.paths.manifestPath)))
             .toMatchObject({ status: 'verified', retrievedAt: later.toISOString() });
+        // Manifests written before this change normalized with the first-observed date and still verify.
+        const legacyAt = new Date('2026-10-03T08:00:00.000Z');
+        const legacy = await retainCplEvidence(outputDir, raw, first.catalog, { ...first.manifest,
+            retrievedAt: legacyAt.toISOString(), catalogRetrievedAt: now.toISOString() });
+        expect(await verifyCplEvidence(outputDir, basename(legacy.manifestPath)))
+            .toMatchObject({ status: 'verified', retrievedAt: legacyAt.toISOString() });
         const changedRows = rows(); changedRows[0]!.address = '100 W. Changed Street';
         const changed = await fetchCplPublisherEvidence({ outputDir, baselineIds: baselines(), now: () => later,
-            firstRetrievedAt: async () => null,
             fetch: async () => new Response(encode(changedRows), { headers: { 'content-type': 'application/json' } }) });
         expect(changed.manifest.rawSha256).not.toBe(first.manifest.rawSha256);
-        expect(changed.manifest.normalizedSha256).not.toBe(first.manifest.normalizedSha256);
-        expect(changed.catalog.sources.cpl!.retrievedAt).toBe('2026-10-03');
+        expect(changed.manifest.normalizedSha256).not.toBe(refetched.manifest.normalizedSha256);
     });
 
     it('does not retain evidence until the complete response validates', async () => {

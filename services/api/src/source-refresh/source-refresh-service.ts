@@ -152,9 +152,13 @@ export class SourceRefreshService {
         try {
             await client.query('BEGIN');
             await client.query("SELECT pg_advisory_xact_lock(hashtext('source-refresh:' || $1 || ':' || $2))", [sourceId, manifest.rawSha256]);
-            const previous = await client.query('SELECT run_id,normalized_sha256,candidate_count FROM source_refresh_runs WHERE source_id=$1 AND raw_sha256=$2', [sourceId,manifest.rawSha256]);
+            const previous = await client.query('SELECT run_id,normalized_sha256,candidate_count,preview FROM source_refresh_runs WHERE source_id=$1 AND raw_sha256=$2', [sourceId,manifest.rawSha256]);
             if (previous.rowCount) {
-                if (previous.rows[0].normalized_sha256 !== manifest.normalizedSha256) {
+                // A later fetch of the same bytes carries its own retrieval date, so only the resources must match.
+                const resources = (value: { candidates: { after: unknown }[] }) =>
+                    hashRefreshValue(value.candidates.map(candidate => candidate.after));
+                if (previous.rows[0].normalized_sha256 !== manifest.normalizedSha256
+                    && resources(previous.rows[0].preview) !== resources(preview)) {
                     fail('REFRESH_REPLAY_MISMATCH', 'The same raw evidence produced a different normalized catalog.');
                 }
                 await client.query('COMMIT');

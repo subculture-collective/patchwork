@@ -136,6 +136,19 @@ describe('persistent source-refresh candidates and guarded contact application',
         expect(newer.candidates).toBe(1);
     });
 
+    it('replays identical raw bytes fetched on a later date, but not a different normalization', async () => {
+        const fixture = await prepare('later-fetch','4');
+        const later = structuredClone(fixture.catalog);
+        later.sources.cpl.retrievedAt = '2026-10-03';
+        const laterManifest = {...fixture.manifest,retrievedAt:'2026-10-03T08:00:00.000Z',normalizedSha256:hashRefreshValue(later)};
+        const laterPreview = structuredClone(fixture.preview);
+        laterPreview.candidates[0]!.evidence.retrievedAt = '2026-10-03';
+        await expect(service.persistPreview('cpl',laterManifest,laterPreview)).resolves.toEqual({...fixture.persisted,replayed:true});
+        const changed = structuredClone(laterPreview);
+        changed.candidates[0]!.after.usualHours = 'A different normalization of the same bytes';
+        await expect(service.persistPreview('cpl',laterManifest,changed)).rejects.toMatchObject({code:'REFRESH_REPLAY_MISMATCH'});
+    });
+
     it('deduplicates evidence, applies a current contact candidate, and keeps the initial snapshot immutable', async () => {
         const fixture = await prepare('success','a');
         expect(fixture.persisted).toMatchObject({candidates:1,replayed:false});

@@ -55,7 +55,7 @@ export interface CplEvidenceManifest {
     requestUrl: typeof CPL_API_URL;
     responseUrl: string;
     retrievedAt: string;
-    /** Present only when an identical earlier response fixed the catalog's first-observed date. */
+    /** Only in manifests written before 2026-12-06: the date their catalog was normalized with. */
     catalogRetrievedAt?: string;
     contentType: string;
     etag: string | null;
@@ -174,7 +174,6 @@ export async function fetchCplPublisherEvidence(options: {
     baselineIds: ReadonlySet<string>;
     fetch?: typeof globalThis.fetch;
     now?: () => Date;
-    firstRetrievedAt?: (rawSha256: string) => Promise<Date | null>;
 }) {
     const fetcher = options.fetch ?? globalThis.fetch;
     const retrievedAt = (options.now ?? (() => new Date()))();
@@ -182,18 +181,12 @@ export async function fetchCplPublisherEvidence(options: {
         url: CPL_API_URL, maxBytes: MAX_BYTES, contentTypes: ['application/json'],
     }, fetcher);
     const rawSha256 = hash(raw);
-    // Keep the catalog's first-observed date stable for identical publisher bytes.
-    // The manifest below still records this fetch's actual observation time.
-    const firstRetrievedAt = await options.firstRetrievedAt?.(rawSha256);
-    const catalogRetrievedAt = firstRetrievedAt ?? retrievedAt;
-    const catalog = normalizeCplPublisherBytes(raw, catalogRetrievedAt, options.baselineIds);
+    // The catalog carries this fetch's date, so unchanged listings can renew their evidence.
+    const catalog = normalizeCplPublisherBytes(raw, retrievedAt, options.baselineIds);
     const manifest: CplEvidenceManifest = {
         version: 1, publisher: 'City of Chicago', datasetId: CPL_DATASET_ID,
         requestUrl: CPL_API_URL, responseUrl,
         retrievedAt: retrievedAt.toISOString(),
-        // Recorded so retention and restore audits re-normalize with the same date.
-        ...(catalogRetrievedAt.getTime() === retrievedAt.getTime()
-            ? {} : { catalogRetrievedAt: catalogRetrievedAt.toISOString() }),
         contentType,
         etag, lastModified,
         rawSha256, rawBytes: raw.byteLength, rowCount: catalog.resources.length,
