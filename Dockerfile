@@ -91,6 +91,12 @@ RUN npm prune --omit=dev --no-audit --no-fund \
 # Copy the pruned filesystem without inheriting dependency-install/cache layers.
 FROM base AS runtime-base
 
+# The self-hosted runners share one build cache, so the base stage's
+# `apk upgrade` can be weeks old (2026-12-06: Trivy found busybox and OpenSSL
+# fixes missing). Upgrade the runtime packages again for each revision.
+ARG GIT_SHA
+RUN test -n "$GIT_SHA" && apk upgrade --no-cache
+
 COPY --from=runtime-files /runtime-node-modules /app/node_modules
 COPY --from=runtime-files /app /app
 
