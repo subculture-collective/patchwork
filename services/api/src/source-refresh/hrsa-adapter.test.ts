@@ -14,7 +14,7 @@ it('preserves existing ID convention, public geography and bilingual names witho
 });
 it.each([
     ['HCC_STATUS_DESC', 'Inactive', 'inactive-or-nonpermanent'], ['HCC_LOC_DESC', 'Mobile', 'inactive-or-nonpermanent'],
-    ['SITE_NM', 'County Jail Clinic', 'restricted-setting'], ['HCC_LOC_SETTING_DESC', 'School', 'restricted-setting'],
+    ['SITE_NM', 'County Jail Clinic', 'restricted-setting'], ['HCC_LOC_SETTING_DESC', 'School', 'restricted-setting'], ['HCC_LOC_SETTING_DESC', 'Co-located with School', 'restricted-setting'],
     ['APPROX_VALUE_CD', 'Y', 'coordinates-not-address-level'], ['LOC_NAME_DESC', 'ZIP centroid', 'coordinates-not-address-level'],
     ['SITE_ADDRESS', 'P.O. Box 12', 'missing-public-street-address'], ['SITE_ADDRESS', 'Suppressed', 'missing-public-street-address'],
     ['SITE_ZIP_CD', '60601garbage', 'unsupported-geography'], ['SITE_STATE_ABBR', 'ZZ', 'invalid-resource-fields'],
@@ -22,6 +22,10 @@ it.each([
     const excluded = feature(2); excluded.attributes[field] = value;
     const result = normalizeHrsaFeatures([feature(), excluded]);
     expect(result.resources).toHaveLength(1); expect(result.exclusions).toEqual([{ objectId: 2, reason }]);
+});
+it.each(['Freestanding', 'Co-located with Hospital', 'Hospital'])('keeps the %s setting', setting => {
+    const f = feature(); f.attributes.HCC_LOC_SETTING_DESC = setting;
+    expect(normalizeHrsaFeatures([f]).resources).toHaveLength(1);
 });
 it('keeps distinct co-located service identities, but rejects duplicate service IDs', () => {
     expect(normalizeHrsaFeatures([feature(2), feature(1)]).resources.map(r => r.id)).toEqual(['hrsa-site-site-1', 'hrsa-site-site-2']);

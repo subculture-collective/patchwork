@@ -37,7 +37,8 @@ export function normalizeHrsaFeatures(features: readonly ArcgisFeature[]) {
         };
         const exclude = (reason: string) => { exclusions.push({ objectId, reason }); };
         if (text('HCC_STATUS_DESC') !== 'Active' || text('HCC_LOC_DESC') !== 'Permanent') { exclude('inactive-or-nonpermanent'); continue; }
-        if (!['All Other Clinic Types', 'Hospital'].includes(text('HCC_LOC_SETTING_DESC'))
+        // HRSA renamed its settings by 2026-12: Freestanding and Co-located with Hospital/School.
+        if (!['All Other Clinic Types', 'Hospital', 'Freestanding', 'Co-located with Hospital'].includes(text('HCC_LOC_SETTING_DESC'))
             || /\b(jail|prison|correctional|detention|school)\b/i.test(text('SITE_NM'))) { exclude('restricted-setting'); continue; }
         if (text('APPROX_VALUE_CD') !== 'N' || !text('LOC_NAME_DESC').toLowerCase().includes('address level') || !feature.geometry) {
             exclude('coordinates-not-address-level'); continue;

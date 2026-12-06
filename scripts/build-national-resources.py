@@ -47,7 +47,8 @@ def build(raw, retrieved_at):
         a = feature['attributes']
         if a['HCC_STATUS_DESC'] != 'Active' or a['HCC_LOC_DESC'] != 'Permanent':
             skipped['inactive_or_nonpermanent'] += 1; continue
-        if a['HCC_LOC_SETTING_DESC'] not in ('All Other Clinic Types', 'Hospital') or re.search(r'\b(jail|prison|correctional|detention|school)\b', a['SITE_NM'], re.I):
+        # HRSA renamed its settings by 2026-12: Freestanding and Co-located with Hospital/School.
+        if a['HCC_LOC_SETTING_DESC'] not in ('All Other Clinic Types', 'Hospital', 'Freestanding', 'Co-located with Hospital') or re.search(r'\b(jail|prison|correctional|detention|school)\b', a['SITE_NM'], re.I):
             skipped['restricted_setting'] += 1; continue
         if a['APPROX_VALUE_CD'] != 'N' or 'address level' not in a['LOC_NAME_DESC'].lower():
             skipped['coordinates_not_address_level'] += 1; continue
