@@ -100,11 +100,13 @@ RUN test -n "$GIT_SHA" && apk upgrade --no-cache
 COPY --from=runtime-files /runtime-node-modules /app/node_modules
 COPY --from=runtime-files /app /app
 
-FROM runtime-base AS api-runtime
-
+# The services run with node directly, so no runtime image ships npm or the
+# tar copy bundled inside it (Trivy flagged npm's tar 7.5.x on 2026-12-06).
 RUN rm -rf /usr/local/lib/node_modules/npm \
     /usr/local/bin/npm \
     /usr/local/bin/npx
+
+FROM runtime-base AS api-runtime
 
 ARG GIT_SHA
 ARG GIT_BRANCH
@@ -132,7 +134,7 @@ LABEL org.opencontainers.image.revision="${GIT_SHA}" \
       com.patchwork.service="indexer"
 ENV NODE_ENV=production
 EXPOSE 4100
-CMD ["npm", "run", "start", "-w", "@patchwork/indexer"]
+CMD ["node", "--import", "tsx", "services/indexer/src/index.ts"]
 
 FROM runtime-base AS moderation-runtime
 
@@ -147,7 +149,7 @@ LABEL org.opencontainers.image.revision="${GIT_SHA}" \
       com.patchwork.service="moderation-worker"
 ENV NODE_ENV=production
 EXPOSE 4200
-CMD ["npm", "run", "start", "-w", "@patchwork/moderation-worker"]
+CMD ["node", "--import", "tsx", "services/moderation-worker/src/index.ts"]
 
 FROM source AS web-build
 

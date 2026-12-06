@@ -186,7 +186,7 @@ services:
             dockerfile: Dockerfile
             target: indexer-runtime
         restart: "no"
-        command: ['npm', 'run', 'v2:backfill', '-w', '@patchwork/indexer']
+        command: ['node', '--import', 'tsx', 'services/indexer/src/v2-backfill.ts']
         depends_on:
             postgres:
                 condition: service_healthy
@@ -215,7 +215,7 @@ services:
             dockerfile: Dockerfile
             target: indexer-runtime
         restart: "no"
-        command: ['npm', 'run', 'db:migrate', '-w', '@patchwork/indexer']
+        command: ['node', '--import', 'tsx', 'services/indexer/src/migrate.ts']
         depends_on:
             postgres:
                 condition: service_healthy
@@ -299,7 +299,7 @@ services:
             dockerfile: Dockerfile
             target: moderation-runtime
         restart: "no"
-        command: ['npm', 'run', 'db:migrate', '-w', '@patchwork/moderation-worker']
+        command: ['node', '--import', 'tsx', 'services/moderation-worker/src/migrate.ts']
         depends_on:
             postgres:
                 condition: service_healthy

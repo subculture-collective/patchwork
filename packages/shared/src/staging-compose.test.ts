@@ -114,14 +114,18 @@ describe.each(['docker-compose.yml', 'docker-compose.staging.yml'])(
                 expect(services['patchwork-api-migrations']?.command).toEqual([
                     'node', '--import', 'tsx', 'services/api/src/db/migrate.ts',
                 ]);
-                for (const migration of [
-                    'patchwork-indexer-migrations',
-                    'patchwork-moderation-migrations',
-                ]) {
-                    expect(services[migration]?.command?.join(' ')).toContain(
-                        'db:migrate',
-                    );
-                }
+                // The runtime images ship without npm, so every command runs node directly.
+                expect(services['patchwork-indexer-migrations']?.command).toEqual([
+                    'node', '--import', 'tsx', 'services/indexer/src/migrate.ts',
+                ]);
+                expect(services['patchwork-moderation-migrations']?.command).toEqual([
+                    'node', '--import', 'tsx', 'services/moderation-worker/src/migrate.ts',
+                ]);
+                // The replay service sits in the maintenance profile, so check the file itself.
+                expect(raw).toContain(
+                    "command: ['node', '--import', 'tsx', 'services/indexer/src/v2-backfill.ts']",
+                );
+                expect(raw).not.toMatch(/command: \['npm'/);
                 expect(
                     services['patchwork-api']?.depends_on?.[
                         'patchwork-api-migrations'
@@ -243,4 +247,20 @@ it('removes development-only dependencies from Node runtime images', () => {
     ]) {
         expect(dockerfile).toContain(`FROM runtime-base AS ${target}`);
     }
+});
+
+it('keeps npm and its bundled tar out of the Node runtime images', () => {
+    const dockerfile = readFileSync(resolve(repositoryRoot, 'Dockerfile'), 'utf8');
+    const runtimeBase = dockerfile.slice(
+        dockerfile.indexOf('FROM base AS runtime-base'),
+        dockerfile.indexOf('FROM runtime-base AS api-runtime'),
+    );
+    expect(runtimeBase).toContain('rm -rf /usr/local/lib/node_modules/npm');
+    expect(runtimeBase).toContain('/usr/local/bin/npx');
+    for (const service of ['api', 'indexer', 'moderation-worker']) {
+        expect(dockerfile).toContain(
+            `CMD ["node", "--import", "tsx", "services/${service}/src/index.ts"]`,
+        );
+    }
+    expect(dockerfile).not.toMatch(/CMD \["npm"/);
 });

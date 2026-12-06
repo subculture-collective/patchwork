@@ -22,5 +22,5 @@ mount_source="$(docker inspect "$container" --format '{{range .Mounts}}{{if eq .
 [[ "$mount_source" == "$host_dir" ]] || { log 'ERROR: API evidence bind mount does not match the configured host directory.'; exit 1; }
 
 log 'Starting bounded Chicago publisher refresh.'
-docker exec "$container" npm run resources:refresh:cpl-run -w @patchwork/api -- "$container_dir"
+docker exec -w /app/services/api "$container" node --import tsx src/source-refresh/chicago-public-library-run.ts "$container_dir"
 log 'Chicago refresh command completed; its result status distinguishes persistence from a skipped run.'

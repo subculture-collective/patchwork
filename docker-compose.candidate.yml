@@ -176,11 +176,10 @@ services:
     image: ${PATCHWORK_INDEXER_IMAGE:-patchwork-indexer:local}
     restart: 'no'
     command:
-    - npm
-    - run
-    - v2:backfill
-    - -w
-    - '@patchwork/indexer'
+    - node
+    - --import
+    - tsx
+    - services/indexer/src/v2-backfill.ts
     depends_on:
       postgres:
         condition: service_healthy
@@ -209,11 +208,10 @@ services:
     image: ${PATCHWORK_INDEXER_IMAGE:-patchwork-indexer:local}
     restart: 'no'
     command:
-    - npm
-    - run
-    - db:migrate
-    - -w
-    - '@patchwork/indexer'
+    - node
+    - --import
+    - tsx
+    - services/indexer/src/migrate.ts
     depends_on:
       postgres:
         condition: service_healthy
@@ -301,11 +299,10 @@ services:
     image: ${PATCHWORK_MODERATION_IMAGE:-patchwork-moderation:local}
     restart: 'no'
     command:
-    - npm
-    - run
-    - db:migrate
-    - -w
-    - '@patchwork/moderation-worker'
+    - node
+    - --import
+    - tsx
+    - services/moderation-worker/src/migrate.ts
     depends_on:
       postgres:
         condition: service_healthy
@@ -322,11 +319,10 @@ services:
     image: ${PATCHWORK_API_IMAGE:-patchwork-api:local}
     restart: 'no'
     command:
-    - npm
-    - run
-    - db:migrate
-    - -w
-    - '@patchwork/api'
+    - node
+    - --import
+    - tsx
+    - services/api/src/db/migrate.ts
     depends_on:
       postgres:
         condition: service_healthy
