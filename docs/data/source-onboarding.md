@@ -36,6 +36,13 @@ assessments never grant permission to every publisher in that family.
    terms restrict automated access/copying; whether an Access Food API/network
    has separate permission remains unresolved. The inventory does not authorize
    recurring collection or alter existing published records. [Vivery terms](https://www.vivery.org/terms-of-use/).
+   For a manual snapshot, read the pages with `scripts/read-vivery-pages.py`:
+   LocationSearch numbers its pages from 0, and page 0 holds the rows nearest
+   the search centre. The 2026-12-06 refetch started at page 1 and missed the
+   20 rows nearest its centre in southern Nebraska; the 2026-09-08 import lacks
+   the same 20 rows, so it probably made the same mistake. The script follows
+   the page chain from 0 and refuses a read short of the API's total. Never
+   schedule it.
 3. **Housing and public offices (#35), benefits (#36):** qualify each endpoint,
    rights/access, stable ID and pagination independently. Office existence does
    not establish available benefits or appointments. VA's imported endpoint
