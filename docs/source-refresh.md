@@ -61,12 +61,12 @@ expire on their existing date until a reviewer handles them. Without `--apply`
 the command is a dry run. It takes the catalog import lock and fails, renewing
 nothing, if a listing changes while it runs.
 
-The scheduled CPL job below renews CPL evidence this way after every persisted
-run, using the catalog it just fetched. No other source renews on a schedule:
-CPL is the only source registered for recurring collection, and Vivery's terms
-do not authorize it (see [source onboarding](./data/source-onboarding.md)).
-Every other source's evidence expires 90 days after its last manual renewal
-unless someone fetches it again and runs the command above.
+The scheduled CPL and HRSA jobs below renew their own evidence this way after
+every persisted run, using the catalog they just fetched. They are the only
+sources registered for recurring collection; Vivery's terms do not authorize it
+(see [source onboarding](./data/source-onboarding.md)). Every other source's
+evidence expires 90 days after its last manual renewal unless someone fetches it
+again and runs the command above.
 
 The API's `/metrics` reports
 `patchwork_public_resource_evidence_expiring_listings{family=...}`: listed
@@ -244,9 +244,9 @@ qualification.
 ## Registered source jobs
 
 `source-registry.ts` is the reviewed runtime allowlist, separate from the
-[publisher inventory](./data/source-onboarding.md). Only CPL has a qualified
-runtime adapter at present. The other 129 inventory identities are not enabled
-by their presence in the catalog. Each definition records adapter version,
+[publisher inventory](./data/source-onboarding.md). CPL and HRSA (`hrsa-national`)
+have qualified runtime adapters. The other 128 inventory identities are not
+enabled by their presence in the catalog. Each definition records adapter version,
 owner, cadence, geography, complete-feed bounds and bounded retry policy.
 Adapter/version metadata is attached to persisted run evidence; retained raw
 publisher artifacts remain unchanged. Old manifests remain readable.
@@ -255,6 +255,7 @@ publisher artifacts remain unchanged. Old manifests remain readable.
 npm run resources:refresh:run -w @patchwork/api -- --list
 npm run resources:refresh:run -w @patchwork/api -- --source=cpl --output=/absolute/evidence --mode=preview
 npm run resources:refresh:run -w @patchwork/api -- --source=cpl --output=/absolute/evidence --mode=persist
+npm run resources:refresh:run -w @patchwork/api -- --source=hrsa-national --output=/absolute/evidence --mode=preview
 ```
 
 Preview retains validated evidence and computes database comparisons but writes
@@ -286,6 +287,49 @@ feed, baseline identifier retention, schema, geography and exact-byte bounds.
 Storage limits and the non-JSON/large-publisher manifest evolution remain
 separate work in issues #27 and #28. No new source schedule is activated by this
 change.
+
+### HRSA health centers
+
+`hrsa-run.ts` collects HRSA's health-center service delivery sites from the
+ArcGIS layer in `hrsa-adapter.ts`: a count, the full object-ID list, pages of 500
+features, then the IDs and count again, which must match. Every response is
+retained before parsing under `blobs/` and `arcgis-captures/`, and the run's
+manifest under `arcgis-runs/<sha256>.json`; that hash is the run's `rawSha256`
+and the catalog's source hash. `npm run resources:refresh:hrsa-preview -- <root>
+--replay <sha256>` replays a retained run offline.
+
+The catalog is the one `scripts/build-national-resources.py` builds, and the
+imported `hrsa-national` listings came from that builder: the same exclusions
+(inactive or mobile sites, restricted settings, coarse coordinates, PO boxes and
+unsupported ZIPs), the same website handling, and a site at the same location as
+a Chicago-metro listing or an earlier HRSA site (lower `OBJECTID`) is left out.
+The source date is the retrieval day. The registry bounds the catalog at 9,000
+to 14,000 sites (10,981 on 2026-12-06) and the collection at 32 MiB (9.9 MB on
+2026-12-06); outside them the run fails and the source is quarantined.
+
+A persisted run saves the review queue and renews unchanged listings, like CPL.
+Changed sites (most often coordinates moved by 1 m or more, or a new street
+address), new sites and sites missing from the feed become review candidates;
+on 2026-12-06 that was about 1,600, 360 and 380. HRSA states no usage
+limitations for this data ([source onboarding](./data/source-onboarding.md)).
+
+`patchwork-hrsa-refresh.timer` runs it weekly, Sunday 05:15 America/Chicago with
+up to 30 minutes of jitter, through the same wrapper
+(`/usr/local/sbin/patchwork-source-refresh hrsa-national`). Weekly keeps renewed
+evidence at least 83 days ahead while keeping the stored previews (about 11,000
+rows each) and review candidates to one set a week. `PatchworkSourceRefreshFailed`
+covers every source; `PatchworkSourceRefreshStale` fires when HRSA has no
+completed run for 8.5 days. Install the units on NUC from `deploy/systemd/`:
+
+```sh
+sudo install -m 0755 scripts/run-source-refresh.sh /usr/local/sbin/patchwork-source-refresh
+sudo install -m 0644 deploy/systemd/patchwork-hrsa-refresh.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now patchwork-hrsa-refresh.timer
+```
+
+To pause HRSA, set `PATCHWORK_SOURCE_REFRESH_PAUSED=hrsa-national` in the API
+container or disable the timer; to roll back, disable the timer and revert the
+adapter. Renewed listings keep their new dates, which their audit events record.
 
 ### Publisher quarantine and recovery
 

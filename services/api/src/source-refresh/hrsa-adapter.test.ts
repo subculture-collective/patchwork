@@ -33,9 +33,15 @@ it('keeps distinct co-located service identities, but rejects duplicate service 
     expect(() => normalizeHrsaFeatures([feature(), duplicate])).toThrow('service identity');
 });
 it('uses the official locator for unsafe URLs and rejects absent usable locations', () => {
-    for (const url of ['https://user:secret@clinic.example', 'javascript:alert(1)', '', 'bad url']) {
+    // Matches scripts/build-national-resources.py, which built the imported listings.
+    for (const url of ['https://user:secret@clinic.example', 'javascript:alert(1)', '', 'bad url',
+        'https:www.clinic.example', 'https:////clinic.example', 'http:\\\\clinic.example', 'https://http:\\\\clinic.example', 'HTTPS://clinic.example']) {
         const f = feature(); f.attributes.SITE_URL = url;
         expect(normalizeHrsaFeatures([f]).resources[0]!.website).toBe(HRSA_LOCATOR);
+    }
+    for (const [url, expected] of [['www.clinic.example/path', 'https://www.clinic.example/path'], ['http://clinic.example', 'http://clinic.example']]) {
+        const f = feature(); f.attributes.SITE_URL = url;
+        expect(normalizeHrsaFeatures([f]).resources[0]!.website).toBe(expected);
     }
     const f = feature(); f.geometry = null;
     expect(() => normalizeHrsaFeatures([f])).toThrow('No eligible');

@@ -45,6 +45,21 @@ export async function recordRegisteredSourceAttempt(
     [attemptedAt, succeeded, completedRefresh, sourceId]);
 }
 
+/**
+ * Persists the review queue, then renews source evidence from the same fresh catalog, so a
+ * listing the publisher still shows unchanged stays eligible without a manual run. Changed,
+ * claimed and missing listings keep their expiry for review. A failed renewal fails the job,
+ * which records a failed attempt for the source-refresh alerts.
+ */
+export async function persistAndRenewRefresh<P extends object>(
+    persist: () => Promise<P>,
+    renew: () => Promise<{ renewed: number; counts: Record<string, number> }>,
+) {
+    const persisted = await persist();
+    const { renewed, counts } = await renew();
+    return { ...persisted, renewed, renewalCounts: counts };
+}
+
 /** Publisher adapters validate/retain evidence; jobs never apply public listing changes. */
 export async function runSourceJob<E, P, R>(options: {
     pool: Pool;

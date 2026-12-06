@@ -9,23 +9,8 @@ import { SourceRefreshService } from './source-refresh-service.js';
 import { PublisherValidationError } from './publisher-validation-error.js';
 
 import { parsePausedSources, resolveSource } from './source-registry.js';
-import { recordRegisteredSourceAttempt, runSourceJob } from './source-runner.js';
+import { persistAndRenewRefresh, recordRegisteredSourceAttempt, runSourceJob } from './source-runner.js';
 export { withBoundedPublisherRetry } from './source-runner.js';
-
-/**
- * Persists the review queue, then renews source evidence from the same fresh catalog, so a
- * listing the publisher still shows unchanged stays eligible without a manual run. Changed,
- * claimed and missing listings keep their expiry for review. A failed renewal fails the job,
- * which records a failed attempt for the source-refresh alerts.
- */
-export async function persistAndRenewCplRefresh<P extends object>(
-    persist: () => Promise<P>,
-    renew: () => Promise<{ renewed: number; counts: Record<string, number> }>,
-) {
-    const persisted = await persist();
-    const { renewed, counts } = await renew();
-    return { ...persisted, renewed, renewalCounts: counts };
-}
 
 export async function runCplSourceRefresh(options: {
     pool: Pool;
@@ -52,7 +37,7 @@ export async function runCplSourceRefresh(options: {
             }
             return previewPublicResourceRefresh(options.pool, evidence.catalog, new Date(evidence.manifest.retrievedAt));
         },
-        persist: (evidence, preview) => persistAndRenewCplRefresh(
+        persist: (evidence, preview) => persistAndRenewRefresh(
             () => new SourceRefreshService(options.pool).persistPreview(source.id, {
                 ...evidence.manifest, adapter: source.adapter, adapterVersion: source.adapterVersion,
             }, preview),

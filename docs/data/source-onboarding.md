@@ -27,10 +27,12 @@ assessments never grant permission to every publisher in that family.
 ## Practical intake order
 
 1. **HRSA health centers (#33):** the HCSD download page states no usage
-   limitations and describes daily updates. Build a complete bounded adapter,
-   preserving address suppression and current importer exclusions. The publisher
-   statement does not establish rate limits, transformed-data accuracy, hours
-   or eligibility. [HRSA download terms](https://data.hrsa.gov/data/download?titleFilter=Health+Center).
+   limitations and describes daily updates. Since 2026-12 a bounded adapter
+   (`hrsa-national`) collects the full ArcGIS layer weekly, keeps the importer's
+   address suppression and exclusions, queues changes for review and renews
+   unchanged listings; see [source refresh](../source-refresh.md#hrsa-health-centers).
+   The publisher statement does not establish rate limits, transformed-data
+   accuracy, hours or eligibility. [HRSA download terms](https://data.hrsa.gov/data/download?titleFilter=Health+Center).
 2. **Approved food publishers (#34):** verify feed-specific permission or obtain
    an authorized export before scheduling the existing networks. Vivery's Site
    terms restrict automated access/copying; whether an Access Food API/network

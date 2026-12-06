@@ -12,13 +12,14 @@ export const HRSA_COLLECTION_POLICY: ArcgisCollectionPolicy = {
     contract: { idField: 'OBJECTID', fields: { OBJECTID: 'esriFieldTypeOID', ...Object.fromEntries(names.map(name => [name, 'esriFieldTypeString' as const])) },
         minRecords: 10_000, maxRecords: 25_000, maxPageBytes: 1_000_000 },
 };
+/** Same result as build-national-resources.py, which built the imported listings. */
 function website(raw: string) {
-    try {
-        if (!raw || /\s/.test(raw)) return HRSA_LOCATOR;
-        const value = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`;
-        const url = new URL(value);
-        return ['http:', 'https:'].includes(url.protocol) && url.hostname.includes('.') && !url.username && !url.password ? value : HRSA_LOCATOR;
-    } catch { return HRSA_LOCATOR; }
+    const value = /^https?:\/\//.test(raw) ? raw : `https://${raw}`;
+    // The written authority must name a dotted host without user info; 'https:example.org'
+    // or 'https:////example.org' is not repaired.
+    const authority = /^https?:\/\/([^/?#]*)/.exec(value)![1]!;
+    if (/\s/.test(value) || authority.includes('@') || !authority.split(':')[0]!.includes('.')) return HRSA_LOCATOR;
+    try { new URL(value); return value; } catch { return HRSA_LOCATOR; }
 }
 
 /** Matches existing HRSA IDs and exclusions; creates no hours or eligibility assertions. */

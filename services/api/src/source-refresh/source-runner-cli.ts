@@ -2,7 +2,12 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Pool } from 'pg';
 import { runCplSourceRefresh } from './chicago-public-library-run.js';
+import { runHrsaSourceRefresh } from './hrsa-run.js';
 import { parsePausedSources, resolveSource, sourceRegistry } from './source-registry.js';
+
+export const runtimeAdapters = new Map<string, typeof runCplSourceRefresh | typeof runHrsaSourceRefresh>([
+    ['chicago-public-library', runCplSourceRefresh], ['hrsa-health-centers', runHrsaSourceRefresh],
+]);
 
 export function parseSourceRunnerArguments(args: readonly string[]) {
     if (args.length === 1 && args[0] === '--list') return { list: true as const };
@@ -31,10 +36,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
             })), null, 2));
         } else {
             // Dispatch is compiled/reviewed, never an arbitrary endpoint from catalog metadata.
-            if (args.source.adapter !== 'chicago-public-library') throw new Error('No qualified runtime adapter for source.');
+            const run = runtimeAdapters.get(args.source.adapter);
+            if (!run) throw new Error('No qualified runtime adapter for source.');
             if (!process.env.API_DATABASE_URL) throw new Error('API_DATABASE_URL is required.');
             pool = new Pool({ connectionString: process.env.API_DATABASE_URL });
-            const result = await runCplSourceRefresh({ pool, ...args, paused });
+            const result = await run({ pool, outputDir: args.outputDir, mode: args.mode, paused });
             console.log(JSON.stringify({ sourceId: args.source.id, ...result }, null, 2));
         }
     } catch (error) {

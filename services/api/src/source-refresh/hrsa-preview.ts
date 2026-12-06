@@ -11,7 +11,7 @@ type Resource = ReturnType<typeof publicResourceSchema.parse>;
 const content = (resource: Resource) => publicResourceSchema.parse(Object.fromEntries(
     Object.keys(publicResourceSchema.shape).map(key => [key, resource[key as keyof Resource]])));
 // Same conservative overlap key as the legacy builder, used only to request review.
-const overlapKey = (r: Resource) => {
+export const overlapKey = (r: Pick<Resource, 'name' | 'streetAddress' | 'postalCode'>) => {
     const suffixes: Record<string, string> = { street: 'st', avenue: 'ave', road: 'rd', drive: 'dr', boulevard: 'blvd' };
     const address = r.streetAddress.toLowerCase().replace(/\b(street|avenue|road|drive|boulevard)\b/g, word => suffixes[word]!);
     return [r.name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), address.replace(/[^\p{L}\p{N}]/gu, ''), r.postalCode].join('|');

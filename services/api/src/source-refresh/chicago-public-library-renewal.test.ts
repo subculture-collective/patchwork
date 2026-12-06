@@ -16,7 +16,8 @@ vi.mock('./source-runner.js', async importOriginal => ({
         ({ status: 'persisted', evidence, persisted: await options.persist(evidence, { candidates: [] }) }),
 }));
 
-const { persistAndRenewCplRefresh, runCplSourceRefresh } = await import('./chicago-public-library-run.js');
+const { runCplSourceRefresh } = await import('./chicago-public-library-run.js');
+const { persistAndRenewRefresh } = await import('./source-runner.js');
 const pool = {} as never;
 const now = new Date('2026-12-07T09:30:00.000Z');
 
@@ -45,7 +46,7 @@ describe('daily CPL evidence renewal', () => {
 
     it('does not renew evidence when the review queue was not persisted', async () => {
         const renewStep = vi.fn();
-        await expect(persistAndRenewCplRefresh(() => Promise.reject(new Error('persist failed')), renewStep))
+        await expect(persistAndRenewRefresh(() => Promise.reject(new Error('persist failed')), renewStep))
             .rejects.toThrow('persist failed');
         expect(renewStep).not.toHaveBeenCalled();
     });

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_EVIDENCE_BYTES } from './evidence-storage.js';
 
 export const sourceKeySchema = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/);
 const definitionSchema = z.object({
@@ -14,7 +15,7 @@ const definitionSchema = z.object({
     retryBaseMs: z.number().int().min(1).max(10_000),
     minRows: z.number().int().positive(),
     maxRows: z.number().int().positive(),
-    maxBytes: z.number().int().positive().max(1_000_000),
+    maxBytes: z.number().int().positive().max(MAX_EVIDENCE_BYTES),
 }).strict().refine(value => value.minRows <= value.maxRows, 'Invalid complete-feed row bounds.');
 
 export type SourceDefinition = Readonly<z.infer<typeof definitionSchema>>;
@@ -36,6 +37,14 @@ export const sourceRegistry = createSourceRegistry([{
     cadence: 'Daily 03:15 America/Chicago with up to 30 minutes of jitter',
     geography: 'Chicago, Illinois; Cook County 17031', publication: 'review-only',
     maxAttempts: 3, retryBaseMs: 1_000, minRows: 75, maxRows: 100, maxBytes: 1_000_000,
+}, {
+    // HRSA states no usage limitations for its health-center data (docs/data/source-onboarding.md).
+    // Rows bound the normalized catalog (10,981 on 2026-12-06); bytes bound the whole page set.
+    id: 'hrsa-national', adapter: 'hrsa-health-centers', adapterVersion: '1.0.0',
+    owner: 'Patrick Fanella', enabled: true,
+    cadence: 'Weekly, Sunday 05:15 America/Chicago with up to 30 minutes of jitter',
+    geography: 'United States and territories', publication: 'review-only',
+    maxAttempts: 3, retryBaseMs: 5_000, minRows: 9_000, maxRows: 14_000, maxBytes: 32 * 1024 * 1024,
 }]);
 
 export function resolveSource(id: string, registry = sourceRegistry): SourceDefinition {

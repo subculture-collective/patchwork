@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the Patchwork HRSA health-center refresh weekly
+
+[Timer]
+OnCalendar=Sun *-*-* 05:15:00 America/Chicago
+Persistent=true
+RandomizedDelaySec=30min
+Unit=patchwork-hrsa-refresh.service
+
+[Install]
+WantedBy=timers.target

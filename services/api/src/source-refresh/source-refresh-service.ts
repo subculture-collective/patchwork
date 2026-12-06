@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { publicResourceSchema, publicResourceSourceSchema } from '../db/public-resource-catalog.js';
 import { hashRefreshValue } from '../db/public-resource-refresh.js';
 import { PublicHttpError } from '../http/error-response.js';
+import { MAX_EVIDENCE_BYTES } from './evidence-storage.js';
 
 const sourceIdSchema = z.string().regex(/^[a-z0-9-]{1,80}$/);
 const sha = z.string().regex(/^[a-f0-9]{64}$/);
@@ -13,7 +14,7 @@ const manifestSchema = z.object({
     requestUrl: z.string().url(), responseUrl: z.string().url(), retrievedAt: z.string().datetime(),
     catalogRetrievedAt: z.string().datetime().optional(),
     contentType: z.literal('application/json'), etag: z.string().max(1000).nullable(),
-    lastModified: z.string().max(1000).nullable(), rawSha256: sha, rawBytes: z.number().int().positive().max(1_000_000),
+    lastModified: z.string().max(1000).nullable(), rawSha256: sha, rawBytes: z.number().int().positive().max(MAX_EVIDENCE_BYTES),
     rowCount: z.number().int().positive(), normalizedSha256: sha,
 }).strict();
 const baseSchema = z.object({

@@ -241,8 +241,9 @@ incident notes.
 
 ### Source refresh
 
-Check `systemctl status patchwork-source-refresh.service` and the latest journal
-without rerunning the job first. A failed attempt leaves retained evidence and
+Check `systemctl status patchwork-source-refresh.service` (CPL, daily) or
+`patchwork-hrsa-refresh.service` (HRSA, weekly), as the alert's `source` label
+says, and the latest journal without rerunning the job first. A failed attempt leaves retained evidence and
 review candidates unchanged. Confirm the API container is healthy, the evidence
 bind mount is present, and the retained directory remains below 2 GiB. Retry the
 oneshot service once after correcting the named failure. Do not delete raw,
@@ -250,7 +251,7 @@ manifest, or catalog evidence to clear the capacity guard; expand or archive the
 volume with checksums intact. A stale alert uses the latest completed refresh,
 so a concurrent skip does not renew source evidence.
 
-Each persisted run also renews evidence for unchanged CPL listings; the journal's
+Each persisted run also renews evidence for the source's unchanged listings; the journal's
 JSON result shows `renewed` and `renewalCounts`. A renewal error, such as
 `A listing changed during renewal`, fails the run after its candidates are
 persisted. The renewal rolls back as a whole, so retrying the service once is safe.
