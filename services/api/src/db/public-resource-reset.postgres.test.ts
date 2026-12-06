@@ -21,7 +21,10 @@ describe('fresh public catalog reset', () => {
         }
         expect((await pool.query('SELECT * FROM schema_migrations ORDER BY 1')).rows).toEqual(migrations);
         expect((await pool.query('SELECT * FROM indexer_checkpoints ORDER BY 1')).rows).toEqual(checkpoints);
-        expect((await pool.query('SELECT count(*)::integer AS count FROM eligible_public_resource_addresses')).rows[0].count).toBe(publicResourceSeed.length);
+        expect((await pool.query('SELECT count(*)::integer AS count FROM public_resource_listings')).rows[0].count).toBe(publicResourceSeed.length);
+        // A listing stops being eligible 90 days after its source was retrieved.
+        const unexpired = publicResourceSeed.filter(resource => Date.parse(resource.source.retrievedAt) + 90 * 86_400_000 > Date.now()).length;
+        expect((await pool.query('SELECT count(*)::integer AS count FROM eligible_public_resource_addresses')).rows[0].count).toBe(unexpired);
         expect((await pool.query("SELECT count(*)::integer AS count FROM indexer_directory_resource_projections WHERE operational_status <> 'unknown' OR record_origin <> 'sourced-public'")).rows[0].count).toBe(0);
     }, 60000);
     it('rolls back completed batches when a later listing fails and remains retryable', async () => {
