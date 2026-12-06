@@ -6,19 +6,44 @@ import { planPublicResourceRefresh, type RefreshListing } from './public-resourc
 import { refreshListingsQuery } from './public-resource-refresh-preview.js';
 
 type Plan = ReturnType<typeof planPublicResourceRefresh>;
+type Point = { latitude: number; longitude: number };
+
+/**
+ * Publisher geocoders move unchanged sites by centimetres between exports. A smaller move with
+ * no other change renews evidence; the listing keeps its imported coordinates.
+ */
+export const COORDINATE_DRIFT_TOLERANCE_METERS = 1;
+
+const metersBetween = (a: Point, b: Point) => {
+    const radians = (degrees: number) => degrees * Math.PI / 180;
+    const h = Math.sin(radians(b.latitude - a.latitude) / 2) ** 2 + Math.cos(radians(a.latitude))
+        * Math.cos(radians(b.latitude)) * Math.sin(radians(b.longitude - a.longitude) / 2) ** 2;
+    return 2 * 6_371_000 * Math.asin(Math.min(1, Math.sqrt(h)));
+};
+
+/** The drift in metres when coordinates are the only change and it is within tolerance. */
+function toleratedCoordinateDrift(candidate: Plan['candidates'][number]) {
+    if (candidate.disposition !== 'review' || !candidate.before || candidate.fields.length === 0
+        || candidate.fields.some(field => field !== 'latitude' && field !== 'longitude')
+        || candidate.reasons.some(reason => reason !== 'non-contact-change')) return undefined;
+    const drift = metersBetween(candidate.before, candidate.after);
+    return drift < COORDINATE_DRIFT_TOLERANCE_METERS ? drift : undefined;
+}
 
 /**
  * Source eligibility lasts 90 days from retrieval. A newer retrieval renews it only for
- * listings the refresh policy classifies as unchanged; every other listing keeps its expiry.
+ * listings the refresh policy classifies as unchanged, or whose only change is coordinate
+ * drift within tolerance; every other listing keeps its expiry.
  */
 export function planEvidenceRenewal(plan: Plan, listings: readonly RefreshListing[]) {
     const live = new Map(listings.map(listing => [listing.resourceUri, listing]));
     const renewals: { resourceUri: string; sourceId: string; retrievedAt: string; sha256: string;
-        previousRetrievedAt: string; listingUpdatedAt: string }[] = [];
+        previousRetrievedAt: string; listingUpdatedAt: string; coordinateDriftMeters?: number }[] = [];
     const kept: { resourceUri: string; disposition: string; reasons: string[]; fields?: string[] }[] = [];
     for (const candidate of plan.candidates) {
         const listing = live.get(candidate.resourceUri);
-        if (candidate.disposition !== 'unchanged' || !listing) {
+        const drift = toleratedCoordinateDrift(candidate);
+        if ((candidate.disposition !== 'unchanged' && drift === undefined) || !listing) {
             kept.push({ resourceUri: candidate.resourceUri, disposition: candidate.disposition,
                 reasons: candidate.reasons, fields: candidate.fields });
             continue;
@@ -29,7 +54,8 @@ export function planEvidenceRenewal(plan: Plan, listings: readonly RefreshListin
         }
         renewals.push({ resourceUri: candidate.resourceUri, sourceId: candidate.after.sourceId,
             retrievedAt: candidate.evidence.retrievedAt, sha256: candidate.evidence.sha256,
-            previousRetrievedAt: listing.sourceRetrievedAt, listingUpdatedAt: listing.listingUpdatedAt });
+            previousRetrievedAt: listing.sourceRetrievedAt, listingUpdatedAt: listing.listingUpdatedAt,
+            ...(drift === undefined ? {} : { coordinateDriftMeters: Math.round(drift * 1000) / 1000 }) });
     }
     for (const missing of plan.missing) kept.push({ ...missing });
     const counts: Record<string, number> = { renew: renewals.length };
@@ -50,7 +76,9 @@ export async function renewPublicResourceEvidence(pool: Pool, catalog: unknown, 
         const plan = planPublicResourceRefresh(catalog, listings, now);
         const { renewals, kept, counts } = planEvidenceRenewal(plan, listings);
         const summary = { mode: options.apply ? 'apply' : 'dry-run', generatedAt: plan.generatedAt,
-            catalogSha256: plan.catalogSha256, counts, renewed: 0, kept };
+            catalogSha256: plan.catalogSha256, counts, renewed: 0,
+            renewedWithinCoordinateTolerance: renewals.filter(renewal => renewal.coordinateDriftMeters !== undefined).length,
+            kept };
         if (!options.apply) { await client.query('ROLLBACK'); return summary; }
         for (let offset = 0; offset < renewals.length; offset += 1000) {
             const batch = renewals.slice(offset, offset + 1000);
@@ -72,7 +100,8 @@ export async function renewPublicResourceEvidence(pool: Pool, catalog: unknown, 
                 SELECT r.uri,NULL,'source-evidence-renewed',r.details::jsonb
                 FROM unnest($1::text[],$2::text[]) AS r(uri,details)`,
             [uris, batch.map(renewal => JSON.stringify({ sourceId: renewal.sourceId, retrievedAt: renewal.retrievedAt,
-                previousRetrievedAt: renewal.previousRetrievedAt, sourceSha256: renewal.sha256, catalogSha256: plan.catalogSha256 }))]);
+                previousRetrievedAt: renewal.previousRetrievedAt, sourceSha256: renewal.sha256, catalogSha256: plan.catalogSha256,
+                ...(renewal.coordinateDriftMeters === undefined ? {} : { coordinateDriftMeters: renewal.coordinateDriftMeters }) }))]);
         }
         await client.query('COMMIT');
         return { ...summary, renewed: renewals.length };

@@ -46,7 +46,11 @@ npm run resources:evidence:renew -w @patchwork/api -- /absolute/path/catalog.jso
 
 The command runs the preview policy above against live state. It renews only
 listings that policy classifies as `unchanged` and whose new retrieval date is
-later than the current one and inside the 90-day window. A renewal moves
+later than the current one and inside the 90-day window. A listing whose only
+change is a coordinate move under 1 m (`COORDINATE_DRIFT_TOLERANCE_METERS`), with
+no other review reason, also renews: publisher geocoders shift unchanged sites
+by centimetres between exports. The listing keeps its imported coordinates, and
+the audit event records `coordinateDriftMeters`. A renewal moves
 `source_retrieved_at`, `source_expires_at` and the record's
 `source_last_verified_at` to the new retrieval, and appends a
 `source-evidence-renewed` audit event with the source and catalog hashes. It

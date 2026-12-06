@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import snapshot from './seed-data/chicago-metro-public-resources.json' with { type: 'json' };
 import { parsePublicResourceCatalog } from './public-resource-catalog.js';
 import { planPublicResourceRefresh, type RefreshListing } from './public-resource-refresh.js';
-import { planEvidenceRenewal } from './public-resource-renewal.js';
+import { COORDINATE_DRIFT_TOLERANCE_METERS, planEvidenceRenewal } from './public-resource-renewal.js';
 
 const now = new Date('2026-12-06T12:00:00Z');
 const original = parsePublicResourceCatalog(snapshot).resources[0]!;
@@ -38,6 +38,21 @@ describe('source evidence renewal', () => {
         expect(renewal(candidate(), { ...listing(), claimed: true }).counts).toEqual({ renew: 0, review: 1 });
         const absent = candidate(); absent.resources[0]!.id = 'another-record';
         expect(renewal(absent).counts).toEqual({ renew: 0, 'new-listing-review': 1, 'missing-review': 1 });
+    });
+    it(`renews coordinate drift under ${COORDINATE_DRIFT_TOLERANCE_METERS} m and keeps a larger move`, () => {
+        const moved = (meters: number) => {
+            const input = candidate();
+            input.resources[0]!.latitude += meters / (6_371_000 * Math.PI / 180);
+            return input;
+        };
+        const small = renewal(moved(0.5));
+        expect(small.counts).toEqual({ renew: 1 });
+        expect(small.renewals[0]!.coordinateDriftMeters).toBeCloseTo(0.5, 3);
+        expect(renewal(moved(1.5)).kept).toEqual([expect.objectContaining({ disposition: 'review', fields: ['latitude'] })]);
+        const withOtherChange = moved(0.5); withOtherChange.resources[0]!.usualHours = 'Changed source hours';
+        expect(renewal(withOtherChange).counts).toEqual({ renew: 0, review: 1 });
+        const live = { ...listing(), sourceRetrievedAt: '2026-12-06 00:00:00+00' };
+        expect(renewal(moved(0.5), live).counts).toEqual({ renew: 0, review: 1 });
     });
     it('refuses evidence outside the 90-day window', () => {
         expect(renewal(candidate('2026-12-07')).counts).toEqual({ renew: 0, review: 1 });
