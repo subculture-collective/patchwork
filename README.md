@@ -105,7 +105,8 @@ Copy `.env.example` to `.env`. The main groups of settings are:
 `docker-compose.yml` runs the production stack: the web app (nginx serving the
 Vite build), the API, the indexer, the moderation worker and PostgreSQL. It
 expects an external Docker network named `web` with a reverse proxy in front of
-it. The Makefile has targets for it:
+it. The web container runs nginx as an unprivileged user on port 8080, so the
+proxy targets `patchwork-web:8080`. The Makefile has targets for it:
 
 ```sh
 make compose-config   # validate the Compose file

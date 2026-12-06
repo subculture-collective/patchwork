@@ -352,7 +352,7 @@ services:
       test:
       - CMD-SHELL
       - test -r /srv/patchwork-map/${CANDIDATE_PATCHWORK_PM_TILES_FILENAME:?Set CANDIDATE_PATCHWORK_PM_TILES_FILENAME}
-        && wget -qO- http://127.0.0.1/ >/dev/null
+        && wget -qO- http://127.0.0.1:8080/ >/dev/null
       interval: 10s
       timeout: 3s
       retries: 12
@@ -369,7 +369,7 @@ services:
         aliases:
         - patchwork-candidate-web
     ports:
-    - 10.0.0.56:3051:80
+    - 10.0.0.56:3051:8080
 volumes:
   patchwork-candidate-postgres-data: null
   patchwork-candidate-object-data: null

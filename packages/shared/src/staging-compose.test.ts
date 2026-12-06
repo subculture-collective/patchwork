@@ -156,7 +156,7 @@ describe.each(['docker-compose.yml', 'docker-compose.staging.yml'])(
                     );
                     if (runtime === 'patchwork-web') {
                         expect(healthcheck).toContain(
-                            'wget -qO- http://127.0.0.1/',
+                            'wget -qO- http://127.0.0.1:8080/',
                         );
                     }
                 }

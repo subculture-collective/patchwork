@@ -189,8 +189,18 @@ ARG ALPINE_SECURITY_REFRESH=2026-10-11
 RUN test -n "$ALPINE_SECURITY_REFRESH" \
     && apk upgrade --no-cache
 
+# nginx runs as the image's unprivileged nginx user (uid and gid 101) on port 8080, so no
+# process in the container runs as root. The pid file moves to /tmp, and the user owns the
+# temp-file cache.
+RUN sed -i -e '/^user /d' -e 's,^pid .*,pid        /tmp/nginx.pid;,' /etc/nginx/nginx.conf \
+    && grep -q '^pid  *\/tmp\/nginx\.pid;$' /etc/nginx/nginx.conf \
+    && ! grep -q '^user ' /etc/nginx/nginx.conf \
+    && test "$(id -u nginx):$(id -g nginx)" = 101:101 \
+    && chown -R 101:101 /var/cache/nginx
+
 COPY --from=web-build /app/apps/web/dist /usr/share/nginx/html
 COPY ./docker/nginx/patchwork-web.conf /etc/nginx/conf.d/default.conf
 
-EXPOSE 80
+USER 101:101
+EXPOSE 8080
 CMD ["nginx", "-g", "daemon off;"]

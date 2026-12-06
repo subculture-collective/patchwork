@@ -14,7 +14,7 @@ is validated against production-equivalent infrastructure before promotion.
 | API | `patchwork-api` | `patchwork-staging-api` | 4000 |
 | Indexer | `patchwork-spool` | `patchwork-staging-spool` | 4100 |
 | Moderation | `patchwork-thimble` | `patchwork-staging-thimble` | 4200 |
-| Web | `patchwork-web` | `patchwork-staging-web` | 80 |
+| Web | `patchwork-web` | `patchwork-staging-web` | 8080 |
 | Postgres | `patchwork-postgres` | `patchwork-staging-postgres` | 5432 |
 
 Both environments use:

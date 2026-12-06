@@ -144,14 +144,14 @@ if [[ -n "$expected_web_api_base_url" ]]; then
     }
 fi
 tile_bytes=$("${compose[@]}" exec -T patchwork-web sh -ceu \
-    'curl -fsS --range 0-1023 "http://127.0.0.1$1" | wc -c' \
+    'curl -fsS --range 0-1023 "http://127.0.0.1:8080$1" | wc -c' \
     _ "$map_tile_url")
 [[ "$tile_bytes" -eq 1024 ]] || {
     echo "Map tile range probe returned ${tile_bytes} bytes instead of 1024." >&2
     exit 1
 }
 if "${compose[@]}" exec -T patchwork-web \
-    wget -qO- http://127.0.0.1/tiles/us.pmtiles >/dev/null 2>&1; then
+    wget -qO- http://127.0.0.1:8080/tiles/us.pmtiles >/dev/null 2>&1; then
     echo 'Unversioned map tile URL must return 404.' >&2
     exit 1
 fi

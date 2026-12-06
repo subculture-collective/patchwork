@@ -200,7 +200,7 @@ The production compose stack is defined in `docker-compose.yml`.
 
 Services:
 
-- `patchwork-web` (nginx serving built Vite app)
+- `patchwork-web` (unprivileged nginx serving the built Vite app on port 8080)
 - `patchwork-api`
 - `patchwork-spool` (also aliased as `patchwork-quilt`)
 - `patchwork-thimble`
