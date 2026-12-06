@@ -30,8 +30,9 @@ Claims, service profiles, pending corrections, withdrawn listings, changed sourc
 identity, divergent current contact details, contact removals, and all non-contact
 changes require review. A missing row in a represented source produces a review
 signal, never an automatic closure. Omitted sources are outside the comparison.
-An unchanged retrieval does not renew source or provider evidence. Original source
-snapshots, source expiry, profile history, and public projections remain untouched.
+A preview never renews source or provider evidence; renewal is a separate step
+(below). Original source snapshots, source expiry, profile history, and public
+projections remain untouched.
 
 ## Renewing source evidence
 
@@ -59,6 +60,13 @@ claimed, withdrawn, corrected and absent listings are reported under `kept` and
 expire on their existing date until a reviewer handles them. Without `--apply`
 the command is a dry run. It takes the catalog import lock and fails, renewing
 nothing, if a listing changes while it runs.
+
+The scheduled CPL job below renews CPL evidence this way after every persisted
+run, using the catalog it just fetched. No other source renews on a schedule:
+CPL is the only source registered for recurring collection, and Vivery's terms
+do not authorize it (see [source onboarding](./data/source-onboarding.md)).
+Every other source's evidence expires 90 days after its last manual renewal
+unless someone fetches it again and runs the command above.
 
 ## Chicago Public Library publisher adapter
 
@@ -152,8 +160,12 @@ candidate atomically supersedes older pending candidates for the same resource.
 ## Bounded orchestration
 
 The end-to-end command fetches and retains CPL evidence, computes a read-only
-preview, and persists the resulting review queue. It never applies a listing
-change:
+preview, persists the resulting review queue, and then renews source evidence
+for the listings the fresh catalog shows unchanged, as described under
+[renewing source evidence](#renewing-source-evidence). It never applies a
+listing change. Its JSON result reports `renewed` and `renewalCounts`. A failed
+renewal fails the run, which records a failed attempt, so
+`PatchworkSourceRefreshFailed` fires:
 
 ```sh
 npm run resources:refresh:cpl-run -w @patchwork/api -- \

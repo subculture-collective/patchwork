@@ -250,6 +250,11 @@ manifest, or catalog evidence to clear the capacity guard; expand or archive the
 volume with checksums intact. A stale alert uses the latest completed refresh,
 so a concurrent skip does not renew source evidence.
 
+Each persisted run also renews evidence for unchanged CPL listings; the journal's
+JSON result shows `renewed` and `renewalCounts`. A renewal error, such as
+`A listing changed during renewal`, fails the run after its candidates are
+persisted. The renewal rolls back as a whole, so retrying the service once is safe.
+
 For `PatchworkSourceRefreshQuarantined`, inspect the active source incident and
 follow [publisher quarantine and recovery](../source-refresh.md#publisher-quarantine-and-recovery).
 A preview may diagnose the source without clearing quarantine. Resume only after
