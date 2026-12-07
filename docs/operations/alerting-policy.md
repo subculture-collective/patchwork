@@ -14,6 +14,7 @@ open.
 | Alert | Severity | Condition | Response |
 | --- | --- | --- | --- |
 | `PatchworkApiErrorRateHigh` | critical | API 5xx ratio above 5% for 5 minutes | Page within 5 minutes |
+| `PatchworkStagingNotReady` | critical | public `/api/health/ready` probe fails, or the API's own readiness checks keep failing, for 5 minutes | Page within 5 minutes |
 | `PatchworkIndexerDisconnected` | critical | AT source disconnected for 2 minutes | Page within 5 minutes |
 | `PatchworkIndexerLagHigh` | critical | AT delivery lag above 5 minutes for 5 minutes | Page within 5 minutes |
 | `PatchworkModerationQueueOldestItemHigh` | warning | oldest queued case above 15 minutes for 5 minutes | Respond within 15 minutes |

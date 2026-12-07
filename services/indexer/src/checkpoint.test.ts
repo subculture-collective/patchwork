@@ -362,9 +362,11 @@ describe('renderPrometheusRuntimeMetrics', () => {
                 outOfOrderFramesTotal: 6,
                 lagMilliseconds: 750,
                 lastAcknowledgedCursor: 7,
+                lastEventReceivedAtMs: 1_765_100_000_500,
             },
         );
 
+        expect(output).toContain('patchwork_event_source_last_event_received_timestamp_seconds{project="patchwork",service="indexer",component="spool",environment="development"} 1765100000.5');
         expect(output).toContain('patchwork_event_source_connected');
         expect(output).toContain('patchwork_event_source_connected{project="patchwork",service="indexer",component="spool",environment="development"} 0');
         expect(output).toContain('patchwork_event_source_lag_seconds{project="patchwork",service="indexer",component="spool",environment="development"} 0.75');

@@ -6,6 +6,21 @@ groups:
         for: 5m
         labels: { severity: critical, owner: patchwork-primary-on-call }
         annotations: { runbook_url: "docs/operations/incident-response.md#api-error-rate" }
+      - alert: PatchworkStagingNotReady
+        # Fires when the public readiness probe fails, or when the API's own
+        # container health check (every 10 s) keeps getting 503 from
+        # /health/ready. The second path works even where the indexer's
+        # metrics are not scraped.
+        expr: >-
+          max by (project, environment) (
+            1 - probe_success{job="blackbox-http",instance="https://patchwork.subcult.tv/api/health/ready"}
+            or (increase(patchwork_http_route_error_total{service="api",environment="staging",endpoint="/health/ready"}[5m]) > bool 5)
+          ) == 1
+        for: 5m
+        labels: { severity: critical, owner: patchwork-primary-on-call }
+        annotations:
+          summary: "Patchwork staging /api/health/ready has failed for 5 minutes"
+          runbook_url: "docs/operations/incident-response.md#indexer-disconnect-or-lag"
       - alert: PatchworkIndexerDisconnected
         expr: patchwork_event_source_connected{service="indexer",environment="staging"} == 0
         for: 2m

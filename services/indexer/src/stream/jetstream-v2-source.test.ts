@@ -20,7 +20,10 @@ describe('JetstreamV2EventSource', () => {
         kind: 'account', account: { did: 'did:plc:unrelated', active: true },
     }) as TypedEvent;
 
-    const reconnectSource = (replay: (options?: ReplayOpts) => AsyncGenerator<TypedEvent>) =>
+    const reconnectSource = (
+        replay: (options?: ReplayOpts) => AsyncGenerator<TypedEvent>,
+        idleTimeoutMs?: number,
+    ) =>
         new JetstreamV2EventSource({
             service: 'https://jetstream.us-east.bsky.network',
             apiKey: 'test-replay-key', collections: [collection],
@@ -29,8 +32,61 @@ describe('JetstreamV2EventSource', () => {
                 account: async () => undefined,
                 sync: async () => undefined,
             },
+            ...(idleTimeoutMs === undefined ? {} : { idleTimeoutMs }),
             createClient: () => ({ replay }) as Pick<Jetstream, 'replay'>,
         });
+
+    const untilAborted = (signal: AbortSignal | undefined) =>
+        new Promise<never>((_resolve, reject) => {
+            signal!.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+        });
+
+    it('drops a connection that goes quiet and replays from the last acknowledged cursor', async () => {
+        const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const cursors: (number | undefined)[] = [];
+        const source = reconnectSource(options => (async function* () {
+            cursors.push(options?.afterSeq);
+            if (cursors.length === 1) {
+                yield control(43);
+                // The TCP connection stays open but nothing more arrives.
+                await untilAborted(options?.signal);
+            }
+            yield control(44);
+        })(), 100);
+        const before = Date.now();
+        await source.start(42, async () => undefined);
+        try {
+            await waitFor(() => source.getMetrics().lastAcknowledgedCursor === 44);
+            expect(cursors).toEqual([42, 43]);
+            expect(source.getMetrics()).toMatchObject({ connectionsTotal: 2, reconnectsTotal: 1 });
+            expect(source.getMetrics().lastEventReceivedAtMs).toBeGreaterThanOrEqual(before);
+            expect(log).toHaveBeenCalledWith(expect.stringMatching(/received no event for \d+ s; dropping the connection/));
+            expect(log).not.toHaveBeenCalledWith('[indexer] Jetstream v2 replay stopped unexpectedly.', expect.anything());
+        } finally { await source.stop(); }
+    });
+
+    it('gives up on a connection that never delivers its first event', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const cursors: (number | undefined)[] = [];
+        const source = reconnectSource(options => (async function* () {
+            cursors.push(options?.afterSeq);
+            // A handshake that never completes yields nothing at all.
+            if (cursors.length === 1) await untilAborted(options?.signal);
+            yield control(43);
+        })(), 100);
+        await source.start(42, async () => undefined);
+        try {
+            expect(source.getMetrics().lastEventReceivedAtMs).toBeNull();
+            await waitFor(() => source.getMetrics().lastAcknowledgedCursor === 43);
+            expect(cursors).toEqual([42, 42]);
+        } finally { await source.stop(); }
+    });
+
+    it('rejects a non-positive idle timeout', () => {
+        expect(() => reconnectSource(async function* () { /* unused */ }, 0)).toThrow(RangeError);
+    });
 
     it('reconnects after failure from the last acknowledged cursor without skipping a failed handler', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => undefined);

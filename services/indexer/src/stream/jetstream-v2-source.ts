@@ -1,6 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import {
     Jetstream,
+    websocketTransport,
     type CollectionFilter,
     type JetstreamOpts,
     type TypedEvent,
@@ -39,8 +40,32 @@ interface JetstreamV2EventSourceOptions {
     collections: readonly string[];
     relevantDids?: readonly string[];
     controls: JetstreamV2ControlHandlers;
+    /**
+     * Drop the connection and replay from the last acknowledged cursor when no
+     * event arrives for this long. The stream carries network-wide account and
+     * identity events, so a healthy connection is never quiet for minutes.
+     */
+    idleTimeoutMs?: number;
     createClient?: (options: JetstreamOpts) => Pick<Jetstream, 'replay'>;
 }
+
+const DEFAULT_IDLE_TIMEOUT_MS = 120_000;
+
+// Do not log messages, request URLs, headers, or response bodies.
+const errorMetadata = (error: unknown): { name: string; code?: string } => {
+    const metadata: { name: string; code?: string } = {
+        name: error instanceof Error ? error.name : 'UnknownError',
+    };
+    if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        typeof error.code === 'string'
+    ) {
+        metadata.code = error.code;
+    }
+    return metadata;
+};
 
 export const sdkServiceUrl = (service: string): string => {
     const url = new URL(service);
@@ -62,6 +87,7 @@ const initialMetrics = (): EventSourceMetrics => ({
     outOfOrderFramesTotal: 0,
     lagMilliseconds: null,
     lastAcknowledgedCursor: null,
+    lastEventReceivedAtMs: null,
 });
 
 export const toAtEvent = (event: JetstreamCommitEvent): unknown => {
@@ -89,6 +115,19 @@ export class JetstreamV2EventSource implements AtEventSource {
     private task: Promise<void> | null = null;
     private readonly relevantDids: Set<string>;
     private readonly collections: ReadonlySet<string>;
+    private readonly idleTimeoutMs: number;
+    // The SDK redials dropped sockets on its own; log those so a quiet
+    // stream is never mistaken for a healthy one.
+    private readonly liveTransport = websocketTransport({
+        onConnect: () => console.log('[indexer] Jetstream v2 socket connected.'),
+        onDisconnect: () =>
+            console.warn('[indexer] Jetstream v2 socket disconnected.'),
+        onReconnect: (error, { attempt }) =>
+            console.warn('[indexer] Jetstream v2 socket redialling.', {
+                attempt,
+                ...errorMetadata(error),
+            }),
+    });
 
     constructor(private readonly options: JetstreamV2EventSourceOptions) {
         if (options.collections.length === 0) {
@@ -96,6 +135,10 @@ export class JetstreamV2EventSource implements AtEventSource {
         }
         this.relevantDids = new Set(options.relevantDids);
         this.collections = new Set(options.collections);
+        this.idleTimeoutMs = options.idleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS;
+        if (!(this.idleTimeoutMs > 0)) {
+            throw new RangeError('Jetstream v2 idleTimeoutMs must be > 0.');
+        }
     }
 
     async start(
@@ -122,20 +165,9 @@ export class JetstreamV2EventSource implements AtEventSource {
             },
         );
         void this.task.catch((error) => {
-            const metadata: { name: string; code?: string } = {
-                name: error instanceof Error ? error.name : 'UnknownError',
-            };
-            if (
-                typeof error === 'object' &&
-                error !== null &&
-                'code' in error &&
-                typeof error.code === 'string'
-            ) {
-                metadata.code = error.code;
-            }
             console.error(
                 '[indexer] Jetstream v2 replay stopped unexpectedly.',
-                metadata,
+                errorMetadata(error),
             );
         });
     }
@@ -167,27 +199,47 @@ export class JetstreamV2EventSource implements AtEventSource {
             this.metrics.connected = true;
             this.metrics.connectionsTotal += 1;
             if (this.metrics.connectionsTotal > 1) this.metrics.reconnectsTotal += 1;
+            // Each attempt gets its own signal so the idle watchdog can drop a
+            // connection (or a hung handshake) without stopping the source.
+            const attempt = new AbortController();
+            const forwardStop = () => attempt.abort();
+            signal.addEventListener('abort', forwardStop, { once: true });
+            const attemptStartedAt = Date.now();
+            let idleTimedOut = false;
+            const watchdog = setInterval(() => {
+                const quietMs =
+                    Date.now() -
+                    Math.max(attemptStartedAt, this.metrics.lastEventReceivedAtMs ?? 0);
+                if (idleTimedOut || quietMs < this.idleTimeoutMs) return;
+                idleTimedOut = true;
+                console.error(
+                    `[indexer] Jetstream v2 received no event for ${Math.round(quietMs / 1_000)} s; dropping the connection.`,
+                );
+                attempt.abort();
+            }, Math.max(10, Math.min(5_000, Math.floor(this.idleTimeoutMs / 4))));
             try {
-                await this.consume(client, onEvent, onControlCursor);
-                if (!signal.aborted) {
+                await this.consume(client, attempt.signal, onEvent, onControlCursor);
+                if (!signal.aborted && !idleTimedOut) {
                     console.error('[indexer] Jetstream v2 replay ended unexpectedly; reconnecting.');
                 }
             } catch (error) {
                 if (signal.aborted) return;
-                // Do not log messages, request URLs, headers, or response bodies.
-                const metadata: { name: string; code?: string } = {
-                    name: error instanceof Error ? error.name : 'UnknownError',
-                };
-                if (typeof error === 'object' && error !== null &&
-                    'code' in error && typeof error.code === 'string') {
-                    metadata.code = error.code;
+                if (!idleTimedOut) {
+                    console.error(
+                        '[indexer] Jetstream v2 replay stopped unexpectedly.',
+                        errorMetadata(error),
+                    );
                 }
-                console.error('[indexer] Jetstream v2 replay stopped unexpectedly.', metadata);
             } finally {
+                clearInterval(watchdog);
+                signal.removeEventListener('abort', forwardStop);
                 this.metrics.connected = false;
             }
             if (signal.aborted) return;
             if (this.metrics.lastAcknowledgedCursor !== priorCursor) retryDelayMs = 1_000;
+            console.warn(
+                `[indexer] Jetstream v2 reconnecting in ${retryDelayMs} ms from cursor ${this.metrics.lastAcknowledgedCursor ?? 0}.`,
+            );
             try {
                 await delay(retryDelayMs, undefined, { signal });
             } catch (error) {
@@ -200,6 +252,7 @@ export class JetstreamV2EventSource implements AtEventSource {
 
     private async consume(
         client: Pick<Jetstream, 'replay'>,
+        signal: AbortSignal,
         onEvent: AtEventHandler,
         onControlCursor?: AtCursorHandler,
     ): Promise<void> {
@@ -210,11 +263,13 @@ export class JetstreamV2EventSource implements AtEventSource {
                 (collection) => collection as CollectionFilter,
             ),
             kinds: ['commit', 'identity', 'account', 'sync'],
-            signal: this.abort!.signal,
+            signal,
+            liveTransport: this.liveTransport,
             onError: () => {
                 this.metrics.malformedFramesTotal += 1;
             },
         })) {
+            this.metrics.lastEventReceivedAtMs = Date.now();
             const prior = this.metrics.lastAcknowledgedCursor;
             if (prior !== null && event.seq <= prior) {
                 if (event.seq === prior) this.metrics.duplicateFramesTotal += 1;

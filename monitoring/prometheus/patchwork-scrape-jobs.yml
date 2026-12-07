@@ -17,3 +17,12 @@
         service: routing
         environment: staging
   metrics_path: /otp/actuators/prometheus
+
+# Add this target to the central blackbox-http job (module http_2xx); the
+# PatchworkStagingNotReady rule reads its probe_success.
+#   - targets: ['https://patchwork.subcult.tv/api/health/ready']
+#     labels:
+#       project: patchwork
+#       service: api
+#       host: nuc
+#       environment: staging

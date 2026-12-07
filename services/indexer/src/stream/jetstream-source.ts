@@ -40,6 +40,7 @@ const initialMetrics = (): EventSourceMetrics => ({
     outOfOrderFramesTotal: 0,
     lagMilliseconds: null,
     lastAcknowledgedCursor: null,
+    lastEventReceivedAtMs: null,
 });
 
 const isCommitFrame = (value: unknown): value is JetstreamCommitFrame => {
@@ -173,6 +174,7 @@ export class JetstreamEventSource implements AtEventSource {
                 resolve();
             });
             socket.on('message', data => {
+                this.metrics.lastEventReceivedAtMs = this.now();
                 this.messageChain = this.messageChain
                     .then(() => this.handleMessage(data))
                     .catch(() => {

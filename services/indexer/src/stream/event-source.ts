@@ -11,6 +11,8 @@ export interface EventSourceMetrics {
     outOfOrderFramesTotal: number;
     lagMilliseconds: number | null;
     lastAcknowledgedCursor: number | null;
+    /** Wall-clock time (ms) the source last received any event, or null. */
+    lastEventReceivedAtMs?: number | null;
 }
 
 export interface AtEventSource {

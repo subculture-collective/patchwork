@@ -142,6 +142,20 @@ the last durable cursor; prove that it resumes from that cursor and does not
 duplicate projections. Escalate if the source remains disconnected for ten
 minutes.
 
+`PatchworkStagingNotReady` fires when `/api/health/ready` has failed for five
+minutes. "Projection lag exceeds 300 seconds" means the indexer has stopped
+receiving Jetstream events. The indexer drops a Jetstream v2 connection that
+delivers no event for 120 seconds and replays from its last acknowledged
+cursor. Its log then shows `received no event for N s` and `reconnecting in N
+ms from cursor N`, and the SDK's own redials show as `socket disconnected` and
+`socket redialling`. `patchwork_event_source_last_event_received_timestamp_seconds`
+on the indexer's `/metrics` (port 4100 inside the container) gives the time of
+the last event. If the lag keeps growing with no reconnect in the log, the
+event handler itself is stuck: restart the indexer (on staging,
+`docker restart patchwork-staging-spool`). It resumes from the checkpoint and
+replays at roughly ten times real time; readiness returns once the lag is under
+30 seconds.
+
 ### Moderation queue age
 
 Inspect the oldest durable queued case, lease owner and expiry, retry time, and
