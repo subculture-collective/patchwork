@@ -21,8 +21,11 @@ const metersBetween = (a: Point, b: Point) => {
     return 2 * 6_371_000 * Math.asin(Math.min(1, Math.sqrt(h)));
 };
 
+type DriftCandidate = { disposition: string; fields: readonly string[]; reasons: readonly string[];
+    before: Point | null; after: Point };
+
 /** The drift in metres when coordinates are the only change and it is within tolerance. */
-function toleratedCoordinateDrift(candidate: Plan['candidates'][number]) {
+export function toleratedCoordinateDrift(candidate: DriftCandidate) {
     if (candidate.disposition !== 'review' || !candidate.before || candidate.fields.length === 0
         || candidate.fields.some(field => field !== 'latitude' && field !== 'longitude')
         || candidate.reasons.some(reason => reason !== 'non-contact-change')) return undefined;

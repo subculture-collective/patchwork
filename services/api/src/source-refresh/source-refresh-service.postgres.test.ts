@@ -44,25 +44,33 @@ async function seed(key: string) {
     return { uri, resource };
 }
 
+async function liveListing(uri: string): Promise<RefreshListing> {
+    const state = (await pool.query(`SELECT l.source_snapshot,l.source_url,l.source_retrieved_at,l.claimed_by_organization_id,l.listed,l.updated_at,
+        p.record_origin,p.contact,p.record_updated_at FROM public_resource_listings l
+        JOIN indexer_directory_resource_projections p ON p.uri=l.resource_uri WHERE l.resource_uri=$1`,[uri])).rows[0];
+    return { resourceUri:uri,sourceSnapshot:state.source_snapshot,sourceUrl:state.source_url,
+        sourceRetrievedAt:state.source_retrieved_at.toISOString(),recordOrigin:state.record_origin,contact:state.contact,
+        claimed:Boolean(state.claimed_by_organization_id),listed:state.listed,profileRevision:null,pendingCorrection:false,
+        recordUpdatedAt:state.record_updated_at.toISOString(),listingUpdatedAt:state.updated_at.toISOString() };
+}
+
+function fixtureRun(resources: unknown[], rawSha256: string) {
+    const catalog = { scope:{name:'CPL fixture',countyIds:['17031'],sourceUrl:source.url},
+        sources:{cpl:{...source,retrievedAt:'2026-09-19',sha256:rawSha256}}, resources };
+    const now = new Date('2026-09-19T18:00:00.000Z');
+    const manifest = { version:1 as const,publisher:'City of Chicago',datasetId:'integration-fixture',
+        requestUrl:source.apiUrl,responseUrl:source.apiUrl,retrievedAt:now.toISOString(),contentType:'application/json' as const,
+        etag:null,lastModified:null,rawSha256,rawBytes:100,rowCount:resources.length,normalizedSha256:hashRefreshValue(catalog) };
+    return { catalog, now, manifest };
+}
+
 async function prepare(key: string, hashCharacter: string) {
     const { uri, resource } = await seed(key);
     const rawSha256 = hashCharacter.repeat(64);
     const next = { ...resource, phone:'(312) 555-0199' };
-    const catalog = { scope:{name:'CPL fixture',countyIds:['17031'],sourceUrl:source.url},
-        sources:{cpl:{...source,retrievedAt:'2026-09-19',sha256:rawSha256}}, resources:[next] };
-    const state = (await pool.query(`SELECT l.source_snapshot,l.source_url,l.source_retrieved_at,l.claimed_by_organization_id,l.listed,l.updated_at,
-        p.record_origin,p.contact,p.record_updated_at FROM public_resource_listings l
-        JOIN indexer_directory_resource_projections p ON p.uri=l.resource_uri WHERE l.resource_uri=$1`,[uri])).rows[0];
-    const listing: RefreshListing = { resourceUri:uri,sourceSnapshot:state.source_snapshot,sourceUrl:state.source_url,
-        sourceRetrievedAt:state.source_retrieved_at.toISOString(),recordOrigin:state.record_origin,contact:state.contact,
-        claimed:Boolean(state.claimed_by_organization_id),listed:state.listed,profileRevision:null,pendingCorrection:false,
-        recordUpdatedAt:state.record_updated_at.toISOString(),listingUpdatedAt:state.updated_at.toISOString() };
-    const now = new Date('2026-09-19T18:00:00.000Z');
-    const preview = planPublicResourceRefresh(catalog,[listing],now);
+    const { catalog, now, manifest } = fixtureRun([next], rawSha256);
+    const preview = planPublicResourceRefresh(catalog,[await liveListing(uri)],now);
     expect(preview.candidates[0]!.disposition).toBe('contact-automation-candidate');
-    const manifest = { version:1 as const,publisher:'City of Chicago',datasetId:'integration-fixture',
-        requestUrl:source.apiUrl,responseUrl:source.apiUrl,retrievedAt:now.toISOString(),contentType:'application/json' as const,
-        etag:null,lastModified:null,rawSha256,rawBytes:100,rowCount:1,normalizedSha256:hashRefreshValue(catalog) };
     const persisted = await service.persistPreview('cpl',manifest,preview);
     const candidate = await pool.query('SELECT candidate_id FROM source_refresh_candidates WHERE run_id=$1',[persisted.runId]);
     return { uri, resource, next, catalog, preview, manifest, persisted, candidateId:candidate.rows[0].candidate_id as string };
@@ -134,6 +142,22 @@ describe('persistent source-refresh candidates and guarded contact application',
         expect(old).toMatchObject({status:'superseded',decision_details:{action:'superseded',supersededBy:current.candidate_id}});
         expect(current).toMatchObject({status:'pending'});
         expect(newer.candidates).toBe(1);
+    });
+
+    it('queues a coordinate move for review only beyond the renewal drift tolerance', async () => {
+        const persistMove = async (key: string, meters: number, hashCharacter: string) => {
+            const { uri, resource } = await seed(key);
+            const moved = { ...resource, latitude: resource.latitude + meters / (6_371_000 * Math.PI / 180) };
+            const { catalog, now, manifest } = fixtureRun([moved], hashCharacter.repeat(64));
+            const preview = planPublicResourceRefresh(catalog,[await liveListing(uri)],now);
+            expect(preview.candidates[0]).toMatchObject({ disposition:'review', fields:['latitude'], reasons:['non-contact-change'] });
+            const persisted = await service.persistPreview('cpl',manifest,preview);
+            const rows = await pool.query('SELECT resource_uri FROM source_refresh_candidates WHERE run_id=$1',[persisted.runId]);
+            return { uri, candidates: persisted.candidates, rows: rows.rows };
+        };
+        await expect(persistMove('drift-small',0.5,'2')).resolves.toMatchObject({ candidates:0, rows:[] });
+        const large = await persistMove('drift-large',1.5,'3');
+        expect(large).toMatchObject({ candidates:1, rows:[{ resource_uri:large.uri }] });
     });
 
     it('replays identical raw bytes fetched on a later date, but not a different normalization', async () => {

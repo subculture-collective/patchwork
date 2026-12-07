@@ -3,6 +3,7 @@ import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
 import { publicResourceSchema, publicResourceSourceSchema } from '../db/public-resource-catalog.js';
 import { hashRefreshValue } from '../db/public-resource-refresh.js';
+import { toleratedCoordinateDrift } from '../db/public-resource-renewal.js';
 import { PublicHttpError } from '../http/error-response.js';
 import { MAX_EVIDENCE_BYTES } from './evidence-storage.js';
 
@@ -137,7 +138,9 @@ export class SourceRefreshService {
         const manifest = manifestSchema.parse(manifestValue);
         const preview = previewSchema.parse(previewValue);
         const candidates = [
-            ...preview.candidates.filter(candidate => candidate.disposition !== 'unchanged'),
+            // Renewal treats coordinate drift within tolerance as unchanged, so it is not queued for review.
+            ...preview.candidates.filter(candidate => candidate.disposition !== 'unchanged'
+                && toleratedCoordinateDrift(candidate) === undefined),
             ...preview.missing.map(candidate => ({ ...candidate, fields: [], before: null, after: null, evidence: null, base: null })),
         ];
         if (new Set(candidates.map(candidate => candidate.resourceUri)).size !== candidates.length) {
