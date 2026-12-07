@@ -9,6 +9,18 @@
         environment: staging
   metrics_path: /metrics
 
+# The indexer (spool) feeds PatchworkIndexerDisconnected, PatchworkIndexerLagHigh
+# and PatchworkProjectionLagHigh. NUC publishes its port 4100 as 3026, and the
+# host guard admits only Dozor's Prometheus there.
+- job_name: patchwork-indexer
+  static_configs:
+    - targets: ['10.0.0.56:3026']
+      labels:
+        project: patchwork
+        service: indexer
+        environment: staging
+  metrics_path: /metrics
+
 - job_name: patchwork-routing
   static_configs:
     - targets: ['10.0.0.56:3080']
