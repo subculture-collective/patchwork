@@ -18,7 +18,7 @@ try {
     run('docker', ['run', '--detach', '--rm', '--name', container,
         '--tmpfs', '/var/lib/postgresql/data:rw,size=1g',
         '--publish', '127.0.0.1::5432', '--env', 'POSTGRES_DB=patchwork_test',
-        '--env', 'POSTGRES_HOST_AUTH_METHOD=trust', 'postgres:16-alpine'], process.env, true);
+        '--env', 'POSTGRES_HOST_AUTH_METHOD=trust', 'postgres:16-alpine', '-c', 'jit=off'], process.env, true);
     let ready = false;
     for (let attempt = 0; attempt < 30; attempt++) {
         if (spawnSync('docker', ['exec', container, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres'], { stdio: 'ignore' }).status === 0) {

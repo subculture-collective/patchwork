@@ -250,6 +250,7 @@ jobs:
           set -euo pipefail
           container=patchwork-ci-postgres
           # Disposable fixture data avoids contention on the runner disk.
+          # Staging's database role sets jit=off. With JIT, the discovery tests ran 5 to 10 times slower on busy runners.
           docker run --detach --name "$container" \
             --tmpfs /var/lib/postgresql/data:rw,size=1g \
             --publish 127.0.0.1:5432:5432 \
@@ -260,7 +261,7 @@ jobs:
             --health-interval 5s \
             --health-timeout 3s \
             --health-retries 20 \
-            postgres:16-alpine
+            postgres:16-alpine -c jit=off
           for attempt in $(seq 1 20); do
             status=$(docker inspect --format '{{.State.Health.Status}}' "$container")
             if [ "$status" = healthy ]; then break; fi

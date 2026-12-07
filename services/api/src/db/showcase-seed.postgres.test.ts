@@ -78,7 +78,7 @@ describe('buyer-ready showcase seed', () => {
                 )
             ).rows[0]?.count,
         ).toBe('1');
-    });
+    }, 15000);
 
     it('uses fictional, non-routable, approximate-only records and attributed public provenance', async () => {
         await seedBuyerReadyShowcase(pool);
