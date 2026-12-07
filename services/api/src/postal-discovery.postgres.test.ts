@@ -20,6 +20,8 @@ describe('ZIP discovery and sourced-resource claims',()=>{
         await importPublicResources(pool,{apply:true,maxNewPerState:5});
         expect((await pool.query('SELECT count(*)::integer AS count FROM public_resource_listings')).rows[0].count).toBe(preview.newResources);
         await importPublicResources(pool,{apply:true});
+        // The seed catalogs carry fixed retrieval dates; keep the listings inside their 90-day window on any run date.
+        await pool.query("UPDATE public_resource_listings SET source_retrieved_at=NOW()-interval '1 day',source_expires_at=NOW()+interval '89 days'");
     }, 60000);
     afterAll(async()=>pool.end());
     it('imports real resources without creating requests or claiming ownership',async()=>{
