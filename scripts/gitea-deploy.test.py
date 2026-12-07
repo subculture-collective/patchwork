@@ -39,6 +39,7 @@ set -euo pipefail
 [[ ${CURL_FAIL:-false} != true ]] || exit 22
 case "${!#}" in
   */branches/main) cat "$FIXTURES/branch.json" ;;
+  */commits\?sha=*) cat "$FIXTURES/history.json" ;;
   */status?limit=100) cat "$FIXTURES/status.json" ;;
   */actions/workflows/deploy-staging.yml/dispatches)
     [[ ${DISPATCH_FAIL:-false} != true ]] || exit 22
@@ -92,10 +93,36 @@ esac
         self.assertNotEqual(self.dispatch_result().returncode, 0)
         self.assertFalse((self.root / "dispatch-args.txt").exists())
 
-    def test_dispatch_refuses_superseded_main(self):
+    def test_dispatch_refuses_unrelated_main(self):
         (self.root / "branch.json").write_text(json.dumps({"commit": {"id": "b" * 40}}))
+        (self.root / "history.json").write_text(json.dumps([{"sha": "b" * 40}, {"sha": "c" * 40}]))
+        result = self.dispatch_result()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Source must be the current main commit", result.stderr)
+        self.assertFalse((self.root / "dispatch-args.txt").exists())
+
+    def test_dispatch_skips_superseded_commit(self):
+        (self.root / "branch.json").write_text(json.dumps({"commit": {"id": "b" * 40}}))
+        (self.root / "history.json").write_text(json.dumps([{"sha": "b" * 40}, {"sha": SHA}]))
+        result = self.dispatch_result()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Superseded", result.stdout)
+        self.assertFalse((self.root / "dispatch-args.txt").exists())
+        self.assertNotIn(self.env["GITEA_TOKEN"], result.stdout + result.stderr)
+
+    def test_dispatch_history_failure_is_not_success(self):
+        (self.root / "branch.json").write_text(json.dumps({"commit": {"id": "b" * 40}}))
+        (self.root / "history.json").write_text("<html>login</html>")
         self.assertNotEqual(self.dispatch_result().returncode, 0)
         self.assertFalse((self.root / "dispatch-args.txt").exists())
+
+    def test_dispatch_refuses_foreign_server_before_any_request(self):
+        self.env["GITHUB_SERVER_URL"] = "https://evil.test"
+        (self.root / "branch.json").write_text(json.dumps({"commit": {"id": "b" * 40}}))
+        (self.root / "history.json").write_text(json.dumps([{"sha": SHA}]))
+        self.executable(self.bin / "curl", "#!/bin/bash\ntouch \"$FIXTURES/curl-called\"\nexit 90\n")
+        self.assertNotEqual(self.dispatch_result().returncode, 0)
+        self.assertFalse((self.root / "curl-called").exists())
 
     def test_dispatch_api_failure_is_not_success(self):
         self.env["DISPATCH_FAIL"] = "true"

@@ -27,4 +27,20 @@ describe('database settings migration', () => {
         );
         expect(settings.rows.flatMap(row => row.setconfig)).toContain('jit=off');
     });
+
+    it('turns JIT off by default for every role in this database', async () => {
+        await pool.query(
+            await readFile(
+                new URL('./migrations/0051_disable_jit_for_database.sql', import.meta.url),
+                'utf8',
+            ),
+        );
+        const settings = await pool.query<{ setconfig: string[] }>(
+            `SELECT s.setconfig
+             FROM pg_db_role_setting s
+             JOIN pg_database d ON d.oid = s.setdatabase
+             WHERE s.setrole = 0 AND d.datname = current_database()`,
+        );
+        expect(settings.rows.flatMap(row => row.setconfig)).toContain('jit=off');
+    });
 });

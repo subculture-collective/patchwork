@@ -49,6 +49,21 @@ encryption, moderation-token, or database-secret fallbacks.
 Parity is enforced programmatically by `checkStagingParity()` in
 `packages/shared/src/staging.ts`.
 
+## Database settings
+
+JIT compilation makes the discovery queries 5 to 10 times slower, so the
+migrations turn it off: 0050 for the role that runs them, and 0051 as the
+default for every role in the database. 0051 can set that default only when
+the migrating role owns the database, which it does in both manifests. If
+production gives migrations and services separate roles and the migrating
+role does not own the database, 0051 logs a notice instead. Then run this as
+the database owner, and check it from a service connection:
+
+```sql
+ALTER DATABASE patchwork SET jit = off;
+-- New sessions only: from the runtime role, SHOW jit returns off.
+```
+
 ## Deployment workflow
 
 After both main push CI jobs pass, `CI / deploy-staging` dispatches
