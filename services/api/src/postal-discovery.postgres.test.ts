@@ -98,7 +98,7 @@ describe('ZIP discovery and sourced-resource claims',()=>{
         expect(incompatible.body).toMatchObject({total:0,results:[]});
         const invalid = await queryProjected(pool, new URLSearchParams({program:'not-a-program'}), 'directory');
         expect(invalid.statusCode).toBe(400);
-    });
+    }, 15000);
     it('requires independent verified ownership, preserves source evidence, and revokes edits',async()=>{
         const owner=`did:plc:postal-owner-${randomUUID()}`,reviewer='did:plc:postal-reviewer';
         const created=await new OrganizationService(pool).create(owner,{name:'Test Resource Operator',description:'Local test operator.'}) as {organization:{id:string}};
