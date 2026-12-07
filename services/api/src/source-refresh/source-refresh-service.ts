@@ -143,9 +143,12 @@ export class SourceRefreshService {
                 && toleratedCoordinateDrift(candidate) === undefined),
             ...preview.missing.map(candidate => ({ ...candidate, fields: [], before: null, after: null, evidence: null, base: null })),
         ];
-        if (new Set(candidates.map(candidate => candidate.resourceUri)).size !== candidates.length) {
+        const queued = new Set(candidates.map(candidate => candidate.resourceUri));
+        if (queued.size !== candidates.length) {
             fail('DUPLICATE_REFRESH_CANDIDATE', 'A refresh preview contains duplicate resource candidates.');
         }
+        // Evidence that matches the listing again settles any change still pending from an earlier run.
+        const settled = preview.candidates.map(candidate => candidate.resourceUri).filter(uri => !queued.has(uri));
         for (const candidate of candidates) {
             if (candidate.evidence && (candidate.evidence.sha256 !== manifest.rawSha256
                 || candidate.after?.sourceId !== sourceId)) {
@@ -189,6 +192,14 @@ export class SourceRefreshService {
                         decision_details=jsonb_build_object('action','superseded','supersededBy',$2::text)
                      WHERE resource_uri=$1 AND candidate_id<>$2 AND status='pending'`,
                     [candidate.resourceUri, candidateId],
+                );
+            }
+            if (settled.length) {
+                await client.query(
+                    `UPDATE source_refresh_candidates SET status='superseded',updated_at=NOW(),
+                        decision_details=jsonb_build_object('action','superseded','supersededByRun',$2::text)
+                     WHERE resource_uri=ANY($1::text[]) AND status='pending'`,
+                    [settled, runId],
                 );
             }
             await client.query('COMMIT');

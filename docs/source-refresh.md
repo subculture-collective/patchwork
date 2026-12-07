@@ -52,7 +52,9 @@ change is a coordinate move under 1 m (`COORDINATE_DRIFT_TOLERANCE_METERS`), wit
 no other review reason, also renews: publisher geocoders shift unchanged sites
 by centimetres between exports. The listing keeps its imported coordinates, and
 the audit event records `coordinateDriftMeters`. A persisted run does not queue
-that move for review either. A renewal moves
+that move for review either, and when a listing's evidence is unchanged or
+differs only by that drift, the run supersedes any candidate still pending for
+it from an earlier run. A renewal moves
 `source_retrieved_at`, `source_expires_at` and the record's
 `source_last_verified_at` to the new retrieval, and appends a
 `source-evidence-renewed` audit event with the source and catalog hashes. It

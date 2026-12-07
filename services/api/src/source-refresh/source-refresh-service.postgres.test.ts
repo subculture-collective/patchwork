@@ -144,20 +144,22 @@ describe('persistent source-refresh candidates and guarded contact application',
         expect(newer.candidates).toBe(1);
     });
 
-    it('queues a coordinate move for review only beyond the renewal drift tolerance', async () => {
-        const persistMove = async (key: string, meters: number, hashCharacter: string) => {
-            const { uri, resource } = await seed(key);
+    it('queues a coordinate move only beyond the renewal drift tolerance and settles it when the move shrinks', async () => {
+        const { uri, resource } = await seed('drift');
+        const listing = await liveListing(uri);
+        const persistMove = async (meters: number, hashCharacter: string) => {
             const moved = { ...resource, latitude: resource.latitude + meters / (6_371_000 * Math.PI / 180) };
             const { catalog, now, manifest } = fixtureRun([moved], hashCharacter.repeat(64));
-            const preview = planPublicResourceRefresh(catalog,[await liveListing(uri)],now);
+            const preview = planPublicResourceRefresh(catalog,[listing],now);
             expect(preview.candidates[0]).toMatchObject({ disposition:'review', fields:['latitude'], reasons:['non-contact-change'] });
-            const persisted = await service.persistPreview('cpl',manifest,preview);
-            const rows = await pool.query('SELECT resource_uri FROM source_refresh_candidates WHERE run_id=$1',[persisted.runId]);
-            return { uri, candidates: persisted.candidates, rows: rows.rows };
+            return service.persistPreview('cpl',manifest,preview);
         };
-        await expect(persistMove('drift-small',0.5,'2')).resolves.toMatchObject({ candidates:0, rows:[] });
-        const large = await persistMove('drift-large',1.5,'3');
-        expect(large).toMatchObject({ candidates:1, rows:[{ resource_uri:large.uri }] });
+        const large = await persistMove(1.5,'3');
+        expect(large.candidates).toBe(1);
+        const small = await persistMove(0.5,'2');
+        expect(small.candidates).toBe(0);
+        const rows = await pool.query('SELECT run_id,status,decision_details FROM source_refresh_candidates WHERE resource_uri=$1',[uri]);
+        expect(rows.rows).toEqual([{ run_id:large.runId, status:'superseded', decision_details:{ action:'superseded', supersededByRun:small.runId } }]);
     });
 
     it('replays identical raw bytes fetched on a later date, but not a different normalization', async () => {
