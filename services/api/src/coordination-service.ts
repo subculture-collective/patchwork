@@ -210,49 +210,59 @@ export class CoordinationService {
     constructor(private readonly pool: Pool) {}
 
     async updatePickup(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+        const client = await this.pool.connect();
+        try {
+            await client.query('BEGIN');
+            const result = await this.updatePickupInTransaction(client, actorDid, input, now);
+            await client.query('COMMIT');
+            return result;
+        } catch (error) { await client.query('ROLLBACK'); throw error; }
+        finally { client.release(); }
+    }
+
+    async updatePickupInTransaction(
+        client: PoolClient,
+        actorDid: string,
+        input: unknown,
+        now = new Date(),
+    ): Promise<Record<string, unknown>> {
         const parsed = z.discriminatedUnion('action', [
             z.object({action: z.literal('set-capacity'), requestUri: requestUriSchema, helperCapacity: z.number().int().min(1).max(20)}).strict(),
             z.object({action: z.literal('close'), requestUri: requestUriSchema}).strict(),
         ]).safeParse(input);
         if (!parsed.success) return invalid('INVALID_PICKUP', 'Choose a helper capacity between 1 and 20.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
-            const workflow = await this.loadWorkflow(client, parsed.data.requestUri, true);
-            if (workflow.requester_did !== actorDid) throw new PublicHttpError(403, 'PICKUP_FORBIDDEN', 'Only the requester may manage this pickup.');
-            if (workflow.post_type === 'offer') throw new PublicHttpError(409, 'PICKUP_NOT_FOR_OFFERS', 'An offer goes to one neighbor. Pickups with several helpers are for requests.');
-            await this.assertSafety(client, workflow, actorDid, ['open', 'triaged', 'assigned', 'in_progress']);
-            const counts = await client.query<{occupied: number; active: number}>(`SELECT count(*) FILTER (WHERE status IN ('active','completed'))::int AS occupied,
-                count(*) FILTER (WHERE status='active')::int AS active FROM coordination_connections WHERE request_uri=$1`, [workflow.post_uri]);
-            const {occupied, active} = counts.rows[0]!;
-            if (parsed.data.action === 'set-capacity') {
-                if (!workflow.pickup_configured && !['open','triaged'].includes(workflow.current_status))
-                    throw new PublicHttpError(409, 'LEGACY_ARRANGEMENT_ACTIVE', 'Finish the existing single-helper arrangement before configuring a pickup.');
-                if (parsed.data.helperCapacity < occupied) throw new PublicHttpError(409, 'CAPACITY_BELOW_COMMITMENTS', 'Capacity cannot be lower than committed places.');
-                await client.query(`UPDATE request_workflows SET helper_capacity=$2, pickup_configured=TRUE, updated_at=$3 WHERE post_uri=$1`,
-                    [workflow.post_uri, parsed.data.helperCapacity, now]);
-            } else {
-                if (!workflow.pickup_configured) throw new PublicHttpError(409, 'PICKUP_NOT_CONFIGURED', 'Configure this pickup first.');
-                if (active > 0) throw new PublicHttpError(409, 'PICKUP_HAS_ACTIVE_HELPERS', 'Complete or cancel every active arrangement before closing the pickup.');
-                await client.query(`UPDATE request_workflows SET current_status='resolved', updated_at=$2 WHERE post_uri=$1`, [workflow.post_uri, now]);
-                await client.query(`INSERT INTO request_transition_events (command_id,post_uri,actor_did,from_status,to_status,reason,occurred_at,actor_role)
-                    VALUES ($1,$2,$3,$4,'resolved','Requester closed pickup',$5,'requester')`, [randomUUID(),workflow.post_uri,actorDid,workflow.current_status,now]);
-                const pending = await client.query<OfferRow>(`UPDATE coordination_offers SET status='cancelled',decided_at=$2,updated_at=$2
-                    WHERE request_uri=$1 AND status='pending' RETURNING *`, [workflow.post_uri,now]);
-                for (const offer of pending.rows) {
-                    await this.recordEvent(client, {offerId:offer.offer_id,actorDid,action:'cancelled',previousStatus:'pending',nextStatus:'cancelled',summary:'Requester closed the pickup.',details:{requestUri:workflow.post_uri},now});
-                    await this.addInboxItem(client, {recipientDid:offer.offerer_did,type:'offer',title:'Offer closed',summary:'The requester closed this pickup.',
-                        actionUrl:'/inbox',sourceKey:`offer:${offer.offer_id}:cancelled`,metadata:{offerId:offer.offer_id},now});
-                }
+        const workflow = await this.loadWorkflow(client, parsed.data.requestUri, true);
+        if (workflow.requester_did !== actorDid) throw new PublicHttpError(403, 'PICKUP_FORBIDDEN', 'Only the requester may manage this pickup.');
+        if (workflow.post_type === 'offer') throw new PublicHttpError(409, 'PICKUP_NOT_FOR_OFFERS', 'An offer goes to one neighbor. Pickups with several helpers are for requests.');
+        await this.assertSafety(client, workflow, actorDid, ['open', 'triaged', 'assigned', 'in_progress']);
+        const counts = await client.query<{occupied: number; active: number}>(`SELECT count(*) FILTER (WHERE status IN ('active','completed'))::int AS occupied,
+            count(*) FILTER (WHERE status='active')::int AS active FROM coordination_connections WHERE request_uri=$1`, [workflow.post_uri]);
+        const {occupied, active} = counts.rows[0]!;
+        if (parsed.data.action === 'set-capacity') {
+            if (!workflow.pickup_configured && !['open','triaged'].includes(workflow.current_status))
+                throw new PublicHttpError(409, 'LEGACY_ARRANGEMENT_ACTIVE', 'Finish the existing single-helper arrangement before configuring a pickup.');
+            if (parsed.data.helperCapacity < occupied) throw new PublicHttpError(409, 'CAPACITY_BELOW_COMMITMENTS', 'Capacity cannot be lower than committed places.');
+            await client.query(`UPDATE request_workflows SET helper_capacity=$2, pickup_configured=TRUE, updated_at=$3 WHERE post_uri=$1`,
+                [workflow.post_uri, parsed.data.helperCapacity, now]);
+        } else {
+            if (!workflow.pickup_configured) throw new PublicHttpError(409, 'PICKUP_NOT_CONFIGURED', 'Configure this pickup first.');
+            if (active > 0) throw new PublicHttpError(409, 'PICKUP_HAS_ACTIVE_HELPERS', 'Complete or cancel every active arrangement before closing the pickup.');
+            await client.query(`UPDATE request_workflows SET current_status='resolved', updated_at=$2 WHERE post_uri=$1`, [workflow.post_uri, now]);
+            await client.query(`INSERT INTO request_transition_events (command_id,post_uri,actor_did,from_status,to_status,reason,occurred_at,actor_role)
+                VALUES ($1,$2,$3,$4,'resolved','Requester closed pickup',$5,'requester')`, [randomUUID(),workflow.post_uri,actorDid,workflow.current_status,now]);
+            const pending = await client.query<OfferRow>(`UPDATE coordination_offers SET status='cancelled',decided_at=$2,updated_at=$2
+                WHERE request_uri=$1 AND status='pending' RETURNING *`, [workflow.post_uri,now]);
+            for (const offer of pending.rows) {
+                await this.recordEvent(client, {offerId:offer.offer_id,actorDid,action:'cancelled',previousStatus:'pending',nextStatus:'cancelled',summary:'Requester closed the pickup.',details:{requestUri:workflow.post_uri},now});
+                await this.addInboxItem(client, {recipientDid:offer.offerer_did,type:'offer',title:'Offer closed',summary:'The requester closed this pickup.',
+                    actionUrl:'/inbox',sourceKey:`offer:${offer.offer_id}:cancelled`,metadata:{offerId:offer.offer_id},now});
             }
-            await client.query(`INSERT INTO operational_audit_events (command_id,actor_did,action,subject_uri,payload,occurred_at,retention_until)
-                VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7)`, [randomUUID(),actorDid,`pickup:${parsed.data.action}`,workflow.post_uri,
-                JSON.stringify({helperCapacity:parsed.data.action === 'set-capacity' ? parsed.data.helperCapacity : workflow.helper_capacity}),now,plusDays(now,365)]);
-            await client.query('COMMIT');
-            return {pickup: {requestUri:workflow.post_uri, helperCapacity:parsed.data.action === 'set-capacity' ? parsed.data.helperCapacity : workflow.helper_capacity,
-                configured:true,status:parsed.data.action === 'close' ? 'resolved' : workflow.current_status,occupied,active}};
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        }
+        await client.query(`INSERT INTO operational_audit_events (command_id,actor_did,action,subject_uri,payload,occurred_at,retention_until)
+            VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7)`, [randomUUID(),actorDid,`pickup:${parsed.data.action}`,workflow.post_uri,
+            JSON.stringify({helperCapacity:parsed.data.action === 'set-capacity' ? parsed.data.helperCapacity : workflow.helper_capacity}),now,plusDays(now,365)]);
+        return {pickup: {requestUri:workflow.post_uri, helperCapacity:parsed.data.action === 'set-capacity' ? parsed.data.helperCapacity : workflow.helper_capacity,
+            configured:true,status:parsed.data.action === 'close' ? 'resolved' : workflow.current_status,occupied,active}};
     }
 
     async createOffer(

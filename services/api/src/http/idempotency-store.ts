@@ -64,7 +64,7 @@ export class PostgresIdempotencyExecutor {
 
     execute(
         command: IdempotentCommand,
-        effect: () => Promise<IdempotentResponse>,
+        effect: (client: PoolClient) => Promise<IdempotentResponse>,
     ): Promise<IdempotentResponse> {
         const hash = requestHash(command.body);
         return withTransaction(this.pool, async client => {
@@ -120,7 +120,7 @@ export class PostgresIdempotencyExecutor {
                 return { statusCode: row.status_code, body: row.response_body };
             }
 
-            const response = await effect();
+            const response = await effect(client);
             await recordAuthoringReceipt(client, command, response);
             await client.query(
                 `UPDATE http_idempotency_commands

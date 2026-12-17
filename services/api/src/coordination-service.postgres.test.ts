@@ -1,6 +1,7 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import {lookupCountyArea} from '@patchwork/at-lexicons';
 import { readFile } from 'node:fs/promises';
+import { PostgresIdempotencyExecutor } from './http/idempotency-store.js';
 import { Pool } from 'pg';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { AccountPrivacyService } from './account-privacy-service.js';
@@ -268,6 +269,61 @@ describe('CoordinationService PostgreSQL boundary', () => {
             expect((await client.query('SELECT * FROM request_workflows')).rows).toEqual([{post_uri:'legacy',current_status:'assigned',assignment:{assigneeDid:'did:plc:legacy'},handoff:null,helper_capacity:1,pickup_configured:false}]);
             expect((await client.query('SELECT status FROM coordination_connections')).rows).toEqual([{status:'active'}]);
         } finally { await client.query('ROLLBACK'); client.release(); }
+    });
+
+    it('rolls back pickup writes before receipt persistence and replays close on one connection', async () => {
+        const single = new Pool({ connectionString: databaseUrl, max: 1, connectionTimeoutMillis: 1500 });
+        const service = new CoordinationService(single);
+        const executor = new PostgresIdempotencyExecutor(single);
+        const capacityKey = randomUUID();
+        const closeKey = randomUUID();
+        const capacity = { requestUri, action: 'set-capacity', helperCapacity: 2 };
+        const close = { requestUri, action: 'close' };
+        const run = (body: unknown, idempotencyKey: string, fail = false) =>
+            executor.execute({
+                actorDid: requesterDid, method: 'POST', pathname: '/coordination/pickups',
+                idempotencyKey, body,
+            }, async client => {
+                const result = await service.updatePickupInTransaction(client, requesterDid, body, pickupTime);
+                if (fail) throw new Error('before receipt');
+                return { statusCode: 200, body: result };
+            });
+        const snapshot = async () => (await single.query(`
+            SELECT helper_capacity, pickup_configured, current_status,
+                (SELECT status FROM coordination_offers WHERE request_uri = $1) AS offer,
+                (SELECT count(*)::int FROM coordination_offer_events) AS events,
+                (SELECT count(*)::int FROM activity_inbox_items) AS inbox,
+                (SELECT count(*)::int FROM request_transition_events) AS transitions,
+                (SELECT count(*)::int FROM operational_audit_events WHERE subject_uri = $1) AS audits,
+                (SELECT count(*)::int FROM http_idempotency_commands WHERE actor_did = $2) AS commands
+            FROM request_workflows WHERE post_uri = $1`, [requestUri, requesterDid])).rows[0];
+        try {
+            const initial = await snapshot();
+            await expect(run(capacity, capacityKey, true)).rejects.toThrow('before receipt');
+            expect(await snapshot()).toEqual(initial);
+            await run(capacity, capacityKey);
+            await service.createOffer(helperDid, { requestUri, note: null }, pickupTime);
+            const pending = await snapshot();
+            expect(pending).toMatchObject({ helper_capacity: 2, offer: 'pending' });
+            await expect(run(close, closeKey, true)).rejects.toThrow('before receipt');
+            expect(await snapshot()).toEqual(pending);
+
+            const original = await run(close, closeKey);
+            expect(await run(close, closeKey)).toEqual(original);
+            await expect(run(capacity, closeKey)).rejects.toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED' });
+            await single.query(`INSERT INTO account_deactivations
+                (did_hash, command_id, result, requested_at, retention_until)
+                VALUES ($1, 'pickup-deactivated', '{}', NOW(), NOW() + INTERVAL '1 year')`, [hash(requesterDid)]);
+            await expect(run(close, closeKey)).rejects.toMatchObject({ code: 'ACCOUNT_DEACTIVATED' });
+            expect(await snapshot()).toEqual({
+                ...pending, current_status: 'resolved', offer: 'cancelled',
+                events: pending.events + 1, inbox: pending.inbox + 1,
+                transitions: pending.transitions + 1, audits: pending.audits + 1,
+                commands: pending.commands + 1,
+            });
+        } finally {
+            await single.end();
+        }
     });
 
     it('preserves legacy defaults and validates requester-only bounded pickup capacity', async () => {
