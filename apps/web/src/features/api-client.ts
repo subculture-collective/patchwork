@@ -4039,6 +4039,7 @@ export interface OwnedRequestReceipt {
     sourceCid: string | null;
     sourceWrittenAt: string;
     publication: 'pending' | 'projected';
+    publicationState?: 'indexing' | 'sync_pending' | 'failed' | 'conflict' | 'projected';
 }
 export async function fetchAccountRequestsViaApi(page = 1, signal?: AbortSignal): Promise<ApiClientResult<PagedResult<OwnedRequestReceipt>>> {
     const result = await requestJson('/account/requests', new URLSearchParams({ page: String(page) }), signal);
