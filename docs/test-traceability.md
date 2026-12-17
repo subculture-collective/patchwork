@@ -116,6 +116,10 @@ audit actor came from the authenticated gateway header.
 `idempotency-store.postgres.test.ts` proves concurrent execute-once behavior,
 durable response replay after reconstruction, canonical payload matching, and
 conflicting-key rejection against PostgreSQL.
+`lifecycle-service.postgres.test.ts` forces PostgreSQL to reject the response
+receipt for a private transition. It checks that registration, history, audit,
+and receipt rows all roll back. A retry and replay on a one-connection pool
+return the same response and leave one transition and one audit event.
 `idempotent-request.test.ts` proves header validation and hostile body-command
 replacement. The lifecycle PostgreSQL HTTP restart test exercises the wired
 ledger, `record-client.test.ts` proves deterministic PDS create uses the same

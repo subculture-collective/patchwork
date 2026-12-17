@@ -4,20 +4,13 @@ import type { LifecycleService } from '../lifecycle-service.js';
 import { PublicHttpError, writeJsonResponse, writePublicError } from './error-response.js';
 import { readJsonBody } from './json-body.js';
 import type { AuthenticatedRequest } from './authenticated-request.js';
-import {
-    IdempotencyError,
-    type IdempotentResponse,
-} from './idempotency-store.js';
+import type { createIdempotentMutation } from './idempotent-mutation.js';
+import { IdempotencyError } from './idempotency-store.js';
 
 export interface LifecycleTransitionHandlerDependencies {
     service: LifecycleService;
     authenticate(request: IncomingMessage): Promise<AuthenticatedRequest>;
-    executeIdempotent(
-        request: IncomingMessage,
-        actorDid: string,
-        body: unknown,
-        effect: (commandBody: Record<string, unknown>) => Promise<IdempotentResponse>,
-    ): Promise<IdempotentResponse>;
+    executeIdempotent: ReturnType<typeof createIdempotentMutation>;
 }
 
 const writeJson = (
@@ -62,10 +55,11 @@ export const createLifecycleTransitionHandler = (
                     request,
                     authenticated.principal.did,
                     body,
-                    commandBody =>
+                    (commandBody, _key, client) =>
                         dependencies.service.transitionFromBody(
                             commandBody,
                             authenticated.principal.authorization,
+                            client,
                         ),
                 );
                 writeJson(response, result.statusCode, result.body);
