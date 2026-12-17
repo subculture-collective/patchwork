@@ -1,6 +1,11 @@
 groups:
   - name: patchwork-staging-critical
     rules:
+      - alert: PatchworkJobStale
+        expr: patchwork_job_stale{environment="staging"} == 1 or absent(patchwork_job_stale{environment="staging",task="notification"})
+        for: 5m
+        labels: { severity: warning, owner: patchwork-primary-on-call }
+        annotations: { runbook_url: "docs/operations/incident-response.md#job-freshness" }
       - alert: PatchworkApiErrorRateHigh
         expr: sum(rate(patchwork_sli_error_total{service="api",environment="staging"}[5m])) / clamp_min(sum(rate(patchwork_sli_request_total{service="api",environment="staging"}[5m])), 0.001) > 0.05
         for: 5m
