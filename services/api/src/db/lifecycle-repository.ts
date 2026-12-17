@@ -172,11 +172,16 @@ export interface LifecycleRepository {
     ): Promise<LifecycleTransitionOutcome>;
     assign(
         command: LifecycleAssignmentCommand,
+        transaction?: PoolClient,
     ): Promise<LifecycleAssignmentOutcome>;
     respondToAssignment(
         command: LifecycleAssignmentResponseCommand,
+        transaction?: PoolClient,
     ): Promise<LifecycleAssignmentResponseOutcome>;
-    completeHandoff(command: LifecycleHandoffCommand): Promise<LifecycleHandoffOutcome>;
+    completeHandoff(
+        command: LifecycleHandoffCommand,
+        transaction?: PoolClient,
+    ): Promise<LifecycleHandoffOutcome>;
     expireAssignment(
         command: LifecycleAssignmentExpiryCommand,
     ): Promise<LifecycleAssignmentExpiryOutcome>;
@@ -437,8 +442,9 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
 
     async assign(
         command: LifecycleAssignmentCommand,
+        transaction?: PoolClient,
     ): Promise<LifecycleAssignmentOutcome> {
-        return withTransaction(this.pool, async client => {
+        const apply = async (client: PoolClient): Promise<LifecycleAssignmentOutcome> => {
             const duplicate = await client.query<{
                 assignment_event_id: string | number;
                 assignment: AssignmentRecord;
@@ -555,13 +561,15 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
                 assignmentEventId: String(event.assignment_event_id),
                 assignment,
             };
-        });
+        };
+        return transaction ? apply(transaction) : withTransaction(this.pool, apply);
     }
 
     async respondToAssignment(
         command: LifecycleAssignmentResponseCommand,
+        transaction?: PoolClient,
     ): Promise<LifecycleAssignmentResponseOutcome> {
-        return withTransaction(this.pool, async client => {
+        const apply = async (client: PoolClient): Promise<LifecycleAssignmentResponseOutcome> => {
             const duplicate = await client.query<{
                 assignment_event_id: string | number;
                 assignment: AssignmentRecord;
@@ -683,13 +691,15 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
                 assignment,
                 currentStatus: nextStatus,
             };
-        });
+        };
+        return transaction ? apply(transaction) : withTransaction(this.pool, apply);
     }
 
     async completeHandoff(
         command: LifecycleHandoffCommand,
+        transaction?: PoolClient,
     ): Promise<LifecycleHandoffOutcome> {
-        return withTransaction(this.pool, async client => {
+        const apply = async (client: PoolClient): Promise<LifecycleHandoffOutcome> => {
             const duplicate = await client.query<{
                 handoff_event_id: string | number;
                 handoff: HandoffMetadata;
@@ -801,7 +811,8 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
                 handoff,
                 currentStatus: 'resolved',
             };
-        });
+        };
+        return transaction ? apply(transaction) : withTransaction(this.pool, apply);
     }
 
     async expireAssignment(

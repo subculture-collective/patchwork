@@ -53,7 +53,40 @@ function check(name: string, source: string) {
         if (ts.isCallExpression(node)) {
             const fn = ts.isPropertyAccessExpression(node.expression) ? node.expression.name : node.expression;
             if (ts.isIdentifier(fn) && ['executeIdempotent', 'executeIdempotentMutation',
-                'executeBodyIdempotentMutation', 'execute'].includes(fn.text)) count++;
+                'executeBodyIdempotentMutation', 'execute', 'executeProvider'].includes(fn.text)) {
+                count++;
+                if (fn.text === 'executeProvider') {
+                    if (name !== 'index.ts') throw new Error('Unexpected provider registration');
+                } else if (callbacks[name]) {
+                    const direct = fn.text === 'execute';
+                    const effect = node.arguments[direct ? 1 : 3];
+                    if (!effect || !ts.isArrowFunction(effect)) throw new Error('Expected inline command');
+                    const client = effect.parameters[direct ? 0 : 2]?.name;
+                    if (!client || !ts.isIdentifier(client)) throw new Error('Missing executor client');
+                    let forwarded = false;
+                    function inspect(child: ts.Node) {
+                        if (ts.isCallExpression(child)) {
+                            if (ts.isPropertyAccessExpression(child.expression) && child.expression.name.text === 'connect') {
+                                throw new Error('Independent checkout in local command');
+                            }
+                            const usesClient = child.arguments.some(arg => ts.isIdentifier(arg) && arg.text === clientName);
+                            if (usesClient) forwarded = true;
+                            if (ts.isPropertyAccessExpression(child.expression)) {
+                                const receiver = child.expression.expression;
+                                const service = ts.isIdentifier(receiver) ? receiver
+                                    : ts.isPropertyAccessExpression(receiver) ? receiver.name : undefined;
+                                if (service && /service$/i.test(service.text) && !usesClient) {
+                                    throw new Error('Unused executor client in ' + child.expression.name.text);
+                                }
+                            }
+                        }
+                        ts.forEachChild(child, inspect);
+                    }
+                    const clientName = client.text;
+                    inspect(effect.body);
+                    if (!forwarded) throw new Error('Unused executor client');
+                }
+            }
         }
         ts.forEachChild(node, visit);
     }
@@ -70,6 +103,16 @@ describe('HTTP command ownership', () => {
             check(name, readFileSync(path, 'utf8'));
         }
         expect(Object.keys(callbacks).filter(name => name !== 'index.ts' && !files.includes(name))).toEqual([]);
+    });
+
+    it('rejects local registrations that bypass the executor client', () => {
+        const register = (effect: string) => check('index.ts', `executeIdempotentMutation(req, did, body, ${effect})`);
+        expect(() => register('body => service.write(body)')).toThrow('Missing executor client');
+        expect(() => register('(body, key, client) => service.write(body)')).toThrow('Unused executor client');
+        expect(() => register('(body, key, client) => body.a ? service.a(client) : service.b()'))
+            .toThrow('Unused executor client in b');
+        expect(() => register('async (body, key, client) => (await pool.connect()).query("BEGIN")'))
+            .toThrow('Independent checkout');
     });
 
     it('rejects new paths, writes on read routes and unclassified callbacks', () => {
