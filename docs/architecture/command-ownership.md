@@ -16,7 +16,7 @@ The PostgreSQL inventory test checks receipt replay for every local executor pat
 
 | Paths | Owner | Effect | Lock and effect order | Recovery evidence or gap |
 | --- | --- | --- | --- | --- |
-| /coordination/pickups | CoordinationService | Local | Executor → workflow → commitments, inbox and audit on same client | coordination-service.postgres.test.ts covers receipt failure and single-connection replay |
+| /coordination/pickups | CoordinationService and PostgresLifecycleRepository.transition | Local | Capacity edits and acceptance count active and completed places after locking the workflow.  Both pickup close and lifecycle resolution lock the workflow, reject active helpers, cancel pending offers, record history and audit, and mark public sync pending on the command client. | coordination-service.postgres.test.ts compares both paths and covers receipt rollback and replay |
 | /coordination/offers /coordination/offer-decisions /coordination/connections | CoordinationService | Local | Executor → workflow or offer → connection and inbox | Gap #371, race the final place |
 | /coordination/matches /inbox/read /outcomes | CoordinationService | Local | Executor → coordination service writes, including moderation queue for flagged outcomes | Matching reads, inbox updates and outcome escalation use the executor client |
 | /coordination/windows /coordination/window-decisions | CoordinationSchedulingService | Local | Executor → connection or window → history and intents | Gap #372, interrupt receipt storage |
