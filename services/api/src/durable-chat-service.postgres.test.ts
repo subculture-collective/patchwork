@@ -1,3 +1,4 @@
+import { CoordinationService } from './coordination-service.js';
 import { randomUUID } from 'node:crypto';
 import { PostgresIdempotencyExecutor } from './http/idempotency-store.js';
 import { Pool } from 'pg';
@@ -45,6 +46,35 @@ describe('DurableChatService PostgreSQL boundary', () => {
     });
 
     afterAll(async () => pool.end());
+
+    it.each(['complete', 'block'])('rechecks both participants after %s and retry', async action => {
+        const chat = new DurableChatService(pool);
+        const coordination = new CoordinationService(pool);
+        const created = await chat.createConversation(requester, { kind: 'direct', connectionId }, baseline);
+        const conversationId = (created.conversation as { id: string }).id;
+        await chat.send(requester, { conversationId, clientMessageId: randomUUID(), body: 'Private' }, baseline);
+        expect((await chat.listMessages(helper, { conversationId })).messages).toHaveLength(1);
+        if (action === 'block') {
+            await pool.query(`INSERT INTO user_blocks (command_id,blocker_did,subject_did,created_at)
+                VALUES ('blocked',$1,$2,$3)`, [helper, requester, baseline]);
+        } else {
+            for (const actor of [requester, helper]) {
+                await coordination.transitionConnection(actor, { connectionId, action: 'complete' }, baseline);
+            }
+        }
+        for (const actor of [requester, helper]) {
+            const mine = await coordination.listMine(actor, baseline);
+            if (action === 'block') expect(mine).toMatchObject({ offers: [], connections: [] });
+            else expect(mine.connections).toMatchObject([{ id: connectionId, status: 'completed',
+                counterpartDid: actor === requester ? helper : requester }]);
+            expect(await chat.listConversations(actor)).toEqual({ conversations: [] });
+            for (const options of [{}, { before: 2 }]) {
+                await expect(chat.listMessages(actor, { conversationId, ...options })).rejects.toMatchObject({
+                    code: action === 'block' ? 'CHAT_PARTICIPANTS_BLOCKED' : 'CHAT_CONNECTION_INACTIVE',
+                });
+            }
+        }
+    });
 
     it('rolls back a failed send receipt and replays one private message on one connection', async () => {
         const single = new Pool({ connectionString: databaseUrl, max: 1, connectionTimeoutMillis: 1500 });

@@ -806,16 +806,24 @@ export class CoordinationService {
             `SELECT offer_id, request_uri, requester_did, offerer_did,
                     note, status, offered_at, expires_at, decided_at,
                     updated_at, (SELECT w.post_type FROM request_workflows w WHERE w.post_uri = request_uri) AS post_type
-             FROM coordination_offers
-             WHERE requester_did = $1 OR offerer_did = $1
+             FROM coordination_offers c
+             WHERE (requester_did = $1 OR offerer_did = $1)
+               AND NOT EXISTS (
+                   SELECT 1 FROM user_blocks b WHERE b.deleted_at IS NULL
+                     AND ((b.blocker_did=c.requester_did AND b.subject_did=c.offerer_did)
+                       OR (b.blocker_did=c.offerer_did AND b.subject_did=c.requester_did)))
              ORDER BY updated_at DESC, offer_id`,
             [actorDid],
         );
         const connections = await this.pool.query<ConnectionRow>(
             `SELECT connection_id, offer_id, request_uri, requester_did,
                     helper_did, status, accepted_at, completed_at, updated_at, (SELECT w.post_type FROM request_workflows w WHERE w.post_uri = request_uri) AS post_type
-             FROM coordination_connections
-             WHERE requester_did = $1 OR helper_did = $1
+             FROM coordination_connections c
+             WHERE (requester_did = $1 OR helper_did = $1)
+               AND NOT EXISTS (
+                   SELECT 1 FROM user_blocks b WHERE b.deleted_at IS NULL
+                     AND ((b.blocker_did=c.requester_did AND b.subject_did=c.helper_did)
+                       OR (b.blocker_did=c.helper_did AND b.subject_did=c.requester_did)))
              ORDER BY updated_at DESC, connection_id`,
             [actorDid],
         );
