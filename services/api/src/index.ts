@@ -434,6 +434,7 @@ export const createAidPostHandler = (
 const buildHttpServer = async (
     config: ReturnType<typeof loadApiConfig>,
     postgresPool: ReturnType<typeof createPostgresPool> | undefined,
+    signal: AbortSignal,
 ) => {
     if (postgresPool) {
         const projectionSchema = await postgresPool.query<{
@@ -1103,22 +1104,23 @@ const buildHttpServer = async (
     let paymentWebhookOldestPendingSeconds = 0;
     let paymentWebhookSweepFailuresTotal = 0;
     const paymentWebhookSignatureFailuresTotal = { platform: 0, connect: 0 };
-    let paymentWebhookSweepRunning = false;
+    let paymentJob: RetentionScheduler | undefined;
     let paymentEligibilityPauseFailuresTotal = 0;
     let paymentCommandsPending = 0;
     let paymentCommandsDeadLetters = 0;
     let paymentCommandsOldestPendingSeconds = 0;
 
     const runPaymentWebhookSweep = async (): Promise<void> => {
-        if (!paymentWebhookService || paymentWebhookSweepRunning) return;
-        paymentWebhookSweepRunning = true;
+        if (!paymentWebhookService) return;
         try {
             const result = await paymentWebhookService.runSweep();
+            if (signal.aborted) return;
             const eligibility = await organizationPaymentsService?.runEligibilitySweep();
             paymentEligibilityPauseFailuresTotal += eligibility?.failed ?? 0;
             if (eligibility && eligibility.paused + eligibility.failed > 0) {
                 console.log(JSON.stringify({ level: eligibility.failed > 0 ? 'warn' : 'info', event: 'payment_eligibility_sweep_completed', eligibility }));
             }
+            if (signal.aborted) return;
             const commands = await paymentLifecycleService?.runCommandSweep();
             if (commands && commands.completed + commands.retried + commands.deadLettered > 0) {
                 console.log(JSON.stringify({ level: commands.deadLettered > 0 ? 'warn' : 'info', event: 'payment_command_sweep_completed', commands }));
@@ -1147,8 +1149,6 @@ const buildHttpServer = async (
             console.error(
                 JSON.stringify({ level: 'error', event: 'payment_webhook_sweep_failed' }),
             );
-        } finally {
-            paymentWebhookSweepRunning = false;
         }
     };
 
@@ -1183,7 +1183,7 @@ const buildHttpServer = async (
                         }),
                     );
                 },
-                onRecorded: () => void runPaymentWebhookSweep(),
+                onRecorded: () => paymentJob?.trigger(),
             })
         :   undefined;
 
@@ -2710,6 +2710,7 @@ const buildHttpServer = async (
         if (postgresPool) {
             const retention = new PostgresRetentionService(postgresPool);
             schedule({
+                name: 'retention',
                 intervalMs: config.API_RETENTION_INTERVAL_SECONDS * 1_000,
                 enforce: async () => {
                     const result = await retention.enforce();
@@ -2736,6 +2737,7 @@ const buildHttpServer = async (
             });
             if (organizationService) {
                 schedule({
+                    name: 'organization',
                     intervalMs: 60 * 60 * 1_000,
                     enforce: async () => {
                         const result =
@@ -2760,6 +2762,7 @@ const buildHttpServer = async (
             }
             if (verificationCaseService) {
                 schedule({
+                    name: 'verification',
                     intervalMs: 60 * 60 * 1_000,
                     enforce: async () => {
                         const result =
@@ -2784,6 +2787,7 @@ const buildHttpServer = async (
             }
             if (coordinationService) {
                 schedule({
+                    name: 'coordination',
                     intervalMs: 60 * 60 * 1_000,
                     enforce: async () => {
                         const result =
@@ -2811,6 +2815,7 @@ const buildHttpServer = async (
             }
             if (durableGroupService) {
                 schedule({
+                    name: 'group',
                     intervalMs: 60 * 60 * 1_000,
                     enforce: async () => {
                         const result = await durableGroupService.runSweep();
@@ -2830,6 +2835,7 @@ const buildHttpServer = async (
             }
             if (durableChatService) {
                 schedule({
+                    name: 'chat',
                     intervalMs: 60 * 60 * 1_000,
                     enforce: async () => {
                         const result = await durableChatService.runSweep();
@@ -2849,6 +2855,7 @@ const buildHttpServer = async (
             }
             if (exactLocationSignalService) {
                 schedule({
+                    name: 'location',
                     intervalMs: 60 * 1_000,
                     enforce: async () => {
                         exactLocationSignalService.sweep();
@@ -2865,17 +2872,21 @@ const buildHttpServer = async (
             }
             if (attachmentService) {
                 schedule({
+                    name: 'attachment',
                     intervalMs:
                         config.API_ATTACHMENT_INTERVAL_SECONDS * 1_000,
                     enforce: async () => {
                         const scans = await attachmentService.runScanSweep();
+                        if (signal.aborted) return;
                         const lifecycle =
                             await attachmentService.runLifecycleReconciliation();
+                        if (signal.aborted) return;
                         const deletions =
                             await attachmentService.runDeletionSweep();
                         attachmentDeletionFailuresTotal += deletions.failed;
                         attachmentDeletionFailuresPending =
                             deletions.failedPending;
+                        if (signal.aborted) return;
                         const orphans =
                             await attachmentService.runOrphanReconciliation();
                         const event = {
@@ -2905,7 +2916,8 @@ const buildHttpServer = async (
                 });
             }
             if (paymentWebhookService) {
-                schedule({
+                paymentJob = schedule({
+                    name: 'payment',
                     intervalMs: config.API_PAYMENT_WEBHOOK_INTERVAL_SECONDS * 1_000,
                     // runPaymentWebhookSweep records its own failures.
                     enforce: runPaymentWebhookSweep,
@@ -2914,12 +2926,15 @@ const buildHttpServer = async (
             }
             if (notificationService) {
                 schedule({
+                    name: 'notification',
                     intervalMs:
                         config.API_NOTIFICATION_INTERVAL_SECONDS * 1_000,
                     enforce: async () => {
                         try { await savedDiscoveryService?.runDigestSweep(); } catch { console.error(JSON.stringify({level:'error',event:'saved_discovery_digest_failed'})); }
+                        if (signal.aborted) return;
                         const delivery =
-                            await notificationService.runDeliverySweep();
+                            await notificationService.runDeliverySweep(undefined, signal);
+                        if (signal.aborted) return;
                         const expired =
                             await notificationService.runRetentionSweep();
                             await resourceCorrectionService?.retain();
@@ -2961,7 +2976,12 @@ const buildHttpServer = async (
     return { server, startJobs };
 };
 
-const constructApi = async () => {
+const runtimeRole = (value = process.env.API_RUNTIME_ROLE ?? 'combined') => {
+    if (value === 'combined' || value === 'http' || value === 'jobs') return value;
+    throw new Error('API_RUNTIME_ROLE must be combined, http or jobs');
+};
+
+const constructApi = async (role: ReturnType<typeof runtimeRole>) => {
     const config = loadApiConfig();
 
     // Production startup guard — fail fast if misconfigured
@@ -2974,27 +2994,40 @@ const constructApi = async () => {
             ? createPostgresPool(databaseUrl)
             : undefined;
 
+    if (role === 'jobs' && !postgresPool) {
+        throw new Error('The jobs role requires PostgreSQL');
+    }
+    const controller = new AbortController();
     const jobs: RetentionScheduler[] = [];
+    let draining: Promise<void[]> | undefined;
+    const stopJobs = () => {
+        controller.abort();
+        return draining ??= Promise.all(jobs.map(job => job.stop()));
+    };
     let closing: Promise<void> | undefined;
     const closeResources = () => closing ??= (async () => {
-        await Promise.all(jobs.map(job => job.stop()));
+        await stopJobs();
         await postgresPool?.end();
     })();
 
     try {
-        const { server, startJobs } = await buildHttpServer(config, postgresPool);
+        const { server, startJobs } = await buildHttpServer(config, postgresPool, controller.signal);
         server.once('close', () => void closeResources());
         const shutdown = createGracefulShutdown({ server, closeResources });
         let disposal: Promise<void> | undefined;
-        const dispose = () => disposal ??= server.listening ? shutdown() : closeResources();
+        const dispose = () => {
+            void stopJobs();
+            return disposal ??= server.listening ? shutdown() : closeResources();
+        };
         return {
             server: Object.assign(server, { dispose }),
             start() {
-                startJobs(options => {
-                    const job = startRetentionScheduler(options);
+                if (role !== 'http') startJobs(options => {
+                    const job = startRetentionScheduler({ ...options, keepAlive: role === 'jobs' });
                     jobs.push(job);
                     return job;
                 });
+                if (role === 'jobs') return;
                 server.listen(config.API_PORT, config.API_HOST, () => {
                     console.log(
                         `[api] listening on http://${config.API_HOST}:${config.API_PORT} (contracts=${CONTRACT_VERSION}, datasource=${config.API_DATA_SOURCE})`,
@@ -3008,10 +3041,10 @@ const constructApi = async () => {
     }
 };
 
-export const createApiServer = async () => (await constructApi()).server;
+export const createApiServer = async () => (await constructApi('http')).server;
 
 export const startApiServer = async () => {
-    const api = await constructApi();
+    const api = await constructApi(runtimeRole());
     try {
         api.start();
         return api.server;
@@ -3027,6 +3060,13 @@ const isExecutedDirectly =
 
 if (isExecutedDirectly) {
     const server = await startApiServer();
-    process.once('SIGTERM', () => void server.dispose());
-    process.once('SIGINT', () => void server.dispose());
+    const shutdown = () => {
+        const deadline = setTimeout(() => {
+            console.error('[api] shutdown timed out');
+            process.exit(1);
+        }, 35_000);
+        void server.dispose().finally(() => clearTimeout(deadline));
+    };
+    process.once('SIGTERM', shutdown);
+    process.once('SIGINT', shutdown);
 }

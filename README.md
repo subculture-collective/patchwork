@@ -100,6 +100,29 @@ Copy `.env.example` to `.env`. The main groups of settings are:
   `PATCHWORK_GENERAL_FUND_*`.
 - **Web app:** `VITE_API_BASE_URL`, `VITE_MAP_TILE_URL`.
 
+### Run HTTP and jobs separately
+
+The API defaults to `API_RUNTIME_ROLE=combined`. It listens for HTTP requests
+and starts each configured scheduler once. To split a local PostgreSQL setup,
+stop the combined process first. Run these commands in separate terminals
+with the same exported API configuration and database.
+
+```sh
+API_RUNTIME_ROLE=http npm run start --workspace @patchwork/api
+API_RUNTIME_ROLE=jobs npm run start --workspace @patchwork/api
+```
+
+The HTTP process records webhooks without processing them. The jobs process
+opens no listener and polls for payments, notifications and digests. It also
+runs attachment work, expiry sweeps and retention. Keep one jobs process.
+Use `http` or `combined` for the Compose API service because its health check
+requires an HTTP listener.
+
+SIGTERM and SIGINT stop scheduling and let active work drain. The process
+exits with status 1 if shutdown takes longer than 35 seconds. Allow more
+than 35 seconds before forcing a stop. To roll back, stop both processes,
+wait for them to exit, then restart one API with `API_RUNTIME_ROLE` unset.
+
 ## Deploy
 
 `docker-compose.yml` runs the production stack: the web app (nginx serving the

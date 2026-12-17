@@ -1,3 +1,4 @@
+import { Pool } from 'pg';
 import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -9,6 +10,7 @@ const webPushMock = vi.hoisted(() => ({
 vi.mock('web-push', () => ({ default: webPushMock }));
 
 import {
+    DurableNotificationService,
     HttpEmailProvider,
     VapidPushProvider,
     localizedNotificationCopy,
@@ -175,4 +177,22 @@ describe('notification delivery providers', () => {
             errorCode: 'push-http-410',
         });
     });
+});
+
+it('finishes the current notification without claiming another during shutdown', async () => {
+    const controller = new AbortController();
+    const query = vi.fn()
+        .mockResolvedValueOnce({ rows: [] })
+        .mockImplementationOnce(async () => {
+            controller.abort();
+            return { rows: [{ eligible: false, attempt_count: 1 }] };
+        })
+        .mockResolvedValueOnce({ rowCount: 1 });
+    const service = new DurableNotificationService(Object.assign(new Pool(), { query }));
+    vi.spyOn(service, 'ingestModerationUrgentEvents').mockResolvedValue(0);
+    vi.spyOn(service, 'materializeChannels').mockResolvedValue(0);
+    expect(await service.runDeliverySweep(50, controller.signal)).toMatchObject({
+        processed: 1, lostLeases: 0,
+    });
+    expect(query).toHaveBeenCalledTimes(3);
 });

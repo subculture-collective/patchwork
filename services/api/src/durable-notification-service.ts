@@ -940,6 +940,7 @@ export class DurableNotificationService {
 
     async runDeliverySweep(
         batchSize = 50,
+        signal?: AbortSignal,
     ): Promise<{ processed: number; delivered: number; failed: number; lostLeases: number }> {
         await this.ingestModerationUrgentEvents();
         await this.materializeChannels();
@@ -956,7 +957,7 @@ export class DurableNotificationService {
         let delivered = 0;
         let failed = 0;
         let lostLeases = 0;
-        while (processed < batchSize) {
+        while (!signal?.aborted && processed < batchSize) {
             const delivery = await this.claimDelivery();
             if (!delivery) break;
             processed++;

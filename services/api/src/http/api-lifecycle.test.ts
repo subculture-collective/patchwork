@@ -1,3 +1,4 @@
+import { AttachmentService } from '../attachment-service.js';
 import { Server } from 'node:http';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApiServer, startApiServer } from '../index.js';
@@ -68,7 +69,18 @@ it('isolates HTTP configuration and closes each listener independently', async (
     }
 });
 
-it('starts each configured job once and stops all jobs before ending the pool', async () => {
+it.each(['combined', 'jobs', 'http', undefined])('starts and drains the configured inventory for %s', async role => {
+    vi.stubEnv('API_RUNTIME_ROLE', role);
+    vi.spyOn(AttachmentService.prototype, 'ensureReady').mockResolvedValue(undefined);
+    vi.stubEnv('STRIPE_SECRET_KEY', 'sk_test_example');
+    vi.stubEnv('STRIPE_WEBHOOK_SECRET', 'whsec_platform');
+    vi.stubEnv('STRIPE_CONNECT_WEBHOOK_SECRET', 'whsec_connect');
+    vi.stubEnv('ATTACHMENT_OBJECT_ENDPOINT', 'http://localhost:9000');
+    vi.stubEnv('ATTACHMENT_OBJECT_BUCKET', 'test');
+    vi.stubEnv('ATTACHMENT_OBJECT_ACCESS_KEY', 'example');
+    vi.stubEnv('ATTACHMENT_OBJECT_SECRET_KEY', 'example');
+    vi.stubEnv('ATTACHMENT_SIGNING_KEY', 'x'.repeat(64));
+    vi.stubEnv('ATTACHMENT_CLAMD_HOST', 'localhost');
     vi.stubEnv('ATPROTO_SERVICE_DID', 'did:example:startup');
     vi.stubEnv('API_PUBLIC_ORIGIN', 'https://patchwork.test');
     vi.stubEnv('API_DATA_SOURCE', 'postgres');
@@ -103,12 +115,28 @@ it('starts each configured job once and stops all jobs before ending the pool', 
     });
     const listen = vi.spyOn(Server.prototype, 'listen').mockReturnThis();
     const server = await startApiServer();
-    expect(listen).toHaveBeenCalledOnce();
-    expect(schedule).toHaveBeenCalledTimes(8);
+    expect(listen).toHaveBeenCalledTimes(role === 'jobs' ? 0 : 1);
+    const inventory = [
+        'retention', 'organization', 'verification', 'coordination', 'group',
+        'chat', 'location', 'attachment', 'payment', 'notification',
+    ];
+    expect(schedule.mock.calls).toEqual(role === 'http' ? [] :
+        inventory.map(name => [expect.objectContaining({ name, keepAlive: role === 'jobs' })]));
     await Promise.all([server.dispose(), server.dispose()]);
     expect(pool.end).toHaveBeenCalledOnce();
     for (const { value } of schedule.mock.results) {
         expect(value.stop).toHaveBeenCalledOnce();
         expect(value.stop).toHaveBeenCalledBefore(pool.end);
     }
+});
+
+it('rejects invalid roles and jobs without a database', async () => {
+    vi.stubEnv('API_RUNTIME_ROLE', 'job');
+    vi.stubEnv('ATPROTO_SERVICE_DID', 'did:example:startup');
+    vi.stubEnv('API_PUBLIC_ORIGIN', 'https://patchwork.test');
+    await expect(startApiServer()).rejects.toThrow('API_RUNTIME_ROLE');
+    vi.stubEnv('API_RUNTIME_ROLE', 'jobs');
+    vi.stubEnv('API_DATA_SOURCE', 'fixture');
+    await expect(startApiServer()).rejects.toThrow('requires PostgreSQL');
+    expect(schedule).not.toHaveBeenCalled();
 });
