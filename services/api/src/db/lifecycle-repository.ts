@@ -970,7 +970,18 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
                  WHERE command_id = $1 AND action = 'request.public_status_synced'`,
                 [command.commandId],
             );
-            if (duplicate.rows[0]) return { applied: false };
+            if (duplicate.rows[0]) {
+                // A fresh reconciliation marks even an unchanged CID pending.
+                // Restore its confirmed state without replaying an older version.
+                await client.query(
+                    `UPDATE request_workflows
+                     SET public_sync_state = 'synced', public_sync_error_code = NULL
+                     WHERE post_uri = $1 AND public_status = $2 AND public_cid = $3
+                       AND public_sync_state = 'pending' AND public_sync_attempted_at = $4`,
+                    [command.postUri, command.publicStatus, command.publicCid, command.occurredAt],
+                );
+                return { applied: false };
+            }
 
             const updated = await client.query(
                 `UPDATE request_workflows
