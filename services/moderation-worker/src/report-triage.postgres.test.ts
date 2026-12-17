@@ -1,5 +1,7 @@
 import { once } from 'node:events';
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+
+afterEach(() => { vi.unstubAllEnvs(); });
 
 const start = async () => {
     vi.resetModules();
@@ -41,6 +43,9 @@ const start = async () => {
 it.each(['upheld', 'rejected'])(
     'retains %s decisions through concurrent evidence, replay and HTTP restart',
     async (outcome) => {
+        vi.stubEnv('NODE_ENV', 'test');
+        vi.stubEnv('ATPROTO_SERVICE_DID', 'did:example:moderation-test');
+        vi.stubEnv('DATABASE_URL', process.env.TEST_DATABASE_URL);
         vi.stubEnv('MODERATION_SERVICE_TOKEN', 'test-service-credential');
         const subjectUri = `at://did:plc:alice/app.patchwork.aid.post/triage-${outcome}`;
         let worker = await start();
@@ -127,7 +132,6 @@ it.each(['upheld', 'rejected'])(
             );
         } finally {
             await worker.close();
-            vi.unstubAllEnvs();
         }
     },
 );
