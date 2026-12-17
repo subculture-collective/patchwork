@@ -66,3 +66,21 @@ minimum-API device, release signing or store distribution was qualified.
 Interactive shared-device review also confirmed launch, About navigation and
 readable system-bar icons in light and dark appearance. The device was returned
 to light appearance and the task's Device panel session was closed.
+
+## Member response decoder
+
+Run the JVM tests with JDK 21 and the Android SDK described above.
+
+```sh
+apps/android/gradlew -p apps/android --no-daemon --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process :app:testDebugUnitTest :app:testStagingUnitTest
+```
+
+`MemberDecoderTest` wraps the shared JSON fixtures in OkHttp responses and
+passes them through `decodeMember`. It checks publication states and deletion,
+active and completed connections, nullable message fields, HTTP 401 and 409,
+unknown states and missing required fields. Invalid responses return a fixed
+result without logging the payload or parser exception. The shell has no
+member readback screen yet. These tests require no device or live session.
+
+CI runs on changes under `packages/mobile-contracts/` and checks both JUnit
+reports for missing suites and skipped cases.
