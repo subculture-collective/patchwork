@@ -6,7 +6,7 @@ import {
     type SharedAidDiscoveryQuery,
 } from './discovery-filters.js';
 import { haversineDistanceMeters } from './geo-utils.js';
-import { PUBLIC_MIN_PRECISION_KM } from '@patchwork/shared';
+import { PUBLIC_MIN_PRECISION_KM } from '@patchwork/shared/client';
 // ---------------------------------------------------------------------------
 // Local reputation types (avoids cross-workspace runtime import issues)
 // ---------------------------------------------------------------------------

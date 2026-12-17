@@ -1,7 +1,7 @@
 import {
     meetsRoleLevel,
     type PlatformRole,
-} from '@patchwork/shared';
+} from '@patchwork/shared/client';
 
 export const publicRoutes = [
     '/map',

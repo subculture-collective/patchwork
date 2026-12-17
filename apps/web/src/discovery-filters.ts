@@ -1,4 +1,4 @@
-import { resourceServices, resourcePrograms, type ResourceProgram, type ResourceService } from '@patchwork/shared';
+import { resourceServices, resourcePrograms, type ResourceProgram, type ResourceService } from '@patchwork/shared/client';
 import { lookupPostalArea } from '@patchwork/at-lexicons';
 import {
     MAXIMUM_DISCOVERY_RADIUS_METERS,

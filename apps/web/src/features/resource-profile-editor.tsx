@@ -3,7 +3,7 @@ import {
     type ResourceProfile,
     type ResourceServiceProfile,
     type ResourceEvidence,
-} from '@patchwork/shared';
+} from '@patchwork/shared/client';
 import { useLocale } from '../i18n';
 import { Button } from '../components/Button';
 

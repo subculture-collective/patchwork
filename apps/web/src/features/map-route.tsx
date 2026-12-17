@@ -5,7 +5,7 @@ import { haversineDistanceMeters } from '../geo-utils';
 import { nearbyResourceIntent, serializeDiscoveryFilterState } from '../discovery-filters';
 import { useMapSelection } from './use-map-selection';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { DiscoveryMapAggregates } from '@patchwork/shared';
+import type { DiscoveryMapAggregates } from '@patchwork/shared/client';
 import type { DiscoveryFilterState, AidStatus } from '../discovery-filters';
 import type { ChatEntrySurface } from '../chat-ux';
 import type { FeedRecordEnvelope } from './discovery-runtime';

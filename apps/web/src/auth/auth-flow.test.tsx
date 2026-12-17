@@ -18,7 +18,7 @@ import { SignupPage } from './SignupPage.js';
 import {
     CURRENT_POLICY_VERSION,
     requiredPolicyDocuments,
-} from '@patchwork/shared';
+} from '@patchwork/shared/client';
 
 const originalFetch = globalThis.fetch;
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean })

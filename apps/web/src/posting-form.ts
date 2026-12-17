@@ -4,7 +4,7 @@ import {
     lookupCountyArea,
     type AidPostRecord,
 } from '@patchwork/at-lexicons';
-import { PUBLIC_MIN_PRECISION_KM } from '@patchwork/shared';
+import { PUBLIC_MIN_PRECISION_KM } from '@patchwork/shared/client';
 
 export const aidPostingCategories = [
     'food',

@@ -1,4 +1,4 @@
-import { resourceServices, resourceServiceLabels, resourcePrograms, resourceProgramLabels } from '@patchwork/shared';
+import { resourceServices, resourceServiceLabels, resourcePrograms, resourceProgramLabels } from '@patchwork/shared/client';
 import { aidPostTypes, directoryCategories } from '../discovery-filters';
 import { useEffect, useState } from 'react';
 import { nearbyResourceIntent } from '../discovery-filters';

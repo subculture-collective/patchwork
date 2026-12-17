@@ -12,6 +12,7 @@
     "include": [
         "src",
         "vite.config.ts",
+        "client-boundary.ts",
         "../../packages/shared/src"
     ]
 }

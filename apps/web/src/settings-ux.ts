@@ -7,7 +7,7 @@ import {
     type PrivacyLevel,
     type SettingsChangeAudit,
     type UserSettings,
-} from '@patchwork/shared';
+} from '@patchwork/shared/client';
 
 // ---------------------------------------------------------------------------
 // Section model
