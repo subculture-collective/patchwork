@@ -126,48 +126,33 @@ describe('core operational PostgreSQL state', () => {
             auditRetentionUntil: '2027-07-11T02:01:00.000Z',
         };
 
-        await lifecycle.markPublicStatusSyncPending({
-            postUri: syncUri,
-            actorDid: 'did:plc:alice',
-            publicStatus: 'in-progress',
-            occurredAt: '2026-07-11T02:00:30.000Z',
-        });
-        await expect(lifecycle.get(syncUri)).resolves.toMatchObject({
-            publicSyncState: 'pending',
-        });
+        const first = await lifecycle.markPublicStatusSyncPending(command);
         await lifecycle.markPublicStatusSyncFailed({
-            postUri: syncUri,
-            actorDid: 'did:plc:alice',
-            publicStatus: 'in-progress',
-            occurredAt: '2026-07-11T02:00:45.000Z',
-            errorCode: 'PDS_UNAVAILABLE',
+            ...command, attemptId: first!.attemptId, errorCode: 'PDS_UNAVAILABLE',
         });
-        await expect(lifecycle.get(syncUri)).resolves.toMatchObject({
-            publicSyncState: 'failed',
-            publicSyncErrorCode: 'PDS_UNAVAILABLE',
-        });
-
-        await expect(lifecycle.recordPublicStatusSync(command)).resolves.toEqual({
-            applied: true,
-        });
-        await expect(
-            new PostgresLifecycleRepository(pool).recordPublicStatusSync(command),
-        ).resolves.toEqual({ applied: false });
-        await expect(lifecycle.get(syncUri)).resolves.toMatchObject({
-            publicStatus: 'in-progress',
-            publicCid: 'bafy-synced',
-            publicSyncedAt: '2026-07-11T02:01:00.000Z',
-            publicSyncState: 'synced',
-        });
-
-        const later = '2026-07-11T02:02:00.000Z';
-        await lifecycle.markPublicStatusSyncPending({ ...command, occurredAt: later });
-        await lifecycle.recordPublicStatusSync(command);
         expect(await lifecycle.get(syncUri)).toMatchObject({
-            publicSyncState: 'pending',
-            publicSyncAttemptedAt: later,
+            publicSyncState: 'failed', publicSyncErrorCode: 'PDS_UNAVAILABLE',
         });
-        await lifecycle.recordPublicStatusSync({ ...command, occurredAt: later });
+
+        const start = async () => ({
+            ...command, attemptId: (await lifecycle.markPublicStatusSyncPending(command))!.attemptId,
+        });
+        const older = await start();
+        const newer = await start();
+        expect(await lifecycle.recordPublicStatusSync(newer)).toEqual({ applied: true });
+        const restarted = new PostgresLifecycleRepository(pool);
+        expect(await restarted.recordPublicStatusSync({
+            ...older, commandId: 'late-success', publicCid: 'late-cid',
+        })).toMatchObject({ stale: true });
+        await restarted.markPublicStatusSyncFailed({ ...older, errorCode: 'PDS_UNAVAILABLE' });
+        expect(await lifecycle.get(syncUri)).toMatchObject({
+            publicStatus: 'in-progress', publicCid: 'bafy-synced',
+            publicSyncedAt: command.occurredAt, publicSyncState: 'synced',
+        });
+        const retry = await start();
+        expect(await lifecycle.recordPublicStatusSync(newer)).toMatchObject({ stale: true });
+        expect((await lifecycle.get(syncUri))?.publicSyncState).toBe('pending');
+        expect(await lifecycle.recordPublicStatusSync(retry)).toEqual({ applied: false });
         expect((await lifecycle.get(syncUri))?.publicSyncState).toBe('synced');
     });
 

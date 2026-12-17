@@ -21,6 +21,15 @@ export async function recordAuthoringReceipt(client: PoolClient, command: Idempo
     if (command.method !== 'POST' && command.method !== 'PUT') return;
     const result = sourceResult.parse(response.body);
     if (!result.uri.startsWith(`at://${command.actorDid}/app.patchwork.aid.post/`)) throw new Error('Authoring receipt owner mismatch');
+    if (command.pathname === '/at/aid-posts/status/reconcile') {
+        // Another reconciliation can finish between the checkpoint and this transaction.
+        const current = await client.query(
+            `SELECT 1 FROM request_workflows WHERE post_uri = $1 AND public_cid = $2
+             AND public_status = $3 AND public_sync_state = 'synced' FOR UPDATE`,
+            [result.uri, result.cid, result.record.status],
+        );
+        if (!current.rowCount) return;
+    }
     if (command.method === 'POST' && command.pathname === '/at/aid-posts') {
         const privateStatus = { open: 'open', 'in-progress': 'in_progress', resolved: 'resolved', closed: 'archived' }[result.record.status];
         await client.query(`INSERT INTO request_workflows (post_uri, requester_did, current_status,

@@ -130,6 +130,7 @@ export interface LifecycleDeletionOutcome {
 }
 
 export interface PublicStatusSyncCommand {
+    attemptId: string;
     commandId: string;
     postUri: string;
     actorDid: string;
@@ -140,18 +141,25 @@ export interface PublicStatusSyncCommand {
 }
 
 export interface PublicStatusSyncOutcome {
+    stale?: boolean;
     applied: boolean;
 }
 
 export interface PublicStatusSyncAttemptCommand {
     postUri: string;
-    actorDid: string;
-    publicStatus: PublicAidPostStatus;
     occurredAt: string;
+}
+
+export interface PublicSyncAttempt {
+    currentStatus: string;
+    attemptId: string;
 }
 
 export interface PublicStatusSyncFailureCommand
     extends PublicStatusSyncAttemptCommand {
+    attemptId: string;
+    actorDid: string;
+    publicStatus: PublicAidPostStatus;
     errorCode: string;
 }
 
@@ -179,7 +187,7 @@ export interface LifecycleRepository {
     ): Promise<PublicStatusSyncOutcome>;
     markPublicStatusSyncPending(
         command: PublicStatusSyncAttemptCommand,
-    ): Promise<void>;
+    ): Promise<PublicSyncAttempt | undefined>;
     markPublicStatusSyncFailed(
         command: PublicStatusSyncFailureCommand,
     ): Promise<void>;
@@ -965,40 +973,25 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
         command: PublicStatusSyncCommand,
     ): Promise<PublicStatusSyncOutcome> {
         return withTransaction(this.pool, async client => {
+            const updated = await client.query(
+                `UPDATE request_workflows
+                 SET public_status = $2, public_cid = $3, public_synced_at = $4,
+                     public_sync_state = 'synced', public_sync_error_code = NULL,
+                     public_sync_attempt_id = NULL
+                 WHERE post_uri = $1 AND public_sync_attempt_id = $5
+                   AND public_sync_state = 'pending'`,
+                [command.postUri, command.publicStatus, command.publicCid,
+                    command.occurredAt, command.attemptId],
+            );
+            if (!updated.rowCount) return { applied: false, stale: true };
+
+            // Reconfirming the same CID restores state without a second audit.
             const duplicate = await client.query(
                 `SELECT audit_event_id FROM operational_audit_events
                  WHERE command_id = $1 AND action = 'request.public_status_synced'`,
                 [command.commandId],
             );
-            if (duplicate.rows[0]) {
-                // A fresh reconciliation marks even an unchanged CID pending.
-                // Restore its confirmed state without replaying an older version.
-                await client.query(
-                    `UPDATE request_workflows
-                     SET public_sync_state = 'synced', public_sync_error_code = NULL
-                     WHERE post_uri = $1 AND public_status = $2 AND public_cid = $3
-                       AND public_sync_state = 'pending' AND public_sync_attempted_at = $4`,
-                    [command.postUri, command.publicStatus, command.publicCid, command.occurredAt],
-                );
-                return { applied: false };
-            }
-
-            const updated = await client.query(
-                `UPDATE request_workflows
-                 SET public_status = $2, public_cid = $3, public_synced_at = $4,
-                     public_sync_state = 'synced', public_sync_error_code = NULL,
-                     public_sync_attempted_at = $4
-                 WHERE post_uri = $1`,
-                [
-                    command.postUri,
-                    command.publicStatus,
-                    command.publicCid,
-                    command.occurredAt,
-                ],
-            );
-            if (updated.rowCount !== 1) {
-                throw new Error('REQUEST_WORKFLOW_NOT_FOUND');
-            }
+            if (duplicate.rowCount) return { applied: false };
             await client.query(
                 `INSERT INTO operational_audit_events (
                     command_id, actor_did, action, subject_uri, payload,
@@ -1022,27 +1015,28 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
 
     async markPublicStatusSyncPending(
         command: PublicStatusSyncAttemptCommand,
-    ): Promise<void> {
-        const updated = await this.pool.query(
+    ): Promise<PublicSyncAttempt | undefined> {
+        const updated = await this.pool.query<PublicSyncAttempt>(
             `UPDATE request_workflows
              SET public_sync_state = 'pending', public_sync_error_code = NULL,
-                 public_sync_attempted_at = $2
-             WHERE post_uri = $1`,
+                 public_sync_attempted_at = $2, public_sync_attempt_id = gen_random_uuid()
+             WHERE post_uri = $1
+             RETURNING current_status AS "currentStatus", public_sync_attempt_id AS "attemptId"`,
             [command.postUri, command.occurredAt],
         );
-        if (updated.rowCount !== 1) throw new Error('REQUEST_WORKFLOW_NOT_FOUND');
+        return updated.rows[0];
     }
 
     async markPublicStatusSyncFailed(
         command: PublicStatusSyncFailureCommand,
     ): Promise<void> {
-        const updated = await this.pool.query(
+        await this.pool.query(
             `UPDATE request_workflows
              SET public_sync_state = 'failed', public_sync_error_code = $2,
-                 public_sync_attempted_at = $3
-             WHERE post_uri = $1`,
-            [command.postUri, command.errorCode, command.occurredAt],
+                 public_sync_attempt_id = NULL
+             WHERE post_uri = $1 AND public_sync_attempt_id = $3
+               AND public_sync_state = 'pending'`,
+            [command.postUri, command.errorCode, command.attemptId],
         );
-        if (updated.rowCount !== 1) throw new Error('REQUEST_WORKFLOW_NOT_FOUND');
     }
 }

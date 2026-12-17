@@ -189,8 +189,7 @@ describe('AidPostCommandService', () => {
     it('reconciles public status from durable workflow state', async () => {
         const at = client();
         const lifecycle = {
-            get: vi.fn().mockResolvedValue({ currentStatus: 'in_progress' }),
-            markPublicStatusSyncPending: vi.fn().mockResolvedValue(undefined),
+            markPublicStatusSyncPending: vi.fn().mockResolvedValue({ currentStatus: 'in_progress', attemptId: 'attempt' }),
             markPublicStatusSyncFailed: vi.fn().mockResolvedValue(undefined),
             recordPublicStatusSync: vi.fn().mockResolvedValue({ applied: true }),
         };
@@ -207,13 +206,10 @@ describe('AidPostCommandService', () => {
             status: 'closed',
         });
 
-        expect(lifecycle.get).toHaveBeenCalledWith(
-            'at://did:plc:alice/app.patchwork.aid.post/3abc',
-        );
         expect(lifecycle.markPublicStatusSyncPending).toHaveBeenCalledWith(
             expect.objectContaining({
                 postUri: 'at://did:plc:alice/app.patchwork.aid.post/3abc',
-                publicStatus: 'in-progress',
+                occurredAt: '2026-07-11T02:00:00.000Z',
             }),
         );
         expect(at.update).toHaveBeenCalledWith(
@@ -244,8 +240,7 @@ describe('AidPostCommandService', () => {
             }),
         );
         const lifecycle = {
-            get: vi.fn().mockResolvedValue({ currentStatus: 'resolved' }),
-            markPublicStatusSyncPending: vi.fn().mockResolvedValue(undefined),
+            markPublicStatusSyncPending: vi.fn().mockResolvedValue({ currentStatus: 'resolved', attemptId: 'attempt' }),
             markPublicStatusSyncFailed: vi.fn().mockResolvedValue(undefined),
             recordPublicStatusSync: vi.fn(),
         };
