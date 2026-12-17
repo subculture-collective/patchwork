@@ -4,7 +4,7 @@ This register traces production API paths at de3e590 through their effects. Each
 
 ## Commit order
 
-- **Executor** means the HTTP idempotency store opens a transaction, takes the account advisory lock, checks deactivation, reserves and locks the command row, runs the callback, writes any authoring receipt and response, then commits. A second client inside the callback can commit before the receipt or starve the pool.
+- **Executor** means the HTTP idempotency store opens a transaction, takes the account advisory lock, checks deactivation, reserves and locks the command row, runs the callback, writes any authoring receipt and response, then commits. A second client inside the callback can commit before the receipt or starve the pool. `idempotency-store.postgres.test.ts` pressure-tests rollback, duplicate replay and conflicting payloads with more actors than its one-connection pool.
 - **Local** describes the durable effect of the request. Queued notifications are local until a worker dispatches them. **External** means a provider can succeed independently of the database. Authentication and session resolution before dispatch are common prerequisites.
 - **Direct** means the route bypasses the HTTP receipt lock. Its module owns any transaction and retries. A gap means no proof here of recovery across the stated failure window. Issue links identify work to verify before removing legacy callbacks in #386.
 
