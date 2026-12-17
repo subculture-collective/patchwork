@@ -106,6 +106,7 @@ const parsePolicyAction = (
         value === 'open-appeal' ||
         value === 'start-appeal-review' ||
         value === 'resolve-appeal-upheld' ||
+        value === 'reopen' ||
         value === 'resolve-appeal-rejected'
     ) {
         return value;

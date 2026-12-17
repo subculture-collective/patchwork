@@ -86,7 +86,7 @@ describe('PostgresModerationQueueStore', () => {
         expect(new Set([first?.subjectUri, second?.subjectUri]).size).toBe(2);
     });
 
-    it('clears a resolved-case retention deadline when a new report reopens it', async () => {
+    it('clears a resolved-case retention deadline while keeping a flagged case resolved', async () => {
         const reopened = item('reopened');
         await store.enqueue(reopened);
         await pool.query(
@@ -96,11 +96,11 @@ describe('PostgresModerationQueueStore', () => {
             [reopened.subjectUri],
         );
 
-        await store.enqueue({
-            ...reopened,
-            reportCount: 2,
+        await store.recordReport({
+            subjectUri: reopened.subjectUri,
+            reportId: 'distinct',
+            reason: 'spam',
             requestedAt: '2026-07-12T00:00:00.000Z',
-            updatedAt: '2026-07-12T00:00:00.000Z',
         });
 
         const stored = await pool.query<{
@@ -112,7 +112,7 @@ describe('PostgresModerationQueueStore', () => {
             [reopened.subjectUri],
         );
         expect(stored.rows[0]).toEqual({
-            queue_status: 'queued',
+            queue_status: 'resolved',
             retention_until: null,
         });
     });

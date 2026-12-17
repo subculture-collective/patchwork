@@ -156,6 +156,12 @@ describe('SubmissionSafetyService', () => {
             priority: 'urgent',
             safe_preview: { label: 'Meal delivery' },
         });
+        await pool.query("UPDATE moderation_queue_items SET queue_status='resolved', visibility='delisted' WHERE subject_uri=$1", [urgentInput.subjectUri]);
+        const next = { ...urgentInput, record: { ...urgentInput.record, description: 'Please email resident@example.org.' }, idempotencyKey: 'another-sensitive' };
+        await service.review(next);
+        await service.review(next);
+        expect((await pool.query('SELECT report_count,queue_status,visibility,needs_triage FROM moderation_queue_items WHERE subject_uri=$1', [urgentInput.subjectUri])).rows)
+            .toEqual([{ report_count: 2, queue_status: 'resolved', visibility: 'delisted', needs_triage: true }]);
         const event = await pool.query(
             `SELECT 1 FROM moderation_notification_events
               WHERE subject_uri = $1 AND consumed_at IS NULL`,

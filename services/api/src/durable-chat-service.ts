@@ -312,6 +312,13 @@ export class DurableChatService {
         if (!message || message.status !== 'active' || !message.body || message.author_did === actorDid)
             throw new PublicHttpError(404, 'CHAT_MESSAGE_NOT_REPORTABLE', 'The message cannot be reported.');
         const subjectUri = `patchwork:chat-message:${message.message_id}`;
+        // The message lock serializes retries from the same reporter.
+        const prior = await client.query<{ report_id: string }>(
+            `SELECT report_id FROM abuse_reports WHERE reporter_did=$1 AND subject_uri=$2 AND reason=$3`,
+            [actorDid, subjectUri, `chat-${parsed.data.reason}`]);
+        if (prior.rows[0]) {
+            return { report: { id: String(prior.rows[0].report_id), status: 'pending' } };
+        }
         const report = await client.query<{ report_id: string | number }>(
             `INSERT INTO abuse_reports (command_id,reporter_did,subject_uri,
                 subject_did,reason,details,status,retention_until,created_at)
@@ -337,7 +344,9 @@ export class DurableChatService {
                 reasons=moderation_queue_items.reasons || EXCLUDED.reasons,
                 latest_reason=EXCLUDED.latest_reason,
                 report_count=moderation_queue_items.report_count+1,
-                queue_status='queued',requested_at=EXCLUDED.requested_at,
+                needs_triage = moderation_queue_items.queue_status = 'resolved'
+                    AND moderation_queue_items.appeal_state NOT IN ('pending','under-review'),
+                retention_until=NULL, requested_at=EXCLUDED.requested_at,
                 updated_at=EXCLUDED.updated_at`,
             [subjectUri, `chat-report-${message.message_id}`,
              JSON.stringify([`chat-${parsed.data.reason}`]), `chat-${parsed.data.reason}`,

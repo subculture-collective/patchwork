@@ -46,6 +46,7 @@ describe('DurableModerationWorkerService', () => {
             );
         const first = createService();
         await first.enqueue({
+            reportId: 'first',
             subjectUri,
             reason: 'user-report:spam',
             requestedAt: '2026-07-11T23:20:00.000Z',

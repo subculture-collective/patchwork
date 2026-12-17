@@ -36,6 +36,7 @@ const runtime = await createModerationRuntime({
     metrics,
     retentionIntervalMs: config.MODERATION_RETENTION_INTERVAL_SECONDS * 1_000,
 });
+export const closeModerationRuntime = () => runtime.close();
 const durableService = runtime.mode === 'postgres' ? runtime.service : undefined;
 
 const sliCollector = new SliCollector();
@@ -167,6 +168,7 @@ const policyAction = (value: string): ModerationPolicyAction => {
         'open-appeal',
         'start-appeal-review',
         'resolve-appeal-upheld',
+        'reopen',
         'resolve-appeal-rejected',
     ];
     const action = actions.find(candidate => candidate === value);
@@ -207,7 +209,7 @@ const routeHandlers: Readonly<Record<string, ModerationRouteDefinition>> = {
     '/metrics': { method: 'GET', handler: async () => {
         const pending =
             runtime.mode === 'postgres' ?
-                (await runtime.queue.list()).filter(item => item.queueStatus === 'queued')
+                (await runtime.queue.list()).filter(item => item.queueStatus === 'queued' || item.needsTriage)
             :   runtime.queue.listPending();
         metrics.setQueueDepth(pending.length);
         const oldestRequestedAt = pending
@@ -235,6 +237,7 @@ const routeHandlers: Readonly<Record<string, ModerationRouteDefinition>> = {
     '/moderation/queue/enqueue': { method: 'POST', handler: async body => {
         if (!durableService) return { statusCode: 503, body: { error: { code: 'DURABLE_MODERATION_REQUIRED' } } };
         const item = await durableService.enqueue({
+            reportId: required(body, 'reportId'),
             subjectUri: required(body, 'subjectUri'),
             reason: required(body, 'reason'),
             requestedAt: optional(body, 'requestedAt'),

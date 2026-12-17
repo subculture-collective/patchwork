@@ -1,5 +1,4 @@
 import {
-    buildModerationQueueItem,
     type ApplyModerationPolicyActionInput,
     type EnqueueModerationReviewInput,
     type ModerationAuditRecord,
@@ -15,12 +14,9 @@ export class DurableModerationWorkerService {
     ) {}
 
     async enqueue(
-        input: EnqueueModerationReviewInput,
+        input: EnqueueModerationReviewInput & { reportId: string },
     ): Promise<ModerationQueueItem> {
-        const existing = await this.queue.get(input.subjectUri);
-        const item = buildModerationQueueItem(input, existing);
-        await this.queue.enqueue(item);
-        return item;
+        return this.queue.recordReport(input);
     }
 
     async applyPolicy(
