@@ -47,3 +47,17 @@ schema and verify compatibility before starting an older writer.
 | notification | Saved discovery, delivery, retention and resource corrections | Check digest counts, eligible destinations, lease ownership and cleanup. |
 
 For release evidence use the [acceptance checklist](../current-acceptance.md#recovery-acceptance).
+
+## Local integration evidence
+
+A temporary merge of main `3b7fe0e9`, publication `6e487cc3` (including
+`6bce165a`) and connection reads `14d0d769` passed 1,320 unit tests in 166
+files and 319 PostgreSQL tests in 57 files without skips. Both commands
+above used UTC and appended `-- --maxWorkers=2 --testTimeout=60000 --hookTimeout=60000`.
+This covered simulated PDS recovery, owner readback and blocked chats.
+Pickup closure changes from #382 were outside this run.
+
+For the jobs role on this revision apply API migration 0055 first. Follow
+[Job freshness](incident-response.md#job-freshness) to compare the last
+successful sweep with pending work. HTTP readiness alone cannot establish
+that a worker is processing the queue.
