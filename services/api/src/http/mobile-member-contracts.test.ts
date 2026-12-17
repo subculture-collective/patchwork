@@ -67,7 +67,7 @@ describe('mobile member HTTP contracts', () => {
             offersExpired: 0, connectionsExpired: 0, inboxDeleted: 0, feedbackDeleted: 0,
         });
         const handlers = [
-            createAidPostHandler(authenticate, async () => service, executeIdempotent),
+            createAidPostHandler(authenticate, async () => service, executeIdempotent, { executeRemote: (_, effect) => effect() }),
             createCoordinationHandler({ authenticate, executeIdempotent, service: coordination }),
             createChatHandler({ authenticate, executeIdempotent, service: new DurableChatService(pool) }),
         ];

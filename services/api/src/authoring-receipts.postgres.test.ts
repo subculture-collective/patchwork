@@ -36,6 +36,44 @@ describe('durable authoring receipts', () => {
             'groceries', 41.88, -87.63, 3, NOW(), NOW(), 1, 'receipt-event', NOW())
             ON CONFLICT (uri) DO UPDATE SET cid = EXCLUDED.cid`, [uri, cid]);
     };
+    it('repairs an interrupted remote create after restart without overwriting conflicts', async () => {
+        const { record } = JSON.parse(await readFile(new URL('../../../packages/mobile-contracts/fixtures/authoring-post.json', import.meta.url), 'utf8'));
+        record.location = { countryCode: "US", countyId: "17031" };
+        const intent = { ...command, body: record };
+        const records = new Map<string, Awaited<ReturnType<AidPostClient['get']>>>();
+        const client: AidPostClient = {
+            async create(value, key) {
+                const uri = `at://${owner}/app.patchwork.aid.post/${key}`;
+                if (records.has(uri)) throw new Error('already exists');
+                const result = { uri, cid: 'source', record: aidPostSchema.parse(value) };
+                records.set(uri, result);
+                return result;
+            },
+            async get(uri) { return records.get(uri)!; },
+            update: vi.fn(), delete: vi.fn(),
+        };
+        const publish = () => new AidPostCommandService(async () => client)
+            .create('session', record, intent.idempotencyKey, owner);
+        await expect(executor.executeRemote(intent, async () => {
+            await publish();
+            expect((await pool.query('SELECT status_code FROM http_idempotency_commands')).rows).toEqual([{ status_code: null }]);
+            throw new Error('interrupted');
+        })).rejects.toThrow('interrupted');
+        const existing = [...records.values()][0]!;
+        const original = existing.record;
+        existing.record = { ...original, title: 'Another post' };
+        const retry = () => new PostgresIdempotencyExecutor(pool).executeRemote(intent,
+            async () => ({ statusCode: 201, body: await publish() }));
+        await expect(retry()).rejects.toMatchObject({ code: 'REVISION_CONFLICT' });
+        expect(existing.record.title).toBe('Another post');
+        expect((await service.list(owner, new URLSearchParams())).total).toBe(0);
+        existing.record = original;
+        await retry();
+        await retry();
+        expect(records.size).toBe(1);
+        expect((await service.list(owner, new URLSearchParams())).total).toBe(1);
+        expect((await pool.query('SELECT * FROM request_workflows')).rowCount).toBe(1);
+    });
     it('persists a minimal receipt and private workflow before projection, replaying without duplicates', async () => {
         await create();
         await executor.execute(command, async () => { throw new Error('must replay'); });

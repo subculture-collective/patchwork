@@ -5,6 +5,7 @@ import {
     type AidPostRecord,
 } from '@patchwork/at-lexicons';
 import { AtClientError, type AidPostRecordResult } from '@patchwork/at-client';
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import type { PublicSubmissionSafetyGate } from '../public-submission-safety.js';
 import { PublicHttpError } from '../http/error-response.js';
@@ -123,7 +124,19 @@ export class AidPostCommandService {
                     `aid-post:create:${idempotencyKey}`,
             });
         }
-        return rkey ? client.create(parsed, rkey) : client.create(parsed);
+        if (!rkey) return client.create(parsed);
+        if (!actorDid) return client.create(parsed, rkey);
+        const uri = `at://${actorDid}/app.patchwork.aid.post/${rkey}`;
+        try {
+            return await client.create(parsed, rkey);
+        } catch (failure) {
+            // Duplicate creates and lost acknowledgements have the same recovery path.
+            const existing = await client.get(uri).catch(() => { throw failure; });
+            if (existing.uri !== uri || !isDeepStrictEqual(existing.record, parsed)) {
+                throw new AtClientError('REVISION_CONFLICT', 'The existing post differs from this submission.');
+            }
+            return existing;
+        }
     }
 
     async get(

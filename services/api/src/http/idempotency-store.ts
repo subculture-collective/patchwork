@@ -69,22 +69,39 @@ const providerPaths = new Set([
 export class PostgresIdempotencyExecutor {
     constructor(private readonly pool: Pool) {}
 
+    async executeRemote(
+        command: IdempotentCommand,
+        effect: () => Promise<IdempotentResponse>,
+    ): Promise<IdempotentResponse> {
+        if (command.method !== 'POST' || command.pathname !== '/at/aid-posts') {
+            throw new Error('Unregistered remote command');
+        }
+        const replay = await this.transaction(command);
+        if (replay) return replay;
+        const response = await effect();
+        return this.execute(command, async () => response);
+    }
+
     execute(
         command: IdempotentCommand,
         effect: (client: PoolClient) => Promise<IdempotentResponse>,
     ): Promise<IdempotentResponse> {
-        return this.run(command, client => runLocalCommand(() => effect(client)));
+        return this.commitEffect(command, client => runLocalCommand(() => effect(client)));
     }
 
     executeProvider(command: IdempotentCommand, effect: () => Promise<IdempotentResponse>) {
         if (!providerPaths.has(command.pathname)) throw new Error('Unregistered provider command');
-        return this.run(command, effect);
+        return this.commitEffect(command, effect);
     }
 
-    private run(
+    private commitEffect(command: IdempotentCommand, effect: (client: PoolClient) => Promise<IdempotentResponse>) {
+        return this.transaction(command, effect).then(response => response!);
+    }
+
+    private transaction(
         command: IdempotentCommand,
-        effect: (client: PoolClient) => Promise<IdempotentResponse>,
-    ): Promise<IdempotentResponse> {
+        effect?: (client: PoolClient) => Promise<IdempotentResponse>,
+    ): Promise<IdempotentResponse | undefined> {
         const hash = requestHash(command.body);
         return withTransaction(this.pool, async client => {
             if (!['/account/deactivate', '/account/delete'].includes(command.pathname)) {
@@ -139,6 +156,7 @@ export class PostgresIdempotencyExecutor {
                 return { statusCode: row.status_code, body: row.response_body };
             }
 
+            if (!effect) return undefined;
             const response = await effect(client);
             await recordAuthoringReceipt(client, command, response);
             await client.query(

@@ -88,6 +88,10 @@ describe('PostgreSQL HTTP idempotency executor', () => {
             return { statusCode: 200, body: {} };
         })).rejects.toThrow('executor client');
         expect(() => executor.executeProvider(command, independentWrite)).toThrow('Unregistered provider');
+        await expect(executor.executeRemote(command, independentWrite)).rejects.toThrow('Unregistered remote');
+        await expect(executor.executeRemote(
+            { ...command, method: 'PUT', pathname: '/at/aid-posts' }, independentWrite,
+        )).rejects.toThrow('Unregistered remote');
         expect((await pool.query('SELECT * FROM http_idempotency_commands')).rowCount).toBe(0);
     });
 
