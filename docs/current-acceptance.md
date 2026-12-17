@@ -7,8 +7,9 @@ and [quality-gates.md](./quality-gates.md) defines executable checks.
 
 ## Integration and review
 
-Gitea is the review and CI origin. `main` is the integration and promotion
-branch. New work starts from current `main`; stacked PRs target their immediate
+Review pull requests on GitHub. The Mirror CI gate checks the branch head.
+Kvant mirrors `main` to Gitea for integration and release jobs. Record both
+revisions when a squash merge changes the commit ID. New work starts from current `main`; stacked PRs target their immediate
 parent branch, so each review contains one implementation unit. Merge the stack
 in dependency order, retargeting children as appropriate. Creating a PR does not
 merge, deploy or close its issue. Include exact checks and unresolved acceptance
@@ -20,6 +21,29 @@ The former `codex/chicago-public-resources` integration lineage was merged into
 that branch unchanged as history; do not start new work from it. Do not
 interpret any branch name as the deployed revision; the release record and
 retained deployment readback identify what is running.
+
+## Recovery acceptance
+
+Use the [recovery guide](operations/command-recovery.md) to review
+[roadmap #358](https://github.com/subculture-collective/patchwork/issues/358).
+Keep the following evidence separate for each candidate in the
+[delivery roadmap](https://github.com/subculture-collective/patchwork/issues/160).
+
+- [ ] Record the source revision, commands, failures and skipped cases for local tests.
+- [ ] Link the GitHub run at the PR head and the Gitea run at the merged revision.
+- [ ] Match deployed digests, migrations and runtime roles to the release manifest.
+- [ ] Exercise real OAuth, PDS, coordination, mail and push in
+  [#165](https://github.com/subculture-collective/patchwork/issues/165).
+- [ ] Retain the delivered alert, human acknowledgment and recovery timeline for
+  [#168](https://github.com/subculture-collective/patchwork/issues/168).
+- [ ] Record privacy, security, accessibility and translation reviews in
+  [#169](https://github.com/subculture-collective/patchwork/issues/169).
+- [ ] Keep physical iOS and Android journeys under
+  [#210](https://github.com/subculture-collective/patchwork/issues/210).
+  Decoder tests cover the wire format only.
+
+Only the [pilot decision](https://github.com/subculture-collective/patchwork/issues/172)
+can accept the complete [qualification record](operations/pilot-qualification.md).
 
 ## Implemented baseline and remaining evidence
 

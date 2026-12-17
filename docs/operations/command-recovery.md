@@ -1,0 +1,49 @@
+# Recover commands and scheduled work
+
+Reviewed source for Waves 1 and 2 is
+[24bf8956](https://github.com/subculture-collective/patchwork/commit/24bf8956a7c5c8c6fdab74d767b2e856a4c1498d).
+Use the [command inventory](../architecture/command-ownership.md) to identify
+the route before retrying. Keep the actor, key and payload unchanged. If a
+provider may have accepted a write, inspect its record before sending again.
+
+## Reproduce the checks
+
+From the repository root with dependencies installed and Docker available, run
+`npm run test:unit` for runtime and checkpoint tests, then
+`TZ=UTC npm run test:integration` for the disposable PostgreSQL suites.
+Check the report for skipped cases. The [account register](../account-data-ownership.md)
+tracks export and deletion coverage.
+
+## Failure and recovery by owner
+
+| Owner and authority | Failure exercise | Recovery |
+| --- | --- | --- |
+| API and PostgreSQL for pickup, offers, scheduling, groups, chat and private lifecycle | Force receipt completion to fail, then replay with a single connection. Check the domain row, audit and inbox counts in the corresponding PostgreSQL suites. | Drain the writer. Restore a compatible API and replay the original command. Keep completed receipts so retries return the recorded response. |
+| Author’s PDS for public records, API for attempt and receipt state | In the lifecycle and authoring receipt suites, complete an older attempt after a newer write. | Read the record and compare its CID with the latest checkpoint. Reconcile from current private status. Never restore an old CID over a newer confirmation. |
+| Indexer for derived projections and saved Jetstream position | In indexer runtime and checkpoint tests, fail a projection or quarantine write, then restart. | Resume from the saved cursor. Verify the failed batch applies and freshness resumes before trusting discovery. Advancing to the observed cursor can lose events. |
+| Notification module for destinations, attempts, export and deactivation | In the durable notification and account privacy suites, revoke a destination, expire a lease or interrupt cleanup. | Stop old workers before changing destination versions. Keep unversioned attempts suppressed. Recheck consent and use the original provider idempotency key if delivery is uncertain. |
+| Moderation worker for case history and appeals | Run the report triage suite with duplicate evidence and a concurrent reviewer decision. | Keep migration 006 and stable report IDs. Drain incompatible writers. Check the audit trail and active appeal before a reviewer reopens a flagged case. |
+
+## API job inventory
+
+The scheduler in `services/api/src/index.ts` registers jobs according to the
+enabled services. Use the API lifecycle and graceful shutdown tests to check
+registration and draining. Before reverting a role split, stop both processes,
+wait for exit and start one combined API. Follow the
+[rollback policy](rollback-policy.md) for image changes. Keep the current
+schema and verify compatibility before starting an older writer.
+
+| Scheduler name | State and owner | Check after restart |
+| --- | --- | --- |
+| retention | API retention service and payment lifecycle | Check eligibility cutoffs and retained rows before resuming deletion. |
+| organization | Organization reconfirmation | Inspect due dates and duplicate notices. |
+| verification | Verification case expiry | Check expired decisions and visibility. |
+| coordination | Offer expiry and scheduling | Check remaining capacity and participant history. |
+| group | Group service | Check expired invitations and membership access. |
+| chat | Chat service | Check expired conversations and read access. |
+| location | In-memory signaling service | Sessions belong to the HTTP process. Start fresh consent after restart. A separate jobs process cannot clear another process’s memory. |
+| attachment | Attachment service and private object store | Reconcile scans, metadata, pending deletes and orphaned objects before serving bytes. |
+| payment | Payment webhook processor | Match provider event IDs against local processing state before replay. |
+| notification | Saved discovery, delivery, retention and resource corrections | Check digest counts, eligible destinations, lease ownership and cleanup. |
+
+For release evidence use the [acceptance checklist](../current-acceptance.md#recovery-acceptance).
