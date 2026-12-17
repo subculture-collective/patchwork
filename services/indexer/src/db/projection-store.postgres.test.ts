@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Pool } from 'pg';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     buildPhase3FixtureFirehoseEvents,
     normalizeFirehoseEvent,
@@ -553,6 +553,24 @@ describe('PostgresProjectionStore', () => {
         for (const event of events) await store.apply(event);
 
         expect(await store.list()).toEqual(before);
+    });
+
+    it('replays after a failed checkpoint save without duplicating visible rows', async () => {
+        const projectionStore = new PostgresProjectionStore(pool);
+        const checkpointStore = new InMemoryCheckpointStore();
+        await checkpointStore.save(159);
+        vi.spyOn(checkpointStore, 'save').mockRejectedValueOnce(new Error('save failed'));
+        const options = { projectionStore, checkpointStore, checkpointInterval: 1 };
+        const raw = buildPhase3FixtureFirehoseEvents()[0] as Record<string, unknown>;
+        const batch = [160, 161].map(seq => ({ ...raw, seq, uri: raw.uri + String(seq) }));
+        const first = new IndexerPipeline(options);
+        await expect(first.ingestAndCheckpoint(batch)).rejects.toThrow('save failed');
+        const restarted = new IndexerPipeline(options);
+        expect(await restarted.loadCheckpoint()).toBe(159);
+        await restarted.ingestAndCheckpoint(batch);
+        expect((await checkpointStore.load())?.cursor).toBe(161);
+        const rows = await pool.query('SELECT uri FROM indexer_aid_post_projections ORDER BY uri');
+        expect(rows.rows).toEqual(batch.map(({ uri }) => ({ uri })));
     });
 
     it('does not checkpoint a projection outage and succeeds on redelivery', async () => {

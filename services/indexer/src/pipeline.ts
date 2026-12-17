@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import {
     DiscoveryIndexStore,
     FirehoseConsumer,
@@ -57,7 +58,13 @@ export class IndexerPipeline {
     private readonly deadLetterStore?: IndexerPipelineOptions['deadLetterStore'];
     private readonly lifecycleReconciler?: IndexerPipelineOptions['lifecycleReconciler'];
     private eventsSinceCheckpoint = 0;
-    private lastProcessedSeq = -1;
+    private appliedSeq = -1;
+    private pendingBatch?: readonly unknown[];
+    private applying = false;
+
+    hasPendingBatch(): boolean {
+        return this.pendingBatch !== undefined;
+    }
 
     constructor(options?: IndexerPipelineOptions) {
         this.checkpointStore =
@@ -74,6 +81,7 @@ export class IndexerPipeline {
      */
     async loadCheckpoint(): Promise<number | null> {
         const checkpoint = await this.checkpointStore.load();
+        this.appliedSeq = Math.max(this.appliedSeq, checkpoint?.cursor ?? -1);
         return checkpoint?.cursor ?? null;
     }
 
@@ -101,13 +109,26 @@ export class IndexerPipeline {
     async ingestAndCheckpoint(
         rawEvents: readonly unknown[],
     ): Promise<IndexerPipelineIngestResult> {
+        // Source cursors can be sparse. Only redelivery of the unresolved
+        // batch can close a gap, never a higher cursor.
+        if (this.applying || (this.pendingBatch && !isDeepStrictEqual(this.pendingBatch, rawEvents))) {
+            throw new Error('An earlier indexer batch is still pending.');
+        }
+        this.pendingBatch = rawEvents;
+        this.applying = true;
+        try {
+            return await this.applyBatch(rawEvents);
+        } finally {
+            this.applying = false;
+        }
+    }
+
+    private async applyBatch(rawEvents: readonly unknown[]): Promise<IndexerPipelineIngestResult> {
         const result = this.ingest(rawEvents);
 
-        if (this.projectionStore) {
-            for (const event of result.normalizedEvents) {
-                await this.projectionStore.apply(event);
-                await this.lifecycleReconciler?.reconcile(event);
-            }
+        for (const event of result.normalizedEvents) {
+            await this.projectionStore?.apply(event);
+            await this.lifecycleReconciler?.reconcile(event);
         }
         if (this.deadLetterStore) {
             for (const failure of result.failures) {
@@ -118,39 +139,20 @@ export class IndexerPipeline {
 
         const persistedCount =
             result.normalizedCount + result.quarantinedCount;
-        if (persistedCount === rawEvents.length) {
-            const cursors = rawEvents.flatMap(event => {
-                if (
-                    typeof event === 'object' &&
-                    event !== null &&
-                    'seq' in event &&
-                    Number.isSafeInteger(
-                        (event as Record<string, unknown>).seq,
-                    )
-                ) {
-                    return [(event as Record<string, number>).seq];
-                }
-                return [];
-            });
-            if (cursors.length > 0) {
-                this.lastProcessedSeq = Math.max(
-                    this.lastProcessedSeq,
-                    ...cursors,
-                );
-                result.checkpointSeq = Math.max(
-                    result.checkpointSeq,
-                    this.lastProcessedSeq,
-                );
+        if (persistedCount !== rawEvents.length) {
+            throw new Error('Rejected events require durable quarantine.');
+        }
+        for (const event of rawEvents) {
+            if (typeof event === 'object' && event !== null && 'seq' in event &&
+                typeof event.seq === 'number' && Number.isSafeInteger(event.seq)) {
+                this.appliedSeq = Math.max(this.appliedSeq, event.seq);
             }
         }
+        this.pendingBatch = undefined;
+        result.checkpointSeq = this.appliedSeq;
         this.eventsSinceCheckpoint += persistedCount;
-
-        if (
-            result.checkpointSeq >= 0 &&
-            this.eventsSinceCheckpoint >= this.checkpointInterval
-        ) {
-            await this.checkpointStore.save(result.checkpointSeq);
-            this.eventsSinceCheckpoint = 0;
+        if (this.eventsSinceCheckpoint >= this.checkpointInterval) {
+            await this.saveCheckpoint();
         }
 
         return result;
@@ -160,10 +162,7 @@ export class IndexerPipeline {
      * Force a checkpoint save regardless of the interval.
      */
     async saveCheckpoint(): Promise<void> {
-        const seq = Math.max(
-            this.consumer.getCheckpointSeq(),
-            this.lastProcessedSeq,
-        );
+        const seq = this.appliedSeq;
         if (seq >= 0) {
             await this.checkpointStore.save(seq);
             this.eventsSinceCheckpoint = 0;
@@ -175,16 +174,17 @@ export class IndexerPipeline {
         if (!Number.isSafeInteger(seq) || seq < 0) {
             throw new Error('Control-event cursor must be a non-negative integer.');
         }
-        this.lastProcessedSeq = Math.max(this.lastProcessedSeq, seq);
-        await this.checkpointStore.save(this.lastProcessedSeq);
+        if (this.hasPendingBatch()) {
+            throw new Error('Cannot acknowledge control cursor while a batch is pending.');
+        }
+        this.appliedSeq = Math.max(this.appliedSeq, seq);
+        await this.checkpointStore.save(this.appliedSeq);
         this.eventsSinceCheckpoint = 0;
     }
 
     replay(rawEvents: readonly unknown[]): IndexerPipelineIngestResult {
         this.consumer = new FirehoseConsumer();
         this.store = new DiscoveryIndexStore();
-        this.eventsSinceCheckpoint = 0;
-        this.lastProcessedSeq = -1;
 
         return this.ingest(rawEvents);
     }
@@ -233,10 +233,7 @@ export class IndexerPipeline {
     }
 
     getCheckpointSeq() {
-        return Math.max(
-            this.consumer.getCheckpointSeq(),
-            this.lastProcessedSeq,
-        );
+        return this.appliedSeq;
     }
 
     getLogs() {

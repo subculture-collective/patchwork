@@ -127,6 +127,14 @@ describe('IndexerPipeline with CheckpointStore', () => {
         expect(checkpoint).toBeNull();
     });
 
+    it('never flushes observed progress from normalization alone', async () => {
+        const checkpointStore = new InMemoryCheckpointStore();
+        const pipeline = new IndexerPipeline({ checkpointStore });
+        expect(pipeline.ingest(buildPhase3FixtureFirehoseEvents()).checkpointSeq).toBe(5);
+        await pipeline.saveCheckpoint();
+        expect(await checkpointStore.load()).toBeNull();
+    });
+
     it('force saves checkpoint via saveCheckpoint()', async () => {
         const store = new InMemoryCheckpointStore();
         const pipeline = new IndexerPipeline({
@@ -134,7 +142,7 @@ describe('IndexerPipeline with CheckpointStore', () => {
             checkpointInterval: 1000,
         });
 
-        pipeline.ingest(buildPhase3FixtureFirehoseEvents());
+        await pipeline.ingestAndCheckpoint(buildPhase3FixtureFirehoseEvents());
         await pipeline.saveCheckpoint();
 
         const checkpoint = await store.load();
