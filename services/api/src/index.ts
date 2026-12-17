@@ -1,3 +1,4 @@
+import { observeJob, renderJobHealth } from './db/job-health.js';
 import { completeOAuthResponse } from './http/oauth-completion.js';
 import { createNativeAuthHandler, nativeAuthPaths } from './http/native-auth-handler.js';
 import { renderEvidenceExpiryMetrics, renderRegisteredSourceMetrics } from './source-refresh/source-refresh-metrics.js';
@@ -153,7 +154,7 @@ import { createDiscoveryHandler } from './http/discovery-handler.js';
 import { createGracefulShutdown } from './http/graceful-shutdown.js';
 import { createModerationGateway } from './http/moderation-gateway.js';
 import { createPublicSubmissionSafetyGate } from './public-submission-safety.js';
-import { createIdempotentMutation } from './http/idempotent-mutation.js';
+import { createIdempotentMutation, createProviderMutation } from './http/idempotent-mutation.js';
 import {
     IdempotencyError,
     PostgresIdempotencyExecutor,
@@ -274,7 +275,7 @@ import { idempotencyKeyFromRequest } from './http/idempotent-request.js';
 export const createAidPostHandler = (
     authenticate: (request: IncomingMessage) => ReturnType<typeof authenticateRequest>,
     createService: (sessionToken: string) => Promise<AidPostCommandService>,
-    execute: ReturnType<typeof createIdempotentMutation>,
+    executeProvider: ReturnType<typeof createProviderMutation>,
     remote?: Pick<PostgresIdempotencyExecutor, 'executeRemote'>,
 ) => (
     request: IncomingMessage,
@@ -332,7 +333,7 @@ export const createAidPostHandler = (
                 requestUrl.pathname === '/at/aid-posts'
             ) {
                 const body = await readJsonBody(request);
-                const result = await execute(
+                const result = await executeProvider(
                     request,
                     authenticated.principal.did,
                     body,
@@ -355,7 +356,7 @@ export const createAidPostHandler = (
                 requestUrl.pathname === '/at/aid-posts/status/reconcile'
             ) {
                 const body = await readJsonBody(request);
-                const result = await execute(
+                const result = await executeProvider(
                     request,
                     authenticated.principal.did,
                     body,
@@ -377,7 +378,7 @@ export const createAidPostHandler = (
                 requestUrl.pathname === '/at/aid-posts/close'
             ) {
                 const body = await readJsonBody(request);
-                const result = await execute(
+                const result = await executeProvider(
                     request,
                     authenticated.principal.did,
                     body,
@@ -399,7 +400,7 @@ export const createAidPostHandler = (
                 requestUrl.pathname === '/at/aid-posts'
             ) {
                 const body = await readJsonBody(request);
-                const result = await execute(
+                const result = await executeProvider(
                     request,
                     authenticated.principal.did,
                     body,
@@ -731,6 +732,7 @@ const buildHttpServer = async (
         :   undefined;
 
     const executeIdempotentMutation = createIdempotentMutation(idempotencyExecutor, 'commandId');
+    const executeProvider = createProviderMutation(idempotencyExecutor);
     const executeBodyIdempotentMutation = createIdempotentMutation(idempotencyExecutor);
 
     const createAidPostCommandService =
@@ -1091,15 +1093,7 @@ const buildHttpServer = async (
     let attachmentDeletionFailuresTotal = 0;
     let attachmentDeletionFailuresPending = 0;
     let attachmentPipelineSweepFailuresTotal = 0;
-    let notificationDeliveryPending = 0;
-    let notificationDeliveryRetrying = 0;
-    let notificationDeliveryDeadLetters = 0;
-    let notificationDeliveryOldestPendingSeconds = 0;
     let notificationDeliverySweepFailuresTotal = 0;
-    let paymentWebhookPending = 0;
-    let paymentWebhookRetrying = 0;
-    let paymentWebhookDeadLetters = 0;
-    let paymentWebhookOldestPendingSeconds = 0;
     let paymentWebhookSweepFailuresTotal = 0;
     const paymentWebhookSignatureFailuresTotal = { platform: 0, connect: 0 };
     let paymentJob: RetentionScheduler | undefined;
@@ -1128,10 +1122,6 @@ const buildHttpServer = async (
             paymentCommandsDeadLetters = lifecycle?.deadLetterCommands ?? 0;
             paymentCommandsOldestPendingSeconds = lifecycle?.oldestPendingCommandSeconds ?? 0;
             const metrics = await paymentWebhookService.getOperatorMetrics();
-            paymentWebhookPending = metrics.pending;
-            paymentWebhookRetrying = metrics.retrying;
-            paymentWebhookDeadLetters = metrics.deadLetter;
-            paymentWebhookOldestPendingSeconds = metrics.oldestPendingSeconds;
             if (result.claimed > 0) {
                 const event = {
                     level: result.deadLettered > 0 ? 'warn' : 'info',
@@ -1147,6 +1137,7 @@ const buildHttpServer = async (
             console.error(
                 JSON.stringify({ level: 'error', event: 'payment_webhook_sweep_failed' }),
             );
+            throw new Error('Payment sweep failed');
         }
     };
 
@@ -1185,7 +1176,12 @@ const buildHttpServer = async (
             })
         :   undefined;
 
-    const renderPrometheusMetrics = (): string => {
+    const renderPrometheusMetrics = async (): Promise<string> => {
+        const [jobs, delivery, webhook] = await Promise.all([
+            postgresPool ? renderJobHealth(postgresPool) : '',
+            notificationService?.getOperatorMetrics(),
+            paymentWebhookService?.getOperatorMetrics(),
+        ]);
         const uptimeSeconds = Math.floor(process.uptime());
 
         const baseMetrics = [
@@ -1212,18 +1208,20 @@ const buildHttpServer = async (
         ].join('\n');
 
         const notificationMetrics = [
+            jobs,
+            `patchwork_notification_delivery_active_claims{project="patchwork",service="api",component="stitch"} ${delivery?.activeClaims ?? 0}`,
             '# HELP patchwork_notification_delivery_pending Pending external notification deliveries.',
             '# TYPE patchwork_notification_delivery_pending gauge',
-            `patchwork_notification_delivery_pending{project="patchwork",service="api",component="stitch"} ${notificationDeliveryPending}`,
+            `patchwork_notification_delivery_pending{project="patchwork",service="api",component="stitch"} ${delivery?.pending ?? 0}`,
             '# HELP patchwork_notification_delivery_retrying External notification deliveries waiting for retry.',
             '# TYPE patchwork_notification_delivery_retrying gauge',
-            `patchwork_notification_delivery_retrying{project="patchwork",service="api",component="stitch"} ${notificationDeliveryRetrying}`,
+            `patchwork_notification_delivery_retrying{project="patchwork",service="api",component="stitch"} ${delivery?.retrying ?? 0}`,
             '# HELP patchwork_notification_delivery_dead_letters External notification deliveries exhausted or permanently rejected.',
             '# TYPE patchwork_notification_delivery_dead_letters gauge',
-            `patchwork_notification_delivery_dead_letters{project="patchwork",service="api",component="stitch"} ${notificationDeliveryDeadLetters}`,
+            `patchwork_notification_delivery_dead_letters{project="patchwork",service="api",component="stitch"} ${delivery?.deadLetter ?? 0}`,
             '# HELP patchwork_notification_delivery_oldest_pending_seconds Age of the oldest pending external notification delivery.',
             '# TYPE patchwork_notification_delivery_oldest_pending_seconds gauge',
-            `patchwork_notification_delivery_oldest_pending_seconds{project="patchwork",service="api",component="stitch"} ${notificationDeliveryOldestPendingSeconds}`,
+            `patchwork_notification_delivery_oldest_pending_seconds{project="patchwork",service="api",component="stitch"} ${delivery?.oldestPendingSeconds ?? 0}`,
             '# HELP patchwork_notification_delivery_sweep_failures_total Notification delivery sweeps that failed.',
             '# TYPE patchwork_notification_delivery_sweep_failures_total counter',
             `patchwork_notification_delivery_sweep_failures_total{project="patchwork",service="api",component="stitch"} ${notificationDeliverySweepFailuresTotal}`,
@@ -1239,16 +1237,16 @@ const buildHttpServer = async (
         const paymentMetrics = [
             '# HELP patchwork_payment_webhook_pending Verified Stripe events waiting to be applied.',
             '# TYPE patchwork_payment_webhook_pending gauge',
-            `patchwork_payment_webhook_pending{${paymentLabels}} ${paymentWebhookPending}`,
+            `patchwork_payment_webhook_pending{${paymentLabels}} ${webhook?.pending ?? 0}`,
             '# HELP patchwork_payment_webhook_retrying Stripe events waiting for a retry after a failed attempt.',
             '# TYPE patchwork_payment_webhook_retrying gauge',
-            `patchwork_payment_webhook_retrying{${paymentLabels}} ${paymentWebhookRetrying}`,
+            `patchwork_payment_webhook_retrying{${paymentLabels}} ${webhook?.retrying ?? 0}`,
             '# HELP patchwork_payment_webhook_dead_letters Stripe events that could not be applied and need an operator.',
             '# TYPE patchwork_payment_webhook_dead_letters gauge',
-            `patchwork_payment_webhook_dead_letters{${paymentLabels}} ${paymentWebhookDeadLetters}`,
+            `patchwork_payment_webhook_dead_letters{${paymentLabels}} ${webhook?.deadLetter ?? 0}`,
             '# HELP patchwork_payment_webhook_oldest_pending_seconds Age of the oldest unapplied Stripe event.',
             '# TYPE patchwork_payment_webhook_oldest_pending_seconds gauge',
-            `patchwork_payment_webhook_oldest_pending_seconds{${paymentLabels}} ${paymentWebhookOldestPendingSeconds}`,
+            `patchwork_payment_webhook_oldest_pending_seconds{${paymentLabels}} ${webhook?.oldestPendingSeconds ?? 0}`,
             '# HELP patchwork_payment_webhook_sweep_failures_total Payment webhook sweeps that failed.',
             '# TYPE patchwork_payment_webhook_sweep_failures_total counter',
             `patchwork_payment_webhook_sweep_failures_total{${paymentLabels}} ${paymentWebhookSweepFailuresTotal}`,
@@ -1624,7 +1622,7 @@ const buildHttpServer = async (
     };
 
     const handleAidPostCommandRoute = authenticateApiRequest && createAidPostCommandService
-        ? createAidPostHandler(authenticateApiRequest, createAidPostCommandService, executeIdempotentMutation, idempotencyExecutor)
+        ? createAidPostHandler(authenticateApiRequest, createAidPostCommandService, executeProvider, idempotencyExecutor)
         : undefined;
 
     const handleDirectoryResourceCommandRoute = (
@@ -1663,7 +1661,7 @@ const buildHttpServer = async (
 
                 if (request.method === 'POST') {
                     const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
+                    const result = await executeProvider(
                         request,
                         authenticated.principal.did,
                         body,
@@ -1684,7 +1682,7 @@ const buildHttpServer = async (
 
                 if (request.method === 'PUT') {
                     const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
+                    const result = await executeProvider(
                         request,
                         authenticated.principal.did,
                         body,
@@ -1704,7 +1702,7 @@ const buildHttpServer = async (
 
                 if (request.method === 'DELETE') {
                     const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
+                    const result = await executeProvider(
                         request,
                         authenticated.principal.did,
                         body,
@@ -1770,7 +1768,7 @@ const buildHttpServer = async (
 
                 if (request.method === 'POST') {
                     const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
+                    const result = await executeProvider(
                         request,
                         ownerDid,
                         body,
@@ -1791,7 +1789,7 @@ const buildHttpServer = async (
 
                 if (request.method === 'PUT') {
                     const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
+                    const result = await executeProvider(
                         request,
                         ownerDid,
                         body,
@@ -1813,7 +1811,7 @@ const buildHttpServer = async (
 
                 if (request.method === 'DELETE') {
                     const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
+                    const result = await executeProvider(
                         request,
                         ownerDid,
                         body,
@@ -1883,7 +1881,7 @@ const buildHttpServer = async (
                 const result =
                     method === 'GET' ?
                         await moderationGateway.readQueue(authenticated.principal.did)
-                    :   await executeIdempotentMutation(
+                    :   await executeProvider(
                             request,
                             authenticated.principal.did,
                             await readJsonBody(request),
@@ -2073,7 +2071,7 @@ const buildHttpServer = async (
         },
         '/metrics': async () => ({
             statusCode: 200,
-            body: `${renderPrometheusMetrics()}\n${await renderSourceRefreshMetrics()}`,
+            body: `${await renderPrometheusMetrics()}\n${await renderSourceRefreshMetrics()}`,
             contentType: 'text/plain; version=0.0.4',
         }),
         '/contracts': () => ({
@@ -2529,10 +2527,11 @@ const buildHttpServer = async (
                         request,
                         authenticated.principal.did,
                         body,
-                        commandBody =>
+                        (commandBody, _key, client) =>
                             lifecycleService.assignRequest(
                                 commandBody,
                                 authenticated.principal.authorization,
+                                client,
                             ),
                     );
                 })
@@ -2567,10 +2566,11 @@ const buildHttpServer = async (
                         request,
                         authenticated.principal.did,
                         body,
-                        commandBody =>
+                        (commandBody, _key, client) =>
                             lifecycleService.acceptAssignment(
                                 commandBody,
                                 authenticated.principal.authorization,
+                                client,
                             ),
                     );
                 })
@@ -2605,10 +2605,11 @@ const buildHttpServer = async (
                         request,
                         authenticated.principal.did,
                         body,
-                        commandBody =>
+                        (commandBody, _key, client) =>
                             lifecycleService.declineAssignment(
                                 commandBody,
                                 authenticated.principal.authorization,
+                                client,
                             ),
                     );
                 })
@@ -2643,10 +2644,11 @@ const buildHttpServer = async (
                         request,
                         authenticated.principal.did,
                         body,
-                        commandBody =>
+                        (commandBody, _key, client) =>
                             lifecycleService.completeHandoff(
                                 commandBody,
                                 authenticated.principal.authorization,
+                                client,
                             ),
                     );
                 })
@@ -2938,12 +2940,6 @@ const buildHttpServer = async (
                             await resourceCorrectionService?.retain();
                         const metrics =
                             await notificationService.getOperatorMetrics();
-                        notificationDeliveryPending = metrics.pending;
-                        notificationDeliveryRetrying = metrics.retrying;
-                        notificationDeliveryDeadLetters =
-                            metrics.deadLetter;
-                        notificationDeliveryOldestPendingSeconds =
-                            metrics.oldestPendingSeconds;
                         const event = {
                             level:
                                 delivery.failed > 0 ? 'warn' : 'info',
@@ -3021,7 +3017,9 @@ const constructApi = async (role: ReturnType<typeof runtimeRole>) => {
             server: Object.assign(server, { dispose }),
             start() {
                 if (role !== 'http') startJobs(options => {
-                    const job = startRetentionScheduler({ ...options, keepAlive: role === 'jobs' });
+                    const job = startRetentionScheduler({ ...options,
+                        enforce: postgresPool ? observeJob(postgresPool, options, controller.signal) : options.enforce,
+                        keepAlive: role === 'jobs' });
                     jobs.push(job);
                     return job;
                 });

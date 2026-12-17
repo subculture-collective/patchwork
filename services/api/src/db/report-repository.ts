@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 
 export interface CreateReportInput {
     commandId: string;
@@ -17,15 +17,15 @@ export interface CreateReportResult {
 }
 
 export interface ReportRepository {
-    create(input: CreateReportInput): Promise<CreateReportResult>;
+    create(input: CreateReportInput, client?: PoolClient): Promise<CreateReportResult>;
     deleteSubject(subjectUri: string, deletedAt: string): Promise<number>;
 }
 
 export class PostgresReportRepository implements ReportRepository {
     constructor(private readonly pool: Pool) {}
 
-    async create(input: CreateReportInput): Promise<CreateReportResult> {
-        const result = await this.pool.query<{
+    async create(input: CreateReportInput, client?: PoolClient): Promise<CreateReportResult> {
+        const result = await (client ?? this.pool).query<{
             report_id: string | number;
             inserted: boolean;
         }>(

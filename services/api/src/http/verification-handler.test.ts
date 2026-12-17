@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { Client } from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createAuthorizationContext } from '../authorization-guard.js';
 import type { VerificationCaseService } from '../verification-case-service.js';
@@ -9,6 +10,7 @@ describe('verification HTTP authorization boundary', () => {
     const submitApplication = vi.fn();
     const listReviewQueue = vi.fn();
     const decideExactAddress = vi.fn();
+    const client = Object.assign(new Client(), { release: vi.fn() });
     const service = {
         submitApplication,
         listReviewQueue,
@@ -36,7 +38,7 @@ describe('verification HTTP authorization boundary', () => {
             };
         },
         executeIdempotent: async (_request, _actorDid, body, effect) =>
-            effect(body as Record<string, unknown>, 'key'),
+            effect({ ...(typeof body === 'object' && body !== null ? body : {}) }, 'key', client),
     });
     let server: ReturnType<typeof createServer>;
 
@@ -86,6 +88,8 @@ describe('verification HTTP authorization boundary', () => {
         expect(submitApplication).toHaveBeenCalledWith(
             'did:plc:verification-applicant',
             body,
+            undefined,
+            client,
         );
     });
 
@@ -124,6 +128,8 @@ describe('verification HTTP authorization boundary', () => {
         expect(decideExactAddress).toHaveBeenCalledWith(
             'did:plc:verification-moderator',
             expect.objectContaining({ decision: 'approve' }),
+            undefined,
+            client,
         );
     });
 });

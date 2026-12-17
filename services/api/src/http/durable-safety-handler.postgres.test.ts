@@ -9,10 +9,7 @@ import { PostgresReportRepository } from '../db/report-repository.js';
 import { ReportService } from '../report-service.js';
 import { authenticateRequest } from './authenticated-request.js';
 import { createDurableSafetyHandler } from './durable-safety-handler.js';
-import {
-    idempotencyKeyFromRequest,
-    withIdempotencyKey,
-} from './idempotent-request.js';
+import { createIdempotentMutation } from './idempotent-mutation.js';
 import { PostgresIdempotencyExecutor } from './idempotency-store.js';
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -32,24 +29,7 @@ const startServer = async (pool: Pool) => {
                 },
                 resolveRole: async () => 'user',
             }),
-        executeIdempotent: (request, actorDid, body, effect) => {
-            const key = idempotencyKeyFromRequest(request);
-            const commandBody = withIdempotencyKey(body, key);
-            const pathname = new URL(
-                request.url ?? '/',
-                'http://localhost',
-            ).pathname;
-            return idempotency.execute(
-                {
-                    actorDid,
-                    method: request.method ?? 'POST',
-                    pathname,
-                    idempotencyKey: key,
-                    body: commandBody,
-                },
-                () => effect(commandBody),
-            );
-        },
+        executeIdempotent: createIdempotentMutation(idempotency, 'commandId'),
     });
     const server = createServer((request, response) => {
         const url = new URL(request.url ?? '/', 'http://localhost');
@@ -68,7 +48,7 @@ const stopServer = async (server: Server) => {
 };
 
 describe('durable safety HTTP boundary', () => {
-    const pool = new Pool({ connectionString: databaseUrl });
+    const pool = new Pool({ connectionString: databaseUrl, max: 1, connectionTimeoutMillis: 1500 });
 
     beforeAll(async () => {
         for (const migrationName of [
@@ -100,7 +80,7 @@ describe('durable safety HTTP boundary', () => {
         const subjectUri =
             'at://did:plc:subject/app.patchwork.aid.post/http-safety-1';
 
-        const report = await fetch(`${running.origin}/reports`, {
+        const sendReport = () => fetch(`${running.origin}/reports`, {
             method: 'POST',
             headers: { ...headers, 'idempotency-key': 'http-report-1' },
             body: JSON.stringify({
@@ -110,9 +90,21 @@ describe('durable safety HTTP boundary', () => {
                 details: 'Private operator context.',
             }),
         });
+        await pool.query(`ALTER TABLE http_idempotency_commands
+            ADD CONSTRAINT fail_safety_receipt CHECK (idempotency_key <> 'http-report-1' OR status_code IS NULL)`);
+        try {
+            expect((await sendReport()).status).toBe(500);
+            expect((await pool.query('SELECT * FROM abuse_reports')).rowCount).toBe(0);
+        } finally {
+            await pool.query('ALTER TABLE http_idempotency_commands DROP CONSTRAINT fail_safety_receipt');
+        }
+        const report = await sendReport();
         expect(report.status).toBe(201);
+        const reportReplay = await sendReport();
+        expect(reportReplay.status).toBe(201);
+        expect(await reportReplay.json()).toEqual(await report.json());
 
-        const block = await fetch(`${running.origin}/blocks`, {
+        const sendBlock = () => fetch(`${running.origin}/blocks`, {
             method: 'POST',
             headers: { ...headers, 'idempotency-key': 'http-block-1' },
             body: JSON.stringify({
@@ -121,7 +113,11 @@ describe('durable safety HTTP boundary', () => {
                 reason: 'Unsafe contact.',
             }),
         });
+        const block = await sendBlock();
         expect(block.status).toBe(201);
+        const blockReplay = await sendBlock();
+        expect(blockReplay.status).toBe(201);
+        expect(await blockReplay.json()).toEqual(await block.json());
         await stopServer(running.server);
 
         const durableReport = await pool.query(

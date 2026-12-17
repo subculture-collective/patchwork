@@ -1,3 +1,4 @@
+import type { PoolClient } from 'pg';
 import { z, ZodError } from 'zod';
 import { didSchema } from '@patchwork/shared';
 import type { AuthorizationContext } from './authorization-guard.js';
@@ -18,6 +19,7 @@ export class BlockService {
     async block(
         body: unknown,
         auth: AuthorizationContext,
+        client?: PoolClient,
     ): Promise<{
         statusCode: number;
         body:
@@ -48,7 +50,7 @@ export class BlockService {
                         PRIVATE_RECORD_RETENTION_MILLISECONDS,
                 ).toISOString(),
                 createdAt: now,
-            });
+            }, client);
             return {
                 statusCode: result.created ? 201 : 200,
                 body: result,

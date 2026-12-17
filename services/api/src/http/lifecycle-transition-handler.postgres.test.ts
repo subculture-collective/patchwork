@@ -177,6 +177,66 @@ describe('lifecycle HTTP boundary with PostgreSQL', () => {
         });
     });
 
+    it('replays concurrent HTTP transitions through a one-connection executor pool', async () => {
+        const constrained = new Pool({
+            connectionString: databaseUrl,
+            max: 1,
+            connectionTimeoutMillis: 1_500,
+        });
+        const running = await startServer(constrained);
+        const request = {
+            commandId: 'http-transition-pressure',
+            postUri: 'at://did:plc:alice/app.patchwork.aid.post/http-pressure',
+            targetStatus: 'resolved',
+            now: '2026-07-10T23:30:00.000Z',
+        };
+        const send = (body: typeof request = request) => fetch(
+            `${running.baseUrl}/aid/post/transition`,
+            {
+                method: 'POST',
+                headers: {
+                    'content-type': 'application/json',
+                    cookie: 'patchwork_session=alice-session',
+                    'idempotency-key': body.commandId,
+                },
+                body: JSON.stringify(body),
+            },
+        );
+        const within = <T>(promise: Promise<T>): Promise<T> => Promise.race([
+            promise,
+            new Promise<never>((_, reject) => {
+                setTimeout(() => reject(new Error('HTTP pressure test timed out')), 5_000);
+            }),
+        ]);
+
+        try {
+            const responses = await within(Promise.all(Array.from({ length: 5 }, () => send())));
+            expect(responses.map(response => response.status)).toEqual([200, 200, 200, 200, 200]);
+            const bodies = await Promise.all(responses.map(response => response.json()));
+            expect(bodies).toEqual(Array.from({ length: 5 }, () => bodies[0]));
+
+            const conflict = await within(send({ ...request, targetStatus: 'archived' }));
+            expect(conflict.status).toBe(409);
+            await expect(conflict.json()).resolves.toMatchObject({
+                error: { code: 'IDEMPOTENCY_KEY_REUSED' },
+            });
+            await expect(constrained.query(
+                `SELECT count(*)::int AS count FROM request_transition_events
+                 WHERE post_uri = $1`,
+                [request.postUri],
+            )).resolves.toMatchObject({ rows: [{ count: 1 }] });
+            await expect(within(send({
+                commandId: 'http-transition-pressure-release',
+                postUri: 'at://did:plc:alice/app.patchwork.aid.post/http-pressure-release',
+                targetStatus: 'resolved',
+                now: '2026-07-10T23:31:00.000Z',
+            }))).resolves.toMatchObject({ status: 200 });
+        } finally {
+            await stopServer(running.server);
+            await constrained.end();
+        }
+    });
+
     it('rejects an unauthenticated HTTP transition', async () => {
         const running = await startServer(pool);
         const response = await fetch(`${running.baseUrl}/aid/post/transition`, {

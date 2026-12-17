@@ -611,3 +611,9 @@ multiple services.
 ---
 
 *Maintain this runbook through the current incident-qualification issue.*
+
+## Job freshness
+
+Apply API migration 0055 before rolling out either role. Scrape HTTP /metrics even when jobs run separately. PostgreSQL holds one summary per task across replicas. Compare patchwork_job_last_attempt_timestamp_seconds with patchwork_job_completion_age_seconds and patchwork_job_duration_seconds. A value of -1 for age or duration means no successful completion. patchwork_job_stale is 1 until success or after two configured intervals without success. A missing notification series can mean no worker has started. Check job logs for job_health_write_failed and compare patchwork_job_failures_total across scrapes. Old rows survive disabling a task.
+
+Check notification delivery active claims, pending, retrying, oldest pending seconds and dead letters. The oldest age includes processing rows even after lease expiry. Payment webhook retries count within pending. These queue gauges come from PostgreSQL. Legacy process counters describe only the scraped process. For index stalls inspect patchwork_event_source_connected and patchwork_event_source_lag_seconds separately. A quiet stream can also age. Check upstream activity before restarting. Job timing never gates HTTP readiness. Existing projection readiness checks still apply.

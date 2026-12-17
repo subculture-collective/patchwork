@@ -166,9 +166,9 @@ const parseOrganizationId = (value: string): string => {
 
 export class OrganizationService {
     listResourceClaims(actorDid: string) { return new PublicResourceClaimService(this.pool).list(actorDid); }
-    submitResourceClaim(actorDid: string, input: unknown) { return new PublicResourceClaimService(this.pool).submit(actorDid,input); }
-    decideResourceClaim(actorDid: string, input: unknown) { return new PublicResourceClaimService(this.pool).decide(actorDid,input); }
-    editPublicResource(actorDid: string, input: unknown) { return new PublicResourceClaimService(this.pool).edit(actorDid,input); }
+    submitResourceClaim(actorDid: string, input: unknown, client?: PoolClient) { return new PublicResourceClaimService(this.pool).submit(actorDid,input,client); }
+    decideResourceClaim(actorDid: string, input: unknown, client?: PoolClient) { return new PublicResourceClaimService(this.pool).decide(actorDid,input,client); }
+    editPublicResource(actorDid: string, input: unknown, client?: PoolClient) { return new PublicResourceClaimService(this.pool).edit(actorDid,input,client); }
 
     constructor(private readonly pool: Pool) {}
 
@@ -226,9 +226,9 @@ export class OrganizationService {
         return { organizations: result.rows.map(publicOrganization) };
     }
 
-    async getPublic(idOrSlug: string): Promise<Record<string, unknown>> {
+    async getPublic(idOrSlug: string, client: Pick<Pool | PoolClient, 'query'> = this.pool): Promise<Record<string, unknown>> {
         const value = idOrSlug.trim();
-        const result = await this.pool.query<OrganizationRow>(
+        const result = await client.query<OrganizationRow>(
             `SELECT organization_id, slug, name, description, origin,
                     source_url, source_retrieved_at,
                     source_last_verified_at, non_endorsement_label,
@@ -245,7 +245,7 @@ export class OrganizationService {
                 'The organization was not found.',
             );
         }
-        const resources = await this.pool.query<StewardshipRow>(
+        const resources = await client.query<StewardshipRow>(
             `SELECT stewardship_id, organization_id, resource_uri,
                     steward_did, status, last_reconfirmed_at,
                     reconfirm_due_at, created_at, updated_at
@@ -304,6 +304,7 @@ export class OrganizationService {
         actorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = createOrganizationSchema.safeParse(input);
         if (!parsed.success) {
@@ -314,9 +315,9 @@ export class OrganizationService {
         }
         const id = randomUUID();
         const baseSlug = toSlug(parsed.data.name);
-        const client = await this.pool.connect();
+        const client = transaction ?? await this.pool.connect();
         try {
-            await client.query('BEGIN');
+            if (!transaction) await client.query('BEGIN');
             const collision = await client.query(
                 `SELECT 1 FROM organizations WHERE slug = $1`,
                 [baseSlug],
@@ -359,13 +360,14 @@ export class OrganizationService {
                 { origin: 'visitor-created' },
                 now,
             );
-            await client.query('COMMIT');
-            return this.getPublic(id);
+            const result = await this.getPublic(id, client);
+            if (!transaction) await client.query('COMMIT');
+            return result;
         } catch (error) {
-            await client.query('ROLLBACK');
+            if (!transaction) await client.query('ROLLBACK');
             throw error;
         } finally {
-            client.release();
+            if (!transaction) client.release();
         }
     }
 
@@ -373,13 +375,14 @@ export class OrganizationService {
         actorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = invitationSchema.safeParse(input);
         if (!parsed.success) {
             return invalid('INVALID_INVITATION', 'The organization invitation is invalid.');
         }
-        await this.requireRole(parsed.data.organizationId, actorDid, 'admin');
-        const existing = await this.pool.query(
+        await this.requireRole(parsed.data.organizationId, actorDid, 'admin', transaction);
+        const existing = await (transaction ?? this.pool).query(
             `SELECT 1 FROM organization_memberships
              WHERE organization_id = $1 AND member_did = $2
                AND status = 'active'`,
@@ -395,9 +398,9 @@ export class OrganizationService {
         const token = randomBytes(32).toString('base64url');
         const invitationId = randomUUID();
         const expiresAt = plusDays(now, 7);
-        const client = await this.pool.connect();
+        const client = transaction ?? await this.pool.connect();
         try {
-            await client.query('BEGIN');
+            if (!transaction) await client.query('BEGIN');
             await client.query(
                 `UPDATE organization_invitations
                  SET status = 'revoked'
@@ -431,12 +434,12 @@ export class OrganizationService {
                 { role: parsed.data.role, invitationId },
                 now,
             );
-            await client.query('COMMIT');
+            if (!transaction) await client.query('COMMIT');
         } catch (error) {
-            await client.query('ROLLBACK');
+            if (!transaction) await client.query('ROLLBACK');
             throw error;
         } finally {
-            client.release();
+            if (!transaction) client.release();
         }
         return {
             invitation: {
@@ -498,14 +501,15 @@ export class OrganizationService {
         actorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = acceptInvitationSchema.safeParse(input);
         if (!parsed.success) {
             return invalid('INVALID_INVITATION_TOKEN', 'The invitation token is invalid.');
         }
-        const client = await this.pool.connect();
+        const client = transaction ?? await this.pool.connect();
         try {
-            await client.query('BEGIN');
+            if (!transaction) await client.query('BEGIN');
             const result = await client.query<{
                 invitation_id: string;
                 organization_id: string;
@@ -540,7 +544,7 @@ export class OrganizationService {
                      SET status = 'expired' WHERE invitation_id = $1`,
                     [invitation.invitation_id],
                 );
-                await client.query('COMMIT');
+                if (!transaction) await client.query('COMMIT');
                 throw new PublicHttpError(
                     410,
                     'INVITATION_EXPIRED',
@@ -580,7 +584,7 @@ export class OrganizationService {
                 { invitationId: invitation.invitation_id },
                 now,
             );
-            await client.query('COMMIT');
+            if (!transaction) await client.query('COMMIT');
             return {
                 organizationId: invitation.organization_id,
                 membership: {
@@ -601,11 +605,11 @@ export class OrganizationService {
                     error.code === 'INVITATION_EXPIRED'
                 )
             ) {
-                await client.query('ROLLBACK');
+                if (!transaction) await client.query('ROLLBACK');
             }
             throw error;
         } finally {
-            client.release();
+            if (!transaction) client.release();
         }
     }
 
@@ -633,6 +637,7 @@ export class OrganizationService {
         actorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = roleUpdateSchema.safeParse(input);
         if (!parsed.success) {
@@ -641,11 +646,11 @@ export class OrganizationService {
         const actor = await this.requireRole(
             parsed.data.organizationId,
             actorDid,
-            'admin',
+            'admin', transaction,
         );
         const target = await this.requireActiveMember(
             parsed.data.organizationId,
-            parsed.data.memberDid,
+            parsed.data.memberDid, transaction,
         );
         if (target.role === 'owner') {
             throw new PublicHttpError(
@@ -667,7 +672,7 @@ export class OrganizationService {
                 'The current organization role cannot make that change.',
             );
         }
-        await this.pool.query(
+        await (transaction ?? this.pool).query(
             `UPDATE organization_memberships
              SET role = $3, updated_at = $4
              WHERE organization_id = $1 AND member_did = $2
@@ -680,7 +685,7 @@ export class OrganizationService {
             ],
         );
         await this.audit(
-            this.pool,
+            transaction ?? this.pool,
             parsed.data.organizationId,
             actorDid,
             'member-role-updated',
@@ -701,6 +706,7 @@ export class OrganizationService {
         actorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = memberRemoveSchema.safeParse(input);
         if (!parsed.success) {
@@ -709,11 +715,11 @@ export class OrganizationService {
         const actor = await this.requireRole(
             parsed.data.organizationId,
             actorDid,
-            'admin',
+            'admin', transaction,
         );
         const target = await this.requireActiveMember(
             parsed.data.organizationId,
-            parsed.data.memberDid,
+            parsed.data.memberDid, transaction,
         );
         if (
             target.role === 'owner' ||
@@ -727,9 +733,9 @@ export class OrganizationService {
                 'The current organization role cannot remove that member.',
             );
         }
-        const client = await this.pool.connect();
+        const client = transaction ?? await this.pool.connect();
         try {
-            await client.query('BEGIN');
+            if (!transaction) await client.query('BEGIN');
             await client.query(
                 `UPDATE organization_memberships
                  SET status = 'removed', updated_at = $3
@@ -752,12 +758,12 @@ export class OrganizationService {
                 {},
                 now,
             );
-            await client.query('COMMIT');
+            if (!transaction) await client.query('COMMIT');
         } catch (error) {
-            await client.query('ROLLBACK');
+            if (!transaction) await client.query('ROLLBACK');
             throw error;
         } finally {
-            client.release();
+            if (!transaction) client.release();
         }
         return { removed: parsed.data.memberDid };
     }
@@ -766,15 +772,16 @@ export class OrganizationService {
         actorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = stewardshipSchema.safeParse(input);
         if (!parsed.success) {
             return invalid('INVALID_STEWARDSHIP', 'The resource stewardship is invalid.');
         }
-        await this.requireRole(parsed.data.organizationId, actorDid, 'admin');
+        await this.requireRole(parsed.data.organizationId, actorDid, 'admin', transaction);
         const stewardMember = await this.requireActiveMember(
             parsed.data.organizationId,
-            parsed.data.stewardDid,
+            parsed.data.stewardDid, transaction,
         );
         if (
             !['owner', 'admin', 'steward'].includes(stewardMember.role)
@@ -794,13 +801,13 @@ export class OrganizationService {
         }
         await this.requireActiveMember(
             parsed.data.organizationId,
-            resourceOwnerDid,
+            resourceOwnerDid, transaction,
         );
         const id = randomUUID();
         const dueAt = plusDays(now, 90);
-        const client = await this.pool.connect();
+        const client = transaction ?? await this.pool.connect();
         try {
-            await client.query('BEGIN');
+            if (!transaction) await client.query('BEGIN');
             const result = await client.query<StewardshipRow>(
                 `INSERT INTO organization_resource_stewardships (
                     stewardship_id, organization_id, resource_uri,
@@ -834,13 +841,13 @@ export class OrganizationService {
                 { stewardDid: parsed.data.stewardDid },
                 now,
             );
-            await client.query('COMMIT');
+            if (!transaction) await client.query('COMMIT');
             return { stewardship: stewardship(result.rows[0]!) };
         } catch (error) {
-            await client.query('ROLLBACK');
+            if (!transaction) await client.query('ROLLBACK');
             throw error;
         } finally {
-            client.release();
+            if (!transaction) client.release();
         }
     }
 
@@ -919,6 +926,7 @@ export class OrganizationService {
         actorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = stewardshipReferenceSchema.safeParse(input);
         if (!parsed.success) {
@@ -930,9 +938,9 @@ export class OrganizationService {
         const actor = await this.requireRole(
             parsed.data.organizationId,
             actorDid,
-            'steward',
+            'steward', transaction,
         );
-        const current = await this.pool.query<StewardshipRow>(
+        const current = await (transaction ?? this.pool).query<StewardshipRow>(
             `SELECT stewardship_id, organization_id, resource_uri,
                     steward_did, status, last_reconfirmed_at,
                     reconfirm_due_at, created_at, updated_at
@@ -959,7 +967,7 @@ export class OrganizationService {
             );
         }
         const dueAt = plusDays(now, 90);
-        const result = await this.pool.query<StewardshipRow>(
+        const result = await (transaction ?? this.pool).query<StewardshipRow>(
             `UPDATE organization_resource_stewardships
              SET status = 'active', last_reconfirmed_at = $3,
                  reconfirm_due_at = $4, updated_at = $3
@@ -975,7 +983,7 @@ export class OrganizationService {
             ],
         );
         await this.audit(
-            this.pool,
+            transaction ?? this.pool,
             parsed.data.organizationId,
             actorDid,
             'resource-reconfirmed',
@@ -1095,10 +1103,11 @@ export class OrganizationService {
         organizationId: string,
         actorDid: string,
         minimum: OrganizationRole,
+        transaction?: PoolClient,
     ): Promise<MembershipRow> {
         const actor = await this.requireActiveMember(
             organizationId,
-            actorDid,
+            actorDid, transaction,
         );
         if (
             organizationRoleRank[actor.role] <
@@ -1116,9 +1125,10 @@ export class OrganizationService {
     private async requireActiveMember(
         organizationId: string,
         memberDid: string,
+        transaction?: PoolClient,
     ): Promise<MembershipRow> {
         parseOrganizationId(organizationId);
-        const result = await this.pool.query<MembershipRow>(
+        const result = await (transaction ?? this.pool).query<MembershipRow>(
             `SELECT organization_id, member_did, role, status,
                     invited_by_did, joined_at, updated_at
              FROM organization_memberships

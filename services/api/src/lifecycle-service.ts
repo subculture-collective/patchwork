@@ -532,6 +532,7 @@ export class LifecycleService {
     async assignRequest(
         body: unknown,
         authCtx?: AuthorizationContext,
+        client?: PoolClient,
     ): Promise<AssignmentResult> {
         let input: z.infer<typeof assignmentInputSchema>;
         try {
@@ -544,7 +545,7 @@ export class LifecycleService {
         }
 
         if (this.repository) {
-            return this.assignDurably(input, authCtx);
+            return this.assignDurably(input, authCtx, client);
         }
 
         const record = this.records.get(input.postUri);
@@ -618,6 +619,7 @@ export class LifecycleService {
     private async assignDurably(
         input: z.infer<typeof assignmentInputSchema>,
         authCtx?: AuthorizationContext,
+        client?: PoolClient,
     ): Promise<AssignmentResult> {
         if (!authCtx) {
             return {
@@ -654,7 +656,7 @@ export class LifecycleService {
                 },
             };
         }
-        const workflow = await this.repository?.get(input.postUri);
+        const workflow = await this.repository?.get(input.postUri, client);
         if (!workflow) {
             return {
                 statusCode: 404,
@@ -678,7 +680,7 @@ export class LifecycleService {
                 auditRetentionUntil: new Date(
                     new Date(now).getTime() + 365 * 24 * 60 * 60 * 1000,
                 ).toISOString(),
-            });
+            }, client);
             return {
                 statusCode: 200,
                 body: {
@@ -715,6 +717,7 @@ export class LifecycleService {
     async acceptAssignment(
         body: unknown,
         authCtx?: AuthorizationContext,
+        client?: PoolClient,
     ): Promise<AssignmentResult> {
         if (authCtx) {
             try {
@@ -746,7 +749,7 @@ export class LifecycleService {
         }
 
         if (this.repository) {
-            return this.respondToAssignmentDurably(input, 'accepted', authCtx);
+            return this.respondToAssignmentDurably(input, 'accepted', authCtx, client);
         }
 
         const record = this.records.get(input.postUri);
@@ -821,6 +824,7 @@ export class LifecycleService {
     async declineAssignment(
         body: unknown,
         authCtx?: AuthorizationContext,
+        client?: PoolClient,
     ): Promise<AssignmentResult> {
         if (authCtx) {
             try {
@@ -848,7 +852,7 @@ export class LifecycleService {
         }
 
         if (this.repository) {
-            return this.respondToAssignmentDurably(input, 'declined', authCtx);
+            return this.respondToAssignmentDurably(input, 'declined', authCtx, client);
         }
 
         const record = this.records.get(input.postUri);
@@ -922,6 +926,7 @@ export class LifecycleService {
         input: z.infer<typeof assignmentResponseSchema>,
         response: 'accepted' | 'declined',
         authCtx?: AuthorizationContext,
+        client?: PoolClient,
     ): Promise<AssignmentResult> {
         if (!authCtx) {
             return {
@@ -958,7 +963,7 @@ export class LifecycleService {
                 auditRetentionUntil: new Date(
                     new Date(now).getTime() + 365 * 24 * 60 * 60 * 1000,
                 ).toISOString(),
-            });
+            }, client);
             return {
                 statusCode: 200,
                 body: {
@@ -1148,6 +1153,7 @@ export class LifecycleService {
     async completeHandoff(
         body: unknown,
         authCtx?: AuthorizationContext,
+        client?: PoolClient,
     ): Promise<HandoffResult> {
         if (authCtx) {
             try {
@@ -1179,7 +1185,7 @@ export class LifecycleService {
         }
 
         if (this.repository) {
-            return this.completeHandoffDurably(input, authCtx);
+            return this.completeHandoffDurably(input, authCtx, client);
         }
 
         const record = this.records.get(input.postUri);
@@ -1260,6 +1266,7 @@ export class LifecycleService {
     private async completeHandoffDurably(
         input: z.infer<typeof handoffInputSchema>,
         authCtx?: AuthorizationContext,
+        client?: PoolClient,
     ): Promise<HandoffResult> {
         if (!authCtx) {
             return {
@@ -1300,7 +1307,7 @@ export class LifecycleService {
                 auditRetentionUntil: new Date(
                     new Date(now).getTime() + 365 * 24 * 60 * 60 * 1000,
                 ).toISOString(),
-            });
+            }, client);
             return {
                 statusCode: 200,
                 body: {
@@ -1504,7 +1511,10 @@ export class LifecycleService {
         const previousStatus = workflow.currentStatus as RequestStatus;
         const targetStatus = input.targetStatus as RequestStatus;
         const validation = canTransition(previousStatus, targetStatus, actorRole);
-        if (!validation.valid) {
+        // Multi-helper pickups stay assigned even after the last helper finishes.
+        const pickupClose = workflow.pickupConfigured && actorRole === 'requester' &&
+            targetStatus === 'resolved' && ['triaged', 'assigned'].includes(previousStatus);
+        if (!validation.valid && !pickupClose) {
             return {
                 statusCode: 403,
                 body: {

@@ -26,11 +26,16 @@ export class PublicResourceClaimService {
             WHERE ($2::boolean OR c.applicant_did=$1) ORDER BY c.submitted_at DESC LIMIT 200`,[actorDid,Boolean(reviewer.rowCount)]);
         return { claims: rows.rows, reviewer: Boolean(reviewer.rowCount) };
     }
-    async submit(actorDid: string, input: unknown) {
-        const parsed = claimSchema.parse(input);
+    private async transaction<T>(executorClient: PoolClient | undefined, operation: (client: PoolClient) => Promise<T>): Promise<T> {
+        if (executorClient) return operation(executorClient);
         const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        try { await client.query('BEGIN'); const result = await operation(client); await client.query('COMMIT'); return result; }
+        catch (error) { await client.query('ROLLBACK'); throw error; }
+        finally { client.release(); }
+    }
+    async submit(actorDid: string, input: unknown, executorClient?: PoolClient) {
+        const parsed = claimSchema.parse(input);
+        return this.transaction(executorClient, async client => {
             await this.requireManager(client,parsed.organizationId,actorDid);
             const listing = await client.query('SELECT * FROM public_resource_listings WHERE resource_uri=$1 FOR UPDATE',[parsed.resourceUri]);
             if (!listing.rowCount) fail(404,'PUBLIC_LISTING_NOT_FOUND','This resource is not an imported public listing.');
@@ -40,15 +45,12 @@ export class PublicResourceClaimService {
             const id = randomUUID();
             await client.query("INSERT INTO public_resource_claims(claim_id,resource_uri,organization_id,applicant_did,evidence,status) VALUES($1,$2,$3,$4,$5,'pending')",[id,parsed.resourceUri,parsed.organizationId,actorDid,parsed.evidence]);
             await client.query("INSERT INTO public_resource_audit_events(resource_uri,actor_did,action,details) VALUES($1,$2,'claim-submitted',$3)",[parsed.resourceUri,actorDid,JSON.stringify({claimId:id,organizationId:parsed.organizationId})]);
-            await client.query('COMMIT');
             return { claimId:id, status:'pending' };
-        } catch(error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
+        });
     }
-    async decide(actorDid: string, input: unknown) {
+    async decide(actorDid: string, input: unknown, executorClient?: PoolClient) {
         const parsed = decisionSchema.parse(input);
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.transaction(executorClient, async client => {
             await this.requireReviewer(client,actorDid);
             const reference = await client.query('SELECT resource_uri FROM public_resource_claims WHERE claim_id=$1',[parsed.claimId]);
             if (!reference.rowCount) fail(404,'CLAIM_NOT_FOUND','The claim was not found.');
@@ -71,14 +73,12 @@ export class PublicResourceClaimService {
             const status = parsed.action==='approve'?'approved':parsed.action==='deny'?'denied':'revoked';
             await client.query('UPDATE public_resource_claims SET status=$2,decided_at=NOW(),decided_by_did=$3,decision_reason=$4 WHERE claim_id=$1',[parsed.claimId,status,actorDid,parsed.reason]);
             await client.query("INSERT INTO public_resource_audit_events(resource_uri,actor_did,action,details) VALUES($1,$2,$3,$4)",[claim.resource_uri,actorDid,`claim-${status}`,JSON.stringify({claimId:parsed.claimId,reason:parsed.reason})]);
-            await client.query('COMMIT'); return { claimId:parsed.claimId,status };
-        } catch(error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
+            return { claimId:parsed.claimId,status };
+        });
     }
-    async edit(actorDid: string, input: unknown) {
+    async edit(actorDid: string, input: unknown, executorClient?: PoolClient) {
         const parsed = editSchema.parse(input);
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.transaction(executorClient, async client => {
             const result = await client.query('SELECT * FROM public_resource_listings WHERE resource_uri=$1 FOR UPDATE',[parsed.resourceUri]);
             const listing = result.rows[0];
             if (!listing?.claimed_by_organization_id) fail(403,'APPROVED_CLAIM_REQUIRED','An approved claim is required to edit this listing.');
@@ -101,7 +101,7 @@ export class PublicResourceClaimService {
                 searchable_text=lower($2||' '||$4),record_updated_at=greatest(NOW(),record_updated_at+INTERVAL '1 millisecond') WHERE uri=$1`,[parsed.resourceUri,parsed.name,parsed.openHours,parsed.eligibilityNotes,JSON.stringify(parsed.contact)]);
             if (!updated.rowCount) fail(404,'PUBLIC_LISTING_NOT_FOUND','The resource listing is no longer available.');
             await client.query("INSERT INTO public_resource_audit_events(resource_uri,actor_did,action,details) VALUES($1,$2,'listing-edited',$3)",[parsed.resourceUri,actorDid,JSON.stringify(parsed)]);
-            await client.query('COMMIT'); return { updated:true };
-        } catch(error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
+            return { updated:true };
+        });
     }
 }

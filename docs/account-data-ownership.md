@@ -34,6 +34,7 @@ This register describes AccountPrivacyService. “selected” covers selected fi
 | attachment_moderator_actions | Attachments | excluded | No direct cleanup | retain | Safety record. Review moderator references |
 | attachment_deletion_jobs | Attachments | excluded | Leave cleanup queue intact | retain | Object removal retries |
 | activity_inbox_items, notification_intents, notification_email_endpoints, notification_push_subscriptions | Notifications | selected | Remove recipient data | delete | Delivery ends |
+| api_job_health | Operations | excluded | No account references | retain | One timing and failure summary per scheduler |
 | notification_delivery_attempts | Notifications | excluded | Cascade with intent | delete | Internal retry history |
 | coordination_offers, coordination_connections, coordination_windows, coordination_outcome_feedback | Coordination | selected | Remove own offers and feedback with dependent rows | partial | Other participants own remaining records |
 | coordination_offer_events, coordination_window_events | Coordination | excluded | Cascade with parents or redact offer actor | partial | Shared scheduling history |
