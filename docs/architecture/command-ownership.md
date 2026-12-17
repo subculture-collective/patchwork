@@ -12,7 +12,7 @@ This register traces production API paths at de3e590 through their effects. Each
 
 | Paths | Owner | Effect | Lock and effect order | Recovery evidence or gap |
 | --- | --- | --- | --- | --- |
-| /coordination/pickups | CoordinationService and PostgresLifecycleRepository.transition | Local | Both pickup close and lifecycle resolution lock the workflow, reject active helpers, cancel pending offers, record history and audit, and mark public sync pending on the command client. | coordination-service.postgres.test.ts compares both paths and covers receipt rollback and replay |
+| /coordination/pickups | CoordinationService and PostgresLifecycleRepository.transition | Local | Capacity edits and acceptance count active and completed places after locking the workflow.  Both pickup close and lifecycle resolution lock the workflow, reject active helpers, cancel pending offers, record history and audit, and mark public sync pending on the command client. | coordination-service.postgres.test.ts compares both paths and covers receipt rollback and replay |
 | /coordination/offers /coordination/offer-decisions /coordination/connections | CoordinationService | Local | Executor → workflow or offer → connection and inbox | Gap #371, race the final place |
 | /coordination/matches /inbox/read /outcomes | CoordinationService | Local | Executor → coordination service writes, including moderation queue for flagged outcomes | Gap #386, verify matches, read markers and outcomes separately from offers |
 | /coordination/windows /coordination/window-decisions | CoordinationSchedulingService | Local | Executor → connection or window → history and intents | Gap #372, interrupt receipt storage |

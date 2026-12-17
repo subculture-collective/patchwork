@@ -297,6 +297,9 @@ describe('CoordinationService PostgreSQL boundary', () => {
         expect(await state()).toMatchObject({ current_status: 'assigned', offer: 'pending', commitment: 'active', history: 0, audits: 0 });
         await service.transitionConnection(helperDid, { connectionId, action: 'complete' }, pickupTime);
         await close(requesterDid);
+        await expect(accept(service, pending)).rejects.toMatchObject({ code: 'OFFER_NOT_PENDING' });
+        await expect(service.updatePickup(requesterDid, { action: 'set-capacity', requestUri, helperCapacity: 3 }, pickupTime))
+            .rejects.toMatchObject({ code: 'REQUEST_NOT_AVAILABLE' });
         expect(await state()).toMatchObject({ current_status: 'resolved', public_sync_state: 'pending',
             public_sync_attempt_id: expect.any(String), offer: 'cancelled', commitment: 'completed', history: 1, audits: 1 });
     });
@@ -414,6 +417,29 @@ describe('CoordinationService PostgreSQL boundary', () => {
         } finally {
             await single.end();
         }
+    });
+
+    it('serializes a capacity reduction against acceptance without losing commitments', async () => {
+        const service = new CoordinationService(pool);
+        const resize = (helperCapacity: number) =>
+            service.updatePickup(requesterDid, { action: 'set-capacity', requestUri, helperCapacity }, pickupTime);
+        await resize(2);
+        const first = await offerFor(service, helperDid);
+        const connectionId = await accept(service, first);
+        const second = await offerFor(service, await extraHelper('racing'));
+        const outcomes = await Promise.allSettled([resize(1), accept(service, second)]);
+        expect(outcomes.filter(result => result.status === 'fulfilled')).toHaveLength(1);
+        const reduced = outcomes[0].status === 'fulfilled';
+        expect(outcomes[reduced ? 1 : 0]).toMatchObject({ status: 'rejected',
+            reason: { code: reduced ? 'PICKUP_FULL' : 'CAPACITY_BELOW_COMMITMENTS' } });
+        expect(await accept(service, first)).toBe(connectionId);
+        const places = reduced ? 1 : 2;
+        expect((await pool.query(`
+            SELECT helper_capacity, (SELECT count(*)::int FROM coordination_connections
+                WHERE request_uri=$1 AND status IN ('active','completed')) AS occupied,
+                (SELECT status FROM coordination_offers WHERE offer_id=$2) AS offer
+            FROM request_workflows WHERE post_uri=$1`, [requestUri, second])).rows[0])
+            .toEqual({ helper_capacity: places, occupied: places, offer: reduced ? 'pending' : 'accepted' });
     });
 
     it('serializes final-place acceptance, replays without duplicates and releases a cancelled place once', async () => {
