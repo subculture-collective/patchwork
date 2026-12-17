@@ -73,6 +73,9 @@ export class PostgresIdempotencyExecutor {
         command: IdempotentCommand,
         effect: () => Promise<IdempotentResponse>,
     ): Promise<IdempotentResponse> {
+        if (command.method !== 'POST' || command.pathname !== '/at/aid-posts') {
+            throw new Error('Unregistered remote command');
+        }
         const replay = await this.transaction(command);
         if (replay) return replay;
         const response = await effect();
