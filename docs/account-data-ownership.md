@@ -53,6 +53,7 @@ This register describes AccountPrivacyService. “selected” covers selected fi
 | supporter_tier_prices, supporter_tier_versions, supporter_tiers | Payments | excluded | Keep catalog | retain | Shared pricing history |
 | moderation_audit_records, moderation_submission_reviews | Moderation worker | excluded | Pseudonymize actors and cap retention | partial | Restricted case evidence |
 | moderation_queue_items, moderation_notification_events | Moderation worker | excluded | No direct deletion | retain | Case continuity and delivery. Review subject references |
+| moderation_report_receipts | Moderation worker | excluded | No independent erasure. Cascades on queue item deletion | retain | Deduplicates reports for the case lifetime. Stored results include the subject and case context |
 | indexer_aid_post_projections, indexer_directory_resource_projections, indexer_volunteer_profile_projections | Indexer | selected | Remove author projections | delete | Local public copies |
 | indexer_checkpoints, indexer_projection_state, indexer_projection_events, indexer_projection_tombstones, indexer_dead_letters | Indexer | excluded | No direct cleanup | retain | Replay and recovery. Review event identifiers |
 | indexer_identity_cache, indexer_network_accounts, indexer_repo_reconciliation_queue | Indexer | excluded | No direct cleanup | retain | Network synchronization. Review cached identities |
