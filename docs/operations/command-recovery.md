@@ -68,3 +68,35 @@ All 34 PostgreSQL tests passed without skips. Reproduce with
 `TZ=UTC npm run test:integration -- coordination-service.postgres durable-chat-service.postgres lifecycle-transition-handler.postgres lifecycle-service.postgres --testTimeout=60000 --hookTimeout=60000`.
 This run exercised closure replay and revoked chat reads in the same build.
 Human privacy review remains separate.
+
+## Cross-branch review
+
+The combined review used main `3b7fe0e9` plus pickup `16fb4b73`, chat
+`14d0d769`, scheduler drill `f6d20bf2`, payments `61ef3f1d`, executor
+`8829432d`, publication `85bd4971`, iOS `2030e3c9` and Android `085a499a`.
+The local merge resolved overlapping executor and API changes by keeping
+the guarded client for local writes and committing the intent before remote
+aid creation. Recheck both paths when merging #420 and #433.
+
+- Local tree `00ff9823` passed workspace typechecking and 338 PostgreSQL
+  tests in 57 files. The renewal retry passed with the UTC disposable database.
+- After the client forwarding assertions from `c6c5f6b3`, local tree
+  `77d98006` passed 1,321 unit tests in 166 files. Both suites ran without
+  skips using the flags above. The traceability check covered 40 criteria
+  across eight stories. The location check covered 90 surfaces and HTTP logging.
+- The executor inventory uses a probe write per local route. Domain tests
+  inject receipt failures on representative paths. They do not cover every
+  handler with a real payload.
+- The [overlap drill](job-recovery-drill.md) uses two scheduler instances,
+  a synthetic provider and forced lease expiry. It establishes one recorded
+  delivery and independent observation of recovery. Process death, real
+  provider deduplication and alert delivery still need release evidence.
+- For checkout, apply migration 0056 before the new writer. The support
+  service tests simulate a lost Stripe response. Reuse the same key and
+  parameters within the 23-hour window. Stop retries and reconcile with
+  the provider when the window expires or the original parameters are
+  unknown. Keep the pinned request on rollback and disable incompatible
+  checkout writers until reconciliation finishes.
+
+These local revisions identify test inputs only. Repeat the checks on the
+integrated GitHub revision before using results for release review.
