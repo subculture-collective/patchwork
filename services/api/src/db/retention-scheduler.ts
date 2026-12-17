@@ -1,10 +1,13 @@
 export interface RetentionSchedulerOptions {
+    name?: string;
+    keepAlive?: boolean;
     enforce(): Promise<void>;
     intervalMs: number;
     onError(error: unknown): void;
 }
 
 export interface RetentionScheduler {
+    trigger(): void;
     stop(): Promise<void>;
 }
 
@@ -27,12 +30,14 @@ export const startRetentionScheduler = (
     };
 
     let pending = run();
-    const interval = setInterval(() => {
+    const trigger = () => {
         if (!running) pending = run();
-    }, options.intervalMs);
-    interval.unref();
+    };
+    const interval = setInterval(trigger, options.intervalMs);
+    if (!options.keepAlive) interval.unref();
 
     return {
+        trigger,
         stop: () => {
             stopped = true;
             clearInterval(interval);
