@@ -1,6 +1,8 @@
 # Patchwork domain map
 
-Updated: 2026-08-05
+For failure handling, see the [command inventory](command-ownership.md),
+[account data register](../account-data-ownership.md) and
+[recovery guide](../operations/command-recovery.md).
 
 ADR 0003 defines data placement. [Postal geography](./postal-geography.md)
 defines request ZIPs and eligible public-resource locations.
@@ -20,7 +22,7 @@ defines request ZIPs and eligible public-resource locations.
 | Exact personal location exchange | Browser memory and an authenticated encrypted WebRTC peer channel | Web peers; API authorizes short-lived signaling | Fresh mutual consent on an active connection; coordinates never enter signaling or persistent state |
 | Travel origin | Transient browser/API/router request memory | API and self-hosted OTP | Explicit visitor action; no persistent origin, public record, URL, log or retained artifact; real-device qualification remains open |
 | Attachments | Private S3-compatible object store for bytes; PostgreSQL for metadata/jobs | API and attachment workers | Authenticated purpose/ownership, type detection, 10 MB limit, malware scanning, transforms, clean-only short-lived access, and deletion reconciliation |
-| Notifications | PostgreSQL durable outbox and delivery attempts | API/notification worker | In-app center plus opted-in email and browser push; private payload fields are forbidden |
+| Notifications | PostgreSQL durable outbox and delivery attempts | API jobs role or combined API | In-app center plus opted-in email and browser push; private payload fields are forbidden |
 | Moderation and maintenance | PostgreSQL queue, review, urgent-event, audit, appeal, and maintenance state | Moderation worker and API | Pre-publication fail-closed gate, capability-gated console, read-only shutdown, and audited resume |
 | Showcase provenance | Server-controlled PostgreSQL metadata plus projection origin columns | Showcase seed and normal runtime defaults | `synthetic`, `sourced-public`, and `visitor-created` remain distinct; sourced organizations carry provenance and non-participation copy |
 | Observability | Metrics backend, redacted logs, and bounded operational records | All services | Health/readiness/status/metrics; no credential, exact-person-location, private evidence, or raw moderation content |
@@ -38,7 +40,8 @@ flowchart LR
     A -->|"Private bytes"| O[("Object store")]
     A -->|"Review request"| M["Moderation worker"]
     M --> D
-    A -->|"Delivery attempts"| N["Email / Web Push providers"]
+    D -->|"Outbox and leases"| W["API jobs or combined role"]
+    W -->|"Eligible delivery attempts"| N["Email / Web Push providers"]
     B <-->|"Encrypted peer data channel; exact coordinate only"| B2["Authorized peer browser"]
 ```
 
@@ -46,8 +49,8 @@ flowchart LR
    protected actions.
 2. Public owner records pass the pre-publication safety gate and are written
    to the owner's PDS.
-3. The indexer validates repository events and transactionally updates
-   approximate discovery projections and its cursor.
+3. The indexer validates events and updates approximate discovery projections.
+   Checkpoints can lag applied work. Replay starts at the saved cursor.
 4. Private workflow, scheduling, group, chat, organization, verification,
    attachment, notification, moderation, and maintenance state remains in
    PostgreSQL/object storage.
@@ -84,8 +87,8 @@ flowchart TD
 
 Offline mutation synchronization/PWA, native mobile, multi-region tenancy,
 external partner connectors, and reputation remain outside the current pilot
-acceptance scope; the Gitea roadmap tracks their deferred or exploratory work.
+acceptance scope; the GitHub roadmap tracks their deferred or exploratory work.
 Scheduling, groups, and bounded text chat have durable implementation paths.
 Their completion does not establish real-provider or launch qualification. The
 [current acceptance matrix](../current-acceptance.md) retains the unresolved
-release gates and links the deferred contexts to the current Gitea roadmap.
+release gates and links the deferred contexts to the current GitHub roadmap.

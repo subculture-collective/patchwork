@@ -1,6 +1,6 @@
 # Patchwork service boundaries
 
-Updated: 2026-07-28
+See the [recovery guide](../operations/command-recovery.md) for rollback and test coverage.
 
 ADR 0003 governs data placement. These are implemented buyer-ready boundaries,
 not evidence of public-launch approval.
@@ -22,6 +22,14 @@ not evidence of public-launch approval.
 
 ## `services/api`
 
+`createApiServer()` constructs an HTTP server without starting jobs.
+`startApiServer()` defaults to `combined`. Set `API_RUNTIME_ROLE=http` for
+the listener alone or `jobs` for scheduled work alone. Drain in-flight work
+before switching roles. The [startup instructions](../../README.md) cover
+the return to one combined process.
+
+The API has the following responsibilities.
+
 - Terminates HTTP authentication, authorization, CSRF, idempotency, input
   limits, consent, pre-publication safety, and maintenance boundaries.
 - Writes public aid, directory, and volunteer records through the official AT
@@ -42,8 +50,9 @@ not evidence of public-launch approval.
 
 - Consumes the three supported public record families from Jetstream through a
   provider-neutral event-source adapter.
-- Validates lexicons/geoprivacy and transactionally stores projections,
-  tombstones, dead letters, reconciliation, freshness, and cursor progress.
+- Validates records and location precision. It advances applied progress only
+  after projection, lifecycle reconciliation or durable quarantine succeeds.
+  A saved checkpoint may lag applied progress. Replay must tolerate duplicates.
 - Defaults live projections to `visitor-created`; only the privileged
   deterministic showcase seed can assign `synthetic`.
 - Does not own sessions, private workflows, moderation decisions, attachment
@@ -55,7 +64,9 @@ not evidence of public-launch approval.
 - Runs replaceable fail-closed submission checks and stores hashes, stable
   reason codes, and evidence-safe previews rather than raw submissions.
 - Owns private queue/review/audit/appeal and urgent-notification event state.
-- Changes Patchwork visibility, not user repository records.
+- Changes Patchwork visibility while leaving user repository records intact.
+  New evidence on a resolved case flags it for triage. A reviewer must explicitly
+  reopen the case. An active appeal keeps its state.
 
 ## `packages/at-client`, `packages/at-lexicons`, and `packages/shared`
 
@@ -103,7 +114,8 @@ not gain cross-service write access merely because storage is co-located.
 ## Deferred topology
 
 Chat, scheduling and groups run inside the API; there are no separate deployed
-services for these domains. Native clients, offline writes, external partner
+services for these domains. Native shells have a [separate roadmap](https://github.com/subculture-collective/patchwork/issues/210).
+Offline writes, external partner
 exchange, reputation and multi-region topology remain deferred or exploratory.
 The deployed OTP router is a travel service, not a multi-region application
 router. [ADR 0004](adr/0004-single-region-topology.md) records the
