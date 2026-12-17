@@ -1,4 +1,5 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { PostgresIdempotencyExecutor } from './http/idempotency-store.js';
 import { Pool } from 'pg';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { CoordinationSchedulingService } from './coordination-scheduling-service.js';
@@ -42,6 +43,56 @@ describe('CoordinationSchedulingService PostgreSQL boundary', () => {
     });
 
     afterAll(async () => pool.end());
+
+    it('rolls back failed schedule receipts and replays a decision on one connection', async () => {
+        const single = new Pool({ connectionString: databaseUrl, max: 1, connectionTimeoutMillis: 1500 });
+        const service = new CoordinationSchedulingService(single);
+        const executor = new PostgresIdempotencyExecutor(single);
+        const proposal = {
+            connectionId, startAt: '2026-07-10T10:00:00-05:00',
+            endAt: '2026-07-10T11:00:00-05:00', timezone: 'America/Chicago',
+        };
+        const decision = { connectionId, action: 'accept', expectedVersion: 1 };
+        const keys = { propose: randomUUID(), decide: randomUUID() };
+        const run = (action: keyof typeof keys, fail = false) => {
+            const proposing = action === 'propose';
+            const actorDid = proposing ? requester : helper;
+            const body = proposing ? proposal : decision;
+            return executor.execute({
+                actorDid, method: 'POST', idempotencyKey: keys[action], body,
+                pathname: proposing ? '/coordination/windows' : '/coordination/window-decisions',
+            }, async client => {
+                const result = proposing ?
+                    await service.proposeInTransaction(client, actorDid, body, baseline) :
+                    await service.decideInTransaction(client, actorDid, body, baseline);
+                // The failed receipt UPDATE also rolls back this test-only constraint.
+                if (fail) await client.query(`ALTER TABLE http_idempotency_commands
+                    ADD CONSTRAINT reject_schedule_receipt CHECK (status_code IS NULL) NOT VALID`);
+                return { statusCode: proposing ? 201 : 200, body: result };
+            });
+        };
+        const snapshot = async () => (await single.query(`SELECT
+            (SELECT json_agg(w) FROM coordination_windows w) AS windows,
+            (SELECT json_agg(e ORDER BY event_id) FROM coordination_window_events e) AS history,
+            (SELECT count(*)::int FROM notification_intents) AS intents,
+            (SELECT count(*)::int FROM activity_inbox_items) AS inbox,
+            (SELECT count(*)::int FROM http_idempotency_commands WHERE actor_did IN ($1,$2)) AS receipts`,
+        [requester, helper])).rows[0];
+        try {
+            for (const action of ['propose', 'decide'] as const) {
+                const before = await snapshot();
+                await expect(run(action, true)).rejects.toMatchObject({ constraint: 'reject_schedule_receipt' });
+                expect(await snapshot()).toEqual(before);
+                const response = await run(action);
+                const committed = await snapshot();
+                expect(committed.receipts).toBe(before.receipts + 1);
+                expect(committed.history).toHaveLength(action === 'propose' ? 1 : 2);
+                expect(response.body).toMatchObject({ window: { status: action === 'propose' ? 'proposed' : 'confirmed' } });
+                expect(await run(action)).toEqual(response);
+                expect(await snapshot()).toEqual(committed);
+            }
+        } finally { await single.end(); }
+    });
 
     it('persists propose, counter-propose, confirm, reminder, and cancellation with privacy-safe intent', async () => {
         const service = new CoordinationSchedulingService(pool);

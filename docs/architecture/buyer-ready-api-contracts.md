@@ -80,6 +80,11 @@ exact-address approval are never accepted from these records.
 | Notifications | `/notifications`, read/read-all/archive, email confirmation, push subscription/revocation |
 | Exact exchange | `/location/session`, `/location/consent`, `/location/signal`, `/location/revoke` |
 
+Schedule proposals and decisions commit the window, participant history,
+notification intents and retry receipt in one transaction. Retrying the same
+POST with the same actor, key and body returns the original response without
+adding another event or notification.
+
 Exact-location signaling contains authorization/session and encrypted signaling
 material only. Exact latitude/longitude is never an accepted server field.
 
