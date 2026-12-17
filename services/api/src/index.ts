@@ -1473,20 +1473,23 @@ const handleDurableSafetyRoute = (
     return true;
 };
 
-const handleAidPostCommandRoute = (
+export const createAidPostHandler = (
+    authenticate: NonNullable<typeof authenticateApiRequest>,
+    createService: NonNullable<typeof createAidPostCommandService>,
+    execute: typeof executeIdempotentMutation,
+) => (
     request: IncomingMessage,
     response: ServerResponse,
     requestUrl: URL,
 ): boolean => {
-    if (!createAidPostCommandService) return false;
     if (!requestUrl.pathname.startsWith('/at/aid-posts')) return false;
 
     void (async () => {
         try {
-            const authenticated = await authenticateApiRequest!(request);
+            const authenticated = await authenticate(request);
             const sessionToken = authenticated.sessionToken;
             const aidPostCommandService =
-                await createAidPostCommandService(sessionToken);
+                await createService(sessionToken);
 
             if (
                 request.method === 'GET' &&
@@ -1512,7 +1515,7 @@ const handleAidPostCommandRoute = (
                 requestUrl.pathname === '/at/aid-posts'
             ) {
                 const body = await readJsonBody(request);
-                const result = await executeIdempotentMutation(
+                const result = await execute(
                     request,
                     authenticated.principal.did,
                     body,
@@ -1536,7 +1539,7 @@ const handleAidPostCommandRoute = (
                 requestUrl.pathname === '/at/aid-posts'
             ) {
                 const body = await readJsonBody(request);
-                const result = await executeIdempotentMutation(
+                const result = await execute(
                     request,
                     authenticated.principal.did,
                     body,
@@ -1559,7 +1562,7 @@ const handleAidPostCommandRoute = (
                 requestUrl.pathname === '/at/aid-posts/status/reconcile'
             ) {
                 const body = await readJsonBody(request);
-                const result = await executeIdempotentMutation(
+                const result = await execute(
                     request,
                     authenticated.principal.did,
                     body,
@@ -1581,7 +1584,7 @@ const handleAidPostCommandRoute = (
                 requestUrl.pathname === '/at/aid-posts/close'
             ) {
                 const body = await readJsonBody(request);
-                const result = await executeIdempotentMutation(
+                const result = await execute(
                     request,
                     authenticated.principal.did,
                     body,
@@ -1603,7 +1606,7 @@ const handleAidPostCommandRoute = (
                 requestUrl.pathname === '/at/aid-posts'
             ) {
                 const body = await readJsonBody(request);
-                const result = await executeIdempotentMutation(
+                const result = await execute(
                     request,
                     authenticated.principal.did,
                     body,
@@ -1631,6 +1634,10 @@ const handleAidPostCommandRoute = (
     })();
     return true;
 };
+
+const handleAidPostCommandRoute = authenticateApiRequest && createAidPostCommandService
+    ? createAidPostHandler(authenticateApiRequest, createAidPostCommandService, executeIdempotentMutation)
+    : undefined;
 
 const handleDirectoryResourceCommandRoute = (
     request: IncomingMessage,
@@ -2277,7 +2284,7 @@ export const createApiServer = () => {
             return;
         }
 
-        if (handleAidPostCommandRoute(request, response, requestUrl)) {
+        if (handleAidPostCommandRoute?.(request, response, requestUrl)) {
             return;
         }
 

@@ -125,3 +125,23 @@ needs versioned consent. `native-auth-wire-contracts.test.ts` binds them to the
 production handoff and onboarding services. The Android HTTP/auth tests read
 these same files in a deterministic caller journey. They do not qualify real
 provider login or device callback delivery.
+
+## Member capabilities (#385)
+
+All reads and writes below require a session. Native callers send a bearer
+token. A missing session returns 401 with `AUTHENTICATION_REQUIRED`.
+
+| Method and path | Wire expectations |
+| --- | --- |
+| POST /at/aid-posts | Send an Idempotency-Key and a county record with countryCode and countyId. Omit coordinates. The 201 response in `authoring-post.json` includes the server's county point. |
+| GET /at/aid-posts?uri=… | URL-encode the AT URI. The result has the same uri, cid and record envelope. Missing uri returns 400 INVALID_COMMAND. |
+| GET /coordination/mine | `connection-mine.json` shows the signed-in member's counterpart, nullable completedAt and the legacy request default for missing post type. Treat unfamiliar statuses as unknown and avoid inferring allowed actions. |
+| GET /chat/conversations | An empty list is a successful response with a conversations array. |
+| GET /chat/messages?conversationId=… | `connection-messages.json` shows a one-message page with nullable receipt and redaction fields. Pass nextCursor as before with the same limit until nextCursor is null. A zero cursor returns 400 INVALID_CHAT_CURSOR. |
+
+Run `node scripts/test.mjs unit services/api/src/http/mobile-member-contracts.test.ts services/api/src/http/api-server-routing.test.ts`.
+The first suite uses real HTTP handlers and presenters with fake session resolution,
+AT storage, SQL results and idempotency storage. The second checks the published
+route list. These tests cover the server contract only. Native decoding, live
+OAuth, durable retries and device behavior need separate tests. Historical
+`/chat/initiate` and `/push/register` remain excluded.

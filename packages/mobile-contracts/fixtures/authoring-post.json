@@ -1,0 +1,15 @@
+{
+  "uri": "at://did:plc:alice/app.patchwork.aid.post/3abc",
+  "cid": "bafy-created",
+  "record": {
+    "$type": "app.patchwork.aid.post",
+    "version": "3.0.0",
+    "title": "Meal delivery",
+    "description": "A meal delivery is needed this evening.",
+    "category": "food",
+    "urgency": "medium",
+    "status": "open",
+    "location": { "countryCode": "US", "countyId": "17031", "areaLabel": "Cook County, Illinois", "latitude": 41.81207, "longitude": -87.75323, "precisionKm": 27.910856427831384 },
+    "createdAt": "2026-07-10T12:00:00.000Z"
+  }
+}
