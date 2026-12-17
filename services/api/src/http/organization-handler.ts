@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { OrganizationService } from '../organization-service.js';
 import type { AuthenticatedRequest } from './authenticated-request.js';
-import type { IdempotentResponse } from './idempotency-store.js';
+import type { createIdempotentMutation } from './idempotent-mutation.js';
 import { IdempotencyError } from './idempotency-store.js';
 import { readJsonBody } from './json-body.js';
 import { writeJsonResponse, writePublicError } from './error-response.js';
@@ -35,15 +35,7 @@ interface Dependencies {
     authenticate: (
         request: IncomingMessage,
     ) => Promise<AuthenticatedRequest>;
-    executeIdempotent: (
-        request: IncomingMessage,
-        actorDid: string,
-        body: unknown,
-        effect: (
-            body: Record<string, unknown>,
-            key: string,
-        ) => Promise<IdempotentResponse>,
-    ) => Promise<IdempotentResponse>;
+    executeIdempotent: ReturnType<typeof createIdempotentMutation>;
 }
 
 const organizationId = (url: URL): string =>
@@ -129,33 +121,41 @@ export const createOrganizationHandler = (
                 request,
                 actorDid,
                 body,
-                async commandBody => {
+                async (commandBody, _key, client) => {
                     const output =
-                        requestUrl.pathname === '/organizations/resource-claims' ? await dependencies.service.submitResourceClaim(actorDid,commandBody)
-                        : requestUrl.pathname === '/organizations/resource-claims/decision' ? await dependencies.service.decideResourceClaim(actorDid,commandBody)
-                        : requestUrl.pathname === '/organizations/public-resource' ? await dependencies.service.editPublicResource(actorDid,commandBody)
+                        requestUrl.pathname === '/organizations/resource-claims' ? await dependencies.service.submitResourceClaim(actorDid,commandBody,client)
+                        : requestUrl.pathname === '/organizations/resource-claims/decision' ? await dependencies.service.decideResourceClaim(actorDid,commandBody,client)
+                        : requestUrl.pathname === '/organizations/public-resource' ? await dependencies.service.editPublicResource(actorDid,commandBody,client)
                         : requestUrl.pathname === '/organizations' ?
                             await dependencies.service.create(
                                 actorDid,
                                 commandBody,
+                                undefined,
+                                client,
                             )
                         : requestUrl.pathname ===
                           '/organization-invitations/accept' ?
                             await dependencies.service.acceptInvitation(
                                 actorDid,
                                 commandBody,
+                                undefined,
+                                client,
                             )
                         : requestUrl.pathname ===
                           '/organizations/invitations' ?
                             await dependencies.service.invite(
                                 actorDid,
                                 commandBody,
+                                undefined,
+                                client,
                             )
                         : requestUrl.pathname ===
                           '/organizations/members/role' ?
                             await dependencies.service.updateRole(
                                 actorDid,
                                 commandBody,
+                                undefined,
+                                client,
                             )
                         : requestUrl.pathname ===
                               '/organizations/members' &&
@@ -163,16 +163,22 @@ export const createOrganizationHandler = (
                             await dependencies.service.removeMember(
                                 actorDid,
                                 commandBody,
+                                undefined,
+                                client,
                             )
                         : requestUrl.pathname ===
                           '/organizations/stewardships/reconfirm' ?
                             await dependencies.service.reconfirmStewardship(
                                 actorDid,
                                 commandBody,
+                                undefined,
+                                client,
                             )
                         :   await dependencies.service.assignStewardship(
                                 actorDid,
                                 commandBody,
+                                undefined,
+                                client,
                             );
                     return {
                         statusCode:

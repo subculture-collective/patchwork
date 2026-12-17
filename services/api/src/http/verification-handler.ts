@@ -5,7 +5,7 @@ import {
     requireCapability,
 } from '../authorization-guard.js';
 import type { AuthenticatedRequest } from './authenticated-request.js';
-import type { IdempotentResponse } from './idempotency-store.js';
+import type { createIdempotentMutation } from './idempotent-mutation.js';
 import { IdempotencyError } from './idempotency-store.js';
 import { readJsonBody } from './json-body.js';
 import { writeJsonResponse, writePublicError } from './error-response.js';
@@ -33,15 +33,7 @@ interface Dependencies {
     authenticate: (
         request: IncomingMessage,
     ) => Promise<AuthenticatedRequest>;
-    executeIdempotent: (
-        request: IncomingMessage,
-        actorDid: string,
-        body: unknown,
-        effect: (
-            body: Record<string, unknown>,
-            key: string,
-        ) => Promise<IdempotentResponse>,
-    ) => Promise<IdempotentResponse>;
+    executeIdempotent: ReturnType<typeof createIdempotentMutation>;
 }
 
 export const createVerificationHandler = (
@@ -86,7 +78,7 @@ export const createVerificationHandler = (
                 request,
                 actorDid,
                 body,
-                async commandBody => {
+                async (commandBody, _key, client) => {
                     let output: Record<string, unknown>;
                     let statusCode = 200;
                     if (
@@ -97,6 +89,8 @@ export const createVerificationHandler = (
                             await dependencies.service.submitApplication(
                                 actorDid,
                                 commandBody,
+                                undefined,
+                                client,
                             );
                         statusCode = 201;
                     } else if (
@@ -105,6 +99,8 @@ export const createVerificationHandler = (
                         output = await dependencies.service.submitAppeal(
                             actorDid,
                             commandBody,
+                            undefined,
+                            client,
                         );
                         statusCode = 201;
                     } else if (
@@ -117,6 +113,8 @@ export const createVerificationHandler = (
                         output = await dependencies.service.decide(
                             actorDid,
                             commandBody,
+                            undefined,
+                            client,
                         );
                     } else if (
                         requestUrl.pathname ===
@@ -129,6 +127,8 @@ export const createVerificationHandler = (
                         output = await dependencies.service.decideAppeal(
                             actorDid,
                             commandBody,
+                            undefined,
+                            client,
                         );
                     } else if (
                         requestUrl.pathname ===
@@ -138,6 +138,8 @@ export const createVerificationHandler = (
                             await dependencies.service.requestExactAddress(
                                 actorDid,
                                 commandBody,
+                                undefined,
+                                client,
                             );
                         statusCode = 201;
                     } else {
@@ -149,6 +151,8 @@ export const createVerificationHandler = (
                             await dependencies.service.decideExactAddress(
                                 actorDid,
                                 commandBody,
+                                undefined,
+                                client,
                             );
                     }
                     return { statusCode, body: output };

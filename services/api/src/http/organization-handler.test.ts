@@ -1,3 +1,4 @@
+import { Client } from 'pg';
 import { createServer } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { OrganizationService } from '../organization-service.js';
@@ -35,11 +36,12 @@ describe('organization HTTP boundary', () => {
             },
         },
     }));
+    const client = Object.assign(new Client(), { release: vi.fn() });
     const handler = createOrganizationHandler({
         service,
         authenticate,
         executeIdempotent: async (_request, _actorDid, body, effect) =>
-            effect(body as Record<string, unknown>, 'test-key'),
+            effect({ ...(typeof body === 'object' && body !== null ? body : {}) }, 'test-key', client),
     });
     let server: ReturnType<typeof createServer>;
 
@@ -110,6 +112,7 @@ describe('organization HTTP boundary', () => {
         expect(create).toHaveBeenCalledWith(
             'did:plc:session-owner',
             createBody,
+            undefined, client,
         );
 
         invite.mockResolvedValueOnce({ invitation: { status: 'pending' } });
@@ -128,6 +131,7 @@ describe('organization HTTP boundary', () => {
         expect(invite).toHaveBeenCalledWith(
             'did:plc:session-owner',
             invitationBody,
+            undefined, client,
         );
     });
 
