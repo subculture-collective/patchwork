@@ -204,6 +204,7 @@ export class VerificationCaseService {
         actorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = applicationSchema.safeParse(input);
         if (!parsed.success) {
@@ -212,17 +213,17 @@ export class VerificationCaseService {
                 'The verification application or evidence metadata is invalid.',
             );
         }
-        const subject = await this.resolveSubject(actorDid, parsed.data);
+        const subject = await this.resolveSubject(actorDid, parsed.data, transaction);
         await this.assertAttachments(
             actorDid,
             parsed.data.evidence
                 .map(item => item.attachmentId)
-                .filter((id): id is string => id !== null),
+            .filter((id): id is string => id !== null), transaction,
         );
         const applicationId = randomUUID();
-        const client = await this.pool.connect();
+        const client = transaction ?? await this.pool.connect();
         try {
-            await client.query('BEGIN');
+            if (!transaction) await client.query('BEGIN');
             await client.query(
                 `INSERT INTO verification_applications (
                     application_id, applicant_did, subject_type,
@@ -273,9 +274,9 @@ export class VerificationCaseService {
                 },
                 now,
             );
-            await client.query('COMMIT');
+            if (!transaction) await client.query('COMMIT');
         } catch (error) {
-            await client.query('ROLLBACK');
+            if (!transaction) await client.query('ROLLBACK');
             if (
                 typeof error === 'object' &&
                 error !== null &&
@@ -290,9 +291,9 @@ export class VerificationCaseService {
             }
             throw error;
         } finally {
-            client.release();
+            if (!transaction) client.release();
         }
-        return this.getApplicationForApplicant(actorDid, applicationId);
+        return this.getApplicationForApplicant(actorDid, applicationId, transaction);
     }
 
     async listMine(actorDid: string): Promise<Record<string, unknown>> {
@@ -437,6 +438,7 @@ export class VerificationCaseService {
         moderatorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = decisionSchema.safeParse(input);
         if (!parsed.success) {
@@ -445,9 +447,9 @@ export class VerificationCaseService {
                 'The verification decision is invalid.',
             );
         }
-        const client = await this.pool.connect();
+        const client = transaction ?? await this.pool.connect();
         try {
-            await client.query('BEGIN');
+            if (!transaction) await client.query('BEGIN');
             const current = await this.loadApplication(
                 client,
                 parsed.data.applicationId,
@@ -541,16 +543,18 @@ export class VerificationCaseService {
                 },
                 now,
             );
-            await client.query('COMMIT');
-            return this.getApplicationForApplicant(
+            const result = await this.getApplicationForApplicant(
                 current.applicant_did,
                 current.application_id,
+                client,
             );
+            if (!transaction) await client.query('COMMIT');
+            return result;
         } catch (error) {
-            await client.query('ROLLBACK');
+            if (!transaction) await client.query('ROLLBACK');
             throw error;
         } finally {
-            client.release();
+            if (!transaction) client.release();
         }
     }
 
@@ -558,6 +562,7 @@ export class VerificationCaseService {
         actorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = appealSchema.safeParse(input);
         if (!parsed.success) {
@@ -567,7 +572,7 @@ export class VerificationCaseService {
             );
         }
         const application = await this.loadApplication(
-            this.pool,
+            transaction ?? this.pool,
             parsed.data.applicationId,
         );
         if (application.applicant_did !== actorDid) {
@@ -586,7 +591,7 @@ export class VerificationCaseService {
         }
         const appealId = randomUUID();
         try {
-            await this.pool.query(
+            await (transaction ?? this.pool).query(
                 `INSERT INTO verification_appeals (
                     appeal_id, application_id, applicant_did, reason,
                     status, submitted_at, resolved_at, resolved_by_did,
@@ -616,7 +621,7 @@ export class VerificationCaseService {
             throw error;
         }
         await this.audit(
-            this.pool,
+            transaction ?? this.pool,
             actorDid,
             'verification-appeal-submitted',
             'appeal',
@@ -640,6 +645,7 @@ export class VerificationCaseService {
         moderatorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = appealDecisionSchema.safeParse(input);
         if (!parsed.success) {
@@ -648,9 +654,9 @@ export class VerificationCaseService {
                 'The verification appeal decision is invalid.',
             );
         }
-        const client = await this.pool.connect();
+        const client = transaction ?? await this.pool.connect();
         try {
-            await client.query('BEGIN');
+            if (!transaction) await client.query('BEGIN');
             const result = await client.query<{
                 appeal_id: string;
                 application_id: string;
@@ -727,7 +733,7 @@ export class VerificationCaseService {
                 { resolutionNote: parsed.data.resolutionNote },
                 now,
             );
-            await client.query('COMMIT');
+            if (!transaction) await client.query('COMMIT');
             return {
                 appeal: {
                     id: appeal.appeal_id,
@@ -738,10 +744,10 @@ export class VerificationCaseService {
                 },
             };
         } catch (error) {
-            await client.query('ROLLBACK');
+            if (!transaction) await client.query('ROLLBACK');
             throw error;
         } finally {
-            client.release();
+            if (!transaction) client.release();
         }
     }
 
@@ -749,6 +755,7 @@ export class VerificationCaseService {
         actorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = exactAddressRequestSchema.safeParse(input);
         if (!parsed.success) {
@@ -760,9 +767,9 @@ export class VerificationCaseService {
         await this.requireOrganizationRole(
             parsed.data.organizationId,
             actorDid,
-            'steward',
+            'steward', transaction,
         );
-        const stewardship = await this.pool.query(
+        const stewardship = await (transaction ?? this.pool).query(
             `SELECT 1 FROM organization_resource_stewardships
              WHERE organization_id = $1 AND resource_uri = $2
                AND status = 'active'
@@ -791,7 +798,7 @@ export class VerificationCaseService {
         const initialStatus =
             parsed.data.confidentialFacility ? 'quarantined' : 'pending';
         try {
-            await this.pool.query(
+            await (transaction ?? this.pool).query(
                 `INSERT INTO exact_public_address_requests (
                     request_id, organization_id, resource_uri,
                     applicant_did, street_address, latitude, longitude,
@@ -832,7 +839,7 @@ export class VerificationCaseService {
             throw error;
         }
         await this.audit(
-            this.pool,
+            transaction ?? this.pool,
             actorDid,
             'exact-address-requested',
             'exact-address',
@@ -880,6 +887,7 @@ export class VerificationCaseService {
         moderatorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = exactAddressDecisionSchema.safeParse(input);
         if (!parsed.success) {
@@ -888,9 +896,9 @@ export class VerificationCaseService {
                 'The exact-address decision is invalid.',
             );
         }
-        const client = await this.pool.connect();
+        const client = transaction ?? await this.pool.connect();
         try {
-            await client.query('BEGIN');
+            if (!transaction) await client.query('BEGIN');
             const result = await client.query<ExactAddressRow>(
                 `SELECT request_id, organization_id, resource_uri,
                         applicant_did, street_address, latitude, longitude,
@@ -961,7 +969,7 @@ export class VerificationCaseService {
                         },
                         now,
                     );
-                    await client.query('COMMIT');
+                    if (!transaction) await client.query('COMMIT');
                     return {
                         request: {
                             id: request.request_id,
@@ -1007,7 +1015,7 @@ export class VerificationCaseService {
                 },
                 now,
             );
-            await client.query('COMMIT');
+            if (!transaction) await client.query('COMMIT');
             return {
                 request: {
                     ...renderExactAddress(
@@ -1025,10 +1033,10 @@ export class VerificationCaseService {
                 },
             };
         } catch (error) {
-            await client.query('ROLLBACK');
+            if (!transaction) await client.query('ROLLBACK');
             throw error;
         } finally {
-            client.release();
+            if (!transaction) client.release();
         }
     }
 
@@ -1099,9 +1107,10 @@ export class VerificationCaseService {
     private async getApplicationForApplicant(
         actorDid: string,
         applicationId: string,
+        client: Pick<Pool | PoolClient, 'query'> = this.pool,
     ): Promise<Record<string, unknown>> {
         const application = await this.loadApplication(
-            this.pool,
+            client,
             applicationId,
         );
         if (application.applicant_did !== actorDid) {
@@ -1111,7 +1120,7 @@ export class VerificationCaseService {
                 'The verification application is private to its applicant.',
             );
         }
-        const evidence = await this.pool.query<EvidenceRow>(
+        const evidence = await client.query<EvidenceRow>(
             `SELECT evidence_id, application_id, evidence_kind, label,
                     issuer, issued_at, attachment_id, private_notes,
                     created_at
@@ -1129,6 +1138,7 @@ export class VerificationCaseService {
     private async resolveSubject(
         actorDid: string,
         input: z.infer<typeof applicationSchema>,
+        transaction?: PoolClient,
     ): Promise<{ organizationId: string | null; subjectRef: string }> {
         if (input.subjectType === 'volunteer') {
             if (input.organizationId || input.resourceUri) {
@@ -1148,7 +1158,7 @@ export class VerificationCaseService {
         await this.requireOrganizationRole(
             input.organizationId,
             actorDid,
-            input.subjectType === 'organization' ? 'admin' : 'steward',
+            input.subjectType === 'organization' ? 'admin' : 'steward', transaction,
         );
         if (input.subjectType === 'organization') {
             if (input.resourceUri) {
@@ -1168,7 +1178,7 @@ export class VerificationCaseService {
                 'Resource verification requires a public resource URI.',
             );
         }
-        const stewardship = await this.pool.query(
+        const stewardship = await (transaction ?? this.pool).query(
             `SELECT 1 FROM organization_resource_stewardships
              WHERE organization_id = $1 AND resource_uri = $2
                AND status = 'active'`,
@@ -1190,9 +1200,10 @@ export class VerificationCaseService {
     private async assertAttachments(
         ownerDid: string,
         attachmentIds: string[],
+        transaction?: PoolClient,
     ): Promise<void> {
         if (!attachmentIds.length) return;
-        const result = await this.pool.query<{ attachment_id: string }>(
+        const result = await (transaction ?? this.pool).query<{ attachment_id: string }>(
             `SELECT attachment_id
              FROM private_attachments
              WHERE attachment_id = ANY($1::uuid[])
@@ -1217,8 +1228,9 @@ export class VerificationCaseService {
         organizationId: string,
         actorDid: string,
         minimum: 'member' | 'steward' | 'admin' | 'owner',
+        transaction?: PoolClient,
     ): Promise<void> {
-        const result = await this.pool.query<{
+        const result = await (transaction ?? this.pool).query<{
             role: 'member' | 'steward' | 'admin' | 'owner';
         }>(
             `SELECT role FROM organization_memberships

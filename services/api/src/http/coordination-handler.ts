@@ -102,6 +102,7 @@ export const createCoordinationHandler = (
                             await dependencies.service.matchRequest(
                                 actorDid,
                                 commandBody,
+                                undefined, client,
                             )
                         : requestUrl.pathname === '/inbox/read' ?
                             await dependencies.service.markInboxRead(
@@ -109,10 +110,12 @@ export const createCoordinationHandler = (
                                 typeof commandBody['itemId'] === 'string' ?
                                     commandBody['itemId']
                                 :   '',
+                                undefined, client,
                             )
                         :   await dependencies.service.submitFeedback(
                                 actorDid,
                                 commandBody,
+                                undefined, client,
                             );
                     if (output instanceof PublicHttpError) {
                         return {
