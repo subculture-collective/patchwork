@@ -20,6 +20,7 @@ export class IndexerRuntime {
     constructor(private readonly options: IndexerRuntimeOptions) {}
 
     private async heartbeat(cursor: number | null): Promise<void> {
+        if (this.options.pipeline.hasPendingBatch()) return;
         const metrics = this.options.source.getMetrics();
         if (isEventSourceCurrent(metrics, this.options.maxSourceLagMs)) {
             await this.options.heartbeat?.(cursor, new Date(Date.now() - metrics.lagMilliseconds!));
@@ -58,7 +59,7 @@ export class IndexerRuntime {
                 await this.options.pipeline.acknowledgeControlCursor(
                     controlCursor,
                 );
-                await this.heartbeat(controlCursor);
+                await this.heartbeat(this.options.pipeline.getCheckpointSeq());
             },
         );
     }

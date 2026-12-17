@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { buildPhase3FixtureFirehoseEvents } from '@patchwork/shared';
 import { InMemoryCheckpointStore } from './checkpoint.js';
 import { IndexerPipeline } from './pipeline.js';
@@ -45,6 +45,52 @@ class FakeEventSource implements AtEventSource {
 }
 
 describe('IndexerRuntime', () => {
+    it.each(['projection', 'lifecycle', 'quarantine'])(
+        'restarts before a failed %s write and suppresses freshness until recovery',
+        async stage => {
+            const checkpointStore = new InMemoryCheckpointStore();
+            await checkpointStore.save(40);
+            let failing = false;
+            const write = async (name: string) => {
+                if (failing && stage === name) throw new Error(stage);
+            };
+            const options = {
+                checkpointStore,
+                projectionStore: { apply: () => write('projection') },
+                lifecycleReconciler: { reconcile: () => write('lifecycle') },
+                deadLetterStore: { append: () => write('quarantine') },
+            };
+            const pipeline = new IndexerPipeline(options);
+            const source = new FakeEventSource();
+            const heartbeat = vi.fn(async () => {});
+            const runtime = new IndexerRuntime({ pipeline, source, heartbeat, heartbeatIntervalMs: 10 });
+            const raw = buildPhase3FixtureFirehoseEvents()[0] as Record<string, unknown>;
+            const event = stage === 'quarantine' ? { seq: 42 } : { ...raw, seq: 42 };
+            vi.useFakeTimers();
+            try {
+                await runtime.start();
+                await source.emit({ ...raw, seq: 41 });
+                failing = true;
+                await expect(source.emit(event)).rejects.toThrow(stage);
+                await expect(pipeline.acknowledgeControlCursor(43)).rejects.toThrow();
+                await expect(source.emit({ ...raw, seq: 44 })).rejects.toThrow();
+                await vi.advanceTimersByTimeAsync(30);
+                expect(heartbeat).toHaveBeenCalledTimes(2);
+            } finally {
+                vi.useRealTimers();
+                await runtime.stop();
+            }
+            failing = false;
+            const restarted = new FakeEventSource();
+            const next = new IndexerRuntime({ pipeline: new IndexerPipeline(options), source: restarted });
+            await next.start();
+            expect(restarted.startedAt).toBe(41);
+            await restarted.emit(event);
+            await next.stop();
+            expect((await checkpointStore.load())?.cursor).toBe(42);
+        },
+    );
+
     it('resumes the source and checkpoints accepted events during shutdown', async () => {
         const checkpointStore = new InMemoryCheckpointStore();
         await checkpointStore.save(41);
