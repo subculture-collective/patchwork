@@ -69,14 +69,14 @@ describe('AidPostRecordClient', () => {
         });
     });
 
-    it('uses a deterministic put when an idempotent create key is supplied', async () => {
+    it('uses a deterministic create when an idempotent create key is supplied', async () => {
         const at = transport();
         const client = new AidPostRecordClient(at);
 
         await client.create(validRecord, 'pw123');
 
-        expect(at.createRecord).not.toHaveBeenCalled();
-        expect(at.putRecord).toHaveBeenCalledWith({
+        expect(at.putRecord).not.toHaveBeenCalled();
+        expect(at.createRecord).toHaveBeenCalledWith({
             repo: 'did:plc:alice',
             collection: 'app.patchwork.aid.post',
             rkey: 'pw123',

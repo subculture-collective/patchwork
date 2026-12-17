@@ -14,6 +14,7 @@ export { decodeAidPostFromAt, encodeAidPostForAt } from '@patchwork/at-lexicons'
 const COLLECTION = recordNsid.aidPost;
 const ALPHA_MINIMUM_PRECISION_KM = 1;
 export interface CreateRecordInput {
+    rkey?: string;
     repo: string;
     collection: typeof COLLECTION;
     record: AidPostRecord;
@@ -96,7 +97,7 @@ export class AidPostRecordClient {
             };
             const result =
                 rkey ?
-                    await this.transport.putRecord({ ...createInput, rkey })
+                    await this.transport.createRecord({ ...createInput, rkey })
                 :   await this.transport.createRecord(createInput);
             return { ...result, record };
         } catch (error) {

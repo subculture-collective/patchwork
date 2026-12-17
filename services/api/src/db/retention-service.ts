@@ -57,7 +57,7 @@ export class PostgresRetentionService {
             );
             const idempotencyCommands = await client.query(
                 `DELETE FROM http_idempotency_commands
-                 WHERE completed_at IS NOT NULL AND completed_at <= $1`,
+                 WHERE COALESCE(completed_at, created_at) <= $1`,
                 [cutoff.toISOString()],
             );
             const deletionReceipts = await client.query(

@@ -269,10 +269,13 @@ const writeAidPostCommandError = (
     });
 };
 
+import { idempotencyKeyFromRequest } from './http/idempotent-request.js';
+
 export const createAidPostHandler = (
     authenticate: (request: IncomingMessage) => ReturnType<typeof authenticateRequest>,
     createService: (sessionToken: string) => Promise<AidPostCommandService>,
     execute: ReturnType<typeof createIdempotentMutation>,
+    remote?: Pick<PostgresIdempotencyExecutor, 'executeRemote'>,
 ) => (
     request: IncomingMessage,
     response: ServerResponse,
@@ -311,21 +314,15 @@ export const createAidPostHandler = (
                 requestUrl.pathname === '/at/aid-posts'
             ) {
                 const body = await readJsonBody(request);
-                const result = await execute(
-                    request,
-                    authenticated.principal.did,
-                    body,
-                    async (commandBody, idempotencyKey) => ({
-                        statusCode: 201,
-                        body: await aidPostCommandService.create(
-                            sessionToken,
-                            commandBody,
-                            idempotencyKey,
-                            authenticated.principal.did,
-                        ),
-                    }),
-                    null,
-                );
+                if (!remote) throw new PublicHttpError(503, 'IDEMPOTENCY_STORE_UNAVAILABLE', 'Durable command processing is unavailable.');
+                const actorDid = authenticated.principal.did;
+                const idempotencyKey = idempotencyKeyFromRequest(request);
+                const result = await remote.executeRemote({
+                    actorDid, idempotencyKey, body, method: 'POST', pathname: requestUrl.pathname,
+                }, async () => ({
+                    statusCode: 201,
+                    body: await aidPostCommandService.create(sessionToken, body, idempotencyKey, actorDid),
+                }));
                 writeJson(response, result.statusCode, result.body);
                 return;
             }
@@ -1627,7 +1624,7 @@ const buildHttpServer = async (
     };
 
     const handleAidPostCommandRoute = authenticateApiRequest && createAidPostCommandService
-        ? createAidPostHandler(authenticateApiRequest, createAidPostCommandService, executeIdempotentMutation)
+        ? createAidPostHandler(authenticateApiRequest, createAidPostCommandService, executeIdempotentMutation, idempotencyExecutor)
         : undefined;
 
     const handleDirectoryResourceCommandRoute = (
