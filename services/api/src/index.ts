@@ -184,6 +184,253 @@ import { RetentionMetrics } from './db/retention-metrics.js';
 import { PaymentLifecycleService } from './payments/payment-lifecycle-service.js';
 import { PaymentModerationService } from './payments/payment-moderation-service.js';
 
+const writeJson = (
+    response: ServerResponse,
+    statusCode: number,
+    body: unknown,
+    extraHeaders?: Record<string, string>,
+): void => {
+    writeJsonResponse(response, statusCode, body, extraHeaders);
+};
+
+const writeRouteError = (response: ServerResponse, error: unknown): void => {
+    if (error instanceof IdempotencyError) {
+        writeJson(response, 409, {
+            error: {
+                code: error.code,
+                message: 'The idempotency key was already used for another command.',
+            },
+        });
+        return;
+    }
+    writePublicError(response, error);
+};
+
+const writeAtAuthError = (response: ServerResponse, error: unknown): void => {
+    if (error instanceof PublicHttpError) {
+        writeRouteError(response, error);
+        return;
+    }
+    if (error instanceof AtClientError) {
+        const statusCode =
+            error.code === 'SESSION_EXPIRED' ? 401
+            : error.code === 'UNAUTHORIZED' ||
+              error.code === 'OAUTH_DENIED' ||
+              error.code === 'ACCOUNT_DEACTIVATED' ? 403
+            : error.code === 'PDS_UNAVAILABLE' ? 503
+            : 400;
+        writeJson(response, statusCode, {
+            error: {
+                code: error.code,
+                message: error.message,
+                retryable: error.retryable,
+            },
+        });
+        return;
+    }
+    writeJson(response, 500, {
+        error: {
+            code: 'AUTH_ERROR',
+            message: 'AT Protocol authentication failed.',
+        },
+    });
+};
+
+const writeAidPostCommandError = (
+    response: ServerResponse,
+    error: unknown,
+): void => {
+    if (error instanceof IdempotencyError) {
+        writeRouteError(response, error);
+        return;
+    }
+    if (error instanceof PublicHttpError) {
+        writeRouteError(response, error);
+        return;
+    }
+    if (error instanceof AtClientError) {
+        writeAtAuthError(response, error);
+        return;
+    }
+    if (error instanceof ZodError) {
+        writeJson(response, 400, {
+            error: {
+                code: 'INVALID_COMMAND',
+                message: 'The aid-post command payload is invalid.',
+            },
+        });
+        return;
+    }
+    writeJson(response, 500, {
+        error: {
+            code: 'AID_POST_COMMAND_ERROR',
+            message: 'The aid-post command failed.',
+        },
+    });
+};
+
+export const createAidPostHandler = (
+    authenticate: (request: IncomingMessage) => ReturnType<typeof authenticateRequest>,
+    createService: (sessionToken: string) => Promise<AidPostCommandService>,
+    execute: ReturnType<typeof createIdempotentMutation>,
+) => (
+    request: IncomingMessage,
+    response: ServerResponse,
+    requestUrl: URL,
+): boolean => {
+    if (!requestUrl.pathname.startsWith('/at/aid-posts')) return false;
+
+    void (async () => {
+        try {
+            const authenticated = await authenticate(request);
+            const sessionToken = authenticated.sessionToken;
+            const aidPostCommandService =
+                await createService(sessionToken);
+
+            if (
+                request.method === 'GET' &&
+                requestUrl.pathname === '/at/aid-posts'
+            ) {
+                const uri = requestUrl.searchParams.get('uri');
+                if (!uri) {
+                    writeJson(response, 400, {
+                        error: {
+                            code: 'INVALID_COMMAND',
+                            message: 'uri is required.',
+                        },
+                    });
+                    return;
+                }
+                const result = await aidPostCommandService.get(sessionToken, uri);
+                writeJson(response, 200, result);
+                return;
+            }
+
+            if (
+                request.method === 'POST' &&
+                requestUrl.pathname === '/at/aid-posts'
+            ) {
+                const body = await readJsonBody(request);
+                const result = await execute(
+                    request,
+                    authenticated.principal.did,
+                    body,
+                    async (commandBody, idempotencyKey) => ({
+                        statusCode: 201,
+                        body: await aidPostCommandService.create(
+                            sessionToken,
+                            commandBody,
+                            idempotencyKey,
+                            authenticated.principal.did,
+                        ),
+                    }),
+                    null,
+                );
+                writeJson(response, result.statusCode, result.body);
+                return;
+            }
+
+            if (
+                request.method === 'PUT' &&
+                requestUrl.pathname === '/at/aid-posts'
+            ) {
+                const body = await readJsonBody(request);
+                const result = await execute(
+                    request,
+                    authenticated.principal.did,
+                    body,
+                    async (commandBody, idempotencyKey) => ({
+                        statusCode: 200,
+                        body: await aidPostCommandService.update(
+                            sessionToken,
+                            commandBody,
+                            idempotencyKey,
+                        ),
+                    }),
+                    null,
+                );
+                writeJson(response, result.statusCode, result.body);
+                return;
+            }
+
+            if (
+                request.method === 'POST' &&
+                requestUrl.pathname === '/at/aid-posts/status/reconcile'
+            ) {
+                const body = await readJsonBody(request);
+                const result = await execute(
+                    request,
+                    authenticated.principal.did,
+                    body,
+                    async commandBody => ({
+                        statusCode: 200,
+                        body: await aidPostCommandService.reconcileStatus(
+                            sessionToken,
+                            commandBody,
+                        ),
+                    }),
+                    null,
+                );
+                writeJson(response, result.statusCode, result.body);
+                return;
+            }
+
+            if (
+                request.method === 'POST' &&
+                requestUrl.pathname === '/at/aid-posts/close'
+            ) {
+                const body = await readJsonBody(request);
+                const result = await execute(
+                    request,
+                    authenticated.principal.did,
+                    body,
+                    async commandBody => ({
+                        statusCode: 200,
+                        body: await aidPostCommandService.close(
+                            sessionToken,
+                            commandBody,
+                        ),
+                    }),
+                    null,
+                );
+                writeJson(response, result.statusCode, result.body);
+                return;
+            }
+
+            if (
+                request.method === 'DELETE' &&
+                requestUrl.pathname === '/at/aid-posts'
+            ) {
+                const body = await readJsonBody(request);
+                const result = await execute(
+                    request,
+                    authenticated.principal.did,
+                    body,
+                    async commandBody => {
+                        await aidPostCommandService.delete(
+                            sessionToken,
+                            commandBody,
+                        );
+                        return { statusCode: 204, body: null };
+                    },
+                    null,
+                );
+                response.writeHead(result.statusCode);
+                response.end();
+                return;
+            }
+
+            response.writeHead(405, {
+                allow: 'GET, POST, PUT, DELETE',
+            });
+            response.end();
+        } catch (error) {
+            writeAidPostCommandError(response, error);
+        }
+    })();
+    return true;
+};
+
 const buildHttpServer = async (
     config: ReturnType<typeof loadApiConfig>,
     postgresPool: ReturnType<typeof createPostgresPool> | undefined,
@@ -1038,58 +1285,6 @@ const buildHttpServer = async (
         return sections.filter(Boolean).join('\n');
     };
 
-    const writeJson = (
-        response: ServerResponse,
-        statusCode: number,
-        body: unknown,
-        extraHeaders?: Record<string, string>,
-    ): void => {
-        writeJsonResponse(response, statusCode, body, extraHeaders);
-    };
-
-    const writeRouteError = (response: ServerResponse, error: unknown): void => {
-        if (error instanceof IdempotencyError) {
-            writeJson(response, 409, {
-                error: {
-                    code: error.code,
-                    message: 'The idempotency key was already used for another command.',
-                },
-            });
-            return;
-        }
-        writePublicError(response, error);
-    };
-
-    const writeAtAuthError = (response: ServerResponse, error: unknown): void => {
-        if (error instanceof PublicHttpError) {
-            writeRouteError(response, error);
-            return;
-        }
-        if (error instanceof AtClientError) {
-            const statusCode =
-                error.code === 'SESSION_EXPIRED' ? 401
-                : error.code === 'UNAUTHORIZED' ||
-                  error.code === 'OAUTH_DENIED' ||
-                  error.code === 'ACCOUNT_DEACTIVATED' ? 403
-                : error.code === 'PDS_UNAVAILABLE' ? 503
-                : 400;
-            writeJson(response, statusCode, {
-                error: {
-                    code: error.code,
-                    message: error.message,
-                    retryable: error.retryable,
-                },
-            });
-            return;
-        }
-        writeJson(response, 500, {
-            error: {
-                code: 'AUTH_ERROR',
-                message: 'AT Protocol authentication failed.',
-            },
-        });
-    };
-
     const nativeAuthHandler = atAuthRuntime
         ? createNativeAuthHandler(atAuthRuntime.service, atAuthRuntime.nativeHandoff) : undefined;
 
@@ -1380,39 +1575,6 @@ const buildHttpServer = async (
         return true;
     };
 
-    const writeAidPostCommandError = (
-        response: ServerResponse,
-        error: unknown,
-    ): void => {
-        if (error instanceof IdempotencyError) {
-            writeRouteError(response, error);
-            return;
-        }
-        if (error instanceof PublicHttpError) {
-            writeRouteError(response, error);
-            return;
-        }
-        if (error instanceof AtClientError) {
-            writeAtAuthError(response, error);
-            return;
-        }
-        if (error instanceof ZodError) {
-            writeJson(response, 400, {
-                error: {
-                    code: 'INVALID_COMMAND',
-                    message: 'The aid-post command payload is invalid.',
-                },
-            });
-            return;
-        }
-        writeJson(response, 500, {
-            error: {
-                code: 'AID_POST_COMMAND_ERROR',
-                message: 'The aid-post command failed.',
-            },
-        });
-    };
-
     const writeDirectoryResourceCommandError = (
         response: ServerResponse,
         error: unknown,
@@ -1463,164 +1625,9 @@ const buildHttpServer = async (
         return true;
     };
 
-    const handleAidPostCommandRoute = (
-        request: IncomingMessage,
-        response: ServerResponse,
-        requestUrl: URL,
-    ): boolean => {
-        if (!createAidPostCommandService) return false;
-        if (!requestUrl.pathname.startsWith('/at/aid-posts')) return false;
-
-        void (async () => {
-            try {
-                const authenticated = await authenticateApiRequest!(request);
-                const sessionToken = authenticated.sessionToken;
-                const aidPostCommandService =
-                    await createAidPostCommandService(sessionToken);
-
-                if (
-                    request.method === 'GET' &&
-                    requestUrl.pathname === '/at/aid-posts'
-                ) {
-                    const uri = requestUrl.searchParams.get('uri');
-                    if (!uri) {
-                        writeJson(response, 400, {
-                            error: {
-                                code: 'INVALID_COMMAND',
-                                message: 'uri is required.',
-                            },
-                        });
-                        return;
-                    }
-                    const result = await aidPostCommandService.get(sessionToken, uri);
-                    writeJson(response, 200, result);
-                    return;
-                }
-
-                if (
-                    request.method === 'POST' &&
-                    requestUrl.pathname === '/at/aid-posts'
-                ) {
-                    const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
-                        request,
-                        authenticated.principal.did,
-                        body,
-                        async (commandBody, idempotencyKey) => ({
-                            statusCode: 201,
-                            body: await aidPostCommandService.create(
-                                sessionToken,
-                                commandBody,
-                                idempotencyKey,
-                                authenticated.principal.did,
-                            ),
-                        }),
-                        null,
-                    );
-                    writeJson(response, result.statusCode, result.body);
-                    return;
-                }
-
-                if (
-                    request.method === 'PUT' &&
-                    requestUrl.pathname === '/at/aid-posts'
-                ) {
-                    const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
-                        request,
-                        authenticated.principal.did,
-                        body,
-                        async (commandBody, idempotencyKey) => ({
-                            statusCode: 200,
-                            body: await aidPostCommandService.update(
-                                sessionToken,
-                                commandBody,
-                                idempotencyKey,
-                            ),
-                        }),
-                        null,
-                    );
-                    writeJson(response, result.statusCode, result.body);
-                    return;
-                }
-
-                if (
-                    request.method === 'POST' &&
-                    requestUrl.pathname === '/at/aid-posts/status/reconcile'
-                ) {
-                    const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
-                        request,
-                        authenticated.principal.did,
-                        body,
-                        async commandBody => ({
-                            statusCode: 200,
-                            body: await aidPostCommandService.reconcileStatus(
-                                sessionToken,
-                                commandBody,
-                            ),
-                        }),
-                        null,
-                    );
-                    writeJson(response, result.statusCode, result.body);
-                    return;
-                }
-
-                if (
-                    request.method === 'POST' &&
-                    requestUrl.pathname === '/at/aid-posts/close'
-                ) {
-                    const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
-                        request,
-                        authenticated.principal.did,
-                        body,
-                        async commandBody => ({
-                            statusCode: 200,
-                            body: await aidPostCommandService.close(
-                                sessionToken,
-                                commandBody,
-                            ),
-                        }),
-                        null,
-                    );
-                    writeJson(response, result.statusCode, result.body);
-                    return;
-                }
-
-                if (
-                    request.method === 'DELETE' &&
-                    requestUrl.pathname === '/at/aid-posts'
-                ) {
-                    const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
-                        request,
-                        authenticated.principal.did,
-                        body,
-                        async commandBody => {
-                            await aidPostCommandService.delete(
-                                sessionToken,
-                                commandBody,
-                            );
-                            return { statusCode: 204, body: null };
-                        },
-                        null,
-                    );
-                    response.writeHead(result.statusCode);
-                    response.end();
-                    return;
-                }
-
-                response.writeHead(405, {
-                    allow: 'GET, POST, PUT, DELETE',
-                });
-                response.end();
-            } catch (error) {
-                writeAidPostCommandError(response, error);
-            }
-        })();
-        return true;
-    };
+    const handleAidPostCommandRoute = authenticateApiRequest && createAidPostCommandService
+        ? createAidPostHandler(authenticateApiRequest, createAidPostCommandService, executeIdempotentMutation)
+        : undefined;
 
     const handleDirectoryResourceCommandRoute = (
         request: IncomingMessage,
@@ -2266,7 +2273,7 @@ const buildHttpServer = async (
             return;
         }
 
-        if (handleAidPostCommandRoute(request, response, requestUrl)) {
+        if (handleAidPostCommandRoute?.(request, response, requestUrl)) {
             return;
         }
 
