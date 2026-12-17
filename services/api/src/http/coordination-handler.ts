@@ -1,3 +1,4 @@
+import type { PoolClient } from 'pg';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { CoordinationService } from '../coordination-service.js';
 import type { AuthenticatedRequest } from './authenticated-request.js';
@@ -37,6 +38,7 @@ interface Dependencies {
         effect: (
             body: Record<string, unknown>,
             key: string,
+            client: PoolClient,
         ) => Promise<IdempotentResponse>,
     ) => Promise<IdempotentResponse>;
 }
@@ -72,10 +74,10 @@ export const createCoordinationHandler = (
                 request,
                 actorDid,
                 body,
-                async commandBody => {
+                async (commandBody, _key, client) => {
                     const output =
                         requestUrl.pathname === '/coordination/pickups' ?
-                            await dependencies.service.updatePickup(actorDid, commandBody)
+                            await dependencies.service.updatePickupInTransaction(client, actorDid, commandBody)
                         : requestUrl.pathname === '/coordination/offers' ?
                             await dependencies.service.createOffer(
                                 actorDid,

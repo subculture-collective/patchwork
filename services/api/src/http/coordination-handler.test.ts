@@ -1,3 +1,4 @@
+import type { PoolClient } from 'pg';
 import { createServer } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createAuthorizationContext } from '../authorization-guard.js';
@@ -6,12 +7,13 @@ import { createCoordinationHandler } from './coordination-handler.js';
 
 describe('coordination HTTP identity boundary', () => {
     let origin: string;
+    const client = {} as PoolClient;
     const createOffer = vi.fn();
-    const updatePickup = vi.fn();
+    const updatePickupInTransaction = vi.fn();
     const listInbox = vi.fn();
     const service = {
         createOffer,
-        updatePickup,
+        updatePickupInTransaction,
         listInbox,
     } as unknown as CoordinationService;
     const actorDid = 'did:plc:coordination-session';
@@ -27,7 +29,7 @@ describe('coordination HTTP identity boundary', () => {
             },
         }),
         executeIdempotent: async (_request, _actorDid, body, effect) =>
-            effect(body as Record<string, unknown>, 'key'),
+            effect(body as Record<string, unknown>, 'key', client),
     });
     let server: ReturnType<typeof createServer>;
 
@@ -61,10 +63,10 @@ describe('coordination HTTP identity boundary', () => {
 
     it('derives pickup ownership from the authenticated session', async () => {
         const body = {requestUri:'at://did:plc:requester/app.patchwork.aid.post/pickup',action:'set-capacity',helperCapacity:2};
-        updatePickup.mockResolvedValueOnce({pickup:body});
+        updatePickupInTransaction.mockResolvedValueOnce({pickup:body});
         const response = await fetch(`${origin}/coordination/pickups`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
         expect(response.status).toBe(200);
-        expect(updatePickup).toHaveBeenCalledWith(actorDid,body);
+        expect(updatePickupInTransaction).toHaveBeenCalledWith(client,actorDid,body);
         expect(response.headers.get('cache-control')).toBe('no-store');
     });
 
