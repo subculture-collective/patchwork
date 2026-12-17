@@ -1,3 +1,5 @@
+import { observeJob, renderJobHealth } from './db/job-health.js';
+import { startRetentionScheduler } from './db/retention-scheduler.js';
 import { PostgresIdempotencyExecutor } from './http/idempotency-store.js';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
@@ -406,6 +408,79 @@ describe('durable notification outbox', () => {
             expect(email.sends.length + push.sends.length).toBe(1);
         },
     );
+
+    it('recovers an interrupted scheduler claim across overlapping job runtimes', async () => {
+        await subscribe();
+        await enqueue();
+        await pool.query("DELETE FROM api_job_health WHERE name = 'notification'");
+        const second = new Pool({ connectionString: databaseUrl, max: 1 });
+        const observer = new Pool({ connectionString: databaseUrl, max: 1 });
+        const interrupted = new AbortController();
+        let release!: () => void;
+        const stalled = new Promise<void>(resolve => { release = resolve; });
+        let claimed!: (key: string) => void;
+        const firstKey = new Promise<string>(resolve => { claimed = resolve; });
+        const a = new DurableNotificationService(pool, { push: {
+            async send(input) {
+                claimed(input.idempotencyKey);
+                await stalled;
+                return { accepted: false, invalidTarget: true, retryable: false };
+            },
+        } });
+        const b = new DurableNotificationService(second, { push });
+        const health = new DurableNotificationService(observer, { push });
+        const start = (db: Pool, worker: DurableNotificationService, signal: AbortSignal) => {
+            const results: Awaited<ReturnType<typeof worker.runDeliverySweep>>[] = [];
+            const errors: unknown[] = [];
+            const options = {
+                name: 'notification', intervalMs: 60_000,
+                enforce: async () => { results.push(await worker.runDeliverySweep(1, signal)); },
+                onError: (error: unknown) => errors.push(error),
+            };
+            const run = observeJob(db, options, signal);
+            let finish!: () => void;
+            const initial = new Promise<void>(resolve => { finish = resolve; });
+            const scheduler = startRetentionScheduler({
+                ...options, enforce: () => run().finally(finish),
+            });
+            return { scheduler, results, errors, initial };
+        };
+        const first = start(pool, a, interrupted.signal);
+        let survivor: ReturnType<typeof start> | undefined;
+        try {
+            const key = await firstKey;
+            expect(await health.getOperatorMetrics()).toMatchObject({ activeClaims: 1 });
+            expect(await renderJobHealth(observer)).toMatch(/job_stale.*task="notification"} 1/);
+            survivor = start(second, b, new AbortController().signal);
+            await survivor.initial;
+            expect(survivor.results).toMatchObject([{ processed: 0 }]);
+            expect(push.sends).toHaveLength(0);
+            interrupted.abort();
+            const draining = first.scheduler.stop();
+            await observer.query(`UPDATE notification_delivery_attempts
+                SET locked_at = NOW() - INTERVAL '6 minutes' WHERE status = 'processing'`);
+            expect(await health.getOperatorMetrics()).toMatchObject({ activeClaims: 0 });
+            survivor.scheduler.trigger();
+            await survivor.scheduler.stop();
+            expect(survivor.errors).toEqual([]);
+            expect(survivor.results).toMatchObject([{ processed: 0 }, { delivered: 1 }]);
+            expect(push.sends.map(send => send.idempotencyKey)).toEqual([key]);
+            expect(await renderJobHealth(observer)).toMatch(/job_stale.*task="notification"} 0/);
+            release();
+            await draining;
+            expect(first.errors).toEqual([]);
+            expect(first.results).toMatchObject([{ lostLeases: 1 }]);
+            expect((await observer.query(`SELECT status, attempt_count, provider_message_id, revoked_at
+                FROM notification_delivery_attempts JOIN notification_push_subscriptions
+                ON target_id = subscription_id`)).rows).toEqual([{
+                status: 'sent', attempt_count: 2, provider_message_id: 'push-1', revoked_at: null,
+            }]);
+        } finally {
+            release();
+            await Promise.all([first.scheduler.stop(), survivor?.scheduler.stop()]);
+            await Promise.all([second.end(), observer.end()]);
+        }
+    });
 
     it.each(['success', 'failure', 'invalidation'])(
         'rejects late %s after a second worker completes the claim', async outcome => {
