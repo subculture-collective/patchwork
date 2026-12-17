@@ -1,3 +1,5 @@
+import { createAuthorizationContext } from './authorization-guard.js';
+import { createLifecycleService } from './lifecycle-service.js';
 import { createHash, randomUUID } from 'node:crypto';
 import {lookupCountyArea} from '@patchwork/at-lexicons';
 import { readFile } from 'node:fs/promises';
@@ -269,6 +271,34 @@ describe('CoordinationService PostgreSQL boundary', () => {
             expect((await client.query('SELECT * FROM request_workflows')).rows).toEqual([{post_uri:'legacy',current_status:'assigned',assignment:{assigneeDid:'did:plc:legacy'},handoff:null,helper_capacity:1,pickup_configured:false}]);
             expect((await client.query('SELECT status FROM coordination_connections')).rows).toEqual([{status:'active'}]);
         } finally { await client.query('ROLLBACK'); client.release(); }
+    });
+
+    it.each(['pickup', 'lifecycle'])('closes through %s with one history entry, audit and sync intent', async path => {
+        const service = new CoordinationService(pool);
+        const lifecycle = createLifecycleService(new PostgresLifecycleRepository(pool));
+        const close = (did: string) => path === 'pickup'
+            ? service.updatePickup(did, { action: 'close', requestUri }, pickupTime)
+            : lifecycle.transitionFromBody({
+                commandId: randomUUID(), postUri: requestUri, targetStatus: 'resolved', now: pickupTime.toISOString(),
+            }, createAuthorizationContext(did, 'user'));
+        await service.updatePickup(requesterDid, { action: 'set-capacity', requestUri, helperCapacity: 2 }, pickupTime);
+        const connectionId = await accept(service, await offerFor(service, helperDid));
+        const pending = await offerFor(service, await extraHelper('pending'));
+        if (path === 'pickup') await expect(close(helperDid)).rejects.toMatchObject({ code: 'PICKUP_FORBIDDEN' });
+        else expect(await close(helperDid)).toMatchObject({ statusCode: 403 });
+        await expect(close(requesterDid)).rejects.toMatchObject({ code: 'PICKUP_HAS_ACTIVE_HELPERS' });
+        const state = async () => (await pool.query(`
+            SELECT current_status, public_sync_state, public_sync_attempt_id,
+                (SELECT status FROM coordination_offers WHERE offer_id=$2) AS offer,
+                (SELECT status FROM coordination_connections WHERE connection_id=$3) AS commitment,
+                (SELECT count(*)::int FROM request_transition_events WHERE post_uri=$1 AND to_status='resolved') AS history,
+                (SELECT count(*)::int FROM operational_audit_events WHERE subject_uri=$1 AND action='request.transitioned' AND command_id IN (SELECT 'audit:' || command_id FROM request_transition_events WHERE post_uri=$1)) AS audits
+            FROM request_workflows WHERE post_uri=$1`, [requestUri, pending, connectionId])).rows[0];
+        expect(await state()).toMatchObject({ current_status: 'assigned', offer: 'pending', commitment: 'active', history: 0, audits: 0 });
+        await service.transitionConnection(helperDid, { connectionId, action: 'complete' }, pickupTime);
+        await close(requesterDid);
+        expect(await state()).toMatchObject({ current_status: 'resolved', public_sync_state: 'pending',
+            public_sync_attempt_id: expect.any(String), offer: 'cancelled', commitment: 'completed', history: 1, audits: 1 });
     });
 
     it('rolls back pickup writes before receipt persistence and replays close on one connection', async () => {

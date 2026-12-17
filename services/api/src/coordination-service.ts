@@ -1,3 +1,4 @@
+import { PostgresLifecycleRepository } from './db/lifecycle-repository.js';
 import { createHash, randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
@@ -94,6 +95,7 @@ export const localizedInboxCopy = (
     };
     const summaries: Record<string, string> = {
         'The requester closed this pickup.': 'La persona solicitante cerró esta recogida.',
+        'This pickup is closed.': 'Esta recogida está cerrada.',
         'A volunteer offered to help. Their identity stays private until you accept.':
             'Una persona voluntaria se ofreció a ayudar. Su identidad permanece privada hasta que aceptes.',
         'Another offer was accepted for this request.':
@@ -253,23 +255,18 @@ export class CoordinationService {
             if (parsed.data.helperCapacity < occupied) throw new PublicHttpError(409, 'CAPACITY_BELOW_COMMITMENTS', 'Capacity cannot be lower than committed places.');
             await client.query(`UPDATE request_workflows SET helper_capacity=$2, pickup_configured=TRUE, updated_at=$3 WHERE post_uri=$1`,
                 [workflow.post_uri, parsed.data.helperCapacity, now]);
+            await client.query(`INSERT INTO operational_audit_events
+                (command_id,actor_did,action,subject_uri,payload,occurred_at,retention_until)
+                VALUES ($1,$2,'pickup:set-capacity',$3,$4::jsonb,$5,$6)`,
+                [randomUUID(), actorDid, workflow.post_uri, JSON.stringify({helperCapacity: parsed.data.helperCapacity}), now, plusDays(now,365)]);
         } else {
             if (!workflow.pickup_configured) throw new PublicHttpError(409, 'PICKUP_NOT_CONFIGURED', 'Configure this pickup first.');
-            if (active > 0) throw new PublicHttpError(409, 'PICKUP_HAS_ACTIVE_HELPERS', 'Complete or cancel every active arrangement before closing the pickup.');
-            await client.query(`UPDATE request_workflows SET current_status='resolved', updated_at=$2 WHERE post_uri=$1`, [workflow.post_uri, now]);
-            await client.query(`INSERT INTO request_transition_events (command_id,post_uri,actor_did,from_status,to_status,reason,occurred_at,actor_role)
-                VALUES ($1,$2,$3,$4,'resolved','Requester closed pickup',$5,'requester')`, [randomUUID(),workflow.post_uri,actorDid,workflow.current_status,now]);
-            const pending = await client.query<OfferRow>(`UPDATE coordination_offers SET status='cancelled',decided_at=$2,updated_at=$2
-                WHERE request_uri=$1 AND status='pending' RETURNING *`, [workflow.post_uri,now]);
-            for (const offer of pending.rows) {
-                await this.recordEvent(client, {offerId:offer.offer_id,actorDid,action:'cancelled',previousStatus:'pending',nextStatus:'cancelled',summary:'Requester closed the pickup.',details:{requestUri:workflow.post_uri},now});
-                await this.addInboxItem(client, {recipientDid:offer.offerer_did,type:'offer',title:'Offer closed',summary:'The requester closed this pickup.',
-                    actionUrl:'/inbox',sourceKey:`offer:${offer.offer_id}:cancelled`,metadata:{offerId:offer.offer_id},now});
-            }
+            await new PostgresLifecycleRepository(this.pool).transition({
+                commandId: randomUUID(), postUri: workflow.post_uri, actorDid, actorRole: 'requester',
+                fromStatus: workflow.current_status, toStatus: 'resolved', reason: 'Requester closed pickup',
+                occurredAt: now.toISOString(), auditRetentionUntil: plusDays(now, 365).toISOString(),
+            }, client);
         }
-        await client.query(`INSERT INTO operational_audit_events (command_id,actor_did,action,subject_uri,payload,occurred_at,retention_until)
-            VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7)`, [randomUUID(),actorDid,`pickup:${parsed.data.action}`,workflow.post_uri,
-            JSON.stringify({helperCapacity:parsed.data.action === 'set-capacity' ? parsed.data.helperCapacity : workflow.helper_capacity}),now,plusDays(now,365)]);
         return {pickup: {requestUri:workflow.post_uri, helperCapacity:parsed.data.action === 'set-capacity' ? parsed.data.helperCapacity : workflow.helper_capacity,
             configured:true,status:parsed.data.action === 'close' ? 'resolved' : workflow.current_status,occupied,active}};
     }

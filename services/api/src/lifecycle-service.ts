@@ -1504,7 +1504,10 @@ export class LifecycleService {
         const previousStatus = workflow.currentStatus as RequestStatus;
         const targetStatus = input.targetStatus as RequestStatus;
         const validation = canTransition(previousStatus, targetStatus, actorRole);
-        if (!validation.valid) {
+        // Multi-helper pickups stay assigned even after the last helper finishes.
+        const pickupClose = workflow.pickupConfigured && actorRole === 'requester' &&
+            targetStatus === 'resolved' && ['triaged', 'assigned'].includes(previousStatus);
+        if (!validation.valid && !pickupClose) {
             return {
                 statusCode: 403,
                 body: {
