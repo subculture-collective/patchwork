@@ -25,3 +25,18 @@ jobs:
           apps/android/gradlew -p apps/android --no-daemon \
             :app:lintDebug :app:testDebugUnitTest :app:testStagingUnitTest :app:assembleDebug \
             :app:assembleDebugAndroidTest :app:assembleStaging
+      - name: Check that both variants ran the member decoder cases
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          for variant in ("Debug", "Staging"):
+              directory = Path(f"apps/android/app/build/test-results/test{variant}UnitTest")
+              report = directory / "TEST-org.example.patchwork.shell.MemberDecoderTest.xml"
+              suite = ElementTree.parse(report).getroot()
+              if not suite.findall("testcase") or suite.findall(".//skipped"):
+                  raise SystemExit(f"{variant} member decoder cases missing or skipped")
+              for case in suite.findall("testcase"):
+                  print(variant, case.attrib["name"])
+          PY
