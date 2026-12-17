@@ -110,109 +110,103 @@ export class CoordinationSchedulingService {
     }
 
     async propose(actorDid: string, input: unknown, now = new Date()): Promise<{ window: Record<string, unknown> }> {
+        return this.withTransaction(client => this.proposeInTransaction(client, actorDid, input, now));
+    }
+
+    async proposeInTransaction(client: PoolClient, actorDid: string, input: unknown, now = new Date()): Promise<{ window: Record<string, unknown> }> {
         const parsed = intervalSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_SCHEDULE_PROPOSAL', 'The schedule proposal is invalid.');
         const start = new Date(parsed.data.startAt);
         const end = new Date(parsed.data.endAt);
         this.validateInterval(start, end, parsed.data.startAt, parsed.data.endAt, parsed.data.timezone, now);
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
-            const connection = await this.loadConnection(client, parsed.data.connectionId, actorDid);
-            const existingResult = await client.query<WindowRow>(
-                `SELECT * FROM coordination_windows WHERE connection_id = $1 FOR UPDATE`,
-                [connection.connection_id],
-            );
-            const existing = existingResult.rows[0];
-            const otherDid = actorDid === connection.requester_did ? connection.helper_did : connection.requester_did;
-            let action: 'proposed' | 'counter-proposed' = 'proposed';
-            let row: WindowRow;
-            if (existing) {
-                if (existing.status !== 'proposed') {
-                    throw new PublicHttpError(409, 'SCHEDULE_NOT_PROPOSABLE', 'This connection schedule cannot be replaced in its current state.');
-                }
-                if (existing.recipient_did !== actorDid) {
-                    throw new PublicHttpError(403, 'COUNTER_PROPOSAL_FORBIDDEN', 'Only the current recipient may counter-propose.');
-                }
-                if (parsed.data.expectedVersion !== existing.version) {
-                    throw new PublicHttpError(409, 'STALE_SCHEDULE', 'The schedule changed. Refresh before trying again.');
-                }
-                action = 'counter-proposed';
-                const updated = await client.query<WindowRow>(
-                    `UPDATE coordination_windows
-                     SET proposer_did=$2, recipient_did=$3, start_at=$4, end_at=$5,
-                         originating_timezone=$6, version=version+1,
-                         proposal_expires_at=$7, reminder_eligible_at=$8,
-                         reminder_sent_at=NULL, updated_at=$9
-                     WHERE window_id=$1 RETURNING *`,
-                    [existing.window_id, actorDid, otherDid, start, end, parsed.data.timezone,
-                     this.proposalExpiry(start, now), this.reminderAt(start, now), now],
-                );
-                row = updated.rows[0]!;
-            } else {
-                if (parsed.data.expectedVersion !== undefined) {
-                    throw new PublicHttpError(409, 'STALE_SCHEDULE', 'No current schedule exists for that version.');
-                }
-                const created = await client.query<WindowRow>(
-                    `INSERT INTO coordination_windows (
-                        window_id, connection_id, proposer_did, recipient_did,
-                        start_at, end_at, originating_timezone, status, version,
-                        proposal_expires_at, reminder_eligible_at,
-                        retention_until, created_at, updated_at
-                     ) VALUES ($1,$2,$3,$4,$5,$6,$7,'proposed',1,$8,$9,$10,$11,$11)
-                     RETURNING *`,
-                    [randomUUID(), connection.connection_id, actorDid, otherDid,
-                     start, end, parsed.data.timezone, this.proposalExpiry(start, now),
-                     this.reminderAt(start, now), plusDays(now, 365), now],
-                );
-                row = created.rows[0]!;
+        const connection = await this.loadConnection(client, parsed.data.connectionId, actorDid);
+        const existingResult = await client.query<WindowRow>(
+            `SELECT * FROM coordination_windows WHERE connection_id = $1 FOR UPDATE`,
+            [connection.connection_id],
+        );
+        const existing = existingResult.rows[0];
+        const otherDid = actorDid === connection.requester_did ? connection.helper_did : connection.requester_did;
+        let action: 'proposed' | 'counter-proposed' = 'proposed';
+        let row: WindowRow;
+        if (existing) {
+            if (existing.status !== 'proposed') {
+                throw new PublicHttpError(409, 'SCHEDULE_NOT_PROPOSABLE', 'This connection schedule cannot be replaced in its current state.');
             }
-            await this.recordEvent(client, row, actorDid, action, existing?.status ?? null, now);
-            await this.notify(client, row, otherDid, action === 'proposed' ? 'schedule_proposed' : 'schedule_changed', now);
-            await client.query('COMMIT');
-            return { window: this.render(row) };
-        } catch (error) {
-            await client.query('ROLLBACK');
-            throw error;
-        } finally { client.release(); }
+            if (existing.recipient_did !== actorDid) {
+                throw new PublicHttpError(403, 'COUNTER_PROPOSAL_FORBIDDEN', 'Only the current recipient may counter-propose.');
+            }
+            if (parsed.data.expectedVersion !== existing.version) {
+                throw new PublicHttpError(409, 'STALE_SCHEDULE', 'The schedule changed. Refresh before trying again.');
+            }
+            action = 'counter-proposed';
+            const updated = await client.query<WindowRow>(
+                `UPDATE coordination_windows
+                 SET proposer_did=$2, recipient_did=$3, start_at=$4, end_at=$5,
+                     originating_timezone=$6, version=version+1,
+                     proposal_expires_at=$7, reminder_eligible_at=$8,
+                     reminder_sent_at=NULL, updated_at=$9
+                 WHERE window_id=$1 RETURNING *`,
+                [existing.window_id, actorDid, otherDid, start, end, parsed.data.timezone,
+                 this.proposalExpiry(start, now), this.reminderAt(start, now), now],
+            );
+            row = updated.rows[0]!;
+        } else {
+            if (parsed.data.expectedVersion !== undefined) {
+                throw new PublicHttpError(409, 'STALE_SCHEDULE', 'No current schedule exists for that version.');
+            }
+            const created = await client.query<WindowRow>(
+                `INSERT INTO coordination_windows (
+                    window_id, connection_id, proposer_did, recipient_did,
+                    start_at, end_at, originating_timezone, status, version,
+                    proposal_expires_at, reminder_eligible_at,
+                    retention_until, created_at, updated_at
+                 ) VALUES ($1,$2,$3,$4,$5,$6,$7,'proposed',1,$8,$9,$10,$11,$11)
+                 RETURNING *`,
+                [randomUUID(), connection.connection_id, actorDid, otherDid,
+                 start, end, parsed.data.timezone, this.proposalExpiry(start, now),
+                 this.reminderAt(start, now), plusDays(now, 365), now],
+            );
+            row = created.rows[0]!;
+        }
+        await this.recordEvent(client, row, actorDid, action, existing?.status ?? null, now);
+        await this.notify(client, row, otherDid, action === 'proposed' ? 'schedule_proposed' : 'schedule_changed', now);
+        return { window: this.render(row) };
     }
 
     async decide(actorDid: string, input: unknown, now = new Date()): Promise<{ window: Record<string, unknown> }> {
+        return this.withTransaction(client => this.decideInTransaction(client, actorDid, input, now));
+    }
+
+    async decideInTransaction(client: PoolClient, actorDid: string, input: unknown, now = new Date()): Promise<{ window: Record<string, unknown> }> {
         const parsed = decisionSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_SCHEDULE_DECISION', 'The schedule decision is invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
-            const connection = await this.loadConnection(client, parsed.data.connectionId, actorDid);
-            const result = await client.query<WindowRow>(
-                `SELECT * FROM coordination_windows WHERE connection_id=$1 FOR UPDATE`,
-                [connection.connection_id],
-            );
-            const current = result.rows[0];
-            if (!current) throw new PublicHttpError(404, 'SCHEDULE_NOT_FOUND', 'No schedule exists for this connection.');
-            if (current.version !== parsed.data.expectedVersion) throw new PublicHttpError(409, 'STALE_SCHEDULE', 'The schedule changed. Refresh before trying again.');
-            if (parsed.data.action === 'cancel') {
-                if (current.status !== 'confirmed') throw new PublicHttpError(409, 'SCHEDULE_NOT_CONFIRMED', 'Only a confirmed schedule can be cancelled.');
-            } else {
-                if (current.status !== 'proposed') throw new PublicHttpError(409, 'SCHEDULE_NOT_PENDING', 'Only a pending proposal can be decided.');
-                if (current.recipient_did !== actorDid) throw new PublicHttpError(403, 'SCHEDULE_DECISION_FORBIDDEN', 'Only the proposal recipient may decide it.');
-                if (new Date(current.proposal_expires_at) <= now) throw new PublicHttpError(409, 'SCHEDULE_EXPIRED', 'The schedule proposal has expired.');
-            }
-            if (parsed.data.action === 'accept') await this.assertNoConflict(client, current);
-            const status = parsed.data.action === 'accept' ? 'confirmed' : parsed.data.action === 'decline' ? 'declined' : 'cancelled';
-            const updated = await client.query<WindowRow>(
-                `UPDATE coordination_windows SET status=$2, version=version+1, updated_at=$3
-                 WHERE window_id=$1 RETURNING *`,
-                [current.window_id, status, now],
-            );
-            const row = updated.rows[0]!;
-            await this.recordEvent(client, row, actorDid, status, current.status, now);
-            const otherDid = actorDid === connection.requester_did ? connection.helper_did : connection.requester_did;
-            await this.notify(client, row, otherDid, `schedule_${status}` as 'schedule_confirmed' | 'schedule_declined' | 'schedule_cancelled', now);
-            await client.query('COMMIT');
-            return { window: this.render(row) };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        const connection = await this.loadConnection(client, parsed.data.connectionId, actorDid);
+        const result = await client.query<WindowRow>(
+            `SELECT * FROM coordination_windows WHERE connection_id=$1 FOR UPDATE`,
+            [connection.connection_id],
+        );
+        const current = result.rows[0];
+        if (!current) throw new PublicHttpError(404, 'SCHEDULE_NOT_FOUND', 'No schedule exists for this connection.');
+        if (current.version !== parsed.data.expectedVersion) throw new PublicHttpError(409, 'STALE_SCHEDULE', 'The schedule changed. Refresh before trying again.');
+        if (parsed.data.action === 'cancel') {
+            if (current.status !== 'confirmed') throw new PublicHttpError(409, 'SCHEDULE_NOT_CONFIRMED', 'Only a confirmed schedule can be cancelled.');
+        } else {
+            if (current.status !== 'proposed') throw new PublicHttpError(409, 'SCHEDULE_NOT_PENDING', 'Only a pending proposal can be decided.');
+            if (current.recipient_did !== actorDid) throw new PublicHttpError(403, 'SCHEDULE_DECISION_FORBIDDEN', 'Only the proposal recipient may decide it.');
+            if (new Date(current.proposal_expires_at) <= now) throw new PublicHttpError(409, 'SCHEDULE_EXPIRED', 'The schedule proposal has expired.');
+        }
+        if (parsed.data.action === 'accept') await this.assertNoConflict(client, current);
+        const status = parsed.data.action === 'accept' ? 'confirmed' : parsed.data.action === 'decline' ? 'declined' : 'cancelled';
+        const updated = await client.query<WindowRow>(
+            `UPDATE coordination_windows SET status=$2, version=version+1, updated_at=$3
+             WHERE window_id=$1 RETURNING *`,
+            [current.window_id, status, now],
+        );
+        const row = updated.rows[0]!;
+        await this.recordEvent(client, row, actorDid, status, current.status, now);
+        const otherDid = actorDid === connection.requester_did ? connection.helper_did : connection.requester_did;
+        await this.notify(client, row, otherDid, `schedule_${status}` as 'schedule_confirmed' | 'schedule_declined' | 'schedule_cancelled', now);
+        return { window: this.render(row) };
     }
 
     async runSweep(now = new Date()): Promise<{ expired: number; reminders: number }> {
@@ -261,6 +255,19 @@ export class CoordinationSchedulingService {
     }
     private reminderAt(start: Date, now: Date): Date {
         return new Date(Math.max(now.getTime(), start.getTime() - 3_600_000));
+    }
+
+    private async withTransaction<T>(effect: (client: PoolClient) => Promise<T>): Promise<T> {
+        const client = await this.pool.connect();
+        try {
+            await client.query('BEGIN');
+            const result = await effect(client);
+            await client.query('COMMIT');
+            return result;
+        } catch (error) {
+            await client.query('ROLLBACK');
+            throw error;
+        } finally { client.release(); }
     }
 
     private async loadConnection(client: PoolClient, id: string, actorDid: string): Promise<ConnectionRow> {
