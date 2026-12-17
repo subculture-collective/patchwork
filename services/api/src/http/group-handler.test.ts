@@ -16,8 +16,9 @@ describe('group HTTP identity and idempotency boundary', () => {
     const requestToJoin = vi.fn();
     const decideJoinRequest = vi.fn();
     const service = { list, create, invite, listLinkableRequests, publicDetail, listJoinRequests, requestToJoin, decideJoinRequest } as unknown as DurableGroupService;
+    const client = {};
     const executeIdempotent = vi.fn(async (_request, _actorDid, body, effect) =>
-        effect(body as Record<string, unknown>, 'server-key'));
+        effect(body as Record<string, unknown>, 'server-key', client));
     const handler = createGroupHandler({
         service,
         authenticate: async () => ({
@@ -66,7 +67,7 @@ describe('group HTTP identity and idempotency boundary', () => {
             body: JSON.stringify(body),
         });
         expect(response.status).toBe(201);
-        expect(create).toHaveBeenCalledWith(actorDid, body);
+        expect(create).toHaveBeenCalledWith(actorDid, body, undefined, client);
         expect(executeIdempotent).toHaveBeenCalledWith(
             expect.anything(), actorDid, body, expect.any(Function));
     });
@@ -80,7 +81,7 @@ describe('group HTTP identity and idempotency boundary', () => {
             body: JSON.stringify(body),
         });
         expect(response.status).toBe(201);
-        expect(invite).toHaveBeenCalledWith(actorDid, body);
+        expect(invite).toHaveBeenCalledWith(actorDid, body, undefined, client);
     });
 
     it('lists linkable requests for the session actor without idempotency', async () => {
@@ -109,12 +110,12 @@ describe('group HTTP identity and idempotency boundary', () => {
         const created = await fetch(`${origin}/groups/join-requests`, { method: 'POST',
             headers: { 'content-type': 'application/json', 'idempotency-key': 'join-command' }, body: JSON.stringify(body) });
         expect(created.status).toBe(201);
-        expect(requestToJoin).toHaveBeenCalledWith(actorDid, body);
+        expect(requestToJoin).toHaveBeenCalledWith(actorDid, body, undefined, client);
         const decision = { groupId, requestId: groupId, action: 'approve' };
         decideJoinRequest.mockResolvedValue({ request: { status: 'approved' } });
         expect((await fetch(`${origin}/groups/join-decisions`, { method: 'POST',
             headers: { 'content-type': 'application/json' }, body: JSON.stringify(decision) })).status).toBe(200);
-        expect(decideJoinRequest).toHaveBeenCalledWith(actorDid, decision);
+        expect(decideJoinRequest).toHaveBeenCalledWith(actorDid, decision, undefined, client);
     });
 
 });

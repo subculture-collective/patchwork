@@ -10,10 +10,7 @@ import { createLifecycleTransitionHandler } from './lifecycle-transition-handler
 import { authenticateRequest } from './authenticated-request.js';
 import { AtClientError } from '@patchwork/at-client';
 import { PostgresIdempotencyExecutor } from './idempotency-store.js';
-import {
-    idempotencyKeyFromRequest,
-    withIdempotencyKey,
-} from './idempotent-request.js';
+import { createIdempotentMutation } from './idempotent-mutation.js';
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 
@@ -38,20 +35,7 @@ const startServer = async (pool: Pool): Promise<{ server: Server; baseUrl: strin
                 },
                 resolveRole: did => roles.resolve(did),
             }),
-        executeIdempotent: (request, actorDid, body, effect) => {
-            const key = idempotencyKeyFromRequest(request);
-            const commandBody = withIdempotencyKey(body, key);
-            return idempotency.execute(
-                {
-                    actorDid,
-                    method: request.method ?? 'POST',
-                    pathname: '/aid/post/transition',
-                    idempotencyKey: key,
-                    body: commandBody,
-                },
-                () => effect(commandBody),
-            );
-        },
+        executeIdempotent: createIdempotentMutation(idempotency, 'commandId'),
     });
     const server = createServer((request, response) => {
         const url = new URL(request.url ?? '/', 'http://localhost');
@@ -72,7 +56,7 @@ const stopServer = async (server: Server): Promise<void> => {
 };
 
 describe('lifecycle HTTP boundary with PostgreSQL', () => {
-    const pool = new Pool({ connectionString: databaseUrl });
+    const pool = new Pool({ connectionString: databaseUrl, max: 1, connectionTimeoutMillis: 1500 });
 
     beforeAll(async () => {
         const migration = await readFile(

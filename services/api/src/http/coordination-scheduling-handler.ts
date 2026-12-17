@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { CoordinationSchedulingService } from '../coordination-scheduling-service.js';
 import type { AuthenticatedRequest } from './authenticated-request.js';
-import type { IdempotentResponse } from './idempotency-store.js';
+import type { createIdempotentMutation } from './idempotent-mutation.js';
 import { IdempotencyError } from './idempotency-store.js';
 import { readJsonBody } from './json-body.js';
 import { writeJsonResponse, writePublicError } from './error-response.js';
@@ -17,8 +17,7 @@ export const isCoordinationSchedulingRoute = (request: IncomingMessage, url: URL
 interface Dependencies {
     service: CoordinationSchedulingService;
     authenticate: (request: IncomingMessage) => Promise<AuthenticatedRequest>;
-    executeIdempotent: (request: IncomingMessage, actorDid: string, body: unknown,
-        effect: (body: Record<string, unknown>, key: string) => Promise<IdempotentResponse>) => Promise<IdempotentResponse>;
+    executeIdempotent: ReturnType<typeof createIdempotentMutation>;
 }
 
 export const createCoordinationSchedulingHandler = (dependencies: Dependencies) =>
@@ -33,11 +32,11 @@ export const createCoordinationSchedulingHandler = (dependencies: Dependencies) 
                     return;
                 }
                 const body = await readJsonBody(request);
-                const result = await dependencies.executeIdempotent(request, actorDid, body, async commandBody => ({
+                const result = await dependencies.executeIdempotent(request, actorDid, body, async (commandBody, _key, client) => ({
                     statusCode: url.pathname === '/coordination/windows' ? 201 : 200,
                     body: url.pathname === '/coordination/windows' ?
-                        await dependencies.service.propose(actorDid, commandBody) :
-                        await dependencies.service.decide(actorDid, commandBody),
+                        await dependencies.service.proposeInTransaction(client, actorDid, commandBody) :
+                        await dependencies.service.decideInTransaction(client, actorDid, commandBody),
                 }));
                 writeJsonResponse(response, result.statusCode, result.body);
             } catch (error) {

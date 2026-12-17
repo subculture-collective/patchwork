@@ -210,14 +210,23 @@ export class CoordinationService {
     constructor(private readonly pool: Pool) {}
 
     async updatePickup(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+        return this.runCommand(client => this.updatePickupInTransaction(client, actorDid, input, now));
+    }
+
+    private async runCommand(
+        command: (client: PoolClient) => Promise<Record<string, unknown> | PublicHttpError>,
+    ): Promise<Record<string, unknown>> {
+        let result;
         const client = await this.pool.connect();
         try {
             await client.query('BEGIN');
-            const result = await this.updatePickupInTransaction(client, actorDid, input, now);
+            result = await command(client);
             await client.query('COMMIT');
-            return result;
         } catch (error) { await client.query('ROLLBACK'); throw error; }
         finally { client.release(); }
+        // An expired offer commits its expiry before reporting the conflict.
+        if (result instanceof PublicHttpError) throw result;
+        return result;
     }
 
     async updatePickupInTransaction(
@@ -270,130 +279,129 @@ export class CoordinationService {
         input: unknown,
         now = new Date(),
     ): Promise<Record<string, unknown>> {
+        return this.runCommand(client => this.createOfferInTransaction(client, actorDid, input, now));
+    }
+
+    async createOfferInTransaction(
+        client: PoolClient,
+        actorDid: string,
+        input: unknown,
+        now = new Date(),
+    ): Promise<Record<string, unknown>> {
         const parsed = offerSchema.safeParse(input);
         if (!parsed.success) {
             return invalid('INVALID_OFFER', 'The offer input is invalid.');
         }
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
-            const workflow = await this.loadWorkflow(
-                client,
-                parsed.data.requestUri,
-                true,
+        const workflow = await this.loadWorkflow(
+            client,
+            parsed.data.requestUri,
+            true,
+        );
+        if (workflow.requester_did === actorDid) {
+            throw workflow.post_type === 'offer'
+                ? new PublicHttpError(409, 'SELF_ASK_FORBIDDEN', 'You cannot ask for your own offer.')
+                : new PublicHttpError(
+                409,
+                'SELF_OFFER_FORBIDDEN',
+                'A requester cannot offer on their own request.',
             );
-            if (workflow.requester_did === actorDid) {
-                throw workflow.post_type === 'offer'
-                    ? new PublicHttpError(409, 'SELF_ASK_FORBIDDEN', 'You cannot ask for your own offer.')
-                    : new PublicHttpError(
-                    409,
-                    'SELF_OFFER_FORBIDDEN',
-                    'A requester cannot offer on their own request.',
-                );
-            }
-            await this.assertSafety(client, workflow, actorDid, [
-                'open',
-                'triaged',
-                ...(workflow.pickup_configured ? ['assigned', 'in_progress'] : []),
-            ]);
-            // Offering help needs a volunteer profile. Asking for an offered item does not:
-            // the person asking is the one who needs something.
-            const eligible = workflow.post_type === 'offer' ? { rowCount: 1 } : await client.query(
-                `SELECT 1
-                 FROM indexer_volunteer_profile_projections
-                 WHERE author_did_hash = $1
-                   AND availability <> 'unavailable'`,
-                [hash(actorDid)],
-            );
-            if (!eligible.rowCount) {
-                throw new PublicHttpError(
-                    403,
-                    'ACTIVE_VOLUNTEER_PROFILE_REQUIRED',
-                    'An active volunteer profile is required to offer help.',
-                );
-            }
-            const offerId = randomUUID();
-            const expiresAt = plusDays(now, 7);
-            try {
-                await client.query(
-                    `INSERT INTO coordination_offers (
-                        offer_id, request_uri, requester_did, offerer_did,
-                        note, status, offered_at, expires_at, decided_at,
-                        updated_at
-                     ) VALUES ($1, $2, $3, $4, $5, 'pending', $6, $7,
-                               NULL, $6)`,
-                    [
-                        offerId,
-                        workflow.post_uri,
-                        workflow.requester_did,
-                        actorDid,
-                        parsed.data.note,
-                        now,
-                        expiresAt,
-                    ],
-                );
-            } catch (error) {
-                if (
-                    typeof error === 'object' &&
-                    error !== null &&
-                    'code' in error &&
-                    error.code === '23505'
-                ) {
-                    throw new PublicHttpError(
-                        409,
-                        'OFFER_ALREADY_OPEN',
-                        workflow.post_type === 'offer'
-                            ? 'You already asked for this offer.'
-                            : 'An open offer already exists for this request.',
-                    );
-                }
-                throw error;
-            }
-            await this.recordEvent(client, {
-                offerId,
-                actorDid,
-                action: 'offered',
-                previousStatus: null,
-                nextStatus: 'pending',
-                summary: responseCopy(workflow.post_type).createdEvent,
-                details: { requestUri: workflow.post_uri },
-                now,
-            });
-            await this.addInboxItem(client, {
-                recipientDid: workflow.requester_did,
-                type: 'offer',
-                title: responseCopy(workflow.post_type).createdTitle,
-                summary: responseCopy(workflow.post_type).createdSummary,
-                actionUrl: `/inbox?${new URLSearchParams({ uri: workflow.post_uri }).toString()}`,
-                sourceKey: `offer:${offerId}:created`,
-                metadata: { offerId, requestUri: workflow.post_uri },
-                now,
-            });
-            await client.query('COMMIT');
-            return {
-                offer: this.renderOffer(
-                    {
-                        offer_id: offerId,
-                        request_uri: workflow.post_uri,
-                        requester_did: workflow.requester_did,
-                        offerer_did: actorDid,
-                        note: parsed.data.note,
-                        status: 'pending',
-                        offered_at: now,
-                        expires_at: expiresAt,
-                        decided_at: null,
-                        updated_at: now,
-                        post_type: workflow.post_type,
-                    },
-                    actorDid,
-                ),
-            };
-        } catch (error) {
-            await client.query('ROLLBACK');
-            throw error;
-        } finally {
-            client.release();
         }
+        await this.assertSafety(client, workflow, actorDid, [
+            'open',
+            'triaged',
+            ...(workflow.pickup_configured ? ['assigned', 'in_progress'] : []),
+        ]);
+        // Offering help needs a volunteer profile. Asking for an offered item does not:
+        // the person asking is the one who needs something.
+        const eligible = workflow.post_type === 'offer' ? { rowCount: 1 } : await client.query(
+            `SELECT 1
+             FROM indexer_volunteer_profile_projections
+             WHERE author_did_hash = $1
+               AND availability <> 'unavailable'`,
+            [hash(actorDid)],
+        );
+        if (!eligible.rowCount) {
+            throw new PublicHttpError(
+                403,
+                'ACTIVE_VOLUNTEER_PROFILE_REQUIRED',
+                'An active volunteer profile is required to offer help.',
+            );
+        }
+        const offerId = randomUUID();
+        const expiresAt = plusDays(now, 7);
+        try {
+            await client.query(
+                `INSERT INTO coordination_offers (
+                    offer_id, request_uri, requester_did, offerer_did,
+                    note, status, offered_at, expires_at, decided_at,
+                    updated_at
+                 ) VALUES ($1, $2, $3, $4, $5, 'pending', $6, $7,
+                           NULL, $6)`,
+                [
+                    offerId,
+                    workflow.post_uri,
+                    workflow.requester_did,
+                    actorDid,
+                    parsed.data.note,
+                    now,
+                    expiresAt,
+                ],
+            );
+        } catch (error) {
+            if (
+                typeof error === 'object' &&
+                error !== null &&
+                'code' in error &&
+                error.code === '23505'
+            ) {
+                throw new PublicHttpError(
+                    409,
+                    'OFFER_ALREADY_OPEN',
+                    workflow.post_type === 'offer'
+                        ? 'You already asked for this offer.'
+                        : 'An open offer already exists for this request.',
+                );
+            }
+            throw error;
+        }
+        await this.recordEvent(client, {
+            offerId,
+            actorDid,
+            action: 'offered',
+            previousStatus: null,
+            nextStatus: 'pending',
+            summary: responseCopy(workflow.post_type).createdEvent,
+            details: { requestUri: workflow.post_uri },
+            now,
+        });
+        await this.addInboxItem(client, {
+            recipientDid: workflow.requester_did,
+            type: 'offer',
+            title: responseCopy(workflow.post_type).createdTitle,
+            summary: responseCopy(workflow.post_type).createdSummary,
+            actionUrl: `/inbox?${new URLSearchParams({ uri: workflow.post_uri }).toString()}`,
+            sourceKey: `offer:${offerId}:created`,
+            metadata: { offerId, requestUri: workflow.post_uri },
+            now,
+        });
+        return {
+            offer: this.renderOffer(
+                {
+                    offer_id: offerId,
+                    request_uri: workflow.post_uri,
+                    requester_did: workflow.requester_did,
+                    offerer_did: actorDid,
+                    note: parsed.data.note,
+                    status: 'pending',
+                    offered_at: now,
+                    expires_at: expiresAt,
+                    decided_at: null,
+                    updated_at: now,
+                    post_type: workflow.post_type,
+                },
+                actorDid,
+            ),
+        };
     }
 
     async decideOffer(
@@ -401,6 +409,15 @@ export class CoordinationService {
         input: unknown,
         now = new Date(),
     ): Promise<Record<string, unknown>> {
+        return this.runCommand(client => this.decideOfferInTransaction(client, actorDid, input, now));
+    }
+
+    async decideOfferInTransaction(
+        client: PoolClient,
+        actorDid: string,
+        input: unknown,
+        now = new Date(),
+    ): Promise<Record<string, unknown> | PublicHttpError> {
         const parsed = offerDecisionSchema.safeParse(input);
         if (!parsed.success) {
             return invalid(
@@ -408,242 +425,233 @@ export class CoordinationService {
                 'The offer decision is invalid.',
             );
         }
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
-            const reference = await this.loadOffer(client, parsed.data.offerId);
-            const workflow = await this.loadWorkflow(client, reference.request_uri, true);
-            const offer = await this.loadOffer(client, parsed.data.offerId, true);
+        const reference = await this.loadOffer(client, parsed.data.offerId);
+        const workflow = await this.loadWorkflow(client, reference.request_uri, true);
+        const offer = await this.loadOffer(client, parsed.data.offerId, true);
 
-            if (offer.status === 'accepted' && parsed.data.decision === 'accept' && actorDid === offer.requester_did) {
-                await this.assertSafety(client, workflow, offer.offerer_did, ['open', 'triaged', 'assigned', 'in_progress']);
-                const existing = await client.query<ConnectionRow>('SELECT * FROM coordination_connections WHERE offer_id=$1', [offer.offer_id]);
-                if (existing.rows[0]?.status === 'completed' || (existing.rows[0]?.status === 'active' && plusDays(new Date(existing.rows[0].accepted_at), 30) > now)) {
-                    await client.query('COMMIT');
-                    return { offer: this.renderOffer(offer, actorDid), connection: this.renderConnection({ ...existing.rows[0], post_type: workflow.post_type }, actorDid) };
-                }
+        if (offer.status === 'accepted' && parsed.data.decision === 'accept' && actorDid === offer.requester_did) {
+            await this.assertSafety(client, workflow, offer.offerer_did, ['open', 'triaged', 'assigned', 'in_progress']);
+            const existing = await client.query<ConnectionRow>('SELECT * FROM coordination_connections WHERE offer_id=$1', [offer.offer_id]);
+            if (existing.rows[0]?.status === 'completed' || (existing.rows[0]?.status === 'active' && plusDays(new Date(existing.rows[0].accepted_at), 30) > now)) {
+                return { offer: this.renderOffer(offer, actorDid), connection: this.renderConnection({ ...existing.rows[0], post_type: workflow.post_type }, actorDid) };
             }
-            if (offer.status !== 'pending') {
-                throw new PublicHttpError(
-                    409,
-                    'OFFER_NOT_PENDING',
-                    'Only a pending offer can be changed.',
-                );
-            }
-            if (new Date(offer.expires_at) <= now) {
-                await this.expireOffer(client, offer, now);
-                await client.query('COMMIT');
-                throw new PublicHttpError(
-                    409,
-                    'OFFER_EXPIRED',
-                    'The offer has expired.',
-                );
-            }
-            await this.assertSafety(client, workflow, offer.offerer_did, [
-                'open',
-                'triaged',
-                ...(workflow.pickup_configured ? ['assigned', 'in_progress'] : []),
-            ]);
-            if (
-                parsed.data.decision === 'cancel' &&
-                actorDid !== offer.offerer_did
-            ) {
-                throw new PublicHttpError(
-                    403,
-                    'OFFER_CANCEL_FORBIDDEN',
-                    'Only the volunteer may cancel this offer.',
-                );
-            }
-            if (
-                parsed.data.decision !== 'cancel' &&
-                actorDid !== offer.requester_did
-            ) {
-                throw new PublicHttpError(
-                    403,
-                    'OFFER_DECISION_FORBIDDEN',
-                    'Only the requester may accept or decline this offer.',
-                );
-            }
-            const nextStatus =
-                parsed.data.decision === 'accept'
-                    ? 'accepted'
-                    : parsed.data.decision === 'decline'
-                      ? 'declined'
-                      : 'cancelled';
-            await client.query(
-                `UPDATE coordination_offers
-                 SET status = $2, decided_at = $3, updated_at = $3
-                 WHERE offer_id = $1`,
-                [offer.offer_id, nextStatus, now],
+        }
+        if (offer.status !== 'pending') {
+            throw new PublicHttpError(
+                409,
+                'OFFER_NOT_PENDING',
+                'Only a pending offer can be changed.',
             );
-            let connection: ConnectionRow | null = null;
-            if (nextStatus === 'accepted') {
-                if (workflow.pickup_configured) {
-                    const committed = await client.query<{occupied: number; duplicate: boolean}>(
-                        `SELECT count(*)::int AS occupied, coalesce(bool_or(helper_did=$2),false) AS duplicate
-                         FROM coordination_connections WHERE request_uri=$1 AND status IN ('active','completed')`,
-                        [offer.request_uri, offer.offerer_did]);
-                    if (committed.rows[0]!.duplicate) throw new PublicHttpError(409, 'HELPER_ALREADY_COMMITTED', 'This helper already has a place.');
-                    if (committed.rows[0]!.occupied >= workflow.helper_capacity) throw new PublicHttpError(409, 'PICKUP_FULL', 'All helper places are committed. Pending offers are retained.');
-                }
-                const connectionId = randomUUID();
-                await client.query(
-                    `INSERT INTO coordination_connections (
-                        connection_id, offer_id, request_uri, requester_did,
-                        helper_did, status, accepted_at, completed_at,
-                        updated_at
-                     ) VALUES ($1, $2, $3, $4, $5, 'active', $6, NULL, $6)`,
-                    [
-                        connectionId,
-                        offer.offer_id,
-                        offer.request_uri,
-                        offer.requester_did,
-                        offer.offerer_did,
-                        now,
-                    ],
-                );
-                if (!workflow.pickup_configured) await client.query(
-                    `UPDATE request_workflows
-                     SET current_status = 'assigned',
-                         assignment = $2::jsonb, updated_at = $3
-                     WHERE post_uri = $1`,
-                    [
-                        offer.request_uri,
-                        JSON.stringify({
-                            offerId: offer.offer_id,
-                            assigneeDid: offer.offerer_did,
-                        }),
-                        now,
-                    ],
-                );
-                await client.query(
-                    `INSERT INTO request_assignment_events (
-                        command_id, post_uri, assigner_did, assignee_did,
-                        assignment, occurred_at, event_type
-                     ) VALUES ($1, $2, $3, $4, $5::jsonb, $6, 'assigned')`,
-                    [
-                        `coordination:${offer.offer_id}:accepted`,
-                        offer.request_uri,
-                        offer.requester_did,
-                        offer.offerer_did,
-                        JSON.stringify({ offerId: offer.offer_id }),
-                        now,
-                    ],
-                );
-                connection = {
-                    connection_id: connectionId,
-                    offer_id: offer.offer_id,
-                    request_uri: offer.request_uri,
-                    requester_did: offer.requester_did,
-                    helper_did: offer.offerer_did,
-                    status: 'active',
-                    accepted_at: now,
-                    completed_at: null,
+        }
+        if (new Date(offer.expires_at) <= now) {
+            await this.expireOffer(client, offer, now);
+            return new PublicHttpError(
+                409,
+                'OFFER_EXPIRED',
+                'The offer has expired.',
+            );
+        }
+        await this.assertSafety(client, workflow, offer.offerer_did, [
+            'open',
+            'triaged',
+            ...(workflow.pickup_configured ? ['assigned', 'in_progress'] : []),
+        ]);
+        if (
+            parsed.data.decision === 'cancel' &&
+            actorDid !== offer.offerer_did
+        ) {
+            throw new PublicHttpError(
+                403,
+                'OFFER_CANCEL_FORBIDDEN',
+                'Only the volunteer may cancel this offer.',
+            );
+        }
+        if (
+            parsed.data.decision !== 'cancel' &&
+            actorDid !== offer.requester_did
+        ) {
+            throw new PublicHttpError(
+                403,
+                'OFFER_DECISION_FORBIDDEN',
+                'Only the requester may accept or decline this offer.',
+            );
+        }
+        const nextStatus =
+            parsed.data.decision === 'accept'
+                ? 'accepted'
+                : parsed.data.decision === 'decline'
+                  ? 'declined'
+                  : 'cancelled';
+        await client.query(
+            `UPDATE coordination_offers
+             SET status = $2, decided_at = $3, updated_at = $3
+             WHERE offer_id = $1`,
+            [offer.offer_id, nextStatus, now],
+        );
+        let connection: ConnectionRow | null = null;
+        if (nextStatus === 'accepted') {
+            if (workflow.pickup_configured) {
+                const committed = await client.query<{occupied: number; duplicate: boolean}>(
+                    `SELECT count(*)::int AS occupied, coalesce(bool_or(helper_did=$2),false) AS duplicate
+                     FROM coordination_connections WHERE request_uri=$1 AND status IN ('active','completed')`,
+                    [offer.request_uri, offer.offerer_did]);
+                if (committed.rows[0]!.duplicate) throw new PublicHttpError(409, 'HELPER_ALREADY_COMMITTED', 'This helper already has a place.');
+                if (committed.rows[0]!.occupied >= workflow.helper_capacity) throw new PublicHttpError(409, 'PICKUP_FULL', 'All helper places are committed. Pending offers are retained.');
+            }
+            const connectionId = randomUUID();
+            await client.query(
+                `INSERT INTO coordination_connections (
+                    connection_id, offer_id, request_uri, requester_did,
+                    helper_did, status, accepted_at, completed_at,
+                    updated_at
+                 ) VALUES ($1, $2, $3, $4, $5, 'active', $6, NULL, $6)`,
+                [
+                    connectionId,
+                    offer.offer_id,
+                    offer.request_uri,
+                    offer.requester_did,
+                    offer.offerer_did,
+                    now,
+                ],
+            );
+            if (!workflow.pickup_configured) await client.query(
+                `UPDATE request_workflows
+                 SET current_status = 'assigned',
+                     assignment = $2::jsonb, updated_at = $3
+                 WHERE post_uri = $1`,
+                [
+                    offer.request_uri,
+                    JSON.stringify({
+                        offerId: offer.offer_id,
+                        assigneeDid: offer.offerer_did,
+                    }),
+                    now,
+                ],
+            );
+            await client.query(
+                `INSERT INTO request_assignment_events (
+                    command_id, post_uri, assigner_did, assignee_did,
+                    assignment, occurred_at, event_type
+                 ) VALUES ($1, $2, $3, $4, $5::jsonb, $6, 'assigned')`,
+                [
+                    `coordination:${offer.offer_id}:accepted`,
+                    offer.request_uri,
+                    offer.requester_did,
+                    offer.offerer_did,
+                    JSON.stringify({ offerId: offer.offer_id }),
+                    now,
+                ],
+            );
+            connection = {
+                connection_id: connectionId,
+                offer_id: offer.offer_id,
+                request_uri: offer.request_uri,
+                requester_did: offer.requester_did,
+                helper_did: offer.offerer_did,
+                status: 'active',
+                accepted_at: now,
+                completed_at: null,
+                updated_at: now,
+                post_type: workflow.post_type,
+            };
+            if (workflow.pickup_configured) await client.query(
+                `UPDATE request_workflows SET current_status='assigned', updated_at=$2 WHERE post_uri=$1`, [offer.request_uri, now]);
+            const superseded = await client.query<OfferRow>(
+                `UPDATE coordination_offers
+                 SET status = 'cancelled', decided_at = $3,
+                     updated_at = $3
+                 WHERE request_uri = $1 AND offer_id <> $2
+                   AND status = 'pending' AND $4::boolean = FALSE
+                 RETURNING offer_id, request_uri, requester_did,
+                    offerer_did, note, status, offered_at, expires_at,
+                    decided_at, updated_at`,
+                [offer.request_uri, offer.offer_id, now, workflow.pickup_configured],
+            );
+            for (const other of superseded.rows) {
+                await this.recordEvent(client, {
+                    offerId: other.offer_id,
+                    actorDid: null,
+                    action: 'cancelled',
+                    previousStatus: 'pending',
+                    nextStatus: 'cancelled',
+                    summary: responseCopy(workflow.post_type).supersededEvent,
+                    details: { requestUri: offer.request_uri },
+                    now,
+                });
+                await this.addInboxItem(client, {
+                    recipientDid: other.offerer_did,
+                    type: 'offer',
+                    title: responseCopy(workflow.post_type).closedTitle,
+                    summary: responseCopy(workflow.post_type).supersededSummary,
+                    actionUrl: `/inbox?${new URLSearchParams({ uri: offer.request_uri }).toString()}`,
+                    sourceKey: `offer:${other.offer_id}:cancelled`,
+                    metadata: { offerId: other.offer_id },
+                    now,
+                });
+            }
+        }
+        await this.recordEvent(client, {
+            offerId: offer.offer_id,
+            connectionId: connection?.connection_id,
+            actorDid,
+            action:
+                nextStatus === 'accepted'
+                    ? 'accepted'
+                    : nextStatus === 'declined'
+                      ? 'declined'
+                      : 'cancelled',
+            previousStatus: 'pending',
+            nextStatus,
+            summary: `Offer ${nextStatus}.`,
+            details: { requestUri: offer.request_uri },
+            now,
+        });
+        await this.addInboxItem(client, {
+            recipientDid:
+                actorDid === offer.requester_did
+                    ? offer.offerer_did
+                    : offer.requester_did,
+            type: nextStatus === 'accepted' ? 'assignment' : 'offer',
+            title: responseCopy(workflow.post_type).decidedTitle[nextStatus],
+            summary: responseCopy(workflow.post_type).decidedSummary[nextStatus],
+            actionUrl: connection ? `/inbox?connection=${encodeURIComponent(connection.connection_id)}`
+                : `/inbox?${new URLSearchParams({ uri: offer.request_uri }).toString()}`,
+            sourceKey: `offer:${offer.offer_id}:${nextStatus}`,
+            metadata: {
+                offerId: offer.offer_id,
+                ...(connection
+                    ? { connectionId: connection.connection_id }
+                    : {}),
+            },
+            now,
+        });
+        return {
+            offer: this.renderOffer(
+                {
+                    ...offer,
+                    status: nextStatus,
+                    decided_at: now,
                     updated_at: now,
                     post_type: workflow.post_type,
-                };
-                if (workflow.pickup_configured) await client.query(
-                    `UPDATE request_workflows SET current_status='assigned', updated_at=$2 WHERE post_uri=$1`, [offer.request_uri, now]);
-                const superseded = await client.query<OfferRow>(
-                    `UPDATE coordination_offers
-                     SET status = 'cancelled', decided_at = $3,
-                         updated_at = $3
-                     WHERE request_uri = $1 AND offer_id <> $2
-                       AND status = 'pending' AND $4::boolean = FALSE
-                     RETURNING offer_id, request_uri, requester_did,
-                        offerer_did, note, status, offered_at, expires_at,
-                        decided_at, updated_at`,
-                    [offer.request_uri, offer.offer_id, now, workflow.pickup_configured],
-                );
-                for (const other of superseded.rows) {
-                    await this.recordEvent(client, {
-                        offerId: other.offer_id,
-                        actorDid: null,
-                        action: 'cancelled',
-                        previousStatus: 'pending',
-                        nextStatus: 'cancelled',
-                        summary: responseCopy(workflow.post_type).supersededEvent,
-                        details: { requestUri: offer.request_uri },
-                        now,
-                    });
-                    await this.addInboxItem(client, {
-                        recipientDid: other.offerer_did,
-                        type: 'offer',
-                        title: responseCopy(workflow.post_type).closedTitle,
-                        summary: responseCopy(workflow.post_type).supersededSummary,
-                        actionUrl: `/inbox?${new URLSearchParams({ uri: offer.request_uri }).toString()}`,
-                        sourceKey: `offer:${other.offer_id}:cancelled`,
-                        metadata: { offerId: other.offer_id },
-                        now,
-                    });
-                }
-            }
-            await this.recordEvent(client, {
-                offerId: offer.offer_id,
-                connectionId: connection?.connection_id,
-                actorDid,
-                action:
-                    nextStatus === 'accepted'
-                        ? 'accepted'
-                        : nextStatus === 'declined'
-                          ? 'declined'
-                          : 'cancelled',
-                previousStatus: 'pending',
-                nextStatus,
-                summary: `Offer ${nextStatus}.`,
-                details: { requestUri: offer.request_uri },
-                now,
-            });
-            await this.addInboxItem(client, {
-                recipientDid:
-                    actorDid === offer.requester_did
-                        ? offer.offerer_did
-                        : offer.requester_did,
-                type: nextStatus === 'accepted' ? 'assignment' : 'offer',
-                title: responseCopy(workflow.post_type).decidedTitle[nextStatus],
-                summary: responseCopy(workflow.post_type).decidedSummary[nextStatus],
-                actionUrl: connection ? `/inbox?connection=${encodeURIComponent(connection.connection_id)}`
-                    : `/inbox?${new URLSearchParams({ uri: offer.request_uri }).toString()}`,
-                sourceKey: `offer:${offer.offer_id}:${nextStatus}`,
-                metadata: {
-                    offerId: offer.offer_id,
-                    ...(connection
-                        ? { connectionId: connection.connection_id }
-                        : {}),
                 },
-                now,
-            });
-            await client.query('COMMIT');
-            return {
-                offer: this.renderOffer(
-                    {
-                        ...offer,
-                        status: nextStatus,
-                        decided_at: now,
-                        updated_at: now,
-                        post_type: workflow.post_type,
-                    },
-                    actorDid,
-                ),
-                connection: connection
-                    ? this.renderConnection(connection, actorDid)
-                    : null,
-            };
-        } catch (error) {
-            if (
-                error instanceof PublicHttpError &&
-                error.code === 'OFFER_EXPIRED'
-            ) {
-                throw error;
-            }
-            await client.query('ROLLBACK');
-            throw error;
-        } finally {
-            client.release();
-        }
+                actorDid,
+            ),
+            connection: connection
+                ? this.renderConnection(connection, actorDid)
+                : null,
+        };
     }
 
     async transitionConnection(
+        actorDid: string,
+        input: unknown,
+        now = new Date(),
+    ): Promise<Record<string, unknown>> {
+        return this.runCommand(client => this.transitionConnectionInTransaction(client, actorDid, input, now));
+    }
+
+    async transitionConnectionInTransaction(
+        client: PoolClient,
         actorDid: string,
         input: unknown,
         now = new Date(),
@@ -655,149 +663,138 @@ export class CoordinationService {
                 'The connection decision is invalid.',
             );
         }
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
-            const reference = await this.loadConnection(client, parsed.data.connectionId);
-            const workflow = await this.loadWorkflow(client, reference.request_uri, true);
-            const connection = await this.loadConnection(client, parsed.data.connectionId, true);
-            if (
-                actorDid !== connection.requester_did &&
-                actorDid !== connection.helper_did
-            ) {
-                throw new PublicHttpError(
-                    403,
-                    'CONNECTION_FORBIDDEN',
-                    'Only a connection participant may change it.',
-                );
-            }
-            const desiredStatus = parsed.data.action === 'complete' ? 'completed' : 'cancelled';
-            if (connection.status === desiredStatus) {
-                await this.assertAccountsAndBlocks(client, connection.requester_did, connection.helper_did);
-                await client.query('COMMIT');
-                return { connection: this.renderConnection(connection, actorDid) };
-            }
-            if (connection.status !== 'active') {
-                throw new PublicHttpError(
-                    409,
-                    'CONNECTION_NOT_ACTIVE',
-                    'Only an active connection can be changed.',
-                );
-            }
-
-            if (plusDays(new Date(connection.accepted_at), 30) <= now) throw new PublicHttpError(409, 'CONNECTION_EXPIRED', 'The connection has expired.');
-            await this.assertSafety(client, workflow, connection.helper_did, [
-                'assigned',
-                'in_progress',
-            ]);
-            const nextStatus =
-                parsed.data.action === 'complete' ? 'completed' : 'cancelled';
-            await client.query(
-                `UPDATE coordination_connections
-                 SET status = $2,
-                     completed_at = CASE
-                         WHEN $2::text = 'completed'
-                         THEN $3::timestamptz ELSE NULL
-                     END,
-                     updated_at = $3
-                 WHERE connection_id = $1`,
-                [connection.connection_id, nextStatus, now],
+        const reference = await this.loadConnection(client, parsed.data.connectionId);
+        const workflow = await this.loadWorkflow(client, reference.request_uri, true);
+        const connection = await this.loadConnection(client, parsed.data.connectionId, true);
+        if (
+            actorDid !== connection.requester_did &&
+            actorDid !== connection.helper_did
+        ) {
+            throw new PublicHttpError(
+                403,
+                'CONNECTION_FORBIDDEN',
+                'Only a connection participant may change it.',
             );
-            if (nextStatus === 'completed') {
-                if (!workflow.pickup_configured) await client.query(
-                    `UPDATE request_workflows
-                     SET current_status = 'resolved',
-                         handoff = $2::jsonb, updated_at = $3
-                     WHERE post_uri = $1`,
-                    [
-                        connection.request_uri,
-                        JSON.stringify({
-                            connectionId: connection.connection_id,
-                            completedBy: actorDid,
-                        }),
-                        now,
-                    ],
-                );
-                await client.query(
-                    `INSERT INTO request_handoff_events (
-                        command_id, post_uri, completed_by, handoff, occurred_at
-                     ) VALUES ($1, $2, $3, $4::jsonb, $5)`,
-                    [
-                        `coordination:${connection.connection_id}:completed`,
-                        connection.request_uri,
-                        actorDid,
-                        JSON.stringify({
-                            connectionId: connection.connection_id,
-                        }),
-                        now,
-                    ],
-                );
-            } else {
-                await client.query(
-                    `UPDATE request_workflows
-                     SET current_status = 'open', assignment = NULL,
-                         handoff = NULL, updated_at = $2
-                     WHERE post_uri = $1
-                       AND current_status IN ('assigned', 'in_progress')
-                       AND (NOT pickup_configured OR NOT EXISTS (
-                           SELECT 1 FROM coordination_connections c WHERE c.request_uri=request_workflows.post_uri
-                             AND c.status IN ('active','completed')))`,
-                    [connection.request_uri, now],
-                );
-            }
-            await this.recordEvent(client, {
-                offerId: connection.offer_id,
-                connectionId: connection.connection_id,
-                actorDid,
-                action:
+        }
+        const desiredStatus = parsed.data.action === 'complete' ? 'completed' : 'cancelled';
+        if (connection.status === desiredStatus) {
+            await this.assertAccountsAndBlocks(client, connection.requester_did, connection.helper_did);
+            return { connection: this.renderConnection(connection, actorDid) };
+        }
+        if (connection.status !== 'active') {
+            throw new PublicHttpError(
+                409,
+                'CONNECTION_NOT_ACTIVE',
+                'Only an active connection can be changed.',
+            );
+        }
+
+        if (plusDays(new Date(connection.accepted_at), 30) <= now) throw new PublicHttpError(409, 'CONNECTION_EXPIRED', 'The connection has expired.');
+        await this.assertSafety(client, workflow, connection.helper_did, [
+            'assigned',
+            'in_progress',
+        ]);
+        const nextStatus =
+            parsed.data.action === 'complete' ? 'completed' : 'cancelled';
+        await client.query(
+            `UPDATE coordination_connections
+             SET status = $2,
+                 completed_at = CASE
+                     WHEN $2::text = 'completed'
+                     THEN $3::timestamptz ELSE NULL
+                 END,
+                 updated_at = $3
+             WHERE connection_id = $1`,
+            [connection.connection_id, nextStatus, now],
+        );
+        if (nextStatus === 'completed') {
+            if (!workflow.pickup_configured) await client.query(
+                `UPDATE request_workflows
+                 SET current_status = 'resolved',
+                     handoff = $2::jsonb, updated_at = $3
+                 WHERE post_uri = $1`,
+                [
+                    connection.request_uri,
+                    JSON.stringify({
+                        connectionId: connection.connection_id,
+                        completedBy: actorDid,
+                    }),
+                    now,
+                ],
+            );
+            await client.query(
+                `INSERT INTO request_handoff_events (
+                    command_id, post_uri, completed_by, handoff, occurred_at
+                 ) VALUES ($1, $2, $3, $4::jsonb, $5)`,
+                [
+                    `coordination:${connection.connection_id}:completed`,
+                    connection.request_uri,
+                    actorDid,
+                    JSON.stringify({
+                        connectionId: connection.connection_id,
+                    }),
+                    now,
+                ],
+            );
+        } else {
+            await client.query(
+                `UPDATE request_workflows
+                 SET current_status = 'open', assignment = NULL,
+                     handoff = NULL, updated_at = $2
+                 WHERE post_uri = $1
+                   AND current_status IN ('assigned', 'in_progress')
+                   AND (NOT pickup_configured OR NOT EXISTS (
+                       SELECT 1 FROM coordination_connections c WHERE c.request_uri=request_workflows.post_uri
+                         AND c.status IN ('active','completed')))`,
+                [connection.request_uri, now],
+            );
+        }
+        await this.recordEvent(client, {
+            offerId: connection.offer_id,
+            connectionId: connection.connection_id,
+            actorDid,
+            action:
+                nextStatus === 'completed'
+                    ? 'connection-completed'
+                    : 'connection-cancelled',
+            previousStatus: 'active',
+            nextStatus,
+            summary: `Connection ${nextStatus}.`,
+            details: { requestUri: connection.request_uri },
+            now,
+        });
+        for (const recipientDid of [
+            connection.requester_did,
+            connection.helper_did,
+        ]) {
+            await this.addInboxItem(client, {
+                recipientDid,
+                type: nextStatus === 'completed' ? 'outcome' : 'assignment',
+                title: `Connection ${nextStatus}`,
+                summary:
                     nextStatus === 'completed'
-                        ? 'connection-completed'
-                        : 'connection-cancelled',
-                previousStatus: 'active',
-                nextStatus,
-                summary: `Connection ${nextStatus}.`,
-                details: { requestUri: connection.request_uri },
+                        ? 'The handoff is complete. You can now record structured outcome feedback.'
+                        : 'The connection was cancelled.',
+                actionUrl: `/inbox?connection=${encodeURIComponent(connection.connection_id)}`,
+                sourceKey: `connection:${connection.connection_id}:${nextStatus}`,
+                metadata: {
+                    connectionId: connection.connection_id,
+                    requestUri: connection.request_uri,
+                },
                 now,
             });
-            for (const recipientDid of [
-                connection.requester_did,
-                connection.helper_did,
-            ]) {
-                await this.addInboxItem(client, {
-                    recipientDid,
-                    type: nextStatus === 'completed' ? 'outcome' : 'assignment',
-                    title: `Connection ${nextStatus}`,
-                    summary:
-                        nextStatus === 'completed'
-                            ? 'The handoff is complete. You can now record structured outcome feedback.'
-                            : 'The connection was cancelled.',
-                    actionUrl: `/inbox?connection=${encodeURIComponent(connection.connection_id)}`,
-                    sourceKey: `connection:${connection.connection_id}:${nextStatus}`,
-                    metadata: {
-                        connectionId: connection.connection_id,
-                        requestUri: connection.request_uri,
-                    },
-                    now,
-                });
-            }
-            await client.query('COMMIT');
-            return {
-                connection: this.renderConnection(
-                    {
-                        ...connection,
-                        status: nextStatus,
-                        completed_at: nextStatus === 'completed' ? now : null,
-                        updated_at: now,
-                    },
-                    actorDid,
-                ),
-            };
-        } catch (error) {
-            await client.query('ROLLBACK');
-            throw error;
-        } finally {
-            client.release();
         }
+        return {
+            connection: this.renderConnection(
+                {
+                    ...connection,
+                    status: nextStatus,
+                    completed_at: nextStatus === 'completed' ? now : null,
+                    updated_at: now,
+                },
+                actorDid,
+            ),
+        };
     }
 
     async listMine(

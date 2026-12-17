@@ -1,3 +1,4 @@
+import { aidPostSchema } from '@patchwork/at-lexicons';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
@@ -23,7 +24,7 @@ describe('durable authoring receipts', () => {
     const command = { actorDid: owner, method: 'POST', pathname: '/at/aid-posts', idempotencyKey: 'receipt-create', body: {} };
     const response = { statusCode: 201, body: { uri, cid: 'cid-new', record: { title: 'Groceries tomorrow', status: 'open', description: 'Public description' } } };
     beforeEach(async () => {
-        await pool.query('TRUNCATE aid_authoring_receipts, http_idempotency_commands, request_workflows, indexer_aid_post_projections, account_deactivations CASCADE');
+        await pool.query('TRUNCATE operational_audit_events, aid_authoring_receipts, http_idempotency_commands, request_workflows, indexer_aid_post_projections, account_deactivations CASCADE');
     });
     afterAll(async () => pool.end());
     const create = () => executor.execute(command, async () => response);
@@ -63,6 +64,41 @@ describe('durable authoring receipts', () => {
         await create();
         expect((await pool.query('SELECT post_type FROM request_workflows WHERE post_uri=$1', [uri])).rows).toEqual([{ post_type: 'request' }]);
     });
+    it('rejects a mid-flight status change and retries against the new revision', async () => {
+        await create();
+        const lifecycle = new PostgresLifecycleRepository(pool);
+        const at: AidPostClient = {
+            create: vi.fn(), delete: vi.fn(), update: vi.fn(),
+            get: async () => ({
+                uri, cid: 'cid-new',
+                record: {
+                    ...response.body.record, status: 'open', $type: 'app.patchwork.aid.post',
+                    version: '1.0.0', category: 'food', urgency: 'medium',
+                    createdAt: '2026-07-11T02:00:00.000Z',
+                    location: { latitude: 41.88, longitude: -87.63, precisionKm: 1 },
+                },
+            }),
+        };
+        const posts = new AidPostCommandService(async () => at, undefined, lifecycle);
+        const body = { uri, expectedCid: 'cid-new', updatedAt: '2026-07-11T02:01:00.000Z' };
+        const read = at.get;
+        at.get = async postUri => {
+            await pool.query("UPDATE request_workflows SET current_status = 'resolved' WHERE post_uri = $1", [uri]);
+            return read(postUri);
+        };
+        await expect(posts.reconcileStatus('session', body)).rejects.toMatchObject({
+            code: 'REVISION_CONFLICT', retryable: true,
+        });
+        expect(await lifecycle.get(uri)).toMatchObject({
+            publicSyncState: 'pending', currentStatus: 'resolved', publicCid: 'cid-new',
+        });
+        at.get = read;
+        at.update = async (uri, _, record) => ({ uri, cid: 'cid-resolved', record: aidPostSchema.parse(record) });
+        await posts.reconcileStatus('session', body);
+        expect(await lifecycle.get(uri)).toMatchObject({
+            publicSyncState: 'synced', publicStatus: 'resolved', publicCid: 'cid-resolved',
+        });
+    });
     it('converges on an unchanged PDS record across fresh reconciliation keys', async () => {
         await create();
         const lifecycle = new PostgresLifecycleRepository(pool);
@@ -96,6 +132,15 @@ describe('durable authoring receipts', () => {
         expect((await service.list(owner, new URLSearchParams())).requests[0]?.publication).toBe('pending');
         await project('cid-new');
         expect((await service.list(owner, new URLSearchParams())).requests[0]?.publication).toBe('projected');
+    });
+    it('ignores a delayed reconciliation receipt after a newer checkpoint', async () => {
+        await create();
+        await executor.execute({
+            ...command, pathname: '/at/aid-posts/status/reconcile', idempotencyKey: 'late-receipt',
+        }, async () => ({
+            statusCode: 200, body: { ...response.body, cid: 'cid-old' },
+        }));
+        expect(await service.projection(uri, 'cid-old')).toMatchObject({ sourceCid: 'cid-new' });
     });
     it('requires the current source version in the indexer before acknowledging publication', async () => {
         await create();

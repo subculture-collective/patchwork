@@ -253,3 +253,11 @@ Transactional email can use Brevo; see [the setup and cutover guide](docs/brevo-
 The independent Gradle/Compose app, pinned wrapper, environment settings and
 build/device commands are in [apps/android/README.md](apps/android/README.md).
 It is not an npm workspace; use JDK 21 and the native Android SDK for its checks.
+
+### Notification command retries
+
+Use the same Idempotency-Key and request body to retry email confirmation,
+email disablement, push registration or push revocation. Older clients without
+a key get a fresh command per request. Account preference writes still require
+a key. These changes and their receipts commit together. Requesting an email
+verification link sends mail separately and has no replay guarantee.

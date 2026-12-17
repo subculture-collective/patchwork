@@ -34,36 +34,10 @@ export interface AidPostDeletionReconciler {
     }): Promise<unknown>;
 }
 
-export interface AidPostLifecycleStatusSource {
-    get(postUri: string): Promise<
-        | {
-              currentStatus: string;
-          }
-        | undefined
-    >;
-    recordPublicStatusSync(command: {
-        commandId: string;
-        postUri: string;
-        actorDid: string;
-        publicStatus: AidPostRecord['status'];
-        publicCid: string;
-        occurredAt: string;
-        auditRetentionUntil: string;
-    }): Promise<unknown>;
-    markPublicStatusSyncPending(command: {
-        postUri: string;
-        actorDid: string;
-        publicStatus: AidPostRecord['status'];
-        occurredAt: string;
-    }): Promise<void>;
-    markPublicStatusSyncFailed(command: {
-        postUri: string;
-        actorDid: string;
-        publicStatus: AidPostRecord['status'];
-        occurredAt: string;
-        errorCode: string;
-    }): Promise<void>;
-}
+export type AidPostLifecycleStatusSource = Pick<
+    import('../db/lifecycle-repository.js').LifecycleRepository,
+    'recordPublicStatusSync' | 'markPublicStatusSyncPending' | 'markPublicStatusSyncFailed'
+>;
 
 const uriSchema = z.string().regex(/^at:\/\/[^/]+\/app\.patchwork\.aid\.post\/[^/]+$/);
 
@@ -229,7 +203,10 @@ export class AidPostCommandService {
                 'Durable lifecycle status reconciliation is unavailable.',
             );
         }
-        const workflow = await lifecycleStatusSource.get(command.uri);
+        const workflow = await lifecycleStatusSource.markPublicStatusSyncPending({
+            postUri: command.uri,
+            occurredAt: command.updatedAt,
+        });
         if (!workflow) {
             throw new AtClientError(
                 'NOT_FOUND',
@@ -238,12 +215,6 @@ export class AidPostCommandService {
         }
         const status = toPublicStatus(workflow.currentStatus);
         const actorDid = command.uri.slice('at://'.length).split('/')[0]!;
-        await lifecycleStatusSource.markPublicStatusSyncPending({
-            postUri: command.uri,
-            actorDid,
-            publicStatus: status,
-            occurredAt: command.updatedAt,
-        });
         try {
             const client = await this.clientFactory(sessionToken);
             const current = await client.get(command.uri);
@@ -255,7 +226,8 @@ export class AidPostCommandService {
                           status,
                           updatedAt: command.updatedAt,
                       });
-            await lifecycleStatusSource.recordPublicStatusSync({
+            const outcome = await lifecycleStatusSource.recordPublicStatusSync({
+                attemptId: workflow.attemptId,
                 commandId: `public-status-sync:${command.uri}:${result.cid}`,
                 postUri: command.uri,
                 actorDid,
@@ -266,10 +238,14 @@ export class AidPostCommandService {
                     new Date(command.updatedAt).getTime() + 365 * 24 * 60 * 60 * 1000,
                 ).toISOString(),
             });
+            if (outcome.stale) {
+                throw new AtClientError('REVISION_CONFLICT', 'Workflow changed during reconciliation.', { retryable: true });
+            }
             return result;
         } catch (error) {
             try {
                 await lifecycleStatusSource.markPublicStatusSyncFailed({
+                    attemptId: workflow.attemptId,
                     postUri: command.uri,
                     actorDid,
                     publicStatus: status,

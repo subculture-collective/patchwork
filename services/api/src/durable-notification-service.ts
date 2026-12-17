@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import webpush from 'web-push';
 import {
     NOTIFICATION_FILTERS,
@@ -719,8 +719,8 @@ export class DurableNotificationService {
         return { expiresAt: expiresAt.toISOString() };
     }
 
-    async confirmEmail(ownerDid: string, token: string, now = new Date()) {
-        const result = await this.pool.query(
+    async confirmEmail(ownerDid: string, token: string, now = new Date(), db: PoolClient | Pool = this.pool) {
+        const result = await db.query(
             `UPDATE notification_email_endpoints
                 SET verified_at = $3, verification_token_hash = NULL,
                     verification_expires_at = NULL, disabled_at = NULL,
@@ -733,8 +733,8 @@ export class DurableNotificationService {
         return result.rowCount === 1;
     }
 
-    async disableEmail(ownerDid: string) {
-        const result = await this.pool.query(
+    async disableEmail(ownerDid: string, db: PoolClient | Pool = this.pool) {
+        const result = await db.query(
             `UPDATE notification_email_endpoints
                 SET disabled_at = NOW(), verification_token_hash = NULL,
                     verification_expires_at = NULL, updated_at = NOW()
@@ -753,6 +753,7 @@ export class DurableNotificationService {
             userAgent?: string;
         },
         now = new Date(),
+        db: PoolClient | Pool = this.pool,
     ) {
         if (!this.providers.push) throw new Error('PUSH_DELIVERY_UNAVAILABLE');
         if (
@@ -765,7 +766,7 @@ export class DurableNotificationService {
         ) {
             throw new Error('INVALID_PUSH_SUBSCRIPTION');
         }
-        const preferences = await this.pool.query<{ notifications: unknown }>(
+        const preferences = await db.query<{ notifications: unknown }>(
             'SELECT notifications FROM account_preferences WHERE did = $1',
             [ownerDid],
         );
@@ -775,7 +776,7 @@ export class DurableNotificationService {
         const userAgentHash = input.userAgent
             ? createHash('sha256').update(input.userAgent).digest('hex')
             : null;
-        const result = await this.pool.query<{ subscription_id: string }>(
+        const result = await db.query<{ subscription_id: string }>(
             `INSERT INTO notification_push_subscriptions (
                 subscription_id, owner_did, endpoint, p256dh, auth_secret,
                 user_agent_hash, created_at, updated_at, revoked_at,
@@ -808,8 +809,8 @@ export class DurableNotificationService {
         return { id: result.rows[0]!.subscription_id };
     }
 
-    async revokePush(ownerDid: string, endpoint?: string) {
-        const result = await this.pool.query(
+    async revokePush(ownerDid: string, endpoint?: string, db: PoolClient | Pool = this.pool) {
+        const result = await db.query(
             `UPDATE notification_push_subscriptions
                 SET revoked_at = NOW(), invalid_reason_code = 'user-revoked',
                     updated_at = NOW()
@@ -940,6 +941,7 @@ export class DurableNotificationService {
 
     async runDeliverySweep(
         batchSize = 50,
+        signal?: AbortSignal,
     ): Promise<{ processed: number; delivered: number; failed: number; lostLeases: number }> {
         await this.ingestModerationUrgentEvents();
         await this.materializeChannels();
@@ -956,7 +958,7 @@ export class DurableNotificationService {
         let delivered = 0;
         let failed = 0;
         let lostLeases = 0;
-        while (processed < batchSize) {
+        while (!signal?.aborted && processed < batchSize) {
             const delivery = await this.claimDelivery();
             if (!delivery) break;
             processed++;

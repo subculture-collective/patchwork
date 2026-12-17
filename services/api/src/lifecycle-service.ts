@@ -1,3 +1,4 @@
+import type { PoolClient } from 'pg';
 import { z, ZodError } from 'zod';
 import { didSchema } from '@patchwork/shared';
 import {
@@ -244,6 +245,7 @@ export class LifecycleService {
     async transitionFromBody(
         body: unknown,
         authCtx?: AuthorizationContext,
+        client?: PoolClient,
     ): Promise<LifecycleTransitionResult> {
         let input: TransitionInput;
 
@@ -282,7 +284,7 @@ export class LifecycleService {
             }
         }
 
-        return this.executeTransition(input, authCtx);
+        return this.executeTransition(input, authCtx, client);
     }
 
     /**
@@ -1355,9 +1357,10 @@ export class LifecycleService {
     private async executeTransition(
         input: TransitionInput,
         authCtx?: AuthorizationContext,
+        client?: PoolClient,
     ): Promise<LifecycleTransitionResult> {
         if (this.repository) {
-            return this.executeDurableTransition(input, authCtx);
+            return this.executeDurableTransition(input, authCtx, client);
         }
         // Auto-register if the post is not yet tracked
         if (!this.records.has(input.postUri)) {
@@ -1425,6 +1428,7 @@ export class LifecycleService {
     private async executeDurableTransition(
         input: TransitionInput,
         authCtx?: AuthorizationContext,
+        client?: PoolClient,
     ): Promise<LifecycleTransitionResult> {
         const repository = this.repository;
         if (!repository) {
@@ -1455,7 +1459,7 @@ export class LifecycleService {
 
         const actorRole = authenticatedLifecycleRole(authCtx);
         const now = input.now ?? new Date().toISOString();
-        let workflow = await repository.get(input.postUri);
+        let workflow = await repository.get(input.postUri, client);
         if (!workflow) {
             const repositoryOwner = /^at:\/\/(did:[^/]+)\//.exec(
                 input.postUri,
@@ -1476,8 +1480,8 @@ export class LifecycleService {
                 postUri: input.postUri,
                 requesterDid: authCtx.actorDid,
                 createdAt: now,
-            });
-            workflow = await repository.get(input.postUri);
+            }, client);
+            workflow = await repository.get(input.postUri, client);
         }
         if (!workflow) {
             throw new Error('REQUEST_WORKFLOW_REGISTER_FAILED');
@@ -1532,7 +1536,7 @@ export class LifecycleService {
             auditRetentionUntil: new Date(
                 new Date(now).getTime() + 365 * 24 * 60 * 60 * 1000,
             ).toISOString(),
-        });
+        }, client);
         return {
             statusCode: 200,
             body: {

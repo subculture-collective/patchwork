@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createAuthorizationContext } from '../authorization-guard.js';
 import type { CoordinationService } from '../coordination-service.js';
+import { PublicHttpError } from './error-response.js';
 import { createCoordinationHandler } from './coordination-handler.js';
 
 describe('coordination HTTP identity boundary', () => {
@@ -11,8 +12,12 @@ describe('coordination HTTP identity boundary', () => {
     const createOffer = vi.fn();
     const updatePickupInTransaction = vi.fn();
     const listInbox = vi.fn();
+    const decideOfferInTransaction = vi.fn();
+    const transitionConnectionInTransaction = vi.fn();
     const service = {
-        createOffer,
+        decideOfferInTransaction,
+        transitionConnectionInTransaction,
+        createOfferInTransaction: createOffer,
         updatePickupInTransaction,
         listInbox,
     } as unknown as CoordinationService;
@@ -61,6 +66,25 @@ describe('coordination HTTP identity boundary', () => {
         );
     });
 
+    it('uses the command client for decisions and renders committed expiry conflicts', async () => {
+        const body = { decision: 'accept', offerId: 'offer' };
+        decideOfferInTransaction.mockResolvedValueOnce(new PublicHttpError(409, 'OFFER_EXPIRED', 'The offer has expired.'));
+        const response = await fetch(`${origin}/coordination/offer-decisions`, {
+            method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+        });
+        expect(decideOfferInTransaction).toHaveBeenCalledWith(client, actorDid, body);
+        expect(response.status).toBe(409);
+        expect(await response.json()).toMatchObject({ error: { code: 'OFFER_EXPIRED', requestId: expect.any(String) } });
+
+        const cancel = { connectionId: 'connection', action: 'cancel' };
+        transitionConnectionInTransaction.mockResolvedValueOnce({ connection: cancel });
+        const changed = await fetch(`${origin}/coordination/connections`, {
+            method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cancel),
+        });
+        expect(transitionConnectionInTransaction).toHaveBeenCalledWith(client, actorDid, cancel);
+        expect(changed.status).toBe(200);
+    });
+
     it('derives pickup ownership from the authenticated session', async () => {
         const body = {requestUri:'at://did:plc:requester/app.patchwork.aid.post/pickup',action:'set-capacity',helperCapacity:2};
         updatePickupInTransaction.mockResolvedValueOnce({pickup:body});
@@ -85,7 +109,7 @@ describe('coordination HTTP identity boundary', () => {
             body: JSON.stringify(body),
         });
         expect(response.status).toBe(201);
-        expect(createOffer).toHaveBeenCalledWith(actorDid, body);
+        expect(createOffer).toHaveBeenCalledWith(client, actorDid, body);
 
         listInbox.mockResolvedValueOnce({ items: [], unread: 0 });
         const inbox = await fetch(`${origin}/inbox?userDid=did:plc:hostile`);

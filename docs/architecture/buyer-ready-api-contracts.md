@@ -80,6 +80,11 @@ exact-address approval are never accepted from these records.
 | Notifications | `/notifications`, read/read-all/archive, email confirmation, push subscription/revocation |
 | Exact exchange | `/location/session`, `/location/consent`, `/location/signal`, `/location/revoke` |
 
+Schedule proposals and decisions commit the window, participant history,
+notification intents and retry receipt in one transaction. Retrying the same
+POST with the same actor, key and body returns the original response without
+adding another event or notification.
+
 Exact-location signaling contains authorization/session and encrypted signaling
 material only. Exact latitude/longitude is never an accepted server field.
 
@@ -145,6 +150,8 @@ All routes require a signed-in session. `GET /groups/details?groupId=<uuid>` ret
 `GET /groups/join-requests` lists the caller’s own requests and eligible pending requests for current owners/moderators, capped at 100. Ordinary members cannot read applications or their threads. `POST /groups/join-requests` accepts only `{ groupId, introduction }`; the introduction is one paragraph of 1–1,000 characters with control characters rejected. One pending request per applicant/group is enforced transactionally and by a unique index. Commands use the existing session-owned, CSRF-protected `Idempotency-Key` boundary.
 
 `POST /groups/join-decisions` accepts `{ groupId, requestId, action }`: `approve` and `decline` require a current owner/moderator; `withdraw` requires the applicant. A seven-day deadline applies before the sweep runs. Approval uses the invitation membership path and grants only `member`. Group locks serialize replies and decisions; the first concurrent decision wins and the other receives `GROUP_JOIN_CLOSED`.
+
+Group POST requests commit the response receipt and group changes in one PostgreSQL transaction. A failed receipt write leaves the application pending and grants no room access. Retrying a committed approval with the same actor, route, key and body returns the saved response without repeating the membership change, audit event or notification.
 
 Each request creates a `join-request` chat conversation. Replies use the existing bounded `/chat/messages` API, with pagination, receipts, redaction and reporting. Access is recalculated for the applicant and current owner/moderators on every operation, including account status, blocks, group/participant moderation and chat holds. Blocks among these participants hide the entire application thread. Ordinary membership never grants access. Approval, decline, withdrawal, expiry and group closure end thread access. The introduction is stored on the request; replies are stored in chat messages. Neither appears in notifications or audit metadata. Request records and their cascading chat data have a 90-day retention limit; exports include only the account’s own requests. Deactivation removes introduction text, redacts sent chat messages and audit identity, and closes the applicant’s thread.
 

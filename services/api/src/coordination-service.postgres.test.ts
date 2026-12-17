@@ -338,13 +338,73 @@ describe('CoordinationService PostgreSQL boundary', () => {
             expect.objectContaining({requestUri,helperCapacity:2,configured:true,occupied:0})]));
     });
 
+    it('rolls back each coordination command on receipt failure and replays on one connection', async () => {
+        const single = new Pool({ connectionString: databaseUrl, max: 1, connectionTimeoutMillis: 1500 });
+        const service = new CoordinationService(single);
+        const executor = new PostgresIdempotencyExecutor(single);
+        const snapshot = async () => (await single.query(`
+            SELECT current_status,
+                (SELECT status FROM coordination_offers) AS offer,
+                (SELECT status FROM coordination_connections) AS connection,
+                (SELECT count(*) FROM coordination_offer_events) AS events,
+                (SELECT count(*) FROM activity_inbox_items) AS inbox,
+                (SELECT count(*) FROM http_idempotency_commands) AS receipts
+            FROM request_workflows WHERE post_uri = $1`, [requestUri])).rows[0];
+        const check = async (
+            path: string, actorDid: string, body: unknown,
+            method: 'createOfferInTransaction' | 'decideOfferInTransaction' | 'transitionConnectionInTransaction',
+        ) => {
+            const command = { actorDid, method: 'POST', pathname: '/coordination/' + path, idempotencyKey: randomUUID(), body };
+            let calls = 0;
+            const run = () => executor.execute(command, async client => {
+                const output = await service[method](client, actorDid, body, pickupTime);
+                if (++calls === 1) {
+                    // The failed UPDATE also rolls back this transaction-local constraint.
+                    await client.query(`ALTER TABLE http_idempotency_commands
+                        ADD CONSTRAINT interrupt_receipt CHECK (completed_at IS NULL) NOT VALID`);
+                }
+                return { statusCode: path === 'offers' ? 201 : 200, body: output };
+            });
+            const before = await snapshot();
+            await expect(run()).rejects.toMatchObject({ constraint: 'interrupt_receipt' });
+            expect(await snapshot()).toEqual(before);
+            const result = await run();
+            const committed = await snapshot();
+            expect(await run()).toEqual(result);
+            expect(calls).toBe(2);
+            expect(await snapshot()).toEqual(committed);
+            return result.body;
+        };
+        try {
+            const created = await check('offers', helperDid, { requestUri, note: null }, 'createOfferInTransaction') as { offer: { id: string } };
+            const accepted = await check('offer-decisions', requesterDid,
+                { offerId: created.offer.id, decision: 'accept' }, 'decideOfferInTransaction') as { connection: { id: string } };
+            await check('connections', helperDid, { connectionId: accepted.connection.id, action: 'cancel' }, 'transitionConnectionInTransaction');
+            expect(await snapshot()).toMatchObject({ connection: 'cancelled' });
+        } finally {
+            await single.end();
+        }
+    });
+
     it('serializes final-place acceptance, replays without duplicates and releases a cancelled place once', async () => {
         const service = new CoordinationService(pool);
         const second = await extraHelper('second'); const third = await extraHelper('third');
         await service.updatePickup(requesterDid,{requestUri,action:'set-capacity',helperCapacity:2},pickupTime);
         const ids = await Promise.all([helperDid,second,third].map(did=>offerFor(service,did)));
         const firstConnection = await accept(service,ids[0]!);
-        const race = await Promise.allSettled(ids.slice(1).map(id=>accept(new CoordinationService(pool),id)));
+        const executor = new PostgresIdempotencyExecutor(pool);
+        const race = await Promise.allSettled(ids.slice(1).map(offerId => {
+            const body = { offerId, decision: 'accept' };
+            return executor.execute({
+                actorDid: requesterDid, method: 'POST', pathname: '/coordination/offer-decisions',
+                idempotencyKey: randomUUID(), body,
+            }, async client => ({
+                statusCode: 200,
+                body: await service.decideOfferInTransaction(client, requesterDid, body, pickupTime),
+            }));
+        }));
+        expect((await pool.query('SELECT count(*)::int AS count FROM activity_inbox_items')).rows[0].count).toBe(5);
+        expect((await pool.query('SELECT count(*)::int AS count FROM coordination_connections')).rows[0].count).toBe(2);
         expect(race.filter(result=>result.status==='fulfilled')).toHaveLength(1);
         expect(race.find(result=>result.status==='rejected')).toMatchObject({reason:{code:'PICKUP_FULL'}});
         expect(await accept(service,ids[0]!)).toBe(firstConnection);

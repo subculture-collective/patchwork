@@ -39,6 +39,7 @@ describe('retention scheduler', () => {
             intervalMs: 1_000,
             onError,
         });
+        scheduler.trigger();
         await vi.advanceTimersByTimeAsync(2_000);
         expect(enforce).toHaveBeenCalledOnce();
 
@@ -47,6 +48,7 @@ describe('retention scheduler', () => {
         expect(enforce).toHaveBeenCalledTimes(2);
 
         scheduler.stop();
+        scheduler.trigger();
         await vi.advanceTimersByTimeAsync(2_000);
         expect(enforce).toHaveBeenCalledTimes(2);
         expect(onError).not.toHaveBeenCalled();

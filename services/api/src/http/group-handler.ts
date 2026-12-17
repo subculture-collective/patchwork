@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { DurableGroupService } from '../durable-group-service.js';
 import type { AuthenticatedRequest } from './authenticated-request.js';
 import { writeJsonResponse, writePublicError } from './error-response.js';
-import type { IdempotentResponse } from './idempotency-store.js';
+import type { createIdempotentMutation } from './idempotent-mutation.js';
 import { IdempotencyError } from './idempotency-store.js';
 import { readJsonBody } from './json-body.js';
 
@@ -30,15 +30,7 @@ export const isGroupRoute = (request: IncomingMessage, url: URL): boolean =>
 interface Dependencies {
     service: DurableGroupService;
     authenticate: (request: IncomingMessage) => Promise<AuthenticatedRequest>;
-    executeIdempotent: (
-        request: IncomingMessage,
-        actorDid: string,
-        body: unknown,
-        effect: (
-            body: Record<string, unknown>,
-            key: string,
-        ) => Promise<IdempotentResponse>,
-    ) => Promise<IdempotentResponse>;
+    executeIdempotent: ReturnType<typeof createIdempotentMutation>;
 }
 
 export const createGroupHandler = (dependencies: Dependencies) =>
@@ -59,20 +51,20 @@ export const createGroupHandler = (dependencies: Dependencies) =>
                 }
                 const body = await readJsonBody(request);
                 const result = await dependencies.executeIdempotent(
-                    request, actorDid, body, async (commandBody) => {
-                        const operation = url.pathname === '/groups/join-requests' ? dependencies.service.requestToJoin(actorDid, commandBody) :
-                            url.pathname === '/groups/join-decisions' ? dependencies.service.decideJoinRequest(actorDid, commandBody) :
-                            url.pathname === '/groups' ? dependencies.service.create(actorDid, commandBody) :
-                            url.pathname === '/groups/invitations' ? dependencies.service.invite(actorDid, commandBody) :
-                            url.pathname === '/groups/invitation-responses' ? dependencies.service.respondToInvitation(actorDid, commandBody) :
-                            url.pathname === '/groups/invitation-revocations' ? dependencies.service.revokeInvitation(actorDid, commandBody) :
-                            url.pathname === '/groups/member-removals' ? dependencies.service.removeMember(actorDid, commandBody) :
-                            url.pathname === '/groups/role-changes' ? dependencies.service.changeRole(actorDid, commandBody) :
-                            url.pathname === '/groups/departures' ? dependencies.service.leave(actorDid, commandBody) :
-                            url.pathname === '/groups/ownership-transfers' ? dependencies.service.transferOwnership(actorDid, commandBody) :
-                            url.pathname === '/groups/closures' ? dependencies.service.close(actorDid, commandBody) :
-                            url.pathname === '/groups/rooms' ? dependencies.service.createRoom(actorDid, commandBody) :
-                            dependencies.service.closeRoom(actorDid, commandBody);
+                    request, actorDid, body, async (commandBody, _key, client) => {
+                        const operation = url.pathname === '/groups/join-requests' ? dependencies.service.requestToJoin(actorDid, commandBody, undefined, client) :
+                            url.pathname === '/groups/join-decisions' ? dependencies.service.decideJoinRequest(actorDid, commandBody, undefined, client) :
+                            url.pathname === '/groups' ? dependencies.service.create(actorDid, commandBody, undefined, client) :
+                            url.pathname === '/groups/invitations' ? dependencies.service.invite(actorDid, commandBody, undefined, client) :
+                            url.pathname === '/groups/invitation-responses' ? dependencies.service.respondToInvitation(actorDid, commandBody, undefined, client) :
+                            url.pathname === '/groups/invitation-revocations' ? dependencies.service.revokeInvitation(actorDid, commandBody, undefined, client) :
+                            url.pathname === '/groups/member-removals' ? dependencies.service.removeMember(actorDid, commandBody, undefined, client) :
+                            url.pathname === '/groups/role-changes' ? dependencies.service.changeRole(actorDid, commandBody, undefined, client) :
+                            url.pathname === '/groups/departures' ? dependencies.service.leave(actorDid, commandBody, undefined, client) :
+                            url.pathname === '/groups/ownership-transfers' ? dependencies.service.transferOwnership(actorDid, commandBody, undefined, client) :
+                            url.pathname === '/groups/closures' ? dependencies.service.close(actorDid, commandBody, undefined, client) :
+                            url.pathname === '/groups/rooms' ? dependencies.service.createRoom(actorDid, commandBody, undefined, client) :
+                            dependencies.service.closeRoom(actorDid, commandBody, undefined, client);
                         return {
                             statusCode: url.pathname === '/groups/join-requests' || url.pathname === '/groups' || url.pathname === '/groups/invitations' || url.pathname === '/groups/rooms' ? 201 : 200,
                             body: await operation,

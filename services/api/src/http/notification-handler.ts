@@ -1,4 +1,6 @@
-import { timingSafeEqual } from 'node:crypto';
+import { IdempotencyError, type PostgresIdempotencyExecutor } from './idempotency-store.js';
+import { idempotencyKeyFromRequest } from './idempotent-request.js';
+import { randomUUID, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { DurableNotificationService } from '../durable-notification-service.js';
 import type { AuthenticatedRequest } from './authenticated-request.js';
@@ -119,6 +121,7 @@ const mapServiceError = (error: unknown): PublicHttpError | unknown => {
 };
 
 export const createNotificationHandler = (dependencies: {
+    executor: Pick<PostgresIdempotencyExecutor, 'execute'> | undefined;
     service: DurableNotificationService;
     authenticate(
         request: IncomingMessage,
@@ -307,67 +310,59 @@ export const createNotificationHandler = (dependencies: {
                 writeJsonResponse(response, 200, { archived: true });
                 return;
             }
-            if (requestUrl.pathname === '/notifications/email') {
-                if (request.method === 'DELETE') {
-                    writeJsonResponse(response, 200, {
-                        disabled:
-                            await dependencies.service.disableEmail(actorDid),
-                    });
-                    return;
-                }
-                writeJsonResponse(
-                    response,
-                    202,
-                    await dependencies.service.requestEmailVerification(
-                        actorDid,
-                        readString(body, 'email'),
-                    ),
+            const pathname = requestUrl.pathname;
+            if (pathname === '/notifications/email' && request.method === 'POST') {
+                const result = await dependencies.service.requestEmailVerification(
+                    actorDid, readString(body, 'email'),
                 );
+                writeJsonResponse(response, 202, result);
                 return;
             }
-            if (requestUrl.pathname === '/notifications/email/confirm') {
-                const confirmed =
-                    await dependencies.service.confirmEmail(
-                        actorDid,
-                        readString(body, 'token'),
-                    );
-                if (!confirmed) {
-                    throw new PublicHttpError(
-                        400,
-                        'EMAIL_CONFIRMATION_INVALID',
-                        'The email confirmation is invalid or expired.',
-                    );
+            if (!dependencies.executor) {
+                throw new PublicHttpError(503, 'IDEMPOTENCY_STORE_UNAVAILABLE', 'Durable command processing is unavailable.');
+            }
+            const method = request.method ?? 'POST';
+            const idempotencyKey = request.headers['idempotency-key'] === undefined
+                ? randomUUID() : idempotencyKeyFromRequest(request);
+            const result = await dependencies.executor.execute({
+                actorDid, method, pathname, idempotencyKey, body,
+            }, async client => {
+                const service = dependencies.service;
+                if (pathname === '/notifications/email') {
+                    const disabled = await service.disableEmail(actorDid, client);
+                    return { statusCode: 200, body: { disabled } };
                 }
-                writeJsonResponse(response, 200, { confirmed: true });
-                return;
-            }
-            if (request.method === 'DELETE') {
-                writeJsonResponse(response, 200, {
-                    revoked: await dependencies.service.revokePush(
-                        actorDid,
-                        readString(body, 'endpoint') || undefined,
-                    ),
-                });
-                return;
-            }
-            const endpoint = readString(body, 'endpoint');
-            const keys =
-                body['keys'] &&
-                typeof body['keys'] === 'object' &&
-                !Array.isArray(body['keys']) ?
-                    body['keys'] as Record<string, unknown>
-                :   {};
-            writeJsonResponse(
-                response,
-                201,
-                await dependencies.service.registerPush(actorDid, {
+                if (pathname === '/notifications/email/confirm') {
+                    const confirmed = await service.confirmEmail(
+                        actorDid, readString(body, 'token'), new Date(), client,
+                    );
+                    if (!confirmed) {
+                        throw new PublicHttpError(400, 'EMAIL_CONFIRMATION_INVALID',
+                            'The email confirmation is invalid or expired.');
+                    }
+                    return { statusCode: 200, body: { confirmed } };
+                }
+                const endpoint = readString(body, 'endpoint');
+                if (method === 'DELETE') {
+                    const revoked = await service.revokePush(actorDid, endpoint || undefined, client);
+                    return { statusCode: 200, body: { revoked } };
+                }
+                const keys = requireRecord(body['keys']);
+                const subscription = await service.registerPush(actorDid, {
                     endpoint,
                     p256dh: readString(keys, 'p256dh'),
                     auth: readString(keys, 'auth'),
                     userAgent: request.headers['user-agent'],
-                }),
-            );
+                }, new Date(), client);
+                return { statusCode: 201, body: subscription };
+            });
+            writeJsonResponse(response, result.statusCode, result.body);
         } catch (error) {
+            if (error instanceof IdempotencyError) {
+                writePublicError(response, new PublicHttpError(409, error.code,
+                    'The idempotency key was already used for another command.'));
+                return;
+            }
             writePublicError(response, mapServiceError(error));
         }
     })();

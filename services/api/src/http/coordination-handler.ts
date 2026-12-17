@@ -5,7 +5,7 @@ import type { AuthenticatedRequest } from './authenticated-request.js';
 import type { IdempotentResponse } from './idempotency-store.js';
 import { IdempotencyError } from './idempotency-store.js';
 import { readJsonBody } from './json-body.js';
-import { writeJsonResponse, writePublicError } from './error-response.js';
+import { PublicHttpError, writeJsonResponse, writePublicError } from './error-response.js';
 
 const routes = new Map<string, readonly string[]>([
     ['/coordination/mine', ['GET']],
@@ -79,19 +79,22 @@ export const createCoordinationHandler = (
                         requestUrl.pathname === '/coordination/pickups' ?
                             await dependencies.service.updatePickupInTransaction(client, actorDid, commandBody)
                         : requestUrl.pathname === '/coordination/offers' ?
-                            await dependencies.service.createOffer(
+                            await dependencies.service.createOfferInTransaction(
+                                client,
                                 actorDid,
                                 commandBody,
                             )
                         : requestUrl.pathname ===
                           '/coordination/offer-decisions' ?
-                            await dependencies.service.decideOffer(
+                            await dependencies.service.decideOfferInTransaction(
+                                client,
                                 actorDid,
                                 commandBody,
                             )
                         : requestUrl.pathname ===
                           '/coordination/connections' ?
-                            await dependencies.service.transitionConnection(
+                            await dependencies.service.transitionConnectionInTransaction(
+                                client,
                                 actorDid,
                                 commandBody,
                             )
@@ -111,6 +114,12 @@ export const createCoordinationHandler = (
                                 actorDid,
                                 commandBody,
                             );
+                    if (output instanceof PublicHttpError) {
+                        return {
+                            statusCode: output.statusCode,
+                            body: { error: { code: output.code, message: output.publicMessage } },
+                        };
+                    }
                     return {
                         statusCode:
                             requestUrl.pathname === '/coordination/offers' ||
