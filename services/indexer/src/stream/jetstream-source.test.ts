@@ -235,7 +235,9 @@ describe('JetstreamEventSource', () => {
         });
 
         let attempts = 0;
+        let now = 1;
         const source = new JetstreamEventSource({
+            now: () => now,
             url: `ws://127.0.0.1:${address.port}/subscribe`,
             collections: [aidPostCollection],
             minReconnectDelayMs: 5,
@@ -251,5 +253,8 @@ describe('JetstreamEventSource', () => {
         await waitFor(() => attempts === 2);
         expect(cursors).toEqual(['299', '299']);
         expect(source.getMetrics().lastAcknowledgedCursor).toBe(300);
+        expect(source.getMetrics().lagMilliseconds).toBeLessThan(1);
+        now += 301_000;
+        expect(source.getMetrics().lagMilliseconds).toBeGreaterThan(300_000);
     });
 });

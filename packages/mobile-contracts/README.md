@@ -158,3 +158,13 @@ so clients can validate records without loading the Node file reader.
 Run `npm run test:unit -- client-boundary` from the repository root to check
 the mobile entry point, wire schemas and validators and to exercise the
 rejected imports. The web build checks the application graph before tree shaking.
+
+### Private connection readback
+
+Use `connection-mine.json` and `connection-messages.json` for an active participant.
+After completion, `connection-closed.json` keeps the counterpart and completion time.
+Only active connections can open direct chat. Refresh coordination after a retry.
+A block in either direction removes the pair's offers and connections from the list.
+The conversation list omits inaccessible threads. A saved message URL or cursor
+returns HTTP 409 after a block, as in `connection-inaccessible.json`. The request ID
+varies per response. Clear the thread, cursor, draft and pending retry on loss of access.

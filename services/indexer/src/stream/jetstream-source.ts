@@ -134,7 +134,8 @@ export class JetstreamEventSource implements AtEventSource {
     }
 
     getMetrics(): EventSourceMetrics {
-        return { ...this.metrics };
+        const cursor = this.metrics.lastAcknowledgedCursor;
+        return { ...this.metrics, lagMilliseconds: cursor === null ? null : Math.max(0, this.now() - cursor / 1_000) };
     }
 
     private buildUrl(): string {
@@ -240,10 +241,7 @@ export class JetstreamEventSource implements AtEventSource {
         };
         await this.handler?.(envelope);
         this.metrics.lastAcknowledgedCursor = value.time_us;
-        this.metrics.lagMilliseconds = Math.max(
-            0,
-            this.now() - value.time_us / 1_000,
-        );
+
     }
 
     private scheduleReconnect(): void {

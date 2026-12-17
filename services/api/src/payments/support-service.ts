@@ -325,13 +325,9 @@ export class SupportService {
                 if (row.request_hash !== requestHash) {
                     throw new SupportServiceError('IDEMPOTENCY_KEY_REUSED');
                 }
-                if (row.status === 'open' && row.checkout_url) {
-                    return { row, replay: true as const };
-                }
                 if (row.status === 'complete' || row.status === 'expired') {
                     throw new SupportServiceError('CHECKOUT_CLOSED');
                 }
-                return { row, replay: false as const };
             }
             const recipient = await this.resolveRecipient(client, request.recipient);
             if (!recipient) throw new SupportServiceError('RECIPIENT_UNAVAILABLE');
@@ -352,6 +348,13 @@ export class SupportService {
                 if (!tier.rows[0]) throw new SupportServiceError('TIER_UNAVAILABLE');
                 amountMinor = tier.rows[0].amount_minor;
                 tierVersionId = tier.rows[0].tier_version_id;
+            }
+            if (row) {
+                if (row.recipient_id !== recipient.recipientId || row.livemode !== this.livemode ||
+                    row.tier_version_id !== tierVersionId || row.amount_minor !== amountMinor) {
+                    throw new SupportServiceError('IDEMPOTENCY_KEY_REUSED');
+                }
+                return { row, replay: row.status === 'open' && !!row.checkout_url };
             }
             const inserted = await client.query<CheckoutRow>(
                 `INSERT INTO payment_checkout_sessions (
@@ -392,32 +395,45 @@ export class SupportService {
             if (error instanceof SupportServiceError) throw error;
             throw new SupportServiceError('CHECKOUT_UNAVAILABLE');
         }
-        await this.pool.query(
+        const saved = await this.pool.query(
             `UPDATE payment_checkout_sessions
                 SET stripe_checkout_session_id = $2, checkout_url = $3,
                     status = 'open', updated_at = $4
               WHERE checkout_id = $1 AND status IN ('creating', 'failed')`,
             [row.checkout_id, session.id, session.url, now],
         );
+        if (!saved.rowCount) {
+            const current = await this.pool.query<{ checkout_url: string }>(
+                `SELECT checkout_url FROM payment_checkout_sessions
+                  WHERE checkout_id = $1 AND status = 'open' AND stripe_checkout_session_id = $2`,
+                [row.checkout_id, session.id],
+            );
+            if (!current.rows[0]?.checkout_url) throw new SupportServiceError('CHECKOUT_CLOSED');
+            return { checkoutId: row.checkout_id, url: current.rows[0].checkout_url };
+        }
         return { checkoutId: row.checkout_id, url: session.url! };
     }
 
-    /**
-     * The Stripe idempotency key covers the exact parameters, so a retry with
-     * the same parameters reuses the same Session and a retry whose parameters
-     * changed (a customer was recorded meanwhile) is not rejected as a key
-     * mismatch. A customer deleted or a Price archived in the organization's
-     * Dashboard is dropped and the request retried once.
-     */
+    // Only a definitive rejection of a stale customer or price permits a new key.
     private async createSessionFor(row: CheckoutRow, recipient: ResolvedRecipient): Promise<StripeCheckoutSession> {
         const scope = { accountId: recipient.stripeAccountId };
+        let rejectedHash: string | null = null;
         let replacePrice = false;
         for (let attempt = 0; ; attempt += 1) {
             const params = await this.checkoutParams(row, recipient, replacePrice);
-            const paramsHash = createHash('sha256').update(JSON.stringify(params)).digest('hex').slice(0, 16);
+            const paramsHash = createHash('sha256').update(JSON.stringify([scope, params])).digest('hex');
+            const pinned = await this.pool.query(
+                `UPDATE payment_checkout_sessions SET provider_hash = $2
+                  WHERE checkout_id = $1 AND status IN ('creating', 'failed')
+                    AND created_at > NOW() - INTERVAL '23 hours'
+                    AND (provider_hash IS NOT DISTINCT FROM $3::text OR provider_hash = $2)`,
+                [row.checkout_id, paramsHash, rejectedHash],
+            );
+            if (!pinned.rowCount) throw new SupportServiceError('CHECKOUT_UNAVAILABLE');
+            params['metadata'] = { ...params['metadata'] as Record<string, string>, patchwork_attempt: paramsHash };
             try {
                 return await this.gateway.createCheckoutSession(
-                    params, `patchwork-checkout-${row.checkout_id}-${paramsHash}`, scope,
+                    params, `patchwork-checkout-${row.checkout_id}-${paramsHash.slice(0, 16)}`, scope,
                 );
             } catch (error) {
                 if (attempt > 0 || !(error instanceof StripeApiError) || error.code !== 'INVALID_REQUEST') throw error;
@@ -437,6 +453,7 @@ export class SupportService {
                     recovered = true;
                 }
                 if (!recovered) throw error;
+                rejectedHash = paramsHash;
             }
         }
     }
@@ -935,19 +952,23 @@ export class SupportService {
             `SELECT checkout_id, request_hash, recipient_id, mode, amount_minor,
                     tier_version_id, donor_did, checkout_url, status, livemode
                FROM payment_checkout_sessions
-              WHERE stripe_checkout_session_id = $1 AND recipient_id = $2
+              WHERE recipient_id = $2 AND livemode = $4 AND (
+                    stripe_checkout_session_id = $1 OR
+                    (stripe_checkout_session_id IS NULL AND provider_hash = $3
+                     AND status IN ('creating', 'failed') AND $5 <> 'open'
+                     AND CASE WHEN mode = 'monthly' THEN 'subscription' ELSE 'payment' END = $6))
               FOR UPDATE`,
-            [session.id, recipient.recipientId],
+            [session.id, recipient.recipientId, session.attemptHash ?? null, session.livemode, session.status, session.mode],
         );
         const row = found.rows[0];
         if (!row) return; // Not a Patchwork Checkout.
         const now = new Date();
         await client.query(
             `UPDATE payment_checkout_sessions
-                SET status = $2, checkout_url = CASE WHEN $2 = 'open' THEN checkout_url END,
+                SET stripe_checkout_session_id = $4, status = $2, checkout_url = CASE WHEN $2 = 'open' THEN checkout_url END,
                     updated_at = $3
               WHERE checkout_id = $1`,
-            [row.checkout_id, session.status, now],
+            [row.checkout_id, session.status, now, session.id],
         );
         if (session.status !== 'complete') return;
         if (row.donor_did && session.customer) {

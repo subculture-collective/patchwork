@@ -105,6 +105,7 @@ export class FakeStripe implements StripeGateway {
         const existing = this.objects.get(this.key('session', id, scope));
         if (existing) return existing as StripeCheckoutSession;
         const session: StripeCheckoutSession = {
+            attemptHash: String((params['metadata'] as Record<string, string>)['patchwork_attempt']),
             id,
             url: `https://checkout.stripe.test/${(this.sequence += 1)}`,
             status: 'open',

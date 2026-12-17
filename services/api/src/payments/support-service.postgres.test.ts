@@ -176,22 +176,92 @@ describe('SupportService', () => {
         await expect(service.getCheckoutStatus(retried.checkoutId)).resolves.toMatchObject({ status: 'open' });
     });
 
-    it('uses a new Stripe key when a retry has different parameters', async () => {
-        // The first attempt fails before any customer is known; the donor then
-        // gains a customer from another gift, so the retry names it.
+    const loseResponse = () => {
+        const create = stripe.createCheckoutSession.bind(stripe);
+        return vi.spyOn(stripe, 'createCheckoutSession').mockImplementationOnce(async (...args) => {
+            await create(...args);
+            throw new StripeApiError('UNAVAILABLE', true);
+        });
+    };
+
+    it('recovers the accepted session after response loss and then replays locally', async () => {
+        const input = { clientKey: randomUUID(), body: { recipient: 'general-fund', mode: 'one-time', amountMinor: 1000 } };
+        loseResponse();
+        await expect(service.createCheckout(input)).rejects.toMatchObject({ code: 'CHECKOUT_UNAVAILABLE' });
+        await expect(service.createCheckout({ ...input, body: { ...input.body, amountMinor: 2000 } }))
+            .rejects.toMatchObject({ code: 'IDEMPOTENCY_KEY_REUSED' });
+        const recovered = await service.createCheckout(input);
+        expect(recovered.url).toBe('https://checkout.stripe.test/1');
+        await expect(service.createCheckout(input)).resolves.toEqual(recovered);
+        expect(stripe.checkoutCalls).toEqual([stripe.checkoutCalls[0], stripe.checkoutCalls[0]]);
+        expect((await pool.query('SELECT status FROM payment_checkout_sessions')).rows).toEqual([{ status: 'open' }]);
+    });
+
+    it('stops ambiguous retries before the provider key can age out', async () => {
+        const input = { clientKey: randomUUID(), body: { recipient: 'general-fund', mode: 'one-time', amountMinor: 1000 } };
+        loseResponse();
+        await expect(service.createCheckout(input)).rejects.toMatchObject({ code: 'CHECKOUT_UNAVAILABLE' });
+        await pool.query("UPDATE payment_checkout_sessions SET created_at = NOW() - INTERVAL '23 hours'");
+        await expect(service.createCheckout(input)).rejects.toMatchObject({ code: 'CHECKOUT_UNAVAILABLE' });
+        expect(stripe.checkoutCalls).toHaveLength(1);
+    });
+
+    it('rejects a monthly retry when the tier is withdrawn', async () => {
+        const input = { clientKey: randomUUID(), body: { recipient: 'general-fund', mode: 'monthly', tierKey: 'tier-1' } };
+        loseResponse();
+        await expect(service.createCheckout(input)).rejects.toMatchObject({ code: 'CHECKOUT_UNAVAILABLE' });
+        await pool.query("UPDATE supporter_tiers SET active = FALSE WHERE tier_key = 'tier-1'");
+        await expect(service.createCheckout(input)).rejects.toMatchObject({ code: 'TIER_UNAVAILABLE' });
+        expect(stripe.checkoutCalls).toHaveLength(1);
+    });
+
+    it('keeps an early paid webhook terminal when the open response arrives late', async () => {
+        const input = { clientKey: randomUUID(), body: { recipient: 'general-fund', mode: 'one-time', amountMinor: 1000 } };
+        const create = stripe.createCheckoutSession.bind(stripe);
+        vi.spyOn(stripe, 'createCheckoutSession').mockImplementationOnce(async (...args) => {
+            const session = await create(...args);
+            completeSession(session.url!, { paymentStatus: 'paid', paymentIntent: 'pi_1Gift', amountTotal: 1000 });
+            await deliver('checkout.session.completed', { id: session.id });
+            return session;
+        });
+        await expect(service.createCheckout(input)).rejects.toMatchObject({ code: 'CHECKOUT_CLOSED' });
+        await expect(service.createCheckout(input)).rejects.toMatchObject({ code: 'CHECKOUT_CLOSED' });
+        expect(stripe.checkoutCalls).toHaveLength(1);
+        expect((await pool.query('SELECT status FROM donations')).rows).toEqual([{ status: 'succeeded' }]);
+        expect((await pool.query('SELECT status, checkout_url FROM payment_checkout_sessions')).rows)
+            .toEqual([{ status: 'complete', checkout_url: null }]);
+    });
+
+    it.each([true, false])('rechecks recipient eligibility on replay (lost response %s)', async lost => {
+        const input = { clientKey: randomUUID(), body: { recipient: 'general-fund', mode: 'one-time', amountMinor: 1000 } };
+        if (lost) {
+            loseResponse();
+            await expect(service.createCheckout(input)).rejects.toMatchObject({ code: 'CHECKOUT_UNAVAILABLE' });
+        } else {
+            await service.createCheckout(input);
+        }
+        await pool.query("UPDATE payment_recipients SET status = 'closed'");
+        try {
+            await expect(service.createCheckout(input)).rejects.toMatchObject({ code: 'RECIPIENT_UNAVAILABLE' });
+            expect(stripe.checkoutCalls).toHaveLength(1);
+        } finally {
+            await pool.query("UPDATE payment_recipients SET status = 'active'");
+        }
+    });
+
+    it('refuses a different customer after an ambiguous response', async () => {
         const clientKey = randomUUID();
         const body = { recipient: 'general-fund', mode: 'one-time', amountMinor: 1_000 };
-        stripe.failNextCheckout = true;
+        loseResponse();
         await expect(service.createCheckout({ body, clientKey, donorDid })).rejects.toMatchObject({ code: 'CHECKOUT_UNAVAILABLE' });
         await pool.query(
             `INSERT INTO donor_accounts (donor_account_id, donor_did, recipient_id, stripe_customer_id, created_at, updated_at)
              VALUES ($1, $2, '00000000-0000-4000-8000-000000000001', 'cus_1Later', NOW(), NOW())`,
             [randomUUID(), donorDid],
         );
-        await expect(service.createCheckout({ body, clientKey, donorDid })).resolves.toBeDefined();
-        const [first, second] = stripe.checkoutCalls;
-        expect(second!.params['customer']).toBe('cus_1Later');
-        expect(second!.idempotencyKey).not.toBe(first!.idempotencyKey);
+        await expect(service.createCheckout({ body, clientKey, donorDid }))
+            .rejects.toMatchObject({ code: 'CHECKOUT_UNAVAILABLE' });
+        expect(stripe.checkoutCalls).toHaveLength(1);
     });
 
     it('drops a customer deleted or a Price archived in Stripe and retries once', async () => {

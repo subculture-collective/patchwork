@@ -28,6 +28,25 @@ describe('MaintenanceModeService', () => {
         await adminPool.end();
     });
 
+    it('keeps rolled-back maintenance out of the live cache and audit', async () => {
+        const service = new MaintenanceModeService(pool);
+        await service.ensureReady();
+        const client = await pool.connect();
+        try {
+            await client.query('BEGIN');
+            const pending = await service.declare('did:plc:moderator', {
+                reasonCodes: ['privacy'], publicMessage: 'New submissions are paused while checks run.',
+            }, 'rolled-back', undefined, client);
+            expect(pending.active).toBe(true);
+            expect(service.isActive()).toBe(false);
+        } finally {
+            await client.query('ROLLBACK');
+            client.release();
+        }
+        expect((await service.refresh()).active).toBe(false);
+        expect((await pool.query('SELECT * FROM platform_maintenance_audit')).rowCount).toBe(0);
+    });
+
     it('durably declares and audibly resumes read-only mode across service restarts', async () => {
         const declaredAt = new Date('2026-07-28T12:00:00.000Z');
         const first = new MaintenanceModeService(pool);

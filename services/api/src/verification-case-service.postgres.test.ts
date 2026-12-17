@@ -1,4 +1,6 @@
 import { Pool } from 'pg';
+import { PostgresIdempotencyExecutor } from './http/idempotency-store.js';
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { VerificationCaseService } from './verification-case-service.js';
 
@@ -16,7 +18,7 @@ const cleanAttachmentId = '22222222-2222-4222-8222-222222222222';
 const quarantinedAttachmentId = '33333333-3333-4333-8333-333333333333';
 
 describe('VerificationCaseService PostgreSQL boundary', () => {
-    const pool = new Pool({ connectionString: databaseUrl });
+    const pool = new Pool({ connectionString: databaseUrl, max: 1, connectionTimeoutMillis: 1500 });
 
     beforeEach(async () => {
         await pool.query(
@@ -98,6 +100,32 @@ describe('VerificationCaseService PostgreSQL boundary', () => {
     });
 
     afterAll(async () => pool.end());
+
+    it('rolls back the submitApplication result and replays a committed retry', async () => {
+        const service = new VerificationCaseService(pool);
+        const executor = new PostgresIdempotencyExecutor(pool);
+        const body = {
+            subjectType: 'organization', organizationId,
+            evidence: [{
+                kind: 'organization-registration', label: 'State registration',
+                issuer: 'State registry', issuedAt: '2025-12-01', attachmentId: cleanAttachmentId, privateNotes: null,
+            }],
+        };
+        const command = {
+            actorDid: ownerDid, method: 'POST', pathname: '/verification/applications',
+            idempotencyKey: randomUUID(), body,
+        };
+        const run = (fail: boolean) => executor.execute(command, async client => {
+            const result = await service.submitApplication(ownerDid, body, undefined, client);
+            if (fail) throw new Error('interrupt before receipt');
+            return { statusCode: 201, body: result };
+        });
+        await expect(run(true)).rejects.toThrow('interrupt before receipt');
+        expect((await pool.query('SELECT * FROM verification_applications')).rowCount).toBe(0);
+        const committed = await run(false);
+        await expect(run(true)).resolves.toEqual(committed);
+        expect((await pool.query('SELECT * FROM verification_applications')).rowCount).toBe(1);
+    });
 
     it('persists private evidence, annual decisions, appeals, and exact-address gates across restart', async () => {
         const submittedAt = new Date('2026-01-01T12:00:00.000Z');

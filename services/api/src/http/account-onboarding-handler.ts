@@ -86,7 +86,7 @@ export const createAccountOnboardingHandler = (
                                     commandBody['asserted18OrOlder'],
                                 acceptedDocuments:
                                     commandBody['acceptedDocuments'],
-                            }),
+                            }, undefined, client),
                         };
                     }
                     return {

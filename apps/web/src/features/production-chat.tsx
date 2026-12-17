@@ -1,5 +1,5 @@
 import { useVisiblePoll } from './use-visible-poll';
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useLocale } from '../i18n';
 import { accountLabel } from './identity/AccountName';
 import { useHandles } from './identity/useHandles';
@@ -124,6 +124,14 @@ export const ProductionChat = ({ currentUserDid }: { currentUserDid: string }) =
         return loaded === resources.length;
     }, [t, target]);
 
+    // Never paint another thread with the previous participant's messages or draft.
+    useLayoutEffect(() => {
+        setMessages([]);
+        setNextCursor(null);
+        setDraft('');
+        setRetryId('');
+    }, [selectedId, currentUserDid]);
+
     const activeConversation = useRef(selectedId);
     activeConversation.current = selectedId;
     const loadMessages = useCallback(async (conversationId: string, before?: number, silent = false) => {
@@ -134,6 +142,13 @@ export const ProductionChat = ({ currentUserDid }: { currentUserDid: string }) =
         if (activeConversation.current !== conversationId) return true;
         if (!result.ok) {
             setMessages([]); setNextCursor(null);
+            if (!result.retryable) {
+                activeConversation.current = '';
+                setSelectedId('');
+                setConversations(current => current.filter(item => item.id !== conversationId));
+                setScopeKey('');
+                void loadWorkspace('coordination', true);
+            }
             setError(t('chat.loadError'));
         } else {
             setMessages((current) => {
@@ -153,7 +168,7 @@ export const ProductionChat = ({ currentUserDid }: { currentUserDid: string }) =
         }
         if (!silent) setBusy(false);
         return result.ok;
-    }, [t]);
+    }, [t, loadWorkspace]);
 
     useVisiblePoll(() => busy ? Promise.resolve(true) : loadMessages(selectedId, undefined, true), 3000, Boolean(selectedId));
     useVisiblePoll(() => busy ? Promise.resolve(true) : loadWorkspace(undefined, true), 15000);
@@ -249,7 +264,7 @@ export const ProductionChat = ({ currentUserDid }: { currentUserDid: string }) =
                 </select>
             </label>
             <p className='text-sm text-mh-textMuted'>{t('chat.scopeHelp')}</p>
-            <button type='button' className='mh-button mh-button--primary mh-button--md' disabled={busy || !scopeKey} onClick={() => void createConversation()}>{t('chat.openConversation')}</button>
+            <button type='button' className='mh-button mh-button--primary mh-button--md' disabled={busy || !scopes.some(scope => scope.key === scopeKey)} onClick={() => void createConversation()}>{t('chat.openConversation')}</button>
         </section>
 
         <div className='grid gap-5 lg:grid-cols-[minmax(15rem,1fr)_minmax(0,2fr)]'>

@@ -1138,12 +1138,15 @@ export class DurableNotificationService {
 
     async getOperatorMetrics() {
         const result = await this.pool.query<{
+            active: string;
             pending: string;
             retrying: string;
             dead_letter: string;
             oldest_pending_seconds: string;
         }>(
             `SELECT
+                COUNT(*) FILTER (WHERE status = 'processing'
+                    AND locked_at > NOW() - $1 * INTERVAL '1 millisecond') AS active,
                 COUNT(*) FILTER (
                     WHERE status = 'pending'
                 )::text AS pending,
@@ -1155,13 +1158,14 @@ export class DurableNotificationService {
                 )::text AS dead_letter,
                 COALESCE(EXTRACT(EPOCH FROM (
                     NOW() - MIN(created_at) FILTER (
-                        WHERE status IN ('pending', 'retry')
+                        WHERE status IN ('pending', 'retry', 'processing')
                     )
                 )), 0)::text AS oldest_pending_seconds
-               FROM notification_delivery_attempts`,
+               FROM notification_delivery_attempts`, [DELIVERY_LOCK_TIMEOUT_MS],
         );
         const row = result.rows[0]!;
         return {
+            activeClaims: Number(row.active),
             pending: Number(row.pending),
             retrying: Number(row.retrying),
             deadLetter: Number(row.dead_letter),

@@ -42,8 +42,9 @@ export class AccountPrivacyService {
         did: string,
         commandId: string,
         requestedAt = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
-        const client = await this.pool.connect();
+        const client = transaction ?? await this.pool.connect();
         const didHash = hash(did);
         const now = requestedAt.toISOString();
         const safetyRetentionUntil = new Date(
@@ -53,7 +54,7 @@ export class AccountPrivacyService {
             requestedAt.getTime() + 30 * 24 * 60 * 60 * 1_000,
         ).toISOString();
         try {
-            await client.query('BEGIN');
+            if (!transaction) await client.query('BEGIN');
             await client.query(
                 `SELECT pg_advisory_xact_lock(hashtext('account:' || $1))`,
                 [didHash],
@@ -74,7 +75,7 @@ export class AccountPrivacyService {
                 [didHash],
             );
             if (duplicate.rows[0]) {
-                await client.query('COMMIT');
+                if (!transaction) await client.query('COMMIT');
                 return Object.keys(duplicate.rows[0].result).length ? duplicate.rows[0].result : { status: 'deactivated' };
             }
             await client.query(
@@ -616,13 +617,13 @@ export class AccountPrivacyService {
                  WHERE did_hash = $1`,
                 [didHash, JSON.stringify(result)],
             );
-            await client.query('COMMIT');
+            if (!transaction) await client.query('COMMIT');
             return result;
         } catch (error) {
-            await client.query('ROLLBACK');
+            if (!transaction) await client.query('ROLLBACK');
             throw error;
         } finally {
-            client.release();
+            if (!transaction) client.release();
         }
     }
 

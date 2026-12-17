@@ -1,3 +1,4 @@
+import { PublicHttpError } from '../http/error-response.js';
 import type { Pool, PoolClient } from 'pg';
 import type {
     LifecycleRole,
@@ -33,6 +34,7 @@ export interface RegisterWorkflowInput {
 }
 
 export interface RequestWorkflow {
+    pickupConfigured?: boolean;
     postUri: string;
     requesterDid: string;
     currentStatus: string;
@@ -172,11 +174,16 @@ export interface LifecycleRepository {
     ): Promise<LifecycleTransitionOutcome>;
     assign(
         command: LifecycleAssignmentCommand,
+        transaction?: PoolClient,
     ): Promise<LifecycleAssignmentOutcome>;
     respondToAssignment(
         command: LifecycleAssignmentResponseCommand,
+        transaction?: PoolClient,
     ): Promise<LifecycleAssignmentResponseOutcome>;
-    completeHandoff(command: LifecycleHandoffCommand): Promise<LifecycleHandoffOutcome>;
+    completeHandoff(
+        command: LifecycleHandoffCommand,
+        transaction?: PoolClient,
+    ): Promise<LifecycleHandoffOutcome>;
     expireAssignment(
         command: LifecycleAssignmentExpiryCommand,
     ): Promise<LifecycleAssignmentExpiryOutcome>;
@@ -245,6 +252,7 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
             post_uri: string;
             requester_did: string;
             current_status: string;
+            pickup_configured: boolean;
             created_at: Date | string;
             updated_at: Date | string;
             assignment: AssignmentRecord | null;
@@ -256,7 +264,7 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
             public_sync_error_code: string | null;
             public_sync_attempted_at: Date | string | null;
         }>(
-            `SELECT post_uri, requester_did, current_status, created_at, updated_at,
+            `SELECT post_uri, requester_did, current_status, pickup_configured, created_at, updated_at,
                     assignment, handoff, public_status, public_cid, public_synced_at,
                     public_sync_state, public_sync_error_code,
                     public_sync_attempted_at
@@ -285,6 +293,7 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
             postUri: row.post_uri,
             requesterDid: row.requester_did,
             currentStatus: row.current_status,
+            ...(row.pickup_configured ? { pickupConfigured: true } : {}),
             createdAt: new Date(row.created_at).toISOString(),
             updatedAt: new Date(row.updated_at).toISOString(),
             timeline: transitions.rows.map(transition => ({
@@ -348,10 +357,11 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
             }
 
             const workflow = await client.query<{
-                post_uri: string;
+                requester_did: string;
+                pickup_configured: boolean;
                 current_status: string;
             }>(
-                `SELECT post_uri, current_status
+                `SELECT requester_did, pickup_configured, current_status
                  FROM request_workflows
                  WHERE post_uri = $1
                  FOR UPDATE`,
@@ -378,6 +388,36 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
                 throw new Error('LIFECYCLE_REVISION_CONFLICT');
             }
 
+            const closingPickup = current.pickup_configured && command.toStatus === 'resolved';
+            if (closingPickup) {
+                if (current.requester_did !== command.actorDid && !['admin', 'moderator', 'coordinator'].includes(command.actorRole ?? '')) {
+                    throw new PublicHttpError(403, 'PICKUP_FORBIDDEN', 'Only the requester or staff may close this pickup.');
+                }
+                const active = await client.query(
+                    "SELECT 1 FROM coordination_connections WHERE request_uri=$1 AND status='active' LIMIT 1",
+                    [command.postUri],
+                );
+                if (active.rowCount) throw new PublicHttpError(409, 'PICKUP_HAS_ACTIVE_HELPERS', 'Complete or cancel every active arrangement before closing the pickup.');
+                await client.query(
+                    `WITH cancelled AS (
+                        UPDATE coordination_offers SET status='cancelled', decided_at=$2, updated_at=$2
+                        WHERE request_uri=$1 AND status='pending' RETURNING offer_id, offerer_did
+                    ), events AS (
+                        INSERT INTO coordination_offer_events
+                            (offer_id,actor_did,action,previous_status,next_status,public_summary,private_details,occurred_at)
+                        SELECT offer_id,$3,'cancelled','pending','cancelled','Pickup closed.',
+                            jsonb_build_object('requestUri',$1::text),$2 FROM cancelled
+                    )
+                    INSERT INTO activity_inbox_items
+                        (item_id,recipient_did,item_type,title,summary,action_url,source_key,metadata,occurred_at,retention_until)
+                    SELECT gen_random_uuid(),offerer_did,'offer','Offer closed','This pickup is closed.',
+                        '/inbox','offer:' || offer_id || ':cancelled',jsonb_build_object('offerId',offer_id),
+                        $2,$2::timestamptz + interval '365 days' FROM cancelled
+                    ON CONFLICT (recipient_did, source_key) DO NOTHING`,
+                    [command.postUri, command.occurredAt, command.actorDid],
+                );
+            }
+
             const inserted = await client.query<TransitionRow>(
                 `INSERT INTO request_transition_events (
                     command_id, post_uri, actor_did, actor_role,
@@ -402,6 +442,9 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
                  WHERE post_uri = $1`,
                 [command.postUri, command.toStatus, command.occurredAt],
             );
+
+            // Status changes invalidate the previous public sync attempt.
+            if (closingPickup) await this.markPublicStatusSyncPending(command, client);
 
             await client.query(
                 `INSERT INTO operational_audit_events (
@@ -437,8 +480,9 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
 
     async assign(
         command: LifecycleAssignmentCommand,
+        transaction?: PoolClient,
     ): Promise<LifecycleAssignmentOutcome> {
-        return withTransaction(this.pool, async client => {
+        const apply = async (client: PoolClient): Promise<LifecycleAssignmentOutcome> => {
             const duplicate = await client.query<{
                 assignment_event_id: string | number;
                 assignment: AssignmentRecord;
@@ -555,13 +599,15 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
                 assignmentEventId: String(event.assignment_event_id),
                 assignment,
             };
-        });
+        };
+        return transaction ? apply(transaction) : withTransaction(this.pool, apply);
     }
 
     async respondToAssignment(
         command: LifecycleAssignmentResponseCommand,
+        transaction?: PoolClient,
     ): Promise<LifecycleAssignmentResponseOutcome> {
-        return withTransaction(this.pool, async client => {
+        const apply = async (client: PoolClient): Promise<LifecycleAssignmentResponseOutcome> => {
             const duplicate = await client.query<{
                 assignment_event_id: string | number;
                 assignment: AssignmentRecord;
@@ -683,13 +729,15 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
                 assignment,
                 currentStatus: nextStatus,
             };
-        });
+        };
+        return transaction ? apply(transaction) : withTransaction(this.pool, apply);
     }
 
     async completeHandoff(
         command: LifecycleHandoffCommand,
+        transaction?: PoolClient,
     ): Promise<LifecycleHandoffOutcome> {
-        return withTransaction(this.pool, async client => {
+        const apply = async (client: PoolClient): Promise<LifecycleHandoffOutcome> => {
             const duplicate = await client.query<{
                 handoff_event_id: string | number;
                 handoff: HandoffMetadata;
@@ -801,7 +849,8 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
                 handoff,
                 currentStatus: 'resolved',
             };
-        });
+        };
+        return transaction ? apply(transaction) : withTransaction(this.pool, apply);
     }
 
     async expireAssignment(
@@ -1018,8 +1067,9 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
 
     async markPublicStatusSyncPending(
         command: PublicStatusSyncAttemptCommand,
+        client?: PoolClient,
     ): Promise<PublicSyncAttempt | undefined> {
-        const updated = await this.pool.query<PublicSyncAttempt>(
+        const updated = await (client ?? this.pool).query<PublicSyncAttempt>(
             `UPDATE request_workflows
              SET public_sync_state = 'pending', public_sync_error_code = NULL,
                  public_sync_attempted_at = $2, public_sync_attempt_id = gen_random_uuid()
@@ -1042,4 +1092,52 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
             [command.postUri, command.errorCode, command.attemptId],
         );
     }
+}
+
+// Read commitments in a separate statement after acquiring the workflow lock.
+// A concurrent acceptance may have committed while SELECT FOR UPDATE waited.
+export async function lockPickupWorkflow(client: PoolClient, requestUri: string) {
+    const result = await client.query<{
+        post_uri: string;
+        requester_did: string;
+        current_status: string;
+        helper_capacity: number;
+        pickup_configured: boolean;
+        post_type: 'request' | 'offer';
+    }>(`SELECT post_uri, requester_did, current_status, helper_capacity, pickup_configured, post_type
+        FROM request_workflows WHERE post_uri=$1 FOR UPDATE`, [requestUri]);
+    const workflow = result.rows[0];
+    if (!workflow) throw new PublicHttpError(404, 'REQUEST_NOT_FOUND', 'The request was not found.');
+
+    async function commitments(helperDid?: string) {
+        const counts = await client.query<{ occupied: number; active: number; duplicate: boolean }>(
+            `SELECT count(*)::int AS occupied, count(*) FILTER (WHERE status='active')::int AS active,
+                    coalesce(bool_or(helper_did=$2),false) AS duplicate
+             FROM coordination_connections WHERE request_uri=$1 AND status IN ('active','completed')`,
+            [requestUri, helperDid ?? null],
+        );
+        return counts.rows[0]!;
+    }
+
+    return {
+        workflow,
+        commitments,
+        async setCapacity(helperCapacity: number, now: Date) {
+            if (!workflow.pickup_configured && !['open','triaged'].includes(workflow.current_status))
+                throw new PublicHttpError(409, 'LEGACY_ARRANGEMENT_ACTIVE', 'Finish the existing single-helper arrangement before configuring a pickup.');
+            const counts = await commitments();
+            if (helperCapacity < counts.occupied) throw new PublicHttpError(409, 'CAPACITY_BELOW_COMMITMENTS', 'Capacity cannot be lower than committed places.');
+            await client.query(`UPDATE request_workflows SET helper_capacity=$2, pickup_configured=TRUE, updated_at=$3 WHERE post_uri=$1`,
+                [requestUri, helperCapacity, now]);
+            return counts;
+        },
+        async assertAdmission(helperDid: string) {
+            if (!workflow.pickup_configured) return;
+            if (!['open', 'triaged', 'assigned', 'in_progress'].includes(workflow.current_status))
+                throw new PublicHttpError(409, 'REQUEST_NOT_AVAILABLE', 'The request is not available for this transition.');
+            const { duplicate, occupied } = await commitments(helperDid);
+            if (duplicate) throw new PublicHttpError(409, 'HELPER_ALREADY_COMMITTED', 'This helper already has a place.');
+            if (occupied >= workflow.helper_capacity) throw new PublicHttpError(409, 'PICKUP_FULL', 'All helper places are committed. Pending offers are retained.');
+        },
+    };
 }
