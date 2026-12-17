@@ -1,7 +1,7 @@
 name: Native iOS shell
 on:
   pull_request:
-    paths: ['apps/ios/**', '.github/workflows/native-ios.yml']
+    paths: ['packages/mobile-contracts/fixtures/**', 'apps/ios/**', '.github/workflows/native-ios.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Test iOS transport against shared fixtures
+        run: swift test --package-path apps/ios --jobs 2
       - name: Compile unsigned simulator app and smoke-test target
         run: |
           xcodebuild -version
