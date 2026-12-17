@@ -110,42 +110,52 @@ export class DurableChatService {
         return { conversations };
     }
 
-    async createConversation(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
-        const parsed = conversationSchema.safeParse(input);
-        if (!parsed.success) throw new PublicHttpError(400, 'INVALID_CHAT_SCOPE', 'The conversation scope is invalid.');
+    private async withTransaction<T>(effect: (client: PoolClient) => Promise<T>): Promise<T> {
         const client = await this.pool.connect();
         try {
             await client.query('BEGIN');
-            await this.assertAccountActive(client, actorDid);
-            const existing = await client.query<ConversationRow>(
-                parsed.data.kind === 'direct' ?
-                    `SELECT * FROM chat_conversations WHERE connection_id=$1 FOR UPDATE` :
-                    `SELECT * FROM chat_conversations WHERE room_id=$1 FOR UPDATE`,
-                [parsed.data.kind === 'direct' ? parsed.data.connectionId : parsed.data.roomId]);
-            let row = existing.rows[0];
-            let created = false;
-            if (!row) {
-                const id = randomUUID();
-                const inserted = await client.query<ConversationRow>(
-                    `INSERT INTO chat_conversations (conversation_id,kind,connection_id,
-                        room_id,status,retention_until,created_at,updated_at)
-                     VALUES ($1,$2,$3,$4,'active',$5,$6,$6) RETURNING *`,
-                    [id, parsed.data.kind,
-                     parsed.data.kind === 'direct' ? parsed.data.connectionId : null,
-                     parsed.data.kind === 'group' ? parsed.data.roomId : null,
-                     plusDays(now, 365), now]);
-                row = inserted.rows[0]!;
-                created = true;
-            }
-            const authorization = await this.authorize(client, row, actorDid);
-            await this.ensureParticipantStates(client, row.conversation_id,
-                authorization.participants, now);
-            if (created) await this.audit(client, row.conversation_id, null,
-                actorDid, 'conversation-created', now);
+            const result = await effect(client);
             await client.query('COMMIT');
-            return { conversation: this.renderConversation(authorization), created };
+            return result;
         } catch (error) { await client.query('ROLLBACK'); throw error; }
         finally { client.release(); }
+    }
+
+    async createConversation(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+        return this.withTransaction(client => this.createConversationInTransaction(client, actorDid, input, now));
+    }
+
+    async createConversationInTransaction(client: PoolClient, actorDid: string, input: unknown,
+        now = new Date()): Promise<Record<string, unknown>> {
+        const parsed = conversationSchema.safeParse(input);
+        if (!parsed.success) throw new PublicHttpError(400, 'INVALID_CHAT_SCOPE', 'The conversation scope is invalid.');
+        await this.assertAccountActive(client, actorDid);
+        const existing = await client.query<ConversationRow>(
+            parsed.data.kind === 'direct' ?
+                `SELECT * FROM chat_conversations WHERE connection_id=$1 FOR UPDATE` :
+                `SELECT * FROM chat_conversations WHERE room_id=$1 FOR UPDATE`,
+            [parsed.data.kind === 'direct' ? parsed.data.connectionId : parsed.data.roomId]);
+        let row = existing.rows[0];
+        let created = false;
+        if (!row) {
+            const id = randomUUID();
+            const inserted = await client.query<ConversationRow>(
+                `INSERT INTO chat_conversations (conversation_id,kind,connection_id,
+                    room_id,status,retention_until,created_at,updated_at)
+                 VALUES ($1,$2,$3,$4,'active',$5,$6,$6) RETURNING *`,
+                [id, parsed.data.kind,
+                 parsed.data.kind === 'direct' ? parsed.data.connectionId : null,
+                 parsed.data.kind === 'group' ? parsed.data.roomId : null,
+                 plusDays(now, 365), now]);
+            row = inserted.rows[0]!;
+            created = true;
+        }
+        const authorization = await this.authorize(client, row, actorDid);
+        await this.ensureParticipantStates(client, row.conversation_id,
+            authorization.participants, now);
+        if (created) await this.audit(client, row.conversation_id, null,
+            actorDid, 'conversation-created', now);
+        return { conversation: this.renderConversation(authorization), created };
     }
 
     async listMessages(actorDid: string, input: {
@@ -180,166 +190,162 @@ export class DurableChatService {
     }
 
     async send(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+        return this.withTransaction(client => this.sendInTransaction(client, actorDid, input, now));
+    }
+
+    async sendInTransaction(client: PoolClient, actorDid: string, input: unknown,
+        now = new Date()): Promise<Record<string, unknown>> {
         const parsed = sendSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_CHAT_MESSAGE', 'The message is invalid or exceeds 2,000 characters.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
-            const conversation = await this.loadConversation(client, parsed.data.conversationId, true);
-            const authorization = await this.authorize(client, conversation, actorDid);
-            const recent = await client.query(
-                `SELECT 1 FROM chat_messages WHERE author_did=$1 AND status='active'
-                 AND created_at>$2::timestamptz-INTERVAL '1 minute' OFFSET 19 LIMIT 1`, [actorDid, now]);
-            if (recent.rowCount) throw new PublicHttpError(429, 'CHAT_RATE_LIMITED', 'Too many messages were sent. Try again shortly.');
-            await this.ensureParticipantStates(client, conversation.conversation_id,
-                authorization.participants, now);
-            const inserted = await client.query<MessageRow>(
-                `INSERT INTO chat_messages (message_id,conversation_id,author_did,body,
-                    status,client_message_id,created_at,retention_until)
-                 VALUES ($1,$2,$3,$4,'active',$5,$6,$7)
-                 ON CONFLICT (conversation_id,author_did,client_message_id) DO NOTHING
-                 RETURNING *`,
-                [randomUUID(), conversation.conversation_id, actorDid, parsed.data.body,
-                 parsed.data.clientMessageId, now, conversation.kind === 'join-request'
-                     ? new Date(conversation.retention_until!) : plusDays(now, 365)]);
-            let message = inserted.rows[0];
-            const created = Boolean(message);
-            if (!message) {
-                const duplicate = await client.query<MessageRow>(
-                    `SELECT * FROM chat_messages WHERE conversation_id=$1
-                     AND author_did=$2 AND client_message_id=$3`,
-                    [conversation.conversation_id, actorDid, parsed.data.clientMessageId]);
-                message = duplicate.rows[0];
+        const conversation = await this.loadConversation(client, parsed.data.conversationId, true);
+        const authorization = await this.authorize(client, conversation, actorDid);
+        const recent = await client.query(
+            `SELECT 1 FROM chat_messages WHERE author_did=$1 AND status='active'
+             AND created_at>$2::timestamptz-INTERVAL '1 minute' OFFSET 19 LIMIT 1`, [actorDid, now]);
+        if (recent.rowCount) throw new PublicHttpError(429, 'CHAT_RATE_LIMITED', 'Too many messages were sent. Try again shortly.');
+        await this.ensureParticipantStates(client, conversation.conversation_id,
+            authorization.participants, now);
+        const inserted = await client.query<MessageRow>(
+            `INSERT INTO chat_messages (message_id,conversation_id,author_did,body,
+                status,client_message_id,created_at,retention_until)
+             VALUES ($1,$2,$3,$4,'active',$5,$6,$7)
+             ON CONFLICT (conversation_id,author_did,client_message_id) DO NOTHING
+             RETURNING *`,
+            [randomUUID(), conversation.conversation_id, actorDid, parsed.data.body,
+             parsed.data.clientMessageId, now, conversation.kind === 'join-request'
+                 ? new Date(conversation.retention_until!) : plusDays(now, 365)]);
+        let message = inserted.rows[0];
+        const created = Boolean(message);
+        if (!message) {
+            const duplicate = await client.query<MessageRow>(
+                `SELECT * FROM chat_messages WHERE conversation_id=$1
+                 AND author_did=$2 AND client_message_id=$3`,
+                [conversation.conversation_id, actorDid, parsed.data.clientMessageId]);
+            message = duplicate.rows[0];
+        }
+        if (!message) throw new PublicHttpError(409, 'CHAT_DUPLICATE_UNAVAILABLE', 'The duplicate message is unavailable.');
+        if (created) {
+            const recipients = authorization.participants.filter((did) => did !== actorDid);
+            for (const recipient of recipients) {
+                await client.query(
+                    `INSERT INTO chat_message_receipts (message_id,recipient_did,state,
+                        delivered_at,updated_at,retention_until)
+                     VALUES ($1,$2,'delivered',$3,$3,$4) ON CONFLICT DO NOTHING`,
+                    [message.message_id, recipient, now, plusDays(now, 365)]);
+                await this.notify(client, conversation, recipient, message.message_id, now);
             }
-            if (!message) throw new PublicHttpError(409, 'CHAT_DUPLICATE_UNAVAILABLE', 'The duplicate message is unavailable.');
-            if (created) {
-                const recipients = authorization.participants.filter((did) => did !== actorDid);
-                for (const recipient of recipients) {
-                    await client.query(
-                        `INSERT INTO chat_message_receipts (message_id,recipient_did,state,
-                            delivered_at,updated_at,retention_until)
-                         VALUES ($1,$2,'delivered',$3,$3,$4) ON CONFLICT DO NOTHING`,
-                        [message.message_id, recipient, now, plusDays(now, 365)]);
-                    await this.notify(client, conversation, recipient, message.message_id, now);
-                }
-                await client.query(`UPDATE chat_conversations SET updated_at=$2 WHERE conversation_id=$1`,
-                    [conversation.conversation_id, now]);
-                await this.audit(client, conversation.conversation_id,
-                    message.message_id, actorDid, 'message-sent', now);
-            }
-            await client.query('COMMIT');
-            return { message: this.renderMessage(message), created };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+            await client.query(`UPDATE chat_conversations SET updated_at=$2 WHERE conversation_id=$1`,
+                [conversation.conversation_id, now]);
+            await this.audit(client, conversation.conversation_id,
+                message.message_id, actorDid, 'message-sent', now);
+        }
+        return { message: this.renderMessage(message), created };
     }
 
     async markRead(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+        return this.withTransaction(client => this.markReadInTransaction(client, actorDid, input, now));
+    }
+
+    async markReadInTransaction(client: PoolClient, actorDid: string, input: unknown,
+        now = new Date()): Promise<Record<string, unknown>> {
         const parsed = readSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_CHAT_READ', 'The read marker is invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
-            const conversation = await this.loadConversation(client, parsed.data.conversationId, true);
-            const authorization = await this.authorize(client, conversation, actorDid);
-            const target = await client.query<MessageRow>(
-                `SELECT * FROM chat_messages WHERE message_id=$1 AND conversation_id=$2`,
-                [parsed.data.throughMessageId, conversation.conversation_id]);
-            const message = target.rows[0];
-            if (!message) throw new PublicHttpError(404, 'CHAT_MESSAGE_NOT_FOUND', 'The message was not found.');
-            await this.ensureParticipantStates(client, conversation.conversation_id, [actorDid], now);
-            await client.query(
-                `UPDATE chat_participant_state SET last_read_sequence=GREATEST(last_read_sequence,$3),updated_at=$4
-                 WHERE conversation_id=$1 AND participant_did=$2`,
-                [conversation.conversation_id, actorDid, Number(message.sequence), now]);
-            await client.query(
-                `UPDATE chat_message_receipts r SET state='read',read_at=COALESCE(read_at,$3),updated_at=$3
-                 FROM chat_messages m WHERE r.message_id=m.message_id
-                 AND r.recipient_did=$2 AND m.conversation_id=$1 AND m.sequence<=$4`,
-                [conversation.conversation_id, actorDid, now, Number(message.sequence)]);
-            await this.audit(client, conversation.conversation_id, message.message_id,
-                actorDid, 'messages-read', now);
-            await client.query('COMMIT');
-            return { conversationId: conversation.conversation_id,
-                lastReadSequence: Number(message.sequence), participants: authorization.participants.length };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        const conversation = await this.loadConversation(client, parsed.data.conversationId, true);
+        const authorization = await this.authorize(client, conversation, actorDid);
+        const target = await client.query<MessageRow>(
+            `SELECT * FROM chat_messages WHERE message_id=$1 AND conversation_id=$2`,
+            [parsed.data.throughMessageId, conversation.conversation_id]);
+        const message = target.rows[0];
+        if (!message) throw new PublicHttpError(404, 'CHAT_MESSAGE_NOT_FOUND', 'The message was not found.');
+        await this.ensureParticipantStates(client, conversation.conversation_id, [actorDid], now);
+        await client.query(
+            `UPDATE chat_participant_state SET last_read_sequence=GREATEST(last_read_sequence,$3),updated_at=$4
+             WHERE conversation_id=$1 AND participant_did=$2`,
+            [conversation.conversation_id, actorDid, Number(message.sequence), now]);
+        await client.query(
+            `UPDATE chat_message_receipts r SET state='read',read_at=COALESCE(read_at,$3),updated_at=$3
+             FROM chat_messages m WHERE r.message_id=m.message_id
+             AND r.recipient_did=$2 AND m.conversation_id=$1 AND m.sequence<=$4`,
+            [conversation.conversation_id, actorDid, now, Number(message.sequence)]);
+        await this.audit(client, conversation.conversation_id, message.message_id,
+            actorDid, 'messages-read', now);
+        return { conversationId: conversation.conversation_id,
+            lastReadSequence: Number(message.sequence), participants: authorization.participants.length };
     }
 
     async redact(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+        return this.withTransaction(client => this.redactInTransaction(client, actorDid, input, now));
+    }
+
+    async redactInTransaction(client: PoolClient, actorDid: string, input: unknown,
+        now = new Date()): Promise<Record<string, unknown>> {
         const parsed = redactSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_CHAT_REDACTION', 'The redaction request is invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
-            const conversation = await this.loadConversation(client, parsed.data.conversationId, true);
-            await this.authorize(client, conversation, actorDid);
-            const result = await client.query<MessageRow>(
-                `UPDATE chat_messages SET body=NULL,status='redacted',redacted_at=$4
-                 WHERE message_id=$1 AND conversation_id=$2 AND author_did=$3
-                   AND status='active' AND created_at>$4::timestamptz-INTERVAL '24 hours' RETURNING *`,
-                [parsed.data.messageId, conversation.conversation_id, actorDid, now]);
-            const message = result.rows[0];
-            if (!message) throw new PublicHttpError(404, 'CHAT_MESSAGE_NOT_REDACTABLE', 'The message cannot be redacted.');
-            await this.audit(client, conversation.conversation_id, message.message_id,
-                actorDid, 'message-redacted', now);
-            await client.query('COMMIT');
-            return { message: this.renderMessage(message) };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        const conversation = await this.loadConversation(client, parsed.data.conversationId, true);
+        await this.authorize(client, conversation, actorDid);
+        const result = await client.query<MessageRow>(
+            `UPDATE chat_messages SET body=NULL,status='redacted',redacted_at=$4
+             WHERE message_id=$1 AND conversation_id=$2 AND author_did=$3
+               AND status='active' AND created_at>$4::timestamptz-INTERVAL '24 hours' RETURNING *`,
+            [parsed.data.messageId, conversation.conversation_id, actorDid, now]);
+        const message = result.rows[0];
+        if (!message) throw new PublicHttpError(404, 'CHAT_MESSAGE_NOT_REDACTABLE', 'The message cannot be redacted.');
+        await this.audit(client, conversation.conversation_id, message.message_id,
+            actorDid, 'message-redacted', now);
+        return { message: this.renderMessage(message) };
     }
 
     async report(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+        return this.withTransaction(client => this.reportInTransaction(client, actorDid, input, now));
+    }
+
+    async reportInTransaction(client: PoolClient, actorDid: string, input: unknown,
+        now = new Date()): Promise<Record<string, unknown>> {
         const parsed = reportSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_CHAT_REPORT', 'The report is invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
-            const conversation = await this.loadConversation(client, parsed.data.conversationId, true);
-            await this.authorize(client, conversation, actorDid);
-            const result = await client.query<MessageRow>(
-                `SELECT * FROM chat_messages WHERE message_id=$1 AND conversation_id=$2 FOR UPDATE`,
-                [parsed.data.messageId, conversation.conversation_id]);
-            const message = result.rows[0];
-            if (!message || message.status !== 'active' || !message.body || message.author_did === actorDid)
-                throw new PublicHttpError(404, 'CHAT_MESSAGE_NOT_REPORTABLE', 'The message cannot be reported.');
-            const subjectUri = `patchwork:chat-message:${message.message_id}`;
-            const report = await client.query<{ report_id: string | number }>(
-                `INSERT INTO abuse_reports (command_id,reporter_did,subject_uri,
-                    subject_did,reason,details,status,retention_until,created_at)
-                 VALUES ($1,$2,$3,$4,$5,NULL,'pending',$6,$7) RETURNING report_id`,
-                [randomUUID(), actorDid, subjectUri, message.author_did,
-                 `chat-${parsed.data.reason}`, plusDays(now, 30), now]);
-            const reportId = report.rows[0]!.report_id;
-            const digest = hash(message.body);
-            await client.query(
-                `INSERT INTO chat_abuse_report_evidence (report_id,conversation_id,
-                    message_id,message_author_did,body_sha256,body_character_count,
-                    message_created_at,retention_until)
-                 VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
-                [reportId, conversation.conversation_id, message.message_id,
-                 message.author_did, digest, message.body.length,
-                 message.created_at, plusDays(now, 30)]);
-            await client.query(
-                `INSERT INTO moderation_queue_items (subject_uri,queue_id,subject_type,
-                    reasons,latest_reason,report_count,queue_status,visibility,
-                    appeal_state,context,created_at,requested_at,updated_at)
-                 VALUES ($1,$2,'conversation',$3::jsonb,$4,1,'queued','visible','none',$5::jsonb,$6,$6,$6)
-                 ON CONFLICT (subject_uri) DO UPDATE SET
-                    reasons=moderation_queue_items.reasons || EXCLUDED.reasons,
-                    latest_reason=EXCLUDED.latest_reason,
-                    report_count=moderation_queue_items.report_count+1,
-                    queue_status='queued',requested_at=EXCLUDED.requested_at,
-                    updated_at=EXCLUDED.updated_at`,
-                [subjectUri, `chat-report-${message.message_id}`,
-                 JSON.stringify([`chat-${parsed.data.reason}`]), `chat-${parsed.data.reason}`,
-                 JSON.stringify({ targetId: message.message_id, contentSha256: digest,
-                     characterCount: message.body.length }), now]);
-            await this.audit(client, conversation.conversation_id, message.message_id,
-                actorDid, 'message-reported', now);
-            await client.query('COMMIT');
-            return { report: { id: String(reportId), status: 'pending' } };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        const conversation = await this.loadConversation(client, parsed.data.conversationId, true);
+        await this.authorize(client, conversation, actorDid);
+        const result = await client.query<MessageRow>(
+            `SELECT * FROM chat_messages WHERE message_id=$1 AND conversation_id=$2 FOR UPDATE`,
+            [parsed.data.messageId, conversation.conversation_id]);
+        const message = result.rows[0];
+        if (!message || message.status !== 'active' || !message.body || message.author_did === actorDid)
+            throw new PublicHttpError(404, 'CHAT_MESSAGE_NOT_REPORTABLE', 'The message cannot be reported.');
+        const subjectUri = `patchwork:chat-message:${message.message_id}`;
+        const report = await client.query<{ report_id: string | number }>(
+            `INSERT INTO abuse_reports (command_id,reporter_did,subject_uri,
+                subject_did,reason,details,status,retention_until,created_at)
+             VALUES ($1,$2,$3,$4,$5,NULL,'pending',$6,$7) RETURNING report_id`,
+            [randomUUID(), actorDid, subjectUri, message.author_did,
+             `chat-${parsed.data.reason}`, plusDays(now, 30), now]);
+        const reportId = report.rows[0]!.report_id;
+        const digest = hash(message.body);
+        await client.query(
+            `INSERT INTO chat_abuse_report_evidence (report_id,conversation_id,
+                message_id,message_author_did,body_sha256,body_character_count,
+                message_created_at,retention_until)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+            [reportId, conversation.conversation_id, message.message_id,
+             message.author_did, digest, message.body.length,
+             message.created_at, plusDays(now, 30)]);
+        await client.query(
+            `INSERT INTO moderation_queue_items (subject_uri,queue_id,subject_type,
+                reasons,latest_reason,report_count,queue_status,visibility,
+                appeal_state,context,created_at,requested_at,updated_at)
+             VALUES ($1,$2,'conversation',$3::jsonb,$4,1,'queued','visible','none',$5::jsonb,$6,$6,$6)
+             ON CONFLICT (subject_uri) DO UPDATE SET
+                reasons=moderation_queue_items.reasons || EXCLUDED.reasons,
+                latest_reason=EXCLUDED.latest_reason,
+                report_count=moderation_queue_items.report_count+1,
+                queue_status='queued',requested_at=EXCLUDED.requested_at,
+                updated_at=EXCLUDED.updated_at`,
+            [subjectUri, `chat-report-${message.message_id}`,
+             JSON.stringify([`chat-${parsed.data.reason}`]), `chat-${parsed.data.reason}`,
+             JSON.stringify({ targetId: message.message_id, contentSha256: digest,
+                 characterCount: message.body.length }), now]);
+        await this.audit(client, conversation.conversation_id, message.message_id,
+            actorDid, 'message-reported', now);
+        return { report: { id: String(reportId), status: 'pending' } };
     }
 
     async runSweep(now = new Date()): Promise<{ closed: number; deletedMessages: number }> {

@@ -1,3 +1,4 @@
+import type { PoolClient } from 'pg';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { DurableChatService } from '../durable-chat-service.js';
 import type { AuthenticatedRequest } from './authenticated-request.js';
@@ -24,7 +25,7 @@ interface Dependencies {
         request: IncomingMessage,
         actorDid: string,
         body: unknown,
-        effect: (body: Record<string, unknown>, key: string) => Promise<IdempotentResponse>,
+        effect: (body: Record<string, unknown>, key: string, client: PoolClient) => Promise<IdempotentResponse>,
     ) => Promise<IdempotentResponse>;
 }
 
@@ -53,16 +54,16 @@ export const createChatHandler = (dependencies: Dependencies) =>
                 }
                 const body = await readJsonBody(request);
                 const result = await dependencies.executeIdempotent(
-                    request, actorDid, body, async (commandBody) => {
+                    request, actorDid, body, async (commandBody, _key, client) => {
                         const operation = url.pathname === '/chat/conversations' ?
-                            dependencies.service.createConversation(actorDid, commandBody) :
+                            dependencies.service.createConversationInTransaction(client, actorDid, commandBody) :
                             url.pathname === '/chat/messages' ?
-                                dependencies.service.send(actorDid, commandBody) :
+                                dependencies.service.sendInTransaction(client, actorDid, commandBody) :
                                 url.pathname === '/chat/read' ?
-                                    dependencies.service.markRead(actorDid, commandBody) :
+                                    dependencies.service.markReadInTransaction(client, actorDid, commandBody) :
                                     url.pathname === '/chat/messages/redactions' ?
-                                        dependencies.service.redact(actorDid, commandBody) :
-                                        dependencies.service.report(actorDid, commandBody);
+                                        dependencies.service.redactInTransaction(client, actorDid, commandBody) :
+                                        dependencies.service.reportInTransaction(client, actorDid, commandBody);
                         return {
                             statusCode: url.pathname === '/chat/conversations' ||
                                 url.pathname === '/chat/messages' ||
