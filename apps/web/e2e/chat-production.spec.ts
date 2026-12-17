@@ -1,7 +1,7 @@
-import active from '../../../packages/mobile-contracts/fixtures/connection-mine.json';
-import closed from '../../../packages/mobile-contracts/fixtures/connection-closed.json';
-import denied from '../../../packages/mobile-contracts/fixtures/connection-inaccessible.json';
-import history from '../../../packages/mobile-contracts/fixtures/connection-messages.json';
+import active from '../../../packages/mobile-contracts/fixtures/connection-mine.json' with { type: 'json' };
+import closed from '../../../packages/mobile-contracts/fixtures/connection-closed.json' with { type: 'json' };
+import denied from '../../../packages/mobile-contracts/fixtures/connection-inaccessible.json' with { type: 'json' };
+import history from '../../../packages/mobile-contracts/fixtures/connection-messages.json' with { type: 'json' };
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
