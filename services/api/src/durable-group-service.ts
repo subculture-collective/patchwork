@@ -256,12 +256,10 @@ export class DurableGroupService {
         return { requests };
     }
 
-    async requestToJoin(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+    async requestToJoin(actorDid: string, input: unknown, now = new Date(), transaction?: PoolClient): Promise<Record<string, unknown>> {
         const parsed = joinSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_GROUP_JOIN', 'Write an introduction of 1–1,000 characters without control characters.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.withTransaction(transaction, async client => {
             await client.query(`SELECT 1 FROM groups WHERE group_id=$1 FOR UPDATE`, [parsed.data.groupId]);
             const { group, moderators } = await authorizePublicGroup(client, parsed.data.groupId, actorDid);
             const member = await client.query(`SELECT 1 FROM group_memberships
@@ -283,18 +281,14 @@ export class DurableGroupService {
             await this.audit(client, group.group_id, actorDid, actorDid, null, 'join-requested', now);
             for (const did of moderators) await this.notify(client, { ...group, status: 'active' },
                 did, 'group_join_requested', `group-join:${id}:requested:${did}`, now);
-            await client.query('COMMIT');
             return { request: { ...this.renderJoinRequest(inserted.rows[0]!, now), conversationId } };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        });
     }
 
-    async decideJoinRequest(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+    async decideJoinRequest(actorDid: string, input: unknown, now = new Date(), transaction?: PoolClient): Promise<Record<string, unknown>> {
         const parsed = joinDecisionSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_GROUP_JOIN', 'The join request decision is invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.withTransaction(transaction, async client => {
             await client.query(`SELECT 1 FROM groups WHERE group_id=$1 FOR UPDATE`, [parsed.data.groupId]);
             const found = await client.query<JoinRequestRow>(`SELECT * FROM group_join_requests
                 WHERE request_id=$1 AND group_id=$2 FOR UPDATE`, [parsed.data.requestId, parsed.data.groupId]);
@@ -318,10 +312,8 @@ export class DurableGroupService {
             await this.audit(client, row.group_id, actorDid, row.requester_did, null, `join-${status}`, now);
             if (!withdraw) await this.notify(client, { ...group, status: 'active' }, row.requester_did,
                 'group_join_decided', `group-join:${row.request_id}:${status}`, now);
-            await client.query('COMMIT');
             return { request: { id: updated.rows[0]!.request_id, groupId: row.group_id, status } };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        });
     }
 
     private renderJoinRequest(row: JoinRequestRow, now: Date): Record<string, unknown> {
@@ -341,10 +333,24 @@ export class DurableGroupService {
             AND r.status<>'pending' AND ($2::uuid IS NULL OR r.group_id=$2)`, [now, groupId ?? null]);
     }
 
-    async runSweep(now = new Date()): Promise<{ expiredInvitations: number }> {
+    private async withTransaction<T>(transaction: PoolClient | undefined, effect: (client: PoolClient) => Promise<T>): Promise<T> {
+        if (transaction) return effect(transaction);
         const client = await this.pool.connect();
         try {
             await client.query('BEGIN');
+            const result = await effect(client);
+            await client.query('COMMIT');
+            return result;
+        } catch (error) {
+            await client.query('ROLLBACK');
+            throw error;
+        } finally {
+            client.release();
+        }
+    }
+
+    async runSweep(now = new Date()): Promise<{ expiredInvitations: number }> {
+        return this.withTransaction(undefined, async client => {
             // Match command lock order: groups, requests, conversations.
             await client.query(`SELECT group_id FROM groups g WHERE EXISTS (
                 SELECT 1 FROM group_join_requests r WHERE r.group_id=g.group_id
@@ -354,18 +360,14 @@ export class DurableGroupService {
                 WHERE status='pending' AND expires_at<=$1`, [now]);
             await this.expireJoinRequests(client, now);
             await client.query(`DELETE FROM group_join_requests WHERE retention_until<=$1`, [now]);
-            await client.query('COMMIT');
             return { expiredInvitations: result.rowCount ?? 0 };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        });
     }
 
-    async create(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+    async create(actorDid: string, input: unknown, now = new Date(), transaction?: PoolClient): Promise<Record<string, unknown>> {
         const parsed = createSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_GROUP', 'The group details are invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.withTransaction(transaction, async client => {
             await this.assertAccountActive(client, actorDid);
             if (parsed.data.linkedRequestUri)
                 await this.assertRequestVisible(client, parsed.data.linkedRequestUri, actorDid);
@@ -389,25 +391,19 @@ export class DurableGroupService {
                  VALUES ($1,$2,'General',$3,'active',$4,$5,$5)`,
                 [roomId, groupId, parsed.data.linkedRequestUri ?? null, retention, now]);
             await this.audit(client, groupId, actorDid, null, roomId, 'created', now);
-            await client.query('COMMIT');
             return { group: { ...this.renderGroup(result.rows[0]!), actorRole: 'owner', rooms: [{
                 id: roomId, groupId, name: 'General', linkedRequestUri: parsed.data.linkedRequestUri ?? null,
                 status: 'active', version: 1, createdAt: now.toISOString(), updatedAt: now.toISOString(), closedAt: null,
             }] } };
-        } catch (error) {
-            await client.query('ROLLBACK');
-            throw error;
-        } finally { client.release(); }
+        });
     }
 
-    async invite(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+    async invite(actorDid: string, input: unknown, now = new Date(), transaction?: PoolClient): Promise<Record<string, unknown>> {
         const parsed = inviteSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_GROUP_INVITATION', 'The invitation is invalid.');
         if (parsed.data.inviteeDid === actorDid)
             invalid('INVALID_GROUP_INVITATION', 'You cannot invite yourself.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.withTransaction(transaction, async client => {
             const { group, membership } = await this.authorize(client, parsed.data.groupId, actorDid, 'moderate');
             await this.assertAccountActive(client, parsed.data.inviteeDid);
             await this.assertNotBlocked(client, actorDid, parsed.data.inviteeDid);
@@ -438,20 +434,16 @@ export class DurableGroupService {
                 null, 'invited', now);
             await this.notify(client, group, parsed.data.inviteeDid, 'group_invited',
                 `group:${invitationId}:invited`, now);
-            await client.query('COMMIT');
             return { invitation: { id: invitationId, groupId: group.group_id,
                 inviteeDid: parsed.data.inviteeDid, role: parsed.data.role,
                 token, expiresAt: expiresAt.toISOString() } };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        });
     }
 
-    async respondToInvitation(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+    async respondToInvitation(actorDid: string, input: unknown, now = new Date(), transaction?: PoolClient): Promise<Record<string, unknown>> {
         const parsed = invitationResponseSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_GROUP_INVITATION', 'The invitation is invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.withTransaction(transaction, async client => {
             await this.assertAccountActive(client, actorDid);
             const result = await client.query<InvitationGroupRow>(
                 `SELECT i.*,g.owner_did,g.name,g.description,g.purpose,g.visibility,
@@ -487,19 +479,15 @@ export class DurableGroupService {
             if (parsed.data.action === 'accept')
                 await this.notify(client, group, row.invited_by_did, 'group_joined',
                     `group:${row.invitation_id}:accepted`, now);
-            await client.query('COMMIT');
             return { invitation: { id: row.invitation_id, status },
                 group: parsed.data.action === 'accept' ? this.renderGroup(group) : undefined };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        });
     }
 
-    async revokeInvitation(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+    async revokeInvitation(actorDid: string, input: unknown, now = new Date(), transaction?: PoolClient): Promise<Record<string, unknown>> {
         const parsed = invitationRevokeSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_GROUP_INVITATION', 'The invitation is invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.withTransaction(transaction, async client => {
             await this.authorize(client, parsed.data.groupId, actorDid, 'moderate');
             const result = await client.query<InvitationRow>(
                 `UPDATE group_invitations SET status='revoked',consumed_at=$3,updated_at=$3
@@ -508,18 +496,14 @@ export class DurableGroupService {
             if (!result.rows[0]) throw new PublicHttpError(404, 'GROUP_INVITATION_NOT_FOUND', 'The invitation is unavailable.');
             await this.audit(client, parsed.data.groupId, actorDid, result.rows[0].invitee_did,
                 null, 'invitation-revoked', now);
-            await client.query('COMMIT');
             return { invitation: { id: parsed.data.invitationId, status: 'revoked' } };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        });
     }
 
-    async removeMember(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+    async removeMember(actorDid: string, input: unknown, now = new Date(), transaction?: PoolClient): Promise<Record<string, unknown>> {
         const parsed = memberActionSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_GROUP_MEMBER', 'The member action is invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.withTransaction(transaction, async client => {
             const { group, membership } = await this.authorize(client, parsed.data.groupId, actorDid, 'moderate');
             const target = await this.activeMembership(client, group.group_id, parsed.data.memberDid, true);
             if (target.role === 'owner' || (membership.role === 'moderator' && target.role !== 'member'))
@@ -529,18 +513,14 @@ export class DurableGroupService {
             await this.audit(client, group.group_id, actorDid, parsed.data.memberDid, null, 'member-removed', now);
             await this.notify(client, group, parsed.data.memberDid, 'group_removed',
                 `group:${group.group_id}:removed:${parsed.data.memberDid}:${group.version}`, now);
-            await client.query('COMMIT');
             return { member: { did: parsed.data.memberDid, status: 'removed' } };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        });
     }
 
-    async changeRole(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+    async changeRole(actorDid: string, input: unknown, now = new Date(), transaction?: PoolClient): Promise<Record<string, unknown>> {
         const parsed = roleSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_GROUP_ROLE', 'The role change is invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.withTransaction(transaction, async client => {
             const { group } = await this.authorize(client, parsed.data.groupId, actorDid, 'own');
             const target = await this.activeMembership(client, group.group_id, parsed.data.memberDid, true);
             if (target.role === 'owner') invalid('INVALID_GROUP_ROLE', 'Transfer ownership instead.');
@@ -549,36 +529,28 @@ export class DurableGroupService {
             await this.audit(client, group.group_id, actorDid, parsed.data.memberDid, null, 'role-changed', now);
             await this.notify(client, group, parsed.data.memberDid, 'group_role_changed',
                 `group:${group.group_id}:role:${parsed.data.memberDid}:${now.toISOString()}`, now);
-            await client.query('COMMIT');
             return { member: { did: parsed.data.memberDid, role: parsed.data.role, status: 'active' } };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        });
     }
 
-    async leave(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+    async leave(actorDid: string, input: unknown, now = new Date(), transaction?: PoolClient): Promise<Record<string, unknown>> {
         const parsed = groupActionSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_GROUP', 'The group action is invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.withTransaction(transaction, async client => {
             const { group, membership } = await this.authorize(client, parsed.data.groupId, actorDid, 'member');
             if (membership.role === 'owner')
                 throw new PublicHttpError(409, 'OWNERSHIP_TRANSFER_REQUIRED', 'Transfer ownership before leaving.');
             await client.query(`UPDATE group_memberships SET status='left',updated_at=$3 WHERE group_id=$1 AND member_did=$2`,
                 [group.group_id, actorDid, now]);
             await this.audit(client, group.group_id, actorDid, actorDid, null, 'member-left', now);
-            await client.query('COMMIT');
             return { member: { did: actorDid, status: 'left' } };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        });
     }
 
-    async transferOwnership(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+    async transferOwnership(actorDid: string, input: unknown, now = new Date(), transaction?: PoolClient): Promise<Record<string, unknown>> {
         const parsed = memberActionSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_OWNERSHIP_TRANSFER', 'The ownership transfer is invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.withTransaction(transaction, async client => {
             const { group } = await this.authorize(client, parsed.data.groupId, actorDid, 'own');
             await this.activeMembership(client, group.group_id, parsed.data.memberDid, true);
             await client.query(`UPDATE group_memberships SET role='moderator',updated_at=$3 WHERE group_id=$1 AND member_did=$2`,
@@ -588,18 +560,14 @@ export class DurableGroupService {
             await client.query(`UPDATE groups SET owner_did=$2,version=version+1,updated_at=$3 WHERE group_id=$1`,
                 [group.group_id, parsed.data.memberDid, now]);
             await this.audit(client, group.group_id, actorDid, parsed.data.memberDid, null, 'ownership-transferred', now);
-            await client.query('COMMIT');
             return { groupId: group.group_id, ownerDid: parsed.data.memberDid };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        });
     }
 
-    async close(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+    async close(actorDid: string, input: unknown, now = new Date(), transaction?: PoolClient): Promise<Record<string, unknown>> {
         const parsed = groupActionSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_GROUP', 'The group action is invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.withTransaction(transaction, async client => {
             const { group } = await this.authorize(client, parsed.data.groupId, actorDid, 'own');
             const members = await client.query<MembershipRow>(`SELECT * FROM group_memberships WHERE group_id=$1 AND status='active' FOR UPDATE`, [group.group_id]);
             await client.query(`UPDATE groups SET status='closed',version=version+1,closed_at=$2,updated_at=$2 WHERE group_id=$1`, [group.group_id, now]);
@@ -610,18 +578,14 @@ export class DurableGroupService {
             for (const member of members.rows) if (member.member_did !== actorDid)
                 await this.notify(client, group, member.member_did, 'group_closed',
                     `group:${group.group_id}:closed:${member.member_did}`, now);
-            await client.query('COMMIT');
             return { groupId: group.group_id, status: 'closed' };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        });
     }
 
-    async createRoom(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+    async createRoom(actorDid: string, input: unknown, now = new Date(), transaction?: PoolClient): Promise<Record<string, unknown>> {
         const parsed = roomSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_GROUP_ROOM', 'The room details are invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.withTransaction(transaction, async client => {
             const { group } = await this.authorize(client, parsed.data.groupId, actorDid, 'moderate');
             if (parsed.data.linkedRequestUri) {
                 const members = await client.query<MembershipRow>(`SELECT * FROM group_memberships WHERE group_id=$1 AND status='active'`, [group.group_id]);
@@ -635,18 +599,14 @@ export class DurableGroupService {
                 [randomUUID(), group.group_id, parsed.data.name,
                  parsed.data.linkedRequestUri ?? null, plusDays(now, 365), now]);
             await this.audit(client, group.group_id, actorDid, null, result.rows[0]!.room_id, 'room-created', now);
-            await client.query('COMMIT');
             return { room: this.renderRoom(result.rows[0]!) };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        });
     }
 
-    async closeRoom(actorDid: string, input: unknown, now = new Date()): Promise<Record<string, unknown>> {
+    async closeRoom(actorDid: string, input: unknown, now = new Date(), transaction?: PoolClient): Promise<Record<string, unknown>> {
         const parsed = roomActionSchema.safeParse(input);
         if (!parsed.success) throw new PublicHttpError(400, 'INVALID_GROUP_ROOM', 'The room action is invalid.');
-        const client = await this.pool.connect();
-        try {
-            await client.query('BEGIN');
+        return this.withTransaction(transaction, async client => {
             const { group } = await this.authorize(client, parsed.data.groupId, actorDid, 'moderate');
             const result = await client.query<RoomRow>(
                 `UPDATE group_rooms SET status='closed',version=version+1,closed_at=$3,updated_at=$3
@@ -654,10 +614,8 @@ export class DurableGroupService {
                 [parsed.data.roomId, group.group_id, now]);
             if (!result.rows[0]) throw new PublicHttpError(404, 'GROUP_ROOM_NOT_FOUND', 'The room was not found.');
             await this.audit(client, group.group_id, actorDid, null, parsed.data.roomId, 'room-closed', now);
-            await client.query('COMMIT');
             return { room: this.renderRoom(result.rows[0]) };
-        } catch (error) { await client.query('ROLLBACK'); throw error; }
-        finally { client.release(); }
+        });
     }
 
     private async authorize(client: PoolClient, groupId: string, actorDid: string,

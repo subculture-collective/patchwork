@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { Pool } from 'pg';
+import { Pool, type PoolClient } from 'pg';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { DurableGroupService } from './durable-group-service.js';
 import { DurableChatService } from './durable-chat-service.js';
@@ -76,12 +76,49 @@ describe('public group applications and private chat PostgreSQL boundary', () =>
         const id = await group();
         const command = { actorDid: applicant, method: 'POST', pathname: '/groups/join-requests',
             idempotencyKey: 'join-once', body: { groupId: id, introduction: intro } };
-        const effect = async () => ({ statusCode: 201, body: await groups.requestToJoin(applicant,command.body,now) });
+        const effect = async (client: PoolClient) => ({ statusCode: 201, body: await groups.requestToJoin(applicant, command.body, now, client) });
         const [first,replay] = await Promise.all([new PostgresIdempotencyExecutor(pool).execute(command,effect),
             new PostgresIdempotencyExecutor(pool).execute(command,effect)]);
         expect(replay).toEqual(first);
         expect((await pool.query('SELECT 1 FROM group_join_requests')).rowCount).toBe(1);
         expect((await pool.query("SELECT 1 FROM notification_intents WHERE notification_type='group_join_requested'")).rowCount).toBe(1);
+    });
+
+    it('rolls back a failed approval receipt and replays room access once on one connection', async () => {
+        const groupId = await group();
+        const request = await join(groupId);
+        const single = new Pool({ connectionString: process.env.TEST_DATABASE_URL, max: 1, connectionTimeoutMillis: 1500 });
+        const service = new DurableGroupService(single);
+        const command = { actorDid: owner, method: 'POST', pathname: '/groups/join-decisions',
+            idempotencyKey: 'approve-once', body: { groupId, requestId: request.id, action: 'approve' } };
+        const run = () => new PostgresIdempotencyExecutor(single).execute(command, async client => ({
+            statusCode: 200, body: await service.decideJoinRequest(owner, command.body, now, client),
+        }));
+        const snapshot = async () => (await single.query(`SELECT r.status, c.status AS chat,
+            (SELECT count(*)::int FROM group_memberships m JOIN group_rooms g USING (group_id)
+                WHERE m.group_id=r.group_id AND m.member_did=r.requester_did AND m.status='active') AS rooms,
+            (SELECT count(*)::int FROM group_audit_events WHERE action='join-approved') AS audits,
+            (SELECT count(*)::int FROM notification_intents WHERE notification_type='group_join_decided') AS notices,
+            (SELECT count(*)::int FROM http_idempotency_commands) AS receipts
+            FROM group_join_requests r JOIN chat_conversations c ON c.join_request_id=r.request_id
+            WHERE r.request_id=$1`, [request.id])).rows[0];
+        try {
+            await single.query(`ALTER TABLE http_idempotency_commands ADD CONSTRAINT interrupt_approval
+                CHECK (completed_at IS NULL)`);
+            try {
+                await expect(run()).rejects.toMatchObject({ constraint: 'interrupt_approval' });
+                expect(await snapshot()).toEqual({ status: 'pending', chat: 'active', rooms: 0,
+                    audits: 0, notices: 0, receipts: 0 });
+            } finally {
+                await single.query('ALTER TABLE http_idempotency_commands DROP CONSTRAINT interrupt_approval');
+            }
+            const first = await run();
+            expect(await run()).toEqual(first);
+            expect(await snapshot()).toEqual({ status: 'approved', chat: 'closed', rooms: 1,
+                audits: 1, notices: 1, receipts: 1 });
+        } finally {
+            await single.end();
+        }
     });
 
     it('reuses bounded chat and membership paths, hides ordinary members and other applicants', async () => {
