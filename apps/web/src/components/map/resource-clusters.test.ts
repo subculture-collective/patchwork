@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ResourceMapCell } from '@patchwork/shared';
+import type { ResourceMapCell } from '@patchwork/shared/client';
 import { separateResourceClusters } from './resource-clusters';
 const cell = (x: number, y: number, count = 1): ResourceMapCell => ({
     latitude: y, longitude: x, count, resourceUri: count === 1 ? `resource:${x}:${y}` : null,

@@ -25,7 +25,7 @@ import {
     geoSharingPrecisions,
     privacyExposurePreview,
     privacyLevels,
-} from '@patchwork/shared';
+} from '@patchwork/shared/client';
 import {
     formatCategoryLabel,
 } from '../features/shell-shared';

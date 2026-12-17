@@ -14,7 +14,7 @@ import {
     resumeMaintenanceViaApi,
 } from '../features/api-client';
 import { useLocale } from '../i18n';
-import { type ModerationAuditRecord, type ModerationPolicyAction, type ModerationQueueItem } from '@patchwork/shared';
+import { type ModerationAuditRecord, type ModerationPolicyAction, type ModerationQueueItem } from '@patchwork/shared/client';
 import {
     formatLocalizedLabel,
 } from '../features/shell-shared';

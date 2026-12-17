@@ -145,3 +145,16 @@ AT storage, SQL results and idempotency storage. The second checks the published
 route list. These tests cover the server contract only. Native decoding, live
 OAuth, durable retries and device behavior need separate tests. Historical
 `/chat/initiate` and `/push/register` remain excluded.
+
+## Client imports
+
+Web and TypeScript mobile code import wire types and browser-safe values from
+`@patchwork/shared/client`. Add named exports to `packages/shared/src/client.ts`
+and use `export type` for types. The shared package root also loads server
+configuration. Keep environment access, checkpoint storage and database clients
+in server code. The web build maps `@patchwork/at-lexicons` to its validators
+so clients can validate records without loading the Node file reader.
+
+Run `npm run test:unit -- client-boundary` from the repository root to check
+the mobile entry point, wire schemas and validators and to exercise the
+rejected imports. The web build checks the application graph before tree shaking.

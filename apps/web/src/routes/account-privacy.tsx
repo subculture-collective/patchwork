@@ -8,7 +8,7 @@ import {
     updateAccountPreferencesViaApi,
 } from '../features/api-client';
 import { useLocale } from '../i18n';
-import { defaultAccountPreferences, type AccountPreferences } from '@patchwork/shared';
+import { defaultAccountPreferences, type AccountPreferences } from '@patchwork/shared/client';
 import { Surface } from '../components/Surface';
 import { PageHeader } from '../components/PageHeader';
 import { DeactivationGiftsNotice, SupportingSection } from './support';

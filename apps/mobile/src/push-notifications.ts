@@ -11,7 +11,7 @@ import type {
     MobileDeviceInfo,
     MobilePlatform,
     NotificationType,
-} from '@patchwork/shared';
+} from '@patchwork/shared/client';
 
 // ---------------------------------------------------------------------------
 // Push notification payload

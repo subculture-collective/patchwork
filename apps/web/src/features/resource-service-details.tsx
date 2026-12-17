@@ -5,7 +5,7 @@ import {
     serviceScheduleStatus,
     type EligibilityAnswers,
     type ResourceProfile,
-} from '@patchwork/shared';
+} from '@patchwork/shared/client';
 import { useAuth } from '../auth/AuthProvider';
 import { useLocale } from '../i18n';
 import { Button } from '../components/Button';

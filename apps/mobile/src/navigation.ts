@@ -5,7 +5,7 @@
  * Provides navigation state management and deep link resolution.
  */
 
-import { CORE_MOBILE_FLOWS, type CoreMobileFlow } from '@patchwork/shared';
+import { CORE_MOBILE_FLOWS, type CoreMobileFlow } from '@patchwork/shared/client';
 
 // ---------------------------------------------------------------------------
 // Tab definitions

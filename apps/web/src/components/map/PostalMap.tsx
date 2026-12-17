@@ -1,7 +1,7 @@
 import {postalMapCounts} from './postal-map-counts';
 import { fetchResourceMapViaApi } from '../../features/api-client';
 import type { DiscoveryFilterState } from '../../discovery-filters';
-import type { ResourceMapCell } from '@patchwork/shared';
+import type { ResourceMapCell } from '@patchwork/shared/client';
 import 'leaflet/dist/leaflet.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
@@ -9,7 +9,7 @@ import type { FeatureCollection, Geometry } from 'geojson';
 import { leafletLayer } from 'protomaps-leaflet';
 import { basemapTheme } from './basemap-theme';
 import { lookupPostalArea } from '@patchwork/at-lexicons';
-import type { DiscoveryMapAggregates } from '@patchwork/shared';
+import type { DiscoveryMapAggregates } from '@patchwork/shared/client';
 import { useLocale } from '../../i18n';
 import { resolveMapTileUrl } from '../../config';
 import { currentExactPublicAddress, type ResourceDirectoryCard } from '../../resource-directory-ux';

@@ -61,7 +61,7 @@ import {
     CURRENT_POLICY_VERSION,
     defaultAccountPreferences,
     requiredPolicyDocuments,
-} from '@patchwork/shared';
+} from '@patchwork/shared/client';
 import type { DiscoveryFilterState } from '../discovery-filters.js';
 
 const originalFetch = globalThis.fetch;

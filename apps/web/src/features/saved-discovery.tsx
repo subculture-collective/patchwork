@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type {
     SavedDiscoveryInput,
     SavedDiscoveryItem,
-} from '@patchwork/shared';
+} from '@patchwork/shared/client';
 import { useLocale } from '../i18n';
 import { Button } from '../components/Button';
 import {

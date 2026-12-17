@@ -3,7 +3,7 @@ import { StatusMessage } from '../components/StatusMessage';
 import { Button } from '../components/Button';
 import { acceptCurrentPoliciesViaApi } from '../features/api-client';
 import { useLocale } from '../i18n';
-import { CURRENT_POLICY_VERSION, requiredPolicyDocuments } from '@patchwork/shared';
+import { CURRENT_POLICY_VERSION, requiredPolicyDocuments } from '@patchwork/shared/client';
 import { Surface } from '../components/Surface';
 
 interface PolicyConsentGateProps {

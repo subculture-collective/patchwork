@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { resourceMapResponseSchema, type ResourceMapViewport } from '@patchwork/shared';
-import { resourceProfileSchema } from '@patchwork/shared';
-import type { DiscoveryMapAggregates } from '@patchwork/shared';
+import { resourceMapResponseSchema, type ResourceMapViewport } from '@patchwork/shared/client';
+import { resourceProfileSchema } from '@patchwork/shared/client';
+import type { DiscoveryMapAggregates } from '@patchwork/shared/client';
 import {
     aidCategories,
     aidStatuses,
@@ -29,7 +29,7 @@ import type {
     ModerationQueueItem,
     SettingsChangeAudit,
     UserSettings,
-} from '@patchwork/shared';
+} from '@patchwork/shared/client';
 import {
     aidPostSchema,
     encodeAidPostForAt,
@@ -39,12 +39,12 @@ import {
     type DirectoryResourceRecord,
     type VolunteerProfileRecord,
 } from '@patchwork/at-lexicons';
-import { enforceMinimumGeoPrecisionKm } from '@patchwork/shared';
+import { enforceMinimumGeoPrecisionKm } from '@patchwork/shared/client';
 import {
     CURRENT_POLICY_VERSION,
     accountPreferenceSchema,
     requiredPolicyDocuments,
-} from '@patchwork/shared';
+} from '@patchwork/shared/client';
 
 export type ApiDataOrigin = 'api' | 'fixture' | 'idle' | 'unavailable';
 
@@ -4099,15 +4099,15 @@ export const planTravelViaApi = async (input: {
 export const submitPublicResourceClaimViaApi = (input: { resourceUri: string; organizationId: string; evidence: string }) => requestJsonPost('/organizations/resource-claims',input);
 export const listPublicResourceClaimsViaApi = () => requestJson('/organizations/resource-claims',new URLSearchParams());
 export const decidePublicResourceClaimViaApi = (input: { claimId: string; action: 'approve'|'deny'|'revoke'; reason: string }) => requestJsonPut('/organizations/resource-claims/decision',input);
-export const editPublicResourceViaApi = (input: { expectedUpdatedAt?:string;serviceProfile?:import('@patchwork/shared').ResourceProfile;serviceProfileRevision?:number; reconfirmServiceIds?:string[];resourceUri: string; name: string; openHours: string; eligibilityNotes: string; contact: { url: string; phone?: string } }) => requestJsonPut('/organizations/public-resource',input);
+export const editPublicResourceViaApi = (input: { expectedUpdatedAt?:string;serviceProfile?:import('@patchwork/shared/client').ResourceProfile;serviceProfileRevision?:number; reconfirmServiceIds?:string[];resourceUri: string; name: string; openHours: string; eligibilityNotes: string; contact: { url: string; phone?: string } }) => requestJsonPut('/organizations/public-resource',input);
 
-export const listSavedDiscoveryViaApi = async ():Promise<ApiClientResult<{items:import('@patchwork/shared').SavedDiscoveryItem[]}>> => {
+export const listSavedDiscoveryViaApi = async ():Promise<ApiClientResult<{items:import('@patchwork/shared/client').SavedDiscoveryItem[]}>> => {
     const result=await requestJson('/account/saved-discovery',new URLSearchParams());
     if(!result.ok)return result;
     const body=result.data as {items?:unknown};
-    return body && Array.isArray(body.items) ? {ok:true,data:body as {items:import('@patchwork/shared').SavedDiscoveryItem[]}} : invalidResponseFailure('Saved resources could not be loaded.');
+    return body && Array.isArray(body.items) ? {ok:true,data:body as {items:import('@patchwork/shared/client').SavedDiscoveryItem[]}} : invalidResponseFailure('Saved resources could not be loaded.');
 };
-export const saveDiscoveryViaApi = (input:import('@patchwork/shared').SavedDiscoveryInput) => requestJsonPut('/account/saved-discovery',input);
+export const saveDiscoveryViaApi = (input:import('@patchwork/shared/client').SavedDiscoveryInput) => requestJsonPut('/account/saved-discovery',input);
 export const removeSavedDiscoveryViaApi = (id:string) => requestJsonDelete('/account/saved-discovery',{id});
 
 export const fetchResourceMapViaApi = async(state:DiscoveryFilterState,viewport:ResourceMapViewport,signal?:AbortSignal)=>{

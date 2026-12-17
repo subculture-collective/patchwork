@@ -1,6 +1,6 @@
 import { ResourceCorrectionList } from './resource-corrections';
 import { ResourceProfileEditor } from "./resource-profile-editor";
-import { resourceProfileSchema } from "@patchwork/shared";
+import { resourceProfileSchema } from "@patchwork/shared/client";
 import { useState } from "react";
 import { useLocale } from "../i18n";
 import { Button } from "../components/Button";
