@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage } from 'node:http';
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { aidPostSchema } from '@patchwork/at-lexicons';
 import { AidPostCommandService } from '../records/aid-post-command-service.js';
@@ -46,7 +46,7 @@ const authenticate = (request: IncomingMessage) => authenticateRequest(request, 
     resolveSession: async () => ({ did: actor }),
     resolveRole: async () => 'user',
 });
-const executeIdempotent = createIdempotentMutation({ execute: (_, effect) => effect() });
+const executeIdempotent = createIdempotentMutation({ execute: (_, effect) => effect({ query } as unknown as PoolClient) });
 
 describe('mobile member HTTP contracts', () => {
     const server = createServer();

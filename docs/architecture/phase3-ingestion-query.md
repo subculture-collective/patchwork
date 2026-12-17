@@ -28,6 +28,20 @@ Normalization outputs deterministic `eventId`s (`${seq}:${uri}:${action}`), clas
 
 Replay uses identical fixture streams and yields byte-equivalent normalized event arrays.
 
+## Live checkpoint recovery
+
+The consumer reports the highest sequence it observed. Synchronous ingestion
+and fixture replay cannot advance the restart cursor. The live pipeline advances
+its applied cursor only after every projection, lifecycle reconciliation and
+quarantine write in a batch succeeds. Stream cursors can be sparse.
+
+While a batch is unresolved, the runtime pauses freshness heartbeats and the
+pipeline rejects later records and control cursors. Retry the same batch or
+restart from the checkpoint store. Shutdown flushes only applied progress.
+The saved cursor can trail applied progress until an interval or shutdown
+save succeeds. A crash after a failed save replays already committed writes,
+so projection writes must remain idempotent.
+
 ## Index strategy
 
 `DiscoveryIndexStore` maintains in-memory indexes:

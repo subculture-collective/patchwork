@@ -159,6 +159,16 @@ describe('core operational PostgreSQL state', () => {
             publicSyncedAt: '2026-07-11T02:01:00.000Z',
             publicSyncState: 'synced',
         });
+
+        const later = '2026-07-11T02:02:00.000Z';
+        await lifecycle.markPublicStatusSyncPending({ ...command, occurredAt: later });
+        await lifecycle.recordPublicStatusSync(command);
+        expect(await lifecycle.get(syncUri)).toMatchObject({
+            publicSyncState: 'pending',
+            publicSyncAttemptedAt: later,
+        });
+        await lifecycle.recordPublicStatusSync({ ...command, occurredAt: later });
+        expect((await lifecycle.get(syncUri))?.publicSyncState).toBe('synced');
     });
 
     it('rolls back a conflicting transition without changing workflow state', async () => {

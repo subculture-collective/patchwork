@@ -112,6 +112,10 @@ idempotent mutation boundary. Identity comes from the session. Commands are:
 {"requestUri":"at://did:plc:requester/app.patchwork.aid.post/pickup","action":"close"}
 ```
 
+Pickup changes and the retry receipt commit in one PostgreSQL transaction.
+An active requester can retry the same body and key to recover the original
+response. Reusing the key with a different body returns a conflict.
+
 Only the requester may configure or close the pickup. Capacity is an integer
 from 1 to 20 and cannot be reduced below committed places. Existing requests
 retain the single-helper lifecycle until explicitly configured; an active
