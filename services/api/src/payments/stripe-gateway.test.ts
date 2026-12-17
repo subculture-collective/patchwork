@@ -99,12 +99,12 @@ describe('HttpStripeGateway', () => {
         const fetchMock = respond(200, {
             id: 'cs_test_1Abc', object: 'checkout.session', url: 'https://checkout.stripe.com/c/pay/cs_test_1Abc',
             status: 'open', payment_status: 'unpaid', mode: 'payment', livemode: false,
-            customer: { id: 'cus_1Expanded' }, payment_intent: null,
+            customer: { id: 'cus_1Expanded' }, payment_intent: null, metadata: { patchwork_attempt: 'a'.repeat(64) },
         });
         const gateway = new HttpStripeGateway('sk_test_key', { fetch: fetchMock });
         await expect(gateway.createCheckoutSession({ mode: 'payment' }, 'patchwork-checkout-1')).resolves.toEqual({
             id: 'cs_test_1Abc', url: 'https://checkout.stripe.com/c/pay/cs_test_1Abc', status: 'open',
-            paymentStatus: 'unpaid', mode: 'payment', livemode: false, customer: 'cus_1Expanded',
+            paymentStatus: 'unpaid', mode: 'payment', livemode: false, customer: 'cus_1Expanded', attemptHash: 'a'.repeat(64),
         });
         const [url, init] = fetchMock.mock.calls[0]!;
         expect(url).toBe('https://api.stripe.com/v1/checkout/sessions');
