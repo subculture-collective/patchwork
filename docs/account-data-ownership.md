@@ -58,3 +58,16 @@ This register describes AccountPrivacyService. “selected” covers selected fi
 | indexer_identity_cache, indexer_network_accounts, indexer_repo_reconciliation_queue | Indexer | excluded | No direct cleanup | retain | Network synchronization. Review cached identities |
 | jetstream_v2_shadow.indexer_projection_events, jetstream_v2_shadow.indexer_projection_tombstones, jetstream_v2_shadow.indexer_projection_state, jetstream_v2_shadow.indexer_dead_letters, jetstream_v2_shadow.indexer_identity_cache, jetstream_v2_shadow.indexer_network_accounts, jetstream_v2_shadow.indexer_repo_reconciliation_queue | Indexer | excluded | No direct cleanup | retain | Shadow replay diagnostics. Review cached identities |
 | jetstream_v2_shadow.indexer_aid_post_projections, jetstream_v2_shadow.indexer_directory_resource_projections, jetstream_v2_shadow.indexer_volunteer_profile_projections | Indexer | excluded | No direct cleanup | retain | Shadow comparison. Review residual public copies |
+
+## Notification export and deactivation
+
+The notification module in `services/api/src/notification-account-data.ts`
+uses the account privacy transaction. It exports inbox items under
+`data.coordination.inbox` and notification history, email status and push
+subscription metadata under `data.notifications`. Push URLs, keys, token
+hashes and delivery attempts stay out of the export.
+
+Deleting recipient intents cascades to queued attempts. Account privacy
+records completion in the same transaction. If that write fails, retry the
+account command to run cleanup again. Cleanup cannot recall a message already
+handed to a provider.

@@ -504,6 +504,39 @@ describe('authenticated account privacy HTTP boundary', () => {
              )`,
             [viewerDid, 'd'.repeat(64)],
         );
+        await pool.query(
+            `INSERT INTO activity_inbox_items (
+                item_id, recipient_did, item_type, title, summary, action_url,
+                source_key, occurred_at, retention_until
+             ) VALUES (gen_random_uuid(), $1, 'notification', 'Private inbox',
+                       'Test', '/notifications', 'privacy', NOW(), NOW() + INTERVAL '1 day')`,
+            [viewerDid],
+        );
+        await pool.query(
+            `INSERT INTO notification_email_endpoints
+                (owner_did, email_address, verified_at, created_at, updated_at)
+             VALUES ($1, 'other-notify@example.test', NOW(), NOW(), NOW())`,
+            [otherDid],
+        );
+        await pool.query(
+            `WITH queued AS (
+                INSERT INTO notification_intents (
+                    recipient_did, notification_type, template_version, title, body,
+                    priority, action_url, deduplication_key, occurred_at, retention_until
+                )
+                SELECT owner_did, 'system_announcement', 'v1', 'Queued', 'Test',
+                       'normal', '/notifications', 'privacy-test', NOW(), NOW() + INTERVAL '1 day'
+                  FROM notification_email_endpoints
+                RETURNING notification_id, recipient_did
+             )
+             INSERT INTO notification_delivery_attempts (
+                notification_id, channel, target_id, target_version, provider_idempotency_key,
+                status, next_attempt_at, created_at, updated_at
+             )
+             SELECT notification_id, 'email', endpoint_id, target_version,
+                    'private-delivery-' || recipient_did, 'pending', NOW(), NOW(), NOW()
+               FROM queued JOIN notification_email_endpoints ON owner_did = recipient_did`,
+        );
     });
 
     afterAll(async () => {
@@ -607,6 +640,9 @@ describe('authenticated account privacy HTTP boundary', () => {
                         status: 'clean',
                     }),
                 ],
+                coordination: {
+                    inbox: expect.arrayContaining([expect.objectContaining({ title: 'Private inbox' })]),
+                },
                 notifications: {
                     items: expect.arrayContaining([
                         expect.objectContaining({
@@ -642,6 +678,8 @@ describe('authenticated account privacy HTTP boundary', () => {
         );
         expect(serialized).not.toContain('private-p256dh-material');
         expect(serialized).not.toContain('private-auth-material');
+        expect(serialized).not.toContain('private-delivery-');
+        expect(serialized).not.toContain('other-notify@example.test');
         expect(serialized).not.toContain('c'.repeat(64));
         expect(serialized).not.toContain('d'.repeat(64));
         expect(serialized).not.toContain('Other aid post');
@@ -682,6 +720,23 @@ describe('authenticated account privacy HTTP boundary', () => {
 
     it('deactivates only the authenticated subject and reports retained exceptions', async () => {
         expect((await pool.query('SELECT COUNT(*) FROM aid_authoring_receipts WHERE owner_did=$1', [viewerDid])).rows[0].count).toBe('1');
+        const queuedOwners = async () => (await pool.query(
+            `SELECT provider_idempotency_key FROM notification_delivery_attempts
+              WHERE provider_idempotency_key LIKE 'private-delivery-%'
+              ORDER BY provider_idempotency_key`,
+        )).rows.map(row => row.provider_idempotency_key);
+        await pool.query(`
+            CREATE FUNCTION interrupt_privacy_test() RETURNS trigger LANGUAGE plpgsql AS
+            $$ BEGIN RAISE EXCEPTION 'interrupted cleanup'; END $$;
+            CREATE TRIGGER interrupt_privacy BEFORE UPDATE ON account_deactivations
+            FOR EACH ROW EXECUTE FUNCTION interrupt_privacy_test()`);
+        try {
+            await expect(new AccountPrivacyService(pool).deactivate(viewerDid, 'privacy-deactivate-1'))
+                .rejects.toThrow('interrupted cleanup');
+        } finally {
+            await pool.query('DROP TRIGGER interrupt_privacy ON account_deactivations; DROP FUNCTION interrupt_privacy_test()');
+        }
+        expect(await queuedOwners()).toEqual([otherDid, viewerDid].map(did => 'private-delivery-' + did).sort());
         const running = await startServer(pool);
         const response = await fetch(`${running.origin}/account/delete`, {
             method: 'POST',
@@ -694,6 +749,10 @@ describe('authenticated account privacy HTTP boundary', () => {
         });
         const body = await response.json();
 
+        expect(await queuedOwners()).toEqual(['private-delivery-' + otherDid]);
+        expect((await pool.query('SELECT owner_did FROM notification_email_endpoints')).rows)
+            .toEqual([{ owner_did: otherDid }]);
+        expect((await pool.query('SELECT 1 FROM activity_inbox_items WHERE recipient_did = $1', [viewerDid])).rowCount).toBe(0);
         expect(response.status).toBe(200);
         expect(response.headers.get('set-cookie')).toContain(
             'patchwork_session=; Path=/; HttpOnly; Max-Age=0',
