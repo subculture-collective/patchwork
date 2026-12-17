@@ -1,4 +1,4 @@
-import { PostgresLifecycleRepository } from './db/lifecycle-repository.js';
+import { lockPickupWorkflow, PostgresLifecycleRepository } from './db/lifecycle-repository.js';
 import { createHash, randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
@@ -242,19 +242,15 @@ export class CoordinationService {
             z.object({action: z.literal('close'), requestUri: requestUriSchema}).strict(),
         ]).safeParse(input);
         if (!parsed.success) return invalid('INVALID_PICKUP', 'Choose a helper capacity between 1 and 20.');
-        const workflow = await this.loadWorkflow(client, parsed.data.requestUri, true);
+        const pickup = await lockPickupWorkflow(client, parsed.data.requestUri);
+        const { workflow } = pickup;
         if (workflow.requester_did !== actorDid) throw new PublicHttpError(403, 'PICKUP_FORBIDDEN', 'Only the requester may manage this pickup.');
         if (workflow.post_type === 'offer') throw new PublicHttpError(409, 'PICKUP_NOT_FOR_OFFERS', 'An offer goes to one neighbor. Pickups with several helpers are for requests.');
         await this.assertSafety(client, workflow, actorDid, ['open', 'triaged', 'assigned', 'in_progress']);
-        const counts = await client.query<{occupied: number; active: number}>(`SELECT count(*) FILTER (WHERE status IN ('active','completed'))::int AS occupied,
-            count(*) FILTER (WHERE status='active')::int AS active FROM coordination_connections WHERE request_uri=$1`, [workflow.post_uri]);
-        const {occupied, active} = counts.rows[0]!;
+        const { occupied, active } = parsed.data.action === 'set-capacity'
+            ? await pickup.setCapacity(parsed.data.helperCapacity, now)
+            : await pickup.commitments();
         if (parsed.data.action === 'set-capacity') {
-            if (!workflow.pickup_configured && !['open','triaged'].includes(workflow.current_status))
-                throw new PublicHttpError(409, 'LEGACY_ARRANGEMENT_ACTIVE', 'Finish the existing single-helper arrangement before configuring a pickup.');
-            if (parsed.data.helperCapacity < occupied) throw new PublicHttpError(409, 'CAPACITY_BELOW_COMMITMENTS', 'Capacity cannot be lower than committed places.');
-            await client.query(`UPDATE request_workflows SET helper_capacity=$2, pickup_configured=TRUE, updated_at=$3 WHERE post_uri=$1`,
-                [workflow.post_uri, parsed.data.helperCapacity, now]);
             await client.query(`INSERT INTO operational_audit_events
                 (command_id,actor_did,action,subject_uri,payload,occurred_at,retention_until)
                 VALUES ($1,$2,'pickup:set-capacity',$3,$4::jsonb,$5,$6)`,
@@ -423,7 +419,8 @@ export class CoordinationService {
             );
         }
         const reference = await this.loadOffer(client, parsed.data.offerId);
-        const workflow = await this.loadWorkflow(client, reference.request_uri, true);
+        const pickup = await lockPickupWorkflow(client, reference.request_uri);
+        const { workflow } = pickup;
         const offer = await this.loadOffer(client, parsed.data.offerId, true);
 
         if (offer.status === 'accepted' && parsed.data.decision === 'accept' && actorDid === offer.requester_did) {
@@ -479,6 +476,7 @@ export class CoordinationService {
                 : parsed.data.decision === 'decline'
                   ? 'declined'
                   : 'cancelled';
+        if (nextStatus === 'accepted') await pickup.assertAdmission(offer.offerer_did);
         await client.query(
             `UPDATE coordination_offers
              SET status = $2, decided_at = $3, updated_at = $3
@@ -487,14 +485,6 @@ export class CoordinationService {
         );
         let connection: ConnectionRow | null = null;
         if (nextStatus === 'accepted') {
-            if (workflow.pickup_configured) {
-                const committed = await client.query<{occupied: number; duplicate: boolean}>(
-                    `SELECT count(*)::int AS occupied, coalesce(bool_or(helper_did=$2),false) AS duplicate
-                     FROM coordination_connections WHERE request_uri=$1 AND status IN ('active','completed')`,
-                    [offer.request_uri, offer.offerer_did]);
-                if (committed.rows[0]!.duplicate) throw new PublicHttpError(409, 'HELPER_ALREADY_COMMITTED', 'This helper already has a place.');
-                if (committed.rows[0]!.occupied >= workflow.helper_capacity) throw new PublicHttpError(409, 'PICKUP_FULL', 'All helper places are committed. Pending offers are retained.');
-            }
             const connectionId = randomUUID();
             await client.query(
                 `INSERT INTO coordination_connections (

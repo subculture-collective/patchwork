@@ -1082,3 +1082,51 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
         );
     }
 }
+
+// Read commitments in a separate statement after acquiring the workflow lock.
+// A concurrent acceptance may have committed while SELECT FOR UPDATE waited.
+export async function lockPickupWorkflow(client: PoolClient, requestUri: string) {
+    const result = await client.query<{
+        post_uri: string;
+        requester_did: string;
+        current_status: string;
+        helper_capacity: number;
+        pickup_configured: boolean;
+        post_type: 'request' | 'offer';
+    }>(`SELECT post_uri, requester_did, current_status, helper_capacity, pickup_configured, post_type
+        FROM request_workflows WHERE post_uri=$1 FOR UPDATE`, [requestUri]);
+    const workflow = result.rows[0];
+    if (!workflow) throw new PublicHttpError(404, 'REQUEST_NOT_FOUND', 'The request was not found.');
+
+    async function commitments(helperDid?: string) {
+        const counts = await client.query<{ occupied: number; active: number; duplicate: boolean }>(
+            `SELECT count(*)::int AS occupied, count(*) FILTER (WHERE status='active')::int AS active,
+                    coalesce(bool_or(helper_did=$2),false) AS duplicate
+             FROM coordination_connections WHERE request_uri=$1 AND status IN ('active','completed')`,
+            [requestUri, helperDid ?? null],
+        );
+        return counts.rows[0]!;
+    }
+
+    return {
+        workflow,
+        commitments,
+        async setCapacity(helperCapacity: number, now: Date) {
+            if (!workflow.pickup_configured && !['open','triaged'].includes(workflow.current_status))
+                throw new PublicHttpError(409, 'LEGACY_ARRANGEMENT_ACTIVE', 'Finish the existing single-helper arrangement before configuring a pickup.');
+            const counts = await commitments();
+            if (helperCapacity < counts.occupied) throw new PublicHttpError(409, 'CAPACITY_BELOW_COMMITMENTS', 'Capacity cannot be lower than committed places.');
+            await client.query(`UPDATE request_workflows SET helper_capacity=$2, pickup_configured=TRUE, updated_at=$3 WHERE post_uri=$1`,
+                [requestUri, helperCapacity, now]);
+            return counts;
+        },
+        async assertAdmission(helperDid: string) {
+            if (!workflow.pickup_configured) return;
+            if (!['open', 'triaged', 'assigned', 'in_progress'].includes(workflow.current_status))
+                throw new PublicHttpError(409, 'REQUEST_NOT_AVAILABLE', 'The request is not available for this transition.');
+            const { duplicate, occupied } = await commitments(helperDid);
+            if (duplicate) throw new PublicHttpError(409, 'HELPER_ALREADY_COMMITTED', 'This helper already has a place.');
+            if (occupied >= workflow.helper_capacity) throw new PublicHttpError(409, 'PICKUP_FULL', 'All helper places are committed. Pending offers are retained.');
+        },
+    };
+}
