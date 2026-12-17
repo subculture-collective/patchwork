@@ -57,6 +57,8 @@ export interface StripeSubscription {
     cancelAtPeriodEnd: boolean;
     /** Unix seconds; read from the subscription item on Basil and later. */
     currentPeriodEnd?: number;
+    /** Prices on the current subscription items, in Stripe's returned order. */
+    priceIds?: string[];
     collectionPaused: boolean;
     metadata: Record<string, string>;
 }
@@ -225,10 +227,19 @@ const parseSubscription = (value: unknown): StripeSubscription => {
         typeof record['status'] !== 'string' ||
         typeof record['livemode'] !== 'boolean'
     ) invalid();
-    const items = asRecord(record['items'])?.['data'];
+    const itemCollection = asRecord(record['items']);
+    const items = itemCollection?.['data'];
     const itemPeriodEnds = Array.isArray(items) ?
         items.map(item => asRecord(item)?.['current_period_end']).filter(Number.isInteger) as number[]
     :   [];
+    // A subscription collection may be truncated. Do not expose a partial or
+    // malformed collection as an authoritative price snapshot.
+    const parsedPriceIds = Array.isArray(items) ?
+        items.map(item => stripeIdOf(asRecord(item)?.['price'], stripeIdPatterns.price))
+    :   undefined;
+    const priceIds = itemCollection?.['has_more'] === false && parsedPriceIds?.every((price): price is string => price !== undefined) ?
+        parsedPriceIds
+    :   undefined;
     const legacyPeriodEnd = record['current_period_end'];
     const currentPeriodEnd =
         Number.isInteger(legacyPeriodEnd) ? legacyPeriodEnd as number
@@ -246,6 +257,7 @@ const parseSubscription = (value: unknown): StripeSubscription => {
         ...(customer ? { customer } : {}),
         cancelAtPeriodEnd: record['cancel_at_period_end'] === true,
         ...(currentPeriodEnd !== undefined ? { currentPeriodEnd } : {}),
+        ...(priceIds !== undefined ? { priceIds } : {}),
         collectionPaused: asRecord(record['pause_collection']) !== undefined,
         metadata,
     };

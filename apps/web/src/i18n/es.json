@@ -2039,8 +2039,8 @@
         "loadFailed": "No se pudieron cargar las opciones para donar. Revisa tu conexión e inténtalo de nuevo.",
         "testMode": "Modo de prueba: Stripe no cobrará a una tarjeta real. Usa una tarjeta de prueba de Stripe.",
         "receipt": {
-            "nonDeductible": "Patchwork no es una organización benéfica registrada, así que las donaciones al fondo general no son deducibles de impuestos. Stripe te enviará un recibo de pago por correo.",
-            "charitable": "{{legalName}} (EIN {{ein}}) recibe las donaciones al fondo general. No se entregan bienes ni servicios a cambio. Stripe te enviará un recibo por correo."
+            "nonDeductible": "Patchwork no es una organización benéfica registrada, así que las donaciones al fondo general no son deducibles de impuestos.",
+            "charitable": "{{legalName}} (EIN {{ein}}) recibe las donaciones al fondo general. No se entregan bienes ni servicios a cambio."
         },
         "mode": {
             "label": "Con qué frecuencia",
@@ -2084,8 +2084,8 @@
             "checking": "Consultando con Stripe…",
             "confirmedOneTime": "Tu donación de {{amount}} a {{recipient}} se realizó.",
             "confirmedMonthly": "Tu donación mensual de {{amount}} a {{recipient}} comenzó.",
-            "pending": "Stripe recibió tu pago pero aún no lo confirma. Algunos métodos de pago tardan unos días. Stripe te avisará por correo cuando se complete.",
-            "waiting": "Stripe todavía no lo confirma. Si terminaste de pagar, recibirás un recibo de Stripe por correo. Puedes volver a consultar en un minuto.",
+            "pending": "Stripe recibió tu pago pero aún no lo confirma. Algunos métodos de pago tardan unos días.",
+            "waiting": "Stripe todavía no lo confirma. Puedes volver a consultar en un minuto.",
             "failed": "Este pago no se realizó. No se cobró nada.",
             "missing": "No encontramos ese pago.",
             "checkAgain": "Volver a consultar",

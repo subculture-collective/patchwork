@@ -443,6 +443,55 @@ describe('SupportService', () => {
         expect((await service.getAccountSupport(donorDid)).subscriptions[0]?.status).toBe('active');
     });
 
+    it('synchronizes a portal tier change only for one mapped Price on the same recipient', async () => {
+        const first = await service.createCheckout({
+            body: { recipient: 'general-fund', mode: 'monthly', tierKey: 'tier-1' },
+            clientKey: randomUUID(), donorDid,
+        });
+        // Creating this Checkout records the second canonical Price without
+        // completing an unrelated subscription.
+        await service.createCheckout({
+            body: { recipient: 'general-fund', mode: 'monthly', tierKey: 'tier-2' },
+            clientKey: randomUUID(), donorDid,
+        });
+        const prices = await pool.query<{ tier_key: string; stripe_price_id: string }>(
+            `SELECT v.tier_key, p.stripe_price_id
+               FROM supporter_tier_prices p
+               JOIN supporter_tier_versions v ON v.tier_version_id = p.tier_version_id
+              WHERE p.recipient_id = $1`,
+            ['00000000-0000-4000-8000-000000000001'],
+        );
+        const tierOnePrice = prices.rows.find(row => row.tier_key === 'tier-1')!.stripe_price_id;
+        const tierTwoPrice = prices.rows.find(row => row.tier_key === 'tier-2')!.stripe_price_id;
+        const subscription: StripeSubscription = {
+            id: 'sub_1TierSwitch', status: 'active', livemode: false,
+            customer: 'cus_1TierSwitch', cancelAtPeriodEnd: false,
+            collectionPaused: false, metadata: { patchwork_checkout_id: first.checkoutId },
+            // The delayed Checkout webhook sees the Price after a portal
+            // change, so first observation must use the mapped current tier.
+            priceIds: [tierTwoPrice],
+        };
+        stripe.setSubscription(subscription);
+        const session = completeSession(first.url, { subscription: subscription.id, customer: subscription.customer });
+        await deliver('checkout.session.completed', { id: session.id });
+        await expect(service.getAccountSupport(donorDid)).resolves.toMatchObject({
+            subscriptions: [expect.objectContaining({ tierKey: 'tier-2', amountMinor: 1_500 })],
+        });
+
+        stripe.setSubscription({ ...subscription, priceIds: [tierOnePrice] });
+        await deliver('customer.subscription.updated', { id: subscription.id });
+        await expect(service.getAccountSupport(donorDid)).resolves.toMatchObject({
+            subscriptions: [expect.objectContaining({ tierKey: 'tier-1', amountMinor: 500 })],
+        });
+
+        // A portal misconfiguration must not select one item arbitrarily.
+        stripe.setSubscription({ ...subscription, priceIds: [tierOnePrice, tierTwoPrice] });
+        await deliver('customer.subscription.updated', { id: subscription.id });
+        await expect(service.getAccountSupport(donorDid)).resolves.toMatchObject({
+            subscriptions: [expect.objectContaining({ tierKey: 'tier-1', amountMinor: 500 })],
+        });
+    });
+
     it('announces an abrupt end once, and never notifies guests', async () => {
         const signedIn = await service.createCheckout({
             body: { recipient: 'general-fund', mode: 'monthly', tierKey: 'tier-2' },

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import {
     StripeApiError,
     type StripeAccountScope,
@@ -127,7 +128,9 @@ export class FakeStripe implements StripeGateway {
         scope: StripeAccountScope = {},
     ): Promise<{ id: string }> {
         this.priceCalls.push({ idempotencyKey, ...(scope.accountId ? { accountId: scope.accountId } : {}) });
-        return { id: `price_${idempotencyKey.replace(/[^A-Za-z0-9]/gu, '').slice(-24)}` };
+        // Stripe keys idempotent creation by the complete key. Mirror that
+        // property: tier/version prefixes must not collapse to one fake Price.
+        return { id: `price_${createHash('sha256').update(idempotencyKey).digest('hex').slice(0, 24)}` };
     }
 
     async createBillingPortalSession(

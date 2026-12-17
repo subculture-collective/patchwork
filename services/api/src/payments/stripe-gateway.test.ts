@@ -126,13 +126,44 @@ describe('HttpStripeGateway', () => {
             metadata: { patchwork_checkout_id: 'c1', ignored: 5 },
         };
         const basil = new HttpStripeGateway('sk_test_key', {
-            fetch: respond(200, { ...base, items: { data: [{ current_period_end: 1_800_000_000 }] } }),
+            fetch: respond(200, {
+                ...base,
+                items: {
+                    has_more: false,
+                    data: [{
+                        current_period_end: 1_800_000_000,
+                        // Stripe returns the expanded Price object in live
+                        // subscription responses when it is available.
+                        price: { id: 'price_1Expanded', object: 'price' },
+                    }],
+                },
+            }),
         });
         await expect(basil.retrieveSubscription('sub_1Shape')).resolves.toEqual({
             id: 'sub_1Shape', status: 'active', livemode: false, customer: 'cus_1Shape',
-            cancelAtPeriodEnd: true, currentPeriodEnd: 1_800_000_000, collectionPaused: true,
+            cancelAtPeriodEnd: true, currentPeriodEnd: 1_800_000_000, priceIds: ['price_1Expanded'], collectionPaused: true,
             metadata: { patchwork_checkout_id: 'c1' },
         });
+        const partialOrMalformed = new HttpStripeGateway('sk_test_key', {
+            fetch: respond(200, {
+                ...base,
+                items: {
+                    has_more: false,
+                    data: [
+                        { price: { id: 'price_1Expanded', object: 'price' } },
+                        { price: { id: 'not_a_price', object: 'price' } },
+                    ],
+                },
+            }),
+        });
+        await expect(partialOrMalformed.retrieveSubscription('sub_1Shape')).resolves.not.toHaveProperty('priceIds');
+        const partial = new HttpStripeGateway('sk_test_key', {
+            fetch: respond(200, {
+                ...base,
+                items: { has_more: true, data: [{ price: { id: 'price_1Expanded', object: 'price' } }] },
+            }),
+        });
+        await expect(partial.retrieveSubscription('sub_1Shape')).resolves.not.toHaveProperty('priceIds');
         const legacy = new HttpStripeGateway('sk_test_key', {
             fetch: respond(200, { ...base, pause_collection: null, current_period_end: 1_700_000_000 }),
         });

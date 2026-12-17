@@ -1090,6 +1090,19 @@ export class SupportService {
             subscription.currentPeriodEnd !== undefined ?
                 new Date(subscription.currentPeriodEnd * 1_000)
             :   null;
+        // Customer Portal may replace a subscription item. Only adopt a tier
+        // when Stripe returns one complete Price snapshot and it is a
+        // Patchwork Price mapped to this same recipient. Unknown, partial, or
+        // multi-item snapshots leave an existing tier unchanged; the initial
+        // insert falls back to the Checkout's server-validated tier.
+        const matchingTiers = subscription.priceIds?.length === 1 ?
+            (await client.query<{ tier_version_id: string }>(
+                `SELECT tier_version_id FROM supporter_tier_prices
+                  WHERE stripe_price_id = $1 AND recipient_id = $2`,
+                [subscription.priceIds[0], recipient.recipientId],
+            )).rows
+        :   [];
+        const synchronizedTier = matchingTiers.length === 1 ? matchingTiers[0]!.tier_version_id : undefined;
         const previous = (await client.query<{
             donor_did: string | null;
             status: string;
@@ -1123,10 +1136,11 @@ export class SupportService {
                     stripe_subscription_id, status, current_period_end,
                     cancel_at_period_end, paused_reason, livemode, stripe_state_at,
                     created_at, updated_at, checkout_id
-                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8,
+                ) VALUES ($1, $2, COALESCE($13::uuid, $3::uuid), $4, $5, $6, $7, $8,
                           CASE WHEN $9 THEN 'donor' END, $10, $11, $11, $11, $12)
                 ON CONFLICT (stripe_subscription_id) DO UPDATE SET
                     status = EXCLUDED.status,
+                    tier_version_id = COALESCE($13::uuid, supporter_subscriptions.tier_version_id),
                     current_period_end = EXCLUDED.current_period_end,
                     cancel_at_period_end = EXCLUDED.cancel_at_period_end,
                     paused_reason = CASE WHEN $9
@@ -1138,7 +1152,7 @@ export class SupportService {
                     randomUUID(), checkout.recipient_id, checkout.tier_version_id,
                     checkout.donor_did, subscription.id, subscription.status, periodEnd,
                     subscription.cancelAtPeriodEnd, subscription.collectionPaused,
-                    subscription.livemode, fetchedAt, checkout.checkout_id,
+                    subscription.livemode, fetchedAt, checkout.checkout_id, synchronizedTier ?? null,
                 ],
             );
             if (checkout.donor_deactivated && !subscription.cancelAtPeriodEnd && subscription.status !== 'canceled') {
@@ -1158,14 +1172,15 @@ export class SupportService {
         }
         const written = await client.query(
             `UPDATE supporter_subscriptions SET
-                status = $2, current_period_end = $3, cancel_at_period_end = $4,
+                status = $2, tier_version_id = COALESCE($8::uuid, tier_version_id),
+                current_period_end = $3, cancel_at_period_end = $4,
                 paused_reason = CASE WHEN $5 THEN COALESCE(paused_reason, 'donor') END,
                 stripe_state_at = $6, updated_at = $6
               WHERE stripe_subscription_id = $1 AND stripe_state_at <= $6 AND recipient_id = $7`,
             [
                 subscription.id, subscription.status, periodEnd,
                 subscription.cancelAtPeriodEnd, subscription.collectionPaused, fetchedAt,
-                recipient.recipientId,
+                recipient.recipientId, synchronizedTier ?? null,
             ],
         );
         await notifyEnding(written.rowCount);
