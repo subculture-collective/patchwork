@@ -40,10 +40,10 @@ describe('native language preference and delivery HTTP contracts', () => {
             const command = withIdempotencyKey(body, key);
             return executor.execute({ actorDid, method: request.method!,
                 pathname: new URL(request.url!, 'http://localhost').pathname,
-                idempotencyKey: key, body: command }, () => effect(command, key));
+                idempotencyKey: key, body: command }, client => effect(command, key, client));
         },
     });
-    const notificationHandler = createNotificationHandler({ service: notifications, authenticate });
+    const notificationHandler = createNotificationHandler({ service: notifications, executor, authenticate });
     let server: Server;
     let origin: string;
     const request = (path: string, method = 'GET', body?: unknown) => fetch(`${origin}${path}`, {

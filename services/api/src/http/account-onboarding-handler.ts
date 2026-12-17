@@ -30,6 +30,7 @@ interface Dependencies {
         effect: (
             body: Record<string, unknown>,
             key: string,
+            client: import('pg').PoolClient,
         ) => Promise<IdempotentResponse>,
     ) => Promise<IdempotentResponse>;
 }
@@ -74,7 +75,7 @@ export const createAccountOnboardingHandler = (
                 request,
                 did,
                 body,
-                async commandBody => {
+                async (commandBody, _key, client) => {
                     if (requestUrl.pathname === '/account/consent') {
                         return {
                             statusCode: 200,
@@ -95,6 +96,8 @@ export const createAccountOnboardingHandler = (
                                 await dependencies.service.updatePreferences(
                                     did,
                                     commandBody['preferences'],
+                                    undefined,
+                                    client,
                                 ),
                         },
                     };
