@@ -1,3 +1,4 @@
+import type { PoolClient } from 'pg';
 import { describe, expect, it, vi } from 'vitest';
 import { createAuthorizationContext } from './authorization-guard.js';
 import { BlockService } from './block-service.js';
@@ -94,6 +95,7 @@ describe('durable core services', () => {
             deleteSubject: vi.fn(),
         };
         const service = createLifecycleService(repository);
+        const client = {} as PoolClient;
 
         const result = await service.transitionFromBody(
             {
@@ -106,6 +108,7 @@ describe('durable core services', () => {
                 now: '2026-07-10T23:03:00.000Z',
             },
             createAuthorizationContext('did:plc:alice', 'user'),
+            client,
         );
 
         expect(result.statusCode).toBe(200);
@@ -116,6 +119,7 @@ describe('durable core services', () => {
                 fromStatus: 'open',
                 toStatus: 'resolved',
             }),
+            client,
         );
     });
 

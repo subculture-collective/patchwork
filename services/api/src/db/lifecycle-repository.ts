@@ -156,10 +156,11 @@ export interface PublicStatusSyncFailureCommand
 }
 
 export interface LifecycleRepository {
-    register(input: RegisterWorkflowInput): Promise<boolean>;
-    get(postUri: string): Promise<RequestWorkflow | undefined>;
+    register(input: RegisterWorkflowInput, client?: PoolClient): Promise<boolean>;
+    get(postUri: string, client?: PoolClient): Promise<RequestWorkflow | undefined>;
     transition(
         command: LifecycleTransitionCommand,
+        transaction?: PoolClient,
     ): Promise<LifecycleTransitionOutcome>;
     assign(
         command: LifecycleAssignmentCommand,
@@ -211,8 +212,8 @@ const withTransaction = async <T>(
 export class PostgresLifecycleRepository implements LifecycleRepository {
     constructor(private readonly pool: Pool) {}
 
-    async register(input: RegisterWorkflowInput): Promise<boolean> {
-        const result = await this.pool.query(
+    async register(input: RegisterWorkflowInput, client?: PoolClient): Promise<boolean> {
+        const result = await (client ?? this.pool).query(
             `INSERT INTO request_workflows (
                 post_uri, requester_did, current_status, create_command_id,
                 retention_until, created_at, updated_at, post_type
@@ -231,8 +232,8 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
         return result.rowCount === 1;
     }
 
-    async get(postUri: string): Promise<RequestWorkflow | undefined> {
-        const result = await this.pool.query<{
+    async get(postUri: string, client?: PoolClient): Promise<RequestWorkflow | undefined> {
+        const result = await (client ?? this.pool).query<{
             post_uri: string;
             requester_did: string;
             current_status: string;
@@ -257,7 +258,7 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
         const row = result.rows[0];
         if (!row) return undefined;
 
-        const transitions = await this.pool.query<{
+        const transitions = await (client ?? this.pool).query<{
             from_status: RequestStatus;
             to_status: RequestStatus;
             actor_did: string;
@@ -321,8 +322,9 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
 
     async transition(
         command: LifecycleTransitionCommand,
+        transaction?: PoolClient,
     ): Promise<LifecycleTransitionOutcome> {
-        return withTransaction(this.pool, async client => {
+        const apply = async (client: PoolClient) => {
             const duplicate = await client.query<TransitionRow>(
                 `SELECT transition_id
                  FROM request_transition_events
@@ -421,7 +423,8 @@ export class PostgresLifecycleRepository implements LifecycleRepository {
                 applied: true,
                 transitionId: String(transition.transition_id),
             };
-        });
+        };
+        return transaction ? apply(transaction) : withTransaction(this.pool, apply);
     }
 
     async assign(
