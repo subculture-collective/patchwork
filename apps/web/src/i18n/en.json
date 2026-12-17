@@ -2039,8 +2039,8 @@
         "loadFailed": "Giving options could not be loaded. Check your connection and try again.",
         "testMode": "Test mode: Stripe will not charge a real card. Use a Stripe test card.",
         "receipt": {
-            "nonDeductible": "Patchwork is not a registered charity, so gifts to the general fund are not tax-deductible. Stripe emails you a payment receipt.",
-            "charitable": "{{legalName}} (EIN {{ein}}) receives gifts to the general fund. No goods or services are provided in return. Stripe emails you a receipt."
+            "nonDeductible": "Patchwork is not a registered charity, so gifts to the general fund are not tax-deductible.",
+            "charitable": "{{legalName}} (EIN {{ein}}) receives gifts to the general fund. No goods or services are provided in return."
         },
         "mode": {
             "label": "How often",
@@ -2084,8 +2084,8 @@
             "checking": "Checking with Stripe…",
             "confirmedOneTime": "Your gift of {{amount}} to {{recipient}} went through.",
             "confirmedMonthly": "Your monthly gift of {{amount}} to {{recipient}} has started.",
-            "pending": "Stripe has your payment but has not confirmed it yet. Some payment methods take a few days. Stripe will email you when it clears.",
-            "waiting": "Stripe has not confirmed this yet. If you finished paying, you will get an email receipt from Stripe. You can check again in a minute.",
+            "pending": "Stripe has your payment but has not confirmed it yet. Some payment methods take a few days.",
+            "waiting": "Stripe has not confirmed this yet. You can check again in a minute.",
             "failed": "This payment did not go through. Nothing was charged.",
             "missing": "We could not find that checkout.",
             "checkAgain": "Check again",
