@@ -76,7 +76,7 @@ The combined review used main `3b7fe0e9` plus pickup `16fb4b73`, chat
 `8829432d`, publication `85bd4971`, iOS `2030e3c9` and Android `085a499a`.
 The local merge resolved overlapping executor and API changes by keeping
 the guarded client for local writes and committing the intent before remote
-aid creation. Recheck both paths when merging #420 and #433.
+aid creation. Both changes reached main by `5f76db07`. Only POST /at/aid-posts may use the two-phase remote executor.
 
 - Local tree `00ff9823` passed workspace typechecking and 338 PostgreSQL
   tests in 57 files. The renewal retry passed with the UTC disposable database.
@@ -100,3 +100,18 @@ aid creation. Recheck both paths when merging #420 and #433.
 
 These local revisions identify test inputs only. Repeat the checks on the
 integrated GitHub revision before using results for release review.
+
+
+## Post-merge verification
+
+Main `5f76db07` includes the guarded executor, checkout recovery, connection
+authorization and recoverable PDS creation. The local integration build
+added publication `571adcff`, iOS `25cc2b28` and Android `daea3e95`.
+Workspace typechecking passed. The UTC commands above passed 1,321 unit
+tests and 338 PostgreSQL tests with no skips, including rejection of remote
+execution for a local block command and aid-post updates. The source checks
+covered 40 acceptance criteria and 90 durable surfaces plus HTTP logging.
+
+For a release, compare the final main revision to the Gitea deployment
+manifest and all four running images. Check the credentialed browser jobs
+and the readiness response before reporting deployment.
