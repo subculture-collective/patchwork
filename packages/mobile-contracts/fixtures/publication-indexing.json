@@ -1,0 +1,18 @@
+{
+  "page": 1,
+  "pageSize": 20,
+  "total": 1,
+  "hasNextPage": false,
+  "requests": [
+    {
+      "uri": "at://did:plc:receiptowner/app.patchwork.aid.post/request",
+      "title": "Groceries tomorrow",
+      "status": "open",
+      "postType": "request",
+      "sourceCid": "cid-new",
+      "sourceWrittenAt": "2026-07-10T12:00:00.000Z",
+      "publicationState": "indexing",
+      "publication": "pending"
+    }
+  ]
+}

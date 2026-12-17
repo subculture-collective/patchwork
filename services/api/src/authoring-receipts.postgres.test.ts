@@ -74,6 +74,29 @@ describe('durable authoring receipts', () => {
         expect((await service.list(owner, new URLSearchParams())).total).toBe(1);
         expect((await pool.query('SELECT * FROM request_workflows')).rowCount).toBe(1);
     });
+    it('matches native owner fixtures through indexing, sync retry, conflict and deletion', async () => {
+        await create();
+        await pool.query("UPDATE aid_authoring_receipts SET source_written_at = '2026-07-10T12:00:00Z'");
+        const check = async (state: string) => {
+            const fixture = new URL(`../../../packages/mobile-contracts/fixtures/publication-${state}.json`, import.meta.url);
+            expect(await service.list(owner, new URLSearchParams())).toEqual(JSON.parse(await readFile(fixture, 'utf8')));
+            expect((await service.list(other, new URLSearchParams({ uri }))).total).toBe(0);
+        };
+        await project('older');
+        await check('indexing');
+        await project('cid-new');
+        await check('projected');
+        await pool.query("UPDATE request_workflows SET public_sync_state='failed', public_sync_error_code='REVISION_CONFLICT'");
+        await check('conflict');
+        await pool.query("UPDATE request_workflows SET public_sync_error_code='PDS_UNAVAILABLE'");
+        await check('failed');
+        await pool.query("UPDATE request_workflows SET public_sync_state='pending', public_sync_error_code=NULL");
+        await check('sync-pending');
+        await pool.query("UPDATE request_workflows SET public_sync_state='synced'");
+        await check('projected');
+        await executor.execute({ ...command, method: 'DELETE', body: { uri } }, async () => ({ statusCode: 204, body: null }));
+        await check('deleted');
+    });
     it('persists a minimal receipt and private workflow before projection, replaying without duplicates', async () => {
         await create();
         await executor.execute(command, async () => { throw new Error('must replay'); });
