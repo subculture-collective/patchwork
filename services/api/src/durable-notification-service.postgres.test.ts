@@ -372,6 +372,55 @@ describe('durable notification outbox', () => {
         },
     );
 
+    it.each(['success', 'failure', 'invalidation'])(
+        'rejects late %s after a second worker completes the claim', async outcome => {
+            await subscribe();
+            await enqueue();
+            const workerB = new DurableNotificationService(pool, { push });
+            const workerA = new DurableNotificationService(pool, { push: {
+                async send(input) {
+                    await pool.query(`UPDATE notification_delivery_attempts
+                        SET locked_at = NOW() - INTERVAL '6 minutes'`);
+                    expect(await workerB.runDeliverySweep()).toMatchObject({ delivered: 1 });
+                    expect(push.sends[0]!.idempotencyKey).toBe(input.idempotencyKey);
+                    return {
+                        accepted: outcome === 'success', providerMessageId: 'late',
+                        retryable: outcome === 'failure', invalidTarget: outcome === 'invalidation',
+                    };
+                },
+            } });
+            expect(await workerA.runDeliverySweep()).toEqual({
+                processed: 1, delivered: 0, failed: 0, lostLeases: 1,
+            });
+            expect((await pool.query(`SELECT status, attempt_count, provider_message_id, revoked_at
+                FROM notification_delivery_attempts JOIN notification_push_subscriptions
+                  ON target_id = subscription_id`)).rows).toEqual([{
+                status: 'sent', attempt_count: 2, provider_message_id: 'push-1', revoked_at: null,
+            }]);
+        },
+    );
+
+    it('leaves later sends unclaimed and rejects expired results before reclamation', async () => {
+        await subscribe();
+        await enqueue();
+        await enqueue();
+        const send = push.send.bind(push);
+        push.send = async input => {
+            if (!push.sends.length) {
+                expect((await pool.query(`SELECT status FROM notification_delivery_attempts
+                    ORDER BY status`)).rows).toEqual([{ status: 'pending' }, { status: 'processing' }]);
+                await pool.query(`UPDATE notification_delivery_attempts
+                    SET locked_at = NOW() - INTERVAL '6 minutes' WHERE status = 'processing'`);
+            }
+            return send(input);
+        };
+        expect(await service.runDeliverySweep(2)).toEqual({
+            processed: 2, delivered: 1, failed: 0, lostLeases: 1,
+        });
+        expect(await service.runDeliverySweep()).toMatchObject({ delivered: 1 });
+        expect(push.sends[2]!.idempotencyKey).toBe(push.sends[0]!.idempotencyKey);
+    });
+
     it('holds ambiguous email retries beyond the provider idempotency window', async () => {
         await service.requestEmailVerification(ownerDid, 'owner@example.test');
         const link = email.sends[0]!.text.match(/https:\/\/\S+/u)![0];
@@ -723,6 +772,7 @@ describe('durable notification outbox', () => {
             { publicWebOrigin: 'https://patchwork.test' },
         );
         expect(await restarted.runDeliverySweep()).toEqual({
+            lostLeases: 0,
             processed: 0,
             delivered: 0,
             failed: 0,

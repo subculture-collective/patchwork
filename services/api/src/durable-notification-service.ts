@@ -940,18 +940,36 @@ export class DurableNotificationService {
 
     async runDeliverySweep(
         batchSize = 50,
-    ): Promise<{ processed: number; delivered: number; failed: number }> {
+    ): Promise<{ processed: number; delivered: number; failed: number; lostLeases: number }> {
         await this.ingestModerationUrgentEvents();
         await this.materializeChannels();
-        const staleBefore = new Date(Date.now() - DELIVERY_LOCK_TIMEOUT_MS);
         await this.pool.query(
             `UPDATE notification_delivery_attempts
                 SET status = 'retry', locked_at = NULL,
                     next_attempt_at = NOW(), updated_at = NOW(),
                     last_error_code = 'worker-lock-expired'
-              WHERE status = 'processing' AND locked_at < $1`,
-            [staleBefore],
+              WHERE status = 'processing'
+                AND locked_at <= NOW() - $1 * INTERVAL '1 millisecond'`,
+            [DELIVERY_LOCK_TIMEOUT_MS],
         );
+        let processed = 0;
+        let delivered = 0;
+        let failed = 0;
+        let lostLeases = 0;
+        while (processed < batchSize) {
+            const delivery = await this.claimDelivery();
+            if (!delivery) break;
+            processed++;
+            const result = delivery.eligible ? await this.sendClaim(delivery)
+                : { accepted: false, errorCode: 'target-ineligible' };
+            if (!await this.finishClaim(delivery, result)) lostLeases++;
+            else if (result.accepted) delivered++;
+            else if (delivery.eligible) failed++;
+        }
+        return { processed, delivered, failed, lostLeases };
+    }
+
+    private async claimDelivery() {
         const claimed = await this.pool.query<DeliveryRow>(
             `WITH candidates AS (
                 SELECT delivery_id
@@ -960,7 +978,7 @@ export class DurableNotificationService {
                    AND next_attempt_at <= NOW()
                  ORDER BY next_attempt_at, created_at, delivery_id
                  FOR UPDATE SKIP LOCKED
-                 LIMIT $1
+                 LIMIT 1
              ),
              claimed AS (
                 UPDATE notification_delivery_attempts d
@@ -990,88 +1008,61 @@ export class DurableNotificationService {
                  ON c.channel = 'email' AND e.endpoint_id = c.target_id
                LEFT JOIN notification_push_subscriptions p
                  ON c.channel = 'push' AND p.subscription_id = c.target_id`,
-            [batchSize],
         );
-        let delivered = 0;
-        let failed = 0;
-        for (const delivery of claimed.rows) {
-            if (!delivery.eligible) {
-                await this.pool.query(
-                    `UPDATE notification_delivery_attempts
-                        SET status = 'skipped', locked_at = NULL,
-                            last_error_code = 'target-ineligible', updated_at = NOW()
-                      WHERE delivery_id = $1`,
-                    [delivery.delivery_id],
-                );
-                continue;
-            }
-            const retryWindow = delivery.channel === 'email'
-                ? this.providers.email?.retryWindowMs : undefined;
-            const retryExpired = retryWindow !== undefined && delivery.attempt_count > 1 &&
-                Date.now() - new Date(delivery.created_at).getTime() >= retryWindow;
-            const result: DeliveryProviderResult = retryExpired
-                ? { accepted: false, retryable: false, errorCode: 'provider-retry-window-closed' }
-                : await this.deliver(delivery);
-            if (result.accepted) {
-                delivered += 1;
-                await this.pool.query(
-                    `UPDATE notification_delivery_attempts
-                        SET status = $2, provider_message_id = $3,
-                            sent_at = NOW(),
-                            delivered_at = CASE WHEN $2 = 'delivered'
-                                THEN NOW() ELSE delivered_at END,
-                            locked_at = NULL, last_error_code = NULL,
-                            updated_at = NOW()
-                      WHERE delivery_id = $1`,
-                    [
-                        delivery.delivery_id,
-                        result.delivered ? 'delivered' : 'sent',
-                        result.providerMessageId ?? null,
-                    ],
-                );
-                continue;
-            }
-            failed += 1;
-            if (result.invalidTarget) {
-                await this.invalidateTarget(delivery, result.errorCode);
-                await this.pool.query(
-                    `UPDATE notification_delivery_attempts
-                        SET status = 'skipped', locked_at = NULL,
-                            last_error_code = $2, updated_at = NOW()
-                      WHERE delivery_id = $1`,
-                    [
-                        delivery.delivery_id,
-                        result.errorCode ?? 'invalid-target',
-                    ],
-                );
-                continue;
-            }
-            const retry =
-                result.retryable &&
-                delivery.attempt_count < MAX_DELIVERY_ATTEMPTS;
-            const delaySeconds = Math.min(
-                3_600,
-                30 * 2 ** Math.max(0, delivery.attempt_count - 1),
-            );
-            await this.pool.query(
-                `UPDATE notification_delivery_attempts
-                    SET status = $2, locked_at = NULL,
-                        next_attempt_at = CASE WHEN $2 = 'retry'
-                            THEN NOW() + ($3 * INTERVAL '1 second')
-                            ELSE next_attempt_at END,
-                        dead_lettered_at = CASE WHEN $2 = 'dead-letter'
-                            THEN NOW() ELSE NULL END,
-                        last_error_code = $4, updated_at = NOW()
-                  WHERE delivery_id = $1`,
-                [
-                    delivery.delivery_id,
-                    retry ? 'retry' : 'dead-letter',
-                    delaySeconds,
-                    result.errorCode ?? 'provider-rejected',
-                ],
-            );
-        }
-        return { processed: claimed.rows.length, delivered, failed };
+        return claimed.rows[0];
+    }
+
+    private async sendClaim(delivery: DeliveryRow): Promise<DeliveryProviderResult> {
+        const retryWindow = delivery.channel === 'email'
+            ? this.providers.email?.retryWindowMs : undefined;
+        const retryExpired = retryWindow !== undefined && delivery.attempt_count > 1 &&
+            Date.now() - new Date(delivery.created_at).getTime() >= retryWindow;
+        return retryExpired
+            ? { accepted: false, retryable: false, errorCode: 'provider-retry-window-closed' }
+            : await this.deliver(delivery);
+    }
+
+    private async finishClaim(delivery: DeliveryRow, result: DeliveryProviderResult) {
+        const invalidate = delivery.eligible && !result.accepted && !!result.invalidTarget;
+        const retry = result.retryable && delivery.attempt_count < MAX_DELIVERY_ATTEMPTS;
+        const status = !delivery.eligible || invalidate ? 'skipped'
+            : result.accepted ? (result.delivered ? 'delivered' : 'sent')
+            : retry ? 'retry' : 'dead-letter';
+        const error = result.accepted ? null : result.errorCode ??
+            (invalidate ? 'invalid-target' : 'provider-rejected');
+        // attempt_count advances on every claim, even when a worker dies mid-send.
+        const completed = await this.pool.query(
+            `WITH finished AS (
+                UPDATE notification_delivery_attempts
+                   SET status = $4, locked_at = NULL, updated_at = NOW(),
+                       provider_message_id = $5, last_error_code = $6,
+                       sent_at = CASE WHEN $4 IN ('sent', 'delivered') THEN NOW() END,
+                       delivered_at = CASE WHEN $4 = 'delivered' THEN NOW() END,
+                       next_attempt_at = CASE WHEN $4 = 'retry'
+                           THEN NOW() + $7 * INTERVAL '1 second' ELSE next_attempt_at END,
+                       dead_lettered_at = CASE WHEN $4 = 'dead-letter' THEN NOW() END
+                 WHERE delivery_id = $1 AND status = 'processing' AND attempt_count = $2
+                   AND locked_at > clock_timestamp() - $3 * INTERVAL '1 millisecond'
+                 RETURNING channel, target_id, target_version
+             ), disabled AS (
+                UPDATE notification_email_endpoints e
+                   SET disabled_at = NOW(), updated_at = NOW()
+                  FROM finished f
+                 WHERE $8 AND f.channel = 'email' AND e.endpoint_id = f.target_id
+                   AND e.target_version = f.target_version
+             ), revoked AS (
+                UPDATE notification_push_subscriptions p
+                   SET revoked_at = NOW(), invalid_reason_code = $6, updated_at = NOW()
+                  FROM finished f
+                 WHERE $8 AND f.channel = 'push' AND p.subscription_id = f.target_id
+                   AND p.target_version = f.target_version
+             )
+             SELECT 1 FROM finished`,
+            [delivery.delivery_id, delivery.attempt_count, DELIVERY_LOCK_TIMEOUT_MS,
+                status, result.accepted ? result.providerMessageId ?? null : null, error,
+                Math.min(3600, 30 * 2 ** (delivery.attempt_count - 1)), invalidate],
+        );
+        return completed.rowCount === 1;
     }
 
     async recordProviderFeedback(input: {
@@ -1278,24 +1269,5 @@ export class DurableNotificationService {
                 actionUrl: delivery.action_url,
             }),
         });
-    }
-
-    private async invalidateTarget(delivery: DeliveryRow, errorCode?: string) {
-        if (delivery.channel === 'email') {
-            await this.pool.query(
-                `UPDATE notification_email_endpoints
-                    SET disabled_at = NOW(), updated_at = NOW()
-                  WHERE endpoint_id = $1 AND target_version = $2`,
-                [delivery.target_id, delivery.target_version],
-            );
-            return;
-        }
-        await this.pool.query(
-            `UPDATE notification_push_subscriptions
-                SET revoked_at = NOW(), invalid_reason_code = $2,
-                    updated_at = NOW()
-              WHERE subscription_id = $1 AND target_version = $3`,
-            [delivery.target_id, errorCode ?? 'invalid-subscription', delivery.target_version],
-        );
     }
 }
