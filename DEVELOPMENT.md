@@ -146,6 +146,11 @@ Reputation remains an unwired experiment and is not a production route. The
 authoritative route inventory is
 [`docs/architecture/buyer-ready-api-contracts.md`](docs/architecture/buyer-ready-api-contracts.md).
 
+Each chat POST uses the same PostgreSQL transaction for authorization, chat
+writes, notifications and the HTTP replay receipt. A failed receipt update
+rolls back the command. A retry with the same actor, route, key and payload
+returns the stored response, which can include private message text.
+
 Recommended local flow:
 
 1. Start Postgres: `npm run db:up`

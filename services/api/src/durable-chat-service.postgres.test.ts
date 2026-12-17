@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { PostgresIdempotencyExecutor } from './http/idempotency-store.js';
 import { Pool } from 'pg';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { AccountPrivacyService } from './account-privacy-service.js';
@@ -43,6 +45,51 @@ describe('DurableChatService PostgreSQL boundary', () => {
     });
 
     afterAll(async () => pool.end());
+
+    it('rolls back a failed send receipt and replays one private message on one connection', async () => {
+        const single = new Pool({ connectionString: databaseUrl, max: 1, connectionTimeoutMillis: 1500 });
+        const service = new DurableChatService(single);
+        const executor = new PostgresIdempotencyExecutor(single);
+        try {
+            const created = await service.createConversation(requester, { kind: 'direct', connectionId }, baseline);
+            const conversationId = (created.conversation as { id: string }).id;
+            const body = { conversationId, clientMessageId: randomUUID(), body: 'Private message' };
+            const idempotencyKey = randomUUID();
+            const send = (actorDid: string, fail = false) => executor.execute({
+                actorDid, method: 'POST', pathname: '/chat/messages', idempotencyKey, body,
+            }, async client => {
+                const result = await service.sendInTransaction(client, actorDid, body);
+                // The failed receipt update also rolls back this test-only constraint.
+                if (fail) await client.query(`ALTER TABLE http_idempotency_commands
+                    ADD CONSTRAINT interrupt_chat_receipt CHECK (status_code IS NULL) NOT VALID`);
+                return { statusCode: 201, body: result };
+            });
+            const snapshot = async () => (await single.query(`
+                SELECT updated_at,
+                    (SELECT count(*) FROM chat_messages) AS messages,
+                    (SELECT count(*) FROM chat_message_receipts) AS receipts,
+                    (SELECT count(*) FROM chat_audit_events) AS events,
+                    (SELECT count(*) FROM activity_inbox_items) AS inbox,
+                    (SELECT count(*) FROM notification_intents) AS intents,
+                    (SELECT count(*) FROM http_idempotency_commands WHERE idempotency_key=$1) AS commands
+                FROM chat_conversations WHERE conversation_id=$2`, [idempotencyKey, conversationId])).rows[0];
+            const before = await snapshot();
+            await expect(send(requester, true)).rejects.toMatchObject({ constraint: 'interrupt_chat_receipt' });
+            expect(await snapshot()).toEqual(before);
+
+            const sent = await send(requester);
+            expect(sent).toMatchObject({ statusCode: 201, body: { created: true } });
+            const committed = await snapshot();
+            expect(committed).toMatchObject({ messages: '1', commands: '1' });
+            await expect(send(requester)).resolves.toEqual(sent);
+            await expect(send(outsider)).rejects.toMatchObject({ code: 'CHAT_CONVERSATION_NOT_FOUND' });
+            expect(await snapshot()).toEqual(committed);
+            await expect(service.listMessages(helper, { conversationId }))
+                .resolves.toMatchObject({ messages: [{ body: body.body }] });
+            await expect(service.listMessages(outsider, { conversationId }))
+                .rejects.toMatchObject({ code: 'CHAT_CONVERSATION_NOT_FOUND' });
+        } finally { await single.end(); }
+    });
 
     it('persists direct send, deduplication, pagination, read, reporting, redaction, and privacy-safe notifications across restart', async () => {
         const service = new DurableChatService(pool);

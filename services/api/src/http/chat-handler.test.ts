@@ -9,10 +9,11 @@ describe('chat HTTP identity and idempotency boundary', () => {
     const actorDid = 'did:plc:chat-session';
     const listConversations = vi.fn();
     const listMessages = vi.fn();
+    const client = {};
     const send = vi.fn();
-    const service = { listConversations, listMessages, send } as unknown as DurableChatService;
+    const service = { listConversations, listMessages, sendInTransaction: send } as unknown as DurableChatService;
     const executeIdempotent = vi.fn(async (_request, _actorDid, body, effect) =>
-        effect(body as Record<string, unknown>, 'server-key'));
+        effect(body as Record<string, unknown>, 'server-key', client));
     const handler = createChatHandler({
         service,
         authenticate: async () => ({
@@ -61,7 +62,7 @@ describe('chat HTTP identity and idempotency boundary', () => {
             body: JSON.stringify(body),
         });
         expect(response.status).toBe(201);
-        expect(send).toHaveBeenCalledWith(actorDid, body);
+        expect(send).toHaveBeenCalledWith(client, actorDid, body);
         expect(executeIdempotent).toHaveBeenCalledWith(
             expect.anything(), actorDid, body, expect.any(Function));
     });
