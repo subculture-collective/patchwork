@@ -49,3 +49,14 @@ acceptance work.
 The shell declares the SwiftUI scene lifecycle explicitly and uses a named
 light/dark accent. Source review caught both before release. Simulator launch
 is still unverified despite successful compilation.
+
+## Transport contract tests
+
+From the repository root on a Mac with Xcode installed, run
+`swift test --package-path apps/ios --jobs 2`. The XCTest target compiles
+the same Readback.swift as the iOS app and reads JSON directly from
+`packages/mobile-contracts/fixtures`. It needs no simulator or credentials.
+
+The tests cover publication and connection states, nullable fields, authorization
+errors and unknown states. A missing counterpart identifier must produce only
+`TransportError.invalidResponse`. Keep private response bodies out of diagnostics.
