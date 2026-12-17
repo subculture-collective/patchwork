@@ -11,7 +11,7 @@ describe('API server method routing', () => {
         process.env.API_DATA_SOURCE = 'fixture';
         process.env.API_PUBLIC_ORIGIN = 'https://patchwork.test';
         const { createApiServer } = await import('../index.js');
-        server = createApiServer();
+        server = await createApiServer();
         await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
         const address = server.address();
         if (!address || typeof address === 'string') {

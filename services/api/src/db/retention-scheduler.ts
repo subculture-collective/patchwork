@@ -5,7 +5,7 @@ export interface RetentionSchedulerOptions {
 }
 
 export interface RetentionScheduler {
-    stop(): void;
+    stop(): Promise<void>;
 }
 
 export const startRetentionScheduler = (
@@ -26,14 +26,17 @@ export const startRetentionScheduler = (
         }
     };
 
-    const interval = setInterval(() => void run(), options.intervalMs);
+    let pending = run();
+    const interval = setInterval(() => {
+        if (!running) pending = run();
+    }, options.intervalMs);
     interval.unref();
-    void run();
 
     return {
         stop: () => {
             stopped = true;
             clearInterval(interval);
+            return pending;
         },
     };
 };

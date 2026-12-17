@@ -146,3 +146,16 @@ regressions block a merge.
 GPL-3.0-or-later. See [LICENSE](LICENSE).
 
 Built by [SUBCULT](https://subcult.tv).
+
+### API lifecycle
+
+Importing the API entry point leaves configuration, PostgreSQL connections,
+timers and listeners untouched. Use `await createApiServer()` to validate the
+configuration and prepare an isolated HTTP server. Call `server.listen()` when
+ready. This path starts no scheduled jobs.
+
+The normal API command uses `await startApiServer()` to start the configured
+jobs and listen on the configured host and port. Both factories return a Node
+HTTP server with an async `dispose()` method. Await it to finish HTTP requests,
+stop the timers, drain active sweeps and close the database pool. The command
+does this on SIGTERM and SIGINT.

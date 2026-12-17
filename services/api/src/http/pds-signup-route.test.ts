@@ -23,7 +23,7 @@ describe('POST /auth/signup', () => {
         process.env.API_PUBLIC_ORIGIN = 'https://patchwork.test';
         process.env.ATPROTO_ACCOUNT_PDS_URL = 'https://pds.subcult.tv';
         const { createApiServer } = await import('../index.js');
-        server = createApiServer();
+        server = await createApiServer();
         await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
         const address = server.address();
         if (!address || typeof address === 'string') {
