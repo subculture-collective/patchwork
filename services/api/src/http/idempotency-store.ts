@@ -1,3 +1,4 @@
+import { runLocalCommand } from '../db/command-pool.js';
 import { recordAuthoringReceipt } from '../authoring-receipts.js';
 import { createHash } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
@@ -59,10 +60,28 @@ const withTransaction = async <T>(
     }
 };
 
+const providerPaths = new Set([
+    '/at/aid-posts', '/at/aid-posts/status/reconcile', '/at/aid-posts/close',
+    '/at/directory-resources', '/at/volunteer-profile',
+    '/moderation/policy/apply', '/moderation/state', '/moderation/audit',
+]);
+
 export class PostgresIdempotencyExecutor {
     constructor(private readonly pool: Pool) {}
 
     execute(
+        command: IdempotentCommand,
+        effect: (client: PoolClient) => Promise<IdempotentResponse>,
+    ): Promise<IdempotentResponse> {
+        return this.run(command, client => runLocalCommand(() => effect(client)));
+    }
+
+    executeProvider(command: IdempotentCommand, effect: () => Promise<IdempotentResponse>) {
+        if (!providerPaths.has(command.pathname)) throw new Error('Unregistered provider command');
+        return this.run(command, effect);
+    }
+
+    private run(
         command: IdempotentCommand,
         effect: (client: PoolClient) => Promise<IdempotentResponse>,
     ): Promise<IdempotentResponse> {

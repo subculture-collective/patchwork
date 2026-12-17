@@ -453,6 +453,46 @@ describe('core operational PostgreSQL state', () => {
         });
     });
 
+    it('uses an executor transaction for assignment writes and rolls them back together', async () => {
+        const uri =
+            'at://did:plc:alice/app.patchwork.aid.post/executor-assignment-rollback';
+        await lifecycle.register({
+            commandId: 'register-executor-assignment-rollback',
+            postUri: uri,
+            requesterDid: 'did:plc:alice',
+            createdAt: '2026-07-10T22:51:00.000Z',
+        });
+        await lifecycle.transition({
+            commandId: 'triage-executor-assignment-rollback',
+            postUri: uri,
+            actorDid: 'did:plc:coordinator',
+            actorRole: 'coordinator',
+            fromStatus: 'open',
+            toStatus: 'triaged',
+            occurredAt: '2026-07-10T22:52:00.000Z',
+        });
+
+        const client = await pool.connect();
+        try {
+            await client.query('BEGIN');
+            await lifecycle.assign({
+                commandId: 'assign-executor-assignment-rollback',
+                postUri: uri,
+                assignerDid: 'did:plc:coordinator',
+                assigneeDid: 'did:plc:volunteer',
+                occurredAt: '2026-07-10T22:53:00.000Z',
+                timeoutMs: 1_800_000,
+            }, client);
+            await client.query('ROLLBACK');
+        } finally {
+            client.release();
+        }
+
+        const workflow = await lifecycle.get(uri);
+        expect(workflow?.currentStatus).toBe('triaged');
+        expect(workflow?.assignment).toBeUndefined();
+    });
+
     it('persists completed handoff metadata and deduplicates retries', async () => {
         const handoffUri =
             'at://did:plc:alice/app.patchwork.aid.post/completed-handoff';

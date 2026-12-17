@@ -887,11 +887,12 @@ export class CoordinationService {
         actorDid: string,
         itemId: string,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         if (!z.string().uuid().safeParse(itemId).success) {
             return invalid('INVALID_INBOX_ITEM', 'The inbox item is invalid.');
         }
-        const result = await this.pool.query(
+        const result = await (transaction ?? this.pool).query(
             `UPDATE activity_inbox_items
              SET read_at = COALESCE(read_at, $3)
              WHERE item_id = $1 AND recipient_did = $2`,
@@ -911,6 +912,7 @@ export class CoordinationService {
         actorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = feedbackSchema.safeParse(input);
         if (!parsed.success) {
@@ -921,10 +923,10 @@ export class CoordinationService {
         }
         const feedbackId = randomUUID();
         const safetyEscalated = parsed.data.tags.includes('safety-concern');
-        const client = await this.pool.connect();
+        const client = transaction ?? await this.pool.connect();
         let connection: ConnectionRow;
         try {
-            await client.query('BEGIN');
+            if (!transaction) await client.query('BEGIN');
             connection = await this.loadConnection(
                 client,
                 parsed.data.connectionId,
@@ -1023,9 +1025,9 @@ export class CoordinationService {
                     ],
                 );
             }
-            await client.query('COMMIT');
+            if (!transaction) await client.query('COMMIT');
         } catch (error) {
-            await client.query('ROLLBACK');
+            if (!transaction) await client.query('ROLLBACK');
             if (
                 typeof error === 'object' &&
                 error !== null &&
@@ -1040,7 +1042,7 @@ export class CoordinationService {
             }
             throw error;
         } finally {
-            client.release();
+            if (!transaction) client.release();
         }
         return {
             safetyEscalated,
@@ -1090,6 +1092,7 @@ export class CoordinationService {
         actorDid: string,
         input: unknown,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const parsed = matchingSchema.safeParse(input);
         if (!parsed.success) {
@@ -1099,7 +1102,7 @@ export class CoordinationService {
             );
         }
         const workflow = await this.loadWorkflow(
-            this.pool,
+            (transaction ?? this.pool),
             parsed.data.requestUri,
         );
         if (workflow.requester_did !== actorDid) {
@@ -1123,7 +1126,7 @@ export class CoordinationService {
                 'Matching is available only for an open request.',
             );
         }
-        const request = await this.pool.query<{
+        const request = await (transaction ?? this.pool).query<{
             category: string;
             urgency: string;
             county_id: string | null;
@@ -1142,7 +1145,7 @@ export class CoordinationService {
                 'The public request is not currently discoverable.',
             );
         }
-        const allProfiles = await this.pool.query<{
+        const allProfiles = await (transaction ?? this.pool).query<{
             did: string;
             matching_preferences: {
                 preferredCategories?: string[];
@@ -1152,7 +1155,7 @@ export class CoordinationService {
             `SELECT did, matching_preferences
              FROM volunteer_private_profiles`,
         );
-        const projections = await this.pool.query<{
+        const projections = await (transaction ?? this.pool).query<{
             uri: string;
             author_did_hash: string;
             display_name: string;
@@ -1190,14 +1193,14 @@ export class CoordinationService {
             if (!privateProfile || privateProfile.did === actorDid) continue;
             try {
                 await this.assertAccountsAndBlocks(
-                    this.pool,
+                    (transaction ?? this.pool),
                     actorDid,
                     privateProfile.did,
                 );
             } catch {
                 continue;
             }
-            const moderation = await this.pool.query(
+            const moderation = await (transaction ?? this.pool).query(
                 `SELECT 1 FROM moderation_queue_items
                  WHERE subject_uri = $1
                    AND (
@@ -1257,7 +1260,7 @@ export class CoordinationService {
             if (distanceKm !== null && distanceKm > maxDistance) continue;
             const verified = Boolean(
                 (
-                    await this.pool.query(
+                    await (transaction ?? this.pool).query(
                         `SELECT 1 FROM verification_applications
                          WHERE subject_type = 'volunteer'
                            AND subject_ref = $1
@@ -1334,7 +1337,7 @@ export class CoordinationService {
             childcare: ['other'],
             other: ['other', 'legal-aid', 'hotline'],
         };
-        const resources = await this.pool.query<{
+        const resources = await (transaction ?? this.pool).query<{
             uri: string;
             name: string;
             category: string;

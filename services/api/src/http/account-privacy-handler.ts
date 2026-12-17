@@ -1,10 +1,10 @@
+import type { createIdempotentMutation } from './idempotent-mutation.js';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AccountPrivacyService } from '../account-privacy-service.js';
 import type { AuthenticatedRequest } from './authenticated-request.js';
 import { PublicHttpError, writeJsonResponse, writePublicError } from './error-response.js';
 import {
     IdempotencyError,
-    type IdempotentResponse,
 } from './idempotency-store.js';
 import { readJsonBody } from './json-body.js';
 
@@ -12,14 +12,7 @@ export interface AccountPrivacyHandlerDependencies {
     service: AccountPrivacyService;
     authenticate(request: IncomingMessage): Promise<AuthenticatedRequest>;
     clearSessionCookies(response: ServerResponse): void;
-    executeIdempotent(
-        request: IncomingMessage,
-        actorDid: string,
-        body: unknown,
-        effect: (
-            commandBody: Record<string, unknown>,
-        ) => Promise<IdempotentResponse>,
-    ): Promise<IdempotentResponse>;
+    executeIdempotent: ReturnType<typeof createIdempotentMutation>;
 }
 
 export const isAccountPrivacyRoute = (
@@ -72,11 +65,12 @@ export const createAccountPrivacyHandler = (
                     request,
                     authenticated.principal.did,
                     body,
-                    async commandBody => ({
+                    async (commandBody, _key, client) => ({
                         statusCode: 200,
                         body: await dependencies.service.deactivate(
                             authenticated.principal.did,
                             String(commandBody['commandId']),
+                            undefined, client,
                         ),
                     }),
                 );

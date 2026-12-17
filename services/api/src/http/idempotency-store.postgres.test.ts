@@ -1,3 +1,4 @@
+import { CommandPool } from '../db/command-pool.js';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { Pool } from 'pg';
@@ -7,7 +8,7 @@ import { PostgresIdempotencyExecutor } from './idempotency-store.js';
 const databaseUrl = process.env.TEST_DATABASE_URL;
 
 describe('PostgreSQL HTTP idempotency executor', () => {
-    const pool = new Pool({ connectionString: databaseUrl });
+    const pool = new CommandPool({ connectionString: databaseUrl });
     const executor = new PostgresIdempotencyExecutor(pool);
 
     beforeAll(async () => {
@@ -43,6 +44,52 @@ describe('PostgreSQL HTTP idempotency executor', () => {
     });
 
     afterAll(async () => pool.end());
+
+    it('replays each local executor route without repeating its write', async () => {
+        const inventory = await readFile(new URL('../../../../docs/architecture/command-ownership.md', import.meta.url), 'utf8');
+        const paths = inventory.split('\n')
+            .filter(row => row.startsWith('| /') && row.includes('| Local | Executor'))
+            .flatMap(row => row.split('|')[1]!.trim().split(' '));
+        expect(paths).toContain('/organizations');
+        const put = new Set(['/account/preferences', '/organizations/members/role',
+            '/organizations/resource-claims/decision', '/organizations/public-resource']);
+        const routes = paths.map(pathname => ({
+            pathname, method: put.has(pathname) ? 'PUT' : pathname === '/organizations/members' ? 'DELETE' : 'POST',
+        }));
+        routes.push({ pathname: '/notifications/email', method: 'DELETE' },
+            { pathname: '/notifications/push', method: 'DELETE' });
+        for (const route of routes) {
+            const command = { ...route, actorDid: 'did:example:inventory', idempotencyKey: 'same-key', body: {} };
+            const first = await executor.execute(command, async client => {
+                await client.query('INSERT INTO idempotency_pressure_effects VALUES ($1, $2)',
+                    [route.method + route.pathname, command.actorDid]);
+                return { statusCode: 200, body: route };
+            });
+            expect(first.body).toEqual(route);
+            await expect(executor.execute(command, async () => {
+                throw new Error('Repeated effect for ' + route.pathname);
+            })).resolves.toEqual(first);
+        }
+        expect((await pool.query('SELECT * FROM idempotency_pressure_effects')).rowCount).toBe(routes.length);
+    }, 30000);
+
+    it('rejects hidden checkouts before another transaction can commit', async () => {
+        const command = {
+            actorDid: 'did:example:guard', method: 'POST', pathname: '/blocks',
+            idempotencyKey: 'guard-test', body: {},
+        };
+        const independentWrite = async () => {
+            await pool.query('BEGIN');
+            return { statusCode: 200, body: {} };
+        };
+        await expect(executor.execute(command, independentWrite)).rejects.toThrow('executor client');
+        await expect(executor.execute(command, async () => {
+            await pool.connect();
+            return { statusCode: 200, body: {} };
+        })).rejects.toThrow('executor client');
+        expect(() => executor.executeProvider(command, independentWrite)).toThrow('Unregistered provider');
+        expect((await pool.query('SELECT * FROM http_idempotency_commands')).rowCount).toBe(0);
+    });
 
     it('executes concurrent delivery once and replays the durable response', async () => {
         const effect = vi.fn(async () => ({

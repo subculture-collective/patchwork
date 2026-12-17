@@ -1,3 +1,4 @@
+import { Client } from 'pg';
 import { createServer } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ZodError } from 'zod';
@@ -7,6 +8,7 @@ import { createMaintenanceHandler, isBlockedByMaintenance } from './maintenance-
 describe('maintenance HTTP boundary', () => {
     let origin: string;
     let server: ReturnType<typeof createServer>;
+    const client = Object.assign(new Client(), { release: vi.fn() });
     const declare = vi.fn().mockResolvedValue({ active: true });
     const resume = vi.fn().mockResolvedValue({ active: false });
     let role: 'user' | 'moderator' = 'moderator';
@@ -20,6 +22,7 @@ describe('maintenance HTTP boundary', () => {
                 environmentOverride: false,
             }),
             declare,
+            refresh: vi.fn(),
             resume,
         } as unknown as MaintenanceModeService,
         authenticate: async () => ({
@@ -43,7 +46,7 @@ describe('maintenance HTTP boundary', () => {
             },
         }),
         executeIdempotent: async (_request, _did, body, effect) =>
-            effect(body as Record<string, unknown>, 'idempotency-one'),
+            effect({ ...(typeof body === 'object' && body !== null ? body : {}) }, 'idempotency-one', client),
     });
 
     beforeAll(async () => {
@@ -100,6 +103,7 @@ describe('maintenance HTTP boundary', () => {
             'did:plc:session-owner',
             expect.objectContaining({ reasonCodes: ['privacy'] }),
             'idempotency-one',
+            undefined, client,
         );
     });
 
@@ -135,6 +139,7 @@ describe('maintenance HTTP boundary', () => {
         expect(resume).toHaveBeenCalledWith(
             'did:plc:session-owner',
             'idempotency-one',
+            undefined, client,
         );
     });
 

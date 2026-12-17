@@ -99,6 +99,7 @@ describe('account onboarding HTTP boundary', () => {
                 asserted18OrOlder: true,
                 acceptedDocuments: [...requiredPolicyDocuments],
             },
+            undefined, expect.anything(),
         );
     });
 

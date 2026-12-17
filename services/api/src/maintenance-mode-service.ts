@@ -55,9 +55,10 @@ const render = (row: StateRow): MaintenanceState => ({
 });
 
 const inTransaction = async <T>(
-    pool: Pool,
+    pool: Pool | PoolClient,
     work: (client: PoolClient) => Promise<T>,
 ): Promise<T> => {
+    if ('release' in pool) return work(pool);
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
@@ -129,9 +130,10 @@ export class MaintenanceModeService {
         input: unknown,
         idempotencyKey: string,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<MaintenanceState> {
         const command = declareSchema.parse(input);
-        const state = await inTransaction(this.pool, async client => {
+        const state = await inTransaction(transaction ?? this.pool, async client => {
             const duplicate = await client.query<StateRow>(
                 `SELECT s.active, s.reason_codes, s.public_message,
                         s.activated_at, s.resumed_at, s.version, s.updated_at
@@ -183,7 +185,7 @@ export class MaintenanceModeService {
             );
             return render(updated.rows[0]!);
         });
-        this.current = state;
+        if (!transaction) this.current = state;
         return state;
     }
 
@@ -191,11 +193,12 @@ export class MaintenanceModeService {
         actorDid: string,
         idempotencyKey: string,
         now = new Date(),
+        transaction?: PoolClient,
     ): Promise<MaintenanceState> {
         if (this.environmentOverride) {
             throw new Error('MAINTENANCE_ENVIRONMENT_OVERRIDE_ACTIVE');
         }
-        const state = await inTransaction(this.pool, async client => {
+        const state = await inTransaction(transaction ?? this.pool, async client => {
             const duplicate = await client.query<StateRow>(
                 `SELECT s.active, s.reason_codes, s.public_message,
                         s.activated_at, s.resumed_at, s.version, s.updated_at
@@ -243,7 +246,7 @@ export class MaintenanceModeService {
             );
             return render(updated.rows[0]!);
         });
-        this.current = state;
+        if (!transaction) this.current = state;
         return state;
     }
 }

@@ -17,7 +17,35 @@ export const createIdempotentMutation = (
     field: CommandKeyField = defaultField,
 ): Promise<IdempotentResponse> => {
     if (!executor) throw new PublicHttpError(503, 'IDEMPOTENCY_STORE_UNAVAILABLE', 'Durable command processing is unavailable.');
-    const idempotencyKey = idempotencyKeyFromRequest(request);
-    const commandBody = field ? withIdempotencyKey(body, idempotencyKey, field) : { ...(body as Record<string, unknown>) };
-    return executor.execute({actorDid, method: request.method ?? 'POST', pathname: new URL(request.url ?? '/', 'http://localhost').pathname, idempotencyKey, body: commandBody}, client => effect(commandBody, idempotencyKey, client));
+    const command = prepareCommand(request, actorDid, body, field);
+    return executor.execute(command, client => effect(command.body, command.idempotencyKey, client));
 };
+
+export const createProviderMutation = (
+    executor: Pick<PostgresIdempotencyExecutor, 'executeProvider'> | undefined,
+    defaultField: CommandKeyField = 'commandId',
+) => async (
+    request: IncomingMessage,
+    actorDid: string,
+    body: unknown,
+    effect: (body: Record<string, unknown>, key: string) => Promise<IdempotentResponse>,
+    field: CommandKeyField = defaultField,
+): Promise<IdempotentResponse> => {
+    if (!executor) throw new PublicHttpError(503, 'IDEMPOTENCY_STORE_UNAVAILABLE', 'Durable command processing is unavailable.');
+    const command = prepareCommand(request, actorDid, body, field);
+    return executor.executeProvider(command, () => effect(command.body, command.idempotencyKey));
+};
+
+function prepareCommand(request: IncomingMessage, actorDid: string, body: unknown, field: CommandKeyField) {
+    const idempotencyKey = idempotencyKeyFromRequest(request);
+    const commandBody: Record<string, unknown> = field
+        ? withIdempotencyKey(body, idempotencyKey, field)
+        : { ...(typeof body === 'object' && body !== null ? body : {}) };
+    return {
+        actorDid,
+        method: request.method ?? 'POST',
+        pathname: new URL(request.url ?? '/', 'http://localhost').pathname,
+        idempotencyKey,
+        body: commandBody,
+    };
+}

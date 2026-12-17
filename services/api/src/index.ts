@@ -153,7 +153,7 @@ import { createDiscoveryHandler } from './http/discovery-handler.js';
 import { createGracefulShutdown } from './http/graceful-shutdown.js';
 import { createModerationGateway } from './http/moderation-gateway.js';
 import { createPublicSubmissionSafetyGate } from './public-submission-safety.js';
-import { createIdempotentMutation } from './http/idempotent-mutation.js';
+import { createIdempotentMutation, createProviderMutation } from './http/idempotent-mutation.js';
 import {
     IdempotencyError,
     PostgresIdempotencyExecutor,
@@ -272,7 +272,7 @@ const writeAidPostCommandError = (
 export const createAidPostHandler = (
     authenticate: (request: IncomingMessage) => ReturnType<typeof authenticateRequest>,
     createService: (sessionToken: string) => Promise<AidPostCommandService>,
-    execute: ReturnType<typeof createIdempotentMutation>,
+    executeProvider: ReturnType<typeof createProviderMutation>,
 ) => (
     request: IncomingMessage,
     response: ServerResponse,
@@ -311,7 +311,7 @@ export const createAidPostHandler = (
                 requestUrl.pathname === '/at/aid-posts'
             ) {
                 const body = await readJsonBody(request);
-                const result = await execute(
+                const result = await executeProvider(
                     request,
                     authenticated.principal.did,
                     body,
@@ -335,7 +335,7 @@ export const createAidPostHandler = (
                 requestUrl.pathname === '/at/aid-posts'
             ) {
                 const body = await readJsonBody(request);
-                const result = await execute(
+                const result = await executeProvider(
                     request,
                     authenticated.principal.did,
                     body,
@@ -358,7 +358,7 @@ export const createAidPostHandler = (
                 requestUrl.pathname === '/at/aid-posts/status/reconcile'
             ) {
                 const body = await readJsonBody(request);
-                const result = await execute(
+                const result = await executeProvider(
                     request,
                     authenticated.principal.did,
                     body,
@@ -380,7 +380,7 @@ export const createAidPostHandler = (
                 requestUrl.pathname === '/at/aid-posts/close'
             ) {
                 const body = await readJsonBody(request);
-                const result = await execute(
+                const result = await executeProvider(
                     request,
                     authenticated.principal.did,
                     body,
@@ -402,7 +402,7 @@ export const createAidPostHandler = (
                 requestUrl.pathname === '/at/aid-posts'
             ) {
                 const body = await readJsonBody(request);
-                const result = await execute(
+                const result = await executeProvider(
                     request,
                     authenticated.principal.did,
                     body,
@@ -734,6 +734,7 @@ const buildHttpServer = async (
         :   undefined;
 
     const executeIdempotentMutation = createIdempotentMutation(idempotencyExecutor, 'commandId');
+    const executeProvider = createProviderMutation(idempotencyExecutor);
     const executeBodyIdempotentMutation = createIdempotentMutation(idempotencyExecutor);
 
     const createAidPostCommandService =
@@ -1627,7 +1628,7 @@ const buildHttpServer = async (
     };
 
     const handleAidPostCommandRoute = authenticateApiRequest && createAidPostCommandService
-        ? createAidPostHandler(authenticateApiRequest, createAidPostCommandService, executeIdempotentMutation)
+        ? createAidPostHandler(authenticateApiRequest, createAidPostCommandService, executeProvider)
         : undefined;
 
     const handleDirectoryResourceCommandRoute = (
@@ -1666,7 +1667,7 @@ const buildHttpServer = async (
 
                 if (request.method === 'POST') {
                     const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
+                    const result = await executeProvider(
                         request,
                         authenticated.principal.did,
                         body,
@@ -1687,7 +1688,7 @@ const buildHttpServer = async (
 
                 if (request.method === 'PUT') {
                     const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
+                    const result = await executeProvider(
                         request,
                         authenticated.principal.did,
                         body,
@@ -1707,7 +1708,7 @@ const buildHttpServer = async (
 
                 if (request.method === 'DELETE') {
                     const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
+                    const result = await executeProvider(
                         request,
                         authenticated.principal.did,
                         body,
@@ -1773,7 +1774,7 @@ const buildHttpServer = async (
 
                 if (request.method === 'POST') {
                     const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
+                    const result = await executeProvider(
                         request,
                         ownerDid,
                         body,
@@ -1794,7 +1795,7 @@ const buildHttpServer = async (
 
                 if (request.method === 'PUT') {
                     const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
+                    const result = await executeProvider(
                         request,
                         ownerDid,
                         body,
@@ -1816,7 +1817,7 @@ const buildHttpServer = async (
 
                 if (request.method === 'DELETE') {
                     const body = await readJsonBody(request);
-                    const result = await executeIdempotentMutation(
+                    const result = await executeProvider(
                         request,
                         ownerDid,
                         body,
@@ -1886,7 +1887,7 @@ const buildHttpServer = async (
                 const result =
                     method === 'GET' ?
                         await moderationGateway.readQueue(authenticated.principal.did)
-                    :   await executeIdempotentMutation(
+                    :   await executeProvider(
                             request,
                             authenticated.principal.did,
                             await readJsonBody(request),
@@ -2532,10 +2533,11 @@ const buildHttpServer = async (
                         request,
                         authenticated.principal.did,
                         body,
-                        commandBody =>
+                        (commandBody, _key, client) =>
                             lifecycleService.assignRequest(
                                 commandBody,
                                 authenticated.principal.authorization,
+                                client,
                             ),
                     );
                 })
@@ -2570,10 +2572,11 @@ const buildHttpServer = async (
                         request,
                         authenticated.principal.did,
                         body,
-                        commandBody =>
+                        (commandBody, _key, client) =>
                             lifecycleService.acceptAssignment(
                                 commandBody,
                                 authenticated.principal.authorization,
+                                client,
                             ),
                     );
                 })
@@ -2608,10 +2611,11 @@ const buildHttpServer = async (
                         request,
                         authenticated.principal.did,
                         body,
-                        commandBody =>
+                        (commandBody, _key, client) =>
                             lifecycleService.declineAssignment(
                                 commandBody,
                                 authenticated.principal.authorization,
+                                client,
                             ),
                     );
                 })
@@ -2646,10 +2650,11 @@ const buildHttpServer = async (
                         request,
                         authenticated.principal.did,
                         body,
-                        commandBody =>
+                        (commandBody, _key, client) =>
                             lifecycleService.completeHandoff(
                                 commandBody,
                                 authenticated.principal.authorization,
+                                client,
                             ),
                     );
                 })
