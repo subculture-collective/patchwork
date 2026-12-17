@@ -61,3 +61,10 @@ For the jobs role on this revision apply API migration 0055 first. Follow
 [Job freshness](incident-response.md#job-freshness) to compare the last
 successful sweep with pending work. HTTP readiness alone cannot establish
 that a worker is processing the queue.
+
+A second temporary merge combined main `3b7fe0e9`, connection reads
+`14d0d769`, pickup closure `6ec0bb00` and capacity admission `16fb4b73`.
+All 34 PostgreSQL tests passed without skips. Reproduce with
+`TZ=UTC npm run test:integration -- coordination-service.postgres durable-chat-service.postgres lifecycle-transition-handler.postgres lifecycle-service.postgres --testTimeout=60000 --hookTimeout=60000`.
+This run exercised closure replay and revoked chat reads in the same build.
+Human privacy review remains separate.
