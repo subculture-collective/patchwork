@@ -6,6 +6,8 @@ import { ReportService } from './report-service.js';
 import { createLifecycleService } from './lifecycle-service.js';
 
 describe('durable core services', () => {
+    const client = {} as PoolClient;
+
     it('derives the blocker exclusively from the authenticated session', async () => {
         const repository = {
             create: vi.fn().mockResolvedValue({ created: true, blockId: '12' }),
@@ -24,6 +26,7 @@ describe('durable core services', () => {
                     now: '2026-07-10T23:00:00.000Z',
                 },
                 createAuthorizationContext('did:plc:alice', 'user'),
+                client,
             ),
         ).resolves.toEqual({
             statusCode: 201,
@@ -34,6 +37,7 @@ describe('durable core services', () => {
                 blockerDid: 'did:plc:alice',
                 subjectDid: 'did:plc:bob',
             }),
+            client,
         );
     });
 
@@ -56,6 +60,7 @@ describe('durable core services', () => {
                     now: '2026-07-10T23:01:00.000Z',
                 },
                 createAuthorizationContext('did:plc:alice', 'user'),
+                client,
             ),
         ).resolves.toEqual({
             statusCode: 201,
@@ -63,6 +68,7 @@ describe('durable core services', () => {
         });
         expect(repository.create).toHaveBeenCalledWith(
             expect.objectContaining({ reporterDid: 'did:plc:alice' }),
+            client,
         );
     });
 
@@ -95,7 +101,6 @@ describe('durable core services', () => {
             deleteSubject: vi.fn(),
         };
         const service = createLifecycleService(repository);
-        const client = {} as PoolClient;
 
         const result = await service.transitionFromBody(
             {
@@ -218,6 +223,7 @@ describe('durable core services', () => {
                 now: '2026-07-10T23:12:00.000Z',
             },
             createAuthorizationContext('did:plc:moderator', 'moderator'),
+            client,
         );
 
         expect(result.statusCode).toBe(200);
@@ -227,6 +233,7 @@ describe('durable core services', () => {
                 assignerDid: 'did:plc:moderator',
                 assigneeDid: 'did:plc:volunteer',
             }),
+            client,
         );
     });
 
@@ -268,6 +275,7 @@ describe('durable core services', () => {
                 now: '2026-07-10T23:13:00.000Z',
             },
             createAuthorizationContext('did:plc:volunteer', 'volunteer'),
+            client,
         );
 
         expect(result).toMatchObject({
@@ -280,6 +288,7 @@ describe('durable core services', () => {
                 assigneeDid: 'did:plc:volunteer',
                 response: 'accepted',
             }),
+            client,
         );
     });
 
@@ -335,6 +344,7 @@ describe('durable core services', () => {
                 now: '2026-07-10T23:14:00.000Z',
             },
             createAuthorizationContext('did:plc:volunteer', 'volunteer'),
+            client,
         );
 
         expect(result).toMatchObject({
@@ -346,6 +356,7 @@ describe('durable core services', () => {
                 commandId: 'handoff-command-1',
                 completedBy: 'did:plc:volunteer',
             }),
+            client,
         );
         await expect(
             service.queryFromParamsAsync(
