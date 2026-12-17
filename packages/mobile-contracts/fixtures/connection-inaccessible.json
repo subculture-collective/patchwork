@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "CHAT_PARTICIPANTS_BLOCKED",
+    "message": "The participants cannot chat.",
+    "requestId": "connection-blocked"
+  }
+}
