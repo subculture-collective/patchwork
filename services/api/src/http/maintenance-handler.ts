@@ -1,3 +1,4 @@
+import type { createIdempotentMutation } from './idempotent-mutation.js';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { ZodError } from 'zod';
 import {
@@ -7,7 +8,6 @@ import {
 import type { MaintenanceModeService } from '../maintenance-mode-service.js';
 import type { AuthenticatedRequest } from './authenticated-request.js';
 import { readJsonBody } from './json-body.js';
-import type { IdempotentResponse } from './idempotency-store.js';
 import {
     PublicHttpError,
     writeJsonResponse,
@@ -51,15 +51,7 @@ export const isMaintenanceRoute = (
 export const createMaintenanceHandler = (dependencies: {
     service: MaintenanceModeService;
     authenticate(request: IncomingMessage): Promise<AuthenticatedRequest>;
-    executeIdempotent(
-        request: IncomingMessage,
-        actorDid: string,
-        body: unknown,
-        effect: (
-            body: Record<string, unknown>,
-            key: string,
-        ) => Promise<IdempotentResponse>,
-    ): Promise<IdempotentResponse>;
+    executeIdempotent: ReturnType<typeof createIdempotentMutation>;
 }) => (
     request: IncomingMessage,
     response: ServerResponse,
@@ -92,7 +84,7 @@ export const createMaintenanceHandler = (dependencies: {
                 request,
                 authenticated.principal.did,
                 body,
-                async (command, key) => ({
+                async (command, key, client) => ({
                     statusCode: 200,
                     body: {
                         maintenance:
@@ -101,14 +93,17 @@ export const createMaintenanceHandler = (dependencies: {
                                     authenticated.principal.did,
                                     command,
                                     key,
+                                    undefined, client,
                                 )
                             :   await dependencies.service.resume(
                                     authenticated.principal.did,
                                     key,
+                                    undefined, client,
                                 ),
                     },
                 }),
             );
+            await dependencies.service.refresh();
             writeJsonResponse(response, result.statusCode, result.body);
         } catch (error) {
             if (error instanceof ZodError) {

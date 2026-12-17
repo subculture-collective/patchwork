@@ -23,7 +23,7 @@ const headers = { authorization: 'Bearer member' };
 const connection = {
     connection_id: 'connection-1', offer_id: 'offer-1', request_uri: post.uri,
     requester_did: actor, helper_did: helper, status: 'active', current_status: 'assigned',
-    accepted_at: time, completed_at: null, updated_at: time,
+    accepted_at: time, completed_at: null as string | null, updated_at: time,
 };
 
 const query = vi.fn(async (sql: string, params: unknown[]) => {
@@ -67,7 +67,7 @@ describe('mobile member HTTP contracts', () => {
             offersExpired: 0, connectionsExpired: 0, inboxDeleted: 0, feedbackDeleted: 0,
         });
         const handlers = [
-            createAidPostHandler(authenticate, async () => service, executeIdempotent),
+            createAidPostHandler(authenticate, async () => service, executeIdempotent, { executeRemote: (_, effect) => effect() }),
             createCoordinationHandler({ authenticate, executeIdempotent, service: coordination }),
             createChatHandler({ authenticate, executeIdempotent, service: new DurableChatService(pool) }),
         ];
@@ -117,6 +117,31 @@ describe('mobile member HTTP contracts', () => {
         expect(await response.json()).toEqual(fixture('connection-mine'));
         query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ ...connection, status: 'future' }] });
         expect(await (await fetch(url, { headers })).json()).toMatchObject({ connections: [{ status: 'future' }] });
+    });
+
+    it('returns completed coordination and denies blocked message retries without reading messages', async () => {
+        const completed = '2026-07-10T13:00:00.000Z';
+        query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({
+            rows: [{ ...connection, status: 'completed', completed_at: completed, updated_at: completed }],
+        });
+        expect(await (await fetch(origin + '/coordination/mine', { headers })).json()).toEqual(fixture('connection-closed'));
+        const original = query.getMockImplementation()!;
+        query.mockClear();
+        query.mockImplementation(async (sql, params) => sql.includes('FROM user_blocks')
+            ? { rows: [], rowCount: 1 } : original(sql, params));
+        try {
+            for (const suffix of ['', '&before=2']) {
+                const response = await fetch(origin + '/chat/messages?conversationId=' + conversationId + suffix, { headers });
+                expect(response.status).toBe(409);
+                const body = await response.json() as { error: { requestId: string } };
+                expect(body.error.requestId).toEqual(expect.any(String));
+                body.error.requestId = 'connection-blocked';
+                expect(body).toEqual(fixture('connection-inaccessible'));
+            }
+            expect(query.mock.calls.some(([sql]) => sql.includes('FROM chat_messages m'))).toBe(false);
+        } finally {
+            query.mockImplementation(original);
+        }
     });
 
     it('reads conversations and follows the message cursor to the last page', async () => {

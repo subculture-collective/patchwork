@@ -1,3 +1,4 @@
+import { CommandPool } from './command-pool.js';
 import { type NormalizedFirehoseEvent } from '@patchwork/shared';
 import { Pool, type PoolClient } from 'pg';
 
@@ -105,7 +106,7 @@ const upsertDiscoveryEventsWithClient = async (
 };
 
 export const createPostgresPool = (connectionString: string): Pool => {
-    return new Pool({
+    return new CommandPool({
         connectionString,
         max: 10,
         idleTimeoutMillis: 30_000,

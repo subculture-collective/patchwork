@@ -1,3 +1,4 @@
+import type { PoolClient } from 'pg';
 import { z, ZodError } from 'zod';
 import type { AuthorizationContext } from './authorization-guard.js';
 import type { ReportRepository } from './db/report-repository.js';
@@ -21,6 +22,7 @@ export class ReportService {
     async report(
         body: unknown,
         auth: AuthorizationContext,
+        client?: PoolClient,
     ): Promise<{
         statusCode: number;
         body:
@@ -41,7 +43,7 @@ export class ReportService {
                     new Date(now).getTime() + REPORT_RETENTION_MILLISECONDS,
                 ).toISOString(),
                 createdAt: now,
-            });
+            }, client);
             return {
                 statusCode: result.created ? 201 : 200,
                 body: result,

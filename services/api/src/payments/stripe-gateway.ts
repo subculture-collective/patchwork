@@ -35,6 +35,7 @@ export class StripeApiError extends Error {
 }
 
 export interface StripeCheckoutSession {
+    attemptHash?: string;
     id: string;
     url: string | null;
     status: 'open' | 'complete' | 'expired';
@@ -196,10 +197,12 @@ const parseCheckoutSession = (value: unknown): StripeCheckoutSession => {
     ) invalid();
     const url = record['url'];
     const customer = stripeIdOf(record['customer'], stripeIdPatterns.customer);
+    const attempt = asRecord(record['metadata'])?.['patchwork_attempt'];
     const paymentIntent = stripeIdOf(record['payment_intent'], stripeIdPatterns.paymentIntent);
     const subscription = stripeIdOf(record['subscription'], stripeIdPatterns.subscription);
     return {
         id: id as string,
+        ...(typeof attempt === 'string' && /^[a-f0-9]{64}$/u.test(attempt) ? { attemptHash: attempt } : {}),
         url: typeof url === 'string' && url.startsWith('https://') ? url : null,
         status: status as StripeCheckoutSession['status'],
         paymentStatus: paymentStatus as StripeCheckoutSession['paymentStatus'],

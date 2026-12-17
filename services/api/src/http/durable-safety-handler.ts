@@ -1,3 +1,4 @@
+import type { createIdempotentMutation } from './idempotent-mutation.js';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { AtClientError } from '@patchwork/at-client';
 import type { BlockService } from '../block-service.js';
@@ -10,7 +11,6 @@ import {
 } from './error-response.js';
 import {
     IdempotencyError,
-    type IdempotentResponse,
 } from './idempotency-store.js';
 import { readJsonBody } from './json-body.js';
 
@@ -18,14 +18,7 @@ export interface DurableSafetyHandlerDependencies {
     blockService: BlockService;
     reportService: ReportService;
     authenticate(request: IncomingMessage): Promise<AuthenticatedRequest>;
-    executeIdempotent(
-        request: IncomingMessage,
-        actorDid: string,
-        body: unknown,
-        effect: (
-            commandBody: Record<string, unknown>,
-        ) => Promise<IdempotentResponse>,
-    ): Promise<IdempotentResponse>;
+    executeIdempotent: ReturnType<typeof createIdempotentMutation>;
 }
 
 export const isDurableSafetyRoute = (
@@ -53,15 +46,17 @@ export const createDurableSafetyHandler = (
                     request,
                     authenticated.principal.did,
                     body,
-                    commandBody =>
+                    (commandBody, _key, client) =>
                         requestUrl.pathname === '/blocks' ?
                             dependencies.blockService.block(
                                 commandBody,
                                 authenticated.principal.authorization,
+                                client,
                             )
                         :   dependencies.reportService.report(
                                 commandBody,
                                 authenticated.principal.authorization,
+                                client,
                             ),
                 );
                 writeJsonResponse(response, result.statusCode, result.body);

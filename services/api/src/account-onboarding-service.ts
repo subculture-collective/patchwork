@@ -29,8 +29,8 @@ export const isConsentExemptPath = (pathname: string): boolean =>
 export class AccountOnboardingService {
     constructor(private readonly pool: Pool) {}
 
-    async statusFor(did: string): Promise<Record<string, unknown>> {
-        const result = await this.pool.query<{
+    async statusFor(did: string, client?: PoolClient): Promise<Record<string, unknown>> {
+        const result = await (client ?? this.pool).query<{
             accepted_at: Date | string;
         }>(
             `SELECT accepted_at FROM account_policy_consents
@@ -64,6 +64,7 @@ export class AccountOnboardingService {
         did: string,
         input: unknown,
         acceptedAt = new Date(),
+        client?: PoolClient,
     ): Promise<Record<string, unknown>> {
         const consent = acceptPolicyConsentSchema.safeParse(input);
         if (!consent.success) {
@@ -73,7 +74,7 @@ export class AccountOnboardingService {
                 'Current policy consent and 18+ eligibility are required.',
             );
         }
-        await this.pool.query(
+        await (client ?? this.pool).query(
             `INSERT INTO account_policy_consents (
                 did, policy_version, asserted_18_or_older,
                 accepted_documents, accepted_at
@@ -86,7 +87,7 @@ export class AccountOnboardingService {
                 acceptedAt.toISOString(),
             ],
         );
-        return this.statusFor(did);
+        return this.statusFor(did, client);
     }
 
     async preferencesFor(did: string): Promise<AccountPreferences> {

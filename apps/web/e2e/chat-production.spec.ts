@@ -1,3 +1,7 @@
+import active from '../../../packages/mobile-contracts/fixtures/connection-mine.json' with { type: 'json' };
+import closed from '../../../packages/mobile-contracts/fixtures/connection-closed.json' with { type: 'json' };
+import denied from '../../../packages/mobile-contracts/fixtures/connection-inaccessible.json' with { type: 'json' };
+import history from '../../../packages/mobile-contracts/fixtures/connection-messages.json' with { type: 'json' };
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
@@ -112,9 +116,10 @@ test('production chat preserves a draft while offline and localizes the trust di
 
 
 test('connection and notification links select their own conversation instead of the first conversation', async ({ page }) => {
-    const actor = 'did:plc:context-chat';
-    const targetConnection = '71111111-1111-4111-8111-111111111111';
-    const targetConversation = '71111111-1111-4111-8111-111111111112';
+    const actor = active.connections[0]!.requesterDid;
+    const targetConnection = active.connections[0]!.id;
+    const targetConversation = history.messages[0]!.conversationId;
+    let revoked = false;
     let messageReads: string[] = [];
     const conversation = (id: string, connectionId: string) => ({ id, connectionId, kind: 'direct', roomId: null,
         title: id, status: 'active', version: 1, unreadCount: 0, lastSequence: null, lastReadSequence: 0,
@@ -126,9 +131,9 @@ test('connection and notification links select their own conversation instead of
         if (path === '/auth/session') return respond({ session: { did: actor, expiresAt: '2099-01-01T00:00:00Z' } });
         if (path === '/account/onboarding') return respond({ policyVersion: '2026-07-28', requiredDocuments: [], consentRequired: false, acceptedAt: '2026-09-05T12:00:00Z' });
         if (path === '/groups') return respond({ groups: [], invitations: [], outgoingInvitations: [] });
-        if (path === '/coordination/mine') return respond({ offers: [], connections: [{ id: targetConnection, status: 'active', counterpartDid: 'did:plc:peer' }] });
+        if (path === '/coordination/mine') return respond(revoked ? closed : active);
         if (path === '/chat/conversations') return respond({ conversations: [conversation('other-conversation', 'other-connection'), conversation(targetConversation, targetConnection)] });
-        if (path === '/chat/messages') { messageReads.push(url.searchParams.get('conversationId')!); return respond({ messages: [], nextCursor: null }); }
+        if (path === '/chat/messages') { messageReads.push(url.searchParams.get('conversationId')!); return revoked ? respond(denied, 409) : respond(history); }
         return respond({ error: { code: 'NOT_FOUND' } }, 404);
     });
     for (const query of [`connection=${targetConnection}`, `conversation=${targetConversation}`]) {
@@ -137,6 +142,16 @@ test('connection and notification links select their own conversation instead of
         await expect.poll(() => messageReads.length).toBeGreaterThan(0);
         expect(new Set(messageReads)).toEqual(new Set([targetConversation]));
     }
+    const composer = page.getByRole('textbox', { name: 'Message', exact: true });
+    await expect(page.getByText('On my way.')).toBeVisible();
+    await composer.fill('Private draft');
+    revoked = true;
+    await expect(composer).toHaveCount(0, { timeout: 10000 });
+    await expect(page.getByText('On my way.')).toHaveCount(0);
+    await expect(page.locator('option[value="direct:connection-1"]')).toHaveCount(0);
+    revoked = false;
+    await page.getByRole('button', { name: /other-conversation/ }).click();
+    await expect(composer).toHaveValue('');
     messageReads = [];
     await page.goto('/chat?conversation=unavailable');
     await expect(page.getByRole('button', { name: /other-conversation/ })).toBeVisible();

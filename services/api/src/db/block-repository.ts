@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 
 export interface CreateBlockInput {
     commandId: string;
@@ -15,7 +15,7 @@ export interface CreateBlockResult {
 }
 
 export interface BlockRepository {
-    create(input: CreateBlockInput): Promise<CreateBlockResult>;
+    create(input: CreateBlockInput, client?: PoolClient): Promise<CreateBlockResult>;
     isBlocked(blockerDid: string, subjectDid: string): Promise<boolean>;
     deleteSubject(subjectDid: string, deletedAt: string): Promise<number>;
 }
@@ -23,8 +23,8 @@ export interface BlockRepository {
 export class PostgresBlockRepository implements BlockRepository {
     constructor(private readonly pool: Pool) {}
 
-    async create(input: CreateBlockInput): Promise<CreateBlockResult> {
-        const result = await this.pool.query<{
+    async create(input: CreateBlockInput, client?: PoolClient): Promise<CreateBlockResult> {
+        const result = await (client ?? this.pool).query<{
             block_id: string | number;
             inserted: boolean;
         }>(

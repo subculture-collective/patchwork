@@ -7,10 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AccountPrivacyService } from '../account-privacy-service.js';
 import { authenticateRequest } from './authenticated-request.js';
 import { createAccountPrivacyHandler } from './account-privacy-handler.js';
-import {
-    idempotencyKeyFromRequest,
-    withIdempotencyKey,
-} from './idempotent-request.js';
+import { createIdempotentMutation } from './idempotent-mutation.js';
 import { PostgresIdempotencyExecutor } from './idempotency-store.js';
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -39,24 +36,7 @@ const startServer = async (pool: Pool) => {
                 'patchwork_csrf=; Path=/; Max-Age=0',
             ]);
         },
-        executeIdempotent: (request, actorDid, body, effect) => {
-            const key = idempotencyKeyFromRequest(request);
-            const commandBody = withIdempotencyKey(body, key);
-            const pathname = new URL(
-                request.url ?? '/',
-                'http://localhost',
-            ).pathname;
-            return idempotency.execute(
-                {
-                    actorDid,
-                    method: request.method ?? 'POST',
-                    pathname,
-                    idempotencyKey: key,
-                    body: commandBody,
-                },
-                () => effect(commandBody),
-            );
-        },
+        executeIdempotent: createIdempotentMutation(idempotency, 'commandId'),
     });
     const server = createServer((request, response) => {
         const url = new URL(request.url ?? '/', 'http://localhost');
@@ -75,7 +55,7 @@ const stopServer = async (server: Server) => {
 };
 
 describe('authenticated account privacy HTTP boundary', () => {
-    const pool = new Pool({ connectionString: databaseUrl });
+    const pool = new Pool({ connectionString: databaseUrl, max: 1, connectionTimeoutMillis: 1500 });
 
     beforeAll(async () => {
         for (const migration of [
