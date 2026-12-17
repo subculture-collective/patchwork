@@ -629,13 +629,14 @@ describe('CoordinationService PostgreSQL boundary', () => {
             safe_preview: Record<string, string>;
             context: Record<string, unknown>;
         }>(
-            `SELECT subject_uri, subject_type, priority, reason_codes,
+            `SELECT subject_uri, subject_type, priority, reason_codes, queue_status, report_count, needs_triage,
                     safe_preview, context
              FROM moderation_queue_items
              WHERE latest_reason = 'Outcome feedback flagged for safety review'`,
         );
         expect(queue.rows).toHaveLength(1);
         expect(queue.rows[0]).toMatchObject({
+            queue_status: 'queued', report_count: 1, needs_triage: false,
             subject_type: 'other',
             priority: 'high',
             reason_codes: ['outcome-safety-concern'],

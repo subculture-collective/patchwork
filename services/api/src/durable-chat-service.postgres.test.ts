@@ -81,6 +81,13 @@ describe('DurableChatService PostgreSQL boundary', () => {
             conversationId, messageId: sent.message.id, reason: 'privacy',
         }, new Date('2026-08-05T12:04:00Z'))).resolves.toMatchObject({ report: { status: 'pending' } });
 
+        await pool.query("UPDATE moderation_queue_items SET queue_status='resolved', visibility='delisted'");
+        const report = { conversationId, messageId: sent.message.id, reason: 'privacy' };
+        await restarted.report(helper, report);
+        await restarted.report(helper, { ...report, reason: 'spam' });
+        expect((await pool.query('SELECT report_count,queue_status,visibility,needs_triage FROM moderation_queue_items')).rows)
+            .toEqual([{ report_count: 2, queue_status: 'resolved', visibility: 'delisted', needs_triage: true }]);
+
         const externalArtifacts = JSON.stringify((await pool.query(
             `SELECT title,body,action_url,metadata FROM notification_intents
              UNION ALL SELECT title,summary,action_url,metadata FROM activity_inbox_items`,

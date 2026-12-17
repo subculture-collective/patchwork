@@ -382,11 +382,12 @@ export class SubmissionSafetyService {
                         $7::jsonb, $8::jsonb, 'quarantined', $9, $9, $9
                      )
                      ON CONFLICT (subject_uri) DO UPDATE SET
-                        reasons = EXCLUDED.reasons,
+                        reasons = moderation_queue_items.reasons || EXCLUDED.reasons,
                         latest_reason = EXCLUDED.latest_reason,
                         report_count =
                             moderation_queue_items.report_count + 1,
-                        queue_status = 'queued', visibility = 'suspended',
+                        needs_triage = moderation_queue_items.queue_status = 'resolved'
+                        AND moderation_queue_items.appeal_state NOT IN ('pending','under-review'),
                         priority = EXCLUDED.priority,
                         reason_codes = EXCLUDED.reason_codes,
                         safe_preview = EXCLUDED.safe_preview,

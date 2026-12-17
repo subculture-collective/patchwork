@@ -119,7 +119,7 @@ export const ModeratorConsoleRoute = ({
     const selected = items.find((item) => item.subjectUri === selectedUri);
     const filteredItems = items.filter(
         (item) =>
-            (!statusFilter || item.queueStatus === statusFilter) &&
+            (!statusFilter || item.queueStatus === statusFilter || (statusFilter === 'queued' && item.needsTriage)) &&
             (!priorityFilter ||
                 (item.priority ?? 'normal') === priorityFilter) &&
             (!appealFilter || item.appealState === appealFilter) &&
@@ -447,13 +447,14 @@ export const ModeratorConsoleRoute = ({
                                 </span>
                                 <span className='mt-1 block text-xs uppercase'>
                                     {item.priority ?? 'normal'} ·{' '}
+                                    {item.needsTriage && <strong>{t('moderator.newEvidence')} · </strong>}
                                     {item.subjectType} · {item.queueStatus} ·{' '}
                                     {item.recordOrigin ??
                                         t('moderator.visitorCreated')}
                                 </span>
                                 <span className='mt-2 block text-sm'>
                                     {(
-                                        item.reasonCodes ?? [item.latestReason]
+                                        item.needsTriage || !item.reasonCodes?.length ? [item.latestReason] : item.reasonCodes
                                     ).join(', ')}
                                 </span>
                                 <span className='mt-2 block break-all text-xs text-mh-textMuted'>
@@ -485,6 +486,11 @@ export const ModeratorConsoleRoute = ({
                         />
                     </label>
                     <div className='mt-3 flex flex-wrap gap-2'>
+                        {selected.needsTriage && (
+                            <Button variant='neutral' disabled={isSaving} onClick={() => void applyAction('reopen')}>
+                                {t('moderator.reopen')}
+                            </Button>
+                        )}
                         {selected.visibility !== 'suspended' ? (
                             <Button
                                 variant='neutral'

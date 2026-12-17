@@ -28,6 +28,7 @@ interface QueueRow {
     reasons: string[];
     latest_reason: string;
     report_count: number;
+    needs_triage: boolean;
     queue_status: ModerationQueueItem['queueStatus'];
     visibility: ModerationQueueItem['visibility'];
     appeal_state: ModerationQueueItem['appealState'];
@@ -62,6 +63,7 @@ const toItem = (row: QueueRow): ModerationQueueItem => ({
     reasons: row.reasons,
     latestReason: row.latest_reason,
     reportCount: row.report_count,
+    needsTriage: row.needs_triage,
     queueStatus: row.queue_status,
     visibility: row.visibility,
     appealState: row.appeal_state,
@@ -89,7 +91,7 @@ const toAudit = (row: AuditRow): ModerationAuditRecord => ({
     nextState: row.next_state,
 });
 
-const withTransaction = async <T>(
+export const withTransaction = async <T>(
     pool: Pool,
     work: (client: PoolClient) => Promise<T>,
 ): Promise<T> => {
@@ -178,7 +180,7 @@ export class PostgresModerationAuditStore {
 
             await client.query(
                 `UPDATE moderation_queue_items
-                 SET queue_status = $2, visibility = $3, appeal_state = $4,
+                 SET needs_triage = FALSE, queue_status = $2, visibility = $3, appeal_state = $4,
                      updated_at = $5, lease_owner = NULL, lease_expires_at = NULL,
                      retention_until = $6
                  WHERE subject_uri = $1`,
@@ -213,7 +215,7 @@ export class PostgresModerationAuditStore {
             );
             return {
                 applied: true,
-                item: { ...current, ...next, updatedAt: command.occurredAt },
+                item: { ...current, ...next, needsTriage: false, updatedAt: command.occurredAt },
                 audit,
             };
         });

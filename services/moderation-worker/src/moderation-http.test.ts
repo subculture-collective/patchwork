@@ -40,6 +40,7 @@ describe('moderation HTTP boundary', () => {
             body: JSON.stringify({
                 subjectUri:
                     'at://did:example:http-test/app.patchwork.aid.post/json-body',
+                reportId: 'http-test',
                 reason: 'test-report',
             }),
         });

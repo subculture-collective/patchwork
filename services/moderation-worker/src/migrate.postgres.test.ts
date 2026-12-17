@@ -32,6 +32,7 @@ describe('moderation database migrations', () => {
                 '003_retention_enforcement.sql',
                 '004_submission_safety_and_urgent_events.sql',
                 '005_showcase_moderation_origin.sql',
+                '006_report_triage.sql',
             ],
             skipped: [],
         });
@@ -47,6 +48,7 @@ describe('moderation database migrations', () => {
             'moderation_audit_records',
             'moderation_notification_events',
             'moderation_queue_items',
+            'moderation_report_receipts',
             'moderation_schema_migrations',
             'moderation_submission_reviews',
         ]);
@@ -60,6 +62,7 @@ describe('moderation database migrations', () => {
                 '003_retention_enforcement.sql',
                 '004_submission_safety_and_urgent_events.sql',
                 '005_showcase_moderation_origin.sql',
+                '006_report_triage.sql',
             ],
         });
     });

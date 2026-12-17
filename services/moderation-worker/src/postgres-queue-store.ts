@@ -1,4 +1,9 @@
-import type { ModerationQueueItem } from '@patchwork/shared';
+import { withTransaction } from './postgres-audit-store.js';
+import {
+    buildModerationQueueItem,
+    type EnqueueModerationReviewInput,
+    type ModerationQueueItem,
+} from '@patchwork/shared';
 import type { Pool } from 'pg';
 
 export interface ClaimModerationWorkCommand {
@@ -29,6 +34,7 @@ interface ModerationQueueRow {
     reasons: string[];
     latest_reason: string;
     report_count: number;
+    needs_triage: boolean;
     queue_status: ModerationQueueItem['queueStatus'];
     visibility: ModerationQueueItem['visibility'];
     appeal_state: ModerationQueueItem['appealState'];
@@ -50,6 +56,7 @@ const toItem = (row: ModerationQueueRow): ModerationQueueItem => ({
     reasons: row.reasons,
     latestReason: row.latest_reason,
     reportCount: row.report_count,
+    needsTriage: row.needs_triage,
     queueStatus: row.queue_status,
     visibility: row.visibility,
     appealState: row.appeal_state,
@@ -67,6 +74,63 @@ const toItem = (row: ModerationQueueRow): ModerationQueueItem => ({
 export class PostgresModerationQueueStore {
     constructor(private readonly pool: Pool) {}
 
+    async recordReport(
+        input: EnqueueModerationReviewInput & { reportId: string },
+    ): Promise<ModerationQueueItem> {
+        const initial = buildModerationQueueItem(input);
+        return withTransaction(this.pool, async (client) => {
+            // The unique insert serializes first reports even when no row exists yet.
+            const inserted = await client.query(
+                `INSERT INTO moderation_queue_items
+                    (subject_uri, queue_id, subject_type, reasons, latest_reason, context, created_at, requested_at, updated_at)
+                 VALUES ($1,$2,$3,$4,$5,$6,$7,$7,$7)
+                 ON CONFLICT (subject_uri) DO NOTHING`,
+                [
+                    initial.subjectUri,
+                    initial.queueId,
+                    initial.subjectType,
+                    JSON.stringify(initial.reasons),
+                    initial.latestReason,
+                    initial.context,
+                    initial.requestedAt,
+                ],
+            );
+            const locked = await client.query<ModerationQueueRow>(
+                'SELECT * FROM moderation_queue_items WHERE subject_uri = $1 FOR UPDATE',
+                [initial.subjectUri],
+            );
+            const key = [initial.subjectUri, input.reportId];
+            const receipt = await client.query<{ result: ModerationQueueItem }>(
+                'SELECT result FROM moderation_report_receipts WHERE subject_uri = $1 AND report_id = $2',
+                key,
+            );
+            if (receipt.rows[0]) return receipt.rows[0].result;
+            let item = toItem(locked.rows[0]!);
+            if (!inserted.rowCount) {
+                item = buildModerationQueueItem(input, item);
+                await client.query(
+                    `UPDATE moderation_queue_items SET reasons=$2, latest_reason=$3,
+                        report_count=$4, context=$5, requested_at=$6, updated_at=$6,
+                        needs_triage=$7, retention_until=NULL WHERE subject_uri=$1`,
+                    [
+                        item.subjectUri,
+                        JSON.stringify(item.reasons),
+                        item.latestReason,
+                        item.reportCount,
+                        item.context,
+                        item.requestedAt,
+                        item.needsTriage,
+                    ],
+                );
+            }
+            await client.query(
+                'INSERT INTO moderation_report_receipts (subject_uri, report_id, result) VALUES ($1,$2,$3)',
+                [...key, item],
+            );
+            return item;
+        });
+    }
+
     async enqueue(item: ModerationQueueItem): Promise<void> {
         await this.pool.query(
             `INSERT INTO moderation_queue_items (
@@ -77,22 +141,7 @@ export class PostgresModerationQueueStore {
              ) VALUES (
                 $1, $2, $3, $4::jsonb, $5, $6, $7, $8, $9, $10::jsonb,
                 $11, $12::jsonb, $13::jsonb, $14, $15, $16, $17
-             )
-             ON CONFLICT (subject_uri) DO UPDATE
-             SET reasons = EXCLUDED.reasons,
-                 latest_reason = EXCLUDED.latest_reason,
-                 report_count = EXCLUDED.report_count,
-                 queue_status = EXCLUDED.queue_status,
-                 visibility = EXCLUDED.visibility,
-                 appeal_state = EXCLUDED.appeal_state,
-                 context = EXCLUDED.context,
-                 priority = EXCLUDED.priority,
-                 reason_codes = EXCLUDED.reason_codes,
-                 safe_preview = EXCLUDED.safe_preview,
-                 automated_decision = EXCLUDED.automated_decision,
-                 requested_at = EXCLUDED.requested_at,
-                 updated_at = EXCLUDED.updated_at,
-                 retention_until = NULL`,
+             )`,
             [
                 item.subjectUri,
                 item.queueId,
@@ -134,7 +183,7 @@ export class PostgresModerationQueueStore {
 
     async assertReady(): Promise<void> {
         await this.pool.query(
-            `SELECT queue_id, attempts FROM moderation_queue_items LIMIT 1`,
+            `SELECT queue_id, attempts, needs_triage FROM moderation_queue_items LIMIT 1`,
         );
     }
 

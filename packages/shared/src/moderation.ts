@@ -46,6 +46,7 @@ export type ModerationPolicyAction =
     | 'open-appeal'
     | 'start-appeal-review'
     | 'resolve-appeal-upheld'
+    | 'reopen'
     | 'resolve-appeal-rejected';
 
 export interface ModerationQueueContext {
@@ -61,6 +62,7 @@ export type AutomatedModerationDecision =
     | 'rejected';
 
 export interface ModerationQueueItem {
+    needsTriage?: boolean;
     queueId: string;
     subjectUri: string;
     subjectType: ModerationSubjectType;
@@ -244,6 +246,13 @@ export const applyModerationTransition = (
     };
 
     switch (action) {
+        case 'reopen':
+            if (current.queueStatus !== 'resolved' || !current.needsTriage ||
+                current.appealState === 'pending' || current.appealState === 'under-review') {
+                throw new ModerationPolicyError('INVALID_POLICY_INPUT', 'Only flagged resolved cases can reopen.', { subjectUri: current.subjectUri });
+            }
+            next.queueStatus = 'queued';
+            break;
         case 'delist':
             next.visibility = 'delisted';
             next.queueStatus = 'resolved';
@@ -364,7 +373,8 @@ export const buildModerationQueueItem = (
                     : [...existing.reasons, reason],
             latestReason: reason,
             reportCount: existing.reportCount + 1,
-            queueStatus: 'queued',
+            needsTriage: existing.queueStatus === 'resolved' &&
+                existing.appealState !== 'pending' && existing.appealState !== 'under-review',
             requestedAt,
             updatedAt: requestedAt,
             context: mergeContext(existing.context, input.context ?? {}),
@@ -491,6 +501,7 @@ export class ModerationReviewQueue {
         const updated: ModerationQueueItem = {
             ...current,
             ...nextState,
+            needsTriage: false,
             updatedAt: occurredAt,
         };
 

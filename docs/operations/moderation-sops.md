@@ -24,6 +24,28 @@ For verification-specific appeals, see [verification-appeals.md](./verification-
 Ensure all reported content is reviewed promptly and categorized for
 appropriate action.
 
+### New evidence on existing cases
+
+The inbox marks a resolved case **New evidence** when another report arrives.
+The Queued filter includes these cases. Read the new reason and the audit
+history before acting. To reopen a flagged case, enter an audit reason and
+choose **Reopen case**. This queues the case without changing visibility or
+the previous appeal outcome. Reports during a pending appeal or an appeal
+under review join that review. They do not change its status.
+
+Apply moderation migration 006 before deploying the API and worker. Send a
+stable `reportId` with each `POST /moderation/queue/enqueue` request. Reuse
+it only for retries on the same subject. The worker returns the original
+response while the case exists. Read `/moderation/state` for current status.
+Receipts expire with the case. Chat identifies a repeat by message, reporter
+and reason. Safety reviews use the submission idempotency key. Each escalated
+feedback record has its own subject.
+
+The worker serves HTTP, checks submissions synchronously, records urgent
+notification events and schedules retention. It logs
+`MODERATION_WORKER_CONCURRENCY` but starts no claim, acknowledgement or
+failure loop. Reviewers make policy and appeal decisions.
+
 ### Procedure
 
 1. **Review queue** -- Open the moderation console at `/moderation`. The queue
