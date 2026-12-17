@@ -58,12 +58,15 @@ export function MyRequests() {
                 {item.postType === 'offer' && <Badge tone='success'>{t('labels.offer')}</Badge>}
                 <h2 className='font-heading text-xl font-bold'>{item.title}</h2>
                 <p className='mt-2'>{t(`labels.${item.status}`)}</p>
-                <p className='mt-2 text-sm text-mh-textMuted'>{t(item.publication === 'pending' ? 'myRequests.pending' : 'myRequests.published')}</p>
+                <p className='mt-2 text-sm text-mh-textMuted'>{t(item.publicationState === 'conflict' ? 'myRequests.conflict'
+                    : item.publicationState === 'failed' ? 'myRequests.failed'
+                    : item.publicationState === 'sync_pending' ? 'myRequests.syncPending'
+                    : item.publication === 'pending' ? 'myRequests.pending' : 'myRequests.published')}</p>
                 <div className='mt-3 flex flex-wrap gap-4'>
                     {item.publication === 'projected' && <a className='underline' href={`/requests/view?uri=${encodeURIComponent(item.uri)}`}>{t('myRequests.view')}</a>}
                     <a className='underline' href={`/inbox?uri=${encodeURIComponent(item.uri)}#request-offers`}>{t(item.postType === 'offer' ? 'offers.reviewAsks' : 'handoff.reviewOffers')}</a>
                 </div>
-                {session && <RequestLifecycleActions record={{ aidPostUri: item.uri, recipientDid: session.did,
+                {session && !error && <RequestLifecycleActions record={{ aidPostUri: item.uri, recipientDid: session.did,
                     cid: item.sourceCid ?? undefined, card: { title: item.title } }} onRefresh={() => void load()} />}
             </li>)}
         </ul>

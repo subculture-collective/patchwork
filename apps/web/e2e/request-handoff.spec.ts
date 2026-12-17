@@ -98,7 +98,7 @@ test('saved requests survive delayed discovery, paginate, and recover independen
     await expect(mine.getByRole('heading', { name: 'Groceries this afternoon' })).toBeVisible();
     unavailable = true;
     await mine.getByRole('button', { name: 'Refresh', exact: true }).click();
-    await expect(mine.getByRole('alert')).toHaveText('Your requests could not be refreshed. Try again.');
+    await expect(mine.getByRole('alert')).toHaveText('Could not refresh. Results may be stale. Reconnect and refresh to make changes.');
     await expect(mine.getByRole('heading', { name: 'Groceries this afternoon' })).toBeVisible();
     unavailable = false; published = true;
     await mine.getByRole('button', { name: 'Refresh', exact: true }).click();

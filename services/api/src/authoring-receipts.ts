@@ -54,23 +54,24 @@ export class AuthoringReceiptService {
         if (!Number.isSafeInteger(page) || page < 1 || page > 10000) throw new PublicHttpError(400, 'INVALID_QUERY', 'Invalid request page.');
         const uri = params.get('uri');
         const result = await this.pool.query<{
+            sync_state: string | null; sync_error: string | null;
             total: string; uri: string | null; title: string | null; status: string | null;
             source_cid: string | null; projected_cid: string | null; source_written_at: Date | null; post_type: 'request' | 'offer' | null;
         }>(`WITH owned AS (
             SELECT r.post_uri AS uri, r.title, COALESCE(w.current_status, r.public_status) AS status,
-                r.source_cid, CASE WHEN w.public_sync_state IN ('pending', 'failed') THEN NULL ELSE p.cid END AS projected_cid, r.source_written_at,
-                COALESCE(p.post_type, w.post_type) AS post_type
+                r.source_cid, p.cid AS projected_cid, r.source_written_at,
+                COALESCE(p.post_type, w.post_type) AS post_type, w.public_sync_state AS sync_state, w.public_sync_error_code AS sync_error
             FROM aid_authoring_receipts r
             LEFT JOIN request_workflows w ON w.post_uri = r.post_uri
             LEFT JOIN indexer_aid_post_projections p ON p.uri = r.post_uri
             WHERE r.owner_did = $1 AND r.deleted_at IS NULL AND r.retention_until > NOW()
             UNION ALL
-            SELECT p.uri, p.title, COALESCE(w.current_status, p.status), p.cid, p.cid, p.record_updated_at, p.post_type
+            SELECT p.uri, p.title, COALESCE(w.current_status, p.status), p.cid, p.cid, p.record_updated_at, p.post_type, w.public_sync_state, w.public_sync_error_code
             FROM indexer_aid_post_projections p LEFT JOIN request_workflows w ON w.post_uri = p.uri
             WHERE split_part(p.uri, '/', 3) = $1
                 AND NOT EXISTS (SELECT 1 FROM aid_authoring_receipts r WHERE r.post_uri = p.uri)
             UNION ALL
-            SELECT w.post_uri, CASE w.post_type WHEN 'offer' THEN 'Offer' ELSE 'Request' END, w.current_status, w.public_cid, NULL, w.updated_at, w.post_type
+            SELECT w.post_uri, CASE w.post_type WHEN 'offer' THEN 'Offer' ELSE 'Request' END, w.current_status, w.public_cid, NULL, w.updated_at, w.post_type, w.public_sync_state, w.public_sync_error_code
             FROM request_workflows w
             WHERE w.requester_did = $1 AND (w.retention_until IS NULL OR w.retention_until > NOW())
                 AND NOT EXISTS (SELECT 1 FROM aid_authoring_receipts r WHERE r.post_uri = w.post_uri)
@@ -84,7 +85,11 @@ export class AuthoringReceiptService {
             requests: result.rows.filter(row => row.uri).map(row => ({
                 uri: row.uri!, title: row.title!, status: row.status!, postType: row.post_type ?? 'request', sourceCid: row.source_cid,
                 sourceWrittenAt: row.source_written_at?.toISOString(),
-                publication: row.source_cid && row.source_cid === row.projected_cid ? 'projected' as const : 'pending' as const,
+                publicationState: row.sync_state === 'failed'
+                    ? (row.sync_error === 'REVISION_CONFLICT' ? 'conflict' : 'failed')
+                    : row.sync_state === 'pending' ? 'sync_pending'
+                    : row.source_cid && row.source_cid === row.projected_cid ? 'projected' : 'indexing',
+                publication: !['failed', 'pending'].includes(row.sync_state ?? '') && row.source_cid && row.source_cid === row.projected_cid ? 'projected' as const : 'pending' as const,
             })),
         };
     }

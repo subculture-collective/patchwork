@@ -18,6 +18,7 @@ import {
     disableNotificationEmailViaApi,
     deleteAtVolunteerProfileViaApi,
     deleteAtDirectoryResourceViaApi,
+    fetchAccountRequestsViaApi,
     fetchAccountOnboardingViaApi,
     fetchAccountPreferencesViaApi,
     fetchDirectoryCardsFromApi,
@@ -113,6 +114,19 @@ describe('api client', () => {
         [['one'], ['one', 'two', 'two'], ['one', 'two']],
     ])('dedupes discovery page appends (%o + %o)', (current, page, expected) => {
         expect(appendDedupedPage(current, page, (value) => value)).toEqual(expected);
+    });
+
+    it('reads owner conflict state and makes only GET requests when offline', async () => {
+        const item = { uri: 'at://did:plc:owner/app.patchwork.aid.post/key', title: 'Food',
+            status: 'open', sourceCid: 'cid', sourceWrittenAt: '2026-07-10T12:00:00Z',
+            publication: 'pending', publicationState: 'conflict' };
+        const fetchMock = vi.fn<typeof fetch>().mockResolvedValueOnce(createJsonResponse({
+            requests: [item], page: 1, pageSize: 20, total: 1, hasNextPage: false,
+        })).mockRejectedValue(new TypeError('offline'));
+        globalThis.fetch = fetchMock;
+        expect(await fetchAccountRequestsViaApi()).toMatchObject({ ok: true, data: { items: [item] } });
+        expect(await fetchAccountRequestsViaApi()).toMatchObject({ ok: false });
+        expect(fetchMock.mock.calls.map(([, options]) => options?.method ?? 'GET')).toEqual(['GET', 'GET']);
     });
 
     it('exports the authenticated account without putting identity in the request', async () => {
