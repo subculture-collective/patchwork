@@ -325,6 +325,53 @@ describe('durable notification outbox', () => {
         ).size).toBe(2);
     });
 
+    async function verifyAddress(address = 'owner@example.test') {
+        await service.requestEmailVerification(ownerDid, address);
+        const link = email.sends.pop()!.text.match(/https:\/\/\S+/u)![0];
+        expect(await service.confirmEmail(ownerDid, new URL(link).searchParams.get('emailToken')!)).toBe(true);
+    }
+
+    const enqueue = () => pool.query(`SELECT patchwork_enqueue_notification(
+        $1, 'lifecycle_changed', 'Request updated', 'Open Patchwork.',
+        'normal', '/inbox', '{}'::jsonb, $2, NOW())`, [ownerDid, randomUUID()]);
+
+    const subscribe = () => service.registerPush(ownerDid, {
+        endpoint: 'https://push.example.test/subscription/version',
+        p256dh: 'p256dh-public-key-material',
+        auth: 'auth-secret-material',
+    });
+
+    it.each(['replacement', 'disabled', 'revoked', 'preferences'])(
+        'skips stale deliveries after %s and sends fresh intents', async change => {
+            if (change === 'revoked') await subscribe();
+            else await verifyAddress();
+            await enqueue();
+            await service.materializeChannels();
+            if (change === 'replacement') {
+                await verifyAddress('new@example.test');
+            } else {
+                const provider = change === 'revoked' ? push : email;
+                provider.results.push({ accepted: false, retryable: true, errorCode: 'timeout' });
+                await service.runDeliverySweep();
+                expect(provider.sends.splice(0)).toHaveLength(1);
+                await pool.query('UPDATE notification_delivery_attempts SET next_attempt_at = NOW()');
+                if (change === 'disabled') await service.disableEmail(ownerDid);
+                if (change === 'revoked') await service.revokePush(ownerDid);
+                if (change === 'preferences') await pool.query(`UPDATE account_preferences SET notifications = notifications || '{"email":false}'::jsonb`);
+            }
+            await service.runDeliverySweep();
+            expect(email.sends.length + push.sends.length).toBe(0);
+            expect((await pool.query('SELECT status, last_error_code FROM notification_delivery_attempts')).rows)
+                .toEqual([{ status: 'skipped', last_error_code: 'target-ineligible' }]);
+            if (change === 'disabled') await verifyAddress();
+            if (change === 'revoked') await subscribe();
+            if (change === 'preferences') await pool.query(`UPDATE account_preferences SET notifications = notifications || '{"email":true}'::jsonb`);
+            await enqueue();
+            expect(await service.runDeliverySweep()).toMatchObject({ delivered: 1 });
+            expect(email.sends.length + push.sends.length).toBe(1);
+        },
+    );
+
     it('holds ambiguous email retries beyond the provider idempotency window', async () => {
         await service.requestEmailVerification(ownerDid, 'owner@example.test');
         const link = email.sends[0]!.text.match(/https:\/\/\S+/u)![0];

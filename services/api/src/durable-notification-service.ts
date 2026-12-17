@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import type { Pool, PoolClient } from 'pg';
+import type { Pool } from 'pg';
 import webpush from 'web-push';
 import {
     NOTIFICATION_FILTERS,
@@ -63,6 +63,8 @@ interface NotificationRow {
 }
 
 interface DeliveryRow {
+    target_version: string | null;
+    eligible: boolean;
     delivery_id: string;
     notification_id: string;
     channel: 'email' | 'push';
@@ -825,12 +827,9 @@ export class DurableNotificationService {
             const intents = await client.query<{
                 notification_id: string;
                 recipient_did: string;
-                notifications: unknown;
             }>(
-                `SELECT n.notification_id, n.recipient_did, p.notifications
+                `SELECT n.notification_id, n.recipient_did
                    FROM notification_intents n
-                   LEFT JOIN account_preferences p
-                     ON p.did = n.recipient_did
                   WHERE n.channels_materialized_at IS NULL
                   ORDER BY n.created_at, n.notification_id
                   FOR UPDATE OF n SKIP LOCKED
@@ -838,42 +837,22 @@ export class DurableNotificationService {
                 [batchSize],
             );
             for (const intent of intents.rows) {
-                const preferences = this.parsePreferences(intent.notifications);
-                if (preferences.email && this.providers.email) {
-                    const targets = await client.query<{ endpoint_id: string }>(
-                        `SELECT endpoint_id
-                           FROM notification_email_endpoints
-                          WHERE owner_did = $1 AND verified_at IS NOT NULL
-                            AND disabled_at IS NULL`,
-                        [intent.recipient_did],
-                    );
-                    for (const target of targets.rows) {
-                        await this.insertDelivery(
-                            client,
-                            intent.notification_id,
-                            'email',
-                            target.endpoint_id,
-                        );
-                    }
-                }
-                if (preferences.push && this.providers.push) {
-                    const targets = await client.query<{
-                        subscription_id: string;
-                    }>(
-                        `SELECT subscription_id
-                           FROM notification_push_subscriptions
-                          WHERE owner_did = $1 AND revoked_at IS NULL`,
-                        [intent.recipient_did],
-                    );
-                    for (const target of targets.rows) {
-                        await this.insertDelivery(
-                            client,
-                            intent.notification_id,
-                            'push',
-                            target.subscription_id,
-                        );
-                    }
-                }
+                await client.query(
+                    `INSERT INTO notification_delivery_attempts (
+                        delivery_id, notification_id, channel, target_id, target_version,
+                        provider_idempotency_key, status, attempt_count,
+                        next_attempt_at, created_at, updated_at
+                     )
+                     SELECT gen_random_uuid(), $1::uuid, channel, target_id, target_version,
+                            $1::text || ':' || channel || ':' || target_id::text,
+                            'pending', 0, NOW(), NOW(), NOW()
+                       FROM eligible_notification_targets
+                      WHERE owner_did = $2 AND ((channel = 'email' AND $3)
+                                           OR (channel = 'push' AND $4))
+                     ON CONFLICT (notification_id, channel, target_id) DO NOTHING`,
+                    [intent.notification_id, intent.recipient_did,
+                        Boolean(this.providers.email), Boolean(this.providers.push)],
+                );
                 await client.query(
                     `UPDATE notification_intents
                         SET channels_materialized_at = NOW(), updated_at = NOW()
@@ -993,6 +972,7 @@ export class DurableNotificationService {
                  RETURNING d.*
              )
              SELECT c.delivery_id, c.notification_id, c.channel, c.target_id,
+                    c.target_version, t.target_id IS NOT NULL AS eligible,
                     c.provider_idempotency_key, c.attempt_count, c.created_at,
                     n.title, n.body, n.action_url, n.notification_type,
                     COALESCE(pref.language, 'en') AS language,
@@ -1003,6 +983,9 @@ export class DurableNotificationService {
                  ON n.notification_id = c.notification_id
                LEFT JOIN account_preferences pref
                  ON pref.did = n.recipient_did
+               LEFT JOIN eligible_notification_targets t
+                 ON t.owner_did = n.recipient_did AND t.channel = c.channel
+                AND t.target_id = c.target_id AND t.target_version = c.target_version
                LEFT JOIN notification_email_endpoints e
                  ON c.channel = 'email' AND e.endpoint_id = c.target_id
                LEFT JOIN notification_push_subscriptions p
@@ -1012,6 +995,16 @@ export class DurableNotificationService {
         let delivered = 0;
         let failed = 0;
         for (const delivery of claimed.rows) {
+            if (!delivery.eligible) {
+                await this.pool.query(
+                    `UPDATE notification_delivery_attempts
+                        SET status = 'skipped', locked_at = NULL,
+                            last_error_code = 'target-ineligible', updated_at = NOW()
+                      WHERE delivery_id = $1`,
+                    [delivery.delivery_id],
+                );
+                continue;
+            }
             const retryWindow = delivery.channel === 'email'
                 ? this.providers.email?.retryWindowMs : undefined;
             const retryExpired = retryWindow !== undefined && delivery.attempt_count > 1 &&
@@ -1092,8 +1085,9 @@ export class DurableNotificationService {
             const delivery = await client.query<{
                 delivery_id: string;
                 target_id: string;
+                target_version: string | null;
             }>(
-                `SELECT delivery_id, target_id
+                `SELECT delivery_id, target_id, target_version
                    FROM notification_delivery_attempts
                   WHERE channel = $1 AND provider_message_id = $2
                   FOR UPDATE`,
@@ -1118,8 +1112,8 @@ export class DurableNotificationService {
                         `UPDATE notification_email_endpoints
                             SET disabled_at = NOW(),
                                 updated_at = NOW()
-                          WHERE endpoint_id = $1`,
-                        [row.target_id],
+                          WHERE endpoint_id = $1 AND target_version = $2`,
+                        [row.target_id, row.target_version],
                     );
                 } else {
                     await client.query(
@@ -1127,8 +1121,8 @@ export class DurableNotificationService {
                             SET revoked_at = NOW(),
                                 invalid_reason_code = $2,
                                 updated_at = NOW()
-                          WHERE subscription_id = $1`,
-                        [row.target_id, input.event],
+                          WHERE subscription_id = $1 AND target_version = $3`,
+                        [row.target_id, input.event, row.target_version],
                     );
                 }
                 await client.query(
@@ -1238,27 +1232,6 @@ export class DurableNotificationService {
         };
     }
 
-    private async insertDelivery(
-        client: PoolClient,
-        notificationId: string,
-        channel: 'email' | 'push',
-        targetId: string,
-    ) {
-        await client.query(
-            `INSERT INTO notification_delivery_attempts (
-                delivery_id, notification_id, channel, target_id,
-                provider_idempotency_key, status, attempt_count,
-                next_attempt_at, created_at, updated_at
-             ) VALUES (
-                gen_random_uuid(), $1::uuid, $2::text, $3::uuid,
-                $1::text || ':' || $2::text || ':' || $3::text,
-                'pending', 0, NOW(), NOW(), NOW()
-             )
-             ON CONFLICT (notification_id, channel, target_id) DO NOTHING`,
-            [notificationId, channel, targetId],
-        );
-    }
-
     private async deliver(
         delivery: DeliveryRow,
     ): Promise<DeliveryProviderResult> {
@@ -1312,8 +1285,8 @@ export class DurableNotificationService {
             await this.pool.query(
                 `UPDATE notification_email_endpoints
                     SET disabled_at = NOW(), updated_at = NOW()
-                  WHERE endpoint_id = $1`,
-                [delivery.target_id],
+                  WHERE endpoint_id = $1 AND target_version = $2`,
+                [delivery.target_id, delivery.target_version],
             );
             return;
         }
@@ -1321,8 +1294,8 @@ export class DurableNotificationService {
             `UPDATE notification_push_subscriptions
                 SET revoked_at = NOW(), invalid_reason_code = $2,
                     updated_at = NOW()
-              WHERE subscription_id = $1`,
-            [delivery.target_id, errorCode ?? 'invalid-subscription'],
+              WHERE subscription_id = $1 AND target_version = $3`,
+            [delivery.target_id, errorCode ?? 'invalid-subscription', delivery.target_version],
         );
     }
 }
