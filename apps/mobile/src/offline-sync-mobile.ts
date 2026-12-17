@@ -13,7 +13,7 @@ import {
     type SyncAction,
     type SyncQueueItem,
     type MobileAppConfig,
-} from '@patchwork/shared';
+} from '@patchwork/shared/client';
 
 // ---------------------------------------------------------------------------
 // Mobile sync state

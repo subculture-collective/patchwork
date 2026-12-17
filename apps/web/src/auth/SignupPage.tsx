@@ -9,7 +9,7 @@ import {
 import {
     CURRENT_POLICY_VERSION,
     requiredPolicyDocuments,
-} from '@patchwork/shared';
+} from '@patchwork/shared/client';
 import { useLocale } from '../i18n';
 
 const safeReturnTo = (): string => {

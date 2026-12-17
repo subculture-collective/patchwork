@@ -1,4 +1,4 @@
-import { mapAidCategoryToDirectoryCategories } from '@patchwork/shared';
+import { mapAidCategoryToDirectoryCategories } from '@patchwork/shared/client';
 import {
     type DiscoveryFilterState,
     type SharedAidDiscoveryQuery,
@@ -37,7 +37,7 @@ export interface ResourceDirectoryCard {
         precisionMeters: number;
         areaLabel?: string;
     };
-    serviceProfile?: import('@patchwork/shared').ResourceProfile;
+    serviceProfile?: import('@patchwork/shared/client').ResourceProfile;
     serviceProfileRevision?: number;
     openHours?: string;
     eligibilityNotes?: string;

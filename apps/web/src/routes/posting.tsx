@@ -21,7 +21,7 @@ import { SegmentedControl } from '../components/SegmentedControl';
 import { Surface } from '../components/Surface';
 import { queryAidPostLifecycleViaApi, uploadPrivateAttachmentViaApi } from '../features/api-client';
 import { useLocale } from '../i18n';
-import { PUBLIC_MIN_PRECISION_KM } from '@patchwork/shared';
+import { PUBLIC_MIN_PRECISION_KM } from '@patchwork/shared/client';
 import { type FeedRecordEnvelope } from '../features/discovery-runtime';
 import {
     type AppRoute,

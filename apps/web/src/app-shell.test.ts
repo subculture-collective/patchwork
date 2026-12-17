@@ -4,7 +4,7 @@ import {
     isPublicRoute,
     publicRoutes,
 } from './app-shell.js';
-import type { PlatformRole } from '@patchwork/shared';
+import type { PlatformRole } from '@patchwork/shared/client';
 
 describe('app-shell route visibility', () => {
     describe('isPublicRoute', () => {

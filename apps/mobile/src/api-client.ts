@@ -14,7 +14,7 @@ import type {
     MobileAppConfig,
     MobileDeviceInfo,
     ServiceHealth,
-} from '@patchwork/shared';
+} from '@patchwork/shared/client';
 
 // ---------------------------------------------------------------------------
 // Config

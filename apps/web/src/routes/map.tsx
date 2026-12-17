@@ -1,4 +1,4 @@
-import type { DiscoveryMapAggregates } from '@patchwork/shared';
+import type { DiscoveryMapAggregates } from '@patchwork/shared/client';
 import type { DiscoveryFilterState } from '../discovery-filters';
 import type { ResourceDirectoryCard } from '../resource-directory-ux';
 import type { MapTriageAction } from '../map-ux';

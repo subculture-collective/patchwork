@@ -1,7 +1,7 @@
 import { publicPageMeta, updatePageMetadata } from '../seo';
 import { RequestDetail } from './request-detail';
 import { MyRequests } from './my-requests';
-import type { DiscoveryMapAggregates } from '@patchwork/shared';
+import type { DiscoveryMapAggregates } from '@patchwork/shared/client';
 import {
     useEffect,
     useMemo,

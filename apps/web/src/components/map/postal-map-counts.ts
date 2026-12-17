@@ -1,5 +1,5 @@
 import {lookupCountyArea,lookupPostalArea} from '@patchwork/at-lexicons';
-import type {DiscoveryMapAggregates} from '@patchwork/shared';
+import type {DiscoveryMapAggregates} from '@patchwork/shared/client';
 
 export function postalMapCounts(cells:DiscoveryMapAggregates['cells'],level:'state'|'county'|'zip') {
     const states=new Set<string>();

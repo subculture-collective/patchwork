@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { leafletLayer } from 'protomaps-leaflet';
 import { basemapTheme } from './basemap-theme';
-import type { ResourceMapCell } from '@patchwork/shared';
+import type { ResourceMapCell } from '@patchwork/shared/client';
 import type { DiscoveryFilterState } from '../../discovery-filters';
 import { fetchResourceMapViaApi } from '../../features/api-client';
 import { resolveMapTileUrl } from '../../config';

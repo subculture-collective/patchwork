@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react';
-import type { VerificationTier } from '@patchwork/shared';
+import type { VerificationTier } from '@patchwork/shared/client';
 import { useLocale } from '../i18n';
 
 // ---------------------------------------------------------------------------

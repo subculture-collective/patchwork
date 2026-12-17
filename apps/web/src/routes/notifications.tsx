@@ -24,7 +24,7 @@ import {
     updateAccountPreferencesViaApi,
 } from '../features/api-client';
 import { useLocale } from '../i18n';
-import { type Notification as DurableNotification, type NotificationFilter } from '@patchwork/shared';
+import { type Notification as DurableNotification, type NotificationFilter } from '@patchwork/shared/client';
 import { Surface } from '../components/Surface';
 import { PageHeader } from '../components/PageHeader';
 

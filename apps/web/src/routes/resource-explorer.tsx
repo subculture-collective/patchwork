@@ -2,7 +2,7 @@ import { SaveSearchButton } from '../features/saved-discovery';
 import { MapErrorBoundary } from '../components/map/MapErrorBoundary';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { lookupPostalArea } from '@patchwork/at-lexicons';
-import { resourceServices, resourcePrograms, type ResourceService } from '@patchwork/shared';
+import { resourceServices, resourcePrograms, type ResourceService } from '@patchwork/shared/client';
 import { directoryCategories, type DiscoveryFilterState } from '../discovery-filters';
 import { currentExactPublicAddress, type ResourceDetail, type ResourceDirectoryCard } from '../resource-directory-ux';
 import { appendDedupedPage, fetchMapResourcePageFromApi, fetchResourceViaApi } from '../features/api-client';

@@ -1,4 +1,4 @@
-import type { ResourceMapCell } from '@patchwork/shared';
+import type { ResourceMapCell } from '@patchwork/shared/client';
 
 /** Merge nearby server cells in screen space without dropping their counts. */
 export function separateResourceClusters(
