@@ -36,6 +36,7 @@ describe('durable notification HTTP boundary', () => {
     beforeAll(async () => {
         const handler = createNotificationHandler({
             service,
+            executor: { execute: (_command, effect) => effect({} as import('pg').PoolClient) },
             providerFeedbackToken: 'provider-feedback-secret',
             emailProviderKind: 'brevo',
             authenticate: async () => ({
@@ -140,7 +141,7 @@ describe('durable notification HTTP boundary', () => {
             p256dh: 'p256dh-public-key-material',
             auth: 'auth-secret-material',
             userAgent: 'test-browser',
-        });
+        }, expect.any(Date), {});
     });
 
     it('normalizes native Brevo feedback without trusting its recipient', async () => {

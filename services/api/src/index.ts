@@ -932,6 +932,7 @@ const buildHttpServer = async (
     const notificationHandler =
         authenticateApiRequest && notificationService ?
             createNotificationHandler({
+                executor: idempotencyExecutor,
                 service: notificationService,
                 authenticate: authenticateApiRequest,
                 providerFeedbackToken:

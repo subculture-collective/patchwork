@@ -44,7 +44,7 @@ describe('account onboarding HTTP boundary', () => {
             _did,
             body,
             effect,
-        ) => effect(body as Record<string, unknown>, 'key'),
+        ) => effect(body as Record<string, unknown>, 'key', {} as import('pg').PoolClient),
     });
     let server: ReturnType<typeof createServer>;
 
@@ -123,6 +123,8 @@ describe('account onboarding HTTP boundary', () => {
         expect(updatePreferences).toHaveBeenCalledWith(
             'did:plc:session-owner',
             defaultAccountPreferences,
+            undefined,
+            {},
         );
     });
 });

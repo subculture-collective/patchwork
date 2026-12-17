@@ -1,3 +1,4 @@
+import { PostgresIdempotencyExecutor } from './http/idempotency-store.js';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
@@ -64,7 +65,7 @@ class FakePushProvider implements PushProvider {
 }
 
 describe('durable notification outbox', () => {
-    const pool = new Pool({ connectionString: databaseUrl });
+    const pool = new Pool({ connectionString: databaseUrl, max: 1, connectionTimeoutMillis: 2000 });
     let email: FakeEmailProvider;
     let push: FakePushProvider;
     let service: DurableNotificationService;
@@ -339,6 +340,40 @@ describe('durable notification outbox', () => {
         endpoint: 'https://push.example.test/subscription/version',
         p256dh: 'p256dh-public-key-material',
         auth: 'auth-secret-material',
+    });
+
+    it('rolls back revocation on receipt failure and replays only for its owner', async () => {
+        await subscribe();
+        await pool.query(
+            `INSERT INTO notification_push_subscriptions
+                (owner_did, endpoint, p256dh, auth_secret, created_at, updated_at)
+             VALUES ($1, 'https://push.example.test/other', 'other-public-key-material', 'other-auth', NOW(), NOW())`,
+            [helperDid],
+        );
+        const executor = new PostgresIdempotencyExecutor(pool);
+        const command = {
+            actorDid: ownerDid, method: 'DELETE', pathname: '/notifications/push',
+            idempotencyKey: randomUUID(), body: {},
+        };
+        const revoke = (interrupt = false) => executor.execute(command, async client => {
+            const revoked = await service.revokePush(ownerDid, undefined, client);
+            if (interrupt) {
+                await client.query(`
+                    CREATE FUNCTION pg_temp.fail_receipt() RETURNS trigger LANGUAGE plpgsql AS
+                    $$ BEGIN RAISE EXCEPTION 'receipt interrupted'; END $$;
+                    CREATE TRIGGER interrupt_receipt BEFORE UPDATE ON http_idempotency_commands
+                    FOR EACH ROW EXECUTE FUNCTION pg_temp.fail_receipt()`);
+            }
+            return { statusCode: 200, body: { revoked } };
+        });
+        await expect(revoke(true)).rejects.toThrow('receipt interrupted');
+        expect((await pool.query('SELECT 1 FROM notification_push_subscriptions WHERE revoked_at IS NULL')).rowCount).toBe(2);
+        expect((await pool.query('SELECT 1 FROM http_idempotency_commands WHERE idempotency_key = $1', [command.idempotencyKey])).rowCount).toBe(0);
+        const result = await revoke();
+        expect(result).toEqual({ statusCode: 200, body: { revoked: 1 } });
+        expect(await revoke()).toEqual(result);
+        expect((await pool.query('SELECT owner_did FROM notification_push_subscriptions WHERE revoked_at IS NULL')).rows)
+            .toEqual([{ owner_did: helperDid }]);
     });
 
     it.each(['replacement', 'disabled', 'revoked', 'preferences'])(

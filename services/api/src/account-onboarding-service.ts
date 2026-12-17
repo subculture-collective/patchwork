@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import {
     CURRENT_POLICY_VERSION,
     acceptPolicyConsentSchema,
@@ -110,6 +110,7 @@ export class AccountOnboardingService {
         did: string,
         input: unknown,
         changedAt = new Date(),
+        transaction?: PoolClient,
     ): Promise<AccountPreferences> {
         const preferences = accountPreferenceSchema.safeParse(input);
         if (!preferences.success) {
@@ -119,9 +120,9 @@ export class AccountOnboardingService {
                 'The account preferences are invalid.',
             );
         }
-        const client = await this.pool.connect();
+        const client = transaction ?? await this.pool.connect();
         try {
-            await client.query('BEGIN');
+            if (!transaction) await client.query('BEGIN');
             const previous = await client.query<{
                 privacy: string;
                 notifications: unknown;
@@ -172,13 +173,13 @@ export class AccountOnboardingService {
                     changedAt.toISOString(),
                 ],
             );
-            await client.query('COMMIT');
+            if (!transaction) await client.query('COMMIT');
             return preferences.data;
         } catch (error) {
-            await client.query('ROLLBACK');
+            if (!transaction) await client.query('ROLLBACK');
             throw error;
         } finally {
-            client.release();
+            if (!transaction) client.release();
         }
     }
 }
