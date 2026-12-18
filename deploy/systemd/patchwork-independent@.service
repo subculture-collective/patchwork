@@ -1,0 +1,10 @@
+[Unit]
+Description=Patchwork encrypted recovery %i
+After=network-online.target
+
+[Service]
+Type=oneshot
+UMask=0077
+Nice=10
+TimeoutStartSec=8min
+ExecStart=/usr/local/lib/patchwork-recovery/pull-recovery-bundle.sh %i

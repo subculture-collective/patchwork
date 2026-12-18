@@ -15,6 +15,9 @@ if [[ "$1" == inspect ]]; then
 fi
 if [[ "$1" == compose ]]; then
     printf '%s\n' "$*" >> "$DOCKER_CALLS"
+    if [[ -n "${FAKE_REFUSE:-}" && "$*" == *"$FAKE_REFUSE"* ]]; then
+        exit 47
+    fi
     if [[ " $* " == *' pull '* && -n "${FAKE_PULL_COUNTER:-}" ]]; then
         count=0
         [[ ! -r "$FAKE_PULL_COUNTER" ]] || read -r count < "$FAKE_PULL_COUNTER"
@@ -144,3 +147,23 @@ fi
 [[ $(cat "$FAKE_PULL_COUNTER") -eq 3 && ! -e "$PATCHWORK_DEPLOY_RUNTIME_CHANGE_MARKER" ]]
 if grep -Eq ' (up|run|stop) ' "$DOCKER_CALLS"; then exit 1; fi
 cmp -s "$tmpdir/before.json" "$tmpdir/state/current-artifact-digests.json"
+
+# Migration refusal must precede runtime changes. A readiness refusal after
+# startup must signal rollback while preserving the last verified manifest.
+manifest "$old_sha" "$tmpdir/candidate.json"
+for reject in patchwork-api-migrations patchwork-indexer-migrations patchwork-moderation-migrations 4000/health/ready; do
+    : > "$DOCKER_CALLS"
+    if FAKE_REVISION="$old_sha" FAKE_REFUSE="$reject" bash "$repo_root/scripts/deploy-staging-digests.sh" \
+        "$tmpdir/candidate.json" "$tmpdir/env" "$tmpdir/compose.yml" >/dev/null 2>&1; then
+        exit 1
+    fi
+    grep -Fq "$reject" "$DOCKER_CALLS"
+    cmp -s "$tmpdir/before.json" "$tmpdir/state/current-artifact-digests.json"
+    sha256sum -c "$tmpdir/state/current-artifact-digests.json.sha256" >/dev/null
+    if [[ "$reject" == */health/ready ]]; then
+        [[ -e "$PATCHWORK_DEPLOY_RUNTIME_CHANGE_MARKER" ]]
+    else
+        [[ ! -e "$PATCHWORK_DEPLOY_RUNTIME_CHANGE_MARKER" ]]
+        if grep -q 'up -d --no-build' "$DOCKER_CALLS"; then exit 1; fi
+    fi
+done
