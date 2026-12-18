@@ -53,8 +53,11 @@ Use consenting disposable accounts and a test mailbox and browser profile.
 
 - [ ] Complete sign-in and account recovery handoff to the monitored support
   address.
-- [ ] Create an eligible notification, verify email and browser-push delivery,
-  then verify withdrawal/suppression prevents further delivery.
+- [x] Verify application email delivery, webhook feedback and suppression
+  after disabling the temporary email endpoint. See the [December 18
+  follow-up](evidence/pilot-recovery-2026-12-18.md#follow-up-on-release-c0edb1b9).
+- [ ] Confirm an email through signed-in settings and verify browser push
+  receipt, withdrawal and suppression on a consenting device.
 - [ ] Verify provider feedback, retry behavior, and recipient isolation.
 - [ ] Retain message identifiers and timestamps privately, with no recipient,
   message content, or credential in public evidence.
