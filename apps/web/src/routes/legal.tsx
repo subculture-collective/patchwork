@@ -18,6 +18,7 @@ export const LegalPolicyRoute = ({
                       t('legal.terms2'),
                       t('legal.terms3'),
                       t('legal.terms4'),
+                      t('legal.terms5'),
                   ],
               }
             : route === '/legal/privacy'
@@ -30,6 +31,7 @@ export const LegalPolicyRoute = ({
                         t('legal.privacy3'),
                         t('legal.privacy4'),
                         t('legal.privacy5'),
+                        t('legal.privacy6'),
                     ],
                 }
               : {

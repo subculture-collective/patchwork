@@ -91,6 +91,14 @@ const mockApi = async (
     return recorded;
 };
 
+test('live giving distinguishes real charges from testing and provides refund help', async ({ page }) => {
+    await mockApi(page, { supportOptions: options({ mode: 'live' }) });
+    await page.goto('/support');
+    await expect(page.getByText('Payments are live.', { exact: false })).toBeVisible();
+    await expect(page.getByText('Test mode:', { exact: false })).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('link', { name: 'info@subcult.tv' })).toHaveAttribute('href', 'mailto:info@subcult.tv');
+});
+
 test('a signed-out visitor gives once and sees the confirmed gift', async ({ page }) => {
     const recorded = await mockApi(page, {
         checkoutStatuses: [

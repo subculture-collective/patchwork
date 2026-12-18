@@ -125,6 +125,24 @@ push providers receive the minimum delivery payload. External notification
 payloads exclude exact location, private evidence, private contact details,
 and attachment bodies.
 
+### 4.5 Giving and Stripe
+
+Stripe collects your payment details on its hosted checkout page. Patchwork
+does not receive your full card number. If you give to an organization, that
+organization receives the payment through its own Stripe account and can
+access the transaction in Stripe.
+
+Patchwork records the recipient, amount, payment status and Stripe identifiers.
+For signed-in donors, we link giving history to the account. Monthly supporters
+choose whether to display public recognition. The public badge does not show
+the amount.
+
+Deactivating your account removes supporter recognition and schedules
+cancellation of recurring gifts. Patchwork detaches your donor identity from
+giving history but retains financial records and processor identifiers for
+accounting, reconciliation and duplicate payment prevention. Deactivation does
+not erase records held by Stripe or the recipient organization.
+
 ## 5. Data Retention
 
 We retain your data only as long as necessary for the purposes described in

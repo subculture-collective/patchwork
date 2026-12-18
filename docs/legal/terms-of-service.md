@@ -73,6 +73,20 @@ You must not:
 For a full list of prohibited activities, see the
 [Acceptable Use Policy](./acceptable-use-policy.md).
 
+### Voluntary gifts
+
+Giving is optional. A gift does not affect access to help or the order of
+requests. Subcult uses the general fund to operate Patchwork. General fund
+gifts are not tax-deductible. For a question or refund request about a general
+fund gift, email info@subcult.tv without including card details.
+
+Monthly gifts renew until canceled. Use Settings to manage a monthly gift in
+Stripe. Cancellation takes effect at the end of the current billing period.
+
+An organization receives gifts through its own Stripe account. Patchwork
+takes no platform fee. Contact the organization about refunds, receipts
+or tax treatment for gifts made to it.
+
 ## 6. Content Ownership and Licensing
 
 ### 6.1 Your Content
