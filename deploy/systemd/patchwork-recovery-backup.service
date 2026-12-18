@@ -1,0 +1,16 @@
+[Unit]
+Description=Patchwork short-term database recovery snapshot
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+UMask=0077
+Nice=10
+TimeoutStartSec=4min
+Environment=PATCHWORK_POSTGRES_CLIENT_IMAGE=postgres:16-alpine
+Environment=PATCHWORK_BACKUP_DIR=/srv/backups/patchwork/rapid
+Environment=PATCHWORK_METRICS_DIR=/var/lib/patchwork/rapid-metrics
+ExecStart=/usr/local/sbin/patchwork-staging-backup
+# Only prune this tier after a successful replacement.
+ExecStartPost=/usr/bin/find /srv/backups/patchwork/rapid -maxdepth 1 -type f -name patchwork_*.dump* -mmin +120 -delete

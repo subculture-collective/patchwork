@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh Patchwork recovery snapshots every ten minutes
+
+[Timer]
+OnCalendar=*-*-* *:08/10:00
+AccuracySec=5s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

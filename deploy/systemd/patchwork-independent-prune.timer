@@ -1,0 +1,8 @@
+[Unit]
+Description=Patchwork independent prune schedule
+[Timer]
+OnCalendar=*-*-* 02:04:00 UTC
+AccuracySec=5s
+Unit=patchwork-independent@prune.service
+[Install]
+WantedBy=timers.target
