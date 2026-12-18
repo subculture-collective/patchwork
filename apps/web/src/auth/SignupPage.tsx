@@ -498,7 +498,10 @@ export const SignupPage = () => {
                     </a>
                 </p>
                 <p className='text-xs leading-relaxed text-mh-textSoft'>
-                    {t('auth.recovery')}
+                    {t('auth.recovery')}{' '}
+                    <a className='mh-link' href='mailto:info@subcult.tv'>
+                        {t('auth.recoveryContact')}
+                    </a>
                 </p>
             </form>
             <div

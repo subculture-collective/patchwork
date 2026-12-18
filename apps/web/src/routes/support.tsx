@@ -194,6 +194,7 @@ const GivingForm = ({
 
     return (
         <div className='space-y-4'>
+            {options.mode === 'live' ? <Banner tone='info'>{t('support.liveMode')}</Banner> : null}
             {options.mode === 'test' ? <Banner tone='warning'>{t('support.testMode')}</Banner> : null}
             <SegmentedControl
                 label={String(t('support.mode.label'))}
@@ -326,6 +327,10 @@ export const SupportRoute = () => {
                 <div className='space-y-3'>
                     <GivingForm options={options} recipient='general-fund' idPrefix='support' />
                     <ReceiptNotice options={options} />
+                    <p className='text-sm'>
+                        {t('support.refundHelp')}
+                        <a className='block underline' href='mailto:info@subcult.tv'>{t('support.contactEmail')}</a>
+                    </p>
                 </div>
             </Surface>
             <PublicSupporters />
@@ -363,6 +368,7 @@ export const OrganizationDonate = ({
             {open ? (
                 <div id={panelId} className='mt-3 space-y-3' role='group' aria-label={String(t('support.organization.label', { name: organizationName }))}>
                     <p className='text-sm'>{t('support.organization.direct', { name: organizationName })}</p>
+                    <p className='text-sm'>{t('support.organizationRefund')}</p>
                     <p className='text-sm text-mh-textMuted'>{t('support.boundary')}</p>
                     <GivingForm options={options} recipient={{ organizationId }} idPrefix={panelId} />
                 </div>
