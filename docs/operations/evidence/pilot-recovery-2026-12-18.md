@@ -60,12 +60,38 @@ receiving both in the working session. No precise human response latency
 was measured. Escalation to a second person and a coordinated maintenance
 window remain open.
 
-## Outstanding provider and publisher work
+## Follow-up on release c0edb1b9
 
-The deployed mail target is an invalid placeholder. No enrolled email
-endpoints, push subscriptions or external delivery attempts were present.
-Do not claim provider delivery until the [Brevo setup](../../brevo-email.md)
-and a consented delivery and withdrawal exercise pass.
+All four application containers were healthy and matched the current
+manifest. Both manifest checksums passed. The fallback was 2201fbc.
+The independent restore verified 486 files, left zero sessions and took
+97 seconds end to end. The recovery point was 758 seconds old at database
+restore. That leaves 142 seconds of margin against the 15-minute target
+in this sample. A missed backup cycle could exceed the target.
+
+The consenting recipient confirmed inbox delivery of both a direct Brevo
+test and an application notification. The scheduler sent the latter once
+at 06:14:14 UTC. Brevo recorded delivery and Patchwork recorded the webhook
+at 06:14:20. Disabling the temporary email endpoint left zero eligible
+targets. A second intent evaluated inside a rolled-back transaction produced
+zero attempts. The temporary recipient and notification were removed.
+
+The temporary address was provisioned as verified. The signed-in email
+confirmation journey, support reply and recovery handoff still need a
+consenting tester. HTTP tests simulate blocked and unsubscribe events.
+No real provider suppression was triggered.
+
+The browser push signing keys matched. The provider contact now uses the
+published support mailbox. After the API restart, public health returned
+200 and all ten scheduled jobs had completed within three scheduled
+intervals. No browser was enrolled. Test push receipt, withdrawal and
+suppression on a consenting browser before accepting #165.
+
+Live general-fund tiers matched the approved amounts. The eligible
+organization list was empty. Wait for an approved, consenting organization
+to complete onboarding before advertising organization gifts.
+
+## Publisher review
 
 Of 2,941 pending publisher candidates, 2,103 were review items, 432 new
 listings, 398 missing-source items and eight contact automation candidates.

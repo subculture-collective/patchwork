@@ -156,6 +156,44 @@ describe('durable notification HTTP boundary', () => {
         recordProviderFeedback.mockClear();
     });
 
+    it('treats Brevo unsubscribe and blocked feedback as invalid email targets', async () => {
+        for (const event of ['unsubscribed', 'blocked']) {
+            recordProviderFeedback.mockResolvedValueOnce(true);
+            const response = await fetch(`${origin}/internal/notifications/provider-feedback`, {
+                method: 'POST',
+                headers: { authorization: 'Bearer provider-feedback-secret', 'content-type': 'application/json' },
+                body: JSON.stringify({ event, 'message-id': `<${event}@brevo.test>`, tags: ['patchwork'] }),
+            });
+            expect(response.status).toBe(202);
+            expect(recordProviderFeedback).toHaveBeenLastCalledWith({
+                channel: 'email', providerMessageId: `${event}@brevo.test`, event: 'invalid',
+            });
+        }
+        recordProviderFeedback.mockClear();
+    });
+
+    it('uses the session owner for email verification and confirmation', async () => {
+        requestEmailVerification.mockResolvedValueOnce({ expiresAt: '2026-12-18T07:00:00.000Z' });
+        const requested = await fetch(`${origin}/notifications/email`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ ownerDid: 'did:plc:hostile', email: 'person@example.test' }),
+        });
+        expect(requested.status).toBe(202);
+        expect(requestEmailVerification).toHaveBeenLastCalledWith(actorDid, 'person@example.test');
+
+        confirmEmail.mockResolvedValueOnce(true);
+        const confirmed = await fetch(`${origin}/notifications/email/confirm`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'idempotency-key': 'confirmation-one' },
+            body: JSON.stringify({ ownerDid: 'did:plc:hostile', token: 'one-time-token' }),
+        });
+        expect(confirmed.status).toBe(200);
+        expect(confirmEmail).toHaveBeenLastCalledWith(
+            actorDid, 'one-time-token', expect.any(Date), {},
+        );
+    });
+
     it('acknowledges other project events without storing them or requesting retry', async () => {
         for (const tags of [{ tags: ['subcult-os'] }, { tag: '["hasanara-operational"]' }]) {
             const response = await fetch(`${origin}/internal/notifications/provider-feedback`, {
