@@ -3,6 +3,7 @@ import { AccountPrivacyService } from '../account-privacy-service.js';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import { afterAll, describe, expect, it } from 'vitest';
+import { ZodError } from 'zod';
 import { currentDirectoryAssertion, resourceDirectorySchema } from '@patchwork/shared';
 import { persistResourceDirectory, readDirectoryAssertions } from './resource-directory-store.js';
 import { backfillResourceDirectory } from './backfill-resource-directory.js';
@@ -160,6 +161,8 @@ describe('reviewer decisions on directory evidence', () => {
                 claim('advice-undated', entity('advice-line'), { confirmedAt: null, expiresAt: null })],
         }));
         await expect(decide(reviewer, 'advice-a', 'accept', 0)).rejects.toMatchObject({ code: 'REVIEWER_REQUIRED' });
+        await expect(service.decideDirectoryEvidence(reviewer, { assertionId: entity('advice-a'), decision: 'reject',
+            expectedRevision: 0, reason: 'A body cannot name the reviewer.', reviewerDid: affiliated })).rejects.toBeInstanceOf(ZodError);
         await pool.query("INSERT INTO platform_roles(did,role,updated_by,updated_at) VALUES($1,'moderator',$1,NOW()),($2,'moderator',$2,NOW())",
             [reviewer, affiliated]);
 
@@ -185,7 +188,23 @@ describe('reviewer decisions on directory evidence', () => {
     });
 
     it('serializes concurrent decisions on the same revision', async () => {
-        const results = await Promise.allSettled([decide(reviewer, 'advice-old', 'reject', 0), decide(reviewer, 'advice-old', 'flag-conflict', 0)]);
+        const holder = await pool.connect();
+        let results: PromiseSettledResult<unknown>[];
+        try {
+            await holder.query('BEGIN');
+            await holder.query('SELECT 1 FROM directory_assertions WHERE id=$1 FOR UPDATE', [entity('advice-old')]);
+            const racing = Promise.allSettled([decide(reviewer, 'advice-old', 'reject', 0), decide(reviewer, 'advice-old', 'flag-conflict', 0)]);
+            // Both decisions must be queued on the assertion lock before it is released.
+            let waiting = 0;
+            for (let attempt = 0; attempt < 100 && waiting < 2; attempt++) {
+                await new Promise(resolve => setTimeout(resolve, 20));
+                waiting = (await pool.query(`SELECT count(*)::int AS count FROM pg_stat_activity
+                    WHERE wait_event_type='Lock' AND query LIKE '%FROM directory_assertions WHERE id=$1 FOR UPDATE%'`)).rows[0].count;
+            }
+            expect(waiting).toBe(2);
+            await holder.query('COMMIT');
+            results = await racing;
+        } finally { holder.release(); }
         expect(results.filter(result => result.status === 'fulfilled')).toHaveLength(1);
         expect(results.find(result => result.status === 'rejected')).toMatchObject({ reason: { code: 'DIRECTORY_ASSERTION_CHANGED' } });
         expect(await history('advice-old')).toHaveLength(1);
@@ -202,10 +221,37 @@ describe('reviewer decisions on directory evidence', () => {
         await pool.query(`INSERT INTO organization_memberships(organization_id,member_did,role,status,invited_by_did,joined_at,updated_at)
             VALUES($1,$2,'owner','active',$2,NOW(),NOW())`, [claimingOrganization, affiliated]);
         await pool.query('UPDATE public_resource_listings SET claimed_by_organization_id=$2 WHERE resource_uri=$1', [listing, claimingOrganization]);
-        // Linked through the place's listing reference, then through a legacy identity with no place.
-        await expect(decide(affiliated, 'meals-cost', 'accept', 0)).rejects.toMatchObject({ code: 'INDEPENDENT_REVIEW_REQUIRED' });
-        await expect(decide(affiliated, 'phone-cost', 'accept', 0)).rejects.toMatchObject({ code: 'INDEPENDENT_REVIEW_REQUIRED' });
+        const org = entity('claimant-org');
+        const legacyOrg = `legacy:${listing}:organization`;
+        const named = (name: string, subjectType: string, subjectId: string) =>
+            ({ id: entity(name), subjectType, subjectId, field: 'name', value: name, evidence: open });
+        await persistResourceDirectory(pool, resourceDirectorySchema.parse({ version: 1,
+            organizations: [{ id: org, name: 'Claimant' }, { id: legacyOrg, name: 'Legacy claimant' }],
+            places: [{ id: entity('claimed-site'), name: 'Claimed site', visibility: 'public', legacyResourceUri: listing },
+                { id: entity('other-site'), name: 'Other site', visibility: 'public' }],
+            services: [{ id: entity('pantry'), name: 'Pantry', organizationId: org, delivery: 'in-person' },
+                { id: entity('hotline'), name: 'Hotline', organizationId: org, delivery: 'remote' },
+                { id: entity('legacy-org-line'), name: 'Line', organizationId: legacyOrg, delivery: 'remote' }],
+            serviceLocations: [{ id: entity('pantry-claimed'), serviceId: entity('pantry'), placeId: entity('claimed-site') },
+                { id: entity('pantry-other'), serviceId: entity('pantry'), placeId: entity('other-site') }],
+            assertions: [named('org-name', 'organization', org), named('claimed-site-name', 'place', entity('claimed-site')),
+                named('other-site-name', 'place', entity('other-site')), named('pantry-other-name', 'service-location', entity('pantry-other')),
+                named('hotline-name', 'service', entity('hotline')), named('legacy-org-line-name', 'service', entity('legacy-org-line'))],
+        }));
+        // Every shape reaches the claimed listing: through a place reference, a legacy identity, the
+        // organization's other services, or a service's other sites.
+        for (const assertion of ['meals-cost', 'phone-cost', 'org-name', 'claimed-site-name', 'other-site-name',
+            'pantry-other-name', 'hotline-name', 'legacy-org-line-name']) {
+            await expect(decide(affiliated, assertion, 'reject', 0), assertion).rejects.toMatchObject({ code: 'INDEPENDENT_REVIEW_REQUIRED' });
+        }
         expect((await decide(affiliated, 'advice-undated', 'reject', 0)).review.reviewerDid).toBe(affiliated);
+        const former = 'did:example:' + randomUUID();
+        await pool.query("INSERT INTO platform_roles(did,role,updated_by,updated_at) VALUES($1,'moderator',$1,NOW())", [former]);
+        await pool.query(`INSERT INTO organization_memberships(organization_id,member_did,role,status,invited_by_did,joined_at,updated_at)
+            VALUES($1,$2,'member','removed',$3,NOW(),NOW())`, [claimingOrganization, former, affiliated]);
+        try {
+            expect((await decide(former, 'hotline-name', 'reject', 0)).review.reviewerDid).toBe(former);
+        } finally { await pool.query('DELETE FROM platform_roles WHERE did=$1', [former]); }
         expect((await decide(reviewer, 'meals-cost', 'accept', 0)).current).toBe(true);
     });
 
