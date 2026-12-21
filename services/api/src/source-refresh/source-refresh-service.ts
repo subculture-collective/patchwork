@@ -1,4 +1,4 @@
-import { currentDirectoryAssertion } from '@patchwork/shared';
+import { currentDirectoryAssertion, legacyServiceId, resourceProfileSchema } from '@patchwork/shared';
 import { readDirectoryAssertions } from '../db/resource-directory-store.js';
 import { isDeepStrictEqual } from 'node:util';
 import type { Pool, PoolClient } from 'pg';
@@ -104,17 +104,21 @@ export class SourceRefreshService {
             await this.requireReviewer(client, did);
             const statuses = status === 'pending' ? ['pending'] : ['applied', 'dismissed', 'superseded'];
             const result = await client.query(
-                `SELECT c.candidate_id,c.run_id,c.resource_uri,c.disposition,c.changed_fields,c.reasons,
+                `SELECT p.profile,c.candidate_id,c.run_id,c.resource_uri,c.disposition,c.changed_fields,c.reasons,
                     c.before_value,c.after_value,c.evidence,c.status,c.decision_details,c.created_at,c.updated_at,c.applied_at,
                     r.source_id,r.raw_sha256,r.normalized_sha256,r.retrieved_at,
                     count(*) OVER()::integer AS total
                  FROM source_refresh_candidates c JOIN source_refresh_runs r USING(run_id)
+                 LEFT JOIN resource_service_profiles p ON p.resource_uri=c.resource_uri
                  WHERE c.status=ANY($1::text[])
                  ORDER BY c.created_at,c.candidate_id LIMIT 50 OFFSET $2`,
                 [statuses, (page - 1) * 50],
             );
             return {
                 items: result.rows.map(row => ({
+                    services: row.profile ? resourceProfileSchema.parse(row.profile).services.map(service => ({
+                        id: legacyServiceId(row.resource_uri, service.id), name: service.name,
+                    })) : [],
                     candidateId: row.candidate_id, runId: row.run_id, resourceUri: row.resource_uri,
                     disposition: row.disposition, changedFields: row.changed_fields, reasons: row.reasons,
                     before: row.before_value, after: row.after_value, evidence: row.evidence,
