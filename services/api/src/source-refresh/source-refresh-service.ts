@@ -1,5 +1,10 @@
-import { currentDirectoryAssertion, legacyServiceId, resourceProfileSchema } from '@patchwork/shared';
-import { readDirectoryAssertions } from '../db/resource-directory-store.js';
+import {
+    currentDirectoryAssertion, directoryReviewDecisions, directoryReviewTransition, effectiveDirectoryAssertion,
+    legacyServiceId, resourceProfileSchema, type DirectoryReviewRefusal,
+} from '@patchwork/shared';
+import {
+    appendDirectoryReview, directoryReviewerAffiliated, lockDirectoryAssertion, readDirectoryAssertions, readLatestDirectoryReviews,
+} from '../db/resource-directory-store.js';
 import { isDeepStrictEqual } from 'node:util';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
@@ -48,6 +53,13 @@ const contact = (resource: z.infer<typeof publicResourceSchema>) => ({
     url: resource.website, ...(resource.phone ? { phone: resource.phone } : {}),
 });
 const iso = (value: string | Date) => new Date(value).toISOString();
+const refusals: Record<DirectoryReviewRefusal, string> = {
+    unchanged: 'The evidence is already in that state.',
+    'conflict-open': 'Resolve the open conflict before accepting this evidence.',
+    'confirmation-missing': 'The source gave no confirmation and expiry dates, so this evidence cannot be accepted.',
+    'not-current': 'The source confirmation is not current, so this evidence cannot be accepted.',
+    'no-open-conflict': 'This evidence has no open conflict to resolve.',
+};
 
 export class SourceRefreshService {
     constructor(private readonly pool: Pool) {}
@@ -75,15 +87,52 @@ export class SourceRefreshService {
             const rows = await readDirectoryAssertions(client, subjectType, subjectId, {
                 after: after ?? null, limit: pageSize + 1,
             });
+            const page = rows.slice(0, pageSize);
+            const reviews = await readLatestDirectoryReviews(client, page.map(assertion => assertion.id));
             const now = new Date();
             return {
                 evaluatedAt: now.toISOString(),
-                items: rows.slice(0, pageSize).map(assertion => ({
-                    assertion, current: currentDirectoryAssertion(assertion, now),
-                })),
+                // `assertion` stays as recorded at intake; `review` is the latest decision that overrides its states.
+                items: page.map(assertion => {
+                    const review = reviews.get(assertion.id) ?? null;
+                    return { assertion, review, current: currentDirectoryAssertion(effectiveDirectoryAssertion(assertion, review), now) };
+                }),
                 nextCursor: rows.length > pageSize ? rows[pageSize - 1]!.id : null,
             };
         } finally { client.release(); }
+    }
+
+    /** Records one reviewer decision on an assertion. It never publishes or edits a listing. */
+    async decideDirectoryEvidence(did: string, body: unknown) {
+        const input = z.object({
+            assertionId: z.string().trim().min(1).max(800),
+            decision: z.enum(directoryReviewDecisions),
+            expectedRevision: z.number().int().min(0).max(1_000_000),
+            reason: z.string().trim().min(10).max(2000),
+        }).strict().parse(body);
+        const client = await this.pool.connect();
+        try {
+            await client.query('BEGIN');
+            await this.requireReviewer(client, did);
+            const assertion = await lockDirectoryAssertion(client, input.assertionId);
+            if (!assertion) throw new PublicHttpError(404, 'DIRECTORY_ASSERTION_NOT_FOUND', 'The directory evidence was not found.');
+            if (await directoryReviewerAffiliated(client, assertion.id, did)) {
+                throw new PublicHttpError(403, 'INDEPENDENT_REVIEW_REQUIRED', 'A reviewer outside this organization must decide.');
+            }
+            const latest = (await readLatestDirectoryReviews(client, [assertion.id])).get(assertion.id) ?? null;
+            if ((latest?.revision ?? 0) !== input.expectedRevision) {
+                throw new PublicHttpError(409, 'DIRECTORY_ASSERTION_CHANGED', 'This evidence changed. Reload it before deciding.');
+            }
+            const now = new Date();
+            const next = directoryReviewTransition(effectiveDirectoryAssertion(assertion, latest), input.decision, now);
+            if ('refusal' in next) throw new PublicHttpError(409, 'DIRECTORY_DECISION_NOT_ALLOWED', refusals[next.refusal]);
+            const review = await appendDirectoryReview(client, assertion.id, {
+                revision: input.expectedRevision + 1, decision: input.decision, ...next, reviewerDid: did, reason: input.reason,
+            });
+            await client.query('COMMIT');
+            return { assertion, review, current: currentDirectoryAssertion(effectiveDirectoryAssertion(assertion, review), now) };
+        } catch (error) { await client.query('ROLLBACK'); throw error; }
+        finally { client.release(); }
     }
 
     private async requireIndependentReviewer(client: PoolClient, resourceUri: string, did: string) {

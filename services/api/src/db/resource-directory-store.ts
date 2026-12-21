@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from 'pg';
-import { directoryAssertionSchema, resourceDirectorySchema, type DirectoryAssertion } from '@patchwork/shared';
+import { directoryAssertionReviewSchema, directoryAssertionSchema, resourceDirectorySchema,
+    type DirectoryAssertion, type DirectoryAssertionReview } from '@patchwork/shared';
 import { hashRefreshValue } from './public-resource-refresh.js';
 
 const subjects = { organization: 'organization_id', place: 'place_id', service: 'service_id',
@@ -61,9 +62,85 @@ export async function readDirectoryAssertions(pool: Pick<Pool, 'query'>, type: D
         `SELECT id,payload,content_sha256 FROM directory_assertions
           WHERE ${column}=$1 AND id > $2 ORDER BY id LIMIT $3`, [id, page?.after ?? '', page?.limit ?? null]);
     return result.rows.map(row => {
-        if (hashRefreshValue(row.payload) !== row.content_sha256) throw new Error('Directory assertion hash mismatch.');
-        const assertion = directoryAssertionSchema.parse(row.payload);
-        if (assertion.id !== row.id || assertion.subjectType !== type || assertion.subjectId !== id) throw new Error('Directory assertion subject mismatch.');
+        const assertion = storedAssertion(row);
+        if (assertion.subjectType !== type || assertion.subjectId !== id) throw new Error('Directory assertion subject mismatch.');
         return assertion;
     });
+}
+
+function storedAssertion(row: { id: string; payload: unknown; content_sha256: string }) {
+    if (hashRefreshValue(row.payload) !== row.content_sha256) throw new Error('Directory assertion hash mismatch.');
+    const assertion = directoryAssertionSchema.parse(row.payload);
+    if (assertion.id !== row.id) throw new Error('Directory assertion subject mismatch.');
+    return assertion;
+}
+
+/** Locks one assertion for a review decision; null when it does not exist. */
+export async function lockDirectoryAssertion(client: PoolClient, id: string) {
+    const result = await client.query<{ id: string; payload: unknown; content_sha256: string }>(
+        'SELECT id,payload,content_sha256 FROM directory_assertions WHERE id=$1 FOR UPDATE', [id]);
+    return result.rows[0] ? storedAssertion(result.rows[0]) : null;
+}
+
+/** The latest decision per assertion; assertions without one are absent. */
+export async function readLatestDirectoryReviews(pool: Pick<Pool, 'query'>, ids: string[]) {
+    const result = await pool.query<{ assertion_id: string; revision: number; decision: string; review_state: string;
+        conflict_state: string; reviewer_did: string | null; reason: string | null; decided_at: Date }>(
+        `SELECT DISTINCT ON (assertion_id) assertion_id,revision,decision,review_state,conflict_state,reviewer_did,reason,decided_at
+           FROM directory_assertion_reviews WHERE assertion_id=ANY($1::text[]) ORDER BY assertion_id,revision DESC`, [ids]);
+    return new Map(result.rows.map(row => [row.assertion_id, directoryAssertionReviewSchema.parse({
+        revision: row.revision, decision: row.decision, reviewState: row.review_state, conflictState: row.conflict_state,
+        reviewerDid: row.reviewer_did, reason: row.reason, decidedAt: row.decided_at.toISOString(),
+    })]));
+}
+
+/** Appends a decision. The caller holds the assertion lock and has checked the expected revision. */
+export async function appendDirectoryReview(client: PoolClient, assertionId: string,
+    review: Omit<DirectoryAssertionReview, 'decidedAt'> & { reviewerDid: string; reason: string }) {
+    const result = await client.query<{ decided_at: Date }>(
+        `INSERT INTO directory_assertion_reviews(assertion_id,revision,decision,review_state,conflict_state,reviewer_did,reason,decided_at)
+         VALUES($1,$2,$3,$4,$5,$6,$7,clock_timestamp()) RETURNING decided_at`,
+        [assertionId, review.revision, review.decision, review.reviewState, review.conflictState, review.reviewerDid, review.reason]);
+    return directoryAssertionReviewSchema.parse({ ...review, decidedAt: result.rows[0]!.decided_at.toISOString() });
+}
+
+/**
+ * True when the reviewer is an active member of an organization that claimed a listing
+ * linked to the assertion. The walk goes from the subject to its services (including
+ * services at a place subject), their organizations, every service of those organizations,
+ * and their locations and places. A listing is linked when any reached identity has its
+ * legacy prefix or a reached place names it. Over-blocking is the safe direction.
+ */
+export async function directoryReviewerAffiliated(client: PoolClient, assertionId: string, did: string) {
+    const claimed = await client.query<{ resource_uri: string }>(
+        `SELECT l.resource_uri FROM organization_memberships m
+           JOIN public_resource_listings l ON l.claimed_by_organization_id=m.organization_id
+          WHERE m.member_did=$1 AND m.status='active'`, [did]);
+    if (!claimed.rowCount) return false;
+    const result = await client.query(
+        `WITH a AS (SELECT * FROM directory_assertions WHERE id=$1),
+         seed AS (
+             SELECT service_id AS id FROM a WHERE service_id IS NOT NULL
+             UNION SELECT sl.service_id FROM a JOIN directory_service_locations sl ON sl.id=a.service_location_id
+             UNION SELECT sl.service_id FROM a JOIN directory_service_locations sl ON sl.place_id=a.place_id
+         ), orgs AS (
+             SELECT organization_id AS id FROM a WHERE organization_id IS NOT NULL
+             UNION SELECT s.organization_id FROM directory_services s WHERE s.id IN (SELECT id FROM seed) AND s.organization_id IS NOT NULL
+         ), services AS (
+             SELECT id FROM seed
+             UNION SELECT s.id FROM directory_services s WHERE s.organization_id IN (SELECT id FROM orgs)
+         ), locations AS (
+             SELECT sl.id, sl.place_id FROM directory_service_locations sl WHERE sl.service_id IN (SELECT id FROM services)
+         ), places AS (
+             SELECT place_id AS id FROM a WHERE place_id IS NOT NULL
+             UNION SELECT place_id FROM locations
+         ), reached AS (
+             SELECT id FROM orgs UNION SELECT id FROM services UNION SELECT id FROM locations UNION SELECT id FROM places
+         )
+         SELECT 1 FROM unnest($2::text[]) AS claimed(uri)
+          WHERE EXISTS (SELECT 1 FROM reached WHERE starts_with(reached.id, 'legacy:' || claimed.uri || ':'))
+             OR EXISTS (SELECT 1 FROM directory_places p
+                         WHERE p.id IN (SELECT id FROM places) AND p.payload->>'legacyResourceUri'=claimed.uri)
+          LIMIT 1`, [assertionId, claimed.rows.map(row => row.resource_uri)]);
+    return Boolean(result.rowCount);
 }

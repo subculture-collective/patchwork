@@ -44,9 +44,9 @@ schedules. No database backfill runs merely by importing this helper.
 The store writes one graph transaction at a time and checks canonical hashes on
 replay/readback. Existing identities are immutable through this intake API:
 changed content fails instead of overwriting evidence or extending its dates.
-New evidence needs a new assertion identity. Changing entity identity metadata or
-making a review decision needs an explicit future reviewed transition; this store
-does not implement conflict resolution or identity merges. Typed foreign keys
+New evidence needs a new assertion identity. Reviewer decisions are stored
+separately (see below) and never rewrite an assertion. Changing entity identity
+metadata or merging identities needs an explicit future reviewed transition. Typed foreign keys
 bind assertions to exactly one organization, place, service or service-location.
 
 ## Bounded legacy backfill
@@ -100,8 +100,9 @@ and returns a non-cacheable response. It performs no writes.
 
 Each page includes `evaluatedAt`, up to 25 items in assertion ID order and
 `nextCursor`. Pass a non-null cursor as `after` with the same subject to
-continue. Each item pairs the original assertion with `current`, evaluated
-at the page timestamp. Inspect every page before comparing sources. A
+continue. Each item holds the assertion as recorded at intake, the latest
+reviewer decision as `review` (or null), and `current`, evaluated at the page
+timestamp against the decided review and conflict states. Inspect every page before comparing sources. A
 current assertion can have competing alternatives. The endpoint neither
 selects a winner nor authorizes publication or an identity merge.
 
@@ -115,3 +116,58 @@ case authorizes inferring service hours from a building schedule.
 Load more to retain earlier alternatives alongside the next page. Refreshing
 the queue clears loaded evidence. Older APIs omit the service list, so
 rolling back hides the lookup without changing stored evidence.
+
+## Reviewer decisions
+
+A moderator or administrator records one decision at a time with
+`POST /admin/source-refresh/directory-evidence/decisions`. The body holds
+`assertionId`, `decision`, `expectedRevision` and a `reason` of 10 to 2,000
+characters. The reviewer comes from the session.
+
+| Decision | Allowed when | Result |
+| --- | --- | --- |
+| `accept` | Not already reviewed, no open conflict, and the source's own confirmation is current | Reviewed |
+| `reject` | Not already rejected | Rejected |
+| `flag-conflict` | No open conflict | Conflict open |
+| `resolve-conflict` | Conflict open | Conflict resolved |
+
+Each decision changes one state and keeps the other. Acceptance never sets,
+renews or extends confirmation and expiry. Evidence without source dates, or
+whose dates are not current, cannot be accepted. Resolving a conflict on one
+assertion does not decide its alternatives; reject or accept each one.
+
+Decisions are appended to `directory_assertion_reviews` (migration 0057) with a
+revision number per assertion. The latest revision overrides the intake review
+and conflict states; the assertion row, its hash and its dates never change.
+`expectedRevision` is the revision the reviewer last saw, 0 before any decision.
+A stale revision returns 409 `DIRECTORY_ASSERTION_CHANGED`, including a retry
+after a lost response; reload to see the recorded decision. A refused transition
+returns 409 `DIRECTORY_DECISION_NOT_ALLOWED`.
+
+The reviewer must be independent. A member of an organization that claimed a
+linked listing gets 403 `INDEPENDENT_REVIEW_REQUIRED`. The check walks from the
+subject to its services (for a place, the services delivered there), their
+organizations, every service of those organizations, and those services'
+locations and places. A listing is linked when any of those identities starts
+with its legacy prefix, or a reached place names it as `legacyResourceUri`. The
+walk errs toward refusing: a claimant cannot decide on a sibling service of the
+same publisher organization or on another site of a service they deliver.
+
+A decision does not publish anything, edit a listing or profile, or merge
+identities. Discovery still reads the legacy profiles. Account deactivation
+clears the reviewer and reason on that account's decisions and keeps the
+decision and resulting states.
+
+Rollback: older application code ignores the review table, so the lookup falls
+back to intake states and decisions stop affecting `current`. Keep the table;
+the decisions remain for when the release returns.
+
+Older code also does not redact decisions when an account is deactivated, and a
+repeat deactivation returns early from its existing receipt. After redeploying,
+clear decisions made by accounts deactivated in the meantime:
+
+```sql
+UPDATE directory_assertion_reviews SET reviewer_did=NULL, reason=NULL
+ WHERE reviewer_did IS NOT NULL
+   AND encode(sha256(convert_to(reviewer_did,'UTF8')),'hex') IN (SELECT did_hash FROM account_deactivations);
+```

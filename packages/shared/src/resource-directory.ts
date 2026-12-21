@@ -111,3 +111,50 @@ export function directoryAssertionsFor(graph: ResourceDirectory, subjectType: Di
         && assertion.subjectId === subjectId && assertion.field === fieldName
         && currentDirectoryAssertion(assertion, now));
 }
+
+export const directoryReviewDecisions = ['accept', 'reject', 'flag-conflict', 'resolve-conflict'] as const;
+export type DirectoryReviewDecision = typeof directoryReviewDecisions[number];
+
+/** Latest reviewer decision. It overrides the assertion's intake review and conflict state only. */
+export const directoryAssertionReviewSchema = z.object({
+    revision: z.number().int().positive(),
+    decision: z.enum(directoryReviewDecisions),
+    reviewState: z.enum(['pending', 'reviewed', 'rejected']),
+    conflictState: z.enum(['none', 'open', 'resolved']),
+    // Both are null after the reviewer's account is deactivated.
+    reviewerDid: z.string().min(1).max(500).nullable(),
+    reason: z.string().min(10).max(2000).nullable(),
+    decidedAt: z.string().datetime(),
+}).strict();
+export type DirectoryAssertionReview = z.infer<typeof directoryAssertionReviewSchema>;
+
+export function effectiveDirectoryAssertion(assertion: DirectoryAssertion, review: DirectoryAssertionReview | null): DirectoryAssertion {
+    if (!review) return assertion;
+    return { ...assertion, evidence: { ...assertion.evidence, reviewState: review.reviewState, conflictState: review.conflictState } };
+}
+
+export type DirectoryReviewRefusal = 'unchanged' | 'conflict-open' | 'confirmation-missing' | 'not-current' | 'no-open-conflict';
+
+/**
+ * Applies one decision to the effective evidence. Acceptance never sets or renews
+ * confirmation and expiry: it needs the source's own dates to be current now.
+ */
+export function directoryReviewTransition(assertion: DirectoryAssertion, decision: DirectoryReviewDecision, now: Date):
+    { reviewState: DirectoryAssertionReview['reviewState']; conflictState: DirectoryAssertionReview['conflictState'] }
+    | { refusal: DirectoryReviewRefusal } {
+    const { reviewState, conflictState, confirmedAt, expiresAt } = assertion.evidence;
+    switch (decision) {
+    case 'accept':
+        if (reviewState === 'reviewed') return { refusal: 'unchanged' };
+        if (conflictState === 'open') return { refusal: 'conflict-open' };
+        if (!confirmedAt || !expiresAt) return { refusal: 'confirmation-missing' };
+        if (Date.parse(confirmedAt) > now.getTime() || Date.parse(expiresAt) <= now.getTime()) return { refusal: 'not-current' };
+        return { reviewState: 'reviewed', conflictState };
+    case 'reject':
+        return reviewState === 'rejected' ? { refusal: 'unchanged' } : { reviewState: 'rejected', conflictState };
+    case 'flag-conflict':
+        return conflictState === 'open' ? { refusal: 'unchanged' } : { reviewState, conflictState: 'open' };
+    case 'resolve-conflict':
+        return conflictState === 'open' ? { reviewState, conflictState: 'resolved' } : { refusal: 'no-open-conflict' };
+    }
+}

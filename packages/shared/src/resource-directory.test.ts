@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { currentDirectoryAssertion, directoryAssertionsFor, resourceDirectorySchema } from './resource-directory.js';
+import { currentDirectoryAssertion, directoryAssertionsFor, directoryReviewTransition, effectiveDirectoryAssertion,
+    resourceDirectorySchema, type DirectoryAssertion } from './resource-directory.js';
 import { directoryFromLegacyProfile } from './resource-directory-legacy.js';
 
 const evidence = { sourceId: 'publisher-one', sourceName: 'Official publisher', sourceUrl: 'https://example.org/service',
@@ -92,5 +93,43 @@ describe('legacy profile compatibility view', () => {
         const first = directoryFromLegacyProfile(input);
         const second = directoryFromLegacyProfile({ ...input, resourceUri: `${input.resourceUri}-other` });
         expect(first.organizations[0]!.id).not.toBe(second.organizations[0]!.id);
+    });
+});
+
+describe('reviewer decisions on assertions', () => {
+    const pending = (patch: Partial<DirectoryAssertion['evidence']> = {}): DirectoryAssertion => ({
+        id: 'cost', subjectType: 'service', subjectId: 'food', field: 'cost', value: 'Free',
+        evidence: { ...evidence, reviewState: 'pending', ...patch },
+    });
+    const review = (reviewState: 'pending' | 'reviewed' | 'rejected', conflictState: 'none' | 'open' | 'resolved') => ({
+        revision: 1, decision: 'accept' as const, reviewState, conflictState,
+        reviewerDid: 'did:example:reviewer', reason: 'Checked the publisher page.', decidedAt: now.toISOString(),
+    });
+    it('accepts only with the source confirmation current, never renewing its dates', () => {
+        expect(directoryReviewTransition(pending(), 'accept', now)).toEqual({ reviewState: 'reviewed', conflictState: 'none' });
+        expect(directoryReviewTransition(pending({ confirmedAt: null, expiresAt: null }), 'accept', now))
+            .toEqual({ refusal: 'confirmation-missing' });
+        expect(directoryReviewTransition(pending(), 'accept', new Date('2026-10-01T00:00:00Z'))).toEqual({ refusal: 'not-current' });
+        expect(directoryReviewTransition(pending(), 'accept', new Date('2026-08-31T00:00:00Z'))).toEqual({ refusal: 'not-current' });
+        expect(directoryReviewTransition(pending({ conflictState: 'open' }), 'accept', now)).toEqual({ refusal: 'conflict-open' });
+        expect(directoryReviewTransition(pending({ reviewState: 'reviewed' }), 'accept', now)).toEqual({ refusal: 'unchanged' });
+    });
+    it('rejects, flags and resolves conflicts without touching the other state', () => {
+        expect(directoryReviewTransition(pending({ conflictState: 'open' }), 'reject', now)).toEqual({ reviewState: 'rejected', conflictState: 'open' });
+        expect(directoryReviewTransition(pending({ reviewState: 'rejected' }), 'reject', now)).toEqual({ refusal: 'unchanged' });
+        expect(directoryReviewTransition(pending({ reviewState: 'reviewed' }), 'flag-conflict', now)).toEqual({ reviewState: 'reviewed', conflictState: 'open' });
+        expect(directoryReviewTransition(pending({ conflictState: 'open' }), 'flag-conflict', now)).toEqual({ refusal: 'unchanged' });
+        expect(directoryReviewTransition(pending({ conflictState: 'open' }), 'resolve-conflict', now)).toEqual({ reviewState: 'pending', conflictState: 'resolved' });
+        expect(directoryReviewTransition(pending({ conflictState: 'resolved' }), 'resolve-conflict', now)).toEqual({ refusal: 'no-open-conflict' });
+    });
+    it('qualifies evidence by the latest decision while keeping the original assertion', () => {
+        const original = pending({ conflictState: 'open' });
+        expect(currentDirectoryAssertion(original, now)).toBe(false);
+        const accepted = effectiveDirectoryAssertion(original, review('reviewed', 'resolved'));
+        expect(currentDirectoryAssertion(accepted, now)).toBe(true);
+        expect(accepted.evidence).toMatchObject({ confirmedAt: evidence.confirmedAt, expiresAt: evidence.expiresAt });
+        expect(original.evidence).toMatchObject({ reviewState: 'pending', conflictState: 'open' });
+        expect(currentDirectoryAssertion(effectiveDirectoryAssertion(original, review('rejected', 'resolved')), now)).toBe(false);
+        expect(effectiveDirectoryAssertion(original, null)).toBe(original);
     });
 });
