@@ -149,6 +149,12 @@ linked listing gets 403 `INDEPENDENT_REVIEW_REQUIRED`. A listing is linked when
 the subject's identity starts with its legacy prefix, or when a place reached
 through the subject's services and locations names it as `legacyResourceUri`.
 
+In the moderation queue, each inspected assertion shows its decided states,
+the latest decision and its reason, and a **Record a decision** form. The form
+offers only decisions the rules above allow and explains when acceptance is
+blocked. It sends the revision the reviewer loaded; if another reviewer decided
+first, the panel asks for a queue refresh instead of overwriting.
+
 A decision does not publish anything, edit a listing or profile, or merge
 identities. Discovery still reads the legacy profiles. Account deactivation
 clears the reviewer and reason on that account's decisions and keeps the
