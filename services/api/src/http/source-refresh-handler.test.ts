@@ -6,12 +6,13 @@ import { createSourceRefreshHandler } from './source-refresh-handler.js';
 describe('source-refresh reviewer HTTP boundary', () => {
     let origin: string;
     let server: ReturnType<typeof createServer>;
+    const directoryEvidence = vi.fn().mockResolvedValue({ items: [], nextCursor: null });
     const listCandidates = vi.fn().mockResolvedValue({ items: [], page: 1, hasNextPage: false });
     const dismissCandidate = vi.fn().mockResolvedValue({ updated: true });
     const applyContactCandidate = vi.fn().mockResolvedValue({ applied: true });
     const reviewerDid = 'did:plc:source-refresh-reviewer';
     const handler = createSourceRefreshHandler(
-        { listCandidates, dismissCandidate, applyContactCandidate } as unknown as SourceRefreshService,
+        { directoryEvidence, listCandidates, dismissCandidate, applyContactCandidate } as unknown as SourceRefreshService,
         async () => ({
             sessionToken: 'opaque',
             session: { did: reviewerDid, expiresAt: '2099-01-01T00:00:00.000Z', authenticatedAt: new Date().toISOString() },
@@ -29,6 +30,18 @@ describe('source-refresh reviewer HTTP boundary', () => {
         origin = `http://127.0.0.1:${address.port}`;
     });
     afterAll(async () => { await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); });
+
+    it('keeps evidence out of caches and takes the reviewer from the session', async () => {
+        const path = origin + '/admin/source-refresh/directory-evidence';
+        const input = { subjectType: 'place', subjectId: 'site-a' };
+        expect((await fetch(path)).status).toBe(405);
+        const response = await fetch(path, {
+            method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input),
+        });
+        expect(response.status).toBe(200);
+        expect(response.headers.get('cache-control')).toBe('no-store');
+        expect(directoryEvidence).toHaveBeenCalledWith(reviewerDid, input);
+    });
 
     it('lists the selected reviewer queue with the authenticated actor', async () => {
         const response = await fetch(`${origin}/admin/source-refresh/candidates?status=resolved&page=2`);

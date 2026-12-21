@@ -6,7 +6,9 @@ import type { AuthenticatedRequest } from './authenticated-request.js';
 import { PublicHttpError, writeJsonResponse, writePublicError } from './error-response.js';
 import { readJsonBody } from './json-body.js';
 
+const evidencePath = '/admin/source-refresh/directory-evidence';
 const routes = new Set([
+    evidencePath,
     '/admin/source-refresh/candidates',
     '/admin/source-refresh/candidates/dismiss',
     '/admin/source-refresh/candidates/apply-contact',
@@ -27,6 +29,11 @@ export function createSourceRefreshHandler(
         void (async () => {
             try {
                 const actor = await authenticate(request);
+                if (url.pathname === evidencePath) {
+                    const evidence = await service.directoryEvidence(actor.principal.did, await readJsonBody(request, 16384));
+                    writeJsonResponse(response, 200, evidence);
+                    return;
+                }
                 const result = list
                     ? await service.listCandidates(
                         actor.principal.did,

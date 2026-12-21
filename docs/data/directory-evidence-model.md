@@ -90,3 +90,21 @@ Verification includes many-to-many relationships, absent service hours at an ope
 building, competing sources, expiry after unchanged observation, confidential
 location rejection, remote services, transactional rollback, hash corruption,
 typed foreign keys, bounded preview/paging and legacy preservation/replay.
+
+## Reviewer evidence lookup
+
+Signed-in moderators and administrators can inspect one subject with
+`POST /admin/source-refresh/directory-evidence`. Send a JSON body with
+`subjectType` (organization, place, service or service-location) and
+`subjectId`. The endpoint uses the same role check as the publisher queue
+and returns a non-cacheable response. It performs no writes.
+
+Each page includes `evaluatedAt`, up to 25 items in assertion ID order and
+`nextCursor`. Pass a non-null cursor as `after` with the same subject to
+continue. Each item pairs the original assertion with `current`, evaluated
+at the page timestamp. Inspect every page before comparing sources. A
+current assertion can have competing alternatives. The endpoint neither
+selects a winner nor authorizes publication or an identity merge.
+
+The reviewer UI and public discovery still use legacy profiles. Rolling
+back the API removes this lookup without changing stored evidence.

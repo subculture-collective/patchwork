@@ -1,3 +1,5 @@
+import { currentDirectoryAssertion } from '@patchwork/shared';
+import { readDirectoryAssertions } from '../db/resource-directory-store.js';
 import { isDeepStrictEqual } from 'node:util';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
@@ -58,6 +60,30 @@ export class SourceRefreshService {
         if (!reviewer.rowCount) {
             throw new PublicHttpError(403, 'REVIEWER_REQUIRED', 'A listing reviewer is required.');
         }
+    }
+
+    async directoryEvidence(did: string, input: unknown) {
+        const { subjectType, subjectId, after } = z.object({
+            subjectType: z.enum(['organization', 'place', 'service', 'service-location']),
+            subjectId: z.string().trim().min(1).max(800),
+            after: z.string().trim().min(1).max(800).optional(),
+        }).strict().parse(input);
+        const client = await this.pool.connect();
+        try {
+            await this.requireReviewer(client, did);
+            const pageSize = 25;
+            const rows = await readDirectoryAssertions(client, subjectType, subjectId, {
+                after: after ?? null, limit: pageSize + 1,
+            });
+            const now = new Date();
+            return {
+                evaluatedAt: now.toISOString(),
+                items: rows.slice(0, pageSize).map(assertion => ({
+                    assertion, current: currentDirectoryAssertion(assertion, now),
+                })),
+                nextCursor: rows.length > pageSize ? rows[pageSize - 1]!.id : null,
+            };
+        } finally { client.release(); }
     }
 
     private async requireIndependentReviewer(client: PoolClient, resourceUri: string, did: string) {
