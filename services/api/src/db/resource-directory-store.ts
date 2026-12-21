@@ -53,15 +53,17 @@ export async function persistResourceDirectory(pool: Pool, input: unknown) {
 }
 
 /** Retain all competing/history rows; callers apply current-evidence qualification. */
-export async function readDirectoryAssertions(pool: Pick<Pool, 'query'>, type: DirectoryAssertion['subjectType'], id: string) {
+export async function readDirectoryAssertions(pool: Pick<Pool, 'query'>, type: DirectoryAssertion['subjectType'], id: string,
+    page?: { after: string | null; limit: number }) {
     const column = subjects[type];
     if (!column) throw new Error('Unknown directory subject type.');
-    const result = await pool.query<{ payload: unknown; content_sha256: string }>(
-        `SELECT payload,content_sha256 FROM directory_assertions WHERE ${column}=$1 ORDER BY id`, [id]);
+    const result = await pool.query<{ id: string; payload: unknown; content_sha256: string }>(
+        `SELECT id,payload,content_sha256 FROM directory_assertions
+          WHERE ${column}=$1 AND id > $2 ORDER BY id LIMIT $3`, [id, page?.after ?? '', page?.limit ?? null]);
     return result.rows.map(row => {
         if (hashRefreshValue(row.payload) !== row.content_sha256) throw new Error('Directory assertion hash mismatch.');
         const assertion = directoryAssertionSchema.parse(row.payload);
-        if (assertion.subjectType !== type || assertion.subjectId !== id) throw new Error('Directory assertion subject mismatch.');
+        if (assertion.id !== row.id || assertion.subjectType !== type || assertion.subjectId !== id) throw new Error('Directory assertion subject mismatch.');
         return assertion;
     });
 }

@@ -1,3 +1,4 @@
+import { SourceRefreshService } from '../source-refresh/source-refresh-service.js';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -45,6 +46,30 @@ describe('durable directory identities and field evidence', () => {
         expect(claims.filter(item => currentDirectoryAssertion(item, new Date('2026-11-01')))).toHaveLength(0);
         expect(await readDirectoryAssertions(pool, 'place', entity('site-a'))).toEqual([]);
         expect((await pool.query('SELECT COUNT(*)::int AS count FROM directory_service_locations WHERE service_id=$1', [entity('phone')])).rows[0].count).toBe(0);
+    });
+    it('restricts evidence to reviewers and pages competing claims without selecting a winner', async () => {
+        const did = 'did:example:' + randomUUID();
+        const service = new SourceRefreshService(pool);
+        const input = { subjectType: 'service', subjectId: entity('phone') };
+        const value = graph();
+        value.assertions = Array.from({ length: 26 }, (_, i) => ({
+            ...value.assertions[i % 2]!, id: entity('phone-' + String(i).padStart(2, '0')),
+            subjectId: input.subjectId,
+            evidence: { ...value.assertions[i % 2]!.evidence, expiresAt: '2099-01-01T00:00:00Z' },
+        }));
+        await persistResourceDirectory(pool, value);
+        await expect(service.directoryEvidence(did, input)).rejects.toMatchObject({ code: 'REVIEWER_REQUIRED' });
+        await pool.query("INSERT INTO platform_roles(did,role,updated_by,updated_at) VALUES($1,'moderator',$1,NOW())", [did]);
+        try {
+            const first = await service.directoryEvidence(did, input);
+            expect(first.items).toHaveLength(25);
+            expect(first.items.filter(item => item.current)).toHaveLength(13);
+            expect(first.nextCursor).toBe(entity('phone-24'));
+            const last = await service.directoryEvidence(did, { ...input, after: first.nextCursor });
+            expect(last.items).toEqual([{ assertion: value.assertions[25], current: false }]);
+            expect(last.nextCursor).toBeNull();
+            await expect(service.directoryEvidence(did, { ...input, did })).rejects.toThrow();
+        } finally { await pool.query('DELETE FROM platform_roles WHERE did=$1', [did]); }
     });
     it('rolls back the entire graph on a changed assertion and preserves its original confirmation', async () => {
         const value = graph();
