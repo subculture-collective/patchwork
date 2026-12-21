@@ -145,9 +145,13 @@ after a lost response; reload to see the recorded decision. A refused transition
 returns 409 `DIRECTORY_DECISION_NOT_ALLOWED`.
 
 The reviewer must be independent. A member of an organization that claimed a
-linked listing gets 403 `INDEPENDENT_REVIEW_REQUIRED`. A listing is linked when
-the subject's identity starts with its legacy prefix, or when a place reached
-through the subject's services and locations names it as `legacyResourceUri`.
+linked listing gets 403 `INDEPENDENT_REVIEW_REQUIRED`. The check walks from the
+subject to its services (for a place, the services delivered there), their
+organizations, every service of those organizations, and those services'
+locations and places. A listing is linked when any of those identities starts
+with its legacy prefix, or a reached place names it as `legacyResourceUri`. The
+walk errs toward refusing: a claimant cannot decide on a sibling service of the
+same publisher organization or on another site of a service they deliver.
 
 A decision does not publish anything, edit a listing or profile, or merge
 identities. Discovery still reads the legacy profiles. Account deactivation
@@ -157,3 +161,13 @@ decision and resulting states.
 Rollback: older application code ignores the review table, so the lookup falls
 back to intake states and decisions stop affecting `current`. Keep the table;
 the decisions remain for when the release returns.
+
+Older code also does not redact decisions when an account is deactivated, and a
+repeat deactivation returns early from its existing receipt. After redeploying,
+clear decisions made by accounts deactivated in the meantime:
+
+```sql
+UPDATE directory_assertion_reviews SET reviewer_did=NULL, reason=NULL
+ WHERE reviewer_did IS NOT NULL
+   AND encode(sha256(convert_to(reviewer_did,'UTF8')),'hex') IN (SELECT did_hash FROM account_deactivations);
+```

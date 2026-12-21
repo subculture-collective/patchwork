@@ -44,7 +44,7 @@ describe('source-refresh reviewer HTTP boundary', () => {
         expect(directoryEvidence).toHaveBeenCalledWith(reviewerDid, input);
     });
 
-    it('records evidence decisions as the session reviewer, never a reviewer named in the body', async () => {
+    it('passes evidence decisions to the service with the session reviewer and keeps them out of caches', async () => {
         const path = origin + '/admin/source-refresh/directory-evidence/decisions';
         const input = { assertionId: 'cost-one', decision: 'reject', expectedRevision: 0, reason: 'Publisher page lists a fee.' };
         expect((await fetch(path)).status).toBe(405);

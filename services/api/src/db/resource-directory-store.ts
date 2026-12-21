@@ -98,34 +98,49 @@ export async function readLatestDirectoryReviews(pool: Pick<Pool, 'query'>, ids:
 export async function appendDirectoryReview(client: PoolClient, assertionId: string,
     review: Omit<DirectoryAssertionReview, 'decidedAt'> & { reviewerDid: string; reason: string }) {
     const result = await client.query<{ decided_at: Date }>(
-        `INSERT INTO directory_assertion_reviews(assertion_id,revision,decision,review_state,conflict_state,reviewer_did,reason)
-         VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING decided_at`,
+        `INSERT INTO directory_assertion_reviews(assertion_id,revision,decision,review_state,conflict_state,reviewer_did,reason,decided_at)
+         VALUES($1,$2,$3,$4,$5,$6,$7,clock_timestamp()) RETURNING decided_at`,
         [assertionId, review.revision, review.decision, review.reviewState, review.conflictState, review.reviewerDid, review.reason]);
     return directoryAssertionReviewSchema.parse({ ...review, decidedAt: result.rows[0]!.decided_at.toISOString() });
 }
 
 /**
  * True when the reviewer is an active member of an organization that claimed a listing
- * linked to the assertion: through a legacy identity prefix or a place's listing reference.
+ * linked to the assertion. The walk goes from the subject to its services (including
+ * services at a place subject), their organizations, every service of those organizations,
+ * and their locations and places. A listing is linked when any reached identity has its
+ * legacy prefix or a reached place names it. Over-blocking is the safe direction.
  */
 export async function directoryReviewerAffiliated(client: PoolClient, assertionId: string, did: string) {
+    const claimed = await client.query<{ resource_uri: string }>(
+        `SELECT l.resource_uri FROM organization_memberships m
+           JOIN public_resource_listings l ON l.claimed_by_organization_id=m.organization_id
+          WHERE m.member_did=$1 AND m.status='active'`, [did]);
+    if (!claimed.rowCount) return false;
     const result = await client.query(
         `WITH a AS (SELECT * FROM directory_assertions WHERE id=$1),
-         subjects AS (
-             SELECT coalesce(organization_id,place_id,service_id,service_location_id) AS id FROM a
-         ), services AS (
+         seed AS (
              SELECT service_id AS id FROM a WHERE service_id IS NOT NULL
              UNION SELECT sl.service_id FROM a JOIN directory_service_locations sl ON sl.id=a.service_location_id
-             UNION SELECT s.id FROM a JOIN directory_services s ON s.organization_id=a.organization_id
+             UNION SELECT sl.service_id FROM a JOIN directory_service_locations sl ON sl.place_id=a.place_id
+         ), orgs AS (
+             SELECT organization_id AS id FROM a WHERE organization_id IS NOT NULL
+             UNION SELECT s.organization_id FROM directory_services s WHERE s.id IN (SELECT id FROM seed) AND s.organization_id IS NOT NULL
+         ), services AS (
+             SELECT id FROM seed
+             UNION SELECT s.id FROM directory_services s WHERE s.organization_id IN (SELECT id FROM orgs)
+         ), locations AS (
+             SELECT sl.id, sl.place_id FROM directory_service_locations sl WHERE sl.service_id IN (SELECT id FROM services)
          ), places AS (
              SELECT place_id AS id FROM a WHERE place_id IS NOT NULL
-             UNION SELECT sl.place_id FROM directory_service_locations sl WHERE sl.service_id IN (SELECT id FROM services)
+             UNION SELECT place_id FROM locations
+         ), reached AS (
+             SELECT id FROM orgs UNION SELECT id FROM services UNION SELECT id FROM locations UNION SELECT id FROM places
          )
-         SELECT 1 FROM public_resource_listings l
-           JOIN organization_memberships m ON m.organization_id=l.claimed_by_organization_id
-          WHERE m.member_did=$2 AND m.status='active'
-            AND (EXISTS (SELECT 1 FROM subjects WHERE starts_with(subjects.id, 'legacy:' || l.resource_uri || ':'))
-              OR l.resource_uri IN (SELECT p.payload->>'legacyResourceUri' FROM directory_places p WHERE p.id IN (SELECT id FROM places)))
-          LIMIT 1`, [assertionId, did]);
+         SELECT 1 FROM unnest($2::text[]) AS claimed(uri)
+          WHERE EXISTS (SELECT 1 FROM reached WHERE starts_with(reached.id, 'legacy:' || claimed.uri || ':'))
+             OR EXISTS (SELECT 1 FROM directory_places p
+                         WHERE p.id IN (SELECT id FROM places) AND p.payload->>'legacyResourceUri'=claimed.uri)
+          LIMIT 1`, [assertionId, claimed.rows.map(row => row.resource_uri)]);
     return Boolean(result.rowCount);
 }

@@ -12,7 +12,15 @@ CREATE TABLE directory_assertion_reviews (
     reviewer_did TEXT CHECK(char_length(reviewer_did) BETWEEN 1 AND 500),
     reason TEXT CHECK(char_length(reason) BETWEEN 10 AND 2000),
     CHECK((reviewer_did IS NULL) = (reason IS NULL)),
-    decided_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    -- Wall-clock time, so a later revision never records an earlier time than one before it.
+    decided_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
 );
 CREATE INDEX directory_assertion_review_reviewer ON directory_assertion_reviews(reviewer_did)
     WHERE reviewer_did IS NOT NULL;
+
+-- The independence check starts from a reviewer's claimed listings and walks the directory graph.
+CREATE INDEX public_resource_listing_claimed_by ON public_resource_listings(claimed_by_organization_id)
+    WHERE claimed_by_organization_id IS NOT NULL;
+CREATE INDEX directory_service_organization ON directory_services(organization_id)
+    WHERE organization_id IS NOT NULL;
+CREATE INDEX directory_service_location_place ON directory_service_locations(place_id);
