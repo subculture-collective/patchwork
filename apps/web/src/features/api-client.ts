@@ -1,4 +1,4 @@
-import { directoryAssertionSchema } from '@patchwork/shared/client';
+import { directoryAssertionReviewSchema, directoryAssertionSchema, type DirectoryReviewDecision } from '@patchwork/shared/client';
 import { z } from 'zod';
 import { resourceMapResponseSchema, type ResourceMapViewport } from '@patchwork/shared/client';
 import { resourceProfileSchema } from '@patchwork/shared/client';
@@ -4461,7 +4461,10 @@ export const moderatePaymentRecipientViaApi = async (
 
 const serviceEvidencePage = z.object({
     evaluatedAt: z.string().datetime(),
-    items: z.array(z.object({ assertion: directoryAssertionSchema, current: z.boolean() })).max(25),
+    // `review` is absent from APIs released before reviewer decisions.
+    items: z.array(z.object({
+        assertion: directoryAssertionSchema, review: directoryAssertionReviewSchema.nullable().default(null), current: z.boolean(),
+    })).max(25),
     nextCursor: z.string().min(1).nullable(),
 });
 export type ServiceEvidencePage = z.infer<typeof serviceEvidencePage>;
@@ -4477,4 +4480,21 @@ export async function fetchServiceEvidence(subjectId: string, after?: string) {
         return invalidResponseFailure('Invalid service evidence.');
     }
     return { ok: true as const, data: page.data };
+}
+
+const serviceEvidenceDecision = z.object({
+    assertion: directoryAssertionSchema, review: directoryAssertionReviewSchema, current: z.boolean(),
+});
+export type ServiceEvidenceItem = ServiceEvidencePage['items'][number];
+
+export async function decideServiceEvidence(input: {
+    assertionId: string; decision: DirectoryReviewDecision; expectedRevision: number; reason: string;
+}) {
+    const result = await requestJsonPost('/admin/source-refresh/directory-evidence/decisions', input);
+    if (!result.ok) return result;
+    const item = serviceEvidenceDecision.safeParse(result.data);
+    if (!item.success || item.data.assertion.id !== input.assertionId || item.data.review.revision !== input.expectedRevision + 1) {
+        return invalidResponseFailure('Invalid evidence decision.');
+    }
+    return { ok: true as const, data: item.data };
 }

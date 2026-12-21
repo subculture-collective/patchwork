@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
+import {
+    directoryReviewDecisions, directoryReviewTransition, effectiveDirectoryAssertion, type DirectoryReviewDecision,
+} from '@patchwork/shared/client';
 import { Button } from '../components/Button';
 import { useLocale } from '../i18n';
 import {
-    fetchServiceEvidence, type ServiceEvidencePage,
+    decideServiceEvidence, fetchServiceEvidence, type ServiceEvidenceItem, type ServiceEvidencePage,
     applySourceRefreshContactViaApi,
     dismissSourceRefreshCandidateViaApi,
     listSourceRefreshCandidatesViaApi,
@@ -143,23 +146,11 @@ export function ServiceEvidence({ service }: { service: { id: string; name: stri
         <details className='mt-3 border-t border-mh-border pt-2 text-sm'>
             <summary className='cursor-pointer font-bold'>{t('sourceRefresh.evTitle')} · {service.name}</summary>
             <p className='my-2 text-mh-textMuted'>{t('sourceRefresh.evHelp')}</p>
-            {page?.items.map(({ assertion, current }) => {
-                const { evidence, field, value } = assertion;
-                return (
-                    <article key={assertion.id} className='mb-2 break-words border-l-2 border-mh-border pl-3'>
-                        <h4 className='font-bold'>{t(`sourceRefresh.ev_${field}`)} · {t(evidence.conflictState === 'open'
-                            ? 'sourceRefresh.evOpen' : current ? 'sourceRefresh.evCurrent' : 'sourceRefresh.evInactive')}</h4>
-                        <pre className='whitespace-pre-wrap text-sm'>{typeof value === 'string' ? value : JSON.stringify(value, null, 2)}</pre>
-                        <a className='mh-link' href={evidence.sourceUrl} target='_blank' rel='noopener noreferrer'>{evidence.sourceName}</a>
-                        <p>{t('sourceRefresh.evReview')} · {t(`sourceRefresh.ev_${evidence.reviewState}`)} / {t('sourceRefresh.evConflict')} · {t(`sourceRefresh.ev_${evidence.conflictState}`)}</p>
-                        <dl className='grid gap-2 text-xs sm:grid-cols-3'>
-                            <div><dt>{t('sourceRefresh.evObserved')}</dt><dd>{evidence.observedAt}</dd></div>
-                            <div><dt>{t('sourceRefresh.evConfirmed')}</dt><dd>{evidence.confirmedAt ?? '—'}</dd></div>
-                            <div><dt>{t('sourceRefresh.evExpires')}</dt><dd>{evidence.expiresAt ?? '—'}</dd></div>
-                        </dl>
-                    </article>
-                );
-            })}
+            {page?.items.map(item => (
+                <EvidenceItem key={item.assertion.id} item={item} onDecided={next => setPage(current => current && {
+                    ...current, items: current.items.map(entry => entry.assertion.id === next.assertion.id ? next : entry),
+                })} />
+            ))}
             {page?.items.length === 0 && <p role='status'>{t('sourceRefresh.evEmpty')}</p>}
             {failed && <p role='alert'>{t('sourceRefresh.evError')}</p>}
             {(!page || page.nextCursor) && (
@@ -168,5 +159,79 @@ export function ServiceEvidence({ service }: { service: { id: string; name: stri
                 </Button>
             )}
         </details>
+    );
+}
+
+const decisionErrors: Record<string, string> = {
+    DIRECTORY_ASSERTION_CHANGED: 'sourceRefresh.evChanged',
+    INDEPENDENT_REVIEW_REQUIRED: 'sourceRefresh.evIndependent',
+    DIRECTORY_DECISION_NOT_ALLOWED: 'sourceRefresh.evNotAllowed',
+};
+
+function EvidenceItem({ item, onDecided }: { item: ServiceEvidenceItem; onDecided: (next: ServiceEvidenceItem) => void }) {
+    const { t } = useLocale();
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const { assertion, review, current } = item;
+    // Show the decided states; the dates and source stay as recorded at intake.
+    const effective = effectiveDirectoryAssertion(assertion, review);
+    const { evidence, field, value } = effective;
+    const now = new Date();
+    const allowed = directoryReviewDecisions.filter(decision => !('refusal' in directoryReviewTransition(effective, decision, now)));
+    const accept = directoryReviewTransition(effective, 'accept', now);
+    const acceptNote = 'refusal' in accept && accept.refusal !== 'unchanged'
+        ? accept.refusal === 'conflict-open' ? 'sourceRefresh.evAcceptAfterConflict' : 'sourceRefresh.evAcceptBlocked'
+        : undefined;
+    const submit = async (form: HTMLFormElement) => {
+        const data = new FormData(form);
+        setBusy(true);
+        setError('');
+        const result = await decideServiceEvidence({
+            assertionId: assertion.id, decision: String(data.get('decision')) as DirectoryReviewDecision,
+            expectedRevision: review?.revision ?? 0, reason: String(data.get('reason') ?? '').trim(),
+        });
+        setBusy(false);
+        if (!result.ok) { setError(t(decisionErrors[result.code] ?? 'sourceRefresh.evDecisionError')); return; }
+        form.reset();
+        onDecided(result.data);
+    };
+    return (
+        <article className='mb-2 break-words border-l-2 border-mh-border pl-3'>
+            <h4 className='font-bold'>{t(`sourceRefresh.ev_${field}`)} · {t(evidence.conflictState === 'open'
+                ? 'sourceRefresh.evOpen' : current ? 'sourceRefresh.evCurrent' : 'sourceRefresh.evInactive')}</h4>
+            <pre className='whitespace-pre-wrap text-sm'>{typeof value === 'string' ? value : JSON.stringify(value, null, 2)}</pre>
+            <a className='mh-link' href={evidence.sourceUrl} target='_blank' rel='noopener noreferrer'>{evidence.sourceName}</a>
+            <p>{t('sourceRefresh.evReview')} · {t(`sourceRefresh.ev_${evidence.reviewState}`)} / {t('sourceRefresh.evConflict')} · {t(`sourceRefresh.ev_${evidence.conflictState}`)}</p>
+            <dl className='grid gap-2 text-xs sm:grid-cols-3'>
+                <div><dt>{t('sourceRefresh.evObserved')}</dt><dd>{evidence.observedAt}</dd></div>
+                <div><dt>{t('sourceRefresh.evConfirmed')}</dt><dd>{evidence.confirmedAt ?? '—'}</dd></div>
+                <div><dt>{t('sourceRefresh.evExpires')}</dt><dd>{evidence.expiresAt ?? '—'}</dd></div>
+            </dl>
+            {review && (
+                <p className='text-xs'>
+                    {t('sourceRefresh.evLastDecision', { decision: t(`sourceRefresh.evDecision_${review.decision}`), date: review.decidedAt })}
+                    {review.reason && ` · ${review.reason}`}
+                </p>
+            )}
+            {acceptNote && <p className='text-xs text-mh-textMuted'>{t(acceptNote)}</p>}
+            {allowed.length > 0 && (
+                <details className='mt-1'>
+                    <summary className='cursor-pointer'>{t('sourceRefresh.evDecide')}</summary>
+                    <form className='mt-2 space-y-2' onSubmit={event => { event.preventDefault(); void submit(event.currentTarget); }}>
+                        <p className='text-xs text-mh-textMuted'>{t('sourceRefresh.evDecisionHelp')}</p>
+                        <label className='block'>{t('sourceRefresh.evDecision')}
+                            <select className='mh-input ml-2' name='decision' required>
+                                {allowed.map(decision => <option key={decision} value={decision}>{t(`sourceRefresh.evDecision_${decision}`)}</option>)}
+                            </select>
+                        </label>
+                        <label className='block'>{t('sourceRefresh.evReason')}
+                            <textarea className='mh-input block w-full' name='reason' minLength={10} maxLength={2000} required />
+                        </label>
+                        <Button type='submit' variant='neutral' disabled={busy}>{t('sourceRefresh.evSave')}</Button>
+                    </form>
+                </details>
+            )}
+            {error && <p role='alert'>{error}</p>}
+        </article>
     );
 }
