@@ -1,6 +1,8 @@
 import { resourceProfileSchema, type ResourceEvidence } from './resource-profile.js';
 import { resourceDirectorySchema, type DirectoryAssertion, type ResourceDirectory } from './resource-directory.js';
 
+export const legacyServiceId = (uri: string, id: string) => `legacy:${uri}:service:${id}`;
+
 /** Additive compatibility view. Never mutates profiles, renews review, or guesses shared ownership. */
 export function directoryFromLegacyProfile(options: {
     resourceUri: string; resourceName: string; profile: unknown; observedAt: string;
@@ -22,7 +24,7 @@ export function directoryFromLegacyProfile(options: {
         } as DirectoryAssertion);
     }
     const services = profile.services.map(item => {
-        const serviceId = `${prefix}:service:${item.id}`;
+        const serviceId = legacyServiceId(options.resourceUri, item.id);
         for (const key of ['delivery', 'serviceArea', 'cost', 'languages', 'accessibility', 'documents', 'appointment', 'applicationUrl', 'hours'] as const) {
             const assertion = item[key];
             if (assertion) add(serviceId, key, key, assertion.value, assertion.evidence);

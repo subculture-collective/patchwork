@@ -113,8 +113,12 @@ describe('persistent source-refresh candidates and guarded contact application',
     it('lists reviewer candidates and dismisses only the current pending revision', async () => {
         const fixture = await prepare('review-dismiss','7');
         await pool.query("INSERT INTO platform_roles(did,role,updated_by,updated_at) VALUES($1,'admin',$1,NOW()) ON CONFLICT(did) DO UPDATE SET role='admin'",[reviewer]);
+        await pool.query('INSERT INTO resource_service_profiles(resource_uri,profile) VALUES($1,$2)', [
+            fixture.uri, { version: 1, services: [{ id: 'phone', name: 'Phone support' }] },
+        ]);
         const listed = await service.listCandidates(reviewer,1);
         const candidate = listed.items.find(item => item.candidateId === fixture.candidateId)!;
+        expect(candidate.services).toEqual([{ id: `legacy:${fixture.uri}:service:phone`, name: 'Phone support' }]);
         expect(candidate).toMatchObject({resourceUri:fixture.uri,status:'pending',sourceId:'cpl'});
         await expect(service.dismissCandidate(reviewer,{
             candidateId:fixture.candidateId,expectedUpdatedAt:candidate.updatedAt,reason:'Publisher record was confirmed as a duplicate fixture.',

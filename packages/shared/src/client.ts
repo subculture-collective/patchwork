@@ -1,3 +1,4 @@
+export { directoryAssertionSchema, type DirectoryAssertion } from './resource-directory.js';
 export {
     resourceServices, resourcePrograms, resourceServiceLabels, resourceProgramLabels,
     type ResourceProgram, type ResourceService,

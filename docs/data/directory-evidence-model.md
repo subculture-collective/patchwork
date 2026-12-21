@@ -3,8 +3,7 @@
 Issue #24 introduces a shared contract in
 `packages/shared/src/resource-directory.ts`. Additive migration 0038 and
 `resource-directory-store.ts` retain its entities, relationships and assertions.
-Existing discovery reads, public AT records, and the reviewer UI still use the
-existing profile path. Switching those consumers to this model requires separate
+Discovery reads and public AT records still use the existing profile path. Switching those consumers to this model requires separate
 review and qualification; storing evidence alone does not publish it.
 
 An organization is a publisher-described entity, not a verified ownership claim.
@@ -106,5 +105,13 @@ at the page timestamp. Inspect every page before comparing sources. A
 current assertion can have competing alternatives. The endpoint neither
 selects a winner nor authorizes publication or an identity merge.
 
-The reviewer UI and public discovery still use legacy profiles. Rolling
-back the API removes this lookup without changing stored evidence.
+In the moderation queue, expand a service under a publisher candidate and
+select **Inspect evidence**. Links come from the current listing profile,
+using the same service IDs as the legacy backfill, including remote services.
+They do not describe a historical snapshot of the candidate. A listing with
+no linked services differs from a service with no stored assertions. Neither
+case authorizes inferring service hours from a building schedule.
+
+Load more to retain earlier alternatives alongside the next page. Refreshing
+the queue clears loaded evidence. Older APIs omit the service list, so
+rolling back hides the lookup without changing stored evidence.

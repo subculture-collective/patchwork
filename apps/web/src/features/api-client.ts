@@ -1,3 +1,4 @@
+import { directoryAssertionSchema } from '@patchwork/shared/client';
 import { z } from 'zod';
 import { resourceMapResponseSchema, type ResourceMapViewport } from '@patchwork/shared/client';
 import { resourceProfileSchema } from '@patchwork/shared/client';
@@ -4147,6 +4148,7 @@ export const listResourceCorrectionsViaApi=async(review=false,page=1)=>{
 };
 
 export interface SourceRefreshCandidate {
+    services?: { id: string; name: string }[];
     candidateId: string;
     runId: string;
     resourceUri: string;
@@ -4167,8 +4169,9 @@ export interface SourceRefreshCandidate {
     appliedAt: string | null;
 }
 
+const servicesSchema = z.array(z.object({ id: z.string().min(1), name: z.string().min(1) })).max(50);
 const validSourceRefreshCandidate = (value: unknown): value is SourceRefreshCandidate =>
-    isRecord(value) && typeof value.candidateId === 'string' && typeof value.runId === 'string'
+    isRecord(value) && servicesSchema.optional().safeParse(value.services).success && typeof value.candidateId === 'string' && typeof value.runId === 'string'
     && typeof value.resourceUri === 'string' && typeof value.disposition === 'string'
     && Array.isArray(value.changedFields) && value.changedFields.every(field => typeof field === 'string')
     && Array.isArray(value.reasons) && value.reasons.every(reason => typeof reason === 'string')
@@ -4455,3 +4458,23 @@ export const moderatePaymentRecipientViaApi = async (
     );
     return result.ok ? { ok: true, data: result.data.recipient } : result;
 };
+
+const serviceEvidencePage = z.object({
+    evaluatedAt: z.string().datetime(),
+    items: z.array(z.object({ assertion: directoryAssertionSchema, current: z.boolean() })).max(25),
+    nextCursor: z.string().min(1).nullable(),
+});
+export type ServiceEvidencePage = z.infer<typeof serviceEvidencePage>;
+
+export async function fetchServiceEvidence(subjectId: string, after?: string) {
+    const result = await requestJsonPost('/admin/source-refresh/directory-evidence', {
+        subjectType: 'service', subjectId, after,
+    });
+    if (!result.ok) return result;
+    const page = serviceEvidencePage.safeParse(result.data);
+    if (!page.success || page.data.items.some(({ assertion }) =>
+        assertion.subjectType !== 'service' || assertion.subjectId !== subjectId)) {
+        return invalidResponseFailure('Invalid service evidence.');
+    }
+    return { ok: true as const, data: page.data };
+}
