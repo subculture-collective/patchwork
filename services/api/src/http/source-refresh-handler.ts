@@ -7,8 +7,10 @@ import { PublicHttpError, writeJsonResponse, writePublicError } from './error-re
 import { readJsonBody } from './json-body.js';
 
 const evidencePath = '/admin/source-refresh/directory-evidence';
+const decisionPath = '/admin/source-refresh/directory-evidence/decisions';
 const routes = new Set([
     evidencePath,
+    decisionPath,
     '/admin/source-refresh/candidates',
     '/admin/source-refresh/candidates/dismiss',
     '/admin/source-refresh/candidates/apply-contact',
@@ -29,9 +31,11 @@ export function createSourceRefreshHandler(
         void (async () => {
             try {
                 const actor = await authenticate(request);
-                if (url.pathname === evidencePath) {
-                    const evidence = await service.directoryEvidence(actor.principal.did, await readJsonBody(request, 16384));
-                    writeJsonResponse(response, 200, evidence);
+                if (url.pathname === evidencePath || url.pathname === decisionPath) {
+                    const body = await readJsonBody(request, 16384);
+                    writeJsonResponse(response, 200, url.pathname === evidencePath
+                        ? await service.directoryEvidence(actor.principal.did, body)
+                        : await service.decideDirectoryEvidence(actor.principal.did, body));
                     return;
                 }
                 const result = list

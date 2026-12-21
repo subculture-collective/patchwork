@@ -203,6 +203,7 @@ export class AccountPrivacyService {
                 [did],
             );
             await client.query("UPDATE public_resource_audit_events SET actor_did=NULL,details='{\"redactedForDeactivation\":true}'::jsonb WHERE actor_did=$1",[did]);
+            await client.query('UPDATE directory_assertion_reviews SET reviewer_did=NULL,reason=NULL WHERE reviewer_did=$1',[did]);
             const organizationAudit = await client.query(
                 `UPDATE organization_audit_events
                  SET actor_did = NULL,
