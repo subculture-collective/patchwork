@@ -83,6 +83,7 @@ export function ResourceProfileEditor({
                     {(
                         [
                             'serviceArea',
+                            'eligibilityNotes',
                             'cost',
                             'languages',
                             'accessibility',
@@ -106,6 +107,7 @@ export function ResourceProfileEditor({
                                     const next = { ...service };
                                     if (
                                         field === 'serviceArea' ||
+                                        field === 'eligibilityNotes' ||
                                         field === 'cost'
                                     )
                                         next[field] = text

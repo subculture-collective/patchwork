@@ -26,6 +26,7 @@
         "resources:refresh:apply-contact": "tsx src/source-refresh/source-refresh-apply-cli.ts",
         "resources:refresh:run": "tsx src/source-refresh/source-runner-cli.ts",
         "resources:directory:backfill": "tsx src/db/backfill-resource-directory.ts",
+        "resources:directory:intake": "tsx src/db/service-intake.ts",
         "resources:refresh:quarantine": "tsx src/source-refresh/source-quarantine-cli.ts",
         "resources:evidence:verify-cpl": "tsx src/source-refresh/verify-cpl-evidence.ts",
         "resources:refresh:hrsa-preview": "tsx src/source-refresh/hrsa-preview.ts"

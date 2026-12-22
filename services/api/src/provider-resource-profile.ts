@@ -13,7 +13,7 @@ export function confirmProviderProfile(next: ResourceProfile, previous: Resource
         const prior = previous?.services.find(s=>s.id===service.id);
         const force = reconfirm.has(service.id);
         const result = {...service};
-        for (const key of ['delivery','serviceArea','cost','languages','accessibility','documents','appointment','applicationUrl','hours'] as const) {
+        for (const key of ['delivery','serviceArea','eligibilityNotes','cost','languages','accessibility','documents','appointment','applicationUrl','hours'] as const) {
             const assertion = service[key];
             if (!assertion) continue;
             const old = prior?.[key];

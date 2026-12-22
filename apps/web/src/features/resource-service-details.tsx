@@ -134,6 +134,7 @@ export function ResourceServiceDetails({
                 const fields = [
                     'delivery',
                     'serviceArea',
+                    'eligibilityNotes',
                     'cost',
                     'languages',
                     'accessibility',

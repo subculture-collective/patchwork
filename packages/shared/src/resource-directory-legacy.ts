@@ -25,7 +25,7 @@ export function directoryFromLegacyProfile(options: {
     }
     const services = profile.services.map(item => {
         const serviceId = legacyServiceId(options.resourceUri, item.id);
-        for (const key of ['delivery', 'serviceArea', 'cost', 'languages', 'accessibility', 'documents', 'appointment', 'applicationUrl', 'hours'] as const) {
+        for (const key of ['delivery', 'serviceArea', 'eligibilityNotes', 'cost', 'languages', 'accessibility', 'documents', 'appointment', 'applicationUrl', 'hours'] as const) {
             const assertion = item[key];
             if (assertion) add(serviceId, key, key, assertion.value, assertion.evidence);
         }

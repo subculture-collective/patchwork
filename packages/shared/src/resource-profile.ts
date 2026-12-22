@@ -125,6 +125,7 @@ export const resourceServiceProfileSchema = z
             z.enum(['in-person', 'remote', 'hybrid']),
         ).optional(),
         serviceArea: assertion(z.string().max(1000)).optional(),
+        eligibilityNotes: assertion(z.string().max(1000)).optional(),
         cost: assertion(z.string().max(500)).optional(),
         languages: assertion(z.array(z.string().max(80)).max(30)).optional(),
         accessibility: assertion(

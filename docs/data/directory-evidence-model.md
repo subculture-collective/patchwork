@@ -72,6 +72,39 @@ publisher fetch or confirmation. Original confirmation and expiry stay intact;
 missing raw-byte hashes remain null. Equal organization names across resources
 remain separate until reviewed matching establishes identity.
 
+## Intake from provider pages
+
+Read a provider's own pages and record each statement in a JSON file like
+`services/api/src/db/seed-data/service-intake-chicago-2026-12-21.json`. An AI
+agent (Claude) gathered that file; a person has to review it before any of it counts.
+Every fact holds the value, the exact page and an `excerpt` of the page's words
+(up to 800 characters) so a reviewer can compare them. A fact the provider does
+not state goes in `notStated`; the import refuses a fact that is in neither
+place. Do not infer facts from a category, a neighboring program or a third
+party's listing, and do not copy from a site whose terms or robots file forbid it.
+
+```sh
+npm run resources:directory:intake -w @patchwork/api -- --file=src/db/seed-data/<file>.json --mode=preview
+```
+
+Use `--mode=persist` to store the evidence. Each listing must already exist. The
+import builds every service before it writes any, then stores one service per
+transaction. Replaying a file writes nothing. A later check uses a new
+`checkedAt` and adds evidence beside the earlier check.
+
+`checkedAt` is when the pages were read. It sets the observation and
+confirmation time, and the evidence expires 30 days later, the same period as a
+provider's own confirmation. Every assertion starts as pending. The person who
+gathered the evidence should not accept it.
+
+`eligibilityNotes` holds requirements that the eligibility questions cannot
+express, such as how often someone may visit. It never takes part in matching.
+
+Rollback: code from before this intake cannot read an assertion that has an
+`excerpt` or the `eligibilityNotes` field, so its evidence lookup fails for these
+services. Discovery is unaffected. Keep the rows; the lookup works again when the
+release returns.
+
 ## Compatibility and rollback
 
 Migration 0038 creates five independent directory tables and indexes, with no
