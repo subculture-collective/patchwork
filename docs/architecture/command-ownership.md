@@ -54,7 +54,7 @@ The PostgreSQL inventory test checks receipt replay for every local executor pat
 - /account/export /account/requests /account/onboarding /organizations/profile /organizations/mine /organization-invitations /organizations/resources /organizations/audit /identity/resolve /identity/handles
 - /groups/linkable-requests /groups/details /verification/mine /verification/review /verification/exact-address/review /coordination/mine /inbox /outcomes/mine /location/session
 - /attachments /attachments/content/:attachmentId /notifications /notifications/channels /support/tiers /support/recipients /support/badges /support/supporters /account/support /organizations/payments /moderation/payment-recipients
-- /status /maintenance /health /health/ready /metrics /contracts /admin/source-refresh/candidates
+- /status /maintenance /health /health/ready /metrics /contracts /admin/source-refresh/candidates /admin/source-refresh/directory-evidence/services
 - /admin/source-refresh/directory-evidence (POST carries the subject and cursor in the request body. The lookup performs no writes.)
 - Suffixes, redirects, prefixes and probes only — /start /respond /review /alerts /revoke /dismiss /suspend /moderation/ /admin/source-refresh /auth/callback /otp/actuators/health
 

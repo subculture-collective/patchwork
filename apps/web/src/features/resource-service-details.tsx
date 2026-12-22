@@ -158,47 +158,7 @@ export function ResourceServiceDetails({
                                     service.hours.evidence,
                                     now,
                                 ) && <p>{t('serviceDetails.needsReview')}</p>}
-                                <ul>
-                                    {service.hours.value.weekly.map(
-                                        (interval, i) => (
-                                            <li key={i}>
-                                                {t(
-                                                    `profileEditor.days.${interval.day as 0 | 1 | 2 | 3 | 4 | 5 | 6}`,
-                                                )}
-                                                :{' '}
-                                                {formatMinutes(interval.start)}–
-                                                {formatMinutes(interval.end)}
-                                                {interval.end <
-                                                    interval.start && (
-                                                    <>
-                                                        {' '}
-                                                        ·{' '}
-                                                        {t(
-                                                            'serviceDetails.nextDay',
-                                                        )}
-                                                    </>
-                                                )}
-                                            </li>
-                                        ),
-                                    )}
-                                    {service.hours.value.exceptions.map(
-                                        (exception) => (
-                                            <li key={exception.date}>
-                                                {exception.date}:{' '}
-                                                {exception.intervals.length
-                                                    ? exception.intervals
-                                                          .map(
-                                                              (interval) =>
-                                                                  `${formatMinutes(interval.start)}–${formatMinutes(interval.end)}`,
-                                                          )
-                                                          .join(', ')
-                                                    : t(
-                                                          'serviceDetails.schedule.scheduled-closed',
-                                                      )}
-                                            </li>
-                                        ),
-                                    )}
-                                </ul>
+                                <ServiceHoursList hours={service.hours.value} />
                                 <a
                                     className="mh-link"
                                     href={service.hours.evidence.sourceUrl}
@@ -286,6 +246,45 @@ export function ResourceServiceDetails({
                 );
             })}
         </section>
+    );
+}
+
+export function ServiceHoursList({
+    hours,
+}: {
+    hours: NonNullable<
+        ResourceProfile['services'][number]['hours']
+    >['value'];
+}) {
+    const { t } = useLocale();
+    return (
+        <ul>
+            {hours.weekly.map((interval, i) => (
+                <li key={i}>
+                    {t(
+                        `profileEditor.days.${interval.day as 0 | 1 | 2 | 3 | 4 | 5 | 6}`,
+                    )}
+                    : {formatMinutes(interval.start)}–
+                    {formatMinutes(interval.end)}
+                    {interval.end < interval.start && (
+                        <> · {t('serviceDetails.nextDay')}</>
+                    )}
+                </li>
+            ))}
+            {hours.exceptions.map((exception) => (
+                <li key={exception.date}>
+                    {exception.date}:{' '}
+                    {exception.intervals.length
+                        ? exception.intervals
+                              .map(
+                                  (interval) =>
+                                      `${formatMinutes(interval.start)}–${formatMinutes(interval.end)}`,
+                              )
+                              .join(', ')
+                        : t('serviceDetails.closed')}
+                </li>
+            ))}
+        </ul>
     );
 }
 

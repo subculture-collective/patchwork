@@ -80,7 +80,7 @@ test('service requirements are optional, temporary and preserve unknown evidence
         })
         .click();
     await expect(page.getByText(/Monday: 22:00–02:00/)).toBeVisible();
-    await expect(page.getByText(/2026-12-25: Scheduled closed/)).toBeVisible();
+    await expect(page.getByText(/2026-12-25: Closed/)).toBeVisible();
     await page
         .getByText('Check published requirements', { exact: true })
         .click();

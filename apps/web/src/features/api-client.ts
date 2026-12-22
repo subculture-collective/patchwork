@@ -4469,6 +4469,21 @@ const serviceEvidencePage = z.object({
 });
 export type ServiceEvidencePage = z.infer<typeof serviceEvidencePage>;
 
+const servicesToReview = z.object({
+    items: z.array(z.object({
+        id: z.string().min(1), name: z.string(), organizationName: z.string().nullable(), expiresAt: z.string().datetime(),
+        listing: z.object({ resourceUri: z.string().min(1), name: z.string().nullable() }).nullable(),
+    })).max(25),
+    nextCursor: z.string().min(1).nullable(),
+});
+export type ServiceToReview = z.infer<typeof servicesToReview>['items'][number];
+
+export const fetchServicesToReview = async (status: 'pending' | 'resolved', after?: string) => parseWith(
+    servicesToReview,
+    await requestJson('/admin/source-refresh/directory-evidence/services', new URLSearchParams({ status, ...(after ? { after } : {}) })),
+    'Invalid service review list.',
+);
+
 export async function fetchServiceEvidence(subjectId: string, after?: string) {
     const result = await requestJsonPost('/admin/source-refresh/directory-evidence', {
         subjectType: 'service', subjectId, after,

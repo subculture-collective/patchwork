@@ -8,7 +8,9 @@ import { readJsonBody } from './json-body.js';
 
 const evidencePath = '/admin/source-refresh/directory-evidence';
 const decisionPath = '/admin/source-refresh/directory-evidence/decisions';
+const servicesPath = '/admin/source-refresh/directory-evidence/services';
 const routes = new Set([
+    servicesPath,
     evidencePath,
     decisionPath,
     '/admin/source-refresh/candidates',
@@ -24,7 +26,7 @@ export function createSourceRefreshHandler(
         if (!routes.has(url.pathname)) return false;
         response.setHeader('cache-control', 'no-store');
         const list = url.pathname === '/admin/source-refresh/candidates';
-        if ((list && request.method !== 'GET') || (!list && request.method !== 'POST')) {
+        if (request.method !== (list || url.pathname === servicesPath ? 'GET' : 'POST')) {
             writeJsonResponse(response, 405, { error: { code: 'METHOD_NOT_ALLOWED', message: 'Unsupported source-refresh operation.' } });
             return true;
         }
@@ -36,6 +38,11 @@ export function createSourceRefreshHandler(
                     writeJsonResponse(response, 200, url.pathname === evidencePath
                         ? await service.directoryEvidence(actor.principal.did, body)
                         : await service.decideDirectoryEvidence(actor.principal.did, body));
+                    return;
+                }
+                if (url.pathname === servicesPath) {
+                    writeJsonResponse(response, 200, await service.directoryReviewServices(
+                        actor.principal.did, Object.fromEntries(url.searchParams)));
                     return;
                 }
                 const result = list

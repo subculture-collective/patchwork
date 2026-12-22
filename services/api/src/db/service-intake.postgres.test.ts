@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import { afterAll, describe, expect, it } from 'vitest';
 import { readDirectoryAssertions } from './resource-directory-store.js';
+import { SourceRefreshService } from '../source-refresh/source-refresh-service.js';
 import { importServiceIntake } from './service-intake.js';
 
 const pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL });
@@ -16,7 +17,11 @@ const intake = (checkedAt: string, resourceUri = uri) => ({ version: 1, services
 }] });
 const evidence = () => readDirectoryAssertions(pool, 'service', serviceId);
 
+const reviewer = 'did:example:' + randomUUID();
+
 afterAll(async () => {
+    await pool.query('DELETE FROM directory_assertion_reviews WHERE strpos(assertion_id,$1)>0', [prefix]);
+    await pool.query('DELETE FROM platform_roles WHERE did=$1', [reviewer]);
     for (const table of ['directory_assertions', 'directory_service_locations', 'directory_services', 'directory_places', 'directory_organizations'])
         await pool.query(`DELETE FROM ${table} WHERE strpos(id,$1)>0`, [prefix]);
     await pool.query('DELETE FROM public_resource_listings WHERE strpos(resource_uri,$1)>0', [prefix]);
@@ -50,5 +55,34 @@ describe('service intake persistence', () => {
         input.services.push(...intake('2026-12-21T00:00:00Z', `${prefix}/missing`).services);
         await expect(importServiceIntake(pool, input, 'persist')).rejects.toThrow('/missing');
         expect((await evidence()).some(item => item.evidence.confirmedAt === '2026-12-21T00:00:00Z')).toBe(false);
+    });
+    it('lists the imported service for reviewers until every unexpired fact is decided', async () => {
+        const service = new SourceRefreshService(pool);
+        const list = async (status: string) => {
+            const mine = [];
+            for (let after: string | null | undefined; after !== null;) {
+                const page = await service.directoryReviewServices(reviewer, { status, ...(after ? { after } : {}) });
+                mine.push(...page.items.filter(item => item.id.includes(prefix)));
+                after = page.nextCursor;
+            }
+            return mine;
+        };
+        const now = new Date();
+        await importServiceIntake(pool, intake(now.toISOString()), 'persist');
+        await importServiceIntake(pool, intake('2026-01-01T00:00:00Z'), 'persist');
+        await expect(service.directoryReviewServices(reviewer, {})).rejects.toMatchObject({ code: 'REVIEWER_REQUIRED' });
+        await pool.query("INSERT INTO platform_roles(did,role,updated_by,updated_at) VALUES($1,'moderator',$1,NOW())", [reviewer]);
+
+        expect(await list('pending')).toMatchObject([{ id: serviceId, name: 'Food pantry', organizationName: 'Pantry',
+            listing: { resourceUri: uri, name: 'Pantry site' } }]);
+        expect(await list('resolved')).toEqual([]);
+        for (const item of (await service.directoryEvidence(reviewer, { subjectType: 'service', subjectId: serviceId })).items) {
+            if (Date.parse(item.assertion.evidence.expiresAt!) <= now.getTime()) continue;
+            await service.decideDirectoryEvidence(reviewer, { assertionId: item.assertion.id, decision: 'accept', expectedRevision: 0,
+                reason: 'Matches the provider page.' });
+        }
+        // The undecided check from January has expired and no longer needs a decision.
+        expect(await list('pending')).toEqual([]);
+        expect(await list('resolved')).toMatchObject([{ id: serviceId }]);
     });
 });

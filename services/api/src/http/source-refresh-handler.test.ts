@@ -8,12 +8,13 @@ describe('source-refresh reviewer HTTP boundary', () => {
     let server: ReturnType<typeof createServer>;
     const directoryEvidence = vi.fn().mockResolvedValue({ items: [], nextCursor: null });
     const decideDirectoryEvidence = vi.fn().mockResolvedValue({ review: { revision: 1 } });
+    const directoryReviewServices = vi.fn().mockResolvedValue({ items: [], nextCursor: null });
     const listCandidates = vi.fn().mockResolvedValue({ items: [], page: 1, hasNextPage: false });
     const dismissCandidate = vi.fn().mockResolvedValue({ updated: true });
     const applyContactCandidate = vi.fn().mockResolvedValue({ applied: true });
     const reviewerDid = 'did:plc:source-refresh-reviewer';
     const handler = createSourceRefreshHandler(
-        { directoryEvidence, decideDirectoryEvidence, listCandidates, dismissCandidate, applyContactCandidate } as unknown as SourceRefreshService,
+        { directoryEvidence, decideDirectoryEvidence, directoryReviewServices, listCandidates, dismissCandidate, applyContactCandidate } as unknown as SourceRefreshService,
         async () => ({
             sessionToken: 'opaque',
             session: { did: reviewerDid, expiresAt: '2099-01-01T00:00:00.000Z', authenticatedAt: new Date().toISOString() },
@@ -55,6 +56,15 @@ describe('source-refresh reviewer HTTP boundary', () => {
         expect(response.headers.get('cache-control')).toBe('no-store');
         expect(decideDirectoryEvidence).toHaveBeenCalledWith(reviewerDid, input);
         expect(directoryEvidence).not.toHaveBeenCalledWith(reviewerDid, input);
+    });
+
+    it('lists services to review for the session reviewer, read-only and uncached', async () => {
+        const path = `${origin}/admin/source-refresh/directory-evidence/services`;
+        expect((await fetch(path, { method: 'POST' })).status).toBe(405);
+        const response = await fetch(`${path}?status=resolved&after=service-a`);
+        expect(response.status).toBe(200);
+        expect(response.headers.get('cache-control')).toBe('no-store');
+        expect(directoryReviewServices).toHaveBeenCalledWith(reviewerDid, { status: 'resolved', after: 'service-a' });
     });
 
     it('lists the selected reviewer queue with the authenticated actor', async () => {

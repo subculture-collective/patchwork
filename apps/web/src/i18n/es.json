@@ -1813,6 +1813,7 @@
             "not-met": "No coincide con tu respuesta",
             "unknown": "Desconocido"
         },
+        "closed": "Cerrado",
         "nextDay": "termina al día siguiente"
     },
     "profileEditor": {
@@ -1934,6 +1935,18 @@
         "option": "Opción {{number}}",
         "minutes": "min"
     },
+    "serviceReview": {
+        "title": "Detalles de servicios por revisar",
+        "help": "Datos tomados de los sitios web de los proveedores, como horarios y qué llevar. Abra un servicio y compare cada dato con la fuente citada antes de aceptarlo o rechazarlo.",
+        "show": "Mostrar",
+        "pending": "Necesita una decisión",
+        "resolved": "Todo decidido",
+        "refresh": "Actualizar servicios",
+        "empty": "No hay servicios para mostrar.",
+        "error": "No se pudieron cargar los servicios. Inténtelo de nuevo.",
+        "expires": "La primera evidencia vence el {{date}}",
+        "listing": "Ficha: {{name}}"
+    },
     "sourceRefresh": {
         "ev_unlinked": "No hay servicios estructurados vinculados a este listado.",
         "ev_name": "Nombre",
@@ -1961,6 +1974,7 @@
         "evEmpty": "No hay evidencia guardada para este servicio.",
         "evError": "No se pudo cargar la evidencia. Inténtalo de nuevo.",
         "evCurrent": "Vigente",
+        "evUndecided": "Necesita una decisión",
         "evInactive": "No vigente",
         "evOpen": "Conflicto abierto",
         "evObserved": "Observación",
@@ -1969,6 +1983,9 @@
         "evReview": "Revisión",
         "evConflict": "Conflicto",
         "evHelp": "Compara todas las fuentes antes de decidir. Esta vista no cambia el listado.",
+        "evMissing": "Sin evidencia de: {{fields}}.",
+        "evAcceptAll": "Aceptar estos {{count}} datos",
+        "evAcceptAllHelp": "Primero compare cada dato de arriba con su cita y su fuente. Rechace o marque los que estén mal. Cada aceptación se registra por separado con este motivo.",
         "evDecide": "Registrar una decisión",
         "evDecisionHelp": "Una decisión solo registra tu revisión de esta fuente. No cambia el listado.",
         "evDecision": "Decisión",

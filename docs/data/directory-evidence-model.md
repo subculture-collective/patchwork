@@ -139,8 +139,17 @@ timestamp against the decided review and conflict states. Inspect every page bef
 current assertion can have competing alternatives. The endpoint neither
 selects a winner nor authorizes publication or an identity merge.
 
-In the moderation queue, expand a service under a publisher candidate and
-select **Inspect evidence**. Links come from the current listing profile,
+**Service details to review** on the moderation page lists services with
+unexpired evidence, using `GET /admin/source-refresh/directory-evidence/services`
+(`status=pending` or `resolved`, 25 per page, `after` for the next page). A
+service needs a decision while any unexpired fact is pending, or is reviewed with
+an open conflict. A service whose evidence has all expired leaves the list; check
+the provider again to bring it back. **Inspect evidence** shows each fact as a
+visitor would read it, with the source's wording when it was recorded, and names
+the facts that have no evidence.
+
+Services with a listing profile also appear under their publisher candidate.
+Expand one and select **Inspect evidence**. Links come from the current listing profile,
 using the same service IDs as the legacy backfill, including remote services.
 They do not describe a historical snapshot of the candidate. A listing with
 no linked services differs from a service with no stored assertions. Neither
@@ -191,6 +200,11 @@ the latest decision and its reason, and a **Record a decision** form. The form
 offers only decisions the rules above allow and explains when acceptance is
 blocked. It sends the revision the reviewer loaded; if another reviewer decided
 first, the panel asks for a queue refresh instead of overwriting.
+
+Once every page is loaded, a reviewer can accept the remaining facts of one
+service with one reason. The panel sends a separate decision for each fact and
+stops at the first refusal. Facts with competing values are left out and need a
+decision each.
 
 A decision does not publish anything, edit a listing or profile, or merge
 identities. Discovery still reads the legacy profiles. A reviewer's account
