@@ -118,3 +118,78 @@ test('service requirements are optional, temporary and preserve unknown evidence
         page.getByText('Appointment required', { exact: true }),
     ).toBeVisible();
 });
+
+test('a listing shows accepted website facts and says the provider has not confirmed them', async ({
+    page,
+}) => {
+    const uri = 'at://did:plc:publisher/app.patchwork.directory.resource/pantry';
+    const fact = (value: unknown, expiresInDays: number) => ({
+        value,
+        evidence: {
+            sourceUrl: 'https://pantry.example.org/visit',
+            sourceName: 'Example Pantry',
+            confirmedAt: new Date(Date.now() - 10 * 86400000).toISOString(),
+            expiresAt: new Date(
+                Date.now() + expiresInDays * 86400000,
+            ).toISOString(),
+            reviewStatus: 'reviewed',
+        },
+    });
+    await page.route('**/api/**', (route) =>
+        route.request().url().includes('/query/directory')
+            ? route.fulfill({
+                  json: {
+                      results: [
+                          {
+                              uri,
+                              authorDid: 'did:plc:publisher',
+                              name: 'Example Pantry',
+                              category: 'food-bank',
+                              serviceArea: 'Chicago',
+                              status: 'unverified',
+                              operationalStatus: 'unknown',
+                              contact: { url: 'https://pantry.example.org' },
+                              approximateGeo: {
+                                  latitude: 41.85,
+                                  longitude: -87.67,
+                                  precisionKm: 1,
+                              },
+                              createdAt: '2026-09-01T00:00:00Z',
+                              updatedAt: '2026-09-01T00:00:00Z',
+                              reviewedServiceProfile: {
+                                  version: 1,
+                                  services: [
+                                      {
+                                          id: 'pantry',
+                                          name: 'Food pantry',
+                                          documents: fact(['Photo ID'], 20),
+                                          cost: fact('Free', -1),
+                                          eligibility: [],
+                                      },
+                                  ],
+                              },
+                          },
+                      ],
+                      total: 1,
+                      page: 1,
+                      pageSize: 20,
+                      hasNextPage: false,
+                  },
+              })
+            : route.fulfill({
+                  status: 401,
+                  json: {
+                      error: {
+                          code: 'AUTHENTICATION_REQUIRED',
+                          message: 'Sign in.',
+                      },
+                  },
+              }),
+    );
+    await page.goto('/resources?resource=' + encodeURIComponent(uri));
+    await expect(
+        page.getByText(/The provider hasn't confirmed them here/),
+    ).toBeVisible();
+    await expect(page.getByText('Photo ID', { exact: true })).toBeVisible();
+    await expect(page.getByText(/Needs confirmation/)).toHaveCount(1);
+});

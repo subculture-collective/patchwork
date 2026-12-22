@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { currentDirectoryAssertion, directoryAssertionsFor, directoryReviewTransition, effectiveDirectoryAssertion,
     resourceDirectorySchema, type DirectoryAssertion } from './resource-directory.js';
-import { directoryFromLegacyProfile } from './resource-directory-legacy.js';
+import { directoryFromLegacyProfile, legacyServiceId, profileFromReviewedEvidence } from './resource-directory-legacy.js';
 
 const evidence = { sourceId: 'publisher-one', sourceName: 'Official publisher', sourceUrl: 'https://example.org/service',
     observedAt: '2026-09-20T00:00:00Z', confirmedAt: '2026-09-01T00:00:00Z', expiresAt: '2026-10-01T00:00:00Z',
@@ -93,6 +93,44 @@ describe('legacy profile compatibility view', () => {
         const first = directoryFromLegacyProfile(input);
         const second = directoryFromLegacyProfile({ ...input, resourceUri: `${input.resourceUri}-other` });
         expect(first.organizations[0]!.id).not.toBe(second.organizations[0]!.id);
+    });
+});
+
+describe('listing details from reviewed evidence', () => {
+    const resourceUri = 'at://did:example:publisher/app.patchwork.directory.resource/site';
+    const serviceId = legacyServiceId(resourceUri, 'food');
+    const fact = (value: string, patch: Partial<DirectoryAssertion['evidence']> = {}) => ({
+        id: `${value}:${JSON.stringify(patch)}`, subjectType: 'service', subjectId: serviceId, field: 'cost', value,
+        evidence: { ...evidence, reviewState: 'reviewed', conflictState: 'none', ...patch } }) as DirectoryAssertion;
+    const profile = (assertions: DirectoryAssertion[], at = now) => profileFromReviewedEvidence({
+        resourceUri, organizationName: 'Community aid', now: at, services: [{ id: serviceId, name: 'Meals', assertions }] });
+    const cost = (assertions: DirectoryAssertion[], at = now) => profile(assertions, at)?.services[0]?.cost;
+    const later = { confirmedAt: '2026-09-10T00:00:00Z', expiresAt: '2026-10-10T00:00:00Z' };
+
+    it('uses only accepted facts and keeps the source dates', () => {
+        expect(profile([fact('Free', { reviewState: 'pending' }), fact('$5', { reviewState: 'rejected' })])).toBeUndefined();
+        expect(profile([fact('Free')])).toMatchObject({ organizationName: 'Community aid', services: [{ id: 'food', name: 'Meals',
+            cost: { value: 'Free', evidence: { sourceUrl: evidence.sourceUrl, confirmedAt: evidence.confirmedAt,
+                expiresAt: evidence.expiresAt, reviewStatus: 'reviewed' } } }] });
+        expect(cost([fact('Free')], new Date('2027-01-01T00:00:00Z'))!.evidence.expiresAt).toBe(evidence.expiresAt);
+        expect(profileFromReviewedEvidence({ resourceUri, now, services: [{ id: 'elsewhere', name: 'Other', assertions: [fact('Free')] }] })).toBeUndefined();
+    });
+    it('prefers the later of equal checks and marks sources that disagree', () => {
+        expect(cost([fact('Free'), fact('Free', later)])!.evidence).toMatchObject({ expiresAt: later.expiresAt, reviewStatus: 'reviewed' });
+        expect(cost([fact('Free'), fact('$5', later)])!.evidence.reviewStatus).toBe('conflicting');
+        expect(cost([fact('Free', { conflictState: 'open' })])!.evidence.reviewStatus).toBe('conflicting');
+        // An expired check no longer disagrees with a current one.
+        expect(cost([fact('$5', { confirmedAt: '2026-08-01T00:00:00Z', expiresAt: '2026-08-31T00:00:00Z' }), fact('Free')]))
+            .toMatchObject({ value: 'Free', evidence: { reviewStatus: 'reviewed' } });
+    });
+    it('gives eligibility rules the reviewed dates, once per question', () => {
+        const rule = (value: number, patch = {}) => ({ ...fact(String(value), patch), field: 'eligibility', value: [{
+            question: 'ageYears', operator: 'at-least', value, description: `Ages ${value} and over`,
+            evidence: { sourceUrl: evidence.sourceUrl, sourceName: 'Recorded', confirmedAt: evidence.confirmedAt,
+                expiresAt: evidence.expiresAt, reviewStatus: 'pending' } }] }) as DirectoryAssertion;
+        expect(profile([rule(18), rule(18, later)])!.services[0]!.eligibility).toMatchObject([
+            { value: 18, evidence: { expiresAt: later.expiresAt, reviewStatus: 'reviewed' } }]);
+        expect(profile([rule(18), rule(21, later)])!.services[0]!.eligibility).toMatchObject([{ evidence: { reviewStatus: 'conflicting' } }]);
     });
 });
 

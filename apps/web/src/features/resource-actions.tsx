@@ -46,7 +46,8 @@ export function ResourceActions({ resource }: { resource: ResourceDetail }) {
             <h3 className='font-semibold'>{t('nearby.beforeVisiting')}</h3>
             <p className='text-sm'>{resource.eligibilityNotes}</p>
         </section>}
-        {resource.serviceProfile && <ResourceServiceDetails resourceUri={resource.uri} profile={resource.serviceProfile} />}
+        {resource.serviceProfile ? <ResourceServiceDetails resourceUri={resource.uri} profile={resource.serviceProfile} />
+            : resource.reviewedServiceProfile && <ResourceServiceDetails resourceUri={resource.uri} profile={resource.reviewedServiceProfile} fromWebsite />}
         <p className='text-sm'>{t('handoff.resourceContactHint')}</p>
         <div className='flex flex-wrap gap-2'>
             {links.website && <a className={linkClass} href={links.website} target='_blank' rel='noopener noreferrer'>{t('handoff.visitWebsite')}</a>}

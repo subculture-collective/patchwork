@@ -39,6 +39,8 @@ export interface ResourceDirectoryCard {
     };
     serviceProfile?: import('@patchwork/shared/client').ResourceProfile;
     serviceProfileRevision?: number;
+    /** Facts a reviewer accepted from the provider's website; absent when the provider has a profile. */
+    reviewedServiceProfile?: import('@patchwork/shared/client').ResourceProfile;
     openHours?: string;
     eligibilityNotes?: string;
     contact: {

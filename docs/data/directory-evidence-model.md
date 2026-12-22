@@ -3,8 +3,10 @@
 Issue #24 introduces a shared contract in
 `packages/shared/src/resource-directory.ts`. Additive migration 0038 and
 `resource-directory-store.ts` retain its entities, relationships and assertions.
-Discovery reads and public AT records still use the existing profile path. Switching those consumers to this model requires separate
-review and qualification; storing evidence alone does not publish it.
+Public AT records and discovery filters still use the existing profile path. A
+listing whose provider has not published a profile shows the facts a reviewer
+accepted (see "Accepted facts on listings"); storing evidence alone does not
+publish it.
 
 An organization is a publisher-described entity, not a verified ownership claim.
 A place describes a site. A service describes an offering independently of the
@@ -137,7 +139,7 @@ continue. Each item holds the assertion as recorded at intake, the latest
 reviewer decision as `review` (or null), and `current`, evaluated at the page
 timestamp against the decided review and conflict states. Inspect every page before comparing sources. A
 current assertion can have competing alternatives. The endpoint neither
-selects a winner nor authorizes publication or an identity merge.
+selects a winner nor merges identities.
 
 **Service details to review** on the moderation page lists services with
 unexpired evidence, using `GET /admin/source-refresh/directory-evidence/services`
@@ -206,11 +208,34 @@ service with one reason. The panel sends a separate decision for each fact and
 stops at the first refusal. Facts with competing values are left out and need a
 decision each.
 
-A decision does not publish anything, edit a listing or profile, or merge
-identities. Discovery still reads the legacy profiles. A reviewer's account
-export lists their own decisions and reasons. Account deactivation clears the
-reviewer and reason on that account's decisions and keeps the decision and
-resulting states.
+A decision does not edit a listing or profile, or merge identities. A
+reviewer's account export lists their own decisions and reasons. Account
+deactivation clears the reviewer and reason on that account's decisions and
+keeps the decision and resulting states.
+
+### Accepted facts on listings
+
+`GET /query/directory` adds `reviewedServiceProfile` to a listing when a
+reviewer accepted at least one fact about its services and the provider has not
+published a profile. The listing links each fact to its source page and says
+that the details come from the provider's website.
+
+- A provider's own profile replaces all reviewed facts. The provider's editor
+  starts empty; it does not copy the reviewed facts.
+- Only facts whose latest decision leaves them accepted are included. Rejecting
+  a fact removes it on the next request.
+- An accepted fact that has expired, has an open conflict or differs from
+  another accepted value shows "Needs confirmation" instead of counting as
+  current.
+- Reviewer names, reasons and source quotes are not in the response.
+- If the stored evidence fails its hash check, the API logs
+  `reviewed_service_details_unavailable` and returns the listings without the
+  field.
+
+This needs no migration. Rolling back the application removes the field; the
+evidence and decisions stay.
+
+### Rolling back decisions
 
 Rollback: older application code ignores the review table, so the lookup falls
 back to intake states and decisions stop affecting `current`. Keep the table;

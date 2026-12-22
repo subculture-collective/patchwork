@@ -12,7 +12,9 @@ import {
     type ApiQueryErrorResponse,
     type NormalizedFirehoseEvent,
     type ProjectionFreshness,
+    type ResourceProfile,
 } from '@patchwork/shared';
+import { readReviewedServiceProfiles } from './db/resource-directory-store.js';
 import type { Pool } from 'pg';
 
 export interface ApiRouteResult {
@@ -402,6 +404,15 @@ export class PostgresProjectionQueryService {
             [(result.body as ApiQueryDirectoryResponse).results.map(row => row.uri)]);
         const profiles=await this.pool.query('SELECT resource_uri,profile,revision FROM resource_service_profiles WHERE resource_uri=ANY($1::text[])',[(result.body as ApiQueryDirectoryResponse).results.map(row=>row.uri)]);
         const profileByUri=new Map(profiles.rows.map(row=>[row.resource_uri,{serviceProfile:row.profile,serviceProfileRevision:row.revision}]));
+        // A provider's own profile always wins, so reviewed evidence is read only for listings without one.
+        const reviewed = await readReviewedServiceProfiles(this.pool,
+            (result.body as ApiQueryDirectoryResponse).results.map(row => row.uri).filter(uri => !profileByUri.has(uri)),
+        ).catch((error: unknown) => {
+            // Damaged evidence must not take the listing down with it.
+            console.error(JSON.stringify({ event: 'reviewed_service_details_unavailable',
+                error: error instanceof Error ? error.message : 'Unknown error' }));
+            return new Map<string, ResourceProfile>();
+        });
         const listingByUri = new Map(listings.rows.map(row => [row.resource_uri, {
             sourceName: row.source_name, sourceUrl: row.source_url, sourceRetrievedAt: new Date(row.source_retrieved_at).toISOString(),
             claimStatus: row.claimed_by_organization_id ? 'claimed' : 'unclaimed',
@@ -420,6 +431,7 @@ export class PostgresProjectionQueryService {
                 results: body.results.map(row => ({
                     ...row,
                     ...profileByUri.get(row.uri),
+                    ...(reviewed.has(row.uri) ? { reviewedServiceProfile: reviewed.get(row.uri) } : {}),
                     ...(listingByUri.has(row.uri) ? { publicListing: listingByUri.get(row.uri) } : {}),
                     ...(exactByUri.has(row.uri) ?
                         { exactPublicAddress: exactByUri.get(row.uri) }

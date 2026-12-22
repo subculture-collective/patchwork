@@ -2437,6 +2437,7 @@ const mapDirectoryPayloadToDetails = (
             eligibilityNotes: readString(row, 'eligibilityNotes'),
             serviceProfile:resourceProfileSchema.safeParse(row['serviceProfile']).data,
             serviceProfileRevision:readNumber(row,'serviceProfileRevision'),
+            reviewedServiceProfile:resourceProfileSchema.safeParse(row['reviewedServiceProfile']).data,
             contact: {
                 url: readString(contact, 'url'),
                 phone: readString(contact, 'phone'),
