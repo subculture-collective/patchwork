@@ -12,6 +12,7 @@ import {
     type SourceRefreshCandidate,
 } from './api-client';
 import { Surface } from '../components/Surface';
+import { ServiceHoursList } from './resource-service-details';
 
 const valueSummary = (value: Record<string, unknown> | null) => {
     if (!value) return '—';
@@ -129,11 +130,25 @@ export function SourceRefreshReview() {
     );
 }
 
+const intakeFields = ['delivery', 'hours', 'serviceArea', 'eligibility', 'eligibilityNotes', 'cost', 'languages',
+    'accessibility', 'documents', 'appointment', 'applicationUrl'] as const;
+
+/** Facts that can be accepted with one reason. Competing values need a decision each. */
+function acceptableTogether(items: ServiceEvidenceItem[], now: Date) {
+    const open = items.map(item => ({ item, ...effectiveDirectoryAssertion(item.assertion, item.review) }))
+        .filter(({ evidence }) => evidence.reviewState !== 'rejected' && Date.parse(evidence.expiresAt ?? '') > now.getTime());
+    return open.filter(fact => !('refusal' in directoryReviewTransition(fact, 'accept', now))
+        && (fact.field === 'eligibility' || open.every(other => other.field !== fact.field
+            || JSON.stringify(other.value) === JSON.stringify(fact.value))))
+        .map(({ item }) => item);
+}
+
 export function ServiceEvidence({ service }: { service: { id: string; name: string } }) {
     const { t } = useLocale();
     const [page, setPage] = useState<ServiceEvidencePage>();
     const [busy, setBusy] = useState(false);
     const [failed, setFailed] = useState(false);
+    const [error, setError] = useState('');
     const load = async () => {
         setBusy(true);
         setFailed(false);
@@ -142,15 +157,45 @@ export function ServiceEvidence({ service }: { service: { id: string; name: stri
         if (!result.ok) { setFailed(true); return; }
         setPage({ ...result.data, items: [...(page?.items ?? []), ...result.data.items] });
     };
+    const replace = (next: ServiceEvidenceItem) => setPage(current => current && {
+        ...current, items: current.items.map(entry => entry.assertion.id === next.assertion.id ? next : entry),
+    });
+    const complete = page?.items.length && !page.nextCursor ? page.items : [];
+    const acceptable = acceptableTogether(complete, new Date());
+    const missing = complete.length ? intakeFields.filter(field => complete.every(item => item.assertion.field !== field)) : [];
+    const acceptAll = async (reason: string) => {
+        setBusy(true);
+        setError('');
+        for (const { assertion, review } of acceptable) {
+            const result = await decideServiceEvidence({
+                assertionId: assertion.id, decision: 'accept', expectedRevision: review?.revision ?? 0, reason,
+            });
+            if (!result.ok) { setError(t(decisionErrors[result.code] ?? 'sourceRefresh.evDecisionError')); break; }
+            replace(result.data);
+        }
+        setBusy(false);
+    };
     return (
         <details className='mt-3 border-t border-mh-border pt-2 text-sm'>
             <summary className='cursor-pointer font-bold'>{t('sourceRefresh.evTitle')} · {service.name}</summary>
             <p className='my-2 text-mh-textMuted'>{t('sourceRefresh.evHelp')}</p>
-            {page?.items.map(item => (
-                <EvidenceItem key={item.assertion.id} item={item} onDecided={next => setPage(current => current && {
-                    ...current, items: current.items.map(entry => entry.assertion.id === next.assertion.id ? next : entry),
-                })} />
-            ))}
+            {page?.items.map(item => <EvidenceItem key={item.assertion.id} item={item} onDecided={replace} />)}
+            {missing.length > 0 && <p>{t('sourceRefresh.evMissing', {
+                fields: missing.map(field => t(`sourceRefresh.ev_${field}`)).join(', '),
+            })}</p>}
+            {acceptable.length > 1 && (
+                <form className='mt-3 space-y-2 border-2 border-mh-border p-3' onSubmit={event => {
+                    event.preventDefault();
+                    void acceptAll(String(new FormData(event.currentTarget).get('reason') ?? '').trim());
+                }}>
+                    <p>{t('sourceRefresh.evAcceptAllHelp')}</p>
+                    <label className='block'>{t('sourceRefresh.evReason')}
+                        <textarea className='mh-input block w-full' name='reason' minLength={10} maxLength={2000} required />
+                    </label>
+                    <Button type='submit' disabled={busy}>{t('sourceRefresh.evAcceptAll', { count: acceptable.length })}</Button>
+                </form>
+            )}
+            {error && <p role='alert'>{error}</p>}
             {page?.items.length === 0 && <p role='status'>{t('sourceRefresh.evEmpty')}</p>}
             {failed && <p role='alert'>{t('sourceRefresh.evError')}</p>}
             {(!page || page.nextCursor) && (
@@ -160,6 +205,24 @@ export function ServiceEvidence({ service }: { service: { id: string; name: stri
             )}
         </details>
     );
+}
+
+/** Shows a fact the way a visitor would read it. */
+function EvidenceValue({ assertion }: { assertion: ServiceEvidenceItem['assertion'] }) {
+    const { t } = useLocale();
+    switch (assertion.field) {
+        case 'hours':
+            return <><p>{assertion.value.timezone}</p><ServiceHoursList hours={assertion.value} /></>;
+        case 'eligibility':
+            return <ul>{assertion.value.map((rule, index) => <li key={index}>{rule.description}</li>)}</ul>;
+        case 'delivery':
+        case 'appointment':
+            return <p>{t(`serviceDetails.values.${assertion.value}`)}</p>;
+        default:
+            return Array.isArray(assertion.value)
+                ? <ul>{assertion.value.map((entry, index) => <li key={index}>{entry}</li>)}</ul>
+                : <p>{assertion.value}</p>;
+    }
 }
 
 const decisionErrors: Record<string, string> = {
@@ -175,7 +238,7 @@ function EvidenceItem({ item, onDecided }: { item: ServiceEvidenceItem; onDecide
     const { assertion, review, current } = item;
     // Show the decided states; the dates and source stay as recorded at intake.
     const effective = effectiveDirectoryAssertion(assertion, review);
-    const { evidence, field, value } = effective;
+    const { evidence, field } = effective;
     const now = new Date();
     const allowed = directoryReviewDecisions.filter(decision => !('refusal' in directoryReviewTransition(effective, decision, now)));
     const accept = directoryReviewTransition(effective, 'accept', now);
@@ -198,8 +261,10 @@ function EvidenceItem({ item, onDecided }: { item: ServiceEvidenceItem; onDecide
     return (
         <article className='mb-2 break-words border-l-2 border-mh-border pl-3'>
             <h4 className='font-bold'>{t(`sourceRefresh.ev_${field}`)} · {t(evidence.conflictState === 'open'
-                ? 'sourceRefresh.evOpen' : current ? 'sourceRefresh.evCurrent' : 'sourceRefresh.evInactive')}</h4>
-            <pre className='whitespace-pre-wrap text-sm'>{typeof value === 'string' ? value : JSON.stringify(value, null, 2)}</pre>
+                ? 'sourceRefresh.evOpen' : current ? 'sourceRefresh.evCurrent'
+                    : evidence.reviewState === 'pending' && !('refusal' in accept) ? 'sourceRefresh.evUndecided' : 'sourceRefresh.evInactive')}</h4>
+            <EvidenceValue assertion={effective} />
+            {evidence.excerpt && <blockquote className='my-1 border-l-2 border-mh-borderSoft pl-2 text-mh-textMuted'>“{evidence.excerpt}”</blockquote>}
             <a className='mh-link' href={evidence.sourceUrl} target='_blank' rel='noopener noreferrer'>{evidence.sourceName}</a>
             <p>{t('sourceRefresh.evReview')} · {t(`sourceRefresh.ev_${evidence.reviewState}`)} / {t('sourceRefresh.evConflict')} · {t(`sourceRefresh.ev_${evidence.conflictState}`)}</p>
             <dl className='grid gap-2 text-xs sm:grid-cols-3'>

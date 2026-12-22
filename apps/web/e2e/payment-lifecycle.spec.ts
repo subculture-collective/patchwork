@@ -49,6 +49,7 @@ const mockApi = async (page: Page, role: 'user' | 'moderator') => {
                 resumedAt: null, version: 1, updatedAt, environmentOverride: false,
             } });
         }
+        if (path === '/admin/source-refresh/directory-evidence/services') return fulfill({ items: [], nextCursor: null });
         if (path === '/admin/source-refresh/candidates') return fulfill({ items: [], page: 1, hasNextPage: false });
         if (path === '/moderation/payment-recipients') {
             return fulfill({ recipients: [

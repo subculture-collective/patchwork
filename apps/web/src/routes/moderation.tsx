@@ -1,4 +1,5 @@
 import { SourceRefreshReview } from '../features/source-refresh-review';
+import { ServiceReview } from '../features/service-review';
 import { PaymentRecipientModeration } from './support';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../components/Button';
@@ -602,6 +603,7 @@ export const ModeratorConsoleRoute = ({
                     )}
                 </Surface>
             ) : null}
+            <ServiceReview />
             <SourceRefreshReview />
             <PaymentRecipientModeration />
         </div>

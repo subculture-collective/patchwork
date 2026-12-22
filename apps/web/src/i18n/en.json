@@ -1813,6 +1813,7 @@
             "not-met": "Does not match your answer",
             "unknown": "Unknown"
         },
+        "closed": "Closed",
         "nextDay": "ends the following day"
     },
     "profileEditor": {
@@ -1934,6 +1935,18 @@
         "option": "Option {{number}}",
         "minutes": "min"
     },
+    "serviceReview": {
+        "title": "Service details to review",
+        "help": "Facts recorded from provider websites, such as hours and what to bring. Open a service and compare each fact with the quoted source before you accept or reject it.",
+        "show": "Show",
+        "pending": "Needs a decision",
+        "resolved": "All decided",
+        "refresh": "Refresh services",
+        "empty": "No services to show.",
+        "error": "Unable to load the services. Try again.",
+        "expires": "First evidence expires {{date}}",
+        "listing": "Listing: {{name}}"
+    },
     "sourceRefresh": {
         "ev_unlinked": "No structured services linked to this listing.",
         "ev_name": "Name",
@@ -1961,6 +1974,7 @@
         "evEmpty": "No stored evidence for this service.",
         "evError": "Unable to load evidence. Try again.",
         "evCurrent": "Current",
+        "evUndecided": "Needs a decision",
         "evInactive": "Not current",
         "evOpen": "Open conflict",
         "evObserved": "Observed",
@@ -1969,6 +1983,9 @@
         "evReview": "Review",
         "evConflict": "Conflict",
         "evHelp": "Compare all sources before deciding. This view does not change the listing.",
+        "evMissing": "No evidence for: {{fields}}.",
+        "evAcceptAll": "Accept these {{count}} facts",
+        "evAcceptAllHelp": "Compare every fact above with its quote and source first. Reject or flag any that is wrong. Each acceptance is recorded separately with this reason.",
         "evDecide": "Record a decision",
         "evDecisionHelp": "A decision records your review of this source only. It does not change the listing.",
         "evDecision": "Decision",

@@ -2,9 +2,13 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, expect, it, vi } from 'vitest';
+import { ServiceReview } from './service-review';
 import { ServiceEvidence } from './source-refresh-review';
 
-vi.mock('../i18n', () => ({ useLocale: () => ({ t: (key: string) => key }) }));
+vi.mock('../i18n', () => ({ useLocale: () => ({
+    t: (key: string, values?: Record<string, unknown>) => values ? `${key} ${Object.values(values).join(' ')}` : key,
+    fmt: { longDate: (value: string) => value },
+}) }));
 afterEach(() => vi.unstubAllGlobals());
 
 const service = { id: 'legacy:site:service:phone', name: 'Phone support' };
@@ -103,5 +107,66 @@ it('offers only allowed decisions, sends the revision it saw and shows the recor
     expect(JSON.parse(send.mock.calls[2]![1].body)).toMatchObject({ decision: 'reject', expectedRevision: 1 });
     expect(updated.querySelector('[role=alert]')?.textContent).toBe('sourceRefresh.evChanged');
     expect(updated.textContent).toContain('sourceRefresh.ev_reviewed');
+    await act(async () => root.unmount());
+});
+
+it('shows readable facts with their wording and accepts them together, except competing values', async () => {
+    const fact = (id: string, field: string, value: unknown, patch = {}) =>
+        ({ assertion: { ...pending, id, field, value, evidence: evidence(patch) }, review: null, current: false });
+    const items = [
+        fact('hours', 'hours', { timezone: 'America/Chicago', weekly: [{ day: 3, start: 540, end: 720 }],
+            exceptions: [{ date: '2026-12-25', intervals: [] }] }, { excerpt: 'Wednesdays 9:00am - 12:00pm' }),
+        fact('delivery', 'delivery', 'in-person'),
+        fact('cost-a', 'cost', 'Free'), fact('cost-b', 'cost', '$5'),
+        fact('old', 'documents', ['Photo ID'], { expiresAt: '2026-12-02T00:00:00Z' }),
+    ];
+    const send = vi.fn()
+        .mockResolvedValueOnce(Response.json({ evaluatedAt: date, nextCursor: null, items }))
+        .mockResolvedValueOnce(Response.json({ assertion: items[0]!.assertion, review: decided(1, 'accept', 'reviewed'), current: true }))
+        .mockResolvedValueOnce(Response.json({ error: { code: 'INDEPENDENT_REVIEW_REQUIRED', message: 'No.' } }, { status: 403 }));
+    vi.stubGlobal('fetch', send);
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    await act(async () => root.render(<ServiceEvidence service={service} />));
+    await act(async () => { loadButton(host)!.click(); });
+    expect(host.textContent).toContain('profileEditor.days.3: 09:00–12:00');
+    expect(host.textContent).toContain('2026-12-25: serviceDetails.closed');
+    expect(host.querySelector('h4')?.textContent).toBe('sourceRefresh.ev_hours · sourceRefresh.evUndecided');
+    expect(host.querySelector('blockquote')?.textContent).toBe('“Wednesdays 9:00am - 12:00pm”');
+    expect(host.textContent).toContain('sourceRefresh.evMissing sourceRefresh.ev_serviceArea');
+    const form = [...host.querySelectorAll('form')].find(entry => entry.textContent?.includes('evAcceptAll 2'))!;
+    form.querySelector('textarea')!.value = 'Compared with the provider page.';
+    await act(async () => { form.requestSubmit(); });
+    expect(send.mock.calls.slice(1).map(call => JSON.parse(call[1].body))).toEqual(['hours', 'delivery'].map(assertionId =>
+        ({ assertionId, decision: 'accept', expectedRevision: 0, reason: 'Compared with the provider page.' })));
+    expect(host.querySelector('[role=alert]')?.textContent).toBe('sourceRefresh.evIndependent');
+    expect(host.querySelectorAll('article')[0]!.textContent).toContain('sourceRefresh.ev_reviewed');
+    await act(async () => root.unmount());
+});
+
+it('lists services that need a decision and pages through them', async () => {
+    const item = (id: string) => ({ id, name: 'Food pantry', organizationName: 'Pantry', expiresAt: '2027-01-21T00:00:00Z',
+        listing: { resourceUri: 'at://catalog/' + id, name: 'Pantry site' } });
+    const send = vi.fn()
+        .mockResolvedValueOnce(Response.json({ items: [item('a')], nextCursor: 'a' }))
+        .mockResolvedValueOnce(Response.json({ items: [item('b')], nextCursor: null }))
+        .mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }));
+    vi.stubGlobal('fetch', send);
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    const path = (index: number) => { const url = new URL(String(send.mock.calls[index]![0]), 'http://x'); return url.pathname + url.search; };
+    await act(async () => root.render(<ServiceReview />));
+    expect(path(0)).toMatch(/\/admin\/source-refresh\/directory-evidence\/services\?status=pending$/);
+    expect(host.querySelector('h3')?.textContent).toBe('Pantry · Food pantry');
+    expect(host.querySelector('article a')?.getAttribute('href')).toBe('/resources?resource=at%3A%2F%2Fcatalog%2Fa');
+    await act(async () => { [...host.querySelectorAll('button')].at(-1)!.click(); });
+    expect(path(1)).toContain('status=pending&after=a');
+    expect(host.querySelectorAll('h3')).toHaveLength(2);
+    const select = host.querySelector('select')!;
+    await act(async () => { select.value = 'resolved'; select.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(path(2)).toContain('status=resolved');
+    expect(host.querySelector('[role=status]')?.textContent).toBe('serviceReview.empty');
     await act(async () => root.unmount());
 });

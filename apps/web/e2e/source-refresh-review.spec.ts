@@ -41,6 +41,7 @@ test('reviewer inspects retained evidence, applies contact data, and dismisses a
             active: false, reasonCodes: [], publicMessage: 'Operating normally.', activatedAt: null,
             resumedAt: null, version: 1, updatedAt, environmentOverride: false,
         } } });
+        if (path === '/admin/source-refresh/directory-evidence/services') return route.fulfill({ json: { items: [], nextCursor: null } });
         if (path === '/admin/source-refresh/candidates' && route.request().method() === 'GET') {
             return route.fulfill({ json: { items: pending, page: 1, hasNextPage: false } });
         }

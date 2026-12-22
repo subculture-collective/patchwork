@@ -94,6 +94,41 @@ export async function readLatestDirectoryReviews(pool: Pick<Pool, 'query'>, ids:
     })]));
 }
 
+/**
+ * Services with unexpired evidence, in ID order. A service is pending while any of that evidence
+ * has no decision or has an open conflict. The listing is the public one its place names, if any.
+ */
+export async function readDirectoryReviewServices(pool: Pick<Pool, 'query'>, pending: boolean, page: { after: string; limit: number }) {
+    const result = await pool.query<{ id: string; name: string; organization_name: string | null; expires_at: Date;
+        resource_uri: string | null; listing_name: string | null }>(
+        `WITH evidence AS (
+             SELECT a.service_id, a.expires_at, COALESCE(r.review_state,a.review_state) AS review_state,
+                    COALESCE(r.conflict_state,a.conflict_state) AS conflict_state
+               FROM directory_assertions a
+               LEFT JOIN LATERAL (SELECT review_state,conflict_state FROM directory_assertion_reviews
+                                   WHERE assertion_id=a.id ORDER BY revision DESC LIMIT 1) r ON TRUE
+              WHERE a.service_id > $1 AND a.expires_at > NOW()
+         ), services AS (
+             SELECT service_id, min(expires_at) AS expires_at,
+                    bool_or(review_state='pending' OR (review_state='reviewed' AND conflict_state='open')) AS pending
+               FROM evidence GROUP BY service_id
+         )
+         SELECT s.id, s.payload->>'name' AS name, o.payload->>'name' AS organization_name, e.expires_at,
+                l.resource_uri, l.name AS listing_name
+           FROM services e JOIN directory_services s ON s.id=e.service_id
+           LEFT JOIN directory_organizations o ON o.id=s.organization_id
+           LEFT JOIN LATERAL (
+               SELECT listing.resource_uri, listing.source_snapshot->>'name' AS name
+                 FROM directory_service_locations sl JOIN directory_places p ON p.id=sl.place_id
+                 JOIN public_resource_listings listing ON listing.resource_uri=p.payload->>'legacyResourceUri'
+                WHERE sl.service_id=s.id ORDER BY listing.resource_uri LIMIT 1) l ON TRUE
+          WHERE e.pending=$2 ORDER BY s.id LIMIT $3`, [page.after, pending, page.limit]);
+    return result.rows.map(row => ({
+        id: row.id, name: row.name, organizationName: row.organization_name, expiresAt: row.expires_at.toISOString(),
+        listing: row.resource_uri ? { resourceUri: row.resource_uri, name: row.listing_name } : null,
+    }));
+}
+
 /** Appends a decision. The caller holds the assertion lock and has checked the expected revision. */
 export async function appendDirectoryReview(client: PoolClient, assertionId: string,
     review: Omit<DirectoryAssertionReview, 'decidedAt'> & { reviewerDid: string; reason: string }) {

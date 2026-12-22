@@ -3,7 +3,8 @@ import {
     legacyServiceId, resourceProfileSchema, type DirectoryReviewRefusal,
 } from '@patchwork/shared';
 import {
-    appendDirectoryReview, directoryReviewerAffiliated, lockDirectoryAssertion, readDirectoryAssertions, readLatestDirectoryReviews,
+    appendDirectoryReview, directoryReviewerAffiliated, lockDirectoryAssertion, readDirectoryAssertions,
+    readDirectoryReviewServices, readLatestDirectoryReviews,
 } from '../db/resource-directory-store.js';
 import { isDeepStrictEqual } from 'node:util';
 import type { Pool, PoolClient } from 'pg';
@@ -72,6 +73,21 @@ export class SourceRefreshService {
         if (!reviewer.rowCount) {
             throw new PublicHttpError(403, 'REVIEWER_REQUIRED', 'A listing reviewer is required.');
         }
+    }
+
+    /** Services whose unexpired evidence needs a decision, or has all been decided. */
+    async directoryReviewServices(did: string, input: unknown) {
+        const { status, after } = z.object({
+            status: z.enum(['pending', 'resolved']).default('pending'),
+            after: z.string().trim().min(1).max(800).optional(),
+        }).strict().parse(input);
+        const client = await this.pool.connect();
+        try {
+            await this.requireReviewer(client, did);
+            const pageSize = 25;
+            const rows = await readDirectoryReviewServices(client, status === 'pending', { after: after ?? '', limit: pageSize + 1 });
+            return { items: rows.slice(0, pageSize), nextCursor: rows.length > pageSize ? rows[pageSize - 1]!.id : null };
+        } finally { client.release(); }
     }
 
     async directoryEvidence(did: string, input: unknown) {
