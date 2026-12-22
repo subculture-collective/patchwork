@@ -255,6 +255,18 @@ describe('reviewer decisions on directory evidence', () => {
         expect((await decide(reviewer, 'meals-cost', 'accept', 0)).current).toBe(true);
     });
 
+    it("exports a reviewer's own decisions and reasons, and no one else's", async () => {
+        const exported = async (did: string) => (await new AccountPrivacyService(pool).exportFor(did)) as
+            { data: { directoryEvidenceDecisions: { assertion_id: string; decision: string; reason: string }[] } };
+        const own = (await exported(reviewer)).data.directoryEvidenceDecisions;
+        expect(own.filter(row => row.assertion_id === entity('advice-a'))).toMatchObject([
+            { revision: 1, decision: 'resolve-conflict', conflict_state: 'resolved', reason: expect.any(String) },
+            { revision: 2, decision: 'accept', review_state: 'reviewed', reason: expect.any(String) }]);
+        expect(JSON.stringify(own)).not.toContain(affiliated);
+        expect((await exported(affiliated)).data.directoryEvidenceDecisions).toMatchObject([
+            { assertion_id: entity('advice-undated'), decision: 'reject' }]);
+    });
+
     it('clears the reviewer and reason on account deactivation and keeps the decision', async () => {
         await new AccountPrivacyService(pool).deactivate(reviewer, randomUUID());
         expect(await history('advice-a')).toMatchObject([
