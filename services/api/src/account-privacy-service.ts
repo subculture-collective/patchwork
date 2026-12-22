@@ -1139,6 +1139,8 @@ export class AccountPrivacyService {
             [did],
         );
         const resourceCorrections=await client.query('SELECT id,resource_uri,category,explanation,source_url,status,response,submitted_at,updated_at FROM resource_corrections WHERE reporter_did=$1 ORDER BY submitted_at,id',[did]);
+        const directoryEvidenceDecisions = await client.query(`SELECT assertion_id,revision,decision,review_state,conflict_state,reason,decided_at
+            FROM directory_assertion_reviews WHERE reviewer_did=$1 ORDER BY decided_at,assertion_id,revision`,[did]);
         const savedDiscovery = await client.query('SELECT kind,resource_uri,search,alerts_enabled,created_at FROM saved_discovery WHERE owner_did=$1 ORDER BY created_at,id',[did]);
         const authoringReceipts = await client.query('SELECT post_uri, title, source_cid, public_status, source_written_at, deleted_at, retention_until FROM aid_authoring_receipts WHERE owner_did = $1 ORDER BY source_written_at, post_uri', [did]);
         const commandMetadata = await client.query<{
@@ -1651,6 +1653,7 @@ export class AccountPrivacyService {
                 })),
                 savedDiscovery: savedDiscovery.rows,
                 resourceCorrections:resourceCorrections.rows,
+                directoryEvidenceDecisions: directoryEvidenceDecisions.rows,
                 authoringReceipts: authoringReceipts.rows.map(row => ({
                     uri: row.post_uri, title: row.title, sourceCid: row.source_cid,
                     publicStatus: row.public_status, sourceWrittenAt: row.source_written_at.toISOString(),

@@ -160,9 +160,10 @@ blocked. It sends the revision the reviewer loaded; if another reviewer decided
 first, the panel asks for a queue refresh instead of overwriting.
 
 A decision does not publish anything, edit a listing or profile, or merge
-identities. Discovery still reads the legacy profiles. Account deactivation
-clears the reviewer and reason on that account's decisions and keeps the
-decision and resulting states.
+identities. Discovery still reads the legacy profiles. A reviewer's account
+export lists their own decisions and reasons. Account deactivation clears the
+reviewer and reason on that account's decisions and keeps the decision and
+resulting states.
 
 Rollback: older application code ignores the review table, so the lookup falls
 back to intake states and decisions stop affecting `current`. Keep the table;
