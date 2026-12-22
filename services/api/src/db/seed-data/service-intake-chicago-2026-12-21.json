@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "services": [
+    {
+      "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/food-523",
+      "organizationName": "Care for Real",
+      "service": { "id": "food-pantry", "name": "Edgewater food pantry" },
+      "checkedAt": "2026-12-22T01:31:07Z",
+      "facts": {
+        "delivery": {
+          "value": "in-person",
+          "sourceUrl": "https://careforreal.org/get-help/",
+          "excerpt": "Edgewater Food Pantry 5840 N. Broadway Chicago, IL 60660 Walk-up on Tuesdays from 3-6pm, Wednesdays from 9am-12pm, and Saturdays from 9am-12pm."
+        },
+        "hours": {
+          "value": {
+            "timezone": "America/Chicago",
+            "weekly": [
+              { "day": 2, "start": 900, "end": 1080 },
+              { "day": 3, "start": 540, "end": 720 },
+              { "day": 6, "start": 540, "end": 720 }
+            ],
+            "exceptions": [
+              { "date": "2026-12-24", "intervals": [] },
+              { "date": "2026-12-25", "intervals": [] },
+              { "date": "2026-12-26", "intervals": [] },
+              { "date": "2026-12-31", "intervals": [] },
+              { "date": "2027-01-01", "intervals": [] }
+            ]
+          },
+          "sourceUrl": "https://careforreal.org/get-help/",
+          "excerpt": "Walk-up on Tuesdays from 3-6pm, Wednesdays from 9am-12pm, and Saturdays from 9am-12pm. … (home page, https://careforreal.org/) … Care for Real will be closed and will not have food distributions from December 24th – 26th, and from December 31st – January 1st."
+        },
+        "serviceArea": {
+          "value": "ZIP codes 60626, 60640, 60645, 60659 and 60660",
+          "sourceUrl": "https://careforreal.org/get-help/",
+          "excerpt": "Care for Real welcomes neighbors residing in the 60640, 60660, 60645, 60626, and 60659 zip codes in need of food assistance."
+        },
+        "eligibilityNotes": {
+          "value": "You can visit one Care for Real pantry location once a week.",
+          "sourceUrl": "https://careforreal.org/get-help/",
+          "excerpt": "Clients are welcome to visit one pantry location once a week."
+        },
+        "cost": {
+          "value": "Free",
+          "sourceUrl": "https://careforreal.org/get-help/food-pantry-information/",
+          "excerpt": "Care for Real distributes free, fresh, nutritious food to neighbors in need four days a week through locations in Edgewater and Rogers Park."
+        },
+        "documents": {
+          "value": [
+            "First visit: photo ID",
+            "First visit: proof of address, such as a current lease, utility bill or government ID issued in the last 12 months"
+          ],
+          "sourceUrl": "https://careforreal.org/get-help/food-pantry-information/",
+          "excerpt": "For your first visit, please bring photo identification as well as a form of address verification. This can be a current lease, utility bill, or government ID that was issued in the last 12 months."
+        },
+        "appointment": {
+          "value": "walk-in",
+          "sourceUrl": "https://careforreal.org/get-help/",
+          "excerpt": "Walk-up on Tuesdays from 3-6pm, Wednesdays from 9am-12pm, and Saturdays from 9am-12pm."
+        }
+      },
+      "notStated": ["languages", "accessibility", "applicationUrl"]
+    },
+    {
+      "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/food-658",
+      "organizationName": "Irving Park Community Food Pantry",
+      "service": { "id": "food-pantry", "name": "Food pantry" },
+      "checkedAt": "2026-12-22T01:31:07Z",
+      "facts": {
+        "delivery": {
+          "value": "in-person",
+          "sourceUrl": "https://www.irvingparkfoodpantry.org/",
+          "excerpt": "Irving Park Community Food Pantry is located within the Emanuel United Methodist Church at 4256 N. Ridgeway Avenue, Chicago, IL. … Anyone in the Chicago area can come in to receive food."
+        },
+        "hours": {
+          "value": {
+            "timezone": "America/Chicago",
+            "weekly": [{ "day": 3, "start": 540, "end": 720 }],
+            "exceptions": [
+              { "date": "2027-01-12", "intervals": [{ "start": 1080, "end": 1140 }] },
+              { "date": "2027-02-09", "intervals": [{ "start": 1080, "end": 1140 }] },
+              { "date": "2027-03-09", "intervals": [{ "start": 1080, "end": 1140 }] },
+              { "date": "2027-04-13", "intervals": [{ "start": 1080, "end": 1140 }] },
+              { "date": "2027-05-11", "intervals": [{ "start": 1080, "end": 1140 }] },
+              { "date": "2027-06-08", "intervals": [{ "start": 1080, "end": 1140 }] },
+              { "date": "2027-07-13", "intervals": [{ "start": 1080, "end": 1140 }] },
+              { "date": "2027-08-10", "intervals": [{ "start": 1080, "end": 1140 }] },
+              { "date": "2027-09-14", "intervals": [{ "start": 1080, "end": 1140 }] },
+              { "date": "2027-10-12", "intervals": [{ "start": 1080, "end": 1140 }] },
+              { "date": "2027-11-09", "intervals": [{ "start": 1080, "end": 1140 }] },
+              { "date": "2027-11-24", "intervals": [] },
+              { "date": "2027-12-14", "intervals": [{ "start": 1080, "end": 1140 }] },
+              { "date": "2027-12-22", "intervals": [] },
+              { "date": "2027-12-29", "intervals": [] }
+            ]
+          },
+          "sourceUrl": "https://www.irvingparkfoodpantry.org/",
+          "excerpt": "Wednesdays 9:00am - 12:00pm Second Tuesday of every month 6:00pm - 7:00pm … January 12, 2027 February 9, 2027 March 9, 2027 April 13, 2027 May 11, 2027 June 8, 2027 July 13, 2027 August 10, 2027 Sept. 14, 2027 Oct. 12, 2027 Nov. 9, 2027 Dec. 14, 2027 … 2027 HOLIDAY CLOSURES The Pantry will be closed for the Thanksgiving holiday on November 24th, and on December 22nd and 29th for the December holidays."
+        },
+        "serviceArea": {
+          "value": "Anyone in the Chicago area can get food. Residents of ZIP codes 60618 and 60641 can also get toiletries, pet food and seasonal items.",
+          "sourceUrl": "https://www.irvingparkfoodpantry.org/",
+          "excerpt": "Anyone in the Chicago area can come in to receive food. If you live within our priority service area (60618 or 60641 zip codes), you are eligible to also receive our supplemental options of toiletries, pet food and seasonal items."
+        },
+        "eligibilityNotes": {
+          "value": "You must attest that your income is within USDA guidelines. You can receive food once a calendar month.",
+          "sourceUrl": "https://www.irvingparkfoodpantry.org/services",
+          "excerpt": "Must attest to being within the U.S.D.A. income guidelines. … Families and individuals may receive food assistance once a calendar month."
+        },
+        "documents": {
+          "value": [
+            "Proof of name and address, such as a driver's license, state ID or mail",
+            "Number of people in the household",
+            "Reusable bags for your groceries"
+          ],
+          "sourceUrl": "https://www.irvingparkfoodpantry.org/services",
+          "excerpt": "Proof of name and address (a valid driver's license, state ID, mail, etc.). Number of people in the household. Reusable bags sufficient to carry all of your groceries; we do not provide plastic bags."
+        }
+      },
+      "notStated": ["cost", "languages", "accessibility", "appointment", "applicationUrl"]
+    },
+    {
+      "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/food-515",
+      "organizationName": "Breakthrough",
+      "service": { "id": "fresh-market", "name": "Fresh Market" },
+      "checkedAt": "2026-12-22T01:31:07Z",
+      "facts": {
+        "delivery": {
+          "value": "in-person",
+          "sourceUrl": "https://breakthrough.org/programs/fresh-market/",
+          "excerpt": "Residents who live in 60612 and 60624 can visit the Fresh Market"
+        },
+        "hours": {
+          "value": {
+            "timezone": "America/Chicago",
+            "weekly": [
+              { "day": 2, "start": 840, "end": 960 },
+              { "day": 4, "start": 600, "end": 840 },
+              { "day": 6, "start": 600, "end": 720 }
+            ],
+            "exceptions": []
+          },
+          "sourceUrl": "https://breakthrough.org/programs/fresh-market/",
+          "excerpt": "Tuesday, 2-4pm Thursday, 10am-2pm Saturday, 10am-noon"
+        },
+        "serviceArea": {
+          "value": "ZIP codes 60612 and 60624",
+          "sourceUrl": "https://breakthrough.org/programs/fresh-market/",
+          "excerpt": "Residents who live in 60612 and 60624 can visit the Fresh Market"
+        },
+        "eligibilityNotes": {
+          "value": "Residents of the area can visit twice a month.",
+          "sourceUrl": "https://breakthrough.org/programs/fresh-market/",
+          "excerpt": "Residents who live in 60612 and 60624 can visit the Fresh Market and choose from a wide selection of free, high-quality, groceries twice a month."
+        },
+        "cost": {
+          "value": "Free",
+          "sourceUrl": "https://breakthrough.org/programs/fresh-market/",
+          "excerpt": "choose from a wide selection of free, high-quality, groceries twice a month."
+        }
+      },
+      "eligibility": [
+        {
+          "question": "ageYears",
+          "operator": "at-least",
+          "value": 18,
+          "description": "Ages 18 and over",
+          "sourceUrl": "https://breakthrough.org/programs/fresh-market/",
+          "excerpt": "Ages 18+"
+        }
+      ],
+      "notStated": ["languages", "accessibility", "documents", "appointment", "applicationUrl"]
+    },
+    {
+      "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/hrsa-17575",
+      "organizationName": "Erie Family Health Centers",
+      "service": { "id": "health-center", "name": "Primary and behavioral health care" },
+      "checkedAt": "2026-12-22T01:31:07Z",
+      "facts": {
+        "delivery": {
+          "value": "hybrid",
+          "sourceUrl": "https://www.eriefamilyhealth.org/appointments/",
+          "excerpt": "New patients: Call us at 312-666-3494 or 847-666-3494 to make an in-person appointment. … Get Ready for Your Video Telehealth Visit (for established Erie patients only)"
+        },
+        "hours": {
+          "value": {
+            "timezone": "America/Chicago",
+            "weekly": [
+              { "day": 1, "start": 510, "end": 1050 },
+              { "day": 2, "start": 510, "end": 1050 },
+              { "day": 3, "start": 600, "end": 1140 },
+              { "day": 4, "start": 510, "end": 1050 },
+              { "day": 5, "start": 510, "end": 1050 }
+            ],
+            "exceptions": [
+              { "date": "2026-12-24", "intervals": [{ "start": 510, "end": 930 }] },
+              { "date": "2026-12-25", "intervals": [] },
+              { "date": "2026-12-31", "intervals": [{ "start": 510, "end": 930 }] },
+              { "date": "2027-01-01", "intervals": [] }
+            ]
+          },
+          "sourceUrl": "https://www.eriefamilyhealth.org/locations/west-town/",
+          "excerpt": "M, T, Th, F: 8:30 am - 5:30 pm W: 10:00 am - 7:00 pm Sat-Sun: Closed … Erie will close at 3:30 PM on Thursday, December 24. All sites will be closed on December 25. Erie will also close at 3:30 PM on Thursday, December 31. All sites will be closed on January 1."
+        },
+        "serviceArea": {
+          "value": "Serves the West Town and Humboldt Park communities",
+          "sourceUrl": "https://www.eriefamilyhealth.org/locations/west-town/",
+          "excerpt": "Erie West Town Health Center provides care to our neighbors in the West Town and Humboldt Park communities."
+        },
+        "cost": {
+          "value": "Accepts all Medicaid plans and many private insurance plans. Offers a sliding fee based on income.",
+          "sourceUrl": "https://www.eriefamilyhealth.org/locations/west-town/",
+          "excerpt": "Erie accepts all Medicaid plans and many private insurances. We also offer a sliding fee payment scale based on income."
+        },
+        "documents": {
+          "value": [
+            "Adults: picture ID, such as a driver's license, state ID or passport",
+            "Medical or insurance card, if you have insurance",
+            "For the sliding fee: your most recent pay stub and the discount application"
+          ],
+          "sourceUrl": "https://www.eriefamilyhealth.org/appointments/",
+          "excerpt": "Adult Patients – 18 Years and Older, bring your picture ID (driver’s license, State ID, passport). … If you have insurance, please bring your medical or insurance card to your appointment. … a copy of your most recent pay stub the application below. Please print it, fill it out, and bring it to your appointment."
+        },
+        "appointment": {
+          "value": "required",
+          "sourceUrl": "https://www.eriefamilyhealth.org/appointments/",
+          "excerpt": "Do not just go to a site; you must have an appointment."
+        },
+        "applicationUrl": {
+          "value": "https://www.eriefamilyhealth.org/appointments/",
+          "sourceUrl": "https://www.eriefamilyhealth.org/appointments/",
+          "excerpt": "How to make your appointment New patients: Call us at 312-666-3494 or 847-666-3494 to make an in-person appointment."
+        }
+      },
+      "notStated": ["eligibilityNotes", "languages", "accessibility"]
+    },
+    {
+      "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/hrsa-1444",
+      "organizationName": "Howard Brown Health",
+      "service": { "id": "medical-care", "name": "Medical care" },
+      "checkedAt": "2026-12-22T01:31:07Z",
+      "facts": {
+        "delivery": {
+          "value": "hybrid",
+          "sourceUrl": "https://howardbrown.org/schedule-an-appointment/",
+          "excerpt": "If you are a new patient or do not have access to MyChart, you can browse availability and schedule your own in-person or telehealth appointment here, for primary care and other select services."
+        },
+        "hours": {
+          "value": {
+            "timezone": "America/Chicago",
+            "weekly": [
+              { "day": 1, "start": 540, "end": 1140 },
+              { "day": 2, "start": 600, "end": 1140 },
+              { "day": 3, "start": 540, "end": 1140 },
+              { "day": 4, "start": 540, "end": 1140 },
+              { "day": 5, "start": 540, "end": 1020 },
+              { "day": 6, "start": 540, "end": 900 }
+            ],
+            "exceptions": []
+          },
+          "sourceUrl": "https://howardbrown.org/clinic_location/halsted/",
+          "excerpt": "Monday 9 a.m. - 7 p.m. Tuesday 10 a.m. - 7 p.m. Wednesday 9 a.m. - 7 p.m. Thursday 9 a.m. - 7 p.m. Friday 9 a.m. - 5 p.m. Saturday 9 a.m. - 3 p.m. Sunday Closed"
+        },
+        "eligibilityNotes": {
+          "value": "Insurance is not required.",
+          "sourceUrl": "https://howardbrown.org/patient-resources/insurance-coverage/",
+          "excerpt": "Howard Brown Health welcomes patients whether they have insurance, are uninsured, or have out-of-network coverage."
+        },
+        "cost": {
+          "value": "Uninsured patients with household income up to 200% of the federal poverty level can apply to pay $5 to $25 a visit.",
+          "sourceUrl": "https://howardbrown.org/patient-resources/sliding-scale/",
+          "excerpt": "Howard Brown Health offers discounted services to patients that are uninsured and meet certain income qualifications. … 100% of FPL or below $5 per visit … 176 – 200% of FPL $25 per visit"
+        },
+        "documents": {
+          "value": ["For the sliding fee: the application and proof of income, such as your most recent tax return or 2 to 3 recent pay stubs"],
+          "sourceUrl": "https://howardbrown.org/patient-resources/sliding-scale/",
+          "excerpt": "Submit your completed application and valid proof of income to Howard Brown Health … Most recent tax return 2-3 most recent pay stubs from employer, no older than three months"
+        },
+        "applicationUrl": {
+          "value": "https://howardbrown.org/schedule-online/",
+          "sourceUrl": "https://howardbrown.org/clinic_location/halsted/",
+          "excerpt": "You can schedule an appointment with a provider at Halsted today using our online scheduling page."
+        }
+      },
+      "notStated": ["serviceArea", "languages", "accessibility", "appointment"]
+    }
+  ]
+}

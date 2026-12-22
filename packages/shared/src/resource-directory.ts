@@ -31,6 +31,8 @@ export const directoryEvidenceSchema = z.object({
     conflictState: z.enum(['none', 'open', 'resolved']),
     // Old profiles have provenance but no raw-byte hash; never invent one.
     rawSha256: z.string().regex(/^[a-f0-9]{64}$/).nullable(),
+    // The source's own words, so a reviewer can compare the recorded value with them.
+    excerpt: z.string().trim().min(1).max(800).optional(),
 }).strict().superRefine((value, ctx) => {
     if (value.reviewState === 'reviewed' && (!value.confirmedAt || !value.expiresAt)) {
         ctx.addIssue({ code: 'custom', message: 'Reviewed assertions need confirmation and expiry.' });
@@ -46,6 +48,8 @@ const field = <K extends string, T extends z.ZodType>(key: K, value: T) =>
 export const directoryAssertionSchema = z.discriminatedUnion('field', [
     field('name', name), field('hours', serviceHoursSchema),
     field('eligibility', z.array(eligibilityRuleSchema).max(30)),
+    // Requirements that eligibility rules cannot express stay as text.
+    field('eligibilityNotes', text),
     field('cost', text), field('serviceArea', text),
     field('languages', z.array(name).max(30)),
     field('accessibility', z.array(name).max(30)),

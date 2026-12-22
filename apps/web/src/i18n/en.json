@@ -1783,6 +1783,7 @@
         "fields": {
             "delivery": "Service delivery",
             "serviceArea": "Area served",
+            "eligibilityNotes": "Requirements",
             "cost": "Cost",
             "languages": "Languages",
             "accessibility": "Accessibility",
@@ -1940,6 +1941,7 @@
         "ev_eligibility": "Eligibility",
         "ev_cost": "Cost",
         "ev_serviceArea": "Service area",
+        "ev_eligibilityNotes": "Requirements",
         "ev_languages": "Languages",
         "ev_accessibility": "Accessibility",
         "ev_documents": "Documents",
