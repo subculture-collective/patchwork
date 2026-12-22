@@ -13,9 +13,12 @@ import { Button } from '../components/Button';
 export function ResourceServiceDetails({
     profile,
     resourceUri,
+    fromWebsite = false,
 }: {
     profile: ResourceProfile;
     resourceUri: string;
+    /** The facts come from the provider's website, not from the provider. */
+    fromWebsite?: boolean;
 }) {
     const { t } = useLocale();
     const auth = useAuth();
@@ -41,6 +44,9 @@ export function ResourceServiceDetails({
         <section className="space-y-4" aria-label={t('serviceDetails.heading')}>
             <h3 className="font-bold">{t('serviceDetails.heading')}</h3>
             {profile.organizationName && <p>{profile.organizationName}</p>}
+            {fromWebsite && (
+                <p className="text-sm">{t('serviceDetails.fromWebsite')}</p>
+            )}
             {!!questions.length && (
                 <details
                     onToggle={(event) => {

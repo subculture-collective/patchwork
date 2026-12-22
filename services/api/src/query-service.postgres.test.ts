@@ -3,6 +3,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { recordNsid } from '@patchwork/shared';
 import { PostgresProjectionQueryService } from './query-service.js';
 import { readProjectionPage } from './projected-discovery.js';
+import { persistResourceDirectory } from './db/resource-directory-store.js';
+import { serviceIntakeGraph, serviceIntakeSchema } from './db/service-intake.js';
+import { SourceRefreshService } from './source-refresh/source-refresh-service.js';
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
 
@@ -22,6 +25,60 @@ describe('PostgresProjectionQueryService', () => {
         expect(JSON.stringify((await service.queryResource(new URLSearchParams({ uri }))).body)).not.toContain('100 Public Way');
         expect((await service.queryResource(new URLSearchParams({ uri: uri + '-missing' }))).statusCode).toBe(404);
         expect((await service.queryResource(new URLSearchParams({ uri: 'invalid' }))).statusCode).toBe(400);
+    });
+
+    it('shows accepted service details on the listing until they are rejected or the provider publishes a profile', async () => {
+        const uri = `at://did:plc:pantry/${recordNsid.directoryResource}/a`;
+        const reviewer = 'did:example:listing-details-reviewer';
+        const cited = { sourceUrl: 'https://pantry.example.org/help', excerpt: 'Free food. Bring a photo ID.' };
+        const graph = serviceIntakeGraph(serviceIntakeSchema.parse({ version: 1, services: [{
+            resourceUri: uri, organizationName: 'Pantry', service: { id: 'pantry', name: 'Food pantry' }, checkedAt: new Date().toISOString(),
+            facts: { cost: { value: 'Free', ...cited }, documents: { value: ['Photo ID'], ...cited } },
+            eligibility: [{ question: 'ageYears', operator: 'at-least', value: 18, description: 'Ages 18 and over', ...cited }],
+            notStated: ['delivery', 'hours', 'serviceArea', 'eligibilityNotes', 'languages', 'accessibility', 'appointment', 'applicationUrl'],
+        }] }).services[0]!, 'Pantry');
+        const service = new PostgresProjectionQueryService(pool);
+        const listing = async () => ((await service.queryResource(new URLSearchParams({ uri }))).body as unknown as
+            { results: { serviceProfile?: unknown; reviewedServiceProfile?: { services: Record<string, unknown>[] } }[] }).results[0]!;
+        const decide = (field: string, decision: string, expectedRevision: number) => new SourceRefreshService(pool).decideDirectoryEvidence(reviewer, {
+            assertionId: graph.assertions.find(item => item.field === field)!.id, decision, expectedRevision, reason: 'Compared with the provider page.' });
+        await pool.query("INSERT INTO platform_roles(did,role,updated_by,updated_at) VALUES($1,'moderator',$1,NOW())", [reviewer]);
+        try {
+            await persistResourceDirectory(pool, graph);
+            expect((await listing()).reviewedServiceProfile).toBeUndefined();
+            await decide('cost', 'accept', 0);
+            await decide('eligibility', 'accept', 0);
+            const [shown] = (await listing()).reviewedServiceProfile!.services;
+            expect(shown).toMatchObject({ id: 'pantry', name: 'Food pantry', cost: { value: 'Free', evidence: { reviewStatus: 'reviewed' } },
+                eligibility: [{ value: 18, evidence: { reviewStatus: 'reviewed' } }] });
+            expect(shown).not.toHaveProperty('documents');
+            // Reviewer identity, reasons and the quoted wording stay internal.
+            expect(JSON.stringify(await listing())).not.toMatch(/listing-details-reviewer|Compared with|Bring a photo/);
+            expect((await service.queryDirectory(new URLSearchParams())).body).toMatchObject({
+                results: expect.arrayContaining([expect.objectContaining({ uri, reviewedServiceProfile: expect.anything() })]) });
+
+            await pool.query(`INSERT INTO public_resource_listings(resource_uri,source_name,source_url,source_retrieved_at,
+                source_snapshot,source_expires_at,street_address,postal_code,latitude,longitude,public_access)
+                VALUES($1,'Publisher','https://example.org',NOW(),'{}',NOW()+INTERVAL '1 day','Public address','60601',41,-87,'Public')`, [uri]);
+            await pool.query('INSERT INTO resource_service_profiles(resource_uri,profile) VALUES($1,$2)', [uri, JSON.stringify({ version: 1, services: [] })]);
+            expect(await listing()).toMatchObject({ serviceProfile: { services: [] } });
+            expect((await listing()).reviewedServiceProfile).toBeUndefined();
+            await pool.query('DELETE FROM resource_service_profiles WHERE resource_uri=$1', [uri]);
+
+            await decide('cost', 'reject', 1);
+            expect((await listing()).reviewedServiceProfile!.services[0]).not.toHaveProperty('cost');
+
+            await pool.query(`UPDATE directory_assertions SET content_sha256=$2 WHERE service_id=$1`, [graph.services[0]!.id, '0'.repeat(64)]);
+            expect(await listing()).toMatchObject({ uri });
+            expect((await listing()).reviewedServiceProfile).toBeUndefined();
+        } finally {
+            await pool.query('DELETE FROM directory_assertion_reviews WHERE strpos(assertion_id,$1)>0', [uri]);
+            for (const table of ['directory_assertions', 'directory_service_locations', 'directory_services', 'directory_places', 'directory_organizations'])
+                await pool.query(`DELETE FROM ${table} WHERE strpos(id,$1)>0`, [uri]);
+            await pool.query('DELETE FROM platform_roles WHERE did=$1', [reviewer]);
+            for (const table of ['resource_service_profiles', 'public_resource_listings'])
+                await pool.query(`DELETE FROM ${table} WHERE resource_uri=$1`, [uri]);
+        }
     });
 
     it('returns public request details without private lifecycle state and respects blocks', async () => {

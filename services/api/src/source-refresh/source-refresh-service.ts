@@ -118,7 +118,7 @@ export class SourceRefreshService {
         } finally { client.release(); }
     }
 
-    /** Records one reviewer decision on an assertion. It never publishes or edits a listing. */
+    /** Records one reviewer decision on an assertion. An accepted fact shows on a listing that has no provider profile. */
     async decideDirectoryEvidence(did: string, body: unknown) {
         const input = z.object({
             assertionId: z.string().trim().min(1).max(800),

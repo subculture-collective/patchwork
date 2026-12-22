@@ -1,6 +1,6 @@
 import type { Pool, PoolClient } from 'pg';
-import { directoryAssertionReviewSchema, directoryAssertionSchema, resourceDirectorySchema,
-    type DirectoryAssertion, type DirectoryAssertionReview } from '@patchwork/shared';
+import { directoryAssertionReviewSchema, directoryAssertionSchema, profileFromReviewedEvidence, resourceDirectorySchema,
+    type DirectoryAssertion, type DirectoryAssertionReview, type ResourceProfile } from '@patchwork/shared';
 import { hashRefreshValue } from './public-resource-refresh.js';
 
 const subjects = { organization: 'organization_id', place: 'place_id', service: 'service_id',
@@ -22,7 +22,7 @@ async function insertImmutable(client: PoolClient, table: Table, payload: { id: 
     return inserted.rowCount ?? 0;
 }
 
-/** Additive immutable intake, never a publication or ownership operation. */
+/** Additive immutable intake, never an ownership operation. Evidence reaches the public only after a reviewer accepts it. */
 export async function persistResourceDirectory(pool: Pool, input: unknown) {
     const graph = resourceDirectorySchema.parse(input);
     const client = await pool.connect();
@@ -127,6 +127,43 @@ export async function readDirectoryReviewServices(pool: Pick<Pool, 'query'>, pen
         id: row.id, name: row.name, organizationName: row.organization_name, expiresAt: row.expires_at.toISOString(),
         listing: row.resource_uri ? { resourceUri: row.resource_uri, name: row.listing_name } : null,
     }));
+}
+
+/** Service details a reviewer accepted, per listing. A listing without any is absent. */
+export async function readReviewedServiceProfiles(pool: Pick<Pool, 'query'>, resourceUris: string[], now = new Date()) {
+    const result = await pool.query<{ resource_uri: string; service_id: string; service_name: string; organization_name: string | null;
+        id: string; payload: unknown; content_sha256: string; conflict_state: DirectoryAssertion['evidence']['conflictState'] }>(
+        `WITH listed AS (
+             SELECT u.uri, s.id AS service_id FROM unnest($1::text[]) AS u(uri)
+               JOIN directory_services s ON s.organization_id='legacy:' || u.uri || ':organization'
+             UNION
+             SELECT u.uri, sl.service_id FROM unnest($1::text[]) AS u(uri)
+               JOIN directory_service_locations sl ON sl.place_id='legacy:' || u.uri || ':place'
+         )
+         SELECT listed.uri AS resource_uri, s.id AS service_id, s.payload->>'name' AS service_name,
+                o.payload->>'name' AS organization_name, a.id, a.payload, a.content_sha256, r.conflict_state
+           FROM listed JOIN directory_services s ON s.id=listed.service_id
+           LEFT JOIN directory_organizations o ON o.id=s.organization_id
+           JOIN directory_assertions a ON a.service_id=s.id
+           JOIN LATERAL (SELECT review_state,conflict_state FROM directory_assertion_reviews
+                          WHERE assertion_id=a.id ORDER BY revision DESC LIMIT 1) r ON r.review_state='reviewed'
+          ORDER BY s.id, a.id`, [resourceUris]);
+    const listings = new Map<string, { organizationName?: string; services: Map<string, { id: string; name: string; assertions: DirectoryAssertion[] }> }>();
+    for (const row of result.rows) {
+        const assertion = storedAssertion(row);
+        const listing = listings.get(row.resource_uri)
+            ?? { ...(row.organization_name ? { organizationName: row.organization_name } : {}), services: new Map() };
+        const service = listing.services.get(row.service_id) ?? { id: row.service_id, name: row.service_name, assertions: [] };
+        service.assertions.push({ ...assertion, evidence: { ...assertion.evidence, reviewState: 'reviewed', conflictState: row.conflict_state } });
+        listing.services.set(service.id, service);
+        listings.set(row.resource_uri, listing);
+    }
+    const profiles = new Map<string, ResourceProfile>();
+    for (const [resourceUri, { services, ...listing }] of listings) {
+        const profile = profileFromReviewedEvidence({ resourceUri, ...listing, services: [...services.values()], now });
+        if (profile) profiles.set(resourceUri, profile);
+    }
+    return profiles;
 }
 
 /** Appends a decision. The caller holds the assertion lock and has checked the expected revision. */
