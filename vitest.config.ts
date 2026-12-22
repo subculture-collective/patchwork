@@ -28,6 +28,8 @@ export default defineConfig({
         // Database suites share tables; serialization prevents TRUNCATE/migration races.
         fileParallelism: suite === 'unit',
         maxWorkers: 4,
+        // The shared CI runner can pause for several seconds under load; the 5 s default failed tests that take milliseconds.
+        testTimeout: 20_000,
         coverage: {
             provider: 'v8',
             reporter: ['text', 'json-summary', 'lcov'],
