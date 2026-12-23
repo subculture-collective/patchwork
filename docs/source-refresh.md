@@ -36,8 +36,25 @@ projections remain untouched.
 
 ## Renewing source evidence
 
-Public-source eligibility ends 90 days after `source_retrieved_at`. Previews and
-persisted candidates never extend it. To keep a listing eligible, retrieve the
+Public-source evidence lasts 90 days from `source_retrieved_at`. After that the
+listing still shows its address, with the date it was last checked and advice to
+confirm it. Two kinds of address disappear instead:
+
+- **Shelters** (`is_shelter`): the category is `shelter`, or the name mentions a
+  shelter, a safe house or domestic violence.
+- **Addresses in doubt** (`address_doubt`): the source's latest read no longer has
+  the listing (`absent-from-source`) or gives a different address
+  (`changed-at-source`), or an earlier read left it unconfirmed without recording
+  why (`not-confirmed`).
+
+Every applied renewal updates `address_doubt` for the listings it does not renew,
+and records each change as a `source-address-doubt-changed` audit event. A doubt
+never hides an address whose evidence is still current. Migration
+`0058_keep_expired_public_addresses.sql` set the first values. To roll back,
+recreate the `eligible_public_resource_addresses` view from migration `0028`; the
+two columns can stay.
+
+Previews and persisted candidates never extend evidence. To renew it, retrieve the
 source again, rebuild its catalog with the same builder or adapter, and renew:
 
 ```sh
@@ -48,9 +65,10 @@ npm run resources:evidence:renew -w @patchwork/api -- /absolute/path/catalog.jso
 The command runs the preview policy above against live state. It renews only
 listings that policy classifies as `unchanged` and whose new retrieval date is
 later than the current one and inside the 90-day window. A listing whose only
-change is a coordinate move under 1 m (`COORDINATE_DRIFT_TOLERANCE_METERS`), with
-no other review reason, also renews: publisher geocoders shift unchanged sites
-by centimetres between exports. The listing keeps its imported coordinates, and
+change is a coordinate move under 100 m (`COORDINATE_DRIFT_TOLERANCE_METERS`), with
+the same street address and no other review reason, also renews: publisher
+geocoders shift unchanged sites between exports, usually by less than 50 m. The
+listing keeps its imported coordinates, and
 the audit event records `coordinateDriftMeters`. A persisted run does not queue
 that move for review either, and when a listing's evidence is unchanged or
 differs only by that drift, the run supersedes any candidate still pending for
@@ -60,7 +78,7 @@ it from an earlier run. A renewal moves
 `source-evidence-renewed` audit event with the source and catalog hashes. It
 never changes listing content, `source_snapshot`, claims or profiles. Changed,
 claimed, withdrawn, corrected and absent listings are reported under `kept` and
-expire on their existing date until a reviewer handles them. Without `--apply`
+keep their existing date until a reviewer handles them. Without `--apply`
 the command is a dry run. It takes the catalog import lock and fails, renewing
 nothing, if a listing changes while it runs.
 
@@ -75,7 +93,7 @@ The API's `/metrics` reports
 `patchwork_public_resource_evidence_expiring_listings{family=...}`: listed
 listings whose evidence expires within 14 days, per source family. The monitoring host's
 `PatchworkSourceEvidenceExpiring` alert fires at 100 or more in one family, so a
-batch that would lose eligibility together is flagged two weeks ahead (see the
+batch whose addresses would become dated together is flagged two weeks ahead (see the
 [incident runbook](./operations/incident-response.md#source-evidence-expiry)).
 
 ## Chicago Public Library publisher adapter

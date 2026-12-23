@@ -11,7 +11,7 @@ import type { ChatEntrySurface } from '../chat-ux';
 import type { FeedRecordEnvelope } from './discovery-runtime';
 import type { ApiDataOrigin } from './api-client';
 import { buildMapViewModel, closeMapDetailDrawer, openMapDetailDrawer, type MapAidCard, type MapTriageAction } from '../map-ux';
-import { currentExactPublicAddress, buildResourceOverlayViewModel, type ResourceDirectoryCard } from '../resource-directory-ux';
+import { addressLastChecked, currentExactPublicAddress, buildResourceOverlayViewModel, type ResourceDirectoryCard } from '../resource-directory-ux';
 import { useLocale } from '../i18n';
 import { Badge } from '../components/Badge';
 import { Button, ButtonLink } from '../components/Button';
@@ -507,11 +507,12 @@ export const MapRoute = ({
                     </div>}
                     <SaveSearchButton state={discoveryState} />
                     <ul className='mh-nearby-resource-list'>
-                        {resourceCards.map(resource => <li key={resource.uri} className='mh-record-card'>
+                        {resourceCards.map(resource => { const lastChecked = addressLastChecked(resource); return <li key={resource.uri} className='mh-record-card'>
                             <button className='mh-resource-result' onClick={() => setSelectedResourceUri(resource.uri)}>
                                 <strong>{resource.name}</strong>
                                 {discoveryState.center && resource.location && <span>{fmt.distance(haversineDistanceMeters(discoveryState.center, resource.location))}</span>}
                                 <span>{resource.exactPublicAddress?.streetAddress ?? resource.location?.areaLabel}</span>
+                                {lastChecked && <span>{t('mapExplorer.addressLastChecked', { date: fmt.shortDate(lastChecked) })}</span>}
                                 <span>{resource.openHours ?? t('resources.hoursUnavailable')}</span>
                                 <span className='mh-link'>{t('resources.openDetails')}</span>
                             </button>
@@ -524,7 +525,7 @@ export const MapRoute = ({
                                     setMobileView('map');
                                     requestAnimationFrame(() => document.querySelector('.mh-nearby-map')?.scrollIntoView({block:'start'}));
                                 }}>{t('nearby.showOnMap')}</button>}
-                        </li>)}
+                        </li>; })}
                     </ul>
                     <p ref={resourcePaginationFocus.loadedCountRef} tabIndex={-1} className='mt-4' role='status'>{t('discovery.loadedCount', {loaded:resourceCards.length,total:resourceTotal ?? resourceCards.length})}</p>
                     {resourcesHasNextPage && onLoadMoreResources && <Button ref={resourcePaginationFocus.loadMoreRef} variant='neutral' disabled={resourcesLoading} onClick={() => resourcePaginationFocus.loadMore(onLoadMoreResources)}>{t('discovery.loadMore')}</Button>}

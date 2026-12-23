@@ -45,14 +45,31 @@ describe('source evidence renewal', () => {
             input.resources[0]!.latitude += meters / (6_371_000 * Math.PI / 180);
             return input;
         };
-        const small = renewal(moved(0.5));
+        const small = renewal(moved(99.5));
         expect(small.counts).toEqual({ renew: 1 });
-        expect(small.renewals[0]!.coordinateDriftMeters).toBeCloseTo(0.5, 3);
-        expect(renewal(moved(1.5)).kept).toEqual([expect.objectContaining({ disposition: 'review', fields: ['latitude'] })]);
+        expect(small.renewals[0]!.coordinateDriftMeters).toBeCloseTo(99.5, 2);
+        expect(renewal(moved(100.5)).kept).toEqual([expect.objectContaining({ disposition: 'review', fields: ['latitude'] })]);
         const withOtherChange = moved(0.5); withOtherChange.resources[0]!.usualHours = 'Changed source hours';
         expect(renewal(withOtherChange).counts).toEqual({ renew: 0, review: 1 });
         const live = { ...listing(), sourceRetrievedAt: '2026-12-06 00:00:00+00' };
         expect(renewal(moved(0.5), live).counts).toEqual({ renew: 0, review: 1 });
+    });
+    it('doubts an address only when a newer read contradicts it', () => {
+        const doubts = (change: (input: ReturnType<typeof candidate>) => void, live = listing()) => {
+            const input = candidate();
+            change(input);
+            return renewal(input, live).addressDoubts;
+        };
+        const doubt = (value: string | null) => [{ resourceUri: uri, doubt: value }];
+        expect(doubts(() => {})).toEqual([]);
+        expect(doubts(input => { input.resources[0]!.usualHours = 'Changed source hours'; })).toEqual(doubt(null));
+        expect(doubts(input => { input.resources[0]!.streetAddress = '99 New Street'; })).toEqual(doubt('changed-at-source'));
+        expect(doubts(input => { input.resources[0]!.latitude += 0.01; })).toEqual(doubt('changed-at-source'));
+        expect(doubts(input => { input.resources[0]!.id = 'another-record'; })).toEqual(doubt('absent-from-source'));
+        // An older or same-day read says nothing new about the address.
+        const current = { ...listing(), sourceRetrievedAt: '2026-12-06 00:00:00+00' };
+        expect(doubts(input => { input.resources[0]!.streetAddress = '99 New Street'; }, current)).toEqual([]);
+        expect(doubts(input => { input.resources[0]!.id = 'another-record'; }, current)).toEqual([]);
     });
     it('refuses evidence outside the 90-day window', () => {
         expect(renewal(candidate('2026-12-07')).counts).toEqual({ renew: 0, review: 1 });

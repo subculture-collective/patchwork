@@ -158,9 +158,9 @@ describe('persistent source-refresh candidates and guarded contact application',
             expect(preview.candidates[0]).toMatchObject({ disposition:'review', fields:['latitude'], reasons:['non-contact-change'] });
             return service.persistPreview('cpl',manifest,preview);
         };
-        const large = await persistMove(1.5,'3');
+        const large = await persistMove(150,'3');
         expect(large.candidates).toBe(1);
-        const small = await persistMove(0.5,'2');
+        const small = await persistMove(50,'2');
         expect(small.candidates).toBe(0);
         const rows = await pool.query('SELECT run_id,status,decision_details FROM source_refresh_candidates WHERE resource_uri=$1',[uri]);
         expect(rows.rows).toEqual([{ run_id:large.runId, status:'superseded', decision_details:{ action:'superseded', supersededByRun:small.runId } }]);
