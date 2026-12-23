@@ -1,0 +1,13 @@
+# Replace READY_HOST_ADDRESS with the private address the API port is published on before installing.
+[Unit]
+Description=Check that Patchwork is up and its data is current
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+Environment=PATCHWORK_READY_URL=http://READY_HOST_ADDRESS:3023/health/ready
+ExecStart=/usr/local/sbin/patchwork-live-data
+# Four attempts of up to 10 s each, 30 s apart.
+TimeoutStartSec=3min

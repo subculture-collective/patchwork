@@ -93,7 +93,7 @@ const createPipeline = async (): Promise<PersistentPipeline> => {
 
     const checkpointSource =
         config.INDEXER_JETSTREAM_VERSION === 'v2' ?
-            'jetstream-v2-seq' as const
+            'jetstream-v2-time-us' as const
         :   'jetstream-v1-time-us' as const;
     const checkpointStore = new PostgresCheckpointStore(pool, checkpointSource);
     const projectionStore = new PostgresProjectionStore(
@@ -358,6 +358,12 @@ export const startIndexerServer = async () => {
                 service: config.INDEXER_FIREHOSE_URL,
                 apiKey: requireJetstreamV2ApiKey(),
                 collections,
+                onPositionExpired: () => {
+                    console.error(
+                        '[indexer] saved position is too old for the live stream; restarting to rebuild from the archive.',
+                    );
+                    process.exit(1);
+                },
                 relevantDids: (
                     await pool.query<{ did: string }>(
                         `SELECT DISTINCT split_part(uri, '/', 3) AS did

@@ -24,15 +24,20 @@ import { PostgresJetstreamControlStore } from './db/jetstream-control-store.js';
 import { PostgresLifecycleEventReconciler } from './db/lifecycle-reconciler.js';
 import { PostgresProjectionStore } from './db/projection-store.js';
 import { IndexerPipeline } from './pipeline.js';
-import { sdkServiceUrl, toAtEvent } from './stream/jetstream-v2-source.js';
+import {
+    canResumeFrom,
+    sdkServiceUrl,
+    toAtEvent,
+    withEventCursor,
+} from './stream/jetstream-v2-source.js';
 
 const MAX_DIDS_PER_FILTER = 10_000;
 
+// The archive ends at its last finished segment, which can be more than an
+// hour behind live. Resume well before that so the live stream closes the gap.
+const ARCHIVE_TAIL_MS = 6 * 60 * 60 * 1_000;
+
 interface BackfillClient {
-    liveRawBatches(options: {
-        kinds: ['identity'];
-        signal?: AbortSignal;
-    }): AsyncIterable<EventBatch<RawEvent>>;
     snapshotRawBatches(
         options: SnapshotOpts,
     ): AsyncIterable<EventBatch<RawEvent>>;
@@ -55,29 +60,15 @@ const chunks = <T>(values: readonly T[], size: number): T[][] => {
     return result;
 };
 
-const captureHead = async (
-    client: BackfillClient,
-    signal?: AbortSignal,
-): Promise<number> => {
-    for await (const batch of client.liveRawBatches({
-        kinds: ['identity'],
-        signal,
-    })) {
-        const event = batch.events[0];
-        if (event) return event.seq;
-    }
-    throw new Error('Jetstream v2 live head closed before yielding a cursor.');
-};
-
 export const runJetstreamV2Backfill = async (
     options: BackfillOptions,
 ): Promise<{
-    headSeq: number;
+    resumeFrom: number;
     commits: number;
     controls: number;
     relevantDids: number;
 }> => {
-    const headSeq = await captureHead(options.client, options.signal);
+    const resumeFrom = (Date.now() - ARCHIVE_TAIL_MS) * 1_000;
     const relevantDids = new Set<string>();
     const collections: ReadonlySet<string> = new Set(options.collections);
     let commits = 0;
@@ -85,7 +76,6 @@ export const runJetstreamV2Backfill = async (
 
     for await (const batch of options.client.snapshotRawBatches({
         afterSeq: 0,
-        beforeSeq: headSeq,
         collections: options.collections.map(
             (collection) => collection as CollectionFilter,
         ),
@@ -94,7 +84,7 @@ export const runJetstreamV2Backfill = async (
     })) {
         for (const raw of batch.events) {
             if (raw.kind !== 'commit') continue;
-            const event = typedEventFromRaw(raw, new Map());
+            const event = typedEventFromRaw(withEventCursor(raw), new Map());
             if (event.kind !== 'commit') continue;
             // Never project a collection outside the requested set, even if
             // the snapshot server returns one (ADR 0003).
@@ -108,21 +98,20 @@ export const runJetstreamV2Backfill = async (
     for (const didGroup of chunks([...relevantDids], MAX_DIDS_PER_FILTER)) {
         for await (const batch of options.client.snapshotRawBatches({
             afterSeq: 0,
-            beforeSeq: headSeq,
             dids: didGroup as SnapshotOpts['dids'],
             kinds: ['identity', 'account', 'sync'],
             signal: options.signal,
         })) {
             for (const raw of batch.events) {
                 if (raw.kind === 'commit') continue;
-                await options.onControl(raw);
+                await options.onControl(withEventCursor(raw));
                 controls += 1;
             }
         }
     }
 
-    await options.saveCheckpoint(headSeq);
-    return { headSeq, commits, controls, relevantDids: relevantDids.size };
+    await options.saveCheckpoint(resumeFrom);
+    return { resumeFrom, commits, controls, relevantDids: relevantDids.size };
 };
 
 export const bootstrapJetstreamV2Projection = async (): Promise<void> => {
@@ -150,10 +139,11 @@ export const bootstrapJetstreamV2Projection = async (): Promise<void> => {
         await lock.query('SELECT pg_advisory_lock(hashtext($1))', [`patchwork-bootstrap:${config.INDEXER_PROJECTION_MODE}`]);
         const persistedCheckpoint = new PostgresCheckpointStore(
             pool,
-            'jetstream-v2-seq',
+            'jetstream-v2-time-us',
         );
-        if (await persistedCheckpoint.load()) {
-            console.log('[indexer:v2-backfill] checkpoint exists; skipping.');
+        const checkpoint = await persistedCheckpoint.load();
+        if (canResumeFrom(checkpoint?.cursor ?? null)) {
+            console.log('[indexer:v2-backfill] checkpoint is recent; skipping.');
             return;
         }
         const projectionStore = new PostgresProjectionStore(
@@ -161,7 +151,7 @@ export const bootstrapJetstreamV2Projection = async (): Promise<void> => {
             `patchwork-indexer-rebuild:${config.INDEXER_PROJECTION_MODE}`,
         );
         const pipeline = new IndexerPipeline({
-            checkpointStore: new InMemoryCheckpointStore('jetstream-v2-seq'),
+            checkpointStore: new InMemoryCheckpointStore('jetstream-v2-time-us'),
             checkpointInterval: 100,
             projectionStore,
             deadLetterStore: new PostgresDeadLetterStore(pool),
@@ -210,7 +200,7 @@ export const bootstrapJetstreamV2Projection = async (): Promise<void> => {
             },
         });
         console.log(
-            `[indexer:v2-backfill] complete head=${result.headSeq} commits=${result.commits} controls=${result.controls} dids=${result.relevantDids}`,
+            `[indexer:v2-backfill] complete resumeFrom=${new Date(result.resumeFrom / 1_000).toISOString()} commits=${result.commits} controls=${result.controls} dids=${result.relevantDids}`,
         );
     } finally {
         await lock.query('SELECT pg_advisory_unlock(hashtext($1))', [`patchwork-bootstrap:${config.INDEXER_PROJECTION_MODE}`]);

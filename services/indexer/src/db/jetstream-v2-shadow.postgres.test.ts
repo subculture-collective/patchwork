@@ -1,5 +1,6 @@
 import { Pool } from 'pg';
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { recordNsid, type NormalizedFirehoseEvent } from '@patchwork/shared';
 import { PostgresCheckpointStore } from '../checkpoint.js';
@@ -80,16 +81,16 @@ describe('Jetstream v2 shadow projection', () => {
         ).save(1_723_650_000_000_000);
         const savedV2 = await new PostgresCheckpointStore(
             shadow,
-            'jetstream-v2-seq',
-        ).save(42);
+            'jetstream-v2-time-us',
+        ).save(1_798_045_462_144_021);
         expect(savedV1.source).toBe('jetstream-v1-time-us');
-        expect(savedV2.source).toBe('jetstream-v2-seq');
+        expect(savedV2.source).toBe('jetstream-v2-time-us');
         const checkpoints = await live.query(
             `SELECT id, cursor FROM public.indexer_checkpoints ORDER BY id`,
         );
         expect(checkpoints.rows).toEqual([
             { id: 'jetstream-v1-time-us', cursor: '1723650000000000' },
-            { id: 'jetstream-v2-seq', cursor: '42' },
+            { id: 'jetstream-v2-time-us', cursor: '1798045462144021' },
         ]);
 
         await new PostgresProjectionStore(live).apply(event('cid-live', 100));
@@ -129,6 +130,37 @@ describe('Jetstream v2 shadow projection', () => {
             source: 'jetstream-v1-time-us',
             sequence: 9,
         });
+    });
+
+    it('carries the position over from server numbers to the last applied event time', async () => {
+        const migrate = async () => live.query(
+            await readFile(
+                new URL('../migrations/0018_jetstream_v2_time_checkpoint.sql', import.meta.url),
+                'utf8',
+            ),
+        );
+        const position = () =>
+            new PostgresCheckpointStore(live, 'jetstream-v2-time-us').load();
+        await live.query(
+            `INSERT INTO public.indexer_projection_state (singleton, latest_cursor, heartbeat_at)
+             VALUES (TRUE, 29906554164, '2026-12-23T17:12:50.349Z')
+             ON CONFLICT (singleton) DO UPDATE SET heartbeat_at = EXCLUDED.heartbeat_at`,
+        );
+
+        await migrate();
+        expect(await position()).toBeNull();
+
+        await live.query(
+            `INSERT INTO public.indexer_checkpoints (id, cursor, cursor_source)
+             VALUES ('jetstream-v2-seq', 29906554164, 'jetstream-v2-seq')`,
+        );
+        await migrate();
+        expect(await position()).toMatchObject({ cursor: 1_798_045_970_349_000 });
+
+        await new PostgresCheckpointStore(live, 'jetstream-v2-time-us')
+            .save(1_798_046_000_000_000);
+        await migrate();
+        expect(await position()).toMatchObject({ cursor: 1_798_046_000_000_000 });
     });
 
     it('removes only shadow projections for an inactive network account', async () => {

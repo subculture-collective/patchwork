@@ -41,15 +41,52 @@ interface JetstreamV2EventSourceOptions {
     relevantDids?: readonly string[];
     controls: JetstreamV2ControlHandlers;
     /**
-     * Drop the connection and replay from the last acknowledged cursor when no
-     * event arrives for this long. The stream carries network-wide account and
-     * identity events, so a healthy connection is never quiet for minutes.
+     * Drop the connection and resume from the last acknowledged position when
+     * no event arrives for this long. The stream carries network-wide account
+     * and identity events, so a healthy connection is never quiet for minutes.
      */
     idleTimeoutMs?: number;
-    createClient?: (options: JetstreamOpts) => Pick<Jetstream, 'replay'>;
+    /**
+     * Called instead of connecting when the last acknowledged position is
+     * missing or too old for the live stream. Only an archive rebuild can
+     * close that gap.
+     */
+    onPositionExpired: () => void;
+    createClient?: (options: JetstreamOpts) => Pick<Jetstream, 'live'>;
 }
 
 const DEFAULT_IDLE_TIMEOUT_MS = 120_000;
+
+// Servers behind the same address can be a little ahead of or behind each
+// other, so every connection starts this far before the saved position.
+const RESUME_OVERLAP_US = 60_000_000;
+
+// The live stream reaches back 36 hours and skips ahead when asked for more.
+const RESUME_WINDOW_MS = 35 * 60 * 60 * 1_000;
+
+/**
+ * Position of an event as the Unix microseconds at which Jetstream saw it.
+ *
+ * An event's own `seq` is numbered by the server that sent it. Servers behind
+ * the same address number differently, so a saved `seq` can mean a moment days
+ * away on the next connection. The time means the same on all of them.
+ */
+export const eventCursor = (time: string): number => {
+    const milliseconds = Date.parse(time);
+    if (Number.isNaN(milliseconds)) {
+        throw new Error('Jetstream v2 event has no valid time.');
+    }
+    const microseconds = /\.\d{3}(\d{3})/.exec(time)?.[1] ?? '0';
+    return milliseconds * 1_000 + Number(microseconds);
+};
+
+/** The event with its server-specific `seq` replaced by its portable position. */
+export const withEventCursor = <T extends { seq: number; time: string }>(
+    event: T,
+): T => ({ ...event, seq: eventCursor(event.time) });
+
+export const canResumeFrom = (cursor: number | null): cursor is number =>
+    cursor !== null && cursor / 1_000 > Date.now() - RESUME_WINDOW_MS;
 
 // Do not log messages, request URLs, headers, or response bodies.
 const errorMetadata = (error: unknown): { name: string; code?: string } => {
@@ -116,17 +153,13 @@ export class JetstreamV2EventSource implements AtEventSource {
     private readonly relevantDids: Set<string>;
     private readonly collections: ReadonlySet<string>;
     private readonly idleTimeoutMs: number;
-    // The SDK redials dropped sockets on its own; log those so a quiet
-    // stream is never mistaken for a healthy one.
+    // The SDK would redial a dropped socket with the last server's `seq`, which
+    // another server reads as a different moment. Reconnect here instead.
     private readonly liveTransport = websocketTransport({
+        shouldReconnect: false,
         onConnect: () => console.log('[indexer] Jetstream v2 socket connected.'),
         onDisconnect: () =>
             console.warn('[indexer] Jetstream v2 socket disconnected.'),
-        onReconnect: (error, { attempt }) =>
-            console.warn('[indexer] Jetstream v2 socket redialling.', {
-                attempt,
-                ...errorMetadata(error),
-            }),
     });
 
     constructor(private readonly options: JetstreamV2EventSourceOptions) {
@@ -145,6 +178,7 @@ export class JetstreamV2EventSource implements AtEventSource {
         cursor: number | null,
         onEvent: AtEventHandler,
         onControlCursor?: AtCursorHandler,
+        onResume?: () => void,
     ): Promise<void> {
         if (this.task)
             throw new Error('Jetstream v2 source is already running.');
@@ -159,14 +193,17 @@ export class JetstreamV2EventSource implements AtEventSource {
         const client =
             this.options.createClient?.(clientOptions) ??
             new Jetstream(clientOptions);
-        this.task = this.replayWithReconnect(client, onEvent, onControlCursor).finally(
-            () => {
-                this.metrics.connected = false;
-            },
-        );
+        this.task = this.streamWithReconnect(
+            client,
+            onEvent,
+            onControlCursor,
+            onResume,
+        ).finally(() => {
+            this.metrics.connected = false;
+        });
         void this.task.catch((error) => {
             console.error(
-                '[indexer] Jetstream v2 replay stopped unexpectedly.',
+                '[indexer] Jetstream v2 stream stopped unexpectedly.',
                 errorMetadata(error),
             );
         });
@@ -187,15 +224,21 @@ export class JetstreamV2EventSource implements AtEventSource {
         return { ...this.metrics, lagMilliseconds: this.lastEventTimeMs === null ? null : Math.max(0, Date.now() - this.lastEventTimeMs) };
     }
 
-    private async replayWithReconnect(
-        client: Pick<Jetstream, 'replay'>,
+    private async streamWithReconnect(
+        client: Pick<Jetstream, 'live'>,
         onEvent: AtEventHandler,
         onControlCursor?: AtCursorHandler,
+        onResume?: () => void,
     ): Promise<void> {
         const signal = this.abort!.signal;
         let retryDelayMs = 1_000;
         while (!signal.aborted) {
             const priorCursor = this.metrics.lastAcknowledgedCursor;
+            if (!canResumeFrom(priorCursor)) {
+                this.options.onPositionExpired();
+                return;
+            }
+            onResume?.();
             this.metrics.connected = true;
             this.metrics.connectionsTotal += 1;
             if (this.metrics.connectionsTotal > 1) this.metrics.reconnectsTotal += 1;
@@ -218,15 +261,15 @@ export class JetstreamV2EventSource implements AtEventSource {
                 attempt.abort();
             }, Math.max(10, Math.min(5_000, Math.floor(this.idleTimeoutMs / 4))));
             try {
-                await this.consume(client, attempt.signal, onEvent, onControlCursor);
+                await this.consume(client, priorCursor, attempt.signal, onEvent, onControlCursor);
                 if (!signal.aborted && !idleTimedOut) {
-                    console.error('[indexer] Jetstream v2 replay ended unexpectedly; reconnecting.');
+                    console.error('[indexer] Jetstream v2 stream ended unexpectedly; reconnecting.');
                 }
             } catch (error) {
                 if (signal.aborted) return;
                 if (!idleTimedOut) {
                     console.error(
-                        '[indexer] Jetstream v2 replay stopped unexpectedly.',
+                        '[indexer] Jetstream v2 stream stopped unexpectedly.',
                         errorMetadata(error),
                     );
                 }
@@ -238,7 +281,7 @@ export class JetstreamV2EventSource implements AtEventSource {
             if (signal.aborted) return;
             if (this.metrics.lastAcknowledgedCursor !== priorCursor) retryDelayMs = 1_000;
             console.warn(
-                `[indexer] Jetstream v2 reconnecting in ${retryDelayMs} ms from cursor ${this.metrics.lastAcknowledgedCursor ?? 0}.`,
+                `[indexer] Jetstream v2 reconnecting in ${retryDelayMs} ms from ${new Date(this.metrics.lastAcknowledgedCursor! / 1_000).toISOString()}.`,
             );
             try {
                 await delay(retryDelayMs, undefined, { signal });
@@ -251,14 +294,18 @@ export class JetstreamV2EventSource implements AtEventSource {
     }
 
     private async consume(
-        client: Pick<Jetstream, 'replay'>,
+        client: Pick<Jetstream, 'live'>,
+        position: number,
         signal: AbortSignal,
         onEvent: AtEventHandler,
         onControlCursor?: AtCursorHandler,
     ): Promise<void> {
-        const afterSeq = this.metrics.lastAcknowledgedCursor ?? 0;
-        for await (const event of client.replay({
-            afterSeq,
+        let skippedAhead = false;
+        for await (const received of client.live({
+            cursor: {
+                load: async () => position - RESUME_OVERLAP_US,
+                save: async () => undefined,
+            },
             collections: this.options.collections.map(
                 (collection) => collection as CollectionFilter,
             ),
@@ -268,14 +315,23 @@ export class JetstreamV2EventSource implements AtEventSource {
             onError: () => {
                 this.metrics.malformedFramesTotal += 1;
             },
+            onInfo: ({ name }) => {
+                skippedAhead ||= name === 'OutdatedCursor';
+            },
         })) {
-            this.metrics.lastEventReceivedAtMs = Date.now();
-            const prior = this.metrics.lastAcknowledgedCursor;
-            if (prior !== null && event.seq <= prior) {
-                if (event.seq === prior) this.metrics.duplicateFramesTotal += 1;
-                else this.metrics.outOfOrderFramesTotal += 1;
-                continue;
+            if (skippedAhead) {
+                throw Object.assign(
+                    new Error('Jetstream v2 no longer holds the saved position.'),
+                    { name: 'OutdatedCursorError' },
+                );
             }
+            this.metrics.lastEventReceivedAtMs = Date.now();
+            const event = withEventCursor(received);
+            // Repeats are applied again rather than skipped: one of them may be
+            // an event the previous server had not sent yet. Stored records
+            // ignore anything older than what they already hold.
+            const repeated = event.seq <= this.metrics.lastAcknowledgedCursor!;
+            if (repeated) this.metrics.duplicateFramesTotal += 1;
             if (
                 event.kind === 'commit' &&
                 !this.collections.has(event.commit.collection)
@@ -284,7 +340,7 @@ export class JetstreamV2EventSource implements AtEventSource {
                 // collection must never reach projection (ADR 0003). Count it
                 // like v1 does and advance the cursor past it.
                 this.metrics.malformedFramesTotal += 1;
-                await onControlCursor?.(event.seq);
+                if (!repeated) await onControlCursor?.(event.seq);
             } else if (event.kind === 'commit') {
                 this.relevantDids.add(event.did);
                 await onEvent(toAtEvent(event));
@@ -292,13 +348,13 @@ export class JetstreamV2EventSource implements AtEventSource {
                 if (this.relevantDids.has(event.did)) {
                     await this.options.controls[event.kind](event as never);
                 }
-                await onControlCursor?.(event.seq);
+                if (!repeated) await onControlCursor?.(event.seq);
             }
-            this.lastEventTimeMs = new Date(event.time).getTime();
-            this.metrics.lastAcknowledgedCursor = event.seq;
+            this.lastEventTimeMs = event.seq / 1_000;
+            if (!repeated) this.metrics.lastAcknowledgedCursor = event.seq;
             this.metrics.lagMilliseconds = Math.max(
                 0,
-                Date.now() - new Date(event.time).getTime(),
+                Date.now() - this.lastEventTimeMs,
             );
         }
     }

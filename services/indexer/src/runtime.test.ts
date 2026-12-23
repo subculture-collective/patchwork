@@ -4,6 +4,7 @@ import { InMemoryCheckpointStore } from './checkpoint.js';
 import { IndexerPipeline } from './pipeline.js';
 import { IndexerRuntime } from './runtime.js';
 import type {
+    AtCursorHandler,
     AtEventHandler,
     AtEventSource,
     EventSourceMetrics,
@@ -14,10 +15,17 @@ class FakeEventSource implements AtEventSource {
     stopped = false;
     lagMilliseconds: number | null = 0;
     handler: AtEventHandler | null = null;
+    resume: (() => void) | undefined;
 
-    async start(cursor: number | null, onEvent: AtEventHandler): Promise<void> {
+    async start(
+        cursor: number | null,
+        onEvent: AtEventHandler,
+        _onControlCursor?: AtCursorHandler,
+        onResume?: () => void,
+    ): Promise<void> {
         this.startedAt = cursor;
         this.handler = onEvent;
+        this.resume = onResume;
     }
 
     async emit(event: unknown): Promise<void> {
@@ -45,6 +53,39 @@ class FakeEventSource implements AtEventSource {
 }
 
 describe('IndexerRuntime', () => {
+    it('accepts earlier events again when the source resumes after a failed write', async () => {
+        const checkpointStore = new InMemoryCheckpointStore();
+        await checkpointStore.save(40);
+        let failing = false;
+        const applied: number[] = [];
+        const pipeline = new IndexerPipeline({
+            checkpointStore,
+            projectionStore: {
+                apply: async event => {
+                    if (failing) throw new Error('DB unavailable');
+                    applied.push(event.seq);
+                },
+            },
+        });
+        const source = new FakeEventSource();
+        const runtime = new IndexerRuntime({ pipeline, source });
+        const raw = buildPhase3FixtureFirehoseEvents()[0] as Record<string, unknown>;
+        await runtime.start();
+        await source.emit({ ...raw, seq: 41 });
+        failing = true;
+        await expect(source.emit({ ...raw, seq: 42 })).rejects.toThrow('DB unavailable');
+        failing = false;
+        // Without a new connection nothing may overtake the failed event.
+        await expect(source.emit({ ...raw, seq: 41 })).rejects.toThrow('pending');
+
+        source.resume!();
+        await source.emit({ ...raw, seq: 41 });
+        await source.emit({ ...raw, seq: 42 });
+        expect(applied).toEqual([41, 41, 42]);
+        await runtime.stop();
+        expect((await checkpointStore.load())!.cursor).toBe(42);
+    });
+
     it.each(['projection', 'lifecycle', 'quarantine'])(
         'restarts before a failed %s write and suppresses freshness until recovery',
         async stage => {

@@ -61,6 +61,7 @@ export class IndexerRuntime {
                 );
                 await this.heartbeat(this.options.pipeline.getCheckpointSeq());
             },
+            () => this.options.pipeline.discardPendingBatch(),
         );
     }
 
