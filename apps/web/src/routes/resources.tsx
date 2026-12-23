@@ -774,8 +774,6 @@ export const ResourceRoute = ({
                 resourceMode
             />
 
-            <UrgentHelp />
-
             <section aria-labelledby='resources-results-heading'>
                 <div className='mh-results-header'>
                     <h2
@@ -949,6 +947,8 @@ export const ResourceRoute = ({
                     </div>
                 ) : null}
             </section>
+
+            <UrgentHelp />
 
             <div className='mt-10'>
                 {discoveryState.center ? (
