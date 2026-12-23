@@ -3,6 +3,7 @@ import { type DiscoveryFilterState } from '../discovery-filters';
 import { Button } from '../components/Button';
 import { Input } from '../components/Input';
 import { TextLink } from '../components/TextLink';
+import { UrgentHelp } from '../components/UrgentHelp';
 import { HomeNearby } from '../features/home-nearby';
 import { useLocale } from '../i18n';
 import {
@@ -69,6 +70,8 @@ export const DashboardRoute = ({
                     }}
                 />
             </header>
+
+            <UrgentHelp />
 
             <section
                 className='mh-landing-section'

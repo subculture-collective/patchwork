@@ -10,6 +10,7 @@ import { ResourceActions } from '../features/resource-actions';
 import { useApproximateLocation } from '../features/discovery/useApproximateLocation';
 import { Button } from '../components/Button';
 import { Sheet } from '../components/Sheet';
+import { UrgentHelp } from '../components/UrgentHelp';
 import { Icon } from '../components/Icon';
 import { useLocale } from '../i18n';
 import '../styles/resource-explorer.css';
@@ -118,7 +119,7 @@ export function ResourceExplorer({ state, onPatch }: { state: DiscoveryFilterSta
             <div className='pw-explorer__map'><MapErrorBoundary onShowList={() => setMobileView('list')}><Suspense fallback={<div className='pw-explorer__map-loading mh-skeleton' role='status'><span className='sr-only'>{t('mapExplorer.loadingMap')}</span></div>}><ResourceMap state={state} selectedUri={selectedUri} onSelect={setSelectedUri} onSearchArea={onPatch} retry={retry} /></Suspense></MapErrorBoundary></div>
             <section className='pw-explorer__results' aria-label={t('mapExplorer.results')} aria-busy={loading}>
                 <header><div><p className='mh-eyebrow'>{t('mapExplorer.results')}</p><p ref={count} tabIndex={-1} role='status' className='pw-explorer__count'>{error ? t('mapExplorer.listError') : loading && cards.length === 0 ? t('mapExplorer.loading') : t('mapExplorer.count', { count: total })}</p></div><span>{t('mapExplorer.nearest')}</span></header>
-                {error ? <div className='pw-explorer__empty' role='alert'><h2>{t('mapExplorer.listError')}</h2><Button onClick={() => setRetry(n => n + 1)}>{t('common.retry')}</Button></div> : !loading && cards.length === 0 ? <div className='pw-explorer__empty'><h2>{t('mapExplorer.empty')}</h2><p>{t('mapExplorer.emptyHelp')}</p><Button variant='secondary' onClick={() => onPatch({ text: undefined, resourceService: undefined, resourceCategory: undefined, resourceProgram: undefined, radiusMeters: 50000 })}>{t('mapExplorer.widen')}</Button></div> : null}
+                {error ? <div className='pw-explorer__empty' role='alert'><h2>{t('mapExplorer.listError')}</h2><Button onClick={() => setRetry(n => n + 1)}>{t('common.retry')}</Button></div> : !loading && cards.length === 0 ? <div className='pw-explorer__empty'><h2>{t('mapExplorer.empty')}</h2><p>{t('mapExplorer.emptyHelp')}</p><Button variant='secondary' onClick={() => onPatch({ text: undefined, resourceService: undefined, resourceCategory: undefined, resourceProgram: undefined, radiusMeters: 50000 })}>{t('mapExplorer.widen')}</Button><UrgentHelp /></div> : null}
                 {loading && cards.length === 0 && !error ? <ul className='pw-explorer__list' aria-hidden='true'>{Array.from({ length: 4 }).map((_, index) => <li key={index} className='pw-explorer__skeleton'><div className='mh-skeleton h-4 w-3/4' /><div className='mh-skeleton h-3 w-1/2' /></li>)}</ul> : null}
                 <ul ref={list} className='pw-explorer__list' hidden={loading && cards.length === 0}>{cards.map(resource => {
                     const exact = currentExactPublicAddress(resource);
@@ -132,6 +133,7 @@ export function ResourceExplorer({ state, onPatch }: { state: DiscoveryFilterSta
             </section>
         </div>
         <div className='pw-explorer__footer'><p>{t('mapExplorer.availability')}</p><SaveSearchButton state={state} /></div>
+        {(loading || error || cards.length > 0) && <UrgentHelp />}
         <Sheet open={Boolean(selectedUri)} onClose={() => setSelectedUri(undefined)} title={detail?.name ?? t('mapExplorer.details')} closeLabel={t('common.close')} placement='side'>
             {detailError ? <div role='alert'><p>{t('mapExplorer.detailError')}</p><Button onClick={() => setRetry(n => n + 1)}>{t('common.retry')}</Button></div> : !detail ? <p role='status'>{t('mapExplorer.loading')}</p> : <div className='pw-explorer__detail'>
                 <ResourceActions resource={detail} />

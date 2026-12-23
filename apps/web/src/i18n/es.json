@@ -217,6 +217,13 @@
         "studioSupport": "Apoya a SUBCULT",
         "studioSupportBoundary": "Las contribuciones van al estudio que desarrolla Patchwork, no a las solicitudes de ayuda. Contribuir no organiza ni garantiza ayuda."
     },
+    "urgentHelp": {
+        "heading": "¿Necesitas ayuda ahora mismo?",
+        "call": "Llamar al {{number}}",
+        "911": "Emergencia, o alguien está en peligro.",
+        "988": "Pensamientos de suicidio o una crisis de salud mental. Llama y presiona 2, o envía AYUDA por mensaje de texto. Es gratis, a cualquier hora.",
+        "211": "Comida, vivienda o ayuda con las cuentas. Llama a cualquier hora para hablar con alguien que conoce los servicios locales."
+    },
     "dashboard": {
         "eyebrow": "Un tablero de avisos para el vecindario",
         "heading": "Un poco de ayuda, de un amigo.",

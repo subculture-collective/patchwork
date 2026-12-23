@@ -466,7 +466,7 @@
     letter-spacing: -0.02em;
 }
 
-.pw-explorer__empty p {
+.pw-explorer__empty > p {
     margin-bottom: var(--mh-space-4);
     color: var(--mh-text-muted);
     font-size: 0.9375rem;

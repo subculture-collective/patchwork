@@ -412,6 +412,41 @@ code {
     color: var(--mh-text);
 }
 
+.mh-urgent-help {
+    margin: 24px 0;
+    border: 1.5px solid var(--mh-border);
+    border-radius: var(--mh-radius-patch-sm);
+    padding: 12px 16px;
+    font-size: 0.86rem;
+}
+
+.mh-urgent-help__heading {
+    font-weight: 700;
+}
+
+.mh-urgent-help ul {
+    display: grid;
+    gap: 4px 24px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+}
+
+.mh-urgent-help li {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    color: var(--mh-text-muted);
+}
+
+.mh-urgent-help a {
+    min-width: 2.2em;
+    color: var(--mh-text);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
 @media (max-width: 900px) {
     .mh-landing-hero,
     .mh-landing-section__header,

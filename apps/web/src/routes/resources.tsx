@@ -31,6 +31,7 @@ import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/Icon';
 import { PageHeader } from '../components/PageHeader';
 import { Sheet } from '../components/Sheet';
+import { UrgentHelp } from '../components/UrgentHelp';
 import { DiscoveryControls } from '../features/discovery-controls';
 import '../styles/request-map.css';
 import {
@@ -946,6 +947,8 @@ export const ResourceRoute = ({
                     </div>
                 ) : null}
             </section>
+
+            <UrgentHelp />
 
             <div className='mt-10'>
                 {discoveryState.center ? (
