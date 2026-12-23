@@ -8,6 +8,7 @@
 export const checkpointSources = [
     'jetstream-v1-time-us',
     'jetstream-v2-seq',
+    'jetstream-v2-time-us',
 ] as const;
 
 export type CheckpointSource = (typeof checkpointSources)[number];

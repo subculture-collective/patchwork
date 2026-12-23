@@ -15,6 +15,7 @@ open.
 | --- | --- | --- | --- |
 | `PatchworkApiErrorRateHigh` | critical | API 5xx ratio above 5% for 5 minutes | Page within 5 minutes |
 | `PatchworkStagingNotReady` | critical | public `/api/health/ready` probe fails, or the API's own readiness checks keep failing, for 5 minutes | Page within 5 minutes |
+| `patchwork-live-data` (host job alert, staging) | critical | API `/health/ready` not 200, which includes projection lag above 5 minutes, across three job reports (about 15 minutes) | Page within 5 minutes |
 | `PatchworkIndexerDisconnected` | critical | AT source disconnected for 2 minutes | Page within 5 minutes |
 | `PatchworkIndexerLagHigh` | critical | AT delivery lag above 5 minutes for 5 minutes | Page within 5 minutes |
 | `PatchworkModerationQueueOldestItemHigh` | warning | oldest queued case above 15 minutes for 5 minutes | Respond within 15 minutes |

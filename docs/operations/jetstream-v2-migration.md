@@ -7,18 +7,23 @@ copy. Do not point the live worker at v2 or reuse its checkpoint.
 
 - v1 checkpoints use `jetstream-v1-time-us` and contain Unix-microsecond
   `time_us` values.
-- v2 checkpoints use `jetstream-v2-seq` and contain network sequence values.
+- v2 checkpoints use `jetstream-v2-time-us` and contain the time, in Unix
+  microseconds, at which Jetstream saw the event. Until 2026-12-23 they used
+  `jetstream-v2-seq` and contained event numbers. Each Jetstream server numbers
+  events separately, so a saved number is only valid on the server that sent it.
+  Migration `0018` carries the old position over and leaves the old row alone.
 - v2 records, tombstones, identity state, account state, sync work, and
   projection freshness live in the `jetstream_v2_shadow` schema.
 - Before cutover, v2 writes only in `v2-shadow` mode. After the atomic
   promotion, `v2-live` writes the public projection. The indexer rejects every
   other source/projection pairing.
 
-The first v2 run pins a live network sequence, snapshots only Patchwork commits
-from sequence zero, then snapshots identity/account/sync history only for DIDs
-discovered in those commits. It saves `jetstream-v2-seq` only after both bounded
-phases complete. The normal worker then calls `replay()` from that checkpoint
-for the small cutover gap and seamless realtime handoff. This avoids downloading
+The first v2 run snapshots only Patchwork commits from sequence zero, then
+snapshots identity/account/sync history only for DIDs discovered in those
+commits. It saves its checkpoint only after both bounded phases complete, set six
+hours back because the archive can end more than an hour behind live. The normal
+worker then calls `live()` from that time. A start with a checkpoint more than 35
+hours old runs the same rebuild again. This avoids downloading
 network-wide control history while preserving account deletion, repository sync,
 and identity semantics for Patchwork participants. Commit records still pass
 through Patchwork's `@patchwork/at-lexicons` and Zod normalization boundary.
@@ -82,3 +87,21 @@ tables from `jetstream_v2_shadow` in one transaction, and leaves
 `INDEXER_JETSTREAM_VERSION=v2` and `INDEXER_PROJECTION_MODE=v2-live`; leave the
 shadow worker stopped. Because Patchwork is not currently serving public
 traffic, no time-based soak period is required.
+
+## Roll back to event numbers
+
+An image from before migration `0018` resumes from the `jetstream-v2-seq` row,
+which still holds the position from the day of the upgrade. It also ignores later
+changes to any record stored since then, because times are larger than event
+numbers. Prefer a fix forward. If you must go back, stop the indexer and run this
+first:
+
+```sql
+UPDATE indexer_aid_post_projections SET source_cursor = 0 WHERE source_cursor > 1e15;
+UPDATE indexer_directory_resource_projections SET source_cursor = 0 WHERE source_cursor > 1e15;
+UPDATE indexer_volunteer_profile_projections SET source_cursor = 0 WHERE source_cursor > 1e15;
+UPDATE indexer_projection_tombstones SET source_cursor = 0 WHERE source_cursor > 1e15;
+UPDATE indexer_network_accounts SET source_cursor = 0 WHERE source_cursor > 1e15;
+UPDATE indexer_identity_cache SET source_cursor = 0 WHERE source_cursor > 1e15;
+UPDATE indexer_repo_reconciliation_queue SET source_cursor = 0 WHERE source_cursor > 1e15;
+```

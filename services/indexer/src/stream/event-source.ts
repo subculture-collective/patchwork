@@ -20,6 +20,8 @@ export interface AtEventSource {
         cursor: number | null,
         onEvent: AtEventHandler,
         onControlCursor?: AtCursorHandler,
+        /** Called before each connection delivers events again from the last acknowledged position. */
+        onResume?: () => void,
     ): Promise<void>;
     stop(): Promise<void>;
     getMetrics(): EventSourceMetrics;

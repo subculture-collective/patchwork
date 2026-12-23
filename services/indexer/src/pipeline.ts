@@ -66,6 +66,14 @@ export class IndexerPipeline {
         return this.pendingBatch !== undefined;
     }
 
+    /**
+     * Forget a batch that failed to apply. Only safe when the source is about
+     * to deliver again everything after the last acknowledged position.
+     */
+    discardPendingBatch(): void {
+        this.pendingBatch = undefined;
+    }
+
     constructor(options?: IndexerPipelineOptions) {
         this.checkpointStore =
             options?.checkpointStore ?? new InMemoryCheckpointStore();

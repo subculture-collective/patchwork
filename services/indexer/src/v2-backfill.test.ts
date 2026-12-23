@@ -29,21 +29,6 @@ describe('runJetstreamV2Backfill', () => {
             sync: { did: 'did:plc:alice', rev: '3jzfcijpj2z2b' },
         } as unknown as RawEvent;
         const client = {
-            liveRawBatches: () =>
-                (async function* () {
-                    yield {
-                        events: [
-                            {
-                                did: 'did:plc:head',
-                                seq: 20,
-                                time: '2026-08-15T12:00:02.000Z',
-                                kind: 'identity',
-                                identity: { did: 'did:plc:head' },
-                            } as unknown as RawEvent,
-                        ],
-                        lastCursor: 20,
-                    } as unknown as EventBatch<RawEvent>;
-                })(),
             snapshotRawBatches: (options: SnapshotOpts) => {
                 snapshots.push(options);
                 return (async function* (): AsyncGenerator<
@@ -61,6 +46,7 @@ describe('runJetstreamV2Backfill', () => {
         const onCommit = vi.fn().mockResolvedValue(undefined);
         const onControl = vi.fn().mockResolvedValue(undefined);
         const saveCheckpoint = vi.fn().mockResolvedValue(undefined);
+        const sixHoursAgo = (Date.now() - 6 * 3_600_000) * 1_000;
 
         await expect(
             runJetstreamV2Backfill({
@@ -71,7 +57,7 @@ describe('runJetstreamV2Backfill', () => {
                 saveCheckpoint,
             }),
         ).resolves.toEqual({
-            headSeq: 20,
+            resumeFrom: expect.any(Number),
             commits: 1,
             controls: 1,
             relevantDids: 1,
@@ -79,20 +65,26 @@ describe('runJetstreamV2Backfill', () => {
         expect(snapshots).toEqual([
             expect.objectContaining({
                 afterSeq: 0,
-                beforeSeq: 20,
                 collections: [collection],
                 kinds: ['commit'],
             }),
             expect.objectContaining({
                 afterSeq: 0,
-                beforeSeq: 20,
                 dids: ['did:plc:alice'],
                 kinds: ['identity', 'account', 'sync'],
             }),
         ]);
-        expect(onCommit).toHaveBeenCalledTimes(1);
-        expect(onControl).toHaveBeenCalledTimes(1);
-        expect(saveCheckpoint).toHaveBeenCalledWith(20);
+        const noon = Date.parse('2026-08-15T12:00:00.000Z') * 1_000;
+        expect(onCommit).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ seq: noon }),
+        );
+        expect(onControl).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ seq: noon + 1_000_000 }),
+        );
+        // The archive stops short of live, so the live stream resumes earlier.
+        const [resumeFrom] = saveCheckpoint.mock.calls[0]!;
+        expect(resumeFrom).toBeGreaterThanOrEqual(sixHoursAgo);
+        expect(resumeFrom).toBeLessThan(sixHoursAgo + 60_000_000);
     });
 
     it('skips snapshot commits outside the requested collections', async () => {
@@ -105,10 +97,6 @@ describe('runJetstreamV2Backfill', () => {
         }) as unknown as RawEvent;
         const snapshots: SnapshotOpts[] = [];
         const client = {
-            liveRawBatches: () => (async function* () {
-                yield { events: [{ did: 'did:plc:head', seq: 30, time: '2026-08-15T12:00:02.000Z',
-                    kind: 'identity', identity: { did: 'did:plc:head' } } as unknown as RawEvent], lastCursor: 30 };
-            })(),
             snapshotRawBatches: (options: SnapshotOpts) => {
                 snapshots.push(options);
                 return (async function* (): AsyncGenerator<EventBatch<RawEvent>> {
@@ -129,7 +117,7 @@ describe('runJetstreamV2Backfill', () => {
             onControl: vi.fn(), saveCheckpoint: vi.fn().mockResolvedValue(undefined),
         })).resolves.toMatchObject({ commits: 1, relevantDids: 1 });
         expect(onCommit).toHaveBeenCalledTimes(1);
-        expect(onCommit).toHaveBeenCalledWith(expect.objectContaining({ seq: 11 }));
+        expect(onCommit).toHaveBeenCalledWith(expect.objectContaining({ did: 'did:plc:alice' }));
         expect(snapshots[1]).toMatchObject({ dids: ['did:plc:alice'] });
     });
 
@@ -140,21 +128,6 @@ describe('runJetstreamV2Backfill', () => {
             })(),
         );
         const client = {
-            liveRawBatches: () =>
-                (async function* () {
-                    yield {
-                        events: [
-                            {
-                                did: 'did:plc:head',
-                                seq: 40,
-                                time: '2026-08-15T12:00:00.000Z',
-                                kind: 'identity',
-                                identity: { did: 'did:plc:head' },
-                            } as unknown as RawEvent,
-                        ],
-                        lastCursor: 40,
-                    };
-                })(),
             snapshotRawBatches,
         };
         const saveCheckpoint = vi.fn().mockResolvedValue(undefined);
@@ -168,6 +141,6 @@ describe('runJetstreamV2Backfill', () => {
         });
 
         expect(snapshotRawBatches).toHaveBeenCalledTimes(1);
-        expect(saveCheckpoint).toHaveBeenCalledWith(40);
+        expect(saveCheckpoint).toHaveBeenCalledTimes(1);
     });
 });

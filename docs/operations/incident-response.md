@@ -137,24 +137,42 @@ started with the current release. Never enable fixture fallback as mitigation.
 ### Indexer disconnect or lag
 
 Check `patchwork_event_source_connected`, event-source lag, checkpoint health,
-and PostgreSQL readiness. Restarting the indexer is safe only after recording
-the last durable cursor; prove that it resumes from that cursor and does not
-duplicate projections. Escalate if the source remains disconnected for ten
+and PostgreSQL readiness. Escalate if the source remains disconnected for ten
 minutes.
 
-`PatchworkStagingNotReady` fires when `/api/health/ready` has failed for five
-minutes. "Projection lag exceeds 300 seconds" means the indexer has stopped
-receiving Jetstream events. The indexer drops a Jetstream v2 connection that
-delivers no event for 120 seconds and replays from its last acknowledged
-cursor. Its log then shows `received no event for N s` and `reconnecting in N
-ms from cursor N`, and the SDK's own redials show as `socket disconnected` and
-`socket redialling`. `patchwork_event_source_last_event_received_timestamp_seconds`
+On staging, `patchwork-live-data.timer` runs `scripts/check-live-data.sh` every
+two minutes. It fails when the API's `/health/ready` has not answered 200 for
+about two minutes, and the host's job alert reports the failed unit.
+`journalctl -u patchwork-live-data.service` shows the last answer. "Projection
+lag exceeds 300 seconds" means the indexer has stopped receiving Jetstream
+events or is catching up.
+
+The indexer saves its position as the time of the last event it applied
+(`jetstream-v2-time-us` in `indexer_checkpoints`, Unix microseconds). After a
+restart, a reboot or a dropped connection it resumes 60 seconds before that
+time, and ten minutes of missed events take a few seconds. It does not resume by
+event number: Jetstream numbers events separately on each server behind the same
+address, and on 2026-12-23 a restart that reached another server replayed a week
+of events and kept the API down for more than two hours.
+
+The live stream reaches back 36 hours. When the saved position is more than 35
+hours old, the indexer logs `saved position is too old`, exits, and rebuilds
+from the archive when the container restarts. That reads only Patchwork's
+records and resumes six hours back, so allow about ten minutes.
+
+Catching up runs at about 50 times real time. Jetstream closes a client that is
+behind, so expect `stream stopped unexpectedly` with `CloseError` every 20
+seconds or so until it is current. Each reconnect must show a later time than
+the one before.
+
+The indexer drops a connection that delivers no event for 120 seconds. Its log
+shows `received no event for N s`, `socket disconnected` and `reconnecting in N
+ms from <time>`. `patchwork_event_source_last_event_received_timestamp_seconds`
 on the indexer's `/metrics` (port 4100 inside the container) gives the time of
-the last event. If the lag keeps growing with no reconnect in the log, the
-event handler itself is stuck: restart the indexer (on staging,
-`docker restart patchwork-staging-spool`). It resumes from the checkpoint and
-replays at roughly ten times real time; readiness returns once the lag is under
-30 seconds.
+the last event. If the lag keeps growing with no reconnect in the log, the event
+handler itself is stuck: restart the indexer (on staging, `docker restart
+patchwork-staging-spool`). Restarting is always safe; events that arrive twice
+are ignored.
 
 ### Moderation queue age
 

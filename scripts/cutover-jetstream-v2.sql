@@ -6,8 +6,8 @@ DO $$
 BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM public.indexer_checkpoints
-        WHERE id = 'jetstream-v2-seq'
-          AND cursor_source = 'jetstream-v2-seq'
+        WHERE id = 'jetstream-v2-time-us'
+          AND cursor_source = 'jetstream-v2-time-us'
     ) THEN
         RAISE EXCEPTION 'Jetstream v2 checkpoint is missing';
     END IF;
