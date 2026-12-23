@@ -79,6 +79,11 @@ Supported server-side filters:
 - `searchText`
 - `page`, `pageSize`
 
+Directory search text matches everyday English and Spanish words to the wording publishers use, for
+example "groceries" or "despensa" to "pantry". The vocabulary is `packages/shared/src/search-words.ts`;
+add a word there when a common search finds nothing. Other words match any part of the listing text.
+The stored column `search_words` (indexer migration 0019) keeps a nationwide search near 0.1 seconds.
+
 Validation errors return a consistent `INVALID_QUERY` shape with issue details.
 
 ## Ranking formula and tunables

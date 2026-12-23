@@ -57,7 +57,18 @@ describe('ZIP discovery and sourced-resource claims',()=>{
     it('filters overlapping services and unordered words before pagination', async () => {
         const result = await queryProjected(pool, new URLSearchParams({service:'hygiene', searchText:'laundry showers', pageSize:'1'}), 'directory');
         expect(result.statusCode).toBe(200);
-        expect(result.body).toMatchObject({total:1, results:[{name:'DuPagePads — Client Access Center'}]});
+        // The second listing says "shower", in the singular.
+        expect(result.body).toMatchObject({total:2, results:[{name:'DuPagePads — Client Access Center'}]});
+        const total = async (searchText: string) => ((await queryProjected(pool, new URLSearchParams({searchText, pageSize:'1'}), 'directory')).body as {total:number}).total;
+        expect(await total('free showers near me')).toBe(3);
+        expect(await total('duchas')).toBe(3);
+        expect(await total('médico')).toBe(await total('doctor'));
+        expect(await total('doctor')).toBeGreaterThan(1000);
+        expect(await total('ayuda con la renta')).toBe(await total('rent'));
+        // "current hours" is not about rent, and "does not imply available shelter beds" is not a shelter.
+        const libraryRent = await queryProjected(pool, new URLSearchParams({searchText:'rent', category:'library'}), 'directory');
+        expect(libraryRent.body).toMatchObject({total:0});
+        expect(await total('shelter')).toBeLessThan(publicResourceSeed.filter(resource => resource.publicAccess.includes('shelter')).length);
         const legal = await queryProjected(pool, new URLSearchParams({service:'legal', pageSize:'1'}), 'directory');
         expect(legal.body).toMatchObject({total:publicResourceSeed.filter(resource => resource.services?.includes('legal')).length, hasNextPage:true});
         const socialSecurity = await queryProjected(pool, new URLSearchParams({service:'benefits', searchText:'SSI', pageSize:'1'}), 'directory');

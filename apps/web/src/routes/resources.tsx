@@ -698,10 +698,11 @@ export const ResourceRoute = ({
 
     const viewModel = useMemo(
         () =>
-            buildResourceOverlayViewModel(resourceCards, discoveryState, {
+            // The API has already matched the words, including text these cards do not carry.
+            buildResourceOverlayViewModel(resourceCards, dataOrigin === 'fixture' ? discoveryState : { ...discoveryState, text: undefined }, {
                 category: activeCategory,
             }),
-        [activeCategory, discoveryState, resourceCards],
+        [activeCategory, dataOrigin, discoveryState, resourceCards],
     );
 
     const uiState = useMemo(
