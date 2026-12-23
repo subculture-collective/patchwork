@@ -118,6 +118,7 @@ import {
 import {
     PostingRoute,
 } from '../routes/posting';
+import { PlaceRoute } from '../routes/place';
 import {
     ResourceRoute,
 } from '../routes/resources';
@@ -262,6 +263,8 @@ export const FrontendShell = ({ appTitle }: FrontendShellProps) => {
     const [isNotFound, setIsNotFound] = useState(readNotFound);
 
     useEffect(() => {
+        // The server writes a listing page's title and description, and the page its later title.
+        if (currentRoute === '/places' && !isNotFound) return;
         const label = isNotFound
             ? t('runtime.notFoundTitle')
             : t(routeLabelKeys[currentRoute]);
@@ -387,6 +390,11 @@ export const FrontendShell = ({ appTitle }: FrontendShellProps) => {
 
     useEffect(() => {
         if (typeof window === 'undefined' || isNotFound) {
+            return;
+        }
+        // A listing's address names the listing and carries no search.
+        if (currentRoute === '/places') {
+            initialUrlSync.current = false;
             return;
         }
 
@@ -1037,6 +1045,8 @@ export const FrontendShell = ({ appTitle }: FrontendShellProps) => {
                         currentUserDid={currentUserDid}
                     />
                 );
+            case '/places':
+                return <PlaceRoute appTitle={appTitle} />;
             case '/volunteer':
                 return (
                     webDataMode === 'fixture' ? (

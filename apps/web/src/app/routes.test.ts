@@ -28,6 +28,14 @@ describe('app routes', () => {
         expect(isKnownPath('/does-not-exist')).toBe(false);
     });
 
+    it('gives each public listing an address of its own', () => {
+        expect(normalizeRoute('/places/food-pantry-60608')).toBe('/places');
+        expect(isKnownPath('/places/food-pantry-60608')).toBe(true);
+        for (const path of ['/places', '/places/', '/places/Food_Pantry', '/places/a/b']) {
+            expect(isKnownPath(path)).toBe(false);
+        }
+    });
+
     it('explains every sign-in gate', () => {
         for (const route of authenticatedRoutes) {
             expect(gateCopyKeys[route]).toBeTruthy();

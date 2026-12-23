@@ -6,6 +6,7 @@ export {
     resourceServices, resourcePrograms, resourceServiceLabels, resourceProgramLabels,
     type ResourceProgram, type ResourceService,
 } from './resource-services.js';
+export { placePath, placeResourceUri } from './place-pages.js';
 export { PUBLIC_MIN_PRECISION_KM, enforceMinimumGeoPrecisionKm } from './privacy.js';
 export { mapAidCategoryToDirectoryCategories } from './category-policy.js';
 export { resourceMapResponseSchema, type ResourceMapViewport, type ResourceMapCell } from './resource-map.js';

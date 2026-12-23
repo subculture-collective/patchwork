@@ -151,6 +151,7 @@ import {
     unauthorizedWhenSessionExpired,
 } from './http/authenticated-request.js';
 import { createDiscoveryHandler } from './http/discovery-handler.js';
+import { createPlacePageHandler } from './http/place-page-handler.js';
 import { createGracefulShutdown } from './http/graceful-shutdown.js';
 import { createModerationGateway } from './http/moderation-gateway.js';
 import { createPublicSubmissionSafetyGate } from './public-submission-safety.js';
@@ -952,6 +953,10 @@ const buildHttpServer = async (
         service: queryService,
         authenticateOptional: authenticateOptionalApiRequest,
     });
+    const placePageHandler = postgresPool && projectionQueryService
+        ? createPlacePageHandler({ pool: postgresPool, publicOrigin: config.API_PUBLIC_ORIGIN.replace(/\/$/, ''),
+            queryResource: params => projectionQueryService.queryResource(params) })
+        : undefined;
 
     const sliCollector = new SliCollector();
     const retentionMetrics = new RetentionMetrics();
@@ -2293,6 +2298,7 @@ const buildHttpServer = async (
             return;
         }
 
+        if (placePageHandler?.(request, response, requestUrl)) return;
         if(resourceMapHandler?.(request,response,requestUrl))return;
         if(requestUrl.pathname==='/query/resource-map'){writeJson(response,503,{error:{code:'RESOURCE_MAP_UNAVAILABLE',message:'Resource map is unavailable.'}});return;}
         if (resourceCorrectionHandler?.(request,response,requestUrl)) return;
