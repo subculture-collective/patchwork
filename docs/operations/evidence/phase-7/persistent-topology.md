@@ -3,7 +3,7 @@
 Date: 2026-07-11
 
 This evidence closes the locally verifiable Task 7.1 topology contract. It did
-not claim a real staging deployment when recorded; the later 2026-07-28 NUC
+not claim a real staging deployment when recorded; the later 2026-07-28 the production server
 execution is recorded in `immutable-delivery.md` and `staging-readiness.md`.
 
 ## Topology
@@ -67,5 +67,5 @@ reported 11, 3, and 2 migrations skipped with no checksum drift.
 Tasks 7.2 and 7.3 later published and signed the four-image set, deployed exact
 digests, exercised rollback, restored PostgreSQL into an empty target, fired
 the indexer-disconnect alert, and repeated the two-account browser journey on
-the authorized NUC staging host. Same-host durability, protected GHCR/OIDC
+the authorized production server staging host. Same-host durability, protected GHCR/OIDC
 promotion, and human ownership remain outside this topology evidence.

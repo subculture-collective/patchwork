@@ -82,8 +82,8 @@ on [#168](https://github.com/subculture-collective/patchwork/issues/168).
 
 ### Independent backup recovery
 
-The owner selected a separate encrypted repository on Kvant with seven-day
-retention and no Volga replication. See the [recovery runbook](disaster-recovery.md)
+The owner selected a separate encrypted repository on the development host with seven-day
+retention and no router replication. See the [recovery runbook](disaster-recovery.md)
 for the ten-minute path and limits of the database drill.
 
 - [ ] Copy a database archive, private-object sample, and operational evidence

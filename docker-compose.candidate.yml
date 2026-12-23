@@ -1,4 +1,5 @@
-# Protected candidate; dedicated subnets because NUC default Docker pools are exhausted.
+# Protected candidate; dedicated subnets because the production server's default Docker pools are exhausted.
+# Set PATCHWORK_CANDIDATE_BIND_ADDRESS to the private address the web and API ports bind to (for example 192.0.2.56).
 services:
   postgres:
     image: postgres:16-alpine
@@ -100,7 +101,7 @@ services:
     networks:
       candidate-internal: null
     ports:
-    - 10.0.0.56:3052:4000
+    - ${PATCHWORK_CANDIDATE_BIND_ADDRESS:?set PATCHWORK_CANDIDATE_BIND_ADDRESS to the private address}:3052:4000
   patchwork-spool:
     image: ${PATCHWORK_INDEXER_IMAGE:-patchwork-indexer:local}
     container_name: patchwork-candidate-spool
@@ -369,7 +370,7 @@ services:
         aliases:
         - patchwork-candidate-web
     ports:
-    - 10.0.0.56:3051:8080
+    - ${PATCHWORK_CANDIDATE_BIND_ADDRESS:?set PATCHWORK_CANDIDATE_BIND_ADDRESS to the private address}:3051:8080
 volumes:
   patchwork-candidate-postgres-data: null
   patchwork-candidate-object-data: null

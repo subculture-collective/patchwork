@@ -434,7 +434,7 @@ server-derived roles, reconcile the result to the AT record, and receive a
 retry control when public sync fails after private state commits. Authenticated
 discovery also enforces durable blocks without accepting browser identity or
 removing anonymous public access. The real two-account spec completed against
-the Almaz-hosted PostgreSQL 17 database plus the home-network PDS, NUC-local
+the edge-server-hosted PostgreSQL 17 database plus the home-network PDS, production-server-local
 Jetstream, API, and web runtime on 2026-07-28. The first red execution exposed
 an IP-shared auth-session
 rate-limit lockout; the fixed runtime assigns read-only session restoration to
@@ -492,7 +492,7 @@ Local evidence: `docs/operations/evidence/phase-7/immutable-delivery.md`.
 The protected workflow builds each target once, scans before publication,
 signs and records registry digests, deploys with `--no-build`, runs migrations,
 deep readiness, and the real browser journey, and automatically restores the
-previous four-image manifest on failure. On 2026-07-28 the authorized NUC
+previous four-image manifest on failure. On 2026-07-28 the authorized production server
 home-staging environment published a zero-HIGH/CRITICAL four-image set to its
 loopback registry, verified locally managed Cosign signatures, deployed exact
 digests with no rebuild, ran all migrations/readiness gates, rolled back to a
@@ -520,14 +520,14 @@ Task 7.2 home-staging execution.
 Backup publication is archive-validated, checksummed, atomic, and restricted
 to `0600`; restore is empty-target-only, invalidates all restored sessions,
 runs operator-defined invariants, and reports RTO/RPO measurements. Eleven
-Prometheus rules are loaded on the NUC with all required source series. The
+Prometheus rules are loaded on the production server with all required source series. The
 deployed indexer-disconnect drill fired through Alertmanager and recovered.
 A live PostgreSQL 17 backup restored into an empty target in one second with a
 22-second recovery point, exact projection/private-state counts, and zero
 restored sessions. Evidence:
 `docs/operations/evidence/phase-7/staging-readiness.md`. Human notification
 acknowledgment remains an ownership/governance boundary. The immutable
-signed-digest deployment and rollback gate completed on the NUC on 2026-07-28;
+signed-digest deployment and rollback gate completed on the production server on 2026-07-28;
 see `immutable-delivery.md`.
 
 **Phase 7 exit gate:** A real staging URL runs immutable artifacts, passes the browser journey, restores from backup, rolls back safely, and emits actionable alerts during documented failure drills.

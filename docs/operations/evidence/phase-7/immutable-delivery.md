@@ -5,13 +5,13 @@ Date: 2026-07-28
 Task 7.2 is complete for the authorized home-network staging environment. Four
 runtime images were built from commit
 `55b337e26cd7a32bfc4d3eaf89136345a22b7156`, scanned before publication,
-signed, pushed to the NUC registry, deployed by digest without rebuilding, and
+signed, pushed to the production server registry, deployed by digest without rebuilding, and
 accepted by migrations, readiness probes, rollback, and the real two-account
 OAuth/PDS browser journey.
 
 ## Published release
 
-The registry is available to the NUC Docker daemon through a loopback-only
+The registry is available to the production server Docker daemon through a loopback-only
 `127.0.0.1:5000` binding. The additional binding avoids a host-wide insecure
 registry setting and does not broaden the existing LAN firewall exposure.
 
@@ -29,7 +29,7 @@ development-only packages from Node runtime layers. A checksum-verified
 `brace-expansion` 5.0.8 replacement closed the final npm-bundled HIGH finding.
 
 Cosign 2.6.1 signed and verified all four digest references. The scoped private
-key, password file, and public key are `0600` under a `0700` NUC operator
+key, password file, and public key are `0600` under a `0700` production server operator
 directory. The public-key fingerprint is retained with the release evidence.
 Because this is a private home registry, signing used a locally managed key and
 disabled transparency-log upload. The signatures prove integrity against the
@@ -60,7 +60,7 @@ five-minute mixed capacity drill subsequently passed against this release.
 ## Deployment and rollback execution
 
 The production Compose topology now accepts the same four digest variables as
-staging. `deploy-staging-digests.sh` explicitly loaded the NUC host override,
+staging. `deploy-staging-digests.sh` explicitly loaded the production server host override,
 used the external PostgreSQL service, pulled only the manifest images, ran API
 13, indexer 4, and moderation 3 migrations, and started all runtimes with
 `--no-build --wait`.
@@ -111,7 +111,7 @@ reports.
 
 ## Remaining authority boundary
 
-The Phase 7 technical exit gate is complete on the NUC. The GitHub protected
+The Phase 7 technical exit gate is complete on the production server. The GitHub protected
 environment/GHCR keyless workflow has still not run, the signing key and
 registry share the staging host, backup durability is not independent, and no
 human incident acknowledgment is proven. Those are production/pilot

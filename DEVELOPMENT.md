@@ -19,7 +19,7 @@ narrow alpha now has real AT client adapters, durable private state, live-event
 ingestion, PostgreSQL projections, secured HTTP commands, and fail-closed
 production data paths. Its complete browser OAuth journey and real staging
 signed-digest deployment, rollback, restore, alert, and post-deploy browser
-exercises are proven on the NUC home-staging environment. Protected
+exercises are proven on the production server home-staging environment. Protected
 promotion, independent durability, formal review, production sizing, a
 distinct secondary responder, and sustained operational coverage remain
 unproven. A five-minute mixed workload established a

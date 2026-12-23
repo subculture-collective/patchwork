@@ -6,7 +6,7 @@ All member copy is in `Localizable.xcstrings`; localization tooling and expanded
 locale journeys follow in #255. No login, discovery request or member mutation
 is simulated by this shell.
 
-From a clean checkout on Soyuz:
+From a clean checkout on the Mac workstation:
 
 ```sh
 xcodebuild -project apps/ios/Patchwork.xcodeproj -scheme Patchwork \
@@ -27,14 +27,14 @@ App/build version is 0.1.0 (1), visible with environment in About.
 
 ## Verification on 2026-11-15
 
-Soyuz Xcode 27.2 (27B52), Swift 6.4.2, simulator SDK 27.2: unsigned Debug app
+The Mac workstation's Xcode 27.2 (27B52), Swift 6.4.2, simulator SDK 27.2: unsigned Debug app
 and UI-test target plus the Staging app compiled successfully from a task-owned copy at
-`/Users/onnwee/Work/Builds/patchwork-wave2-9c67d399`. This is compilation only.
+`~/Work/Builds/patchwork-wave2-9c67d399`. This is compilation only.
 The same checks run from checkout in `.github/workflows/native-ios.yml`.
 
 T3 enumerated no iOS device host. Installation, test execution and interactive
 launch/navigation are therefore **unverified**. The UI test is compiled, not
-passed. To finish #249, register Soyuz with the shared device service, acquire
+passed. To finish #249, register the Mac workstation with the shared device service, acquire
 an iOS simulator using `device_open`, install the task's compiled app, and use
 the returned command for launch/navigation. Then run Xcode's test runner with
 that acquired destination. Do not guess a simulator UDID or bypass the device

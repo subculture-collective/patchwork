@@ -23,13 +23,13 @@ heap. Operators can set `PATCHWORK_ROUTING_BUILD_CPUS` for a larger build host.
 Start the router without activating app traffic:
 
 ```sh
-STAGING_ROUTING_BIND_ADDRESS=10.0.0.56 \
+STAGING_ROUTING_BIND_ADDRESS=192.0.2.56 \
 STAGING_ROUTING_DATA_DIRECTORY=/srv/patchwork-routing \
 docker compose --profile routing -f docker-compose.staging.yml up -d patchwork-routing
-curl --fail http://10.0.0.56:3080/otp/actuators/health
+curl --fail http://192.0.2.56:3080/otp/actuators/health
 ```
 
-Add the jobs in `monitoring/prometheus/patchwork-scrape-jobs.yml` to central
+Add the jobs in `monitoring/prometheus/patchwork-scrape-jobs.yml` (replace `PRODUCTION_SERVER_ADDRESS` first) to central
 Prometheus and load `monitoring/prometheus/patchwork-alerts.yml`. Exercise known
 walk, bus, and rail trips, an unreachable destination, cancellation, eight
 concurrent requests, and wheelchair preferences. Record graph/input hashes and

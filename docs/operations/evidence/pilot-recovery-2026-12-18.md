@@ -27,13 +27,13 @@ restart persistence. No live maintenance window was opened.
 
 ## Recovery
 
-The owner approved a dedicated encrypted Kvant repository with seven-day
-retention and no Volga replication. The [runbook](../disaster-recovery.md)
+The owner approved a dedicated encrypted development host repository with seven-day
+retention and no router replication. The [runbook](../disaster-recovery.md)
 describes the ten-minute schedule and the separate six-hour local tier.
 The first stream attempt produced an empty snapshot. Validation now runs
 before writing. Use only snapshots passing the bundle and restore checks.
 
-The unattended NUC backup began at 04:58 UTC and Kvant completed its
+The unattended production server backup began at 04:58 UTC and the development host completed its
 independent pull at 05:00:03. A second drill using this scheduled copy
 verified 486 files and completed in 19 seconds. The original dump was
 139 seconds old when the restore began. Both drills left zero sessions.

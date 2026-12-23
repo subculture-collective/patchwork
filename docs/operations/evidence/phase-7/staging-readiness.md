@@ -1,11 +1,11 @@
 # Phase 7 recovery and alerting evidence
 
-Status: **NUC staging recovery, alerting, immutable deployment, and rollback
+Status: **Production server staging recovery, alerting, immutable deployment, and rollback
 exercises complete; human acknowledgment remains pending**
 
-## NUC staging exercises — 2026-07-28 UTC
+## Production server staging exercises — 2026-07-28 UTC
 
-The home-network NUC runtime supplied the previously absent Prometheus,
+The home-network production server runtime supplied the previously absent Prometheus,
 Alertmanager, PostgreSQL, API, indexer, moderation, web, PDS, and local
 Jetstream boundaries. The exercises remained isolated to Patchwork.
 
@@ -16,7 +16,7 @@ the runtime metrics were labeled `environment="development"` while every rule
 selected `environment="staging"`. Production Compose also omitted the explicit
 environment label. A failing Compose contract test now requires `production`
 for the production manifest and `staging` for the staging manifest. The
-NUC-owned override selects staging.
+Production-server-owned override selects staging.
 
 The 11-rule `patchwork-staging-critical` group is now loaded into the existing
 Prometheus/Alertmanager stack. Six required source families are present:
@@ -118,7 +118,7 @@ backup. API and moderation runtime emitters were completed in the same slice.
 
 ## Remaining governance boundary
 
-The NUC exercises now prove deployed alerting, disconnect recovery, backup,
+The production server exercises now prove deployed alerting, disconnect recovery, backup,
 restore, session invalidation, signed digest publication/deployment, rollback,
 and post-deploy browser acceptance. Task 7.2 details and exact digests are in
 `immutable-delivery.md`. No human has acknowledged the notification or

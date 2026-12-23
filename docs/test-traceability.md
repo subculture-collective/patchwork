@@ -181,12 +181,12 @@ Tests for contract-only or fixture-only expansion systems were removed from the 
 `packages/shared/src/recovery-operations.test.ts` ties the recovery scripts,
 runtime metric emitters, and executable alert rules to the Task 7.3 contract.
 The committed Phase 7 evidence records both the earlier disposable PostgreSQL
-drill and the 2026-07-28 NUC exercises: live PostgreSQL 17 backup/restore,
+drill and the 2026-07-28 production server exercises: live PostgreSQL 17 backup/restore,
 session invalidation, source/private-state count comparison, restrictive
 archive permissions, loaded Prometheus sources, and a routed
 indexer-disconnect alert. Human acknowledgment and immutable signed-digest
 deployment were external at the time of that recovery drill. Later on
-2026-07-28, four zero-HIGH/CRITICAL images were published to the NUC registry,
+2026-07-28, four zero-HIGH/CRITICAL images were published to the production server registry,
 verified against a scoped Cosign public key, deployed by exact digest, rolled
 back as a set, promoted forward, and accepted by the real two-account browser
 journey. Patrick Fanella is now the named interim home-staging primary on-call

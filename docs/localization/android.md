@@ -72,7 +72,7 @@ also requires the corresponding translation review.
 
 ```sh
 rtk proxy env JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 \
-  ANDROID_HOME=/home/onnwee/Android/Sdk \
+  ANDROID_HOME=~/Android/Sdk \
   apps/android/gradlew -p apps/android --no-daemon \
   :app:lintDebug :app:testDebugUnitTest :app:testStagingUnitTest \
   :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleStaging
@@ -94,7 +94,7 @@ support or screen-reader/physical-phone qualification.
 
 ## Observed evidence and remaining gate
 
-On Kvant on 2026-11-16 UTC, JDK 21/SDK 36 passed Debug lint, Debug/Staging
+On the development host on 2026-11-16 UTC, JDK 21/SDK 36 passed Debug lint, Debug/Staging
 configuration unit tests, both APK builds and instrumentation APK compilation.
 All 20 Python localization tests (shared handoff plus Android validation) passed,
 as did the maintained-resource checker, shared seed check and `git diff --check`.

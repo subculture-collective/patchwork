@@ -56,7 +56,7 @@ const evidence = {
     projectedDiscoverySha256: hash(await readFile(new URL('../services/api/src/projected-discovery.ts', import.meta.url))),
     durationSeconds: seconds, targetRpsPerRoute: rate,
     limits: { apiCpu: 2, apiMemoryMiB: 1024, postgresCpu: 2, postgresMemoryMiB: 1024, postgresTmpfsMiB: 768 },
-    boundary: 'Real PostgreSQL and exact-main API image in test configuration; synthetic requests/refresh evidence, no PDS writes. Travel is capped at one request per 10 seconds through the existing NUC router; not router saturation or production qualification.',
+    boundary: 'Real PostgreSQL and exact-main API image in test configuration; synthetic requests/refresh evidence, no PDS writes. Travel is capped at one request per 10 seconds through the existing production-server router; not router saturation or production qualification.',
     preflight: [], samples: [], refresh: [], travel: [], errors: [],
 };
 let running = true;

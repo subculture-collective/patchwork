@@ -58,13 +58,13 @@ normalization.
 - Rendered Chromium create/read/update/delete workflow passed, including an axe
   scan of the authenticated form.
 
-## NUC reconciliation
+## Production server reconciliation
 
-Before development continued, the live NUC checkout at
+Before development continued, the live production server checkout at
 `/srv/repos/subcult/patchwork` was inspected read-only. It was clean at
 `7caadcc`, had no other local branches or uncommitted development, and its
 running Patchwork images were labeled with the same revision. The preceding
-durable-directory commit `dfeb622` was pushed from the workstation; the NUC was
+durable-directory commit `dfeb622` was pushed from the workstation; the production server was
 not fetched, rebuilt, restarted, or deployed during this slice.
 
 ## Remaining external boundary

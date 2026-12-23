@@ -29,7 +29,7 @@ kept the isolated projections ready. It is not evidence of indexer ingestion,
 PDS lifecycle performance or provider qualification. The web profile used the
 production build of the same source with a same-origin `/api` proxy and CSP.
 
-Travel calls went through the isolated API to the existing NUC OTP instance,
+Travel calls went through the isolated API to the existing production server OTP instance,
 capped at one call per ten seconds. They used a generated Chicago landmark
 origin and the nearest catalog library, alternating depart-at and arrive-by
 walking plans. Only timings, status and itinerary counts were retained.
@@ -158,7 +158,7 @@ The shared host root filesystem had only about 4 GiB free, far below the
 staging evaluator's 15% disk-reserve gate. The benchmark's independent tmpfs
 prevented database churn from consuming that reserve; it does not repair the
 host or authorize production traffic. The current operational decision remains
-NO-GO. Do not infer NUC staging capacity from Kvant's constrained containers.
+NO-GO. Do not infer production server staging capacity from the development host's constrained containers.
 
 Use the [national regression profile](../capacity-envelope.md#national-directory-regression-profile)
 after material query/catalog/bundle changes. Its evaluator retains the original

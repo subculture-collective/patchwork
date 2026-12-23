@@ -995,7 +995,7 @@
     "feed": 80,
     "directoryAggregate": 40
   },
-  "acceptanceBoundary": "Eight aggregate isolated read RPS plus one real walking-plan call per ten seconds, for five minutes; no certified production/NUC throughput. Original modeled targets and staging qualification do not pass.",
+  "acceptanceBoundary": "Eight aggregate isolated read RPS plus one real walking-plan call per ten seconds, for five minutes; no certified production throughput. Original modeled targets and staging qualification do not pass.",
   "artifactSha256": {
     "baseline-5rps.json": "d9fe6736d4dff748715ec745088dc50f9ede5bbe4c0f452c2c059647f8a92b6d",
     "final-5rps.json": "b78eaaaf63d7726e04f7a6698b713036706b8079136e21fdd51a66730fc89398",

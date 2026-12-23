@@ -93,7 +93,7 @@ language, as required by the native localization foundation.
 
 ## Verification and limits
 
-On Kvant, 2026-11-16 UTC, the deterministic tests cover:
+On the development host, 2026-11-16 UTC, the deterministic tests cover:
 
 - All server-owned feed goldens and new resource/volunteer/organization examples,
   legacy defaults, additions and unknown states.
@@ -127,7 +127,7 @@ Run the focused checks from the repository root:
 
 ```sh
 rtk proxy env JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 \
-  ANDROID_HOME=/home/onnwee/Android/Sdk apps/android/gradlew -p apps/android \
+  ANDROID_HOME=~/Android/Sdk apps/android/gradlew -p apps/android \
   --no-daemon --max-workers=1 -Dorg.gradle.jvmargs=-Xmx768m \
   :app:testDebugUnitTest :app:testStagingUnitTest :app:lintDebug \
   :app:assembleDebug :app:assembleStaging :app:assembleDebugAndroidTest

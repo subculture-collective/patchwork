@@ -73,7 +73,7 @@ again and runs the command above.
 
 The API's `/metrics` reports
 `patchwork_public_resource_evidence_expiring_listings{family=...}`: listed
-listings whose evidence expires within 14 days, per source family. Dozor's
+listings whose evidence expires within 14 days, per source family. The monitoring host's
 `PatchworkSourceEvidenceExpiring` alert fires at 100 or more in one family, so a
 batch that would lose eligibility together is flagged two weeks ahead (see the
 [incident runbook](./operations/incident-response.md#source-evidence-expiry)).
@@ -190,7 +190,7 @@ backoff. Publisher-contract, normalization, partial-feed, and evidence failures
 are not retried. Evidence is written only after the entire publisher response
 validates, and candidate persistence remains transactional and replay-safe.
 
-The NUC deployment runs this command through the enabled
+The production server deployment runs this command through the enabled
 `patchwork-source-refresh.timer` after deployment of the signed API image and
 its database migrations. The API container supplies the intended
 database connection and `/srv/patchwork-public/source-refresh` is bind-mounted
@@ -238,7 +238,7 @@ concurrency, correction conflicts, reviewer decisions, supersession, transaction
 cleanup and persisted-row preservation. The browser journey owns evidence
 inspection and the reviewer commands. Run `npm run check`,
 `npm run test:integration`, and the source-refresh reviewer browser scenario.
-The activated NUC timer has completed a successful live publisher retrieval,
+The activated production server timer has completed a successful live publisher retrieval,
 replay-safe persistence and operational heartbeat. These checks still do not
 establish Chicago structured service coverage or unrelated live-provider
 qualification.
@@ -322,7 +322,7 @@ up to 30 minutes of jitter, through the same wrapper
 evidence at least 83 days ahead while keeping the stored previews (about 11,000
 rows each) and review candidates to one set a week. `PatchworkSourceRefreshFailed`
 covers every source; `PatchworkSourceRefreshStale` fires when HRSA has no
-completed run for 8.5 days. Install the units on NUC from `deploy/systemd/`:
+completed run for 8.5 days. Install the units on the production server from `deploy/systemd/`:
 
 ```sh
 sudo install -m 0755 scripts/run-source-refresh.sh /usr/local/sbin/patchwork-source-refresh

@@ -1,8 +1,9 @@
+# Replace PRODUCTION_SERVER_ADDRESS with the production server's private address (for example 192.0.2.56) before merging.
 # Merge these entries into the central Prometheus scrape_configs. Static labels
 # supply the environment label expected by patchwork-alerts.yml.
 - job_name: patchwork-api
   static_configs:
-    - targets: ['10.0.0.56:3023']
+    - targets: ['PRODUCTION_SERVER_ADDRESS:3023']
       labels:
         project: patchwork
         service: api
@@ -10,11 +11,11 @@
   metrics_path: /metrics
 
 # The indexer (spool) feeds PatchworkIndexerDisconnected, PatchworkIndexerLagHigh
-# and PatchworkProjectionLagHigh. NUC publishes its port 4100 as 3026, and the
-# host guard admits only Dozor's Prometheus there.
+# and PatchworkProjectionLagHigh. The production server publishes its port 4100 as 3026, and the
+# host guard admits only the monitoring host's Prometheus there.
 - job_name: patchwork-indexer
   static_configs:
-    - targets: ['10.0.0.56:3026']
+    - targets: ['PRODUCTION_SERVER_ADDRESS:3026']
       labels:
         project: patchwork
         service: indexer
@@ -23,7 +24,7 @@
 
 - job_name: patchwork-routing
   static_configs:
-    - targets: ['10.0.0.56:3080']
+    - targets: ['PRODUCTION_SERVER_ADDRESS:3080']
       labels:
         project: patchwork
         service: routing

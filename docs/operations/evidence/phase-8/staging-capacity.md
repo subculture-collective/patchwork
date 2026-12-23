@@ -1,4 +1,4 @@
-# NUC home-staging capacity evidence
+# Production server home-staging capacity evidence
 
 Date: 2026-07-28 (America/Chicago)
 
@@ -7,12 +7,12 @@ read RPS; production sizing remains unproven**.
 
 ## System under test
 
-The NUC ran the scanned and signed four-image release built from
+The production server ran the scanned and signed four-image release built from
 `995338c584524a84c2365c6a5658a6242399fd10`. API, indexer, moderation, and web
-containers all reported that revision and remained healthy. Almaz was used
+containers all reported that revision and remained healthy. The edge server was used
 only as the existing trusted edge/load origin. This matters because Patchwork
 honors forwarded client identities only from configured trusted proxies; a
-NUC-origin canary correctly measured the per-IP abuse limiter instead.
+Production-server-origin canary correctly measured the per-IP abuse limiter instead.
 
 The committed aggregate record is `staging-capacity.json`. It contains no DID,
 handle, credential, token, cookie, exact location, report detail, subject URI,
@@ -60,7 +60,7 @@ retained in this evidence.
 
 Prometheus and direct host/database observations recorded:
 
-- maximum NUC host CPU: 65.30%;
+- maximum production server host CPU: 65.30%;
 - minimum host-memory headroom: 58.98%;
 - minimum disk headroom: 41%;
 - maximum Patchwork container memory: 1.4%;
@@ -81,7 +81,7 @@ All disposable local and remote secret-bearing files were then removed.
 
 ## Boundary
 
-This closes `CAPACITY` for the authorized single-NUC home-staging topology at
+This closes `CAPACITY` for the authorized single-production-server home-staging topology at
 the observed envelope. It does not prove a maximum, production capacity,
 multi-replica scaling, regional failover, independent database headroom, or
 behavior above 40 aggregate read RPS. Patchwork remains `NO-GO` because formal

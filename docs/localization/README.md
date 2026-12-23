@@ -80,9 +80,9 @@ prove Xcode compilation, Android resource linking, runtime plural selection or
 an actual XLIFF export/import. Project integration, runtime selection and
 XLIFF exchange remain part of #255/#256. Keep these evidence tiers distinct.
 
-A separate bounded compiler probe on 2026-11-15 passed: Soyuz's Xcode 27.2
+A separate bounded compiler probe on 2026-11-15 passed: the Mac workstation's Xcode 27.2
 `xcstringstool compile` produced English/Spanish `.strings` and `.stringsdict`
-files from the sample catalog. On Kvant, build-tools 35.0.0 AAPT2 compiled both
+files from the sample catalog. On the development host, build-tools 35.0.0 AAPT2 compiled both
 locale directories and linked them against SDK 36 with a temporary resource-only
 manifest. No app was installed or launched. These establish resource format
 acceptance by the inspected tools; project integration, runtime selection,
