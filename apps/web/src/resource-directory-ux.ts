@@ -47,7 +47,9 @@ export interface ResourceDirectoryCard {
         url?: string;
         phone?: string;
     };
-    publicListing?: { sourceName: string; sourceUrl: string; sourceRetrievedAt: string; claimStatus: 'claimed' | 'unclaimed' };
+    publicListing?: { sourceName: string; sourceUrl: string; sourceRetrievedAt: string; claimStatus: 'claimed' | 'unclaimed';
+        /** When the provider last confirmed exactly what the listing shows now. */
+        providerConfirmedAt?: string };
     exactPublicAddress?: {
         kind: 'exact-public-resource' | 'sourced-public-resource';
         streetAddress: string;

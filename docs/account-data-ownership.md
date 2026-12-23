@@ -16,6 +16,7 @@ This register describes AccountPrivacyService. “selected” covers selected fi
 | volunteer_private_profiles, saved_discovery, resource_corrections, aid_authoring_receipts | Discovery | selected | Remove owned records | delete | Personal content |
 | discovery_events | Discovery | excluded | Remove author events | delete | Legacy event stream |
 | resource_correction_events | Directory | excluded | Cascade or redact actor details | partial | Shared correction history |
+| resource_provider_links | Directory | excluded | Clear the reviewer who made the link | partial | Shows which published contact each listing was checked with. Deleted a year after the link expires |
 | public_resource_claims | Directory | selected | Delete pending and rejected claims and strip approved evidence | partial | Approved stewardship record |
 | public_resource_audit_events | Directory | selected | Redact actor and details | partial | Shared listing history |
 | public_resource_listings, resource_service_profiles, resource_service_profile_history | Directory | excluded | No direct cleanup | retain | Shared service catalog and revisions. Review attribution |

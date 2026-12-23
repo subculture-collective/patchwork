@@ -1,3 +1,4 @@
+import { shownListingDetails } from './listing-details.js';
 import { queryProjected, discoveryDataset } from './projected-discovery.js';
 import { z, ZodError } from 'zod';
 import {
@@ -399,8 +400,11 @@ export class PostgresProjectionQueryService {
         }>(`SELECT DISTINCT ON(resource_uri) * FROM eligible_public_resource_addresses
             WHERE resource_uri=ANY($1::text[]) ORDER BY resource_uri, basis DESC, valid_until DESC`,
             [(result.body as ApiQueryDirectoryResponse).results.map(row => row.uri)]);
-        const listings = await this.pool.query(`SELECT resource_uri, source_name, source_url, source_retrieved_at,
-            claimed_by_organization_id FROM public_resource_listings WHERE resource_uri=ANY($1::text[])`,
+        const listings = await this.pool.query(`SELECT l.resource_uri, l.source_name, l.source_url, l.source_retrieved_at, l.claimed_by_organization_id,
+            CASE WHEN l.provider_confirmed_at IS NOT NULL AND l.provider_confirmed_details=${shownListingDetails}
+                THEN l.provider_confirmed_at END AS provider_confirmed_at
+            FROM public_resource_listings l JOIN indexer_directory_resource_projections p ON p.uri=l.resource_uri
+            WHERE l.resource_uri=ANY($1::text[])`,
             [(result.body as ApiQueryDirectoryResponse).results.map(row => row.uri)]);
         const profiles=await this.pool.query('SELECT resource_uri,profile,revision FROM resource_service_profiles WHERE resource_uri=ANY($1::text[])',[(result.body as ApiQueryDirectoryResponse).results.map(row=>row.uri)]);
         const profileByUri=new Map(profiles.rows.map(row=>[row.resource_uri,{serviceProfile:row.profile,serviceProfileRevision:row.revision}]));
@@ -416,6 +420,7 @@ export class PostgresProjectionQueryService {
         const listingByUri = new Map(listings.rows.map(row => [row.resource_uri, {
             sourceName: row.source_name, sourceUrl: row.source_url, sourceRetrievedAt: new Date(row.source_retrieved_at).toISOString(),
             claimStatus: row.claimed_by_organization_id ? 'claimed' : 'unclaimed',
+            ...(row.provider_confirmed_at ? { providerConfirmedAt: new Date(row.provider_confirmed_at).toISOString() } : {}),
         }]));
         const exactByUri = new Map(exactLocations.rows.map(row => [row.resource_uri, {
             streetAddress: row.street_address, latitude: Number(row.latitude), longitude: Number(row.longitude),

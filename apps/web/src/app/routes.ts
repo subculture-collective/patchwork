@@ -9,6 +9,7 @@ export const appRoutes = [
     '/feed',
     '/resources',
     '/places',
+    '/confirm-listing',
     '/volunteer',
     '/organizations',
     '/verification',
@@ -38,6 +39,7 @@ export const routeLabelKeys: Readonly<Record<AppRoute, string>> = {
     '/feed': 'route.feed',
     '/resources': 'route.resources',
     '/places': 'route.place',
+    '/confirm-listing': 'route.confirmListing',
     '/volunteer': 'route.volunteer',
     '/organizations': 'route.organizations',
     '/verification': 'route.verification',
@@ -104,6 +106,7 @@ const productionAccountRoutes: readonly AppRoute[] = [
 /** Reached from links and Stripe redirects, never from the navigation menus. */
 const unlistedRoutes: readonly AppRoute[] = [
     '/places',
+    '/confirm-listing',
     '/support',
     '/support/thanks',
     '/support/cancelled',

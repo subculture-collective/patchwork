@@ -4124,8 +4124,11 @@ export const setSavedDiscoveryAlertsViaApi=(id:string,enabled:boolean)=>requestJ
 
 export interface ResourceCorrection {
  id:string;resource_uri:string;category:'contact'|'hours'|'access'|'closure'|'other';explanation:string;source_url?:string;
- status:'pending'|'needs-information'|'applied'|'denied'|'duplicate';revision:number;response?:string;
+ status:'pending'|'needs-information'|'applied'|'denied'|'duplicate';revision:number;response?:string|null;
+ /** Set when the correction came from a provider through a link. */
+ provider_answer?:{patch?:ListingPatch}|null;provider_link?:{recipient:string;recipientUrl:string}|null;
 }
+export interface ListingPatch{name?:string;openHours?:string;eligibilityNotes?:string;contact?:{url:string;phone?:string}}
 
 const validCorrection=(value:unknown):value is ResourceCorrection=>isRecord(value)&&typeof value.id==='string'&&typeof value.resource_uri==='string'&&typeof value.explanation==='string'&&Number.isInteger(value.revision)&&['pending','needs-information','applied','denied','duplicate'].includes(String(value.status));
 const correctionCommand=async(path:string,body:unknown)=>{
@@ -4133,6 +4136,33 @@ const correctionCommand=async(path:string,body:unknown)=>{
  if(!result.ok)return result;
  if(!isRecord(result.data)||(path==='/resource-corrections'?typeof result.data.id!=='string':result.data.updated!==true))return invalidResponseFailure('Correction confirmation was malformed. Check its status before retrying.');
  return result;
+};
+
+export interface ProviderLink{id:string;recipient:string;recipientUrl:string;createdAt:string;expiresAt:string;status:'waiting'|'confirmed'|'corrected'|'revoked'|'expired'}
+type ProviderLinkDetails=Record<'name'|'openHours'|'eligibilityNotes'|'url'|'phone'|'streetAddress',string|null>;
+export interface OpenedProviderLink{resourceUri:string;details:ProviderLinkDetails;confirmedAt:string|null;correction:ResourceCorrection|null}
+export const listProviderLinksViaApi=async(resourceUri:string):Promise<ApiClientResult<ProviderLink[]>>=>{
+ const result=await requestJson('/resource-corrections/links',new URLSearchParams({resourceUri}));
+ if(!result.ok)return result;
+ return isRecord(result.data)&&Array.isArray(result.data.links)?{ok:true,data:result.data.links as ProviderLink[]}:invalidResponseFailure('The links could not be loaded. Try again.');
+};
+/** Returns the token, which is shown once. */
+export const createProviderLinkViaApi=async(input:{resourceUri:string;recipient:string;recipientUrl:string}):Promise<ApiClientResult<string>>=>{
+ const result=await requestJsonPost('/resource-corrections/links',input);
+ if(!result.ok)return result;
+ return isRecord(result.data)&&typeof result.data.token==='string'?{ok:true,data:result.data.token}:invalidResponseFailure('The link could not be made. Try again.');
+};
+export const revokeProviderLinkViaApi=(id:string)=>requestJsonPost('/resource-corrections/links/revoke',{id});
+export const openProviderLinkViaApi=async(token:string):Promise<ApiClientResult<OpenedProviderLink>>=>{
+ const result=await requestJsonPost('/resource-corrections/links/open',{token});
+ if(!result.ok)return result;
+ return isRecord(result.data)&&typeof result.data.resourceUri==='string'&&isRecord(result.data.details)&&(result.data.correction===null||validCorrection(result.data.correction))
+  ?{ok:true,data:result.data as unknown as OpenedProviderLink}:invalidResponseFailure('The listing could not be loaded. Try again.');
+};
+export const answerProviderLinkViaApi=async(input:{token:string;seen:ProviderLinkDetails;details:Record<string,string>;note?:string}):Promise<ApiClientResult<'confirmed'|'sent'>>=>{
+ const result=await requestJsonPost('/resource-corrections/links/answer',input);
+ if(!result.ok)return result;
+ return isRecord(result.data)&&(result.data.result==='confirmed'||result.data.result==='sent')?{ok:true,data:result.data.result}:invalidResponseFailure('The answer could not be confirmed. Open the link again to check.');
 };
 export const submitResourceCorrectionViaApi=(body:unknown)=>correctionCommand('/resource-corrections',body);
 export const resourceCorrectionStatusViaApi=async(receipt:string)=>{
