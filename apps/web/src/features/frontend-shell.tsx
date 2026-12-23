@@ -119,6 +119,7 @@ import {
     PostingRoute,
 } from '../routes/posting';
 import { PlaceRoute } from '../routes/place';
+import { ConfirmListingRoute } from '../routes/confirm-listing';
 import {
     ResourceRoute,
 } from '../routes/resources';
@@ -392,8 +393,8 @@ export const FrontendShell = ({ appTitle }: FrontendShellProps) => {
         if (typeof window === 'undefined' || isNotFound) {
             return;
         }
-        // A listing's address names the listing and carries no search.
-        if (currentRoute === '/places') {
+        // A listing's address names the listing, or holds a provider's link, and carries no search.
+        if (currentRoute === '/places' || currentRoute === '/confirm-listing') {
             initialUrlSync.current = false;
             return;
         }
@@ -1047,6 +1048,8 @@ export const FrontendShell = ({ appTitle }: FrontendShellProps) => {
                 );
             case '/places':
                 return <PlaceRoute appTitle={appTitle} />;
+            case '/confirm-listing':
+                return <ConfirmListingRoute />;
             case '/volunteer':
                 return (
                     webDataMode === 'fixture' ? (

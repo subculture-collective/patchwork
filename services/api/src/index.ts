@@ -3,7 +3,9 @@ import { completeOAuthResponse } from './http/oauth-completion.js';
 import { createNativeAuthHandler, nativeAuthPaths } from './http/native-auth-handler.js';
 import { renderEvidenceExpiryMetrics, renderRegisteredSourceMetrics } from './source-refresh/source-refresh-metrics.js';
 import { ResourceCorrectionService } from './resource-correction-service.js';
+import { ProviderLinkService } from './provider-link-service.js';
 import { createResourceCorrectionHandler } from './http/resource-correction-handler.js';
+import { createProviderLinkHandler } from './http/provider-link-handler.js';
 import { SourceRefreshService } from './source-refresh/source-refresh-service.js';
 import { createSourceRefreshHandler } from './http/source-refresh-handler.js';
 import { TravelService } from './travel-service.js';
@@ -836,6 +838,8 @@ const buildHttpServer = async (
     const resourceMapHandler=postgresPool?createResourceMapHandler(postgresPool):undefined;
     const resourceCorrectionService=postgresPool?new ResourceCorrectionService(postgresPool):undefined;
     const resourceCorrectionHandler = resourceCorrectionService && authenticateApiRequest ? createResourceCorrectionHandler(resourceCorrectionService,authenticateApiRequest) : undefined;
+    const providerLinkService=postgresPool?new ProviderLinkService(postgresPool):undefined;
+    const providerLinkHandler=providerLinkService&&authenticateApiRequest?createProviderLinkHandler(providerLinkService,authenticateApiRequest):undefined;
     const sourceRefreshService=postgresPool?new SourceRefreshService(postgresPool):undefined;
     const sourceRefreshHandler=sourceRefreshService&&authenticateApiRequest?createSourceRefreshHandler(sourceRefreshService,authenticateApiRequest):undefined;
     const travelService=postgresPool&&config.API_ROUTING_SERVICE_URL?new TravelService(postgresPool,config.API_ROUTING_SERVICE_URL):undefined;
@@ -2302,6 +2306,7 @@ const buildHttpServer = async (
         if(resourceMapHandler?.(request,response,requestUrl))return;
         if(requestUrl.pathname==='/query/resource-map'){writeJson(response,503,{error:{code:'RESOURCE_MAP_UNAVAILABLE',message:'Resource map is unavailable.'}});return;}
         if (resourceCorrectionHandler?.(request,response,requestUrl)) return;
+        if (providerLinkHandler?.(request,response,requestUrl)) return;
         if (requestUrl.pathname.startsWith('/resource-corrections')) {writeJson(response,503,{error:{code:'CORRECTIONS_UNAVAILABLE',message:'Listing corrections are unavailable.'}});return;}
         if (sourceRefreshHandler?.(request,response,requestUrl)) return;
         if (requestUrl.pathname.startsWith('/admin/source-refresh')) {writeJson(response,503,{error:{code:'SOURCE_REFRESH_UNAVAILABLE',message:'Source-refresh review is unavailable.'}});return;}
@@ -2944,6 +2949,7 @@ const buildHttpServer = async (
                         const expired =
                             await notificationService.runRetentionSweep();
                             await resourceCorrectionService?.retain();
+                            await providerLinkService?.retain();
                         const metrics =
                             await notificationService.getOperatorMetrics();
                         const event = {

@@ -141,7 +141,8 @@
         "signup": "Create account",
         "support": "Support Patchwork",
         "supportThanks": "Thank you",
-        "supportCancelled": "Checkout cancelled"
+        "supportCancelled": "Checkout cancelled",
+        "confirmListing": "Check your listing"
     },
     "runtime": {
         "signInRequired": "Sign in required",
@@ -226,7 +227,51 @@
         "print": "Print",
         "back": "Browse all resources",
         "source": "Source: {{name}}, checked {{date}}.",
-        "missing": "This listing is not available. It may have closed or been removed."
+        "missing": "This listing is not available. It may have closed or been removed.",
+        "confirmed": "The provider confirmed these details on {{date}}."
+    },
+    "confirmListing": {
+        "title": "Is this right for {{name}}?",
+        "intro": "Patchwork is a public directory of local help such as food banks and clinics. People use this listing to decide whether to come to you. Correct anything that is wrong, then press Send. If everything is right, press Send without changing anything.",
+        "loading": "Loading your listing…",
+        "unavailable": "This link does not work. It may have expired or been withdrawn, or part of the address may be missing. Ask the person who sent it for a new one.",
+        "failed": "The listing could not be loaded. Check your connection and try again.",
+        "changed": "The listing changed while this page was open. Load it again, then repeat your changes.",
+        "notSent": "Your answer could not be sent. Check the details and try again.",
+        "earlier": "You confirmed these details on {{date}}. You can still correct them here.",
+        "hours": "When people can come",
+        "hoursHelp": "For example: Tuesdays 9 am to noon; closed on public holidays.",
+        "requirements": "Who can come and what to bring",
+        "phone": "Phone (optional)",
+        "address": "Address shown: {{address}}.",
+        "noAddress": "No exact address is shown.",
+        "addressHelp": "If you have moved or closed, or the address should not be public, say so below.",
+        "note": "Anything else we should know? (optional)",
+        "noteHelp": "Only Patchwork reviewers see this. Do not include private information about the people you help.",
+        "send": "Send",
+        "confirmed": "Thank you. The listing now says that you confirmed it today.",
+        "sent": "Thank you. A reviewer will check your changes before they appear.",
+        "decision": "You sent changes to this listing. Open this link again to see what the reviewer decided.",
+        "view": "See the public listing"
+    },
+    "providerLinks": {
+        "title": "Ask the provider to check this listing",
+        "help": "This makes a link that lets the provider confirm or correct the listing without an account. Patchwork does not send it. Send it yourself, only to a contact the provider publishes, because whoever has the link can answer. It works for 30 days.",
+        "recipient": "Email or phone you will send it to",
+        "recipientUrl": "Public page that shows this contact",
+        "create": "Make link",
+        "created": "Link for the provider. It is shown only now.",
+        "copy": "Copy link",
+        "copyFailed": "The link could not be copied. Select it and copy it yourself.",
+        "dates": "Made {{created}}, works until {{expires}}",
+        "revoke": "Withdraw link",
+        "status": {
+            "waiting": "No answer yet",
+            "confirmed": "Provider confirmed the listing",
+            "corrected": "Provider sent changes",
+            "revoked": "Withdrawn",
+            "expired": "Expired without an answer"
+        }
     },
     "urgentHelp": {
         "heading": "Need help right now?",
@@ -1933,7 +1978,10 @@
             "duplicate": "Duplicate correction"
         },
         "refresh": "Refresh corrections",
-        "saveDecision": "Save correction decision"
+        "saveDecision": "Save correction decision",
+        "fromLink": "Sent through the link made for {{recipient}}.",
+        "contactPage": "Where that contact is published",
+        "removed": "(removed)"
     },
     "travel": {
         "title": "Plan a trip",

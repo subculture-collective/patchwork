@@ -3,6 +3,8 @@ import { ResourceServiceDetails } from './resource-service-details';
 import { SaveDiscoveryButton } from './saved-discovery';
 import { ShareListing } from './share-listing';
 import { PublicResourceClaim } from './public-resource-claims';
+import { ProviderLinks } from './provider-links';
+import { useAuth } from '../auth/AuthProvider';
 import { useLocale } from '../i18n';
 import { addressLastChecked, currentExactPublicAddress, type ResourceDetail } from '../resource-directory-ux';
 import { TravelPlanner } from './travel-planner';
@@ -32,6 +34,7 @@ export function resourceContactLinks(resource: ResourceDetail) {
 /** Only current, explicitly approved public addresses can become directions. */
 export function ResourceActions({ resource }: { resource: ResourceDetail }) {
     const { t, fmt } = useLocale();
+    const role = useAuth().session?.role;
     if (resource.recordOrigin === 'synthetic') return <p className='text-sm'>{t('handoff.demoResource')}</p>;
     const links = resourceContactLinks(resource);
     const address = currentExactPublicAddress(resource);
@@ -51,6 +54,7 @@ export function ResourceActions({ resource }: { resource: ResourceDetail }) {
         </section>}
         {resource.serviceProfile ? <ResourceServiceDetails resourceUri={resource.uri} profile={resource.serviceProfile} />
             : resource.reviewedServiceProfile && <ResourceServiceDetails resourceUri={resource.uri} profile={resource.reviewedServiceProfile} fromWebsite />}
+        {resource.publicListing?.providerConfirmedAt && <p className='text-sm font-bold'>{t('place.confirmed', { date: fmt.shortDate(resource.publicListing.providerConfirmedAt) })}</p>}
         <p className='text-sm'>{t('handoff.resourceContactHint')}</p>
         <div className='flex flex-wrap gap-2 print:hidden'>
             {links.website && <a className={linkClass} href={links.website} target='_blank' rel='noopener noreferrer'>{t('handoff.visitWebsite')}</a>}
@@ -68,6 +72,8 @@ export function ResourceActions({ resource }: { resource: ResourceDetail }) {
             {address && <TravelPlanner key={`travel:${resource.uri}`} resourceUri={resource.uri} />}
             <PublicResourceClaim resource={resource} />
             <ResourceCorrectionForm key={`correction:${resource.uri}`} resourceUri={resource.uri} />
+            {resource.publicListing?.claimStatus === 'unclaimed' && (role === 'moderator' || role === 'admin')
+                && <ProviderLinks key={`links:${resource.uri}`} resourceUri={resource.uri} />}
         </div>
         {!links.website && !links.telephone && <p className='text-sm'>{t('handoff.contactUnavailable')}</p>}
         {!links.directions && <p className='text-xs'>{t('handoff.approximateResource')}</p>}

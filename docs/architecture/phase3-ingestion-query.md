@@ -86,6 +86,25 @@ The stored column `search_words` (indexer migration 0019) keeps a nationwide sea
 
 Validation errors return a consistent `INVALID_QUERY` shape with issue details.
 
+## Provider links
+
+A moderator can make a link on an unclaimed public listing that lets the provider check it without an account
+(`ProviderLinkService`, `/confirm-listing#token=…`). Patchwork never sends the link. The moderator records which
+published contact it goes to and the page that shows that contact, then sends it by hand. Links work for 30 days and
+can be withdrawn. The database keeps only a hash of the token, and the token stays after the `#`, out of server logs.
+
+- **Unchanged details** are recorded at once with a date, and the listing says the provider confirmed them. No reviewer
+  checks this, because nothing on the listing changes: choosing a contact the provider publishes is the check. The
+  date shows only while the name, hours, requirements, website, phone and shown address are exactly what the provider saw.
+- **Changes or a note** become a listing correction in the normal review queue, and the listing stays as it is until a
+  reviewer decides. Applying exactly what the provider sent, without a note, also records the confirmation. Like any
+  open correction, it pauses source refresh for that listing. A changed address arrives as a note, because a reviewer
+  can't edit an address.
+
+Migration 0059 only adds a table and nullable columns, so the previous release runs on it unchanged. To undo it, drop
+`resource_provider_links`, `resource_corrections.provider_answer` and the two `provider_confirmed_*` columns on
+`public_resource_listings`. That loses the confirmation dates and the proposed changes in open corrections.
+
 ## Listing pages
 
 Each listing from a public source has a page at `/places/<id>`, where `<id>` is the last part of its URI.

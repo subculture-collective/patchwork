@@ -3,12 +3,29 @@ import { createHash } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
 import { PublicHttpError } from './http/error-response.js';
+import { shownListingDetails } from './listing-details.js';
 const receipt = z.string().regex(/^[a-f0-9]{64}$/);
-const publicUrl = z
+export const publicUrl = z
     .string()
     .url()
     .max(2000)
     .refine((value) => /^https?:\/\//.test(value));
+/** The parts of a listing that a reviewed correction may replace. */
+export const listingPatchSchema = z
+    .object({
+        name: z.string().trim().min(1).max(120).optional(),
+        openHours: z.string().trim().min(1).max(200).optional(),
+        eligibilityNotes: z.string().trim().min(1).max(500).optional(),
+        contact: z
+            .object({
+                url: publicUrl,
+                phone: z.string().max(32).optional(),
+            })
+            .strict()
+            .optional(),
+    })
+    .strict()
+    .refine((p) => Object.keys(p).length > 0);
 const submission = z
     .object({
         receipt,
@@ -24,7 +41,7 @@ const fail = (status: number, code: string, message: string): never => {
     throw new PublicHttpError(status, code, message);
 };
 const statusFields =
-    'id,resource_uri,category,explanation,source_url,status,revision,response,submitted_at,updated_at';
+    'id,resource_uri,category,explanation,source_url,status,revision,response,submitted_at,updated_at,provider_answer';
 export class ResourceCorrectionService {
     constructor(private readonly pool: Pool) {}
     private async reviewer(client: PoolClient, did: string) {
@@ -140,7 +157,12 @@ export class ResourceCorrectionService {
                 ? "status IN ('pending','needs-information')"
                 : 'reporter_did=$1';
             const result = await client.query(
-                `SELECT ${statusFields},count(*) OVER()::integer AS total FROM resource_corrections WHERE retention_until>NOW() AND ${where} ORDER BY submitted_at,id LIMIT 50 OFFSET $${review ? 1 : 2}`,
+                `SELECT ${statusFields},count(*) OVER()::integer AS total${
+                    review
+                        ? `,(SELECT jsonb_build_object('recipient',k.recipient,'recipientUrl',k.recipient_url)
+                            FROM resource_provider_links k WHERE k.token_hash=receipt_hash) AS provider_link`
+                        : ''
+                } FROM resource_corrections WHERE retention_until>NOW() AND ${where} ORDER BY submitted_at,id LIMIT 50 OFFSET $${review ? 1 : 2}`,
                 review ? [(page - 1) * 50] : [did, (page - 1) * 50],
             );
             return {
@@ -193,7 +215,7 @@ export class ResourceCorrectionService {
                     'Reload the correction status before responding.',
                 );
             await client.query(
-                `UPDATE resource_corrections SET explanation=$2,source_url=$3,status='pending',revision=revision+1,updated_at=NOW() WHERE id=$1`,
+                `UPDATE resource_corrections SET explanation=$2,source_url=$3,status='pending',provider_answer=provider_answer-'details',revision=revision+1,updated_at=NOW() WHERE id=$1`,
                 [row.id, input.explanation, input.sourceUrl ?? null],
             );
             await client.query(
@@ -217,21 +239,6 @@ export class ResourceCorrectionService {
         }
     }
     async decide(did: string, body: unknown) {
-        const patchSchema = z
-            .object({
-                name: z.string().trim().min(1).max(120).optional(),
-                openHours: z.string().trim().min(1).max(200).optional(),
-                eligibilityNotes: z.string().trim().min(1).max(500).optional(),
-                contact: z
-                    .object({
-                        url: publicUrl,
-                        phone: z.string().max(32).optional(),
-                    })
-                    .strict()
-                    .optional(),
-            })
-            .strict()
-            .refine((p) => Object.keys(p).length > 0);
         const input = z
             .object({
                 id: z.string().uuid(),
@@ -245,7 +252,7 @@ export class ResourceCorrectionService {
                 response: z.string().trim().min(10).max(2000),
                 expectedUpdatedAt: z.string().datetime().optional(),
                 sourceUrl: publicUrl.optional(),
-                patch: patchSchema.optional(),
+                patch: listingPatchSchema.optional(),
             })
             .strict()
             .parse(body);
@@ -293,7 +300,8 @@ export class ResourceCorrectionService {
                 if (
                     !input.patch ||
                     !input.expectedUpdatedAt ||
-                    !input.sourceUrl
+                    // A provider's own answer came through a link sent to their published contact.
+                    !(input.sourceUrl || row.provider_answer)
                 )
                     fail(
                         400,
@@ -379,6 +387,19 @@ export class ResourceCorrectionService {
                         }),
                     ],
                 );
+                // The provider checked everything else on the page, so applying
+                // exactly what they sent confirms the listing.
+                if (row.provider_answer?.details)
+                    await client.query(
+                        `UPDATE public_resource_listings l SET provider_confirmed_at=$2,provider_confirmed_details=$3
+                         FROM indexer_directory_resource_projections p
+                         WHERE p.uri=l.resource_uri AND l.resource_uri=$1 AND ${shownListingDetails}=$3::jsonb`,
+                        [
+                            row.resource_uri,
+                            row.submitted_at,
+                            JSON.stringify(row.provider_answer.details),
+                        ],
+                    );
             } else if (input.patch)
                 fail(
                     400,

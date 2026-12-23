@@ -141,7 +141,8 @@
         "signup": "Crear cuenta",
         "support": "Apoya a Patchwork",
         "supportThanks": "Gracias",
-        "supportCancelled": "Pago cancelado"
+        "supportCancelled": "Pago cancelado",
+        "confirmListing": "Revisa los datos de tu organización"
     },
     "runtime": {
         "signInRequired": "Se requiere iniciar sesión",
@@ -226,7 +227,51 @@
         "print": "Imprimir",
         "back": "Ver todos los recursos",
         "source": "Fuente: {{name}}, consultada el {{date}}.",
-        "missing": "Este recurso no está disponible. Es posible que haya cerrado o que se haya retirado."
+        "missing": "Este recurso no está disponible. Es posible que haya cerrado o que se haya retirado.",
+        "confirmed": "El proveedor confirmó estos datos el {{date}}."
+    },
+    "confirmListing": {
+        "title": "¿Son correctos los datos de {{name}}?",
+        "intro": "Patchwork es un directorio público de ayuda local, como bancos de alimentos y clínicas. La gente usa estos datos para decidir si acude a tu organización. Corrige lo que esté mal y pulsa Enviar. Si todo está bien, pulsa Enviar sin cambiar nada.",
+        "loading": "Cargando tus datos…",
+        "unavailable": "Este enlace no funciona. Puede que haya caducado, que se haya retirado o que falte una parte de la dirección. Pide uno nuevo a la persona que te lo envió.",
+        "failed": "No se pudieron cargar los datos. Comprueba tu conexión e inténtalo de nuevo.",
+        "changed": "Los datos cambiaron mientras esta página estaba abierta. Cárgalos de nuevo y repite tus cambios.",
+        "notSent": "No se pudo enviar tu respuesta. Revisa los datos e inténtalo de nuevo.",
+        "earlier": "Confirmaste estos datos el {{date}}. Todavía puedes corregirlos aquí.",
+        "hours": "Cuándo se puede ir",
+        "hoursHelp": "Por ejemplo: martes de 9 a 12; cerrado los días festivos.",
+        "requirements": "Quién puede ir y qué llevar",
+        "phone": "Teléfono (opcional)",
+        "address": "Dirección que se muestra: {{address}}.",
+        "noAddress": "No se muestra una dirección exacta.",
+        "addressHelp": "Si se han mudado, han cerrado o la dirección no debe ser pública, dilo abajo.",
+        "note": "¿Algo más que debamos saber? (opcional)",
+        "noteHelp": "Solo lo ven los revisores de Patchwork. No incluyas información privada de las personas a las que ayudan.",
+        "send": "Enviar",
+        "confirmed": "Gracias. Ahora se indica que confirmaste estos datos hoy.",
+        "sent": "Gracias. Un revisor comprobará tus cambios antes de que aparezcan.",
+        "decision": "Enviaste cambios para este recurso. Vuelve a abrir este enlace para ver qué decidió el revisor.",
+        "view": "Ver el recurso público"
+    },
+    "providerLinks": {
+        "title": "Pedir al proveedor que revise este recurso",
+        "help": "Esto crea un enlace para que el proveedor confirme o corrija el recurso sin tener una cuenta. Patchwork no lo envía. Envíalo tú, solo a un contacto que el proveedor publique, porque cualquiera que tenga el enlace puede responder. Funciona durante 30 días.",
+        "recipient": "Correo o teléfono al que lo enviarás",
+        "recipientUrl": "Página pública que muestra ese contacto",
+        "create": "Crear enlace",
+        "created": "Enlace para el proveedor. Solo se muestra ahora.",
+        "copy": "Copiar enlace",
+        "copyFailed": "No se pudo copiar el enlace. Selecciónalo y cópialo tú.",
+        "dates": "Creado el {{created}}, funciona hasta el {{expires}}",
+        "revoke": "Retirar enlace",
+        "status": {
+            "waiting": "Sin respuesta",
+            "confirmed": "El proveedor confirmó el recurso",
+            "corrected": "El proveedor envió cambios",
+            "revoked": "Retirado",
+            "expired": "Caducó sin respuesta"
+        }
     },
     "urgentHelp": {
         "heading": "¿Necesitas ayuda ahora mismo?",
@@ -1933,7 +1978,10 @@
             "duplicate": "Corrección duplicada"
         },
         "refresh": "Actualizar correcciones",
-        "saveDecision": "Guardar decisión de corrección"
+        "saveDecision": "Guardar decisión de corrección",
+        "fromLink": "Enviado con el enlace creado para {{recipient}}.",
+        "contactPage": "Dónde se publica ese contacto",
+        "removed": "(eliminado)"
     },
     "travel": {
         "title": "Planificar un viaje",

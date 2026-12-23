@@ -8,6 +8,7 @@ import {
     listResourceCorrectionsViaApi,
     decideResourceCorrectionViaApi,
     fetchResourceViaApi,
+    type ListingPatch,
     type ResourceCorrection,
 } from './api-client';
 import type { ResourceDetail } from '../resource-directory-ux';
@@ -16,6 +17,28 @@ const newReceipt = () =>
     Array.from(crypto.getRandomValues(new Uint8Array(32)), (value) =>
         value.toString(16).padStart(2, '0'),
     ).join('');
+
+/** The changed parts of a listing, one per line. */
+const patchFields = (patch: ListingPatch): [PatchField, string][] => [
+    ...(['name', 'openHours', 'eligibilityNotes'] as const).flatMap(
+        (key): [PatchField, string][] =>
+            patch[key] === undefined ? [] : [[key, patch[key]]],
+    ),
+    ...(patch.contact
+        ? ([
+              ['url', patch.contact.url],
+              ['phone', patch.contact.phone ?? ''],
+          ] as [PatchField, string][])
+        : []),
+];
+const patchFieldLimits = {
+    name: 120,
+    openHours: 200,
+    eligibilityNotes: 500,
+    url: 2000,
+    phone: 32,
+} as const;
+type PatchField = keyof typeof patchFieldLimits;
 
 export function ResourceCorrectionForm({
     resourceUri,
@@ -175,7 +198,7 @@ export function ResourceCorrectionForm({
         </details>
     );
 }
-function CorrectionStatus({
+export function CorrectionStatus({
     correction,
     receipt,
     onRefresh,
@@ -192,7 +215,34 @@ function CorrectionStatus({
     return (
         <article className="space-y-2 border-t py-3">
             <p>{t(`corrections.status.${correction.status}`)}</p>
-            <p>{correction.explanation}</p>
+            {correction.provider_link && (
+                <p>
+                    {t('corrections.fromLink', {
+                        recipient: correction.provider_link.recipient,
+                    })}{' '}
+                    <a
+                        className="mh-link"
+                        href={correction.provider_link.recipientUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        {t('corrections.contactPage')}
+                    </a>
+                </p>
+            )}
+            {correction.provider_answer?.patch && (
+                <ul>
+                    {patchFields(correction.provider_answer.patch).map(
+                        ([key, value]) => (
+                            <li key={key}>
+                                {t(`corrections.fields.${key}`)}:{' '}
+                                {value || t('corrections.removed')}
+                            </li>
+                        ),
+                    )}
+                </ul>
+            )}
+            {correction.explanation && <p>{correction.explanation}</p>}
             {correction.response && <p>{correction.response}</p>}
             <a
                 className="mh-link"
@@ -338,9 +388,9 @@ function CorrectionDecision({
     const [resource, setResource] = useState<ResourceDetail>();
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState('');
-    const [field, setField] = useState<
-        'name' | 'openHours' | 'eligibilityNotes' | 'url' | 'phone'
-    >('name');
+    const [field, setField] = useState<PatchField>('name');
+    // A provider's changes are applied together; a reviewer can still edit each one.
+    const proposed = correction.provider_answer?.patch;
     return (
         <form
             className="space-y-2 border-b pb-3"
@@ -349,10 +399,32 @@ function CorrectionDecision({
                 if (busy) return;
                 const data = new FormData(event.currentTarget);
                 const value = String(data.get('value') ?? '');
+                const sent = (key: PatchField) =>
+                    String(data.get(`proposed-${key}`) ?? '').trim();
                 setBusy(true);
                 setMessage('');
-                const patch =
-                    field === 'url' || field === 'phone'
+                const patch = proposed
+                    ? {
+                          ...Object.fromEntries(
+                              patchFields(proposed)
+                                  .filter(
+                                      ([key]) =>
+                                          key !== 'url' && key !== 'phone',
+                                  )
+                                  .map(([key]) => [key, sent(key)]),
+                          ),
+                          ...(proposed.contact
+                              ? {
+                                    contact: {
+                                        url: sent('url'),
+                                        ...(sent('phone')
+                                            ? { phone: sent('phone') }
+                                            : {}),
+                                    },
+                                }
+                              : {}),
+                      }
+                    : field === 'url' || field === 'phone'
                         ? { contact: { ...resource?.contact, [field]: value } }
                         : { [field]: value };
                 const result = await decideResourceCorrectionViaApi({
@@ -364,7 +436,7 @@ function CorrectionDecision({
                         ? {
                               patch,
                               expectedUpdatedAt: resource?.updatedAt,
-                              sourceUrl: data.get('sourceUrl'),
+                              sourceUrl: data.get('sourceUrl') || undefined,
                           }
                         : {}),
                 });
@@ -431,56 +503,77 @@ function CorrectionDecision({
                             · {resource.contact.phone}
                         </p>
                     )}
+                    {proposed ? (
+                        patchFields(proposed).map(([key, value]) => (
+                            <label className="block" key={key}>
+                                {t(`corrections.fields.${key}`)}
+                                <textarea
+                                    className="mh-input block w-full"
+                                    name={`proposed-${key}`}
+                                    required={key !== 'phone'}
+                                    maxLength={patchFieldLimits[key]}
+                                    defaultValue={value}
+                                />
+                            </label>
+                        ))
+                    ) : (
+                        <>
+                            <label className="block">
+                                {t('corrections.field')}
+                                <select
+                                    className="mh-input block w-full"
+                                    value={field}
+                                    onChange={(event) =>
+                                        setField(event.target.value as typeof field)
+                                    }
+                                >
+                                    {(
+                                        [
+                                            'name',
+                                            'openHours',
+                                            'eligibilityNotes',
+                                            'url',
+                                            'phone',
+                                        ] as const
+                                    ).map((key) => (
+                                        <option key={key} value={key}>
+                                            {t(`corrections.fields.${key}`)}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            <label className="block">
+                                {t('corrections.replacement')}
+                                <textarea
+                                    className="mh-input block w-full"
+                                    name="value"
+                                    required
+                                    maxLength={
+                                        field === 'openHours'
+                                            ? 200
+                                            : field === 'name'
+                                              ? 120
+                                              : field === 'phone'
+                                                ? 32
+                                                : field === 'url'
+                                                  ? 2000
+                                                  : 500
+                                    }
+                                />
+                            </label>
+                        </>
+                    )}
                     <label className="block">
-                        {t('corrections.field')}
-                        <select
-                            className="mh-input block w-full"
-                            value={field}
-                            onChange={(event) =>
-                                setField(event.target.value as typeof field)
-                            }
-                        >
-                            {(
-                                [
-                                    'name',
-                                    'openHours',
-                                    'eligibilityNotes',
-                                    'url',
-                                    'phone',
-                                ] as const
-                            ).map((key) => (
-                                <option key={key} value={key}>
-                                    {t(`corrections.fields.${key}`)}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
-                    <label className="block">
-                        {t('corrections.replacement')}
-                        <textarea
-                            className="mh-input block w-full"
-                            name="value"
-                            required
-                            maxLength={
-                                field === 'openHours'
-                                    ? 200
-                                    : field === 'name'
-                                      ? 120
-                                      : field === 'phone'
-                                        ? 32
-                                        : field === 'url'
-                                          ? 2000
-                                          : 500
-                            }
-                        />
-                    </label>
-                    <label className="block">
-                        {t('corrections.verifiedSource')}
+                        {t(
+                            correction.provider_answer
+                                ? 'corrections.source'
+                                : 'corrections.verifiedSource',
+                        )}
                         <input
                             className="mh-input block w-full"
                             type="url"
                             name="sourceUrl"
-                            required
+                            required={!correction.provider_answer}
                             maxLength={2000}
                         />
                     </label>
