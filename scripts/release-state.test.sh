@@ -103,7 +103,7 @@ grep -q 'stop patchwork-v2-shadow' "$DOCKER_CALLS"
 grep -q 'rm -f patchwork-v2-shadow' "$DOCKER_CALLS"
 grep -q "$old_sha" "$tmpdir/state/current-artifact-digests.json"
 
-if PATCHWORK_EXPECTED_WEB_API_BASE_URL=http://10.0.0.56:3023 \
+if PATCHWORK_EXPECTED_WEB_API_BASE_URL=http://192.0.2.56:3023 \
     bash "$repo_root/scripts/rollback-staging-digests.sh" \
         "$tmpdir/env" "$tmpdir/compose.yml" >/dev/null 2>&1; then
     exit 1

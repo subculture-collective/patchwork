@@ -8,7 +8,7 @@ and [quality-gates.md](./quality-gates.md) defines executable checks.
 ## Integration and review
 
 Review pull requests on GitHub. The Mirror CI gate checks the branch head.
-Kvant mirrors `main` to Gitea for integration and release jobs. Record both
+The development host mirrors `main` to Gitea for integration and release jobs. Record both
 revisions when a squash merge changes the commit ID. New work starts from current `main`; stacked PRs target their immediate
 parent branch, so each review contains one implementation unit. Merge the stack
 in dependency order, retargeting children as appropriate. Creating a PR does not

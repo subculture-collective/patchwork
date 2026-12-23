@@ -171,7 +171,7 @@ twelve hours. TLS validation remains enabled throughout.
 
 The AT-record browser suite resets its disposable helper/requester block before
 and after the test. `scripts/reset-staging-test-blocks.sh` asks the deploy key's
-`reset-test-blocks` verb to run the Python helper on NUC from the deployed
+`reset-test-blocks` verb to run the Python helper on the production server from the deployed
 commit. The helper requires the root-owned
 account store, current fixture approvals, and the expected staging database
 container. It marks only that pair's known test block deleted and retains its

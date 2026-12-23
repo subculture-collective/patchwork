@@ -2,7 +2,7 @@
 
 Date: 2026-07-28
 
-Result: **confirmed defects corrected and accepted on immutable NUC staging**.
+Result: **confirmed defects corrected and accepted on immutable production server staging**.
 
 ## Deployed observation
 
@@ -54,7 +54,7 @@ local design work.
   `40f06b65059c3d6f67520c7874458a3ba29a29c9` retained the production `tsx`
   launcher after dependency pruning and all four images passed Trivy with zero
   HIGH/CRITICAL findings before publication.
-- Every published digest verified against the retained NUC Cosign public key.
+- Every published digest verified against the retained production server Cosign public key.
   The exact-digest deployment replayed API/indexer/moderation migrations at
   13/4/3, reached healthy state with zero restarts, passed the API, contracts,
   directory, and content-addressed map probes, and retained
@@ -64,9 +64,9 @@ local design work.
   Settings authentication boundary. It found none of the former fake activity
   values, primary Volunteer/Chat links, localhost display, or online claim.
 
-The four deployed digest references are retained in the NUC release manifest
+The four deployed digest references are retained in the production server release manifest
 at
-`/home/onnwee/.local/share/patchwork/releases/40f06b65059c3d6f67520c7874458a3ba29a29c9/artifact-digests.json`.
+`~/.local/share/patchwork/releases/40f06b65059c3d6f67520c7874458a3ba29a29c9/artifact-digests.json`.
 A validated 133,707-byte PostgreSQL backup was captured immediately before
 deployment with SHA-256
 `ab2ed9b39556e4d2f9e4bd9d84874e9fd698ae50fa6c194ff3b90ce149674722`.

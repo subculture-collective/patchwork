@@ -75,7 +75,7 @@ Copy the block below for each new game day exercise.
 
 ## Completed Exercises
 
-### Exercise: NUC staging indexer disconnect and recovery
+### Exercise: production server staging indexer disconnect and recovery
 
 **Date**: 2026-07-28
 

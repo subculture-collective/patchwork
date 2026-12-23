@@ -35,7 +35,7 @@ env:
 
 jobs:
     preflight:
-        # Homelab deploy keys accept only Kvant's address (Kvant and its Kuznya VM); the kvant label keeps this job off Buran.
+        # The deploy keys accept only the deploy runners' address, so this job needs their label.
         runs-on: [ubuntu-latest, kvant]
         timeout-minutes: 15
         steps:
@@ -267,7 +267,7 @@ jobs:
 
     deploy:
         needs: manifest
-        # Homelab deploy keys accept only Kvant's address (Kvant and its Kuznya VM); the kvant label keeps this job off Buran.
+        # The deploy keys accept only the deploy runners' address, so this job needs their label.
         runs-on: [ubuntu-latest, kvant]
         timeout-minutes: 45
         steps:

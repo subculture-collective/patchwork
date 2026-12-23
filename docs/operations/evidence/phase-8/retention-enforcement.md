@@ -41,7 +41,7 @@ moderation migration 003 replay, and eleven valid Prometheus rules.
 
 ## Deployed scheduler observation, 2026-07-28
 
-The signed `995338c` NUC runtime was observed without restart or interval
+The signed `995338c` production server runtime was observed without restart or interval
 override. One expired synthetic OAuth callback-state row and one expired
 resolved moderation case with an expired audit row were inserted. They
 contained no user identity, credential, token, cookie, private report content,

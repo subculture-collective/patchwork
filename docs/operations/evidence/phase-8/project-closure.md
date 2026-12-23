@@ -11,23 +11,23 @@ operator before execution.
 
 ## Current inventory
 
-- The NUC home-staging host runs the four Patchwork runtime services from the
+- The production server home-staging host runs the four Patchwork runtime services from the
   signed `40f06b6` four-digest manifest. The deployment remains pre-pilot and
   must not accept public traffic.
-- Patchwork's PostgreSQL 17 database is hosted on Almaz at the configured
-  private database endpoint. NUC release manifests, registry artifacts,
+- Patchwork's PostgreSQL 17 database is hosted on the edge server at the configured
+  private database endpoint. Production server release manifests, registry artifacts,
   signing material, monitoring state, and backup evidence remain live and have
   not been deleted.
 - The local disposable PostgreSQL verification stack is stopped; its test
   volume is retained and has not been deleted.
 - Local `main` and `origin/main` were synchronized at the 2026-07-28 review.
 - The configured remote is the Subculture Collective Patchwork repository.
-- Verified NUC staging deployment, rollback, recovery, and alert evidence is
+- Verified production server staging deployment, rollback, recovery, and alert evidence is
   committed. Protected GHCR/OIDC promotion and independent durability remain
   unproven.
 - Running Action Network and Roberts Rules databases are unrelated and must not
   be stopped or removed during Patchwork closure.
-- The shared Almaz PostgreSQL service and its other databases are unrelated
+- The shared edge server PostgreSQL service and its other databases are unrelated
   infrastructure. Closure may remove only Patchwork's database and
   Patchwork-specific credentials after the required backup/legal-hold window;
   it must not stop or delete the shared PostgreSQL service.

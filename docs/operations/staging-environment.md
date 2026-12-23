@@ -101,7 +101,7 @@ approvals. Automatic staging delivery and branch checks do not replace the
 independent review and launch qualification required by the acceptance baseline.
 
 This describes the port's implementation, not a completed Gitea deployment.
-The authorized NUC home-staging exercise published, signed, deployed, rolled
+The authorized production server home-staging exercise published, signed, deployed, rolled
 back, and forward-promoted exact digests on 2026-07-28; see
 `evidence/phase-7/immutable-delivery.md` for that historical evidence. Qualify the
 configured Gitea workflow with a new hosted run before claiming this path works.

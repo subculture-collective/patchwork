@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kvant owns the password and encrypted repository. No shell credentials
+# The development host owns the password and encrypted repository. No shell credentials
 # or repository access are sent to the application host.
 set -Eeuo pipefail
 umask 077

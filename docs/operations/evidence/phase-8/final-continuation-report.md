@@ -13,8 +13,8 @@ Recommended decision: **NO-GO**
 | 3. Durable state | 18/18 (100%) | Complete locally, including moderation and retention |
 | 4. Secure HTTP surface | 18/18 (100%) | Complete locally |
 | 5. Live indexer | 17/17 (100%) | Runtime plus controlled live aid and directory lifecycles complete |
-| 6. Integrated web journey | 16/16 (100%) | Real two-account OAuth journey passed against the NUC runtime |
-| 7. Real staging operations | 18/18 (100%) | Signed digest deployment, rollback, recovery, alerting, and post-deploy browser acceptance complete on NUC staging |
+| 6. Integrated web journey | 16/16 (100%) | Real two-account OAuth journey passed against the production server runtime |
+| 7. Real staging operations | 18/18 (100%) | Signed digest deployment, rollback, recovery, alerting, and post-deploy browser acceptance complete on production server staging |
 | 8. Evaluation and scope control | 11/14 (79%) | `NO-GO`, expansion frozen, closure prepared; approvals pending |
 
 Raw roadmap completion is 133/136 items (98%). This is not a launch score: the
@@ -62,13 +62,13 @@ metrics, zero alerts, and zero restarts.
 - `9bf5122` — API private-data retention;
 - `6316193` — local recovery and alerting proof;
 - `7a4d0de` — immutable staging delivery mechanism;
-- `edf2448` — NUC recovery and alerting game days;
+- `edf2448` — production server recovery and alerting game days;
 - `55b337e` — hardened zero-HIGH/CRITICAL runtime artifact source;
 - `e522e5f`, `c013eb6` — production digest deployment and map readiness;
 - `995338c` — unique domain/HTTP Prometheus series and retained
   capacity-tested rollback release;
 - `83f08c1` — fail-closed mixed staging-capacity evidence gate;
-- `3905cda` — bounded five-minute NUC staging-capacity proof;
+- `3905cda` — bounded five-minute production server staging-capacity proof;
 - `a932ac6` — natural-interval deployed retention scheduler proof;
 - `0e20927` — truthful production alpha scope, durable account Settings, and
   expanded accessibility coverage;
@@ -88,7 +88,7 @@ current/previous manifests now exist; operator approvals remain absent.
 1. Formal approval of the implemented backup-aware retention and deactivation
    policy, including the AT-repository deletion boundary.
 2. Independent WCAG/assistive-technology review. The sustained deployed
-   capacity gate is complete for a bounded 40-RPS aggregate NUC envelope;
+   capacity gate is complete for a bounded 40-RPS aggregate production server envelope;
    production sizing remains separate hardening work.
 3. Named product, engineering, infrastructure, privacy, trust-and-safety, and
    on-call owners.

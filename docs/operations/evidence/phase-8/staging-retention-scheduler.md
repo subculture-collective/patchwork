@@ -1,4 +1,4 @@
-# NUC staging retention scheduler observation
+# Production server staging retention scheduler observation
 
 Date: 2026-07-28 (America/Chicago)
 
@@ -8,7 +8,7 @@ their normal deployed hourly cadence**.
 ## Method
 
 The system under observation was the signed four-image
-`995338c584524a84c2365c6a5658a6242399fd10` NUC release. Both service
+`995338c584524a84c2365c6a5658a6242399fd10` production server release. Both service
 containers configured a 3,600-second retention interval and had already
 reported one successful startup pass.
 

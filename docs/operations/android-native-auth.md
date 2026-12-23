@@ -58,7 +58,7 @@ next account starts without the previous handle, consent selection or identity.
 
 ## Verification and remaining gates
 
-On Kvant, 2026-11-16 UTC:
+On the development host, 2026-11-16 UTC:
 
 - Debug and Staging each passed 15 auth/HTTP unit tests plus the configuration
   test. `namedNativeAuthJourneyAgainstDeterministicHttpFixtures` exercises the
@@ -85,7 +85,7 @@ Reproduce the non-device checks from the repository root:
 
 ```sh
 rtk proxy env JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 \
-  ANDROID_HOME=/home/onnwee/Android/Sdk apps/android/gradlew -p apps/android \
+  ANDROID_HOME=~/Android/Sdk apps/android/gradlew -p apps/android \
   --no-daemon --max-workers=1 -Dorg.gradle.jvmargs=-Xmx768m \
   :app:testDebugUnitTest :app:testStagingUnitTest :app:lintDebug \
   :app:assembleDebug :app:assembleDebugAndroidTest

@@ -79,7 +79,7 @@ misleading pass:
   limiter instead of service capacity.
 - A five-minute 40-RPS run through an SSH tunnel was rejected because the
   tunnel path produced three timeouts and 1.1–1.7-second p95 latency.
-- A direct trusted-Almaz five-minute attempt at 10 RPS on each of four routes
+- A direct trusted edge-server five-minute attempt at 10 RPS on each of four routes
   also failed: 6,330 responses completed, 264 timed out, and actual throughput
   ranged from 4.03 to 6.45 RPS. During the run, shared-host load reached 19–29,
   swap was fully consumed, and unrelated database containers used substantial

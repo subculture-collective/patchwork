@@ -24,7 +24,7 @@ package scripts, HTTP routes, migrations, Compose, and CI workflows.
 | 12 | P2 | Production issue plan defines future production-ready conditions | Current authority is continuation roadmap and matrix | Historical plan; superseded |
 | 13 | P2 | ADR 0003 introduction says runtime is fixture-heavy | ADR records decision-time context, not current status | Historical context retained |
 | 14 | P2 | Earlier phase evidence records older migration counts | Current counts are 13/4/3 | Dated evidence retained; current reports corrected |
-| 15 | P2 | Earlier Phase 7 immutable-delivery evidence recorded 836 tests | Current repository suite has 897 tests | Immutable-delivery evidence refreshed after NUC execution |
+| 15 | P2 | Earlier Phase 7 immutable-delivery evidence recorded 836 tests | Current repository suite has 897 tests | Immutable-delivery evidence refreshed after production server execution |
 | 16 | P2 | Phase 7 staging-readiness records seven alert rules | Current rule file has eleven | Dated drill evidence retained |
 | 17 | P2 | Legal changelog references `MODERATION_LOG_RETENTION_DAYS` | Runtime uses explicit seven-day migration and scheduler policy | Historical changelog retained; current policy corrected |
 | 18 | P2 | README “Fallback dataset” label can imply runtime fallback | Production code forbids fixture mode and never silently falls back | Wording already says test/demo only |
@@ -42,8 +42,8 @@ package scripts, HTTP routes, migrations, Compose, and CI workflows.
 | 30 | Pending evidence | Staging host, DNS, registry, OAuth, and ownership docs describe intended resources | The authorized home inventory, registry, OAuth journey, and current release are verified | Protected promotion and named ownership remain launch-blocking |
 | 32 | P1 | Capacity documentation names three repeatable test files | None of the named test files exists | Fixed with tested `capacity:probe` and corrected runbook |
 | 33 | P1 | Current docs said ingestion/tombstone integration was absent and production subscribed to every planned NSID | Durable projection/tombstone paths exist; alpha scope is aid-post only | Fixed with current reconciliation evidence and narrowed runtime subscription |
-| 34 | P1 | Prepared closure inventory said no staging deployment or pushed continuation existed | NUC runs the signed four-digest release and local `main` matches `origin/main` | Fixed with a current non-destructive inventory |
-| 35 | P1 | Phase 8 records named the former release as current and placed PostgreSQL on the NUC | Live manifest is `40f06b6`; all three runtime database URLs resolve to Almaz `10.0.0.200` | Fixed in current roadmap, closure, external-gate, browser, and final-report records |
+| 34 | P1 | Prepared closure inventory said no staging deployment or pushed continuation existed | The production server runs the signed four-digest release and local `main` matches `origin/main` | Fixed with a current non-destructive inventory |
+| 35 | P1 | Phase 8 records named the former release as current and placed PostgreSQL on the production server | Live manifest is `40f06b6`; all three runtime database URLs resolve to the edge server `192.0.2.200` | Fixed in current roadmap, closure, external-gate, browser, and final-report records |
 
 ## Review conclusion
 
@@ -67,6 +67,6 @@ its dated values describe what was actually observed then.
 
 Change impact: README, matrix, traceability, incident documentation, closure
 plan, final status report, and later indexer evidence changed. The current
-`40f06b6` release was separately deployed through the authorized immutable NUC
+`40f06b6` release was separately deployed through the authorized immutable the production server
 workflow. This consistency refresh did not notify external users or perform a
 destructive action.

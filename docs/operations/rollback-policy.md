@@ -42,8 +42,8 @@ The active deployment workflow and operator policy determine when rollback runs.
 Since `3304eaa0` (#344) the web image runs nginx unprivileged on port 8080, and
 the compose health checks and the script's probes use 8080. Before rolling back
 to a web digest built before that commit, change the web port mapping in
-`/etc/patchwork/docker-compose.nuc-recovery.yml` on NUC back to
-`10.0.0.56:3022:80`, and run the rollback from that release's checkout, whose
+`/etc/patchwork/docker-compose.nuc-recovery.yml` on production server back to
+`192.0.2.56:3022:80`, and run the rollback from that release's checkout, whose
 compose file and probes use port 80.
 
 ## Database Migration Rollback

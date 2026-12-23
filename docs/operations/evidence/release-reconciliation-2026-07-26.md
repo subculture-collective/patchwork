@@ -14,7 +14,7 @@ secret values.
   `8882c4c7f6a69f2d8845ca95d5d887f495a42ff5`.
 - A fresh fetch advanced `origin/main` to
   `fb23d9888fde6cc8a8181db60622a6e02af81c31`.
-- The NUC checkout and its `origin/main` already pointed to `fb23d988`.
+- The production server checkout and its `origin/main` already pointed to `fb23d988`.
 - The sixteen intervening commits contain invite-gated PDS signup, the
   privacy-safe interactive map, the content-addressed PMTiles deployment, and
   their deployment evidence.
@@ -27,7 +27,7 @@ secret values.
 - `.codex/` was not added, removed, or modified.
 
 `/srv/server/projects/patchwork` and
-`/home/onnwee/Projects/subcult/patchwork` on the NUC are two symlinks to the
+`~/Projects/subcult/patchwork` on the production server are two symlinks to the
 same `/srv/repos/subcult/patchwork` checkout. Their different Compose labels
 are therefore cosmetic, not distinct source trees.
 
@@ -55,14 +55,14 @@ Observed configuration fingerprints:
   `3b1585625d172665299f5a50a175b2937f72f1bb45c23c85`
 - `docker-compose.override.yml`:
   `a8009e65438bdd7d568ac52f814a620f92281b56304ecd002c3467e332bad73c`
-- NUC `.env`:
+- The production server `.env`:
   `33d1a2d2a4b196cadcd80e994d70030270b44e4987cc8281c74e16ec1d84173b`
 
 The `.env` value above is a fingerprint only; its contents were not printed.
 
 ## Backup boundary
 
-The newest valid observed NUC logical backup is:
+The newest valid observed production server logical backup is:
 
 ```text
 /srv/backups/patchwork/patchwork-pre-signup-20260720T021759Z.dump
@@ -114,7 +114,7 @@ Do not deploy this candidate from a mutable worktree. Before deployment:
 1. commit and push the reconciled source;
 2. clone the pushed revision into a clean directory and rerun the release
    contract checks;
-3. create and validate a fresh NUC database backup;
+3. create and validate a fresh production server database backup;
 4. build all four images from that one full Git SHA;
 5. create a manifest containing those four digests and the exact PMTiles URL;
 6. retain a compatible previous manifest for rollback;

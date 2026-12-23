@@ -45,7 +45,7 @@ namespace remains separate from a future owned distribution application ID.
 ## Device verification
 
 Use `device_list` and `device_open` before any interaction. On the acquired
-Kvant emulator, install the debug APK and launch through the returned
+development host emulator, install the debug APK and launch through the returned
 `agent-device` command. Use that command for taps, back, settings and screenshots.
 Run `:app:connectedDebugAndroidTest` with `ANDROID_SERIAL` set to that acquired
 device; the project test runner may install/run its test APK. Do not start a
@@ -55,7 +55,7 @@ are recorded separately in the PR.
 The app is not an npm workspace. Root npm commands continue to cover only the
 existing JavaScript/TypeScript workspaces.
 
-On 2026-11-15, Kvant JDK 21/SDK 36 passed Debug lint, the configuration unit
+On 2026-11-15, the development host's JDK 21/SDK 36 passed Debug lint, the configuration unit
 test, Debug and Staging APK builds, instrumentation APK build, and the
 launch/navigation instrumentation smoke on the acquired `T3_Pixel_API_35`
 Android 15 (API 35) emulator. The checks were repeated after adapting system

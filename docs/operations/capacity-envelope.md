@@ -6,10 +6,10 @@ The [October 30 national-directory investigation](evidence/national-capacity-202
 records a controlled baseline and query repair against canonical main, with
 national filters, concurrent refresh/review work, bounded real routing, browser
 profiles and recovery measurements. Use its measured configuration and limits;
-it does not certify NUC staging or the original modeled throughput targets.
+it does not certify production server staging or the original modeled throughput targets.
 
 Patchwork has an executable HTTP capacity probe, one bounded local PostgreSQL
-result, and a historical five-minute mixed NUC home-staging result at
+result, and a historical five-minute mixed production server home-staging result at
 **40 aggregate read requests per second** across the four alpha routes
 (10 RPS per route), alongside three real lifecycle journeys and three durable
 moderation items. The August 7 re-certification failed under shared-host

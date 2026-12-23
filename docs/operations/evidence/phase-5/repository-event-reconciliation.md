@@ -52,7 +52,7 @@ races without weakening any runtime concurrency test.
 
 The 2026-07-28 controlled two-account browser journey subsequently observed
 the complete aid create, update/close, and delete sequence through the home
-PDS, NUC-local Jetstream, PostgreSQL projection, lifecycle reconciler, and
+PDS, production-server-local Jetstream, PostgreSQL projection, lifecycle reconciler, and
 browser. Phase 5 and Phase 6 external behavior is therefore proven on the
 controlled home-network runtime; protected staging repetition and operational
 drills remain Phase 7 work.

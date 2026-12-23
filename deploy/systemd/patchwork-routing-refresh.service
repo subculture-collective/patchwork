@@ -1,3 +1,4 @@
+# Replace ROUTING_HOST_ADDRESS with the private address the routing runtime binds to (STAGING_ROUTING_BIND_ADDRESS) before installing.
 [Unit]
 Description=Refresh and qualify the Patchwork Chicago routing graph
 Requires=docker.service
@@ -7,7 +8,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 Environment=PATCHWORK_ROUTING_CONTAINER=patchwork-staging-routing
-Environment=PATCHWORK_ROUTING_HEALTH_URL=http://10.0.0.56:3080/otp/actuators/health
+Environment=PATCHWORK_ROUTING_HEALTH_URL=http://ROUTING_HOST_ADDRESS:3080/otp/actuators/health
 Environment=PATCHWORK_ROUTING_METRICS_FILE=/srv/server/monitoring/data/node-exporter-textfile/patchwork-routing-refresh.prom
 ExecStart=/usr/local/libexec/patchwork-routing/refresh-graph.sh /srv/patchwork-routing
 TimeoutStartSec=45min

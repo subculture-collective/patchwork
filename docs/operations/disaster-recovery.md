@@ -68,8 +68,8 @@ backup.
 ## Backup monitoring
 
 Home staging uses the host job collector, Uptime Kuma and ntfy. Watch
-`patchwork-recovery-backup` on the NUC and `patchwork-independent@backup`
-on Kvant. Both have a 900-second freshness threshold. The collector interval
+`patchwork-recovery-backup` on the production server and `patchwork-independent@backup`
+on the development host. Both have a 900-second freshness threshold. The collector interval
 and Kuma retries add detection delay. Prometheus rules below apply only on
 installations that run Prometheus.
 
@@ -77,12 +77,12 @@ Run a restore drill at least quarterly and after material schema or backup
 changes. Always restore into a disposable empty database; never use the live
 database as the drill target.
 
-## Independent recovery on Kvant
+## Independent recovery on the development host
 
-The NUC runs `patchwork-recovery-backup.timer` at minutes 08, 18, 28,
+The production server runs `patchwork-recovery-backup.timer` at minutes 08, 18, 28,
 38, 48 and 58. This separate rapid directory keeps approximately two hours
 of successful dumps. The original six-hour schedule and its retention remain
-unchanged. Kvant pulls at minutes 00, 10, 20, 30, 40 and 50. A new database
+unchanged. The development host pulls at minutes 00, 10, 20, 30, 40 and 50. A new database
 archive must be less than five minutes old. At nominal timing the preceding
 snapshot is roughly twelve minutes old just before the next pull. A missed
 run can exceed the objective. There is no continuous WAL recovery.
@@ -91,13 +91,13 @@ The independent timer uses the existing operator SSH route to stream the
 archive, checksum sidecars, current and previous manifests, source evidence
 and private attachment bucket directory into a restricted temporary directory
 in memory. The checksum check runs before the encrypted Restic write.
-Only Kvant holds the repository password. Backups are separate from the
-general host repository and excluded from Volga. Restic keeps snapshots
+Only the development host holds the repository password. Backups are separate from the
+general host repository and excluded from the router. Restic keeps snapshots
 within seven days of the newest snapshot and prunes daily at 02:04 UTC.
 Expired data can persist until pruning, especially if backups stop.
 
 To reinstall, install the two recovery-backup units under `deploy/systemd`
-on the NUC with the existing staging backup wrapper. On Kvant install the
+on the production server with the existing staging backup wrapper. On the development host install the
 three independent units and copy `scripts/export-recovery-bundle.sh`,
 `scripts/pull-recovery-bundle.sh` and `scripts/check-recovery-bundle.py`
 to `/usr/local/lib/patchwork-recovery` as root with mode 0700.
@@ -106,7 +106,7 @@ a recovery repository. Reload systemd and enable the corresponding timers.
 Keep an owner-controlled credential recovery copy separate from the repository.
 Never paste the key into logs, issues or the release manifest.
 
-Run from a trusted checkout on Kvant with Python 3.11+, Restic, Docker,
+Run from a trusted checkout on the development host with Python 3.11+, Restic, Docker,
 a local PostgreSQL 16 Alpine image and sufficient free memory.
 
 ```sh
@@ -124,7 +124,7 @@ object-store readback and access control, reconcile deletion markers, and
 verify current credentials. Never promote drill output directly.
 
 To stop this additional path, disable the independent backup and prune
-timers on Kvant and the rapid timer on the NUC. Retain the repository,
+timers on the development host and the rapid timer on the production server. Retain the repository,
 credential and last known good copies until the owner resolves retention.
 The original six-hour backup remains operational.
 
