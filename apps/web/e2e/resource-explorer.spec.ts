@@ -106,3 +106,10 @@ test('an expired publisher address stays usable and says when it was last checke
     await expect(detail.getByText('Address last checked Sep 8, 2026. Confirm it with the provider before you go.')).toBeVisible();
     await expect(detail.getByRole('link', {name: 'Get directions'})).toHaveAttribute('href', /41.85/);
 });
+test('an empty search offers the national help lines', async ({page}) => {
+    await page.route('**/api/query/directory?**', route => route.fulfill({json: envelope([])}));
+    await page.goto('/map?zip=60608&q=nothing');
+    const help = page.getByRole('complementary', {name: 'Need help right now?'});
+    await expect(help).toHaveCount(1);
+    for (const number of ['911', '988', '211']) await expect(help.getByRole('link', {name: `Call ${number}`})).toHaveAttribute('href', `tel:${number}`);
+});
