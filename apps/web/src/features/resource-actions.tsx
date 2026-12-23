@@ -1,6 +1,7 @@
 import { ResourceCorrectionForm } from './resource-corrections';
 import { ResourceServiceDetails } from './resource-service-details';
 import { SaveDiscoveryButton } from './saved-discovery';
+import { ShareListing } from './share-listing';
 import { PublicResourceClaim } from './public-resource-claims';
 import { useLocale } from '../i18n';
 import { addressLastChecked, currentExactPublicAddress, type ResourceDetail } from '../resource-directory-ux';
@@ -51,16 +52,23 @@ export function ResourceActions({ resource }: { resource: ResourceDetail }) {
         {resource.serviceProfile ? <ResourceServiceDetails resourceUri={resource.uri} profile={resource.serviceProfile} />
             : resource.reviewedServiceProfile && <ResourceServiceDetails resourceUri={resource.uri} profile={resource.reviewedServiceProfile} fromWebsite />}
         <p className='text-sm'>{t('handoff.resourceContactHint')}</p>
-        <div className='flex flex-wrap gap-2'>
+        <div className='flex flex-wrap gap-2 print:hidden'>
             {links.website && <a className={linkClass} href={links.website} target='_blank' rel='noopener noreferrer'>{t('handoff.visitWebsite')}</a>}
             {links.telephone && <a className={linkClass} href={links.telephone}>{t('handoff.callResource', { phone: resource.contact.phone! })}</a>}
             {links.directions && <a className={linkClass} href={links.directions} target='_blank' rel='noopener noreferrer'>{t('handoff.directions')}</a>}
             <a className={linkClass} href={resourcePostingHref(resource)}>{t('handoff.askCommunity')}</a>
         </div>
-        <SaveDiscoveryButton input={{kind:'resource',resourceUri:resource.uri}} />
-        {address && <TravelPlanner key={`travel:${resource.uri}`} resourceUri={resource.uri} />}
-        <PublicResourceClaim resource={resource} />
-        <ResourceCorrectionForm key={`correction:${resource.uri}`} resourceUri={resource.uri} />
+        <div className='hidden print:block'>
+            {links.telephone && <p>{resource.contact.phone}</p>}
+            {links.website && <p>{links.website}</p>}
+        </div>
+        <ShareListing key={`share:${resource.uri}`} resource={resource} />
+        <div className='space-y-2 print:hidden'>
+            <SaveDiscoveryButton input={{kind:'resource',resourceUri:resource.uri}} />
+            {address && <TravelPlanner key={`travel:${resource.uri}`} resourceUri={resource.uri} />}
+            <PublicResourceClaim resource={resource} />
+            <ResourceCorrectionForm key={`correction:${resource.uri}`} resourceUri={resource.uri} />
+        </div>
         {!links.website && !links.telephone && <p className='text-sm'>{t('handoff.contactUnavailable')}</p>}
         {!links.directions && <p className='text-xs'>{t('handoff.approximateResource')}</p>}
     </div>;

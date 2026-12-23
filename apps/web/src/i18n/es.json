@@ -115,6 +115,7 @@
         "rejected": "Rechazada"
     },
     "route": {
+        "place": "Ficha del recurso",
         "home": "Inicio",
         "map": "Mapa",
         "feed": "Noticias",
@@ -216,6 +217,16 @@
         },
         "studioSupport": "Apoya a SUBCULT",
         "studioSupportBoundary": "Las contribuciones van al estudio que desarrolla Patchwork, no a las solicitudes de ayuda. Contribuir no organiza ni garantiza ayuda."
+    },
+    "place": {
+        "share": "Compartir",
+        "copied": "Enlace copiado",
+        "shareFailed": "No se pudo copiar el enlace. Cópialo aquí: {{url}}",
+        "openPage": "Abrir página para imprimir",
+        "print": "Imprimir",
+        "back": "Ver todos los recursos",
+        "source": "Fuente: {{name}}, consultada el {{date}}.",
+        "missing": "Este recurso no está disponible. Es posible que haya cerrado o que se haya retirado."
     },
     "urgentHelp": {
         "heading": "¿Necesitas ayuda ahora mismo?",

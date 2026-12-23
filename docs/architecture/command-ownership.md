@@ -50,7 +50,7 @@ The PostgreSQL inventory test checks receipt replay for every local executor pat
 
 ## Read-only paths and routing fragments
 
-- /oauth/client-metadata.json /query/aid-post /query/directory-resource /query/map /query/feed /query/directory /query/volunteers /query/resource-map /aid/post/lifecycle /moderation/queue
+- /oauth/client-metadata.json /query/aid-post /query/directory-resource /query/map /query/feed /query/directory /query/volunteers /query/resource-map /pages/place /pages/sitemap-places /aid/post/lifecycle /moderation/queue
 - /account/export /account/requests /account/onboarding /organizations/profile /organizations/mine /organization-invitations /organizations/resources /organizations/audit /identity/resolve /identity/handles
 - /groups/linkable-requests /groups/details /verification/mine /verification/review /verification/exact-address/review /coordination/mine /inbox /outcomes/mine /location/session
 - /attachments /attachments/content/:attachmentId /notifications /notifications/channels /support/tiers /support/recipients /support/badges /support/supporters /account/support /organizations/payments /moderation/payment-recipients

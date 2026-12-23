@@ -86,6 +86,15 @@ The stored column `search_words` (indexer migration 0019) keeps a nationwide sea
 
 Validation errors return a consistent `INVALID_QUERY` shape with issue details.
 
+## Listing pages
+
+Each listing from a public source has a page at `/places/<id>`, where `<id>` is the last part of its URI.
+
+- nginx in the web image asks the API for `GET /pages/place?id=<id>` and inserts the app's `<head>` (`dist/shell/head.html`, written by `prerender.mjs`). The page carries the listing's title, description, link preview and plain text, then the app loads and takes over.
+- If the API is away, nginx answers 503 with the app itself.
+- `/sitemap-places.xml` lists the pages offered to search engines. Every other page says `noindex`.
+- Search engines get Chicago-area listings only. Shelters, library branches, Vivery listings and addresses in doubt are left out. The rule is the `searchable` query in `services/api/src/http/place-page-handler.ts`.
+
 ## Ranking formula and tunables
 
 Ranking is deterministic and computed in query path (`map` + `feed`) using:

@@ -957,3 +957,15 @@ code {
 
 .mh-modal { margin: auto; width: min(42rem, calc(100% - 2rem)); max-height: calc(100svh - 2rem); overflow: auto; background: var(--mh-surface); color: var(--mh-text); border: var(--mh-outline); border-radius: var(--mh-radius-patch); box-shadow: var(--mh-shadow-lg); }
 .mh-modal::backdrop { background: rgb(23 32 25 / 45%); }
+
+@media print {
+    .mh-skip-link,
+    .mh-preview-strip,
+    .mh-app-header,
+    .mh-desktop-nav,
+    .mh-app-notices,
+    .mh-footer,
+    .mh-tabbar {
+        display: none;
+    }
+}

@@ -115,6 +115,7 @@
         "rejected": "Rejected"
     },
     "route": {
+        "place": "Resource listing",
         "home": "Home",
         "map": "Map",
         "feed": "Feed",
@@ -216,6 +217,16 @@
         },
         "studioSupport": "Support SUBCULT",
         "studioSupportBoundary": "Contributions go to the studio developing Patchwork, not to anyone’s request. Contributing does not arrange or guarantee help."
+    },
+    "place": {
+        "share": "Share",
+        "copied": "Link copied",
+        "shareFailed": "The link could not be copied. Copy it here: {{url}}",
+        "openPage": "Open page to print",
+        "print": "Print",
+        "back": "Browse all resources",
+        "source": "Source: {{name}}, checked {{date}}.",
+        "missing": "This listing is not available. It may have closed or been removed."
     },
     "urgentHelp": {
         "heading": "Need help right now?",

@@ -1,3 +1,4 @@
+import { placeResourceUri } from '@patchwork/shared/client';
 import type { WebDataMode } from '../features/data-mode';
 
 export const appRoutes = [
@@ -7,6 +8,7 @@ export const appRoutes = [
     '/requests/mine',
     '/feed',
     '/resources',
+    '/places',
     '/volunteer',
     '/organizations',
     '/verification',
@@ -35,6 +37,7 @@ export const routeLabelKeys: Readonly<Record<AppRoute, string>> = {
     '/requests/mine': 'route.myRequests',
     '/feed': 'route.feed',
     '/resources': 'route.resources',
+    '/places': 'route.place',
     '/volunteer': 'route.volunteer',
     '/organizations': 'route.organizations',
     '/verification': 'route.verification',
@@ -100,6 +103,7 @@ const productionAccountRoutes: readonly AppRoute[] = [
 
 /** Reached from links and Stripe redirects, never from the navigation menus. */
 const unlistedRoutes: readonly AppRoute[] = [
+    '/places',
     '/support',
     '/support/thanks',
     '/support/cancelled',
@@ -166,12 +170,14 @@ const routeAliases: Readonly<Record<string, AppRoute>> = {
 };
 
 export const normalizeRoute = (pathname: string): AppRoute =>
+    placeResourceUri(pathname) ? '/places' :
     routeAliases[pathname] ?? appRoutes.find((route) => route === pathname) ?? '/';
 
 /** False for a path the shell has no page for; the shell then shows "not found". */
 export const isKnownPath = (pathname: string): boolean =>
     pathname in routeAliases ||
-    (appRoutes as readonly string[]).includes(pathname);
+    placeResourceUri(pathname) !== undefined ||
+    (pathname !== '/places' && (appRoutes as readonly string[]).includes(pathname));
 
 /** What signing in unlocks on each gated route (`runtime.gate.<key>`). */
 export const gateCopyKeys: Readonly<Partial<Record<AppRoute, string>>> = {
