@@ -92,6 +92,9 @@ export async function importPublicResources(pool: Pool, options: {
         await client.query(`INSERT INTO showcase_seed_runs(seed_version,manifest_sha256,applied_at,record_count) VALUES($1,$2,NOW(),$3) ON CONFLICT(seed_version) DO NOTHING`,
             [`${PUBLIC_RESOURCE_VERSION}:${hash(batch.map(resource => resource.id).join('\n')).slice(0,12)}`,preview.manifestSha256,batch.length]);
         await client.query('COMMIT');
+        // Autovacuum may have analyzed these tables while the rows above were uncommitted and
+        // recorded them as nearly empty; directory searches then take many seconds.
+        if (additions.length) await client.query('ANALYZE public_resource_listings, indexer_directory_resource_projections');
         return preview;
     } catch (error) { await client.query('ROLLBACK'); throw error; }
     finally { client.release(); }
