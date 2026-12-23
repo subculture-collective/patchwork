@@ -299,8 +299,10 @@ rollback because older code does not enforce quarantine.
 
 `PatchworkSourceEvidenceExpiring` fires when at least 100 listed listings in one
 source family (`family` label, from `docs/data/source-policies.json`) have source
-evidence that expires within 14 days. Evidence lasts 90 days from retrieval, and an
-expired listing leaves the eligible public address set. The gauge
+evidence that expires within 14 days. Evidence lasts 90 days from retrieval. An
+expired listing then shows its address with the date it was last checked; a
+shelter's address, or one its source no longer confirms, is hidden (see
+[source refresh](../source-refresh.md#renewing-source-evidence)). The gauge
 `patchwork_public_resource_evidence_expiring_listings` reports every family, so a
 smaller family's count is visible in Prometheus even below the threshold.
 

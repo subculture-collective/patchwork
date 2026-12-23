@@ -25,7 +25,39 @@ async function insertListing(id: string, sourceResource: (typeof snapshot.resour
     return uri;
 }
 
+const shownAddress = async (uri: string) =>
+    (await pool.query('SELECT 1 FROM eligible_public_resource_addresses WHERE resource_uri=$1', [uri])).rowCount === 1;
+
 describe('source evidence renewal against PostgreSQL', () => {
+    it('keeps an expired address until its source contradicts it, and never a shelter', async () => {
+        const moved = { ...snapshot.resources[0]!, id: 'expired-moved' };
+        const gone = { ...snapshot.resources[0]!, id: 'expired-gone' };
+        const shelter = { ...snapshot.resources[0]!, id: 'expired-shelter', name: 'Harbor Safe House' };
+        const [movedUri, goneUri, shelterUri] = [await insertListing(moved.id, moved), await insertListing(gone.id, gone),
+            await insertListing(shelter.id, shelter)];
+        await pool.query("UPDATE public_resource_listings SET source_expires_at=NOW()-INTERVAL '1 day' WHERE resource_uri=ANY($1::text[])",
+            [[movedUri, goneUri, shelterUri]]);
+        expect([await shownAddress(movedUri), await shownAddress(goneUri), await shownAddress(shelterUri)]).toEqual([true, true, false]);
+
+        const read = async (retrievedAt: string, streetAddress: string) => renewPublicResourceEvidence(pool, { ...snapshot,
+            sources: Object.fromEntries(Object.entries(snapshot.sources).map(([key, value]) => [key, { ...value, retrievedAt }])),
+            resources: [{ ...moved, streetAddress }, shelter] }, { apply: true, now: new Date(`${retrievedAt}T12:00:00Z`) });
+        const updatedAt = async () => (await pool.query('SELECT updated_at FROM public_resource_listings WHERE resource_uri=$1', [movedUri])).rows;
+        const before = await updatedAt();
+        expect((await read('2026-10-01', '99 New Street')).addressDoubtsChanged).toBeGreaterThanOrEqual(2);
+        expect([await shownAddress(movedUri), await shownAddress(goneUri)]).toEqual([false, false]);
+        // Pending review items are checked against this, so a doubt must not look like an edit.
+        expect(await updatedAt()).toEqual(before);
+        expect((await pool.query(`SELECT details->>'after' AS after FROM public_resource_audit_events
+            WHERE resource_uri=ANY($1::text[]) AND action='source-address-doubt-changed' ORDER BY 1`, [[movedUri, goneUri]])).rows)
+            .toEqual([{ after: 'absent-from-source' }, { after: 'changed-at-source' }]);
+
+        await read('2026-10-02', moved.streetAddress);
+        expect(await shownAddress(movedUri)).toBe(true);
+        expect(await shownAddress(goneUri)).toBe(false);
+        await pool.query('DELETE FROM public_resource_listings WHERE resource_uri=ANY($1::text[])', [[movedUri, goneUri, shelterUri]]);
+    });
+
     it('renews unchanged listings once, audits them and leaves changed listings to expire', async () => {
         const unchanged = { ...snapshot.resources[0]!, id: 'renewal-unchanged' };
         const changed = { ...snapshot.resources[1]!, id: 'renewal-changed' };

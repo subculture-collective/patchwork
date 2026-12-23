@@ -49,7 +49,7 @@ export function sourceFamily(sourceId: string): (typeof sourceFamilies)[number] 
     return 'provider-pages';
 }
 
-/** Source evidence lasts 90 days; an expired listing leaves the eligible public address set. */
+/** Source evidence lasts 90 days; after that a listing shows its address as last checked, or hides it. */
 export const EVIDENCE_EXPIRY_WARNING_DAYS = 14;
 
 export async function renderEvidenceExpiryMetrics(pool: Pick<Pool, 'query'>): Promise<string> {

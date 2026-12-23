@@ -6,6 +6,7 @@ import {
     type DiscoveryFilterState,
 } from '../discovery-filters';
 import {
+    addressLastChecked,
     currentExactPublicAddress,
     type ResourceDirectoryCard,
 } from '../resource-directory-ux';
@@ -251,6 +252,15 @@ export const HomeNearby = ({
                                                     ?.streetAddress ??
                                                     place.location?.areaLabel ??
                                                     place.serviceArea,
+                                                addressLastChecked(place)
+                                                    ? t('mapExplorer.addressLastChecked', {
+                                                          date: fmt.shortDate(
+                                                              addressLastChecked(
+                                                                  place,
+                                                              )!,
+                                                          ),
+                                                      })
+                                                    : undefined,
                                                 place.distanceMeters !==
                                                 undefined
                                                     ? fmt.distance(

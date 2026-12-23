@@ -85,15 +85,29 @@ export interface ResourceOverlayViewModel {
     activeCategoryFilter?: DirectoryResourceCategory;
 }
 
+/**
+ * A reviewed address needs a current approval. The API withholds a publisher's address once
+ * it is in doubt, so an expired one that arrives here is shown with addressLastChecked().
+ */
 export const currentExactPublicAddress = (
     resource: Pick<ResourceDirectoryCard, 'exactPublicAddress'>,
     nowMs = Date.now(),
 ): ResourceDirectoryCard['exactPublicAddress'] | undefined => {
     const exact = resource.exactPublicAddress;
-    const expiresAt = exact ? Date.parse((exact.kind === 'sourced-public-resource' ? exact.sourceExpiresAt : exact.approvalExpiresAt) ?? '') : NaN;
-    return exact && Number.isFinite(expiresAt) && expiresAt > nowMs
-        ? exact
-        : undefined;
+    if (exact?.kind === 'sourced-public-resource') return exact;
+    return exact && Date.parse(exact.approvalExpiresAt ?? '') > nowMs ? exact : undefined;
+};
+
+/** When the publisher last confirmed an address whose evidence has expired; undefined while it is current. */
+export const addressLastChecked = (
+    resource: Pick<ResourceDirectoryCard, 'exactPublicAddress' | 'publicListing'>,
+    nowMs = Date.now(),
+): Date | undefined => {
+    const exact = resource.exactPublicAddress;
+    const retrieved = resource.publicListing?.sourceRetrievedAt;
+    if (exact?.kind !== 'sourced-public-resource' || !retrieved || Date.parse(exact.sourceExpiresAt ?? '') > nowMs) return undefined;
+    // Retrievals are recorded as UTC days; a local midnight keeps the same day in every timezone.
+    return new Date(`${retrieved.slice(0, 10)}T00:00:00`);
 };
 
 export interface ResourceDetailAction {

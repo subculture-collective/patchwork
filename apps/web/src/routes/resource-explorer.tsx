@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { lookupPostalArea } from '@patchwork/at-lexicons';
 import { resourceServices, resourcePrograms, type ResourceService } from '@patchwork/shared/client';
 import { directoryCategories, type DiscoveryFilterState } from '../discovery-filters';
-import { currentExactPublicAddress, type ResourceDetail, type ResourceDirectoryCard } from '../resource-directory-ux';
+import { addressLastChecked, currentExactPublicAddress, type ResourceDetail, type ResourceDirectoryCard } from '../resource-directory-ux';
 import { appendDedupedPage, fetchMapResourcePageFromApi, fetchResourceViaApi } from '../features/api-client';
 import { ResourceActions } from '../features/resource-actions';
 import { useApproximateLocation } from '../features/discovery/useApproximateLocation';
@@ -122,9 +122,10 @@ export function ResourceExplorer({ state, onPatch }: { state: DiscoveryFilterSta
                 {loading && cards.length === 0 && !error ? <ul className='pw-explorer__list' aria-hidden='true'>{Array.from({ length: 4 }).map((_, index) => <li key={index} className='pw-explorer__skeleton'><div className='mh-skeleton h-4 w-3/4' /><div className='mh-skeleton h-3 w-1/2' /></li>)}</ul> : null}
                 <ul ref={list} className='pw-explorer__list' hidden={loading && cards.length === 0}>{cards.map(resource => {
                     const exact = currentExactPublicAddress(resource);
+                    const lastChecked = addressLastChecked(resource);
                     return <li key={resource.uri}><button className={`pw-explorer__result${selectedUri === resource.uri ? ' is-selected' : ''}`} onClick={() => setSelectedUri(resource.uri)}>
                         <span className='pw-explorer__result-meta'><span>{resource.category === 'other' ? '' : t(`categories.${resource.category}`, { defaultValue: resource.category.replaceAll('-', ' ') })}</span>{resource.distanceMeters !== undefined && <span>{fmt.distance(resource.distanceMeters)}</span>}</span>
-                        <strong>{resource.name}</strong><span>{exact?.streetAddress ?? resource.serviceArea}</span><span className='pw-explorer__result-action'>{t('mapExplorer.details')}<Icon name='arrow-right' size={15} /></span>
+                        <strong>{resource.name}</strong><span>{exact?.streetAddress ?? resource.serviceArea}</span>{lastChecked && <span>{t('mapExplorer.addressLastChecked', { date: fmt.shortDate(lastChecked) })}</span>}<span className='pw-explorer__result-action'>{t('mapExplorer.details')}<Icon name='arrow-right' size={15} /></span>
                     </button></li>;
                 })}</ul>
                 {hasMore && <footer><span>{t('mapExplorer.loaded', { loaded: cards.length, total })}</span><Button size='sm' variant='secondary' disabled={loading} onClick={() => { pendingMore.current = true; setPage(n => n + 1); }}>{t('discovery.loadMore')}</Button></footer>}

@@ -94,3 +94,15 @@ test('list and marker errors retry independently without claiming zero results',
     await page.locator('.pw-resource-map__status').getByRole('button', {name: 'Retry'}).click();
     await expect(page.getByRole('button', {name: resource.name, exact: true})).toBeVisible();
 });
+test('an expired publisher address stays usable and says when it was last checked', async ({page}) => {
+    const dated = {...resource, publicListing: {sourceName: 'Clinic publisher', sourceUrl: 'https://example.org/wic', sourceRetrievedAt: '2026-09-08T00:00:00.000Z', claimStatus: 'unclaimed'},
+        exactPublicAddress: {...resource.exactPublicAddress, sourceExpiresAt: '2026-01-01T00:00:00Z'}};
+    await page.route('**/api/query/directory**', route => route.fulfill({json: envelope([dated])}));
+    await page.goto('/map?zip=60608');
+    const result = page.locator('.pw-explorer__result');
+    await expect(result).toContainText('Address last checked Sep 8, 2026');
+    await result.click();
+    const detail = page.getByRole('dialog');
+    await expect(detail.getByText('Address last checked Sep 8, 2026. Confirm it with the provider before you go.')).toBeVisible();
+    await expect(detail.getByRole('link', {name: 'Get directions'})).toHaveAttribute('href', /41.85/);
+});

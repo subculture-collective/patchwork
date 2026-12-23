@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { defaultDiscoveryFilterState } from './discovery-filters.js';
 import {
+    addressLastChecked,
     buildResourceOverlayViewModel,
+    currentExactPublicAddress,
     openResourceDetailPanel,
     resolveResourceDirectoryUiState,
     type ResourceDirectoryCard,
@@ -137,6 +139,18 @@ describe('phase 6 resource directory overlays + details ui', () => {
             radiusMeters: 0,
             exact: true,
         });
+    });
+
+    it('keeps a publisher address past its expiry and dates its last check', () => {
+        const publicListing = { sourceName: 'Publisher', sourceUrl: 'https://example.org', sourceRetrievedAt: '2026-09-08T00:00:00.000Z', claimStatus: 'unclaimed' as const };
+        const withExpiry = (sourceExpiresAt: string) => buildResource({ publicListing, exactPublicAddress: {
+            kind: 'sourced-public-resource', streetAddress: '100 Public Way', latitude: 41, longitude: -87, sourceExpiresAt } });
+        const now = Date.parse('2026-12-23T00:00:00Z');
+        const expired = withExpiry('2026-12-07T00:00:00.000Z');
+        expect(currentExactPublicAddress(expired, now)?.streetAddress).toBe('100 Public Way');
+        // The same calendar day as the publisher's, whatever the visitor's timezone.
+        expect(addressLastChecked(expired, now)?.toDateString()).toBe('Tue Sep 08 2026');
+        expect(addressLastChecked(withExpiry('2027-03-06T00:00:00.000Z'), now)).toBeUndefined();
     });
 
     it('falls back to an approximate overlay after exact approval expires', () => {
