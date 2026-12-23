@@ -1,4 +1,4 @@
-import { categoryServices, resourceProgramEvidence, resourceMapViewportSchema, type ResourceMapCell } from '@patchwork/shared';
+import { categoryServices, directorySearchTerms, resourceProgramEvidence, resourceMapViewportSchema, type ResourceMapCell } from '@patchwork/shared';
 import { lookupPostalArea, lookupCountyArea } from '@patchwork/at-lexicons';
 import { z, ZodError } from 'zod';
 import type { Pool, QueryResultRow } from 'pg';
@@ -6,7 +6,6 @@ import { computeDiscoveryRank, validateAidFeedQueryInput, validateAidQueryInput,
 import type { ApiRouteResult } from './query-service.js';
 
 export const discoveryDataset = (params: URLSearchParams) => z.enum(['all', 'community', 'demo']).parse(params.get('dataset') ?? 'all');
-const programAcronyms = new Set(['ssi', 'ssdi', 'ssa', 'snap', 'tanf', 'wic', 'liheap', 'va']);
 const number = (params: URLSearchParams, key: string) => params.has(key) && params.get(key)!.trim() ? Number(params.get(key)) : undefined;
 const queryInput = (params: URLSearchParams) => ({
     latitude: number(params, 'latitude'), longitude: number(params, 'longitude'), radiusKm: number(params, 'radiusKm'),
@@ -60,13 +59,6 @@ export async function readProjectionPage<T extends QueryResultRow>(pool: Pick<Po
             where.push(`p.uri IN (SELECT listing.resource_uri FROM public_resource_listings listing WHERE listing.listed
                 AND listing.source_snapshot->>'sourceId' = ANY(${bind(evidence.sourceIds)}::text[]) ${phrase})`);
         }
-        // Match each word in any order, including partial names, addresses and service descriptions.
-        for (const word of input.searchText?.toLowerCase().split(/\s+/).filter(Boolean) ?? []) {
-            // SSI must not match the middle of "assistance"; keep partial matching for ordinary words.
-            where.push(programAcronyms.has(word)
-                ? `p.searchable_text ~ ${bind(`\\m${word}\\M`)}`
-                : `strpos(p.searchable_text, ${bind(word)}) > 0`);
-        }
     } else if (input.searchText) where.push(`strpos(p.searchable_text, ${bind(input.searchText.toLowerCase())}) > 0`);
     if (input.freshnessHours) where.push(`p.record_updated_at >= ${nowParam}::timestamptz - ${bind(input.freshnessHours)}::double precision * INTERVAL '1 hour'`);
     if (viewerDid) {
@@ -82,6 +74,12 @@ export async function readProjectionPage<T extends QueryResultRow>(pool: Pick<Po
         where.push(`p.latitude BETWEEN ${bind(input.latitude! - input.radiusKm! / 111)}::double precision AND ${bind(input.latitude! + input.radiusKm! / 111)}::double precision`);
         // Haversine, clamped for floating-point noise at antipodes and across the dateline.
         distance = `6371 * 2 * asin(sqrt(least(1.0, greatest(0.0, power(sin(radians(p.latitude - ${lat}::double precision) / 2), 2) + cos(radians(${lat}::double precision)) * cos(radians(p.latitude)) * power(sin(radians(p.longitude - ${lng}::double precision) / 2), 2)))))`;
+    }
+    // Last, so that a nearby search reads the text of nearby resources only.
+    if (kind === 'directory') for (const term of input.searchText ? directorySearchTerms(input.searchText) : []) {
+        where.push('text' in term
+            ? `strpos(p.searchable_text, ${bind(term.text)}) > 0`
+            : `p.search_words LIKE ANY(${bind(term.wordStarts.map(start => `% ${start}%`))}::text[])`);
     }
     const table = kind === 'directory' ? `(SELECT base.*, coalesce(e.latitude,base.latitude) AS search_latitude,
         coalesce(e.longitude,base.longitude) AS search_longitude FROM indexer_directory_resource_projections base

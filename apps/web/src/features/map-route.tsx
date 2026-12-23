@@ -199,8 +199,9 @@ export const MapRoute = ({
         [mapCards, discoveryState],
     );
     const mapResourceView = useMemo(
-        () => buildResourceOverlayViewModel(resourceCards, discoveryState),
-        [discoveryState, resourceCards],
+        // The API has already matched the words, including text these cards do not carry.
+        () => buildResourceOverlayViewModel(resourceCards, fixtureMode ? discoveryState : { ...discoveryState, text: undefined }),
+        [discoveryState, fixtureMode, resourceCards],
     );
     const activeArea =
         focusedArea ??

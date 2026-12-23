@@ -1,4 +1,5 @@
 import { resourceServices, resourcePrograms, categoryServices } from './resource-services.js';
+import { matchesDirectorySearch } from './search-words.js';
 import { z } from 'zod';
 import { aidPostTypeValues, type AidPostRecord, type AidPostType } from '@patchwork/at-lexicons';
 import {
@@ -330,7 +331,7 @@ export class DiscoveryIndexStore {
 
             if (
                 input.searchText &&
-                !input.searchText.toLowerCase().split(/\s+/).filter(Boolean).every(word => record.searchableText.includes(word))
+                !matchesDirectorySearch(record.searchableText, input.searchText)
             ) {
                 return false;
             }
