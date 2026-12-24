@@ -106,15 +106,27 @@ idempotency key.
 
 ## Chat
 
-An active connection and an inbox item about one of its messages open the
-conversation. Group and join-request conversations are not in the app yet;
-`ChatTarget` is where another way to choose a conversation goes.
+There are three kinds of conversation, on one screen:
+
+| Kind | Opened from | Who can read it |
+| --- | --- | --- |
+| Accepted connection | the connection in the inbox | the two people |
+| Group room | the room in "Groups" | every member, including people who join later |
+| Request to join a group | the applicant's own request, or the group's list of requests | the applicant, the owner and the moderators |
+
+An inbox item about a message opens all three. `ChatTarget` says which conversation
+to open, and `ChatKind` lists the kinds the app knows. It opens no other kind.
+
+A shared conversation names the author of each message. "Read by everyone" appears
+when everyone the message was delivered to has read it. The conversation about a
+request ends when the request is approved, declined or withdrawn, or expires.
 
 Messages are in memory only while their screen is up. The window is protected from
 screenshots and the recent-apps preview for that time. The server checks access on
-every request. When it refuses one because the connection ended, someone blocked the
-other, or an account was closed or is under review, the messages and the unsent text
-go at once and the screen says only that the conversation is not available. When the
+every request. When it refuses one, the messages and the unsent text go at once and
+the screen says only that the conversation is not available. The reason can be an
+ended connection, a decided request, a closed room or group, a lost role or
+membership, a block, or an account that was closed or is under review. When the
 server cannot be reached, the messages stay and the screen says that they may be out
 of date.
 
@@ -266,6 +278,26 @@ A saved search keeps a ZIP, or a point rounded to about 1 km: a county's, or, as
 the web, the approximate position the person searched near, which the screen says
 before they save. A search around a saved point is never cached on the phone. The
 app sends no phone notification for alerts yet (#295).
+
+## Reports, blocks and restricted states
+
+`safety/` holds one report dialog and one block dialog, shown by `SafetyHost` in
+the shell. A screen adds `RecordSafety(uri)`, `ReportButton(uri)` or
+`BlockButton(did, name)`.
+
+- What a member writes in a report stays in memory. It is cleared when they
+  close the report, after it was sent, and at sign-out.
+- A block replaces the `Member`, which clears every member screen. A block
+  without an answer does the same, because it may stand, and its key is kept for
+  the retry. Put a view model in `member.kept` only when it must outlive this.
+- The server cannot list blocks or undo one. The Safety screen says so.
+- `GET /status` tells whether changes are paused. The app asks when it comes to
+  the front and after a change is refused for that reason. A pause ends on screen
+  only when the server says so.
+- When the policies need new consent, the member screens are cleared until the
+  person accepts them.
+- The server tells a member that their account is limited or under review only by
+  refusing an action, and today only in groups.
 
 ## Adding a screen for members
 

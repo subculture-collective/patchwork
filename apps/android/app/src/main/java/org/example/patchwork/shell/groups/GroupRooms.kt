@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.chat.ChatTarget
 import org.example.patchwork.shell.ui.ChoiceMenu
 
 /*
@@ -49,7 +50,7 @@ internal fun NewGroup(state: GroupsState, actions: GroupsActions) {
 
 /** The rooms of the open group and their state. */
 @Composable
-internal fun Rooms(group: Group, state: GroupsState, actions: GroupsActions) {
+internal fun Rooms(group: Group, state: GroupsState, actions: GroupsActions, chat: (ChatTarget) -> Unit) {
     var closing by remember(group.id) { mutableStateOf<String?>(null) }
     Heading(R.string.groups_rooms)
     group.rooms.forEach { room ->
@@ -58,6 +59,12 @@ internal fun Rooms(group: Group, state: GroupsState, actions: GroupsActions) {
                 if (room.linked) stringResource(R.string.groups_linked) else null,
                 if (room.status != "active") stringResource(statusText(room.status)) else null)
             Text((listOf(room.name) + notes).joinToString(" · "))
+            if (group.status == "active" && room.status == "active") {
+                OutlinedButton(onClick = { chat(ChatTarget.Room(room.id)) }, enabled = !state.busy,
+                    modifier = Modifier.testTag("groups.chat.${room.id}")) {
+                    Text(stringResource(R.string.chat_open_room, room.name))
+                }
+            }
             if (group.canModerate && room.status == "active") {
                 OutlinedButton(onClick = { closing = room.id }, enabled = !state.busy,
                     modifier = Modifier.testTag("groups.closeRoom.${room.id}")) {

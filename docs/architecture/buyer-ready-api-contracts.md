@@ -87,6 +87,10 @@ adding another event or notification.
 
 Exact-location signaling contains authorization/session and encrypted signaling
 material only. Exact latitude/longitude is never an accepted server field.
+When a [relay](../operations/location-relay.md) is configured, the `session` in the
+consent and session answers also has `iceServers` and `iceTransportPolicy: "relay"`,
+with credentials for the calling participant only. Without a relay, `/location/consent`
+answers a bearer session with `503 LOCATION_RELAY_UNAVAILABLE` and stores nothing.
 
 ## Safety and operator routes
 

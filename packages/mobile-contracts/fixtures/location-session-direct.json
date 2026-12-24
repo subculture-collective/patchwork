@@ -1,0 +1,20 @@
+{
+  "connectionId": "81111111-1111-4111-8111-111111111111",
+  "consent": {
+    "actorConsented": true,
+    "peerConsented": true,
+    "freshForSeconds": 120
+  },
+  "session": {
+    "id": "83111111-1111-4111-8111-111111111111",
+    "status": "pending",
+    "role": "offerer",
+    "singleUse": true,
+    "issuedAt": "2026-12-24T12:00:00.000Z",
+    "expiresAt": "2026-12-24T12:05:00.000Z",
+    "participantProof": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "expectedPeerProof": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+    "signals": []
+  },
+  "serverTime": "2026-12-24T12:00:00.000Z"
+}

@@ -29,6 +29,8 @@ import org.example.patchwork.shell.offers.OffersApi
 import org.example.patchwork.shell.offers.offersScreen
 import org.example.patchwork.shell.outcomes.OutcomeSection
 import org.example.patchwork.shell.posting.myPostsScreen
+import org.example.patchwork.shell.safety.BlockButton
+import org.example.patchwork.shell.safety.ReportButton
 import org.example.patchwork.shell.scheduling.SchedulingSection
 import org.example.patchwork.shell.ui.CheckRow
 import org.example.patchwork.shell.ui.displayTime
@@ -176,6 +178,8 @@ private fun Arrangement(connection: Connection, state: InboxState, data: Inbox, 
         else -> Text(stringResource(R.string.inbox_unknown), Modifier.testTag("inbox.unknown"))
     }
     SchedulingSection(connection.id, connection.active, data)
+    if (!connection.ownPost) ReportButton(connection.uri)
+    BlockButton(connection.counterpart, data.name(connection.counterpart))
     val step = confirming?.takeIf { connection.active } ?: return
     val complete = step == Step.COMPLETE
     val yes = if (complete) R.string.inbox_complete else R.string.inbox_cancel

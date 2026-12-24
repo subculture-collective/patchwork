@@ -228,6 +228,51 @@ describe('ephemeral exact-location signaling boundary', () => {
         expect(durableLocationSchema.rows).toEqual([]);
     });
 
+    it('gives relay credentials only to authorized participants and keeps them out of the database', async () => {
+        const consent = { connectionId, consent: true };
+        const now = new Date('2026-07-28T12:01:00.000Z');
+        const withoutRelay = new ExactLocationSignalService(pool);
+        await expect(
+            withoutRelay.consent(outsiderDid, consent, now, true),
+        ).rejects.toMatchObject({ code: 'LOCATION_CONNECTION_FORBIDDEN' });
+        await expect(
+            withoutRelay.consent(requesterDid, consent, now, true),
+        ).rejects.toMatchObject({
+            statusCode: 503,
+            code: 'LOCATION_RELAY_UNAVAILABLE',
+        });
+        await expect(
+            withoutRelay.consent(helperDid, consent, now),
+        ).resolves.toMatchObject({
+            consent: { peerConsented: false },
+            session: null,
+        });
+
+        const relay = {
+            urls: ['turn:relay.example.org:3478'],
+            secret: 'fictional-relay-secret-for-tests-only',
+        };
+        const service = new ExactLocationSignalService(pool, () => false, relay);
+        await service.consent(requesterDid, consent, now, true);
+        await expect(
+            service.consent(helperDid, consent, now, true),
+        ).resolves.toMatchObject({
+            session: {
+                iceServers: [{ urls: relay.urls }],
+                iceTransportPolicy: 'relay',
+            },
+        });
+        // The credentials live in this service's memory and nowhere else.
+        await expect(
+            new ExactLocationSignalService(pool, () => false, relay).state(
+                requesterDid,
+                connectionId,
+                0,
+                now,
+            ),
+        ).resolves.toMatchObject({ session: null });
+    });
+
     it('fails closed on maintenance, blocks, inactive connections, revocation, and expiry', async () => {
         const maintenance = new ExactLocationSignalService(pool, () => true);
         await expect(

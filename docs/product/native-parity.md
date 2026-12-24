@@ -49,16 +49,16 @@ check that on real phones before a store release.
 | Join and leave groups | /groups | /groups /groups/details /groups/join-requests /groups/join-decisions /groups/invitation-responses /groups/departures | #269 | done: GroupsPanel.kt, GroupsJourneyTest.kt | |
 | Manage members, invitations and ownership | /groups | /groups/invitations /groups/invitation-revocations /groups/join-decisions /groups/member-removals /groups/role-changes /groups/ownership-transfers /identity/resolve | #273 | done: GroupAdmin.kt, GroupAdminJourneyTest.kt | |
 | Create groups, rooms and linked requests | /groups | /groups /groups/rooms /groups/room-closures /groups/closures /groups/linkable-requests | #278 | done: GroupRooms.kt, GroupRoomsJourneyTest.kt | |
-| Group and join-request chat | /groups /chat | /chat/conversations /chat/messages | #281 | #283 | |
+| Group and join-request chat | /groups /chat | /chat/conversations /chat/messages | #281 | done: ChatPanel.kt, GroupChatJourneyTest.kt | |
 | **Account and safety** | | | | | |
-| Sign in and accept the policies | /login /auth/callback | /auth/native/start /auth/native/exchange /auth/session /auth/refresh /account/onboarding /account/consent | #257 | done: AuthPanel.kt, AuthJourneyTest.kt | |
+| Sign in and accept the policies | /login /auth/callback | /auth/native/start /auth/native/exchange /auth/session /auth/refresh /account/onboarding /account/consent | done: AuthSections.swift, AuthJourneyTests.swift | done: AuthPanel.kt, AuthJourneyTest.kt | |
 | Create an account | /signup | /auth/signup | #304 | done: SignupPanel.kt, SignupJourneyTest.kt | An invitation link is pasted into the form. Links open on the web |
 | Preferences | /settings | /account/preferences | #264 | done: PreferencesPanel.kt, ProfileJourneyTest.kt | |
 | English and Spanish | — | — | done: SettingsView.swift, LocalizationTests.swift | done: MainActivity.kt, LocalizationTest.kt | |
 | Export, deactivate and delete an account | /settings /account/delete | /account/export /account/deactivate /account/delete | #302 | done: AccountPrivacyPanel.kt, AccountPrivacyJourneyTest.kt | |
 | Notification list, channels and email | /notifications | /notifications /notifications/read /notifications/read-all /notifications/archive /notifications/channels /notifications/email /notifications/email/confirm | #300 | #301 | |
 | Push notifications | /notifications | /notifications/push /notifications/installations | #300 | #301 | Browsers use the first path. The apps register phones on the second (#291). Sending: #294 and #295 |
-| Report, block and restricted states | /feed /settings | /reports /blocks /status /maintenance | #284 | #287 | |
+| Report, block and restricted states | /feed /settings | /reports /blocks /status /maintenance | #284 | done: SafetyPanel.kt, SafetyJourneyTest.kt | The server has no route to list blocks or undo one, so neither the web nor Android offers it. Android says so (#577). A person is reported through a post, a profile or a chat message, not as an account |
 | Private files | /chat /verification | /attachments /attachments/uploads /attachments/uploads/:attachmentId /attachments/:attachmentId /attachments/access /attachments/content/:attachmentId | #280 | done: AttachmentsPanel.kt, AttachmentsJourneyTest.kt | Files of the member's own posts. Evidence for verification, with the camera, is in VerificationPanel.kt. Chat: #277 |
 | **Organizations** | | | | | |
 | Create organizations and manage members | /organizations | /organizations /organizations/profile /organizations/mine /organizations/audit /organizations/invitations /organizations/members /organizations/members/role /organization-invitations /organization-invitations/accept | #465 | done: OrganizationsPanel.kt, OrganizationsJourneyTest.kt | The web shows no audit or invitation list and offers no way to leave, so Android has none of these |

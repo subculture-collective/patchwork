@@ -1,24 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "account.signInUnavailable" : {
-      "comment" : "Shown in the Account tab until the app can sign people in.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Signing in is not available in this version yet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta versión todavía no permite iniciar sesión."
-          }
-        }
-      }
-    },
     "account.title" : {
       "comment" : "Tab and screen title for the person's own account.",
       "extractionState" : "manual",
@@ -55,6 +37,510 @@
         }
       },
       "shouldTranslate" : false
+    },
+    "auth.cancelled" : {
+      "comment" : "The person closed the provider's page before signing in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in cancelled."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio de sesión cancelado."
+          }
+        }
+      }
+    },
+    "auth.deactivated" : {
+      "comment" : "The server refused the session or sign-in because the account is deactivated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Patchwork account is deactivated."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta de Patchwork está desactivada."
+          }
+        }
+      }
+    },
+    "auth.expired" : {
+      "comment" : "The session ran out or was ended elsewhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your session has ended. Sign in again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu sesión ha terminado. Inicia sesión de nuevo."
+          }
+        }
+      }
+    },
+    "auth.failed" : {
+      "comment" : "Sign-in failed for another reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in could not be completed. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo completar el inicio de sesión. Comprueba tu conexión y vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "auth.handle" : {
+      "comment" : "Label of the field for the person's AT Protocol handle, for example name.example.com.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AT Protocol handle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identificador de AT Protocol"
+          }
+        }
+      }
+    },
+    "auth.interrupted" : {
+      "comment" : "The provider's page did not return a valid answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This sign-in was interrupted or is no longer valid. Start again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este inicio de sesión se interrumpió o ya no es válido. Vuelve a empezar."
+          }
+        }
+      }
+    },
+    "auth.invalidHandle" : {
+      "comment" : "The handle is empty or too long.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid AT Protocol handle."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce un identificador válido de AT Protocol."
+          }
+        }
+      }
+    },
+    "auth.loading" : {
+      "comment" : "Shown while the app checks the stored session.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking your session…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando tu sesión…"
+          }
+        }
+      }
+    },
+    "auth.localLogout" : {
+      "comment" : "Signed out on the phone, but the server did not confirm that it ended the session.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed out on this device. Server revocation could not be confirmed; the previous session expires within one hour."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se cerró la sesión en este dispositivo. No se pudo confirmar la revocación en el servidor; la sesión anterior caduca en una hora como máximo."
+          }
+        }
+      }
+    },
+    "auth.policyUnavailable" : {
+      "comment" : "The server requires a policy document that this version of the app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These policies need a newer app. Update before accepting."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas políticas requieren una versión más reciente de la aplicación. Actualízala antes de aceptar."
+          }
+        }
+      }
+    },
+    "auth.refresh" : {
+      "comment" : "Button that checks the session with the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check session again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar sesión de nuevo"
+          }
+        }
+      }
+    },
+    "auth.sessionUnavailable" : {
+      "comment" : "A session is stored, but the app could not check it, for example without a connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your saved session cannot be checked. Protected actions are unavailable until it is verified."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede comprobar tu sesión guardada. Las acciones protegidas no están disponibles hasta que se verifique."
+          }
+        }
+      }
+    },
+    "auth.signIn" : {
+      "comment" : "Button that opens the sign-in provider's own page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with your provider"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sesión con tu proveedor"
+          }
+        }
+      }
+    },
+    "auth.signOut" : {
+      "comment" : "Button that signs out, also used to change to another account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out or change account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar sesión o cambiar de cuenta"
+          }
+        }
+      }
+    },
+    "auth.signedIn %@" : {
+      "comment" : "Who is signed in. The argument is the person's handle or account identifier.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed in as %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesión iniciada como %1$@"
+          }
+        }
+      }
+    },
+    "auth.storageUnavailable" : {
+      "comment" : "The phone's Keychain refused to store the new session.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protected session storage is unavailable. Sign-in was stopped."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El almacenamiento protegido de la sesión no está disponible. Se detuvo el inicio de sesión."
+          }
+        }
+      }
+    },
+    "auth.unavailable" : {
+      "comment" : "The server has native sign-in switched off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Native sign-in is not configured for this environment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio de sesión nativo no está configurado para este entorno."
+          }
+        }
+      }
+    },
+    "auth.waiting" : {
+      "comment" : "Shown behind the sign-in provider's page while it is open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish signing in with your provider."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina de iniciar sesión con tu proveedor."
+          }
+        }
+      }
+    },
+    "consent.accept %@" : {
+      "comment" : "Switch that accepts one policy. The argument is the name of the policy, from the consent.* names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I accept the %1$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acepto: %1$@."
+          }
+        }
+      }
+    },
+    "consent.age" : {
+      "comment" : "Switch with which the person confirms their age.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I confirm that I am at least 18 years old."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmo que tengo al menos 18 años."
+          }
+        }
+      }
+    },
+    "consent.continue" : {
+      "comment" : "Button that sends the acceptance.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept and continue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar y continuar"
+          }
+        }
+      }
+    },
+    "consent.guidelines" : {
+      "comment" : "Policy name, used inside consent.accept.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Community Guidelines"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normas de la comunidad"
+          }
+        }
+      }
+    },
+    "consent.location" : {
+      "comment" : "Policy name, used inside consent.accept.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location-sharing consent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consentimiento para compartir ubicación"
+          }
+        }
+      }
+    },
+    "consent.privacy" : {
+      "comment" : "Policy name, used inside consent.accept.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Notice"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviso de privacidad"
+          }
+        }
+      }
+    },
+    "consent.synthetic" : {
+      "comment" : "Policy name, used inside consent.accept.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synthetic-data disclosure"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Divulgación de datos sintéticos"
+          }
+        }
+      }
+    },
+    "consent.terms" : {
+      "comment" : "Policy name, used inside consent.accept.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms of Use"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Términos de uso"
+          }
+        }
+      }
+    },
+    "consent.title" : {
+      "comment" : "Heading above the list of policies to accept.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review current policies"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar las políticas vigentes"
+          }
+        }
+      }
+    },
+    "consent.version %@" : {
+      "comment" : "Note below the policies. The argument is the policy version, a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %1$@. Material changes require a new acceptance before protected actions are available."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión %1$@. Los cambios sustanciales requieren una nueva aceptación antes de habilitar acciones protegidas."
+          }
+        }
+      }
     },
     "discovery.resultCount %lld" : {
       "comment" : "Count of results after discovery filters.",
@@ -100,6 +586,60 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "member.failed" : {
+      "comment" : "A change failed for a reason the app has no text for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork could not finish that. What you entered may still be fine. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no pudo completar eso. Puede que lo que escribiste esté bien. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "member.maintenance" : {
+      "comment" : "The server is in maintenance.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork is down for maintenance. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork está en mantenimiento. Vuelve a intentarlo más tarde."
+          }
+        }
+      }
+    },
+    "member.offline" : {
+      "comment" : "A request could not reach the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not reach Patchwork. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo conectar con Patchwork. Revisa tu conexión y vuelve a intentarlo."
           }
         }
       }

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -45,6 +46,27 @@ describe('MaintenanceModeService', () => {
         }
         expect((await service.refresh()).active).toBe(false);
         expect((await pool.query('SELECT * FROM platform_maintenance_audit')).rowCount).toBe(0);
+    });
+
+    it('reports a pause to the mobile app as the shared fixtures say', async () => {
+        const fixture = (name: string) => JSON.parse(readFileSync(new URL(
+            `../../../packages/mobile-contracts/fixtures/service-status-${name}.json`, import.meta.url,
+        ), 'utf8')).maintenance;
+        const service = new MaintenanceModeService(pool);
+        expect(service.status()).toEqual(fixture('running'));
+        await service.ensureReady();
+        const paused = fixture('paused');
+        const client = await pool.connect();
+        try {
+            await client.query('BEGIN');
+            const declared = await service.declare('did:plc:moderator', {
+                reasonCodes: paused.reasonCodes, publicMessage: paused.publicMessage,
+            }, 'mobile-pause', new Date(paused.activatedAt), client);
+            expect({ ...declared, environmentOverride: false }).toEqual(paused);
+        } finally {
+            await client.query('ROLLBACK');
+            client.release();
+        }
     });
 
     it('durably declares and audibly resumes read-only mode across service restarts', async () => {
