@@ -6,11 +6,16 @@ struct ResourceClaim: Decodable, Equatable, Identifiable {
     let id, resourceURI, organizationID, organizationName, applicant, status: String
     /// Why a reviewer decided as they did.
     let reason: String?
+    /// Whether this person is an owner or admin of the claiming organization.
+    let canEdit: Bool?
+
+    /// An approved claim lets them edit the listing. The server also wants the organization verified.
+    var mayEdit: Bool { status == "approved" && canEdit == true }
 
     enum CodingKeys: String, CodingKey {
         case id = "claim_id", resourceURI = "resource_uri", organizationID = "organization_id"
         case organizationName = "organization_name", applicant = "applicant_did", status
-        case reason = "decision_reason"
+        case reason = "decision_reason", canEdit = "can_edit"
     }
 }
 

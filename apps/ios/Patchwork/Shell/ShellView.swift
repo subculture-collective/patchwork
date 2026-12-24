@@ -35,6 +35,7 @@ struct ShellView: View {
                 .tabItem { Label("shell.settings", systemImage: "gearshape") }
                 .tag(Page.settings)
         }
+        .listingEditorHost()
         .tint(Color("PatchworkAccent"))
         .environment(\.locale, AppLanguage.locale(for: language, available: languages, device: device))
         // What one person opened is not left for the next.

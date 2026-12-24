@@ -10019,6 +10019,762 @@
         }
       }
     },
+    "listingEditor.address" : {
+      "comment" : "The editor has no address field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The address is not changed here. Public addresses remain subject to location review."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección no se cambia aquí. Las direcciones públicas requieren revisión de ubicación."
+          }
+        }
+      }
+    },
+    "listingEditor.cancel" : {
+      "comment" : "Leaves the editor when there are unsaved changes, after asking.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        }
+      }
+    },
+    "listingEditor.claimRequired" : {
+      "comment" : "Refusal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An approved claim is required to edit this listing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se necesita una solicitud aprobada para editar este recurso."
+          }
+        }
+      }
+    },
+    "listingEditor.close" : {
+      "comment" : "Leaves the editor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar"
+          }
+        }
+      }
+    },
+    "listingEditor.compare" : {
+      "comment" : "Reads the published listing after a conflict.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show what is published now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver lo publicado ahora"
+          }
+        }
+      }
+    },
+    "listingEditor.conflict" : {
+      "comment" : "The save was refused because the listing changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This listing changed after you opened it. Your text is still here and has not been saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recurso cambió después de que lo abriste. Tu texto sigue aquí y no se ha guardado."
+          }
+        }
+      }
+    },
+    "listingEditor.conflictOther" : {
+      "comment" : "A conflict where no edited field differs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The details on this form did not change. Something else about the listing did."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos de este formulario no cambiaron. Cambió otra cosa del recurso."
+          }
+        }
+      }
+    },
+    "listingEditor.discard" : {
+      "comment" : "Confirms dropping typed text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard changes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar cambios"
+          }
+        }
+      }
+    },
+    "listingEditor.discardClose" : {
+      "comment" : "Asked before closing with unsaved changes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you typed has not been saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que escribiste no se ha guardado."
+          }
+        }
+      }
+    },
+    "listingEditor.discardReload" : {
+      "comment" : "Asked before replacing typed text with the published text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you typed will be replaced with what is published now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que escribiste se sustituirá por lo publicado ahora."
+          }
+        }
+      }
+    },
+    "listingEditor.discardTitle" : {
+      "comment" : "Title of the confirmation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard your changes?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Descartar tus cambios?"
+          }
+        }
+      }
+    },
+    "listingEditor.edit" : {
+      "comment" : "Button and title of the listing editor.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit listing details"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar datos del recurso"
+          }
+        }
+      }
+    },
+    "listingEditor.gone" : {
+      "comment" : "The listing does not exist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This listing is no longer available."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recurso ya no está disponible."
+          }
+        }
+      }
+    },
+    "listingEditor.hours" : {
+      "comment" : "Field label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usual hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horario habitual"
+          }
+        }
+      }
+    },
+    "listingEditor.keep" : {
+      "comment" : "Keeps typed text after a conflict.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep my changes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar mis cambios"
+          }
+        }
+      }
+    },
+    "listingEditor.keepEditing" : {
+      "comment" : "Goes back to the form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep editing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir editando"
+          }
+        }
+      }
+    },
+    "listingEditor.keepHelp" : {
+      "comment" : "Explains keeping changes after a conflict.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you keep your changes, fields you did not edit take the published text. Check them, then save."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si conservas tus cambios, los campos que no editaste toman el texto publicado. Revísalos y guarda."
+          }
+        }
+      }
+    },
+    "listingEditor.loadFailed" : {
+      "comment" : "The editor could not read the listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The listing could not be loaded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar el recurso."
+          }
+        }
+      }
+    },
+    "listingEditor.loading" : {
+      "comment" : "Shown while the listing is read for editing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading the listing…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando el recurso…"
+          }
+        }
+      }
+    },
+    "listingEditor.managerRequired" : {
+      "comment" : "Refusal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only an owner or admin of the organization that holds this listing can edit it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo quien es propietario o administrador de la organización que tiene este recurso puede editarlo."
+          }
+        }
+      }
+    },
+    "listingEditor.missing" : {
+      "comment" : "A required field is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill this in before saving."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa este campo antes de guardar."
+          }
+        }
+      }
+    },
+    "listingEditor.name" : {
+      "comment" : "Field label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre"
+          }
+        }
+      }
+    },
+    "listingEditor.notALink" : {
+      "comment" : "The website is not a web address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a web address that starts with http:// or https://."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe una dirección web que empiece por http:// o https://."
+          }
+        }
+      }
+    },
+    "listingEditor.nothing" : {
+      "comment" : "A field with no text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada"
+          }
+        }
+      }
+    },
+    "listingEditor.onForm %@" : {
+      "comment" : "The typed text of a field that differs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this form: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En este formulario: %1$@"
+          }
+        }
+      }
+    },
+    "listingEditor.optional %lld" : {
+      "comment" : "Help under a field. The number is the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional, up to %1$lld characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional, hasta %1$lld caracteres."
+          }
+        }
+      }
+    },
+    "listingEditor.phone" : {
+      "comment" : "Field label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public phone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teléfono público"
+          }
+        }
+      }
+    },
+    "listingEditor.publishedNow %@" : {
+      "comment" : "The published text of a field that differs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Published now: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publicado ahora: %1$@"
+          }
+        }
+      }
+    },
+    "listingEditor.rejected" : {
+      "comment" : "The server refused the input without naming a field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server could not save these details. Check each field and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no pudo guardar estos datos. Revisa cada campo e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "listingEditor.reload" : {
+      "comment" : "Takes the published listing after a conflict.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard my changes and reload"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar mis cambios y recargar"
+          }
+        }
+      }
+    },
+    "listingEditor.required %lld" : {
+      "comment" : "Help under a field. The number is the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required, up to %1$lld characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obligatorio, hasta %1$lld caracteres."
+          }
+        }
+      }
+    },
+    "listingEditor.requirements" : {
+      "comment" : "Field label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access and service requirements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requisitos de acceso y servicio"
+          }
+        }
+      }
+    },
+    "listingEditor.retry" : {
+      "comment" : "Reads the listing again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intentar de nuevo"
+          }
+        }
+      }
+    },
+    "listingEditor.save" : {
+      "comment" : "Button that publishes the changes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save listing details"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar datos del recurso"
+          }
+        }
+      }
+    },
+    "listingEditor.saving" : {
+      "comment" : "The button while the change is sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando…"
+          }
+        }
+      }
+    },
+    "listingEditor.tooLong %lld" : {
+      "comment" : "A field is over its limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %1$lld characters or fewer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa %1$lld caracteres como máximo."
+          }
+        }
+      }
+    },
+    "listingEditor.unconfirmed" : {
+      "comment" : "No usable answer to a save.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server did not confirm the change. It may or may not have been made. Your text is still here; saving again will not apply it twice. Nothing is saved to send later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no confirmó el cambio. Puede que se haya hecho o no. Tu texto sigue aquí; guardar de nuevo no lo aplicará dos veces. No se guarda nada para enviarlo más tarde."
+          }
+        }
+      }
+    },
+    "listingEditor.updated" : {
+      "comment" : "The change was accepted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listing updated. The imported source remains recorded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurso actualizado. Se conserva la fuente importada."
+          }
+        }
+      }
+    },
+    "listingEditor.updatedDiffers" : {
+      "comment" : "The change was accepted, and the listing read back differs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your change was accepted, but what is published now differs from what you sent. The form shows the published text."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se aceptó tu cambio, pero lo publicado ahora difiere de lo que enviaste. El formulario muestra el texto publicado."
+          }
+        }
+      }
+    },
+    "listingEditor.verificationRequired" : {
+      "comment" : "Refusal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renew your organization’s verification before editing this listing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renueva la verificación de tu organización antes de editar este recurso."
+          }
+        }
+      }
+    },
+    "listingEditor.website" : {
+      "comment" : "Field label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Official website"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitio web oficial"
+          }
+        }
+      }
+    },
+    "listingEditor.websiteHelp" : {
+      "comment" : "Help under the website field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required. Starts with http:// or https://."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obligatorio. Empieza por http:// o https://."
+          }
+        }
+      }
+    },
     "map.boundariesFailed" : {
       "comment" : "The outlines of states, counties or ZIP areas did not load.",
       "extractionState" : "manual",

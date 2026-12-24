@@ -8,9 +8,12 @@ struct StewardshipView: View {
     /// Moves on when the screen is read again, so that a date that passed reads as due.
     @State private var now = Date()
     @Environment(\.locale) private var locale
+    @Environment(ListingEditing.self) private var editing
+    private let member: Member
     private let repository = DiscoveryRepository.forThisApp()
 
     init(member: Member) {
+        self.member = member
         _model = State(initialValue: StewardshipModel(member: member))
     }
 
@@ -36,6 +39,8 @@ struct StewardshipView: View {
         // Once, so that coming back does not erase what the last request said.
         .task { if model.organizations == nil { await model.reload() } }
         .onChange(of: model.busy) { now = Date() }
+        // A refused save can mean that the role changed.
+        .onChange(of: editing.changes) { Task { await model.reload() } }
         .alert(Text("stewardship.confirmTitle"), isPresented: confirming, presenting: asking) { item in
             Button("stewardship.reconfirm") { Task { await model.reconfirm(item) } }
             Button("stewardship.cancel", role: .cancel) {}
@@ -183,6 +188,10 @@ struct StewardshipView: View {
             if claims.isEmpty { Text("stewardship.claimsEmpty").accessibilityIdentifier("claim.empty") }
             ForEach(claims) { claim in
                 ClaimSummary(claim: claim)
+                if claim.mayEdit {
+                    Button("listingEditor.edit") { editing.open(claim.resourceURI, member: member) }
+                        .accessibilityIdentifier("claim.edit.\(claim.id)")
+                }
                 NavigationLink("stewardship.viewResource") {
                     ResourceListingView(uri: claim.resourceURI, dataset: .all, repository: repository)
                 }

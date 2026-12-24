@@ -23,7 +23,7 @@ final class ClaimModel {
     var evidence = ""
     /// The session this belongs to. Another one gets its own model.
     let member: Member
-    private let uri: String
+    let uri: String
     /// The last thing sent, so that sending it again carries the same key.
     @ObservationIgnored private var attempt: (organizationID: String, evidence: String, key: String)?
     private let api: StewardshipAPI

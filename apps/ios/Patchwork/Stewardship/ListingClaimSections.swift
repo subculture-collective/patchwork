@@ -24,6 +24,7 @@ struct ListingClaimSections: View {
 private struct ClaimRows: View {
     let status: String
     @Bindable var model: ClaimModel
+    @Environment(ListingEditing.self) private var editing
 
     var body: some View {
         if let notice = model.notice {
@@ -40,6 +41,10 @@ private struct ClaimRows: View {
                     Text("stewardship.taken").accessibilityIdentifier("claim.taken")
                 }
                 Text("stewardship.manageHint")
+                if claims.contains(where: \.mayEdit) {
+                    Button("listingEditor.edit") { editing.open(model.uri, member: model.member) }
+                        .accessibilityIdentifier("claim.edit")
+                }
             } else if status == "unclaimed" && !model.taken {
                 if model.formOpen {
                     form

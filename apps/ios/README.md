@@ -51,7 +51,12 @@ and shows the person's own claim with the reviewer's reason. The Account tab's
 Listings and claims lists what an organization looks after and when each must be
 reconfirmed, reconfirms them and, for owners and admins, assigns them. The
 evidence in a claim is held only until it is sent: the app does not read it back.
-Editing a listing is on the web.
+Owners and admins edit a claimed listing's name, hours, requirements, website
+and phone, from the approved claim or the listing's page (#477). The editor
+covers the tabs, so only its own button leaves it, and it asks first. A save
+says when the listing was last changed: the server refuses one that is out of
+date, and the editor keeps the text and shows what is published. What is typed
+is not stored or sent later. A listing's service details are edited on the web.
 
 Browse reads the public API without a session (#260): requests, offers,
 resources, volunteers and organizations, with search, ZIP or county, category,

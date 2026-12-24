@@ -14,6 +14,7 @@ struct ResourceListingView: View {
     var searchedZip = ""
     let repository: DiscoveryRepository
     @Environment(NativeAuth.self) private var auth
+    @Environment(ListingEditing.self) private var editing
     // Not private: that would make the memberwise initializer private too.
     @State var phase = Phase.loading
     @State var attempt = 0
@@ -72,6 +73,8 @@ struct ResourceListingView: View {
             || ownClaim?.formOpen == true || ownClaim?.claims?.isEmpty == false)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: attempt) { await read() }
+        // What was saved, or refused, in the editor is read again.
+        .onChange(of: editing.changes[uri]) { attempt += 1 }
         .task { await keepTime() }
         .task(id: claimSubject) { await readClaim() }
         // A position that arrives after the screen was left is not sent.
