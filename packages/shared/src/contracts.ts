@@ -14,6 +14,9 @@ export type DomainName =
 
 export type HealthStatus = 'ok' | 'degraded' | 'not_ready';
 
+/** Set by a moderator's decision. Only an owner ever receives `suspended`. */
+export type ModerationMark = 'delisted' | 'suspended';
+
 export interface ServiceHealth {
     service: 'api' | 'indexer' | 'moderation-worker';
     status: HealthStatus;
@@ -73,6 +76,7 @@ export interface AidRecordSummary {
         finalScore: number;
     };
     recordOrigin?: 'synthetic' | 'sourced-public' | 'visitor-created';
+    moderationVisibility?: ModerationMark;
 }
 
 export interface DiscoveryMapAggregates {
@@ -135,6 +139,7 @@ export interface DirectoryRecordSummary {
     createdAt: string;
     updatedAt: string;
     recordOrigin?: 'synthetic' | 'sourced-public' | 'visitor-created';
+    moderationVisibility?: ModerationMark;
 }
 
 export interface VolunteerVerificationCheckpointState {

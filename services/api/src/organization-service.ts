@@ -10,6 +10,7 @@ import {
 } from '@patchwork/shared';
 import { z } from 'zod';
 import { PublicHttpError } from './http/error-response.js';
+import { unmarked } from './moderation-marks.js';
 
 const organizationIdSchema = z.string().uuid();
 const resourceUriSchema = z
@@ -251,6 +252,7 @@ export class OrganizationService {
                     reconfirm_due_at, created_at, updated_at
              FROM organization_resource_stewardships
              WHERE organization_id = $1 AND status = 'active'
+               AND ${unmarked('resource_uri')}
              ORDER BY resource_uri`,
             [row.organization_id],
         );

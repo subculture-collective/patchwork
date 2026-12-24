@@ -4,6 +4,7 @@ import { z, ZodError } from 'zod';
 import type { Pool, QueryResultRow } from 'pg';
 import { computeDiscoveryRank, validateAidFeedQueryInput, validateAidQueryInput, validateDirectoryQueryInput, type ApiQueryAidResponse, type ApiQueryDirectoryResponse, type DiscoveryMapAggregates } from '@patchwork/shared';
 import type { ApiRouteResult } from './query-service.js';
+import { unmarked } from './moderation-marks.js';
 
 export const discoveryDataset = (params: URLSearchParams) => z.enum(['all', 'community', 'demo']).parse(params.get('dataset') ?? 'all');
 const number = (params: URLSearchParams, key: string) => params.has(key) && params.get(key)!.trim() ? Number(params.get(key)) : undefined;
@@ -35,7 +36,8 @@ export async function readProjectionPage<T extends QueryResultRow>(pool: Pick<Po
         const postalCode = z.string().regex(/^[0-9]{5}$/).parse(params.get('postalCode'));
         where.push(`p.postal_code = ${bind(postalCode)}`);
     }
-    if (uri) where.push(`p.uri = ${bind(uri)}`);
+    // Whoever asks for one address by name settles there who may open marked content.
+    where.push(uri ? `p.uri = ${bind(uri)}` : unmarked('p.uri'));
     if (input.category) where.push(`p.category = ${bind(input.category)}`);
     if (kind !== 'directory' && 'postType' in input && input.postType) where.push(`p.post_type = ${bind(input.postType)}`);
     if (kind === 'directory' && !uri && raw.includeLibraries !== true && input.category !== 'library') where.push("p.category <> 'library'");
