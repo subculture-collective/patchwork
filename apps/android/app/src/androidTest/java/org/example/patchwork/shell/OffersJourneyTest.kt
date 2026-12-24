@@ -273,10 +273,10 @@ class OffersJourneyTest {
         // Stands in for the real screen, which needs a session. The links are the shell's own.
         compose.setContent {
             MaterialTheme {
-                PatchworkShell(emptyList()) {
+                PatchworkShell(emptyList(), homeContent = {
                     val links = LocalMemberLinks.current
                     Text(links.post ?: "none", Modifier.testTag("waiting").clickable { links.openPost(uri) })
-                }
+                })
             }
         }
         compose.onNodeWithTag("waiting").assertTextEquals("none").performClick()
