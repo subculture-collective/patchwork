@@ -252,17 +252,15 @@ private struct CorrectionFields: View {
     let disabled: Bool
 
     var body: some View {
-        PostTextField(title: label, text: $text.explanation, axis: .vertical)
+        PostTextField(title: label, identifier: identifier + ".explanation", text: $text.explanation, axis: .vertical)
             .disabled(disabled)
-            .accessibilityIdentifier(identifier + ".explanation")
         Text("corrections.explanationLimit \(CorrectionText.shortest) \(CorrectionText.longest)").font(.footnote)
             .foregroundStyle(text.explanation.isEmpty || text.explanationValid ? Color.secondary : .red)
-        PostTextField(title: "corrections.source", text: $text.source)
+        PostTextField(title: "corrections.source", identifier: identifier + ".source", text: $text.source)
             .keyboardType(.URL)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .disabled(disabled)
-            .accessibilityIdentifier(identifier + ".source")
         if !text.sourceValid {
             Text("corrections.sourceInvalid").font(.footnote).foregroundStyle(.red)
         }
