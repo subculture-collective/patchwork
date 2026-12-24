@@ -220,17 +220,15 @@ export const createPdsSignupService = ({
             }
 
             const body = await response.json() as { did?: unknown; handle?: unknown };
+            // The account server said yes, so an account may exist. A 4xx would say that it does not.
             if (
                 typeof body.did !== 'string' ||
                 !didSchema.safeParse(body.did).success ||
-                typeof body.handle !== 'string'
+                body.handle !== handle
             ) {
-                throw buildPublicError('PDS_SIGNUP_FAILED', 'Account creation failed.');
+                throw buildPublicError('PDS_UNAVAILABLE', 'The account service gave an unclear answer.', 503);
             }
-            if (body.handle !== handle) {
-                throw buildPublicError('PDS_SIGNUP_FAILED', 'Account creation failed.');
-            }
-            return { did: body.did, handle: body.handle };
+            return { did: body.did, handle };
         } catch (error) {
             if (error instanceof PublicHttpError) throw error;
             if (error instanceof Error && error.name === 'AbortError') {
