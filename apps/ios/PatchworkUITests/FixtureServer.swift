@@ -20,6 +20,12 @@ final class FixtureServer {
     private var problems: [String] = []
     private var closesPage = true
 
+    /// Answers a feature's own requests from the signed-in member. Set it before `start`.
+    var feature: ((_ method: String, _ path: String, _ body: [String: Any]) -> (Int, [String: Any])?)?
+
+    /// Signs in without the policy questions, for journeys that are about something else.
+    func skipConsent() { queue.sync { consented = true } }
+
     /// Requests that broke a rule, for example by carrying a cookie.
     var violations: [String] { queue.sync { problems } }
     var hasSession: Bool { queue.sync { session != nil } }
@@ -164,7 +170,7 @@ final class FixtureServer {
         case ("GET", "/account/onboarding"):
             return (200, ["policyVersion": "2026-07-28", "requiredDocuments": documents, "consentRequired": !consented])
         default:
-            return refusal(404, "NOT_FOUND")
+            return feature?(request.method, request.path, request.body) ?? refusal(404, "NOT_FOUND")
         }
     }
 
