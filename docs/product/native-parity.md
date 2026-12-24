@@ -41,7 +41,7 @@ check that on real phones before a store release.
 | Suggested helpers | /feed /volunteer | /coordination/matches | done: PostOffersView.swift, OffersJourneyTests.swift | done: OffersPanel.kt, OffersJourneyTest.kt | No route sends a request to a suggested volunteer, so no client can ask one directly |
 | Volunteer profile | /volunteer | /at/volunteer-profile | done: VolunteerProfileView.swift, ProfileJourneyTests.swift | done: VolunteerProfilePanel.kt, ProfileJourneyTest.kt | |
 | Inbox and accepted connections | /inbox | /inbox /inbox/read /coordination/mine /coordination/connections /identity/handles | done: InboxView.swift, InboxJourneyTests.swift | done: InboxPanel.kt, InboxJourneyTest.kt | Both apps answer and decide offers on their offers screens |
-| Agree on a time | /scheduling | /coordination/windows /coordination/window-decisions | #296 | done: SchedulingPanel.kt, SchedulingJourneyTest.kt | On Android it is part of the accepted connection in the inbox |
+| Agree on a time | /scheduling | /coordination/windows /coordination/window-decisions | done: SchedulingSection.swift, SchedulingJourneyTests.swift | done: SchedulingPanel.kt, SchedulingJourneyTest.kt | On both phones it is part of the accepted connection in the inbox |
 | Outcomes and feedback | /inbox | /outcomes /outcomes/mine | #297 | done: OutcomePanel.kt, OutcomesJourneyTest.kt | Android also shows the member what they recorded; the web page only says that it is recorded |
 | Exchange exact location | /inbox | /location/session /location/consent /location/signal /location/revoke | #286 | #289 | Transport: #285 and #288 |
 | **Chat and groups** | | | | | |

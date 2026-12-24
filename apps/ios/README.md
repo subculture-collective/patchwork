@@ -112,6 +112,15 @@ their sources (#469), with times in the place's time zone. The rules are
 eligibility answers stay in the screen's memory: they are not stored, sent or
 printed.
 
+An active connection in the inbox has its time window (#296), one for each
+connection, with the Android app's rules: propose, accept, decline, replace or
+cancel, and declining and cancelling ask first. Times are picked in the phone's
+zone and sent with their offsets and that zone's name, and a window is shown
+there and, when it differs, in the zone it was proposed in. The pickers work on
+clock readings, so a time the clocks jump over is refused on screen and one that
+happens twice has to be chosen. A change whose answer is lost repeats its key.
+Drafts are in memory only, and there is no place, map or calendar entry.
+
 From a clean checkout on the Mac workstation:
 
 ```sh

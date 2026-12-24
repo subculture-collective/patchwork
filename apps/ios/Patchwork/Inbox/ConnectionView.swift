@@ -8,6 +8,8 @@ struct ConnectionView: View {
     /// The change the question is about, and whether it is being asked. The words stay while the alert closes.
     @State var step = ConnectionStep.complete
     @State var asking = false
+    /// Kept here, so that picked times and the key of an unanswered change outlive a failed read of the inbox.
+    @State var schedule: SchedulingModel?
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -16,6 +18,8 @@ struct ConnectionView: View {
                 if let connection = data.connection(id) {
                     details(data, connection)
                     actions(connection)
+                    SchedulingSection(member: member, connection: connection, inbox: data, asked: model.restarts,
+                                      model: $schedule)
                 } else {
                     Section { Text("inbox.gone").accessibilityIdentifier("inbox.gone") }
                 }
@@ -70,8 +74,8 @@ struct ConnectionView: View {
         }
     }
 
-    /// What can be done now. Messages, meeting times, outcomes and the exact location are not in the app, and
-    /// each can add its own section after this one.
+    /// What can be done now. Messages, outcomes and the exact location are not in the app, and each can add its
+    /// own section after this one.
     @ViewBuilder private func actions(_ connection: Agreement) -> some View {
         Section {
             switch connection.status {
