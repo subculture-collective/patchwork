@@ -14,8 +14,11 @@ enum class DiscoveryKind(val path: String, val postType: String? = null) {
     val usesArea get() = isPosts || this == RESOURCES
 }
 
-/** The point a saved search looks around, already rounded to about 1 km. */
-data class SavedCenter(val latitude: Double, val longitude: Double) {
+/**
+ * The point a saved search looks around, already rounded to about 1 km. It may be where someone was.
+ * [fromMap] says that it is the middle of the area they chose on the map instead.
+ */
+data class SavedCenter(val latitude: Double, val longitude: Double, val fromMap: Boolean = false) {
     override fun toString() = "SavedCenter"
 }
 
@@ -26,7 +29,7 @@ data class DiscoveryQuery(
     val service: String = "", val program: String = "", val includeLibraries: Boolean = false,
     /** Zero means no choice, for these three. */
     val radiusKm: Int = 0, val urgency: Int = 0, val maxAgeHours: Int = 0,
-    /** The area of an opened saved search that names no ZIP or county. */
+    /** The area of an opened saved search that names no ZIP or county, or the one chosen on the map. */
     val savedCenter: SavedCenter? = null
 )
 

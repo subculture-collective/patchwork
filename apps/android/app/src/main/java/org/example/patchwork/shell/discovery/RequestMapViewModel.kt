@@ -34,28 +34,29 @@ data class RequestMapState(
     val listed: List<MapArea> get() = areas?.listed(level, focus, view).orEmpty()
 }
 
-private val CONTIGUOUS_STATES = MapBox(-124.8, 24.5, -66.9, 49.4)
+internal val CONTIGUOUS_STATES = MapBox(-124.8, 24.5, -66.9, 49.4)
 
 /**
  * The map beside the list. It keeps its place in memory only, while the app runs. It never knows the
  * phone's position: [open] takes the list's query, which does not hold it.
  */
-class RequestMapViewModel @JvmOverloads constructor(application: Application,
+open class RequestMapViewModel @JvmOverloads constructor(application: Application,
     api: String = BuildConfig.API_BASE_URL, private val web: String = BuildConfig.WEB_ORIGIN) : AndroidViewModel(application) {
-    private val geography by lazy { bundledGeography(application.assets) }
-    private val repository by lazy { publicRepository(application, geography, api) }
+    protected val geography by lazy { bundledGeography(application.assets) }
+    protected val repository by lazy { publicRepository(application, geography, api) }
     private val places by lazy {
         MapPlaces(geography, MapPlaces.bounds(JSONObject(application.assets.open("map/state-bounds.json").bufferedReader().use { it.readText() })))
     }
     var state by mutableStateOf(RequestMapState())
-        private set
+        protected set
+    open val maxZoom = MAX_ZOOM
     private var query: DiscoveryQuery? = null
     private var counting: Job? = null
     private var finding: Job? = null
 
     /** Shows the counts for the list's [next] query and goes to the ZIP or county it names. */
-    fun open(next: DiscoveryQuery) {
-        if (state.files == null && finding == null && !state.unavailable) findFiles()
+    open fun open(next: DiscoveryQuery) {
+        findFiles()
         // The page, and a saved point the map leaves out, change nothing here.
         val asked = next.copy(page = 1, savedCenter = null, radiusKm = 0)
         val last = query
@@ -81,20 +82,21 @@ class RequestMapViewModel @JvmOverloads constructor(application: Application,
         }
     }
 
-    private fun findFiles() {
+    protected fun findFiles() {
+        if (state.files != null || finding != null || state.unavailable) return
         finding = viewModelScope.launch {
             val files = withContext(Dispatchers.IO) { runCatching { MapFiles.load(web) }.also { places } }.getOrNull()
-            state = state.copy(files = files, unavailable = files == null)
             finding = null
+            if (files == null) unavailable() else state = state.copy(files = files)
         }
     }
 
     /** Tries everything that failed again. The address of the map may have changed, so it is read again too. */
-    fun retry() {
+    open fun retry() {
         if (state.unavailable || state.tilesFailed || state.boundariesFailed) {
             state = state.copy(files = null, unavailable = false, drawn = false, failed = emptySet(),
                 attempt = state.attempt + 1)
-            if (finding == null) findFiles()
+            findFiles()
         }
         if (state.countsFailed) query?.let { query = null; open(it) }
     }
@@ -113,20 +115,20 @@ class RequestMapViewModel @JvmOverloads constructor(application: Application,
 
     fun zoom(by: Double) {
         val zoom = (state.move?.zoom ?: state.camera?.zoom ?: return) + by
-        state = state.copy(move = MapMove(null, zoom.coerceIn(MIN_ZOOM, MAX_ZOOM)))
+        state = state.copy(move = MapMove(null, zoom.coerceIn(MIN_ZOOM, maxZoom)))
     }
 
     /** The map stands still at [camera] and shows [view]. */
-    fun moved(camera: MapCamera, view: MapBox) {
+    open fun moved(camera: MapCamera, view: MapBox) {
         state = state.copy(camera = camera, view = view, level = MapLevel.at(camera.zoom),
             focus = state.focus?.takeIf { view.meets(it.box) })
     }
-    fun arrived(move: MapMove) { if (state.move == move) state = state.copy(move = null) }
+    open fun arrived(move: MapMove) { if (state.move == move) state = state.copy(move = null) }
 
     fun drawn() { state = state.copy(drawn = true) }
     /** The drawn map left the screen. The next one has to prove itself again. */
     fun closed() { state = state.copy(drawn = false) }
-    fun unavailable() { state = state.copy(files = null, unavailable = true, drawn = false, view = null) }
+    open fun unavailable() { state = state.copy(files = null, unavailable = true, drawn = false, view = null) }
     fun read(file: HttpUrl, read: Boolean) {
         // Nothing is on screen yet that would be worth keeping without the archive.
         if (!read && file == state.files?.archive && !state.drawn) unavailable()
@@ -158,4 +160,6 @@ class RequestMapViewModel @JvmOverloads constructor(application: Application,
 
 /** What the map draws over the base map. */
 data class MapDrawing(val counties: Set<String>, val zips: Set<String>, val areas: List<MapArea>,
-    val zipIds: List<String>, val selected: String)
+    val zipIds: List<String>, val selected: String,
+    /** Public addresses, for the map of places. That map draws nothing else. */
+    val pins: List<MapPin>? = null)
