@@ -247,6 +247,64 @@ describe('AT authentication flow', () => {
         );
     });
 
+    it.each([
+        [503, 'PDS_UNAVAILABLE', 'authenticated', 'did:plc:alice'],
+        [401, 'SESSION_EXPIRED', 'expired', 'none'],
+        [400, 'UPSTREAM_ERROR', 'error', 'none'],
+    ])('a refresh answered with %i %s leaves the person %s', async (status, code, shown, did) => {
+        vi.useFakeTimers();
+        const answer = (httpStatus: number, body: unknown) =>
+            new Response(JSON.stringify(body), {
+                status: httpStatus,
+                headers: { 'content-type': 'application/json' },
+            });
+        const expiresAt = new Date(Date.now() + 120_000).toISOString();
+        const fetchMock = vi.fn(async (url: string) =>
+            url.endsWith('/auth/refresh') ?
+                answer(status, { error: { code, message: 'Refused.', retryable: status === 503 } })
+            : Date.now() < Date.parse(expiresAt) ?
+                answer(200, { session: { did: 'did:plc:alice', expiresAt } })
+            :   answer(401, { error: { code: 'SESSION_EXPIRED', message: 'Expired.' } }),
+        );
+        globalThis.fetch = fetchMock as unknown as typeof fetch;
+        const container = document.createElement('div');
+        const root = createRoot(container);
+        const text = (id: string) =>
+            container.querySelector(`[data-testid='${id}']`)?.textContent;
+        try {
+            await act(async () => {
+                root.render(
+                    <AuthProvider>
+                        <AuthProbe />
+                        <LoginPage />
+                    </AuthProvider>,
+                );
+                await vi.advanceTimersByTimeAsync(0);
+            });
+            expect(text('status')).toBe('authenticated');
+
+            await act(() => vi.advanceTimersByTimeAsync(90_000));
+            expect(text('status')).toBe(shown);
+            expect(text('did')).toBe(did);
+            // One request, not a loop against a provider that is down.
+            expect(
+                fetchMock.mock.calls.filter(([url]) => url.endsWith('/auth/refresh')),
+            ).toHaveLength(1);
+
+            if (status === 503) {
+                expect(container.textContent).toContain(
+                    'Your account provider is temporarily unavailable.',
+                );
+                await act(() => vi.advanceTimersByTimeAsync(30_000));
+                expect(text('status')).toBe('expired');
+                expect(text('did')).toBe('none');
+            }
+        } finally {
+            await act(async () => root.unmount());
+            vi.useRealTimers();
+        }
+    });
+
     it('renders a keyboard-operable and screen-reader-labelled login form', () => {
         const html = renderToStaticMarkup(
             <AuthProvider initialStatus='anonymous'>

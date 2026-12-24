@@ -89,13 +89,18 @@ export const AuthProvider = ({
             setStatus('authenticated');
         } catch (cause) {
             const authError = toAuthError(cause);
-            setSession(null);
             setError(authError);
+            // The provider did not answer, so the server kept this session.
+            if (session && authError.code === 'PDS_UNAVAILABLE') {
+                setStatus('authenticated');
+                return;
+            }
+            setSession(null);
             setStatus(
                 authError.code === 'SESSION_EXPIRED' ? 'expired' : 'error',
             );
         }
-    }, []);
+    }, [session]);
 
     const login = useCallback(
         async (handle: string, returnTo: string) => {
@@ -132,14 +137,20 @@ export const AuthProvider = ({
 
     useEffect(() => {
         if (status !== 'authenticated' || !session) return undefined;
-        const refreshAt = new Date(session.expiresAt).getTime() - 60_000;
+        // After a refresh the provider did not answer, wait for the session to
+        // end and check it then, instead of asking the provider again at once.
+        const checkAt =
+            new Date(session.expiresAt).getTime() - (error ? 0 : 60_000);
         const delay = Math.min(
             2_147_483_647,
-            Math.max(0, refreshAt - Date.now()),
+            Math.max(0, checkAt - Date.now()),
         );
-        const timer = window.setTimeout(() => void refresh(), delay);
+        const timer = window.setTimeout(
+            () => void (error ? restore() : refresh()),
+            delay,
+        );
         return () => window.clearTimeout(timer);
-    }, [refresh, session, status]);
+    }, [error, refresh, restore, session, status]);
 
     const value = useMemo<AuthContextValue>(
         () => ({ status, session, error, login, refresh, logout, restore }),
