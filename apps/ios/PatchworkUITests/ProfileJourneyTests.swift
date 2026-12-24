@@ -18,9 +18,9 @@ final class ProfileJourneyTests: XCTestCase {
     override func tearDown() {
         // The stored language and the Keychain outlive the app, and the other tests expect neither.
         let app = XCUIApplication.launched()
-        openTab(2, app)
+        openTab(3, app)
         app.reach("language.system").tap()
-        openTab(1, app)
+        openTab(2, app)
         if app.descendants(matching: .any)["auth.logout"].firstMatch.waitForExistence(timeout: 10) {
             app.tap("auth.logout", toSee: "auth.start")
         }

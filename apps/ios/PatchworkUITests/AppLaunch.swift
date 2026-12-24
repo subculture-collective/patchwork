@@ -1,10 +1,13 @@
 import XCTest
 
 extension XCUIApplication {
-    /// Starts the app as on a phone set to `language` and `region`.
-    static func launched(language: String = "en", region: String = "en_US", options: [String] = []) -> XCUIApplication {
+    /// Starts the app as on a phone set to `language` and `region`, on the Browse tab, where most
+    /// journeys begin. Pass `tab: nil` for the first screen that a person sees.
+    static func launched(language: String = "en", region: String = "en_US", options: [String] = [],
+                         tab: String? = "browse") -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", region] + options
+        let start = tab.map { ["-PatchworkStartTab", $0] } ?? []
+        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", region] + start + options
         app.launch()
         return app
     }

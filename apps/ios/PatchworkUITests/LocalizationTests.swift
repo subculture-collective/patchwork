@@ -10,42 +10,42 @@ final class LocalizationTests: XCTestCase {
         let app = XCUIApplication.launched()
         app.tabBars.buttons["Settings"].tap()
         app.reach("language.es").tap()
-        assertTabs(["Explorar", "Cuenta", "Ajustes"], in: app)
+        assertTabs(["Inicio", "Explorar", "Cuenta", "Ajustes"], in: app)
         XCTAssertTrue(app.navigationBars["Ajustes"].exists)
         XCTAssertEqual(app.reach("language.system").label, "Predeterminado del sistema")
 
         app.terminate()
         app.launch()
-        assertTabs(["Explorar", "Cuenta", "Ajustes"], in: app)
+        assertTabs(["Inicio", "Explorar", "Cuenta", "Ajustes"], in: app)
         XCTAssertTrue(app.navigationBars["Patchwork"].exists)
         XCTAssertTrue(app.staticTexts["Encuentra solicitudes, ofertas y recursos públicos."].exists)
 
         app.tabBars.buttons["Ajustes"].tap()
         app.reach("language.system").tap()
-        assertTabs(["Browse", "Account", "Settings"], in: app)
+        assertTabs(["Home", "Browse", "Account", "Settings"], in: app)
     }
 
     func testPhoneLanguageIsUsedUntilOneIsChosen() {
         let app = XCUIApplication.launched(language: "es", region: "es_MX", options: followPhone)
-        assertTabs(["Explorar", "Cuenta", "Ajustes"], in: app)
+        assertTabs(["Inicio", "Explorar", "Cuenta", "Ajustes"], in: app)
         XCTAssertTrue(app.navigationBars["Patchwork"].exists)
     }
 
     func testUnsupportedPhoneLanguageFallsBackToEnglish() {
         let app = XCUIApplication.launched(language: "fr", region: "fr_CA", options: followPhone)
-        assertTabs(["Browse", "Account", "Settings"], in: app)
+        assertTabs(["Home", "Browse", "Account", "Settings"], in: app)
     }
 
     func testDoubleLengthPseudolanguageWithLargestText() {
         let app = XCUIApplication.launched(options: followPhone + largestText + ["-NSDoubleLocalizedStrings", "YES"])
-        assertTabs(["Browse Browse", "Account Account", "Settings Settings"], in: app)
+        assertTabs(["Home Home", "Browse Browse", "Account Account", "Settings Settings"], in: app)
         assertEverythingIsReachable(in: app)
     }
 
     func testRightToLeftPseudolanguageWithLargestText() {
         let app = XCUIApplication.launched(options: followPhone + largestText
             + ["-AppleTextDirection", "YES", "-NSForceRightToLeftWritingDirection", "YES"])
-        assertTabs(["Browse", "Account", "Settings"], in: app)
+        assertTabs(["Home", "Browse", "Account", "Settings"], in: app)
         XCTAssertGreaterThan(app.tabBars.buttons["Browse"].frame.midX, app.tabBars.buttons["Settings"].frame.midX)
         assertEverythingIsReachable(in: app)
     }
@@ -75,10 +75,10 @@ final class LocalizationTests: XCTestCase {
         let tabs = app.tabBars.buttons
         app.tap("browse.about", toSee: "about.content")
         XCTAssertTrue(app.reach("about.content").exists)
-        tabs.element(boundBy: 1).tap()
+        tabs.element(boundBy: 2).tap()
         _ = app.reach("auth.handle")
         _ = app.reach("auth.start")
-        tabs.element(boundBy: 2).tap()
+        tabs.element(boundBy: 3).tap()
         // Pseudolanguages are for tests only, so the choice is the phone's language or a real one.
         // A row is a text or a button, depending on the iOS version, and only rows near the screen exist.
         let choices = ["language.system", "language.en", "language.es"]
@@ -92,6 +92,6 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(found, Set(choices))
         app.tap("settings.about", toSee: "about.content")
         XCTAssertTrue(app.reach("about.content").exists)
-        for index in 0..<3 { XCTAssertTrue(tabs.element(boundBy: index).isHittable) }
+        for index in 0..<4 { XCTAssertTrue(tabs.element(boundBy: index).isHittable) }
     }
 }

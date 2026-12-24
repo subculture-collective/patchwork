@@ -121,7 +121,8 @@ final class DiscoveryJourneyTests: XCTestCase {
 
 /// A small HTTP server on the loopback address that answers with the shared fixtures.
 final class DiscoveryServer {
-    enum Mode { case answering, failing, maintenance }
+    /// `silent` takes the request and never answers it.
+    enum Mode { case answering, failing, maintenance, silent }
 
     private let listener: NWListener
     private let queue = DispatchQueue(label: "discovery-fixtures")
@@ -129,6 +130,7 @@ final class DiscoveryServer {
     private var current = Mode.answering
     private var paths: [String] = []
     private var replaced: [String: (Int, String)] = [:]
+    private var unanswered: [NWConnection] = []
 
     var mode: Mode {
         get { lock.withLock { current } }
@@ -148,7 +150,10 @@ final class DiscoveryServer {
         guard ready.wait(timeout: .now() + 10) == .success else { throw URLError(.cannotConnectToHost) }
     }
 
-    func stop() { listener.cancel() }
+    func stop() {
+        listener.cancel()
+        lock.withLock { unanswered }.forEach { $0.cancel() }
+    }
 
     /// Answers this path with something else from now on.
     func serve(_ path: String, _ body: String, status: Int = 200) {
@@ -182,6 +187,7 @@ final class DiscoveryServer {
 
     private func answer(_ connection: NWConnection, path: String) {
         lock.withLock { paths.append(path) }
+        if mode == .silent { return lock.withLock { unanswered.append(connection) } }
         let (status, body) = response(to: path)
         var reply = Data(("HTTP/1.1 \(status) Fixture\r\nContent-Type: application/json\r\n"
             + "Content-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n").utf8)
@@ -193,7 +199,7 @@ final class DiscoveryServer {
         switch mode {
         case .failing: return (500, fixture("error-internal"))
         case .maintenance: return (503, fixture("error-maintenance"))
-        case .answering: break
+        case .answering, .silent: break
         }
         let route = String(path.prefix { $0 != "?" })
         if let answer = lock.withLock({ replaced[route] }) { return answer }

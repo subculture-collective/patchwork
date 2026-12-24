@@ -14,6 +14,11 @@ struct AppConfiguration {
             : nil
     }
 
+    /// Interface tests that are about another tab name it here, so that they start on it.
+    var testStartTab: String? {
+        environment == "development" ? UserDefaults.standard.string(forKey: "PatchworkStartTab") : nil
+    }
+
     static var current: AppConfiguration {
         let bundle = Bundle.main
         guard let environment = bundle.object(forInfoDictionaryKey: "PatchworkEnvironment") as? String,

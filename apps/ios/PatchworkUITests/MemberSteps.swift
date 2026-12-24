@@ -8,7 +8,7 @@ extension XCUIApplication {
 
     /// By position, because the tab's name depends on the language.
     func openAccount() {
-        let account = tabBars.buttons.element(boundBy: 1)
+        let account = tabBars.buttons.element(boundBy: 2)
         XCTAssertTrue(account.waitForExistence(timeout: 30))
         account.tap()
     }

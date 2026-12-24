@@ -1,19 +1,20 @@
 import SwiftUI
 
 struct BrowseView: View {
-    @State private var browser = DiscoveryBrowser(repository: DiscoveryRepository(
-        baseURL: AppConfiguration.current.apiBaseURL,
-        geographyDirectory: Bundle.main.resourceURL ?? Bundle.main.bundleURL), location: BrowseView.location())
+    let browser: DiscoveryBrowser
+    @Binding var path: NavigationPath
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.locale) private var locale
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 Text("shell.welcome")
                 DiscoverySearchSection(browser: browser)
                 DiscoveryFilterSection(browser: browser)
                 DiscoveryResultsSection(browser: browser)
+                // Below the listings, as on the web's directory.
+                CrisisSection()
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(Text("app.title"))
@@ -44,10 +45,5 @@ struct BrowseView: View {
             let words = String.LocalizationValue(DiscoveryCopy.problem(problem))
             AccessibilityNotification.Announcement(String(localized: LocalizedStringResource(words, locale: locale))).post()
         }
-    }
-
-    @MainActor private static func location() -> PositionProvider {
-        if let problem = AppConfiguration.current.testLocationProblem { return RefusedPosition(problem: problem) }
-        return DeviceLocation()
     }
 }
