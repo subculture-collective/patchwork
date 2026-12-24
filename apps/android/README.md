@@ -124,6 +124,16 @@ The receipt is also what stops a repeat from making a second report. It stays
 the same until the server gives a clear answer, even if the words change in
 between; the server then says the first version had arrived.
 
+## Saved listings and searches
+
+A listing and a search for public resources have a Save button. "Saved items" in the
+Account tab lists both, opens them, removes them and turns daily alerts on or off.
+The lists are read from the server and held in memory for the signed-in member only.
+A saved search keeps a ZIP, or a point rounded to about 1 km: a county's, or, as on
+the web, the approximate position the person searched near, which the screen says
+before they save. A search around a saved point is never cached on the phone. The
+app sends no phone notification for alerts yet (#295).
+
 ## Adding a screen for members
 
 1. Put the feature in its own package, with its copy in
