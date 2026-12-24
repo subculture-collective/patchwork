@@ -41,6 +41,8 @@ data class GroupsState(
     val found: PublicGroup? = null,
     val token: String = "",
     val link: String = "",
+    /** The link came from outside the app, so its group comes first on the screen. */
+    val linked: Boolean = false,
     val introduction: String = "",
     val busy: Boolean = false,
     val notice: GroupsNotice? = null,
@@ -143,6 +145,33 @@ class GroupsViewModel(
             state = state.copy(found = found)
             // Membership and pending applications decide whether applying is offered.
             if (found != null) refresh()
+        }
+    }
+
+    /** A link to group [id] came from outside the app: the member's own group opens, any other as if its link was pasted. */
+    fun show(id: String) {
+        // What someone wrote to another group is not thrown away.
+        if (state.introduction.isNotBlank() && state.found?.id != id) {
+            open(null)
+            work {
+                refresh()
+                state = state.copy(linked = true, notice = GroupsNotice(GroupsArea.LINK, "INTRODUCTION_UNSENT"))
+            }
+            return
+        }
+        forgetInvitation()
+        state = state.copy(openId = null)
+        work {
+            refresh()
+            if (state.data?.groups?.any { it.id == id && it.status == "active" } == true) {
+                state = state.copy(openId = id)
+                refresh()
+            } else {
+                if (state.found?.id != id) state = state.copy(link = id, found = null)
+                state = state.copy(linked = true)
+                val found = attempt(GroupsArea.LINK) { api.publicGroup(id) }
+                state = state.copy(found = found)
+            }
         }
     }
 
@@ -278,7 +307,7 @@ class GroupsViewModel(
     fun forgetTokens() {
         // The name of an unfinished response holds the token it was tried with.
         keys.keys.removeAll { it.startsWith("invitation:") }
-        state = state.copy(token = "", issued = null)
+        state = state.copy(token = "", issued = null, linked = false)
     }
 
     /** What was typed or issued for one group does not follow to another. */

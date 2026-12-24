@@ -144,6 +144,12 @@ class PublicDiscoveryRepository(
         return PlaceMap.decode(api.get(url.build(), 2 * 1024 * 1024L))
     }
 
+    /** One public request or offer, for a link to it. Never cached. A post that is closed or hidden is not found. */
+    fun post(uri: String): PublicCard = PublicDiscoveryDecoder.post(api.get(
+        api.url("/query/aid-post").addQueryParameter("uri", uri).build())).also {
+        if (it.id != uri) throw DiscoveryFailure("INVALID_RESPONSE")
+    }
+
     fun organization(id: String): PublicCard = PublicDiscoveryDecoder.organization(api.get(
         api.url("/organizations/profile").addQueryParameter("id", id).build()))
 }

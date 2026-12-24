@@ -58,6 +58,10 @@ const apiSchema = baseSchema.merge(atprotoSchema).extend({
     API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
     API_PUBLIC_ORIGIN: z.string().url().default('http://localhost:5173'),
     API_NATIVE_CALLBACK_URLS: z.string().default(''),
+    API_NATIVE_ANDROID_APP_ID: optionalSecretField,
+    API_NATIVE_ANDROID_CERT_SHA256: optionalSecretField,
+    API_NATIVE_IOS_TEAM_ID: optionalSecretField,
+    API_NATIVE_IOS_BUNDLE_ID: optionalSecretField,
     ATPROTO_ACCOUNT_PDS_URL: z.string().url().default('http://localhost:3000'),
     ATPROTO_ACCOUNT_PDS_ADMIN_PASSWORD: optionalSecretField,
     API_TRUSTED_PROXIES: z
@@ -352,7 +356,24 @@ const apiSchemaWithRefinements = apiSchema.superRefine((value, context) => {
             });
         }
     }
+    for (const fields of [
+        ['API_NATIVE_ANDROID_APP_ID', 'API_NATIVE_ANDROID_CERT_SHA256'],
+        ['API_NATIVE_IOS_TEAM_ID', 'API_NATIVE_IOS_BUNDLE_ID'],
+    ] as const) {
+        const missing = fields.filter(field => !value[field]);
+        if (missing.length === 1) {
+            context.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: [missing[0]!],
+                message: `App links also require ${missing[0]}.`,
+            });
+        }
+    }
     const phoneSettings = [
+        ['API_NATIVE_ANDROID_APP_ID', /^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$/iu, 'an Android application ID'],
+        ['API_NATIVE_ANDROID_CERT_SHA256', /^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}(?:,(?:[0-9A-F]{2}:){31}[0-9A-F]{2})*$/u, 'SHA-256 certificate fingerprints such as AB:CD:…, separated by commas'],
+        ['API_NATIVE_IOS_TEAM_ID', /^[A-Z0-9]{10}$/u, 'a ten-character Apple team ID'],
+        ['API_NATIVE_IOS_BUNDLE_ID', /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/iu, 'an iOS bundle ID'],
         ['NOTIFICATION_FCM_PROJECT_ID', /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/u, 'a Firebase project ID'],
         ['NOTIFICATION_FCM_CLIENT_EMAIL', /^[a-z0-9.-]+@[a-z0-9.-]+\.gserviceaccount\.com$/u, 'a Google service account address'],
         ['NOTIFICATION_FCM_PRIVATE_KEY', PEM_PRIVATE_KEY, 'a PEM private key'],

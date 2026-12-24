@@ -73,7 +73,7 @@ private fun WithAppViewModels(content: @Composable () -> Unit) {
 fun SavedPanel(state: SavedState, actions: SavedActions) {
     Text(stringResource(R.string.saved_privacy))
     Text(stringResource(R.string.saved_alert_help))
-    Text(stringResource(R.string.saved_no_phone))
+    Text(stringResource(R.string.saved_alert_where))
     state.notice?.let { Text(stringResource(it), Modifier.testTag("saved.notice")) }
     if (state.busy) Text(stringResource(R.string.saved_loading), Modifier.testTag("saved.loading"))
     state.loadFailure?.let {

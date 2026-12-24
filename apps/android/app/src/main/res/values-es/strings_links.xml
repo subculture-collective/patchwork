@@ -1,0 +1,10 @@
+<resources>
+    <string name="links_leave_title">¿Salir de esta pantalla?</string>
+    <string name="links_leave_text">Un enlace o una notificación quiere abrir otra pantalla. Puede perderse lo que escribiste aquí y no enviaste.</string>
+    <string name="links_leave_open">Abrir</string>
+    <string name="links_leave_stay">Quedarme aquí</string>
+    <string name="links_post_gone">Esta solicitud u oferta no está disponible. Puede que esté cerrada o que ya no sea pública.</string>
+    <string name="links_post_failed">No se pudo cargar esta solicitud u oferta. Comprueba tu conexión y vuelve a intentarlo.</string>
+    <string name="links_try_again">Volver a intentarlo</string>
+    <string name="links_introduction_unsent">Tienes una presentación para otro grupo que no enviaste. Envíala o bórrala y luego abre el enlace otra vez.</string>
+</resources>

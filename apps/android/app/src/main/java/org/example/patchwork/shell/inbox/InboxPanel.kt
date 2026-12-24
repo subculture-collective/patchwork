@@ -22,6 +22,7 @@ import org.example.patchwork.shell.chat.ChatScreen
 import org.example.patchwork.shell.chat.ChatTarget
 import org.example.patchwork.shell.chat.chatModel
 import org.example.patchwork.shell.groups.shortDid
+import org.example.patchwork.shell.links.LinkTarget
 import org.example.patchwork.shell.location.LocationScreen
 import org.example.patchwork.shell.location.LocationTarget
 import org.example.patchwork.shell.location.locationModel
@@ -41,17 +42,27 @@ import org.example.patchwork.shell.ui.displayTime
 val inboxScreen = MemberScreen("inbox", R.string.inbox_title) { member ->
     val links = LocalMemberLinks.current
     val chat = chatModel(member)
+    val location = locationModel(member)
+    val model: InboxViewModel = viewModel {
+        InboxViewModel(InboxApi(member.api, member.did), OffersApi(member.api, member.did))
+    }
+    LaunchedEffect(links.target) {
+        val target = links.target
+        if (target !is LinkTarget.Inbox && target !is LinkTarget.Scheduling && target !is LinkTarget.Chat) return@LaunchedEffect
+        chat.close()
+        location.close()
+        // A time window is part of its connection here.
+        model.open((target as? LinkTarget.Inbox)?.connection ?: (target as? LinkTarget.Scheduling)?.connection)
+        if (target is LinkTarget.Chat) chat.open(ChatTarget.Conversation(target.conversation))
+        links.arrived()
+    }
     if (chat.state.target != null) {
         ChatScreen(chat)
         return@MemberScreen
     }
-    val location = locationModel(member)
     if (location.target != null) {
         LocationScreen(location)
         return@MemberScreen
-    }
-    val model: InboxViewModel = viewModel {
-        InboxViewModel(InboxApi(member.api, member.did), OffersApi(member.api, member.did))
     }
     // Only while the screen is in front of someone.
     LifecycleStartEffect(model) {

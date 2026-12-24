@@ -54,7 +54,7 @@ class SavedJourneyTest {
         tag("saved.loading").assertExists()
         tag("saved.empty").assertDoesNotExist()
         compose.onNodeWithText("one daily notification", substring = true).assertExists()
-        compose.onNodeWithText("This app does not send phone notifications yet.").assertExists()
+        compose.onNodeWithText("You find it under Notifications in the Account tab.").assertExists()
         compose.runOnIdle { state = SavedState(loadFailure = R.string.member_offline) }
         tag("saved.empty").assertDoesNotExist()
         tag("saved.retry").performScrollTo().performClick()

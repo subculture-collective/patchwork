@@ -617,6 +617,31 @@ App rules:
 fixtures. `native-installations.postgres.test.ts` covers rotation, account
 switching, sign-out and deactivation on PostgreSQL. Neither contacts APNs or FCM.
 
+## Notifications and links (#301)
+
+| Fixture | Use |
+| --- | --- |
+| `notification-list`, `notification-list-archived` | `GET /notifications` with `filter=all` or `filter=archived`. `nextCursor` is missing on the last page. |
+| `notification-changes` | Answers to `/notifications/read`, `/notifications/read-all` and `/notifications/archive` |
+| `notification-channels` | `GET /notifications/channels`: `none` for a new account, `active` with a confirmed address and two phones |
+| `notification-email` | Answers to adding, confirming and removing an email address |
+| `notification-refusals` | The refusals an app must explain |
+| `app-links` | Every path that opens a screen, and paths that must not |
+
+`mobile-notification-contracts.test.ts` binds them to the real handler and service.
+
+App rules:
+
+- Both apps test every line of `app-links`. `links` may come from outside the app. `notifications`
+  are the server's own targets and only count when they come from `GET /notifications`.
+  `browser` never opens a screen from an outside link.
+- A push message carries a notification ID. Look that ID up in the signed-in member's list
+  and open the target you find there. Never open anything the message itself names. There is
+  no request for one notification, so page through the list and then the archive.
+- A link only opens a screen. It must not sign in, accept, join, send or change anything.
+- The confirmation mail links to `/notifications?emailToken=…` on the website. That address
+  stays in the browser; an app may offer a field for the pasted link.
+
 ## Editing the services at a listing (#490)
 
 | Fixture | Use |

@@ -21,6 +21,20 @@ configuredWeb.orNull?.let { value ->
     require(uri.scheme in listOf("http", "https") && uri.host != null && uri.userInfo == null && uri.fragment == null &&
         uri.query == null && uri.path in listOf("", "/"))
 }
+// The app's settings from the Firebase console, for phone notifications. They ship in every copy of the app, so they
+// are not secrets. All or none; without them this build cannot receive notifications and never contacts Google.
+val firebaseSettings = listOf("ProjectId", "ApplicationId", "ApiKey", "SenderId").associateWith {
+    providers.gradleProperty("patchworkFirebase$it").getOrElse("")
+}
+require(firebaseSettings.values.all { it.isEmpty() } || firebaseSettings.values.all { Regex("[A-Za-z0-9:_-]+").matches(it) }) {
+    "Set all four patchworkFirebase… properties or none."
+}
+/** The web address whose links may open the app. Without one, an address that cannot exist. */
+fun com.android.build.api.dsl.ApplicationBuildType.linksFrom(origin: String) {
+    val uri = URI(origin.ifEmpty { "https://patchwork.invalid" })
+    manifestPlaceholders["linkScheme"] = uri.scheme
+    manifestPlaceholders["linkHost"] = uri.host
+}
 android {
     namespace = "org.example.patchwork.shell"
     compileSdk = 36
@@ -31,6 +45,10 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${firebaseSettings.getValue("ProjectId")}\"")
+        buildConfigField("String", "FIREBASE_APPLICATION_ID", "\"${firebaseSettings.getValue("ApplicationId")}\"")
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${firebaseSettings.getValue("ApiKey")}\"")
+        buildConfigField("String", "FIREBASE_SENDER_ID", "\"${firebaseSettings.getValue("SenderId")}\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
@@ -40,6 +58,7 @@ android {
             buildConfigField("String", "ENVIRONMENT", "\"development\"")
             buildConfigField("String", "API_BASE_URL", "\"${configuredApi.getOrElse("http://10.0.2.2:4000")}\"")
             buildConfigField("String", "WEB_ORIGIN", "\"${configuredWeb.getOrElse("http://10.0.2.2:5173")}\"")
+            linksFrom(configuredWeb.getOrElse("http://10.0.2.2:5173"))
             manifestPlaceholders["cleartextAllowed"] = "true"
         }
         create("staging") {
@@ -50,12 +69,14 @@ android {
             buildConfigField("String", "ENVIRONMENT", "\"staging\"")
             buildConfigField("String", "API_BASE_URL", "\"${configuredApi.getOrElse("https://staging.patchwork.invalid/api")}\"")
             buildConfigField("String", "WEB_ORIGIN", "\"${configuredWeb.getOrElse("https://staging.patchwork.invalid")}\"")
+            linksFrom(configuredWeb.getOrElse("https://staging.patchwork.invalid"))
             manifestPlaceholders["cleartextAllowed"] = "false"
         }
         release {
             buildConfigField("String", "ENVIRONMENT", "\"release\"")
             buildConfigField("String", "API_BASE_URL", "\"${configuredApi.getOrElse("")}\"")
             buildConfigField("String", "WEB_ORIGIN", "\"${configuredWeb.getOrElse("")}\"")
+            linksFrom(configuredWeb.getOrElse(""))
             manifestPlaceholders["cleartextAllowed"] = "false"
         }
     }
@@ -118,6 +139,8 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.3")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // Phone notifications. README.md, "Notifications and links", says what it adds and what it sends to Google.
+    implementation("com.google.firebase:firebase-messaging:26.0.3")
     // Checked against gradle/verification-metadata.xml. Its version and checksum change together.
     implementation("io.github.webrtc-sdk:android-prefixed-stripped:150.7871.10")
     // The OpenGL ES build: the default one needs Vulkan. See docs/architecture/adr/0006-native-map-rendering.md.

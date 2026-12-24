@@ -146,6 +146,9 @@ object PublicDiscoveryDecoder {
             json.optJSONObject("projectionFreshness")?.text("projectedAt").orEmpty())
     }
 
+    /** The answer to a request for one post, which has it as its only result. */
+    fun post(json: JSONObject): PublicCard = card(json.getJSONArray("results").getJSONObject(0), DiscoveryKind.POSTS)
+
     fun organization(json: JSONObject): PublicCard {
         val base = card(json.getJSONObject("organization"), DiscoveryKind.ORGANIZATIONS)
         val resources = json.optJSONArray("resources") ?: JSONArray()

@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "id": "7d1f3c52-0000-4000-8000-000000000101",
+      "type": "message_received",
+      "recipientDid": "did:plc:fictional-member",
+      "title": "New message",
+      "body": "Open Patchwork to read a new message.",
+      "priority": "normal",
+      "read": false,
+      "archived": false,
+      "actionUrl": "/chat?conversation=7d1f3c52-0000-4000-8000-000000000003",
+      "metadata": {
+        "conversationId": "7d1f3c52-0000-4000-8000-000000000003",
+        "kind": "direct"
+      },
+      "templateVersion": 1,
+      "deduplicationKey": "fictional:1",
+      "createdAt": "2026-12-20T15:00:00.000Z",
+      "updatedAt": "2026-12-20T15:00:00.000Z"
+    },
+    {
+      "id": "7d1f3c52-0000-4000-8000-000000000102",
+      "type": "offer_received",
+      "recipientDid": "did:plc:fictional-member",
+      "title": "New offer",
+      "body": "Someone offered to help with your request.",
+      "priority": "high",
+      "read": false,
+      "archived": false,
+      "actionUrl": "/inbox",
+      "metadata": {},
+      "templateVersion": 1,
+      "deduplicationKey": "fictional:2",
+      "createdAt": "2026-12-19T15:00:00.000Z",
+      "updatedAt": "2026-12-19T15:00:00.000Z"
+    },
+    {
+      "id": "7d1f3c52-0000-4000-8000-000000000103",
+      "type": "group_invited",
+      "recipientDid": "did:plc:fictional-member",
+      "title": "Group invitation",
+      "body": "You have a new group invitation.",
+      "priority": "normal",
+      "read": true,
+      "archived": false,
+      "actionUrl": "/groups",
+      "metadata": {},
+      "templateVersion": 1,
+      "deduplicationKey": "fictional:3",
+      "createdAt": "2026-12-18T15:00:00.000Z",
+      "updatedAt": "2026-12-18T15:00:00.000Z"
+    }
+  ],
+  "total": 4,
+  "unread": 2,
+  "nextCursor": "7d1f3c52-0000-4000-8000-000000000103"
+}

@@ -208,8 +208,12 @@ describe.each(['docker-compose.yml', 'docker-compose.staging.yml'])(
                     NOTIFICATION_PROVIDER_WEBHOOK_TOKEN:
                         expect.any(String),
                 });
-                // Phone senders are optional: a deployment without them still starts.
+                // App links and phone senders are optional: a deployment without them still starts.
                 expect(services['patchwork-api']?.environment).toMatchObject({
+                    API_NATIVE_ANDROID_APP_ID: '',
+                    API_NATIVE_ANDROID_CERT_SHA256: '',
+                    API_NATIVE_IOS_TEAM_ID: '',
+                    API_NATIVE_IOS_BUNDLE_ID: '',
                     NOTIFICATION_FCM_PROJECT_ID: '',
                     NOTIFICATION_FCM_CLIENT_EMAIL: '',
                     NOTIFICATION_FCM_PRIVATE_KEY: '',

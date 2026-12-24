@@ -219,6 +219,7 @@ class NativeAuthTest {
         val data = object : AccountData {
             override fun forget() { events += "forget" }
             override fun keepOnly(did: String) { events += "keep $did" }
+            override fun ended() { events += "ended" }
         }
         fun restored(): NativeAuth {
             api.error = null
@@ -229,11 +230,11 @@ class NativeAuthTest {
         // Signing in keeps only that account's data.
         restored()
         assertEquals(listOf("keep ${api.did}"), events)
-        // An ended, refused or unreachable session deletes nothing.
+        // An ended, refused or unreachable session deletes nothing. Only a refusal by the server is announced.
         for (code in listOf("SESSION_EXPIRED", "UNAUTHORIZED", "FORBIDDEN", "NATIVE_AUTH_FAILED")) {
             val auth = restored(); events.clear(); api.error = code
             run(auth) { auth.restore() }
-            assertEquals(code, emptyList<String>(), events)
+            assertEquals(code, if (code == "NATIVE_AUTH_FAILED") emptyList() else listOf("ended"), events)
         }
         val expiring = restored(); events.clear(); now = api.time.plusSeconds(3600)
         expiring.restore()
@@ -251,7 +252,7 @@ class NativeAuthTest {
         // Someone who signs in again to prove who they are finds their draft.
         val returning = restored(); events.clear()
         returning.signInAgain()
-        assertEquals(emptyList<String>(), events)
+        assertEquals(listOf("ended"), events)
         assertEquals("SIGN_IN_AGAIN", returning.state.code)
         assertNull(store.value)
         val refused = restored(); events.clear(); api.error = "ACCOUNT_DEACTIVATED"

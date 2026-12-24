@@ -1,0 +1,39 @@
+{
+  "note": "Paths on the app's web address. 'links' come from outside and open a screen. 'notifications' are targets the server writes. 'browser' never opens a screen from an outside link.",
+  "links": [
+    { "path": "/places/hrsa-1618", "screen": "listing", "id": "hrsa-1618" },
+    { "path": "/places/hrsa-1618?from=share#hours", "screen": "listing", "id": "hrsa-1618" },
+    { "path": "/requests/view?uri=at%3A%2F%2Fdid%3Aplc%3Afictional%2Fapp.patchwork.aid.post%2Fexample", "screen": "request", "id": "at://did:plc:fictional/app.patchwork.aid.post/example" },
+    { "path": "/groups?group=7d1f3c52-0000-4000-8000-000000000001", "screen": "group", "id": "7d1f3c52-0000-4000-8000-000000000001" }
+  ],
+  "notifications": [
+    { "path": "/inbox", "screen": "inbox" },
+    { "path": "/inbox?connection=7d1f3c52-0000-4000-8000-000000000002", "screen": "inbox", "id": "7d1f3c52-0000-4000-8000-000000000002" },
+    { "path": "/activity", "screen": "inbox" },
+    { "path": "/scheduling?connection=7d1f3c52-0000-4000-8000-000000000002", "screen": "scheduling", "id": "7d1f3c52-0000-4000-8000-000000000002" },
+    { "path": "/chat?conversation=7d1f3c52-0000-4000-8000-000000000003", "screen": "chat", "id": "7d1f3c52-0000-4000-8000-000000000003" },
+    { "path": "/groups", "screen": "groups" },
+    { "path": "/verification", "screen": "verification" },
+    { "path": "/organizations", "screen": "organizations" },
+    { "path": "/moderation", "screen": "moderation" },
+    { "path": "/settings", "screen": "settings" },
+    { "path": "/notifications", "screen": "notifications" }
+  ],
+  "browser": [
+    "/",
+    "/places",
+    "/places/",
+    "/places/UPPER",
+    "/places/a/b",
+    "/places/..%2Fsettings",
+    "/requests/view",
+    "/requests/view?uri=https%3A%2F%2Fexample.org",
+    "/groups",
+    "/groups?group=not-an-id",
+    "/chat?conversation=7d1f3c52-0000-4000-8000-000000000003",
+    "/account/delete",
+    "/notifications?emailToken=example",
+    "/signup?invite=example",
+    "/unknown"
+  ]
+}

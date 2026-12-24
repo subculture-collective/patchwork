@@ -24,6 +24,15 @@ interface AccountData {
     fun forget() {}
     /** [did] is signed in: delete anything that belongs to someone else. */
     fun keepOnly(did: String) {}
+    /** The server ended the session, or its owner has to sign in again. Not called when a session just runs out. */
+    fun ended() {}
+}
+
+/** Several features' data as one. */
+fun accountData(vararg parts: AccountData) = object : AccountData {
+    override fun forget() = parts.forEach(AccountData::forget)
+    override fun keepOnly(did: String) = parts.forEach { it.keepOnly(did) }
+    override fun ended() = parts.forEach(AccountData::ended)
 }
 
 /** What came back from a request to deactivate or delete the account. */
@@ -228,7 +237,10 @@ class NativeAuth(
     }
 
     /** The same person comes back to prove who they are, so what is kept for them stays. */
-    fun signInAgain(notice: String = SIGN_IN_AGAIN) = leave(notice)
+    fun signInAgain(notice: String = SIGN_IN_AGAIN) {
+        data.ended()
+        leave(notice)
+    }
 
     private fun leave(notice: String? = null) {
         val token = session?.token
@@ -242,17 +254,20 @@ class NativeAuth(
     fun failed(error: Exception) {
         pending = null
         var code = (error as? AuthFailure)?.code ?: "NATIVE_AUTH_FAILED"
-        // A session that only ended or was refused keeps the account's data for its next sign-in.
-        if (code == "ACCOUNT_DEACTIVATED" && session != null) data.forget()
         if (code in setOf("UNAUTHORIZED", "SESSION_EXPIRED", "ACCOUNT_DEACTIVATED", "FORBIDDEN")) code = end(code)
         else if (session?.closing == true) code = CLOSURE_UNCONFIRMED
         state = AuthState(if (session == null) AuthPhase.SIGNED_OUT else AuthPhase.UNAVAILABLE, code = code)
     }
 
-    /** Ends the session here and says why. If the account may be closed, what was kept for it goes too. */
+    /**
+     * Ends the session here and says why. A session that only ended or was refused keeps the account's data for its
+     * next sign-in. If the account is or may be closed, what was kept for it goes too.
+     */
     private fun end(code: String): String {
-        val closing = session?.closing == true
-        if (closing) data.forget()
+        val ending = session
+        val closing = ending?.closing == true
+        if (closing || ending != null && code == "ACCOUNT_DEACTIVATED") data.forget()
+        else if (ending != null && now().isBefore(ending.expiresAt)) data.ended()
         clear()
         return if (closing) CLOSURE_UNCONFIRMED else code
     }
