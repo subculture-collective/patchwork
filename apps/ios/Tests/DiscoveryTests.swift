@@ -36,7 +36,7 @@ private final class StubServer: URLProtocol {
     override func startLoading() {
         Self.requests.append(request)
         let answer = Self.answer(request)
-        let send = { [self] in
+        let send = { [self] () -> Void in
             guard !stopped, let url = request.url,
                   let response = HTTPURLResponse(url: url, statusCode: answer.status, httpVersion: "HTTP/1.1",
                                                  headerFields: ["Content-Type": "application/json"]) else { return }

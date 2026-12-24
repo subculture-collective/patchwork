@@ -132,7 +132,8 @@ private struct ListingFields: View {
             .accessibilityElement(children: .combine)
         }
         if !listing.languages.isEmpty {
-            Text("discovery.languages \(listing.languages.map { AppLanguage.name(of: $0) }.formatted(.list(type: .and).locale(locale)))")
+            let names: [String] = listing.languages.map { AppLanguage.name(of: $0) }
+            Text("discovery.languages \(names.joined(separator: ", "))")
         }
     }
 }
