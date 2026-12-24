@@ -38,12 +38,15 @@ data class Listing(
 fun webLink(value: String): String? = value.trim().toHttpUrlOrNull()
     ?.takeIf { it.username.isEmpty() && it.password.isEmpty() }?.toString()
 
-private const val CATALOG = "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/"
+internal const val CATALOG = "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/"
+
+/** The last part of a listing's own page, `/places/<id>`. */
+internal val listingId = Regex("[a-z0-9][a-z0-9-]{0,99}")
 
 /** The web address to share: the listing's own page, or the directory for one without a page. */
 fun shareUrl(webOrigin: String, uri: String): String {
     val id = if (uri.startsWith(CATALOG)) uri.removePrefix(CATALOG) else ""
-    return webOrigin.trimEnd('/') + if (Regex("[a-z0-9][a-z0-9-]{0,99}").matches(id)) "/places/$id"
+    return webOrigin.trimEnd('/') + if (listingId.matches(id)) "/places/$id"
         else "/resources?resource=" + URLEncoder.encode(uri, "UTF-8")
 }
 

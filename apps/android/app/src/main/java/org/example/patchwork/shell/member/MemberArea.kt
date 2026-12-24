@@ -74,7 +74,9 @@ fun Member?.after(state: AuthState, signIn: (String) -> Member): Member? {
  * One entry in the Account tab. [id] is saved across restarts and names the test tag. The entry is listed for
  * members that are [shown] it; a screen that is already open decides for itself what to say.
  */
-class MemberScreen(val id: String, @StringRes val title: Int, val shown: (Member) -> Boolean = { true }, val content: @Composable (Member) -> Unit)
+class MemberScreen(val id: String, @StringRes val title: Int, val shown: (Member) -> Boolean = { true },
+    /** A line under the title in the Account tab, such as how much is unread. */
+    val note: @Composable (Member) -> String? = { null }, val content: @Composable (Member) -> Unit)
 
 /**
  * Add a member feature by putting its screen under its line below, with the package name
@@ -105,6 +107,7 @@ val memberScreens: List<MemberScreen> = listOf(
     org.example.patchwork.shell.verification.verificationScreen,
     // Giving
     // Notifications
+    org.example.patchwork.shell.notifications.notificationsScreen,
     // Preferences
     org.example.patchwork.shell.profile.preferencesScreen,
     // Account data
@@ -128,7 +131,9 @@ fun MemberArea(member: Member?, ready: Boolean, screens: List<MemberScreen>, ope
     account()
     if (member != null && ready) screens.filter { it.shown(member) }.forEach { screen ->
         OutlinedCard(onClick = { onOpen(screen) }, modifier = Modifier.fillMaxWidth().testTag("member.${screen.id}")) {
+            val note = screen.note(member)
             Text(stringResource(screen.title), Modifier.padding(16.dp))
+            if (note != null) Text(note, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp).testTag("member.${screen.id}.note"))
         }
     }
 }

@@ -1,0 +1,48 @@
+{
+  "none": {
+    "preferences": {
+      "inApp": true,
+      "email": false,
+      "push": false
+    },
+    "email": null,
+    "push": {
+      "supported": false,
+      "publicKey": null,
+      "activeSubscriptions": 0
+    },
+    "phones": []
+  },
+  "active": {
+    "preferences": {
+      "inApp": true,
+      "email": true,
+      "push": true
+    },
+    "email": {
+      "address": "member@example.org",
+      "verified": true
+    },
+    "push": {
+      "supported": false,
+      "publicKey": null,
+      "activeSubscriptions": 0
+    },
+    "phones": [
+      {
+        "id": "7d1f3c52-0000-4000-8000-000000000201",
+        "platform": "fcm",
+        "environment": null,
+        "expiresAt": "2027-01-20T15:00:00.000Z",
+        "deliveryAvailable": true
+      },
+      {
+        "id": "7d1f3c52-0000-4000-8000-000000000202",
+        "platform": "apns",
+        "environment": "production",
+        "expiresAt": "2027-01-20T15:00:00.000Z",
+        "deliveryAvailable": false
+      }
+    ]
+  }
+}

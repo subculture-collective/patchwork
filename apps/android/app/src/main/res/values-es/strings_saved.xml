@@ -9,7 +9,7 @@
     <string name="saved_filters_left_out">El estado y los datos elegidos no se guardan con la búsqueda.</string>
     <string name="saved_privacy">Los elementos guardados son privados. Las búsquedas conservan solo filtros públicos y un área aproximada.</string>
     <string name="saved_alert_help">Los avisos son opcionales. Las nuevas coincidencias y los cambios en recursos guardados aparecen en una notificación diaria según tus preferencias. Desactiva aquí un aviso para detener las comprobaciones futuras.</string>
-    <string name="saved_no_phone">Esta aplicación todavía no envía notificaciones al teléfono.</string>
+    <string name="saved_alert_where">La encuentras en Notificaciones, en la pestaña Cuenta.</string>
     <string name="saved_loading">Cargando elementos guardados…</string>
     <string name="saved_retry">Intentar de nuevo</string>
     <string name="saved_empty">Aún no hay elementos guardados. Guarda un recurso o una búsqueda para volver a verlo aquí.</string>

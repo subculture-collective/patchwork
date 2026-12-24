@@ -32,6 +32,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.example.patchwork.shell.BuildConfig
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.links.LinkTarget
 import org.example.patchwork.shell.listing.ListingScreen
 import org.example.patchwork.shell.listing.ListingTarget
 import org.example.patchwork.shell.member.LocalMemberLinks
@@ -49,6 +50,8 @@ import org.json.JSONObject
 data class DiscoveryState(val query: DiscoveryQuery = DiscoveryQuery(), val result: DiscoveryResult? = null,
     val selected: PublicCard? = null, val code: String? = null, val busy: Boolean = false, val detailFresh: Boolean = false,
     val linked: String? = null,
+    /** A request or offer that a link leads to, until it has loaded. */
+    val post: String? = null,
     /** The phone's position while the person is searching by it. Memory only: it is never saved or restored. */
     val position: GeoPoint? = null, val locating: Boolean = false, val problem: LocationProblem? = null) {
     /** The list was asked for around a point that may be where someone is. The map leaves that point out. */
@@ -90,10 +93,9 @@ class DiscoveryViewModel @JvmOverloads constructor(application: Application,
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { repository.load(query, position) } }
             if (ticket != generation) return@launch
-            val card = state.selected
-            state = result.fold({ DiscoveryState(query, result = it, selected = card, position = position) }, {
-                DiscoveryState(query, code = (it as? DiscoveryFailure)?.code ?: "REQUEST_FAILED", selected = card,
-                    position = position)
+            val opened = DiscoveryState(query, selected = state.selected, linked = state.linked, position = position)
+            state = result.fold({ opened.copy(result = it) }, {
+                opened.copy(code = (it as? DiscoveryFailure)?.code ?: "REQUEST_FAILED")
             })
         }
     }
@@ -137,7 +139,26 @@ class DiscoveryViewModel @JvmOverloads constructor(application: Application,
         if (!organization) return
         detail(ticket) { repository.organization(card.id) }
     }
-    fun resource(uri: String) { stopLocating(); state = state.copy(linked = uri) }
+    fun resource(uri: String) {
+        stopLocating()
+        // Another link was still waiting for its request: the list takes its place behind this listing.
+        if (state.post != null) load(state.query)
+        state = state.copy(linked = uri)
+    }
+
+    /** A link to one request or offer: reads the post, then shows it as if it was picked from the list. */
+    fun post(uri: String) {
+        stopLocating()
+        val ticket = ++generation
+        state = DiscoveryState(defaultQuery(DiscoveryKind.POSTS), post = uri, busy = true)
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { repository.post(uri) } }
+            if (ticket != generation) return@launch
+            result.fold({ show(state.query, it) }, {
+                state = state.copy(busy = false, code = (it as? DiscoveryFailure)?.code ?: "REQUEST_FAILED")
+            })
+        }
+    }
     private fun detail(ticket: Int, fetch: () -> PublicCard) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { fetch() } }
@@ -149,6 +170,7 @@ class DiscoveryViewModel @JvmOverloads constructor(application: Application,
     }
     fun back() {
         if (state.linked != null) state = state.copy(linked = null)
+        else if (state.post != null) load(state.query)
         // Opened from the home screen before the list arrived: its load, or its failure, stays.
         else if (state.result == null) state = state.copy(selected = null)
         else { ++generation; state = state.copy(selected = null, busy = false, code = null, detailFresh = false) }
@@ -157,7 +179,17 @@ class DiscoveryViewModel @JvmOverloads constructor(application: Application,
 
 @Composable
 fun NativeDiscoveryPanel(ask: (PostingDraft) -> Unit, model: DiscoveryViewModel = viewModel()) {
-    androidx.activity.compose.BackHandler(enabled = model.state.selected != null || model.state.linked != null) { model.back() }
+    androidx.activity.compose.BackHandler(enabled = model.state.selected != null || model.state.linked != null ||
+        model.state.post != null) { model.back() }
+    val links = LocalMemberLinks.current
+    LaunchedEffect(links.target) {
+        when (val target = links.target) {
+            is LinkTarget.Listing -> model.resource(target.uri)
+            is LinkTarget.Request -> model.post(target.uri)
+            else -> return@LaunchedEffect
+        }
+        links.arrived()
+    }
     val context = LocalContext.current
     var asked by remember { mutableStateOf<DiscoveryQuery?>(null) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -171,11 +203,11 @@ fun NativeDiscoveryPanel(ask: (PostingDraft) -> Unit, model: DiscoveryViewModel 
         else { asked = query; permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
     }
     DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource, near, model::clearArea,
-        LocalMemberLinks.current.openPost, { SaveSearch(model.state) },
+        links.openPost, { SaveSearch(model.state) },
         { showList ->
             if (model.state.query.kind.isPosts) RequestMap(model.state, model::load, showList)
             else PlacesOnMap(model.state, model::load, showList, model::resource)
-        }, model.mapFirst, { model.mapFirst = false }) { ListingScreen(it, ask) }
+        }, model.mapFirst, { model.mapFirst = false }, model::post) { ListingScreen(it, ask) }
 }
 
 private fun Context.activity(): Activity? = this as? Activity ?: (this as? ContextWrapper)?.baseContext?.activity()
@@ -185,13 +217,25 @@ private fun Context.activity(): Activity? = this as? Activity ?: (this as? Conte
 fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select: (PublicCard) -> Unit,
     back: () -> Unit, resource: (String) -> Unit, near: (DiscoveryQuery) -> Unit = {}, clearArea: () -> Unit = {},
     respond: (String) -> Unit = {}, saveSearch: @Composable () -> Unit = {},
-    map: (@Composable (showList: () -> Unit) -> Unit)? = null, mapFirst: Boolean = false, mapTurned: () -> Unit = {},
+    map: (@Composable (showList: () -> Unit) -> Unit)? = null, mapFirst: Boolean = false, mapTurned: () -> Unit = {}, post: (String) -> Unit = {},
     listing: @Composable (ListingTarget) -> Unit = {}) {
     var mapChosen by rememberSaveable { mutableStateOf(false) }
     // An area was chosen on the map, so the page goes to its results below the filters.
     var toResults by remember { mutableStateOf(false) }
     val results = remember { BringIntoViewRequester() }
     LaunchedEffect(mapFirst) { if (mapFirst) { mapChosen = true; mapTurned() } }
+    if (state.post != null) {
+        TextButton(onClick = back, modifier = Modifier.testTag("discovery.back")) { Text(stringResource(R.string.discovery_back)) }
+        if (state.busy) Text(stringResource(R.string.discovery_loading), Modifier.testTag("discovery.loading"))
+        state.code?.let {
+            Text(stringResource(if (it == "NOT_FOUND") R.string.links_post_gone else R.string.links_post_failed),
+                Modifier.testTag("discovery.error"))
+            if (it != "NOT_FOUND") OutlinedButton(onClick = { post(state.post) }, modifier = Modifier.testTag("discovery.post.retry")) {
+                Text(stringResource(R.string.links_try_again))
+            }
+        }
+        return
+    }
     // A place opened from the map has only its address in the directory.
     if (state.selected != null || state.linked != null) {
         TextButton(onClick = back, modifier = Modifier.testTag("discovery.back")) { Text(stringResource(R.string.discovery_back)) }

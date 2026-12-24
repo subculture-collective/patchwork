@@ -157,6 +157,7 @@ import {
 } from './http/authenticated-request.js';
 import { endInstallationsForSession } from './native-installations.js';
 import { createDiscoveryHandler } from './http/discovery-handler.js';
+import { createAppAssociationHandler } from './http/app-association-handler.js';
 import { createPlacePageHandler } from './http/place-page-handler.js';
 import { createGracefulShutdown } from './http/graceful-shutdown.js';
 import { createModerationGateway } from './http/moderation-gateway.js';
@@ -985,6 +986,12 @@ const buildHttpServer = async (
     const discoveryHandler = createDiscoveryHandler({
         service: queryService,
         authenticateOptional: authenticateOptionalApiRequest,
+    });
+    const appAssociationHandler = createAppAssociationHandler({
+        ...(config.API_NATIVE_ANDROID_APP_ID && config.API_NATIVE_ANDROID_CERT_SHA256 ? { android: {
+            appId: config.API_NATIVE_ANDROID_APP_ID, certificates: config.API_NATIVE_ANDROID_CERT_SHA256.split(',') } } : {}),
+        ...(config.API_NATIVE_IOS_TEAM_ID && config.API_NATIVE_IOS_BUNDLE_ID ? { ios: {
+            teamId: config.API_NATIVE_IOS_TEAM_ID, bundleId: config.API_NATIVE_IOS_BUNDLE_ID } } : {}),
     });
     const placePageHandler = postgresPool && projectionQueryService
         ? createPlacePageHandler({ pool: postgresPool, publicOrigin: config.API_PUBLIC_ORIGIN.replace(/\/$/, ''),
@@ -2338,6 +2345,7 @@ const buildHttpServer = async (
             return;
         }
 
+        if (appAssociationHandler(request, response, requestUrl)) return;
         if (placePageHandler?.(request, response, requestUrl)) return;
         if(resourceMapHandler?.(request,response,requestUrl))return;
         if(requestUrl.pathname==='/query/resource-map'){writeJson(response,503,{error:{code:'RESOURCE_MAP_UNAVAILABLE',message:'Resource map is unavailable.'}});return;}

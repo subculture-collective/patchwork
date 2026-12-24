@@ -112,7 +112,9 @@ and operational qualification gates; a native build does not waive them.
 The selected map, WebRTC and push dependencies need an actual SDK/version/data
 inventory once the feasibility issues choose them. For notifications the
 server sends Google (Android) or Apple (iOS) the push token, a notification ID,
-its type and a general text ([details](../notification-delivery.md#sending)). Review manifests, required
+its type and a general text ([details](../notification-delivery.md#sending)). What
+the Android library itself sends is in the
+[Android README](../../apps/android/README.md#notifications-on-the-phone). Review manifests, required
 API reasons, location purpose text, FCM/device identifiers and any telemetry
 against observed behavior before filling Apple privacy/Google Data safety
 forms. Nothing in this spike certifies an unselected SDK. Refer to current

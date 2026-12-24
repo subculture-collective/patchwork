@@ -5,6 +5,10 @@
         "source": "d26641b6358b54873901943f95a4dc8cb30fbf1b01ef3ab747a4393812814c1e",
         "translation": "d26641b6358b54873901943f95a4dc8cb30fbf1b01ef3ab747a4393812814c1e"
       },
+      "saved_alert_where": {
+        "source": "c5becf48667ff3fd8eab7488461618ca3b5f06b1054be3f072b4cf78b29ad2b4",
+        "translation": "c5becf48667ff3fd8eab7488461618ca3b5f06b1054be3f072b4cf78b29ad2b4"
+      },
       "saved_alerts": {
         "source": "056800c5595d4d7c160089d7ab2ebc1696f4ee7ac35ba493e340176b6c7e9d29",
         "translation": "056800c5595d4d7c160089d7ab2ebc1696f4ee7ac35ba493e340176b6c7e9d29"
@@ -68,10 +72,6 @@
       "saved_loading": {
         "source": "015915cd81a9bbee189ad4f2c4cd462365b48b018e02ab17652273921fc10caf",
         "translation": "015915cd81a9bbee189ad4f2c4cd462365b48b018e02ab17652273921fc10caf"
-      },
-      "saved_no_phone": {
-        "source": "34d89f217e2c70c16b57e3bb2f4b5a3e5a2b0b6b99aec7e9649628404fa546a7",
-        "translation": "34d89f217e2c70c16b57e3bb2f4b5a3e5a2b0b6b99aec7e9649628404fa546a7"
       },
       "saved_no_resources": {
         "source": "bf0c8f8c68bbe0a4a55b387e28b61b2b248c695af97cde53e0f2cb47989d0f97",
@@ -159,6 +159,10 @@
         "source": "d26641b6358b54873901943f95a4dc8cb30fbf1b01ef3ab747a4393812814c1e",
         "translation": "58981b24ecbc2a4403764cd3d281594bda802af46050b626f3f385cdda3264a0"
       },
+      "saved_alert_where": {
+        "source": "c5becf48667ff3fd8eab7488461618ca3b5f06b1054be3f072b4cf78b29ad2b4",
+        "translation": "3fc4fa3cc06bfc23d246bf4c821fb79ad25c4b617c4382277538e843536e58eb"
+      },
       "saved_alerts": {
         "source": "056800c5595d4d7c160089d7ab2ebc1696f4ee7ac35ba493e340176b6c7e9d29",
         "translation": "c030ac369171a802469719632df16d78a1a8dbb52abd9cb2a253c007c1e23816"
@@ -222,10 +226,6 @@
       "saved_loading": {
         "source": "015915cd81a9bbee189ad4f2c4cd462365b48b018e02ab17652273921fc10caf",
         "translation": "9e1792450d4e8d6761b5edb54a400fcbb5a545c5012c29303a10f77edf14248a"
-      },
-      "saved_no_phone": {
-        "source": "34d89f217e2c70c16b57e3bb2f4b5a3e5a2b0b6b99aec7e9649628404fa546a7",
-        "translation": "3a28b6fbb278bc0ddc2e487c90c01a809be7f6d5bb1f4cb9484fc5d716cf2ced"
       },
       "saved_no_resources": {
         "source": "bf0c8f8c68bbe0a4a55b387e28b61b2b248c695af97cde53e0f2cb47989d0f97",

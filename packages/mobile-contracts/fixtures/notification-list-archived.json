@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "7d1f3c52-0000-4000-8000-000000000104",
+      "type": "system_announcement",
+      "recipientDid": "did:plc:fictional-member",
+      "title": "Patchwork notice",
+      "body": "Fictional notice for everyone.",
+      "priority": "low",
+      "read": true,
+      "archived": true,
+      "actionUrl": "/notifications",
+      "metadata": {},
+      "templateVersion": 1,
+      "deduplicationKey": "fictional:4",
+      "createdAt": "2026-12-10T15:00:00.000Z",
+      "updatedAt": "2026-12-10T15:00:00.000Z"
+    }
+  ],
+  "total": 4,
+  "unread": 2
+}

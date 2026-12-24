@@ -28,10 +28,18 @@ internal val licenses = listOf(
     License("Noto Sans", "noto-sans"),
     // The name has the version the file was written for.
     License("WebRTC 150.7871.10", "webrtc", "io.github.webrtc-sdk:android-prefixed-stripped:"),
-    License("AndroidX, Jetpack Compose, Kotlin, OkHttp, Okio, Gson, Timber", "apache-2.0",
+    License("Google Play services", "google-play-services", "com.google.android.gms:",
+        "com.google.firebase:firebase-iid-interop:", "com.google.firebase:firebase-measurement-connector:"),
+    License("AndroidX, Jetpack Compose, Kotlin, OkHttp, Okio, Gson, Timber, Firebase", "apache-2.0",
         "androidx.", "org.jetbrains:annotations:", "org.jetbrains.kotlin:", "org.jetbrains.kotlinx:",
         "com.squareup.okhttp3:", "com.squareup.okio:", "com.google.code.gson:", "com.google.guava:listenablefuture:",
-        "com.jakewharton.timber:")
+        "com.jakewharton.timber:", "com.google.android.datatransport:", "com.google.errorprone:error_prone_annotations:",
+        "javax.inject:javax.inject:",
+        // Named one by one, because two others in this group have another license.
+        "com.google.firebase:firebase-annotations:", "com.google.firebase:firebase-common:", "com.google.firebase:firebase-components:",
+        "com.google.firebase:firebase-datatransport:", "com.google.firebase:firebase-encoders:", "com.google.firebase:firebase-encoders-json:",
+        "com.google.firebase:firebase-encoders-proto:", "com.google.firebase:firebase-installations:",
+        "com.google.firebase:firebase-installations-interop:", "com.google.firebase:firebase-messaging:")
 )
 
 /** The licenses the app has to show, on the About screen. */

@@ -30,11 +30,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.xmlpull.v1.XmlPullParser
 import org.example.patchwork.shell.about.Licenses
 import org.example.patchwork.shell.discovery.NativeDiscoveryPanel
@@ -45,11 +50,23 @@ import org.example.patchwork.shell.corrections.ReceiptCheckEntry
 import org.example.patchwork.shell.home.CrisisLines
 import org.example.patchwork.shell.home.HomeLink
 import org.example.patchwork.shell.home.NativeHome
+import org.example.patchwork.shell.inbox.inboxScreen
+import org.example.patchwork.shell.links.Arrival
+import org.example.patchwork.shell.links.Arrivals
+import org.example.patchwork.shell.links.LinkTarget
+import org.example.patchwork.shell.links.NOTIFICATION_ID
 import org.example.patchwork.shell.member.LocalMemberLinks
 import org.example.patchwork.shell.member.MemberArea
+import org.example.patchwork.shell.member.MemberFailure
 import org.example.patchwork.shell.member.MemberLinks
 import org.example.patchwork.shell.member.MemberScreen
 import org.example.patchwork.shell.member.memberScreens
+import org.example.patchwork.shell.moderation.moderationScreen
+import org.example.patchwork.shell.notifications.NotificationsApi
+import org.example.patchwork.shell.notifications.PhoneStillOn
+import org.example.patchwork.shell.notifications.notificationsModel
+import org.example.patchwork.shell.notifications.notificationsScreen
+import org.example.patchwork.shell.notifications.pushInstallation
 import org.example.patchwork.shell.offers.offersScreen
 import org.example.patchwork.shell.posting.PostingDraft
 import org.example.patchwork.shell.posting.postDrafts
@@ -64,14 +81,17 @@ import org.example.patchwork.shell.safety.SafetyHost
 import org.example.patchwork.shell.safety.ServiceViewModel
 import org.example.patchwork.shell.safety.safety
 import org.example.patchwork.shell.saved.LocalSaveMember
+import org.example.patchwork.shell.verification.verificationScreen
 
 class MainActivity : AppCompatActivity() {
     private val auth: AuthViewModel by viewModels()
     private val service: ServiceViewModel by viewModels { viewModelFactory { initializer { ServiceViewModel() } } }
+    private val arrivals: Arrivals by viewModels()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        takeCallback(intent)
+        // A restored activity still has the intent it once started with.
+        take(intent, fresh = savedInstanceState == null)
         setContent {
             val colors = if (isSystemInDarkTheme()) darkColorScheme(primary = Color(0xffbed2b1))
                 else lightColorScheme(primary = Color(0xff45593b))
@@ -90,12 +110,16 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        takeCallback(intent)
+        take(intent, fresh = true)
     }
 
-    private fun takeCallback(intent: Intent) {
-        auth.callback(intent.dataString ?: return)
-        // Drop the single-use callback from activity recreation/task state immediately.
+    private fun take(intent: Intent, fresh: Boolean) {
+        // An ordinary start brings nothing.
+        if (intent.dataString == null && !intent.hasExtra(NOTIFICATION_ID)) return
+        // Only the app's own address can finish a sign-in. A web link never reaches it.
+        if (intent.scheme == BuildConfig.APPLICATION_ID + ".oauth") auth.callback(intent.dataString ?: return)
+        else if (fresh) arrivals.take(this, intent, auth.member?.did) { pushInstallation(this).recipient() }
+        // Drop the single-use callback, or the link, from activity recreation/task state immediately.
         setIntent(Intent(this, MainActivity::class.java))
     }
 
@@ -114,7 +138,7 @@ private enum class Tab(val label: Int, val icon: ImageVector) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
+fun PatchworkShell(screens: List<MemberScreen> = memberScreens, arrivals: Arrivals = viewModel(),
     homeContent: @Composable (go: (HomeLink) -> Unit) -> Unit = { NativeHome(it) },
     discoveryContent: @Composable (ask: (PostingDraft) -> Unit) -> Unit = { NativeDiscoveryPanel(it) }) {
     var tab by rememberSaveable { mutableStateOf(Tab.BROWSE) }
@@ -124,7 +148,13 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
     var directory by rememberSaveable { mutableStateOf(false) }
     // A post someone chose to answer. It is kept while they sign in.
     var answerTo by rememberSaveable { mutableStateOf<String?>(null) }
-    val drafts = postDrafts(LocalContext.current)
+    // What a link or a notification leads to, until its screen has opened it. It is kept while they sign in.
+    var arrival by rememberSaveable(stateSaver = Arrival.Saver) { mutableStateOf(null) }
+    val auth: AuthViewModel = viewModel()
+    val member = LocalSaveMember.current
+    val context = LocalContext.current
+    val phone = remember { pushInstallation(context) }
+    val drafts = postDrafts(context)
     val ask = { draft: PostingDraft ->
         drafts.start(draft)
         openId = postingScreen.id
@@ -132,16 +162,81 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
     }
     val openScreen = { screen: MemberScreen ->
         answerTo = null
+        arrival = null
         openId = screen.id
+    }
+    val go = { next: Arrival ->
+        about = false
+        arrival = next
+        val id = if (next.notification != null) notificationsScreen.id else when (next.target) {
+            is LinkTarget.Listing, is LinkTarget.Request -> null
+            is LinkTarget.Inbox, is LinkTarget.Scheduling, is LinkTarget.Chat -> inboxScreen.id
+            is LinkTarget.Group, LinkTarget.Groups -> "groups"
+            LinkTarget.Verification -> verificationScreen.id
+            LinkTarget.Organizations -> "organizations"
+            LinkTarget.Moderation -> moderationScreen.id
+            LinkTarget.Settings, LinkTarget.Notifications, null -> notificationsScreen.id
+        }
+        openId = id
+        directory = id == null
+        tab = if (id == null) Tab.BROWSE else Tab.ACCOUNT
     }
     val links = MemberLinks(answerTo, { answerTo = null }, { uri ->
         answerTo = uri
+        arrival = null
         openId = offersScreen.id
         tab = Tab.ACCOUNT
-    }, openScreen, ask)
+    }, openScreen, ask, arrival?.targetFor(member?.did), arrival?.takeIf { it.notification != null }, { arrival = null }, go)
+    // Nothing that was for one member waits for the next one.
+    LaunchedEffect(member?.did) {
+        if (member != null && arrival?.did.let { it != null && it != member.did } && arrival?.notification == null) arrival = null
+    }
+    val notifications = member?.let { notificationsModel(it) }
+    LifecycleResumeEffect(notifications) {
+        notifications?.count()
+        onPauseOrDispose {}
+    }
+    LaunchedEffect(phone.arrivals) { if (phone.arrivals > 0) notifications?.count() }
+    // Tells the server this phone's token once each time the app starts, and when the phone gets a new one.
+    LaunchedEffect(member, phone.renewals) {
+        if (member != null) withContext(Dispatchers.IO) {
+            try { phone.register(member.did, NotificationsApi(member.api)) } catch (_: MemberFailure) { /* The screen shows it. */ }
+        }
+    }
+    // A screen someone may be writing on is not left without asking. The notifications screen keeps what is typed.
+    val occupied = !about && when (tab) {
+        Tab.BROWSE -> directory
+        Tab.ACCOUNT -> if (openId == null) auth.state.phase != AuthPhase.READY else openId != notificationsScreen.id
+        Tab.SETTINGS -> false
+    }
+    val next = arrivals.next
+    LaunchedEffect(next, occupied) {
+        if (next != null && !occupied) {
+            arrivals.next = null
+            go(next)
+        }
+    }
+    if (next != null && occupied) AlertDialog(onDismissRequest = { arrivals.next = null },
+        title = { Text(stringResource(R.string.links_leave_title)) },
+        text = { Text(stringResource(R.string.links_leave_text)) },
+        confirmButton = {
+            TextButton(onClick = { arrivals.next = null; go(next) }, modifier = Modifier.testTag("links.open")) {
+                Text(stringResource(R.string.links_leave_open))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { arrivals.next = null }, modifier = Modifier.testTag("links.stay")) {
+                Text(stringResource(R.string.links_leave_stay))
+            }
+        })
     val open = screens.find { it.id == openId }.takeIf { tab == Tab.ACCOUNT && !about }
     val browsing = tab == Tab.BROWSE && directory && !about
-    val back = { if (about) about = false else if (open != null) openId = null else directory = false }
+    val back = {
+        if (about) about = false else {
+            arrival = null
+            if (open != null) openId = null else directory = false
+        }
+    }
     BackHandler(enabled = about || open != null || browsing) { back() }
     Scaffold(
         topBar = { TopAppBar(title = {
@@ -158,8 +253,19 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
                 Tab.entries.forEach { entry ->
                     // Choosing the open tab again returns to its first screen.
                     NavigationBarItem(selected = tab == entry,
-                        onClick = { if (tab == entry) { openId = null; directory = false }; tab = entry; about = false },
-                        icon = { Icon(entry.icon, contentDescription = null) },
+                        onClick = { if (tab == entry) { openId = null; directory = false; arrival = null }; tab = entry; about = false },
+                        icon = {
+                            val unread = notifications?.state?.unread.takeIf { entry == Tab.ACCOUNT } ?: 0
+                            if (unread == 0) Icon(entry.icon, contentDescription = null)
+                            else {
+                                val label = stringResource(R.string.notifications_unread, unread)
+                                BadgedBox({
+                                    Badge(Modifier.testTag("tab.unread").clearAndSetSemantics { contentDescription = label }) {
+                                        Text(if (unread > 99) "99+" else unread.toString())
+                                    }
+                                }) { Icon(entry.icon, contentDescription = null) }
+                            }
+                        },
                         label = { Text(stringResource(entry.label)) },
                         modifier = Modifier.testTag("tab.${entry.name.lowercase()}"))
                 }
@@ -198,9 +304,10 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
                         }
                     }
                     Tab.ACCOUNT -> {
-                        val auth: AuthViewModel = viewModel()
                         // A closed account leaves its screen, so the next person does not start there.
-                        LaunchedEffect(auth.state.code) { if (closesAccount(auth.state.code)) openId = null }
+                        LaunchedEffect(auth.state.code) {
+                            if (closesAccount(auth.state.code)) { openId = null; arrival = null }
+                        }
                         // As on the web, nothing is composed while it cannot be sent. The saved draft stays.
                         if (restrictions.paused && open?.id == postingScreen.id && auth.state.phase == AuthPhase.READY)
                             Text(stringResource(R.string.safety_posting_paused), Modifier.testTag("posting.paused"))
@@ -214,6 +321,7 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
                                 } else Text(stringResource(R.string.home_sign_in), Modifier.testTag("home.signIn"))
                             }
                             NativeAuthPanel(auth)
+                            if (auth.state.phase == AuthPhase.SIGNED_OUT) PhoneStillOn(phone, auth::stopNotifications)
                             // Signed-in members find this with their reports.
                             if (auth.member == null || auth.state.phase != AuthPhase.READY) ReceiptCheckEntry(auth.member)
                         }

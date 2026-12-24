@@ -29,5 +29,8 @@ class BuildConfigurationTest {
         assertNotNull(web.host)
         assertNull(web.userInfo)
         assertNull(web.query)
+        // All four or none. A build without them never contacts Google.
+        assertEquals(1, listOf(BuildConfig.FIREBASE_PROJECT_ID, BuildConfig.FIREBASE_APPLICATION_ID, BuildConfig.FIREBASE_API_KEY,
+            BuildConfig.FIREBASE_SENDER_ID).map(String::isEmpty).distinct().size)
     }
 }

@@ -13,6 +13,8 @@
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <!-- The phone's own unlock before a moderation decision. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Asked for only when the member presses "Turn on" under notifications. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application android:label="@string/app_title" android:theme="@style/Theme.Patchwork"
         android:allowBackup="false" android:supportsRtl="true" android:localeConfig="@xml/locales_config"
         android:usesCleartextTraffic="${cleartextAllowed}">
@@ -23,6 +25,26 @@
         <!-- The camera app writes one photo here. It gets access to that one address, and only for that photo. -->
         <provider android:name=".attachments.PhotoProvider" android:authorities="${applicationId}.photos"
             android:exported="false" android:grantUriPermissions="true" />
+        <!-- Firebase starts only from notifications/FirebasePhone.kt, after the member turns notifications on. -->
+        <provider android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider" tools:node="remove" />
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <meta-data android:name="firebase_data_collection_default_enabled" android:value="false" />
+        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+        <meta-data android:name="delivery_metrics_exported_to_big_query_enabled" android:value="false" />
+        <!-- Otherwise Google Play services may show a notification itself, also after the receiver below is off. -->
+        <meta-data android:name="firebase_messaging_notification_delegation_enabled" android:value="false" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/notification" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="@string/notifications_channel_id" />
+        <!-- Everything Google delivers comes in here. FirebasePhone turns it on while the member wants notifications. -->
+        <receiver android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver" android:enabled="false"
+            android:exported="true" android:permission="com.google.android.c2dm.permission.SEND" />
+        <service android:name=".notifications.PushMessages" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -33,6 +55,16 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="${applicationId}.oauth" android:host="callback" />
+            </intent-filter>
+            <!-- Links people share. The phone uses this only after it has checked the domain; see links/AppLinks.kt. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${linkScheme}" android:host="${linkHost}" />
+                <data android:pathPrefix="/places/" />
+                <data android:path="/requests/view" />
+                <data android:path="/groups" />
             </intent-filter>
         </activity>
     </application>

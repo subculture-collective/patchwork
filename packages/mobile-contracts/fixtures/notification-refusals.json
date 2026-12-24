@@ -1,0 +1,30 @@
+{
+  "notFound": {
+    "status": 404,
+    "code": "NOTIFICATION_NOT_FOUND"
+  },
+  "invalidEmail": {
+    "status": 400,
+    "code": "INVALID_NOTIFICATION_EMAIL"
+  },
+  "emailTaken": {
+    "status": 409,
+    "code": "NOTIFICATION_EMAIL_ALREADY_REGISTERED"
+  },
+  "emailUnavailable": {
+    "status": 503,
+    "code": "EMAIL_DELIVERY_UNAVAILABLE"
+  },
+  "emailNotSent": {
+    "status": 502,
+    "code": "EMAIL_VERIFICATION_DELIVERY_FAILED"
+  },
+  "confirmation": {
+    "status": 400,
+    "code": "EMAIL_CONFIRMATION_INVALID"
+  },
+  "pushOff": {
+    "status": 409,
+    "code": "PUSH_OPT_IN_REQUIRED"
+  }
+}

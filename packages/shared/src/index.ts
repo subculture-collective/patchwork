@@ -31,6 +31,7 @@ export * from './organizations.js';
 
 export * from './resource-services.js';
 export * from './search-words.js';
+export * from './app-links.js';
 export * from './place-pages.js';
 
 export * from './saved-discovery.js';

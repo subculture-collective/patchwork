@@ -170,6 +170,28 @@ describe('config schema', () => {
         } finally { vi.unstubAllEnvs(); }
     });
 
+    it('takes the app link identifiers in pairs and checks their form', () => {
+        const certificate = Array(32).fill('AB').join(':');
+        const values = {
+            API_NATIVE_ANDROID_APP_ID: 'org.example.app', API_NATIVE_ANDROID_CERT_SHA256: `${certificate},${certificate}`,
+            API_NATIVE_IOS_TEAM_ID: 'ABCDE12345', API_NATIVE_IOS_BUNDLE_ID: 'org.example.app',
+        };
+        const load = (changed: Partial<typeof values> = {}) => {
+            for (const [key, value] of Object.entries({ ...values, ...changed })) vi.stubEnv(key, value);
+            return loadApiConfig();
+        };
+        try {
+            vi.stubEnv('ATPROTO_SERVICE_DID', 'did:web:patchwork-test.example.com');
+            vi.stubEnv('API_DATA_SOURCE', 'fixture');
+            expect(load()).toMatchObject(values);
+            expect(load({ API_NATIVE_IOS_TEAM_ID: '', API_NATIVE_IOS_BUNDLE_ID: ' ' }).API_NATIVE_IOS_TEAM_ID).toBeUndefined();
+            for (const key of Object.keys(values)) {
+                expect(() => load({ [key]: '' })).toThrow(key);
+                expect(() => load({ [key]: 'not valid' })).toThrow(key);
+            }
+        } finally { vi.unstubAllEnvs(); }
+    });
+
     it('takes the location relay as a whole and never prints its values', () => {
         const urls = 'turn:relay.example.org:3478?transport=udp, turns:relay.example.org:443?transport=tcp';
         const secret = 'fictional-relay-secret-for-tests-only';
