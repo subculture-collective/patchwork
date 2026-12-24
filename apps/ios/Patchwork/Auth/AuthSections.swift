@@ -110,10 +110,12 @@ private struct ConsentForm: View {
         Section {
             if Set(policy.requiredDocuments) == Set(Self.names.keys) {
                 ForEach(policy.requiredDocuments, id: \.self) { document in
-                    Toggle(isOn: accepts(document)) {
-                        Text("consent.accept \(Text(Self.names[document] ?? ""))")
+                    if let name = Self.names[document] {
+                        Toggle(isOn: accepts(document)) {
+                            Text("consent.accept \(Text(name))")
+                        }
+                        .accessibilityIdentifier("consent.\(document)")
                     }
-                    .accessibilityIdentifier("consent.\(document)")
                 }
                 Toggle("consent.age", isOn: $adult)
                     .accessibilityIdentifier("consent.adult")

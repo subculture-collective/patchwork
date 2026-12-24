@@ -42,6 +42,8 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         app = Path(directory) / "ios"
         shutil.copytree(native.APP, app, ignore=shutil.ignore_patterns(".build", "DerivedData"))
+        # The export rewrites the catalogs in Xcode's own order, so read them first.
+        expected = native.inspect(app)["es"].keys()
         xcodebuild(app, "-exportLocalizations", "-localizationPath", directory, "-exportLanguage", "es")
         package = Path(directory) / "es.xcloc"
         path = package / "Localized Contents/es.xliff"
@@ -50,7 +52,7 @@ def main():
         units = {unit.get("id"): unit for unit in tree.iter(f"{{{XLIFF}}}trans-unit")}
         keys = {unit.split("|==|")[0] for unit in units}
         print("Exported", sorted(units))
-        if keys != native.inspect(app)["es"].keys():
+        if keys != expected:
             raise SystemExit("The export and the catalogs hold different keys")
 
         imported(app, package)

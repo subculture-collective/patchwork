@@ -90,7 +90,7 @@ final class NativeAuthTests: XCTestCase {
         self.api = api
         store = MemorySessions()
         StubServer.calls = []
-        StubServer.answer = { call in try await api.respond(to: call) }
+        StubServer.answer = { call in try api.respond(to: call) }
     }
 
     private func app(_ base: String = "https://api.example.test/api") -> NativeAuth {
