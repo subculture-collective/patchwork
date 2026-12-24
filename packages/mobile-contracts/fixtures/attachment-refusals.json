@@ -1,0 +1,42 @@
+{
+  "invalid": {
+    "status": 400,
+    "code": "INVALID_ATTACHMENT_UPLOAD"
+  },
+  "content": {
+    "status": 400,
+    "code": "ATTACHMENT_CONTENT_MISMATCH"
+  },
+  "size": {
+    "status": 413,
+    "code": "ATTACHMENT_SIZE_INVALID"
+  },
+  "quota": {
+    "status": 429,
+    "code": "ATTACHMENT_QUOTA_EXCEEDED"
+  },
+  "postClosed": {
+    "status": 403,
+    "code": "ATTACHMENT_SUBJECT_FORBIDDEN"
+  },
+  "expired": {
+    "status": 409,
+    "code": "ATTACHMENT_UPLOAD_EXPIRED"
+  },
+  "notClean": {
+    "status": 409,
+    "code": "ATTACHMENT_NOT_CLEAN"
+  },
+  "accessExpired": {
+    "status": 403,
+    "code": "ATTACHMENT_ACCESS_EXPIRED"
+  },
+  "notTheOwner": {
+    "status": 403,
+    "code": "ATTACHMENT_OWNER_REQUIRED"
+  },
+  "gone": {
+    "status": 404,
+    "code": "ATTACHMENT_NOT_FOUND"
+  }
+}

@@ -204,6 +204,18 @@ not known: retry with the same Idempotency-Key and the same body.
 
 Run `node scripts/test.mjs unit services/api/src/http/mobile-post-contracts.test.ts`.
 
+## Private files (#282)
+
+`attachment-list.json` has every status `GET /attachments` can return, including an
+upload that was never finished. `attachment-authorized.json`, `attachment-uploaded.json`,
+`attachment-access.json` and `attachment-deleted.json` are the answers to one upload, one
+opening and one deletion. `attachment-refusals.json` lists the status and code of each
+refusal an app explains. Tokens and signatures are fictional.
+`services/api/src/http/mobile-attachment-contracts.test.ts` binds them to the real handler.
+
+These routes take no Idempotency-Key. After a lost answer, read the list. Retry with the
+same upload permission, which works only once.
+
 ## Group membership (#271)
 
 All need a session. `group-mine` (GET /groups for an ordinary member),
