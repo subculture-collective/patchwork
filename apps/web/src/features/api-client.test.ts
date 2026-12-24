@@ -208,6 +208,7 @@ describe('api client', () => {
             subjectUri: queueItem.subjectUri,
             action: 'suspend-visibility',
             reason: 'Safety review',
+            expectedUpdatedAt: '2026-07-28T12:00:00.000Z',
         })).resolves.toMatchObject({ ok: true });
         await expect(fetchPublicMaintenanceStatusViaApi()).resolves.toMatchObject({
             ok: true,

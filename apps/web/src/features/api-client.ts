@@ -60,6 +60,8 @@ export interface ApiClientFailure {
     code: string;
     kind: 'network' | 'authentication' | 'validation' | 'conflict' | 'server';
     retryable: boolean;
+    /** The record as it now stands, when a 409 sends it. */
+    current?: Record<string, unknown>;
 }
 
 export type ApiClientResult<TData> = ApiClientSuccess<TData> | ApiClientFailure;
@@ -421,6 +423,9 @@ const failureForResponse = (
         code: toErrorCode(payload, `HTTP_${status}`),
         kind,
         retryable: status === 408 || status === 429 || status >= 500,
+        ...(status === 409 && isRecord(payload) && isRecord(payload['item']) ?
+            { current: payload['item'] }
+        :   {}),
     };
 };
 
@@ -4023,6 +4028,8 @@ export const applyModerationPolicyViaApi = async (input: {
     action: ModerationPolicyAction;
     reason: string;
     occurredAt?: string;
+    /** `updatedAt` of the case as the moderator sees it. */
+    expectedUpdatedAt: string;
 }): Promise<ApiClientResult<ModerationQueueItem>> => {
     const result = await requestJsonPost('/moderation/policy/apply', {
         ...input,

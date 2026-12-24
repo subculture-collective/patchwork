@@ -35,6 +35,20 @@ const maintenanceReasonOptions: readonly {
     { code: 'backup', labelKey: 'moderator.backupReason' },
 ];
 
+const markLabelKeys: Record<ModerationQueueItem['visibility'], string> = {
+    visible: 'moderator.markNone',
+    delisted: 'moderator.markDelisted',
+    suspended: 'moderator.markSuspended',
+};
+
+const appealLabelKeys: Record<ModerationQueueItem['appealState'], string> = {
+    none: 'moderator.noAppeal',
+    pending: 'moderator.pending',
+    'under-review': 'moderator.underReview',
+    upheld: 'moderator.upheld',
+    rejected: 'moderator.rejected',
+};
+
 export const ModeratorConsoleRoute = ({
     onMaintenanceChanged,
     currentUserDid,
@@ -63,6 +77,7 @@ export const ModeratorConsoleRoute = ({
     const [error, setError] = useState<string>();
     const [accessDenied, setAccessDenied] = useState(false);
     const [notice, setNotice] = useState<string>();
+    const [changedUri, setChangedUri] = useState('');
     const [shutdownConfirmed, setShutdownConfirmed] = useState(false);
 
     const load = useCallback(
@@ -141,25 +156,37 @@ export const ModeratorConsoleRoute = ({
         if (!selected || reason.trim().length < 1) return;
         setIsSaving(true);
         setError(undefined);
+        setNotice(undefined);
+        setChangedUri('');
         const result = await applyModerationPolicyViaApi({
             subjectUri: selected.subjectUri,
             action,
             reason: reason.trim(),
+            expectedUpdatedAt: selected.updatedAt,
         });
         setIsSaving(false);
-        if (!result.ok) {
+        const changed =
+            !result.ok && result.code === 'MODERATION_CASE_CHANGED'
+                ? (result.current as ModerationQueueItem | undefined)
+                : undefined;
+        const latest = result.ok ? result.data : changed;
+        if (!latest) {
             setError(t('common.requestFailed'));
             return;
         }
         setItems((current) =>
             current.map((item) =>
-                item.subjectUri === result.data.subjectUri ? result.data : item,
+                item.subjectUri === latest.subjectUri ? latest : item,
             ),
         );
-        setNotice(t('moderator.actionRecorded', {
-            action: formatLocalizedLabel(t, action),
-        }));
-        await loadAudit(result.data.subjectUri);
+        if (changed) {
+            setChangedUri(latest.subjectUri);
+        } else {
+            setNotice(t('moderator.actionRecorded', {
+                action: formatLocalizedLabel(t, action),
+            }));
+        }
+        await loadAudit(latest.subjectUri);
     };
 
     const declareMaintenance = async () => {
@@ -321,6 +348,9 @@ export const ModeratorConsoleRoute = ({
                     <p className='mt-1 text-mh-textMuted'>
                         {t('moderator.blastRadiusHelp')}
                     </p>
+                    <p className='mt-2 text-mh-textMuted'>
+                        {t('moderator.blastRadiusKeeps')}
+                    </p>
                     <label className='mt-3 flex items-start gap-2 font-bold'>
                         <input
                             type='checkbox'
@@ -469,7 +499,27 @@ export const ModeratorConsoleRoute = ({
 
             {selected ? (
                 <Surface title={t('moderator.caseActions')}>
+                    {changedUri === selected.subjectUri ? (
+                        <p
+                            role='alert'
+                            className='mb-3 border-2 border-mh-danger p-3 font-bold'
+                        >
+                            {t('moderator.caseChanged')}
+                        </p>
+                    ) : null}
                     <dl className='grid gap-2 text-sm sm:grid-cols-2'>
+                        <div>
+                            <dt className='font-bold'>{t('moderator.caseStatus')}</dt>
+                            <dd>{t(`moderator.${selected.queueStatus}`)}</dd>
+                        </div>
+                        <div>
+                            <dt className='font-bold'>{t('moderator.mark')}</dt>
+                            <dd>{t(markLabelKeys[selected.visibility])}</dd>
+                        </div>
+                        <div>
+                            <dt className='font-bold'>{t('moderator.appeal')}</dt>
+                            <dd>{t(appealLabelKeys[selected.appealState])}</dd>
+                        </div>
                         {Object.entries(selected.safePreview ?? {}).map(
                             ([key, value]) => (
                                 <div key={key}>

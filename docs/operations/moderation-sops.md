@@ -55,8 +55,11 @@ the worker writes nothing and answers 409 with
 `{ "error": { "code": "MODERATION_CASE_CHANGED", ... }, "item": <current case> }`.
 A decision or a new report changes `updatedAt`. A worker lease does not. An
 unreadable value gets 400 `INVALID_CASE_VERSION`. A request without the field
-applies to whatever state the case is in; the web console works that way. A
-repeated request with the same `Idempotency-Key` returns its first answer.
+applies to whatever state the case is in. A repeated request with the same
+`Idempotency-Key` returns its first answer.
+
+The web console sends the field with every decision. On 409 it shows the current
+case, keeps the typed reason and sends nothing again.
 
 ### Procedure
 
@@ -183,11 +186,13 @@ moderation decisions.
    - Move the appeal to `under-review` state.
 
 4. **Decision** -- The reviewer either:
-   - **Upholds** the original action (`resolve-appeal-upheld`): the moderation
-     action stands and the user is notified with the reason.
-   - **Reverses** the original action (`resolve-appeal-rejected`): this also
-     removes the mark, so the content shows again without a separate
-     `restore-visibility`, and the user is notified.
+   - **Upholds** the original action (`resolve-appeal-upheld`, **Keep the
+     decision** in the web console): the moderation action stands and the user
+     is notified with the reason.
+   - **Reverses** the original action (`resolve-appeal-rejected`, **Reverse the
+     decision** in the web console): this also removes the mark, so the content
+     shows again without a separate `restore-visibility`, and the user is
+     notified.
 
 5. **Notify** -- The user receives a notification with the appeal outcome,
    the reviewer's reasoning, and any next steps.
