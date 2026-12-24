@@ -5,8 +5,16 @@ Settings use native tabs, lists and navigation, system text sizes and light/dark
 colors. All copy is in one string catalog in English and Spanish, and Settings
 has the language choice; see [iOS localization](../../docs/localization/ios.md).
 The Account tab signs people in; see
-[iOS sign-in](../../docs/operations/ios-native-auth.md). No discovery request or
-member change is simulated by this shell.
+[iOS sign-in](../../docs/operations/ios-native-auth.md). No member change is
+simulated by this shell.
+
+Browse reads the public API without a session (#260): requests, offers,
+resources, volunteers and organizations, with search, ZIP or county, category,
+status, demo or community data and pages. It never asks for the location
+permission. The ZIP and county points come from the files in
+`packages/at-lexicons/src`, which the project bundles. Answers are kept in
+Caches for at most 24 hours (20 lists of up to 256 KB, not backed up) and shown,
+marked as a saved copy, when the server cannot be reached.
 
 From a clean checkout on the Mac workstation:
 
@@ -72,7 +80,11 @@ swift test --package-path apps/ios --jobs 2
 ```
 
 Then compile the app with the command above. CI runs all of this and the
-interface tests for every branch that touches `apps/ios`. To run the interface
+interface tests for every branch that touches `apps/ios`. Three Macs
+share the interface tests; `scripts/interface_tests.py` deals them out in file
+order, so a new test needs no entry anywhere.
+To compile a pushed branch without waiting for them, run
+`gh workflow run native-ios.yml --ref <branch> -f compile_only=true`. To run the interface
 tests on a Mac, see
 [the build notes](../../docs/operations/native-build-environment.md).
 

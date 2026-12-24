@@ -3,31 +3,53 @@ name: Native iOS app
 # and its gate requires the result.
 on:
   workflow_call:
+  # For work without a Mac at hand: gh workflow run native-ios.yml --ref <branch> -f compile_only=true
   workflow_dispatch:
+    inputs:
+      compile_only:
+        description: Compile and run the quick checks, without the interface tests
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   test:
     runs-on: macos-15
     timeout-minutes: 45
+    # The interface tests are slow on these Macs, so three share them. The first also does the other checks.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.compile_only && '[1]' || '[1, 2, 3]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
       - name: Check the string catalog and its use in Swift
+        if: matrix.part == 1
         run: |
           python3 -B scripts/check_ios_localization.py
           python3 -B -m unittest discover -s scripts -p 'test_ios_localization.py'
       - name: Test plain Swift and shared fixtures
+        if: matrix.part == 1
         run: swift test --package-path apps/ios --jobs 2
       - name: Compile staging environment
+        if: matrix.part == 1
         run: |
           xcodebuild -version
           xcodebuild -quiet -project apps/ios/Patchwork.xcodeproj \
             -scheme Patchwork -configuration Staging -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/patchwork-ios-staging" CODE_SIGNING_ALLOWED=NO build
+      - name: Compile the interface tests
+        if: inputs.compile_only
+        run: |
+          xcodebuild -quiet -project apps/ios/Patchwork.xcodeproj \
+            -scheme Patchwork -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/patchwork-ios" CODE_SIGNING_ALLOWED=NO build-for-testing
       - name: Choose an iPhone simulator
+        if: ${{ !inputs.compile_only }}
         run: |
           xcrun simctl list devices available --json > "$RUNNER_TEMP/simulators.json"
           python3 -I - "$RUNNER_TEMP/simulators.json" >> "$GITHUB_ENV" <<'PY'
@@ -47,9 +69,11 @@ jobs:
           print(f"SIMULATOR_UDID={udid}")
           PY
       # The Keychain refuses an app without a signature, so this one is signed ad hoc, without an account.
-      - name: Run the interface tests in the simulator
+      - name: Run a third of the interface tests in the simulator
+        if: ${{ !inputs.compile_only }}
         run: |
           set -o pipefail
+          python3 -I apps/ios/scripts/interface_tests.py ${{ matrix.part }} 3 | tee "$RUNNER_TEMP/tests.txt"
           xcrun simctl boot "$SIMULATOR_UDID"
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
           xcodebuild -project apps/ios/Patchwork.xcodeproj \
@@ -57,28 +81,30 @@ jobs:
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -derivedDataPath "$RUNNER_TEMP/patchwork-ios" \
             -resultBundlePath "$RUNNER_TEMP/patchwork-ios.xcresult" \
-            -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- test |
+            -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- \
+            $(sed 's/^/-only-testing:/' "$RUNNER_TEMP/tests.txt") test |
             tee "$RUNNER_TEMP/interface-tests.log" |
-            grep -E '^(Test (Suite|Case)|\*\*|Testing failed|.*: error:|.*: warning: .*[Tt]est)|Executed '
+            grep --line-buffered -E '^(Test (Suite|Case)|\*\*|Testing failed|.*: error:|.*: warning: .*[Tt]est)|Executed '
       - name: Show what a failed test did last
-        if: failure()
+        if: ${{ failure() && !inputs.compile_only }}
         run: |
           grep -B 40 ': error: ' "$RUNNER_TEMP/interface-tests.log" |
             grep -E '^ +t = |: error: ' | cut -c 1-220
       - name: Check that every interface test ran
-        if: always()
+        if: ${{ always() && !inputs.compile_only }}
         run: |
           xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/patchwork-ios.xcresult" > "$RUNNER_TEMP/summary.json"
-          python3 -I - "$RUNNER_TEMP/summary.json" <<'PY'
+          python3 -I - "$RUNNER_TEMP/summary.json" "$RUNNER_TEMP/tests.txt" <<'PY'
           import json, sys
           summary = json.load(open(sys.argv[1]))
+          asked = len(open(sys.argv[2]).read().split())
           counts = {key: summary[key] for key in ("result", "totalTestCount", "passedTests", "failedTests", "skippedTests")}
           print(counts)
           for failure in summary.get("testFailures", []):
               print("NOT PASSED", failure.get("testName"), failure.get("failureText"))
-          if summary["result"] != "Passed" or not summary["passedTests"] or summary["skippedTests"]:
+          if summary["result"] != "Passed" or not asked or summary["passedTests"] != asked:
               raise SystemExit("Interface tests failed, were skipped or did not run")
           PY
       - name: Export and import the Spanish translation with Xcode
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part == 1 }}
         run: python3 -B apps/ios/scripts/round-trip-translations.py

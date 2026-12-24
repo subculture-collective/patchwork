@@ -23,7 +23,7 @@ check that on real phones before a store release.
 | Feature | Web pages | API paths | iOS | Android | Notes |
 | --- | --- | --- | --- | --- | --- |
 | **Finding help** | | | | | |
-| Browse requests, offers, places, volunteers and organizations | /feed /resources /volunteer /organizations | /query/feed /query/directory /query/directory-resource /query/volunteers /organizations | #260 | done: DiscoveryPanel.kt, DiscoveryJourneyTest.kt | Works offline from a 24-hour cache |
+| Browse requests, offers, places, volunteers and organizations | /feed /resources /volunteer /organizations | /query/feed /query/directory /query/directory-resource /query/volunteers /organizations | done: BrowseView.swift, DiscoveryJourneyTests.swift | done: DiscoveryPanel.kt, DiscoveryJourneyTest.kt | Works offline from a 24-hour cache |
 | Filter and search near a ZIP or the phone's position | /feed /resources /map | /query/feed /query/directory | #475 | done: DiscoveryPanel.kt, FilterJourneyTest.kt | |
 | Map of requests and offers | /map | /query/map | #292 | done: RequestMapPanel.kt, MapJourneyTest.kt | Android counts all areas and has no "search this area" button. A county shows its ZIPs, and "Search around" it is a radius search |
 | Map of places | /map /resources | /query/resource-map | #305 | done: PlaceMapPanel.kt, PlaceMapJourneyTest.kt | Android starts with the whole country or the searched ZIP or county. The phone's position is not sent or drawn; the web sends an approximate one |

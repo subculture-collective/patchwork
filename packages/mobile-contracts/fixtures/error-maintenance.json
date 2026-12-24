@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "MAINTENANCE_MODE_ACTIVE",
+    "message": "Patchwork is temporarily read-only while operators verify service integrity.",
+    "requestId": "mobile-fixture-request"
+  }
+}
