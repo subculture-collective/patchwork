@@ -272,7 +272,7 @@ private fun CaseQuestion(open: OpenCase, case: Case, action: CaseAction, model: 
         Text(case.name(), Modifier.testTag("moderation.question.case"), style = MaterialTheme.typography.titleSmall)
         Fact(R.string.moderation_type, case.type.label)
         Fact(R.string.moderation_subject, case.uri)
-        Text(stringResource(action.effect), Modifier.testTag("moderation.question.effect"))
+        Text(stringResource(case.effect(action)), Modifier.testTag("moderation.question.effect"))
         case.state.after(action, case.newEvidence)?.let { Changes(case.state, it) }
         Fact(R.string.moderation_reason_given, open.reason.trim())
         Text(stringResource(R.string.moderation_question_kept))
@@ -482,11 +482,16 @@ private val CaseAction.label get() = when (this) {
     CaseAction.UNKNOWN -> R.string.moderation_unknown
 }
 
-@get:StringRes
-private val CaseAction.effect get() = when (this) {
+private val HIDDEN_BY_A_MARK = setOf("app.patchwork.aid.post", "app.patchwork.directory.resource", "app.patchwork.volunteer.profile")
+
+private val Case.hiddenByAMark get() = uri.startsWith("at://") && uri.split('/').getOrNull(3) in HIDDEN_BY_A_MARK
+
+/** What people will notice. On anything else than these three, such as an account or a conversation, a mark hides nothing. */
+@StringRes
+internal fun Case.effect(action: CaseAction): Int = when (action) {
     CaseAction.REOPEN -> R.string.moderation_reopen_effect
-    CaseAction.SUSPEND -> R.string.moderation_suspend_effect
-    CaseAction.DELIST -> R.string.moderation_delist_effect
+    CaseAction.SUSPEND -> if (hiddenByAMark) R.string.moderation_suspend_effect else R.string.moderation_mark_only_effect
+    CaseAction.DELIST -> if (hiddenByAMark) R.string.moderation_delist_effect else R.string.moderation_mark_only_effect
     CaseAction.RESTORE -> R.string.moderation_restore_effect
     CaseAction.OPEN_APPEAL -> R.string.moderation_open_appeal_effect
     CaseAction.REVIEW_APPEAL -> R.string.moderation_review_appeal_effect

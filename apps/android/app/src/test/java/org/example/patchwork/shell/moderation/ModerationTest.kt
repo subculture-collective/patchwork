@@ -4,6 +4,7 @@ import java.time.Instant
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import okhttp3.mockwebserver.MockResponse
+import org.example.patchwork.shell.R
 import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthState
 import org.example.patchwork.shell.member.Member
@@ -160,6 +161,18 @@ class ModerationTest {
             }
         // A state from a newer server is never treated as one the app knows.
         assertEquals(emptyList<CaseAction>(), base.copy(state = base.state.copy(appeal = Appeal.UNKNOWN)).offered())
+    }
+
+    @Test fun aMarkIsSaidToHideOnlyWhatItHides() {
+        val base = ModerationApi(server.apply { answer(queue) }.api).queue().first()
+        fun effects(uri: String) = base.copy(uri = uri).let { listOf(it.effect(CaseAction.DELIST), it.effect(CaseAction.SUSPEND)) }
+        for (kind in listOf("aid.post", "directory.resource", "volunteer.profile"))
+            assertEquals(kind, listOf(R.string.moderation_delist_effect, R.string.moderation_suspend_effect),
+                effects("at://did:example:a/app.patchwork.$kind/one"))
+        // An account, a conversation, a group and addresses this version does not know.
+        for (uri in listOf("did:example:a", "at://did:example:a", "conversation:fictional", "at://did:example:a/app.patchwork.conversation/one",
+            "at://did:example:a/app.patchwork.group/one", "at://did:example:a/app.patchwork.aid.postscript/one", "app.patchwork.aid.post", ""))
+            assertEquals(uri, List(2) { R.string.moderation_mark_only_effect }, effects(uri))
     }
 
     @Test fun theQueueIsReadAndFiltered() {
