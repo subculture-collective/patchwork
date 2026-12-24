@@ -176,6 +176,7 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
             }
         }
     }
+    org.example.patchwork.shell.listingeditor.ListingEditorHost()
 }
 
 @Composable
