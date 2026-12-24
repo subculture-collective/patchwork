@@ -61,7 +61,7 @@ fun GroupsPanel(state: GroupsState, did: String, actions: GroupsActions) {
     state.data?.let { data ->
         if (data.groups.isEmpty()) Text(stringResource(R.string.groups_none), Modifier.testTag("groups.none"))
         data.groups.forEach { group ->
-            OutlinedCard(onClick = { actions.open(group.id) }, enabled = !state.busy,
+            OutlinedCard(onClick = { actions.open(group.id) }, enabled = !state.busy && group.status == "active",
                 modifier = Modifier.fillMaxWidth().testTag("groups.open.${group.id}")) {
                 Column(Modifier.padding(16.dp)) {
                     Text(group.name, style = MaterialTheme.typography.titleMedium)
@@ -72,6 +72,7 @@ fun GroupsPanel(state: GroupsState, did: String, actions: GroupsActions) {
             }
         }
     }
+    NewGroup(state, actions)
     Invitations(state, actions)
     Applications(state, actions)
     SharedLink(state, actions)
@@ -85,17 +86,12 @@ private fun GroupDetail(group: Group, did: String, state: GroupsState, actions: 
     if (group.description.isNotBlank()) Text(group.description)
     Text(group.purpose)
     Text(roleAndStatus(group), Modifier.testTag("groups.role"))
-    Heading(R.string.groups_rooms)
-    group.rooms.forEach { room ->
-        val notes = listOfNotNull(
-            if (room.linked) stringResource(R.string.groups_linked) else null,
-            if (room.status != "active") stringResource(statusText(room.status)) else null)
-        Text((listOf(room.name) + notes).joinToString(" · "))
-    }
+    Rooms(group, state, actions)
     GroupAdmin(group, did, state, actions)
     if (group.role == "owner") Text(stringResource(R.string.groups_owner_cannot_leave), Modifier.testTag("groups.owner"))
     if (group.canLeave) OutlinedButton(onClick = { confirming = true }, enabled = !busy,
         modifier = Modifier.testTag("groups.leave")) { Text(stringResource(R.string.groups_leave)) }
+    CloseGroup(group, state, actions)
     if (confirming && group.canLeave) AlertDialog(onDismissRequest = { confirming = false },
         title = { Text(stringResource(R.string.groups_leave_title)) },
         text = { Text(stringResource(R.string.groups_leave_warning)) },
@@ -202,13 +198,15 @@ internal fun Heading(@StringRes text: Int) =
 @Composable
 internal fun Notice(state: GroupsState, area: GroupsArea) {
     val notice = state.notice?.takeIf { it.area == area } ?: return
-    Text(stringResource(notice.code?.let { failureText(area, it) } ?: R.string.groups_updated),
+    val done = if (area == GroupsArea.NEW_GROUP) R.string.groups_created else R.string.groups_updated
+    Text(stringResource(notice.code?.let { failureText(area, it) } ?: done),
         Modifier.testTag("groups.notice.${area.name.lowercase()}").semantics { liveRegion = LiveRegionMode.Polite })
 }
 
 /** Private, missing, closed and blocked groups get one sentence, so they cannot be told apart. */
 @StringRes
-private fun failureText(area: GroupsArea, code: String): Int = adminFailureText(area, code) ?: when (code) {
+private fun failureText(area: GroupsArea, code: String): Int =
+    adminFailureText(area, code) ?: roomFailureText(area, code) ?: when (code) {
     // A list fails as a whole, so it must not say that "this group" is the problem.
     "GROUP_NOT_FOUND", "GROUP_CLOSED", "GROUP_MODERATED", "GROUP_PARTICIPANTS_BLOCKED", "REQUEST_NOT_VISIBLE" ->
         if (area == GroupsArea.LOAD) R.string.member_failed else R.string.groups_unavailable
@@ -237,7 +235,7 @@ internal fun roleText(role: String) = when (role) {
 }
 
 @StringRes
-private fun statusText(status: String) = when (status) {
+internal fun statusText(status: String) = when (status) {
     "active" -> R.string.groups_status_active
     "closed" -> R.string.status_closed
     else -> R.string.status_unknown

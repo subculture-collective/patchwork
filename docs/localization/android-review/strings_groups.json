@@ -9,6 +9,10 @@
         "source": "ae055113c9ca49dfc0ca6215a3440df93955c449156f22046426cd1f1e8416bc",
         "translation": "ae055113c9ca49dfc0ca6215a3440df93955c449156f22046426cd1f1e8416bc"
       },
+      "groups_add_room": {
+        "source": "e660210de24ec8d59f08104a25e2e371364c5ac6666e9b7d4c1b224869a37030",
+        "translation": "e660210de24ec8d59f08104a25e2e371364c5ac6666e9b7d4c1b224869a37030"
+      },
       "groups_already_member": {
         "source": "077c0ea6af24f859d6e8b787e76f6149654ff095a5077004a910d614c4663e47",
         "translation": "077c0ea6af24f859d6e8b787e76f6149654ff095a5077004a910d614c4663e47"
@@ -53,9 +57,49 @@
         "source": "4aec2b3e31a0ce6a0004778299f6325218d40f70394cdddbece620df071aea1f",
         "translation": "4aec2b3e31a0ce6a0004778299f6325218d40f70394cdddbece620df071aea1f"
       },
+      "groups_close": {
+        "source": "b7f31d001217d0bc02dbeb5df20064b4d9727bf76b19e8d07a019d0b5587ad8c",
+        "translation": "b7f31d001217d0bc02dbeb5df20064b4d9727bf76b19e8d07a019d0b5587ad8c"
+      },
+      "groups_close_room": {
+        "source": "5841a44b8b415e8de336a4391fba52d1c926c01322f91f69bce730121f8b1a91",
+        "translation": "5841a44b8b415e8de336a4391fba52d1c926c01322f91f69bce730121f8b1a91"
+      },
+      "groups_close_room_confirm": {
+        "source": "2732a75ebfd5760a39cd8b0896b49c97d633a0d44b1935f4f4639e69679ba160",
+        "translation": "2732a75ebfd5760a39cd8b0896b49c97d633a0d44b1935f4f4639e69679ba160"
+      },
+      "groups_close_room_warning": {
+        "source": "222cda453b4717f367f277a639dc565cc49694c437d73adadc2f33abb41a19df",
+        "translation": "222cda453b4717f367f277a639dc565cc49694c437d73adadc2f33abb41a19df"
+      },
+      "groups_close_title": {
+        "source": "a05e5e84d50d49a0f262a6d020ded5035c6a0a6b011bd1805d6dc74f790d380c",
+        "translation": "a05e5e84d50d49a0f262a6d020ded5035c6a0a6b011bd1805d6dc74f790d380c"
+      },
+      "groups_close_unconfirmed": {
+        "source": "9774aa15542ac84089ad3d818a126d3ae225ae8162b3f89a188825ff9c37dc17",
+        "translation": "9774aa15542ac84089ad3d818a126d3ae225ae8162b3f89a188825ff9c37dc17"
+      },
+      "groups_close_warning": {
+        "source": "8e808a10526d0c3ff5f3b361a688ccb782be2c236c2e0e2a26d2dbfb5ce324cc",
+        "translation": "8e808a10526d0c3ff5f3b361a688ccb782be2c236c2e0e2a26d2dbfb5ce324cc"
+      },
       "groups_copy": {
         "source": "777c27b66f782a2af012e58ddd200ad9e55fd82be84f8febe2fc2d847a21974a",
         "translation": "777c27b66f782a2af012e58ddd200ad9e55fd82be84f8febe2fc2d847a21974a"
+      },
+      "groups_create": {
+        "source": "93b5f513fc84759067562b2876153d26327a7574834c72e8ea594874a9ad765c",
+        "translation": "93b5f513fc84759067562b2876153d26327a7574834c72e8ea594874a9ad765c"
+      },
+      "groups_create_room": {
+        "source": "09253e22cb65c1d8e3c448f0815be9514c824f95ef4d98543739dd1a4ca146a8",
+        "translation": "09253e22cb65c1d8e3c448f0815be9514c824f95ef4d98543739dd1a4ca146a8"
+      },
+      "groups_created": {
+        "source": "d8023a1d378e87426ce89d24fcdbd2684b3a092b21f5737ac83fca47b19cad67",
+        "translation": "d8023a1d378e87426ce89d24fcdbd2684b3a092b21f5737ac83fca47b19cad67"
       },
       "groups_decline": {
         "source": "7da0c99a556433bdc106436fcdf785833ef47a66429065dbe115491e3a18ddf5",
@@ -65,6 +109,14 @@
         "source": "a762456f811df198bace789bead555c6287f725e4c47f62ab33a9d99e7b1f4fa",
         "translation": "a762456f811df198bace789bead555c6287f725e4c47f62ab33a9d99e7b1f4fa"
       },
+      "groups_description": {
+        "source": "e02286d1d65bbdc51e1e65f0548c89f79f21285d67e23f6b60c2e631a029d9eb",
+        "translation": "e02286d1d65bbdc51e1e65f0548c89f79f21285d67e23f6b60c2e631a029d9eb"
+      },
+      "groups_description_limit": {
+        "source": "032fbefdef3ac5100b1d13e22da447bd5af081f3b43a2f172209a04c1bc76076",
+        "translation": "032fbefdef3ac5100b1d13e22da447bd5af081f3b43a2f172209a04c1bc76076"
+      },
       "groups_expires": {
         "source": "1b319a5c45ddee25f5da609a180e27d280844288551272460acff6e8a8fe1d08",
         "translation": "1b319a5c45ddee25f5da609a180e27d280844288551272460acff6e8a8fe1d08"
@@ -73,9 +125,17 @@
         "source": "9c383663498c8bac69c9775bd3977af536c78af25897d309bf75d9546edfa700",
         "translation": "9c383663498c8bac69c9775bd3977af536c78af25897d309bf75d9546edfa700"
       },
+      "groups_helping": {
+        "source": "f8b93b8e3f66ba14027e1747e176492491a57a13e86f863196d04ec74ae8b84c",
+        "translation": "f8b93b8e3f66ba14027e1747e176492491a57a13e86f863196d04ec74ae8b84c"
+      },
       "groups_introduction": {
         "source": "2fd670c30dd1ed107ea7d33b979015308ae9d389d116bda2c6346db27171a749",
         "translation": "2fd670c30dd1ed107ea7d33b979015308ae9d389d116bda2c6346db27171a749"
+      },
+      "groups_invalid": {
+        "source": "9a9a332912faffe2eb55ef734682d3dd384220d08f200508382729bb58054a35",
+        "translation": "9a9a332912faffe2eb55ef734682d3dd384220d08f200508382729bb58054a35"
       },
       "groups_invitation_expired": {
         "source": "1e67e69d648bf475f0bde7dc262adb5e5cadffad9c6644910ae3835428200b74",
@@ -181,9 +241,33 @@
         "source": "5213cb96170b94fc41a5c1da16000b7c4527b2d81ed95828ccae297e08245445",
         "translation": "5213cb96170b94fc41a5c1da16000b7c4527b2d81ed95828ccae297e08245445"
       },
+      "groups_link_refused": {
+        "source": "6588fb86b02d69feecc22994d9fda270964588a33891e781c373453e14ca47ff",
+        "translation": "6588fb86b02d69feecc22994d9fda270964588a33891e781c373453e14ca47ff"
+      },
+      "groups_linkable_failed": {
+        "source": "d8568c7796d499fa6a0b58526673464a283361f71a553da1521e6904579bd3f8",
+        "translation": "d8568c7796d499fa6a0b58526673464a283361f71a553da1521e6904579bd3f8"
+      },
+      "groups_linkable_loading": {
+        "source": "bfc0a6717f74ebab04fbdff402d059194c7ee5a55d77326c61d9ebdaa3440b43",
+        "translation": "bfc0a6717f74ebab04fbdff402d059194c7ee5a55d77326c61d9ebdaa3440b43"
+      },
+      "groups_linkable_retry": {
+        "source": "56dd13d9b22f6532ebc76621b3fe098a4d0c51257a269e471e2909c22f15808f",
+        "translation": "56dd13d9b22f6532ebc76621b3fe098a4d0c51257a269e471e2909c22f15808f"
+      },
       "groups_linked": {
         "source": "4d3ec6b2352b8754fb91ad1a415941d244bca3e2d419cadc08a43f517a708e59",
         "translation": "4d3ec6b2352b8754fb91ad1a415941d244bca3e2d419cadc08a43f517a708e59"
+      },
+      "groups_linked_help": {
+        "source": "7f4d622b8f4c703eec066b82242413a20e88775871b70a50476037689fcdef9a",
+        "translation": "7f4d622b8f4c703eec066b82242413a20e88775871b70a50476037689fcdef9a"
+      },
+      "groups_linked_optional": {
+        "source": "1276b32ae61d35bd1fc346b661ca7a0ed94f2ff5e5633641cd499997045387c3",
+        "translation": "1276b32ae61d35bd1fc346b661ca7a0ed94f2ff5e5633641cd499997045387c3"
       },
       "groups_linked_required": {
         "source": "0d0cbd8f2a63c20063f39bf43e1557bf938354a2571ce82ae393ac460813a594",
@@ -229,6 +313,14 @@
         "source": "233348cc4deaedd0a99da961fbdaea7cf0bceee2fa97be0826757c13e95b9eda",
         "translation": "233348cc4deaedd0a99da961fbdaea7cf0bceee2fa97be0826757c13e95b9eda"
       },
+      "groups_name": {
+        "source": "4209af67a966ad870373b6d2fefcad1b110327d6fb364cd499fa50cc95287d3a",
+        "translation": "4209af67a966ad870373b6d2fefcad1b110327d6fb364cd499fa50cc95287d3a"
+      },
+      "groups_name_limit": {
+        "source": "7f85d9416e83426d73a5095b15b5131b5b6babbcd5a1a567dbc1c3b2a5441d37",
+        "translation": "7f85d9416e83426d73a5095b15b5131b5b6babbcd5a1a567dbc1c3b2a5441d37"
+      },
       "groups_no_applications": {
         "source": "953fbc20176f777373a5313d61cf4b1c1f123da15613f38cbbd52e2a21dcaecb",
         "translation": "953fbc20176f777373a5313d61cf4b1c1f123da15613f38cbbd52e2a21dcaecb"
@@ -249,6 +341,10 @@
         "source": "9029f4471b86d940e3b78e25bbe7b1cbd874e8834ed22d926bccf1d84ce7c903",
         "translation": "9029f4471b86d940e3b78e25bbe7b1cbd874e8834ed22d926bccf1d84ce7c903"
       },
+      "groups_not_linked": {
+        "source": "0900de4b617b651b2e76dc5e6822c94af6761c186fde5d73a54187339dfe533a",
+        "translation": "0900de4b617b651b2e76dc5e6822c94af6761c186fde5d73a54187339dfe533a"
+      },
       "groups_outgoing": {
         "source": "a9a72135860cc3cae42305280fe38f98f9018f68ac18edbe29a417b63aa1a3a3",
         "translation": "a9a72135860cc3cae42305280fe38f98f9018f68ac18edbe29a417b63aa1a3a3"
@@ -268,6 +364,14 @@
       "groups_promote": {
         "source": "406bc93aa13e014b509fd861a9c5fae8613c5c63dab60255e1f53f2f515deffc",
         "translation": "406bc93aa13e014b509fd861a9c5fae8613c5c63dab60255e1f53f2f515deffc"
+      },
+      "groups_purpose": {
+        "source": "1b81ed4ae15c692c691e4772dfac340a0434e902dccf137ae14335e1cb619141",
+        "translation": "1b81ed4ae15c692c691e4772dfac340a0434e902dccf137ae14335e1cb619141"
+      },
+      "groups_purpose_limit": {
+        "source": "be100f2a51fa84bed588faf9afb6085fbf6edfa0ac0d58d8fcdcd8f976ca2ec8",
+        "translation": "be100f2a51fa84bed588faf9afb6085fbf6edfa0ac0d58d8fcdcd8f976ca2ec8"
       },
       "groups_refresh": {
         "source": "917a3b2ce2c3e144e7268e9c2ed47b32586b85f3e2ca6b2db453a850ae5feb5d",
@@ -345,6 +449,22 @@
         "source": "696016829966aeb345b41d430a50ec3d21cc5732c7c84fa3eda7e52ff5d9ba71",
         "translation": "696016829966aeb345b41d430a50ec3d21cc5732c7c84fa3eda7e52ff5d9ba71"
       },
+      "groups_room_gone": {
+        "source": "f70aae6014a292329d732c09bb52e9e3f2fc222acbb0990364bb3fb993e7d91c",
+        "translation": "f70aae6014a292329d732c09bb52e9e3f2fc222acbb0990364bb3fb993e7d91c"
+      },
+      "groups_room_invalid": {
+        "source": "af3b603fe01e2c9c516a590a645fa22566b6e9ac4dcca953abf1ee06ec10c7cf",
+        "translation": "af3b603fe01e2c9c516a590a645fa22566b6e9ac4dcca953abf1ee06ec10c7cf"
+      },
+      "groups_room_link_refused": {
+        "source": "8dc2b22ffcfda89400dd5a28f6f73cb2b5c3aff71c3bdcc734efb10fdbdc85df",
+        "translation": "8dc2b22ffcfda89400dd5a28f6f73cb2b5c3aff71c3bdcc734efb10fdbdc85df"
+      },
+      "groups_room_name": {
+        "source": "87389aa4201a0ff0527e61cc3d78e443a6ee10fdaf3e8e21ba1ad139c0302387",
+        "translation": "87389aa4201a0ff0527e61cc3d78e443a6ee10fdaf3e8e21ba1ad139c0302387"
+      },
       "groups_rooms": {
         "source": "a31c54da91e75fff32e26c6d73057c79e61e75d45afd9d000e653ec99da6f42c",
         "translation": "a31c54da91e75fff32e26c6d73057c79e61e75d45afd9d000e653ec99da6f42c"
@@ -393,13 +513,33 @@
         "source": "89234daf35ba9b979016c3f23007e7e2f96d4233b61800e19792df2e3ab711bc",
         "translation": "89234daf35ba9b979016c3f23007e7e2f96d4233b61800e19792df2e3ab711bc"
       },
+      "groups_trust": {
+        "source": "b72fef106dc42cf96172cc0387a2172ad5239e82fec72577bbfb33362fa61a87",
+        "translation": "b72fef106dc42cf96172cc0387a2172ad5239e82fec72577bbfb33362fa61a87"
+      },
       "groups_unavailable": {
         "source": "1c301f49eb670b59631e1dec8b4166e2d2f63608a7afd3a6455f5378ef054589",
         "translation": "1c301f49eb670b59631e1dec8b4166e2d2f63608a7afd3a6455f5378ef054589"
       },
+      "groups_untitled_request": {
+        "source": "6b42f3530ffdffe3dffa8b5b6fbe234e9abf7a3c2a96f4d3b98c8d404c6d21eb",
+        "translation": "6b42f3530ffdffe3dffa8b5b6fbe234e9abf7a3c2a96f4d3b98c8d404c6d21eb"
+      },
       "groups_updated": {
         "source": "7b8ccb945419fd7a0965de080aad4f318dd133e8e744d1ad16a7d8cbca3b2a63",
         "translation": "7b8ccb945419fd7a0965de080aad4f318dd133e8e744d1ad16a7d8cbca3b2a63"
+      },
+      "groups_visibility": {
+        "source": "3d47f3f5e4810a7cc5564b87de9be647394d8250d1e0c9ef23daa828373fedb7",
+        "translation": "3d47f3f5e4810a7cc5564b87de9be647394d8250d1e0c9ef23daa828373fedb7"
+      },
+      "groups_visibility_private": {
+        "source": "f0313b3d175fbc0fd4fa12f8e5a0932a087582bcd526bd0774b0b580eec31310",
+        "translation": "f0313b3d175fbc0fd4fa12f8e5a0932a087582bcd526bd0774b0b580eec31310"
+      },
+      "groups_visibility_public": {
+        "source": "d667eb1236870d58e0c02c5dfd0dea8e58d84663c4a15062820a36e1635f336f",
+        "translation": "d667eb1236870d58e0c02c5dfd0dea8e58d84663c4a15062820a36e1635f336f"
       },
       "groups_withdraw": {
         "source": "8a5aac5adc1fcda74d49cfe18d666d38cc2225d2a8bc327aa6cd057546b0f0c1",
@@ -408,6 +548,10 @@
       "groups_you": {
         "source": "ef3171a296b61851cde99c7c8e67271abdadbb862bd49c6ea5509cbfb4f1d326",
         "translation": "ef3171a296b61851cde99c7c8e67271abdadbb862bd49c6ea5509cbfb4f1d326"
+      },
+      "groups_your_request": {
+        "source": "9fc891159c220ee33dcb3198074fe53e27ea8401a88e4ce20c3265a4b4370b06",
+        "translation": "9fc891159c220ee33dcb3198074fe53e27ea8401a88e4ce20c3265a4b4370b06"
       }
     },
     "es": {
@@ -418,6 +562,10 @@
       "groups_account_restricted": {
         "source": "ae055113c9ca49dfc0ca6215a3440df93955c449156f22046426cd1f1e8416bc",
         "translation": "23c2983ffd050cd4aa06e6b7aabffb04aa3d42df3fb3db12c25d8cb4bb1ebebd"
+      },
+      "groups_add_room": {
+        "source": "e660210de24ec8d59f08104a25e2e371364c5ac6666e9b7d4c1b224869a37030",
+        "translation": "048eb885fd1c9f3ed50f864c41363df99e3355d0d5ea027068f649dcdc379dea"
       },
       "groups_already_member": {
         "source": "077c0ea6af24f859d6e8b787e76f6149654ff095a5077004a910d614c4663e47",
@@ -463,9 +611,49 @@
         "source": "4aec2b3e31a0ce6a0004778299f6325218d40f70394cdddbece620df071aea1f",
         "translation": "06e55f5e06525c61ee29bf791925e26fe7a79adaf7a82e61654769041df987b3"
       },
+      "groups_close": {
+        "source": "b7f31d001217d0bc02dbeb5df20064b4d9727bf76b19e8d07a019d0b5587ad8c",
+        "translation": "9140a098e9dc51e03a59f58cbc6c16a92affe306fe72d66862d177903e6e7603"
+      },
+      "groups_close_room": {
+        "source": "5841a44b8b415e8de336a4391fba52d1c926c01322f91f69bce730121f8b1a91",
+        "translation": "ca707873dbe740122523f5dc065ad49eb3d6a6e6e4e94bdb6d8d3f63adb22bbd"
+      },
+      "groups_close_room_confirm": {
+        "source": "2732a75ebfd5760a39cd8b0896b49c97d633a0d44b1935f4f4639e69679ba160",
+        "translation": "8f87e9e0c19a9448237ab209bfba677bd452a8fec1a9f3e28aeb3bd6f8d7a728"
+      },
+      "groups_close_room_warning": {
+        "source": "222cda453b4717f367f277a639dc565cc49694c437d73adadc2f33abb41a19df",
+        "translation": "0d8d54642ce00dd24729b327067ca9f91c45f2e00d9c1f1ca726fb2be64960db"
+      },
+      "groups_close_title": {
+        "source": "a05e5e84d50d49a0f262a6d020ded5035c6a0a6b011bd1805d6dc74f790d380c",
+        "translation": "ce57ed147bddd57a34f0e785ba4acdc6d83b98f30c4b6a4a46f92b38eb68231c"
+      },
+      "groups_close_unconfirmed": {
+        "source": "9774aa15542ac84089ad3d818a126d3ae225ae8162b3f89a188825ff9c37dc17",
+        "translation": "ce8cb9d1b341c31a5cc5cc1ed3b657408538f20ce898bd028577846e0e2c7f15"
+      },
+      "groups_close_warning": {
+        "source": "8e808a10526d0c3ff5f3b361a688ccb782be2c236c2e0e2a26d2dbfb5ce324cc",
+        "translation": "6d3f82dd6a2229f0c1d33f0cf0f5d5ba131359b28c27b6f44b6b5342f7ae8506"
+      },
       "groups_copy": {
         "source": "777c27b66f782a2af012e58ddd200ad9e55fd82be84f8febe2fc2d847a21974a",
         "translation": "093f4613b7722d802c242a934f370c6924dc3fa77f9f4e67e9784fbe7ddb3cc3"
+      },
+      "groups_create": {
+        "source": "93b5f513fc84759067562b2876153d26327a7574834c72e8ea594874a9ad765c",
+        "translation": "803cab3d36790f25e8ed15088ddc34c9e0edf329c88c13f87d3e9c0da45f14ef"
+      },
+      "groups_create_room": {
+        "source": "09253e22cb65c1d8e3c448f0815be9514c824f95ef4d98543739dd1a4ca146a8",
+        "translation": "6202fd19d9437efe53c0b6ec27c53e96566679208b4cfd379238db159831980f"
+      },
+      "groups_created": {
+        "source": "d8023a1d378e87426ce89d24fcdbd2684b3a092b21f5737ac83fca47b19cad67",
+        "translation": "07ff26214f4d125e820029a55edda5b6fde2d7d9a7ae2ca6a185327ac7ba3190"
       },
       "groups_decline": {
         "source": "7da0c99a556433bdc106436fcdf785833ef47a66429065dbe115491e3a18ddf5",
@@ -475,6 +663,14 @@
         "source": "a762456f811df198bace789bead555c6287f725e4c47f62ab33a9d99e7b1f4fa",
         "translation": "efd8c780fb94cfda24aacb6d48b0f293fd788065d732ff7efcac482bbe6253cc"
       },
+      "groups_description": {
+        "source": "e02286d1d65bbdc51e1e65f0548c89f79f21285d67e23f6b60c2e631a029d9eb",
+        "translation": "37966346304584e5abfa260a3042631c67c6499acb9e878ea18b84630237471a"
+      },
+      "groups_description_limit": {
+        "source": "032fbefdef3ac5100b1d13e22da447bd5af081f3b43a2f172209a04c1bc76076",
+        "translation": "2273991b3cb2120c9505762ecf5e68db213dbebb7a52e43446b95d90da9336b9"
+      },
       "groups_expires": {
         "source": "1b319a5c45ddee25f5da609a180e27d280844288551272460acff6e8a8fe1d08",
         "translation": "8b8a170230f33716648fab8d657e8d260e2bb834a2d27d44f6e1d84bcec24d01"
@@ -483,9 +679,17 @@
         "source": "9c383663498c8bac69c9775bd3977af536c78af25897d309bf75d9546edfa700",
         "translation": "8e390dc51dff662f6fa3f522e490115d5332af311aa1655b5bd0f4e3cdb086e9"
       },
+      "groups_helping": {
+        "source": "f8b93b8e3f66ba14027e1747e176492491a57a13e86f863196d04ec74ae8b84c",
+        "translation": "476df9db3522e31956cc3462d747c93994af5fff5f91ef1e1a37d0d53ef90af3"
+      },
       "groups_introduction": {
         "source": "2fd670c30dd1ed107ea7d33b979015308ae9d389d116bda2c6346db27171a749",
         "translation": "a5e69c9b84b7deead7e27ab75d3c8dd68c6bd1339980584bf0400cd4d7e3dd40"
+      },
+      "groups_invalid": {
+        "source": "9a9a332912faffe2eb55ef734682d3dd384220d08f200508382729bb58054a35",
+        "translation": "3f4abcf3e4bc8278c785b1b3daa4727a99ddf8f002fec59731e0e18a0b1e0cca"
       },
       "groups_invitation_expired": {
         "source": "1e67e69d648bf475f0bde7dc262adb5e5cadffad9c6644910ae3835428200b74",
@@ -591,9 +795,33 @@
         "source": "5213cb96170b94fc41a5c1da16000b7c4527b2d81ed95828ccae297e08245445",
         "translation": "a3c28c1a8de0d0d90109a579901e56f322911734699aea078074f4e90affa911"
       },
+      "groups_link_refused": {
+        "source": "6588fb86b02d69feecc22994d9fda270964588a33891e781c373453e14ca47ff",
+        "translation": "2aab459a9881abd2242aa3e87743ab27e1a19cd7f724d140d842fd769b22e061"
+      },
+      "groups_linkable_failed": {
+        "source": "d8568c7796d499fa6a0b58526673464a283361f71a553da1521e6904579bd3f8",
+        "translation": "b6acf2a6f93fd8a4df8c6eee4dd21f21310590a28c582782bee3e53c5835baa3"
+      },
+      "groups_linkable_loading": {
+        "source": "bfc0a6717f74ebab04fbdff402d059194c7ee5a55d77326c61d9ebdaa3440b43",
+        "translation": "5f175144cc2d0da921ddfab7495acc4326d855ae4fec44c719c0eaf38b19d4a8"
+      },
+      "groups_linkable_retry": {
+        "source": "56dd13d9b22f6532ebc76621b3fe098a4d0c51257a269e471e2909c22f15808f",
+        "translation": "2c9e7703145c13ae457863e95d1762c473ad7f7545fae8589b44b6b9b7ad1d54"
+      },
       "groups_linked": {
         "source": "4d3ec6b2352b8754fb91ad1a415941d244bca3e2d419cadc08a43f517a708e59",
         "translation": "fef96c639c0da9ba8a4e1a4f5261d1c01bf6643667cc207aff13d37ec5dfbf3f"
+      },
+      "groups_linked_help": {
+        "source": "7f4d622b8f4c703eec066b82242413a20e88775871b70a50476037689fcdef9a",
+        "translation": "fe078d548b2e6342c8c82b33b68c05fd0e0cf3d5a3f53a79b1bd7c91682fd4c1"
+      },
+      "groups_linked_optional": {
+        "source": "1276b32ae61d35bd1fc346b661ca7a0ed94f2ff5e5633641cd499997045387c3",
+        "translation": "aa924fe4687588e9b39ae3abaed5f3e5829f91c7b9896af514acf7d7a1e64137"
       },
       "groups_linked_required": {
         "source": "0d0cbd8f2a63c20063f39bf43e1557bf938354a2571ce82ae393ac460813a594",
@@ -639,6 +867,14 @@
         "source": "233348cc4deaedd0a99da961fbdaea7cf0bceee2fa97be0826757c13e95b9eda",
         "translation": "fc396015a349fab6dc5ab52e6b6ceb567c482cdf529241234dd0766da55eeadd"
       },
+      "groups_name": {
+        "source": "4209af67a966ad870373b6d2fefcad1b110327d6fb364cd499fa50cc95287d3a",
+        "translation": "9dc4fab5c90ceda0353f9958a9492e29c0ebf93426fc34dc89f7123d1ba5a83e"
+      },
+      "groups_name_limit": {
+        "source": "7f85d9416e83426d73a5095b15b5131b5b6babbcd5a1a567dbc1c3b2a5441d37",
+        "translation": "d9dc3e1ba5ba00bf3731354ad605d7f9e79a754a1806d11db30ce524dd4ca51f"
+      },
       "groups_no_applications": {
         "source": "953fbc20176f777373a5313d61cf4b1c1f123da15613f38cbbd52e2a21dcaecb",
         "translation": "48a0bc77eacef3b0d14d20147e30aa425b386695c9993305f9a6ab5a4b0c8372"
@@ -659,6 +895,10 @@
         "source": "9029f4471b86d940e3b78e25bbe7b1cbd874e8834ed22d926bccf1d84ce7c903",
         "translation": "eae762c2d7bf8559ca771aa95c090a9c8958cac0d1b86c1b484c2d61c27b92f0"
       },
+      "groups_not_linked": {
+        "source": "0900de4b617b651b2e76dc5e6822c94af6761c186fde5d73a54187339dfe533a",
+        "translation": "9713a9c48ab2a344221152efc95451ed68824010b00b9ee0c99512e8cd6910d0"
+      },
       "groups_outgoing": {
         "source": "a9a72135860cc3cae42305280fe38f98f9018f68ac18edbe29a417b63aa1a3a3",
         "translation": "a039de85f5e0dc1ce7c8d70cb27850c3019d829d33fcc21a84659ce4240b8a2b"
@@ -678,6 +918,14 @@
       "groups_promote": {
         "source": "406bc93aa13e014b509fd861a9c5fae8613c5c63dab60255e1f53f2f515deffc",
         "translation": "0c28ad4a67c8300dae2be3190f7c5ffb2a09f19cdb9c7470b73b2ced4246ea8d"
+      },
+      "groups_purpose": {
+        "source": "1b81ed4ae15c692c691e4772dfac340a0434e902dccf137ae14335e1cb619141",
+        "translation": "c1464ca3b4acdcb8ab8d5f6ce8e3996f87ac31c3d1bde77636cb105d203fe3ba"
+      },
+      "groups_purpose_limit": {
+        "source": "be100f2a51fa84bed588faf9afb6085fbf6edfa0ac0d58d8fcdcd8f976ca2ec8",
+        "translation": "6f2e039c9bcf559c27e9594a3e07fb4f5a0e96f46ac67a00773e89e4eb8a3d0e"
       },
       "groups_refresh": {
         "source": "917a3b2ce2c3e144e7268e9c2ed47b32586b85f3e2ca6b2db453a850ae5feb5d",
@@ -755,6 +1003,22 @@
         "source": "696016829966aeb345b41d430a50ec3d21cc5732c7c84fa3eda7e52ff5d9ba71",
         "translation": "3f2cfed96e5f6e46646fe4749c1610e679043d9a617c86e14b2b0537cad86b24"
       },
+      "groups_room_gone": {
+        "source": "f70aae6014a292329d732c09bb52e9e3f2fc222acbb0990364bb3fb993e7d91c",
+        "translation": "61fedc1f6a437fe1827a11bc2b50a8c3fa31cd71b7775b43cd624a34466b6dae"
+      },
+      "groups_room_invalid": {
+        "source": "af3b603fe01e2c9c516a590a645fa22566b6e9ac4dcca953abf1ee06ec10c7cf",
+        "translation": "c6a69aace081dc7c43300850edd65c355e5377b530aeb312f977e3bb39411ae6"
+      },
+      "groups_room_link_refused": {
+        "source": "8dc2b22ffcfda89400dd5a28f6f73cb2b5c3aff71c3bdcc734efb10fdbdc85df",
+        "translation": "1d3ffe5d9605795177baa279f945e573a0363ffdd9ecc1109ea03b7c4202ceb3"
+      },
+      "groups_room_name": {
+        "source": "87389aa4201a0ff0527e61cc3d78e443a6ee10fdaf3e8e21ba1ad139c0302387",
+        "translation": "b315a587f8cfb042fab1e9d3c73b98b255f2598a6aa6b2329e155886e6cc3886"
+      },
       "groups_rooms": {
         "source": "a31c54da91e75fff32e26c6d73057c79e61e75d45afd9d000e653ec99da6f42c",
         "translation": "05c9c7effd075b76ce98aa7fe991ba182d7cddfefab61835f55ced32ebd5fb9a"
@@ -803,13 +1067,33 @@
         "source": "89234daf35ba9b979016c3f23007e7e2f96d4233b61800e19792df2e3ab711bc",
         "translation": "aa60e91eb69336424b74d61bd8cd38dcb095d240a789e13530dcc9868143b9e4"
       },
+      "groups_trust": {
+        "source": "b72fef106dc42cf96172cc0387a2172ad5239e82fec72577bbfb33362fa61a87",
+        "translation": "e6cf1b9a92d75c50365f7f372fd2d5da7bc2924ee2dad7c00f1eace95a46b837"
+      },
       "groups_unavailable": {
         "source": "1c301f49eb670b59631e1dec8b4166e2d2f63608a7afd3a6455f5378ef054589",
         "translation": "013f22040fd7ba0905e2ba78c9dafc81dbf5a12f9b7adb7f43eac26077de6831"
       },
+      "groups_untitled_request": {
+        "source": "6b42f3530ffdffe3dffa8b5b6fbe234e9abf7a3c2a96f4d3b98c8d404c6d21eb",
+        "translation": "b26a29cdd311c503cdac9390bff76318e716a12c3e5ecbd8878a9210c368b1f8"
+      },
       "groups_updated": {
         "source": "7b8ccb945419fd7a0965de080aad4f318dd133e8e744d1ad16a7d8cbca3b2a63",
         "translation": "24a743569ea44fa490add74f82733985bcd8ab143cf137b8851a49d7fe0d001c"
+      },
+      "groups_visibility": {
+        "source": "3d47f3f5e4810a7cc5564b87de9be647394d8250d1e0c9ef23daa828373fedb7",
+        "translation": "5f8ff7ae5d04e4277c37a1ca8909d7c5916e3843c6afbb5b8bb0413267abf872"
+      },
+      "groups_visibility_private": {
+        "source": "f0313b3d175fbc0fd4fa12f8e5a0932a087582bcd526bd0774b0b580eec31310",
+        "translation": "88abf4f45ff7837d9e6f0b8a1d1c5c85854439e3ac1d9b899941bb691953b059"
+      },
+      "groups_visibility_public": {
+        "source": "d667eb1236870d58e0c02c5dfd0dea8e58d84663c4a15062820a36e1635f336f",
+        "translation": "7672f1226f093651b4dbdafbc756f69e04856ef83483e3456581c39105b0d3d8"
       },
       "groups_withdraw": {
         "source": "8a5aac5adc1fcda74d49cfe18d666d38cc2225d2a8bc327aa6cd057546b0f0c1",
@@ -818,6 +1102,10 @@
       "groups_you": {
         "source": "ef3171a296b61851cde99c7c8e67271abdadbb862bd49c6ea5509cbfb4f1d326",
         "translation": "ccba9642045875cc32de68993f5175a32108d4802281d8e02083d4400ef29b2c"
+      },
+      "groups_your_request": {
+        "source": "9fc891159c220ee33dcb3198074fe53e27ea8401a88e4ce20c3265a4b4370b06",
+        "translation": "9b67a3ae0f5591c559342a8185bd826ce432a14a2748cbb5e5011f71cf15d071"
       }
     }
   }
