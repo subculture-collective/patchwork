@@ -25,11 +25,12 @@ import org.example.patchwork.shell.member.Member
 import org.example.patchwork.shell.member.MemberApi
 import org.example.patchwork.shell.member.after
 import org.example.patchwork.shell.posting.postDrafts
+import org.example.patchwork.shell.privacy.CloseAccount
 import org.example.patchwork.shell.signup.SignupArea
 import org.example.patchwork.shell.signup.SignupViewModel
 import org.example.patchwork.shell.ui.CheckRow
 
-class AuthViewModel(application: Application) : AndroidViewModel(application) {
+class AuthViewModel(application: Application) : AndroidViewModel(application), AccountSession {
     private val drafts = postDrafts(application)
     private val engine = NativeAuth(AuthHttpApi(BuildConfig.API_BASE_URL), ProtectedSessionStore(application),
         BuildConfig.APPLICATION_ID + ".oauth://callback", drafts)
@@ -43,7 +44,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     init { action { drafts.removeExpired(); engine.restore() } }
 
-    private fun action(effect: () -> Unit) {
+    private fun action(after: () -> Unit = {}, effect: () -> Unit) {
         viewModelScope.launch {
             mutex.withLock {
                 busy = true
@@ -52,12 +53,15 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 settle()
             }
+            after()
         }
     }
 
     private fun settle() {
         state = engine.state
-        member = member.after(state) { did -> Member(did, MemberApi(BuildConfig.API_BASE_URL, engine.memberToken(), ::refresh)) }
+        member = member.after(state) { did ->
+            Member(did, MemberApi(BuildConfig.API_BASE_URL, engine.memberToken(), ::refresh), this)
+        }
         busy = false
     }
 
@@ -80,8 +84,13 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     fun accept(adult: Boolean, documents: Boolean) = action { engine.accept(adult, documents) }
     fun refresh() = action { engine.restore(true) }
     fun logout() = action { engine.logout() }
-    /** For the account deactivation screen, after the server confirms. */
-    fun deactivated() = action { engine.deactivated() }
+    override fun close(notice: String, request: () -> Closure, done: (Closure) -> Unit) {
+        var answer = Closure.UNANSWERED
+        action({ done(answer) }) { answer = engine.close(notice, request) }
+    }
+    override fun check(done: (Boolean) -> Unit) =
+        action({ done(state.phase == AuthPhase.READY) }) { engine.restore() }
+    override fun signInAgain() = action { engine.signInAgain() }
     fun revalidateIfSignedIn() {
         if (!busy && state.phase in setOf(AuthPhase.READY, AuthPhase.CONSENT)) refresh()
     }
@@ -125,6 +134,10 @@ fun AuthPanel(
             "NATIVE_AUTH_UNAVAILABLE" -> R.string.auth_unavailable
             "SESSION_STORAGE_UNAVAILABLE" -> R.string.auth_storage_unavailable
             "LOCAL_LOGOUT_ONLY" -> R.string.auth_local_logout
+            "SIGN_IN_AGAIN" -> R.string.privacy_sign_in_again
+            CLOSURE_UNCONFIRMED -> R.string.privacy_unconfirmed
+            CloseAccount.DEACTIVATE.notice -> R.string.privacy_deactivated
+            CloseAccount.DELETE.notice -> R.string.privacy_deleted
             "INVALID_HANDLE" -> R.string.auth_invalid_handle
             else -> R.string.auth_failed
         }

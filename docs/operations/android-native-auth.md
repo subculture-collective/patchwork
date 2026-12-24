@@ -52,6 +52,11 @@ document sets require an app update, and acceptance is followed by an authority
 re-read. All acknowledgement state is keyed by account and policy version.
 The server remains the authorization authority for every later member command.
 
+Deactivating or deleting the account clears the same state once the server
+confirms. The record also says whether a closure is still waiting for an answer;
+[the Android README](../../apps/android/README.md#account-export-and-closure)
+describes what happens then.
+
 Logout clears local state before attempting server revocation. A failed remote
 logout explicitly says that only local logout was confirmed and that the old
 bounded session expires within one hour. Nothing queues a later write. The
