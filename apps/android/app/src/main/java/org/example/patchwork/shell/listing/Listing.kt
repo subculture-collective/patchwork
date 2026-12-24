@@ -18,7 +18,7 @@ data class ListingSource(val name: String, val url: String, val retrievedAt: Str
 data class Listing(
     val uri: String, val name: String, val category: String, val area: String, val origin: String,
     val operationalStatus: String, val hours: String, val visitNotes: String, val phone: String, val contactUrl: String,
-    val address: ListingAddress? = null, val source: ListingSource? = null
+    val address: ListingAddress? = null, val source: ListingSource? = null, val services: ServiceProfile? = null
 ) {
     private val demo get() = origin == "synthetic"
 
@@ -54,7 +54,7 @@ fun PublicCard.savedListing() = Listing(
     source = if (sourceName.isEmpty()) null else ListingSource(sourceName, sourceUrl, retrievedAt)
 )
 
-private fun JSONObject.text(key: String) = if (isNull(key)) "" else optString(key, "").takeIf { it.isNotBlank() }.orEmpty()
+internal fun JSONObject.text(key: String) = if (isNull(key)) "" else optString(key, "").takeIf { it.isNotBlank() }.orEmpty()
 
 object ListingDecoder {
     fun decode(body: JSONObject, uri: String, now: Instant): Listing {
@@ -73,7 +73,8 @@ object ListingDecoder {
             operationalStatus = row.text("operationalStatus"), hours = row.text("openHours"),
             visitNotes = row.text("eligibilityNotes"), phone = contact?.text("phone").orEmpty(),
             contactUrl = contact?.text("url").orEmpty(),
-            address = row.optJSONObject("exactPublicAddress")?.let { address(it, source, now) }, source = source
+            address = row.optJSONObject("exactPublicAddress")?.let { address(it, source, now) }, source = source,
+            services = ServiceProfileDecoder.decode(row)
         )
     }
 
