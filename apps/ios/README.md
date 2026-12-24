@@ -243,7 +243,7 @@ swift test --package-path apps/ios --jobs 2
 ```
 
 Then compile the app with the command above. CI runs all of this and the
-interface tests for every branch that touches `apps/ios`. Five Macs
+interface tests for every branch that touches `apps/ios`. Seven Macs
 share the interface tests; `scripts/interface_tests.py` deals them out in file
 order, so a new test needs no entry anywhere.
 To compile a pushed branch without waiting for them, run

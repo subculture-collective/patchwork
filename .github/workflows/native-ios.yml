@@ -16,11 +16,11 @@ jobs:
   test:
     runs-on: macos-15
     timeout-minutes: 60
-    # The interface tests are slow on these Macs, so five share them. The first also does the other checks.
+    # The interface tests are slow on these Macs, so seven share them. The first also does the other checks.
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.compile_only && '[1]' || '[1, 2, 3, 4, 5]') }}
+        part: ${{ fromJSON(inputs.compile_only && '[1]' || '[1, 2, 3, 4, 5, 6, 7]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -69,11 +69,11 @@ jobs:
           print(f"SIMULATOR_UDID={udid}")
           PY
       # The Keychain refuses an app without a signature, so this one is signed ad hoc, without an account.
-      - name: Run a fifth of the interface tests in the simulator
+      - name: Run a seventh of the interface tests in the simulator
         if: ${{ !inputs.compile_only }}
         run: |
           set -o pipefail
-          python3 -I apps/ios/scripts/interface_tests.py ${{ matrix.part }} 5 | tee "$RUNNER_TEMP/tests.txt"
+          python3 -I apps/ios/scripts/interface_tests.py ${{ matrix.part }} 7 | tee "$RUNNER_TEMP/tests.txt"
           xcrun simctl boot "$SIMULATOR_UDID"
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
           xcodebuild -project apps/ios/Patchwork.xcodeproj \
