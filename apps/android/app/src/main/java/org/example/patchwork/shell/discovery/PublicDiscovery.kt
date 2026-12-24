@@ -87,7 +87,8 @@ object PublicDiscoveryDecoder {
     private fun card(row: JSONObject, kind: DiscoveryKind, origin: GeoPoint? = null): PublicCard {
         val listing = row.optJSONObject("publicListing")
         val provenance = row.optJSONObject("provenance")
-        val contact = row.optJSONObject("contact")
+        // An organization's profile has no public contact details, so none are read or cached.
+        val contact = row.optJSONObject("contact").takeIf { kind != DiscoveryKind.ORGANIZATIONS }
         return PublicCard(
             id = row.getString(if (kind == DiscoveryKind.ORGANIZATIONS) "id" else "uri"),
             title = row.getString(when (kind) {
