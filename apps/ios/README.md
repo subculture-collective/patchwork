@@ -489,6 +489,25 @@ The pause screen always shows a fresh reading of the server's state. After it,
 Interface tests start with `-PatchworkUnlock passes`, because they cannot unlock a phone.
 Release builds do not have that option.
 
+## Reviewing verification and exact addresses
+
+"Verification review" is on the "Moderation" screen (#491). It lists applications and
+approvals that end within 30 days, appeals, and requests to show an exact address. One case
+is open at a time and nothing opens the next one. The code is in `Core/EvidenceReview/` and
+`EvidenceReview/`. It uses `UnlockGate` and `ReviewQuestion` from moderation.
+
+- An exact address is read only for the request that is open. The lists do not hold it, and
+  none of these types prints itself.
+- A file can be opened once its safety check has passed. Each opening asks the server for a
+  new short-lived address. The file stays in memory and goes when it is closed, when the case
+  closes and when the app goes to the background. There is no button that exports it.
+- A decision reads the case again before the question, and sends the case as it was seen
+  (`expectedUpdatedAt`, `expectedStatus`). The server refuses one that is out of date. It
+  needs the API change in [#639](https://github.com/subculture-collective/patchwork/pull/639):
+  without it the server rejects these fields.
+- After a lost answer, a decision about a case can be sent again with the same key. A decision
+  about a file cannot: the app reads the case and says what it can tell.
+
 ## Drafts of requests and offers
 
 The draft holds the text and choices on the form, never a position or an attachment.

@@ -24,6 +24,10 @@ struct ModerationView: View {
                 Section {
                     Button("moderation.pauseTitle") { model.page = .pause }
                         .accessibilityIdentifier("moderation.pause")
+                    NavigationLink("evidence.title") {
+                        EvidenceReviewView(queue: model, me: auth.state.identity?.did ?? "")
+                    }
+                    .accessibilityIdentifier("evidence.open")
                 }
                 Filters(model: model)
                 Queue(model: model)

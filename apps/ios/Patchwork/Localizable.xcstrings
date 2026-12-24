@@ -4778,6 +4778,1356 @@
         }
       }
     },
+    "evidence.address" : {
+      "comment" : "Title of a request to show an exact address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exact address request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Petición de dirección exacta"
+          }
+        }
+      }
+    },
+    "evidence.addresses" : {
+      "comment" : "Heading of the list of requests to show an exact address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exact addresses"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direcciones exactas"
+          }
+        }
+      }
+    },
+    "evidence.addressesHelp" : {
+      "comment" : "Under the list of address requests.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The address itself appears only after you open a request."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección aparece solo después de abrir una petición."
+          }
+        }
+      }
+    },
+    "evidence.answer" : {
+      "comment" : "Label of the text a reviewer writes to an appeal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer that the applicant can read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuesta que puede leer quien apeló"
+          }
+        }
+      }
+    },
+    "evidence.appeal" : {
+      "comment" : "Title of an appeal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appeal of a decision"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apelación de una decisión"
+          }
+        }
+      }
+    },
+    "evidence.appealHelp" : {
+      "comment" : "Says what an appeal comes without.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork does not send the earlier decision or the evidence with an appeal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no envía la decisión anterior ni la evidencia junto con una apelación."
+          }
+        }
+      }
+    },
+    "evidence.appealReason" : {
+      "comment" : "Name of the applicant's text in an appeal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the applicant wrote"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que escribió la persona solicitante"
+          }
+        }
+      }
+    },
+    "evidence.appeals" : {
+      "comment" : "Heading of the list of appeals.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appeals"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apelaciones"
+          }
+        }
+      }
+    },
+    "evidence.applicant" : {
+      "comment" : "Name of the account identifier of the person who sent the case.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applicant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitante"
+          }
+        }
+      }
+    },
+    "evidence.applicationID" : {
+      "comment" : "Name of the identifier of the appealed application.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Application ID"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID de la solicitud"
+          }
+        }
+      }
+    },
+    "evidence.applications" : {
+      "comment" : "Heading of the list of applications.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applications"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitudes"
+          }
+        }
+      }
+    },
+    "evidence.applicationsHelp" : {
+      "comment" : "Under the list of applications.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applications that wait for a decision, and approvals that end within 30 days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitudes que esperan una decisión y aprobaciones que terminan en los próximos 30 días."
+          }
+        }
+      }
+    },
+    "evidence.approve" : {
+      "comment" : "Button that approves an application.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar"
+          }
+        }
+      }
+    },
+    "evidence.approveAddress" : {
+      "comment" : "Button that approves showing an exact address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve the exact address"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar la dirección exacta"
+          }
+        }
+      }
+    },
+    "evidence.approveAddressEffect" : {
+      "comment" : "What approving an exact address does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone can then see this address, for one year at most and only while both the organization and the listing are verified. The applicant can read your reason."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquiera podrá ver esta dirección, durante un año como máximo y solo mientras la organización y el recurso estén verificados. Quien la pidió puede leer tu motivo."
+          }
+        }
+      }
+    },
+    "evidence.approveEffect" : {
+      "comment" : "What approving an application does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The verification is active for one year from now. The applicant sees that it was approved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La verificación estará activa durante un año a partir de ahora. Quien la solicitó verá que se aprobó."
+          }
+        }
+      }
+    },
+    "evidence.confidential" : {
+      "comment" : "Warning on an open request for a confidential place.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a confidential facility. Its exact address can never be approved for the public."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es una instalación confidencial. Su dirección exacta nunca se puede aprobar para el público."
+          }
+        }
+      }
+    },
+    "evidence.confidentialMark" : {
+      "comment" : "Mark in the list on a request for a confidential place.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked as a confidential facility"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcada como instalación confidencial"
+          }
+        }
+      }
+    },
+    "evidence.deleteFile" : {
+      "comment" : "Button that deletes a file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the file"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar el archivo"
+          }
+        }
+      }
+    },
+    "evidence.deleteFileEffect" : {
+      "comment" : "What deleting a file does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is deleted and cannot be brought back. What the applicant wrote about it stays in the application."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo se elimina y no se puede recuperar. Lo que se escribió sobre él sigue en la solicitud."
+          }
+        }
+      }
+    },
+    "evidence.deny" : {
+      "comment" : "Button that denies an application.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deny"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazar"
+          }
+        }
+      }
+    },
+    "evidence.denyEffect" : {
+      "comment" : "What denying an application does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This closes the application, and Patchwork then deletes its evidence files. The applicant sees that it was denied, but not why, and can appeal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto cierra la solicitud y después Patchwork elimina sus archivos de evidencia. Quien la envió verá que se rechazó, pero no por qué, y puede apelar."
+          }
+        }
+      }
+    },
+    "evidence.expires" : {
+      "comment" : "Name of the time an approval ends.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approval ends"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La aprobación termina"
+          }
+        }
+      }
+    },
+    "evidence.file" : {
+      "comment" : "Name of the state of a file, or of the evidence that a file belongs to.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo"
+          }
+        }
+      }
+    },
+    "evidence.fileFailed" : {
+      "comment" : "Said aloud when a file could not be shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file could not be opened."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo abrir el archivo."
+          }
+        }
+      }
+    },
+    "evidence.gone" : {
+      "comment" : "The open case no longer waits for anyone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This no longer waits for a decision. Go back to see the lists."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto ya no espera una decisión. Vuelve para ver las listas."
+          }
+        }
+      }
+    },
+    "evidence.heading" : {
+      "comment" : "Heading of the evidence of an application.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private evidence"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidencia privada"
+          }
+        }
+      }
+    },
+    "evidence.held" : {
+      "comment" : "The server set an address request aside instead of approving it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The address was not approved. Patchwork set the request aside, because the organization and the listing both need an active verification first. The address stays private."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección no se aprobó. Patchwork apartó la petición, porque antes la organización y el recurso necesitan una verificación activa. La dirección sigue siendo privada."
+          }
+        }
+      }
+    },
+    "evidence.independent" : {
+      "comment" : "The server wants someone else to decide.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another reviewer must decide this, because you are involved in it. Your decision was not recorded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debe decidir otra persona revisora, porque tú tienes relación con este caso. Tu decisión no se registró."
+          }
+        }
+      }
+    },
+    "evidence.intro" : {
+      "comment" : "Top of the verification review screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decide applications for verification, appeals and requests to show an exact address. All of this is private: look at it only where nobody else can see your phone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decide sobre solicitudes de verificación, apelaciones y peticiones para mostrar una dirección exacta. Todo esto es privado: míralo solo donde nadie más pueda ver tu teléfono."
+          }
+        }
+      }
+    },
+    "evidence.issued" : {
+      "comment" : "Name of the date a piece of evidence was issued.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Issued on"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha de emisión"
+          }
+        }
+      }
+    },
+    "evidence.issuer" : {
+      "comment" : "Name of who issued a piece of evidence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Issued by"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emitido por"
+          }
+        }
+      }
+    },
+    "evidence.kept" : {
+      "comment" : "In the question before a decision.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account and what you wrote are kept with this decision."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuenta y lo que escribiste se guardan con esta decisión."
+          }
+        }
+      }
+    },
+    "evidence.kind" : {
+      "comment" : "Name of the kind of a piece of evidence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kind"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo"
+          }
+        }
+      }
+    },
+    "evidence.kindAuthorization" : {
+      "comment" : "Kind of evidence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authorization to provide a service"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorización para prestar un servicio"
+          }
+        }
+      }
+    },
+    "evidence.kindCommunity" : {
+      "comment" : "Kind of evidence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference from the community"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referencia de la comunidad"
+          }
+        }
+      }
+    },
+    "evidence.kindIdentity" : {
+      "comment" : "Kind of evidence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identidad"
+          }
+        }
+      }
+    },
+    "evidence.kindOther" : {
+      "comment" : "Kind of evidence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro"
+          }
+        }
+      }
+    },
+    "evidence.kindRegistration" : {
+      "comment" : "Kind of evidence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registration of an organization"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registro de una organización"
+          }
+        }
+      }
+    },
+    "evidence.kindTraining" : {
+      "comment" : "Kind of evidence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formación"
+          }
+        }
+      }
+    },
+    "evidence.listing" : {
+      "comment" : "Name of a listing's address in the network.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurso"
+          }
+        }
+      }
+    },
+    "evidence.listsOld" : {
+      "comment" : "The lists could not be loaded again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lists below are from the last time they were loaded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las listas de abajo son de la última vez que se cargaron."
+          }
+        }
+      }
+    },
+    "evidence.noAddresses" : {
+      "comment" : "The list of address requests is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No address requests to show."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay peticiones de dirección para mostrar."
+          }
+        }
+      }
+    },
+    "evidence.noAppeals" : {
+      "comment" : "The list of appeals is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No appeals to show."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay apelaciones para mostrar."
+          }
+        }
+      }
+    },
+    "evidence.noApplications" : {
+      "comment" : "The list of applications is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No applications to show."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay solicitudes para mostrar."
+          }
+        }
+      }
+    },
+    "evidence.noFile" : {
+      "comment" : "A piece of evidence without a file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No file."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin archivo."
+          }
+        }
+      }
+    },
+    "evidence.none" : {
+      "comment" : "An application without evidence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This application has no evidence."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta solicitud no tiene evidencia."
+          }
+        }
+      }
+    },
+    "evidence.notes" : {
+      "comment" : "Name of the applicant's private note.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private note from the applicant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota privada de la persona solicitante"
+          }
+        }
+      }
+    },
+    "evidence.opening" : {
+      "comment" : "Shown while a file is fetched.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening the file…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abriendo el archivo…"
+          }
+        }
+      }
+    },
+    "evidence.organizationID" : {
+      "comment" : "Name of an organization's identifier.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization ID"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID de la organización"
+          }
+        }
+      }
+    },
+    "evidence.own" : {
+      "comment" : "The reviewer opened their own case.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is your own case. The app leaves the decision to another reviewer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este caso es tuyo. La app deja la decisión a otra persona revisora."
+          }
+        }
+      }
+    },
+    "evidence.quarantine" : {
+      "comment" : "Button that sets a file aside.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quarantine the file"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner el archivo en cuarentena"
+          }
+        }
+      }
+    },
+    "evidence.quarantineEffect" : {
+      "comment" : "What quarantining a file does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody can open this file until a reviewer asks for a new scan and the file passes it. The application stays as it is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie podrá abrir este archivo hasta que una persona revisora pida un nuevo análisis y el archivo lo supere. La solicitud sigue como está."
+          }
+        }
+      }
+    },
+    "evidence.reason" : {
+      "comment" : "Label of the reason for a decision on an application or a file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review reason, not shown to the applicant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo de la revisión, que no se muestra a quien envió la solicitud"
+          }
+        }
+      }
+    },
+    "evidence.reasonHelp" : {
+      "comment" : "Under the reason field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required. Every decision on this screen records it, also one about a file."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obligatorio. Cada decisión de esta pantalla lo registra, también las de un archivo."
+          }
+        }
+      }
+    },
+    "evidence.refresh" : {
+      "comment" : "Button that loads the three lists again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load the lists again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargar las listas de nuevo"
+          }
+        }
+      }
+    },
+    "evidence.rejectAddress" : {
+      "comment" : "Button that rejects an address request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reject the request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazar la petición"
+          }
+        }
+      }
+    },
+    "evidence.rejectAddressEffect" : {
+      "comment" : "What rejecting an address request does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The address stays private and the request is closed. The applicant can read your reason."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección sigue siendo privada y la petición se cierra. Quien la envió puede leer tu motivo."
+          }
+        }
+      }
+    },
+    "evidence.rejectAppeal" : {
+      "comment" : "Button that denies an appeal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deny the appeal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazar la apelación"
+          }
+        }
+      }
+    },
+    "evidence.rejectAppealEffect" : {
+      "comment" : "What denying an appeal does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The earlier decision stays. The applicant can read your answer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La decisión anterior se mantiene. Quien apeló puede leer tu respuesta."
+          }
+        }
+      }
+    },
+    "evidence.renew" : {
+      "comment" : "Button that renews an approval.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renew for one year"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renovar por un año"
+          }
+        }
+      }
+    },
+    "evidence.renewEffect" : {
+      "comment" : "What renewing an approval does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The verification is active for one year from now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La verificación estará activa durante un año a partir de ahora."
+          }
+        }
+      }
+    },
+    "evidence.rescan" : {
+      "comment" : "Button that asks for a new safety scan of a file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan the file again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analizar el archivo de nuevo"
+          }
+        }
+      }
+    },
+    "evidence.rescanEffect" : {
+      "comment" : "What scanning a file again does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody can open this file until the new safety scan is done. If the file passes, reviewers and the applicant can open it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie podrá abrir este archivo hasta que termine el nuevo análisis de seguridad. Si lo supera, podrán abrirlo las personas revisoras y quien lo envió."
+          }
+        }
+      }
+    },
+    "evidence.revoke" : {
+      "comment" : "Button that revokes an approval.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke the approval"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revocar la aprobación"
+          }
+        }
+      }
+    },
+    "evidence.revokeListingEffect" : {
+      "comment" : "What revoking a listing's approval does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This listing loses its verification at once. Patchwork no longer suggests it to people who ask for help. If its exact address was approved, that disappears from public view. Patchwork then deletes the evidence files. The applicant sees that the approval was revoked, but not why, and can appeal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recurso pierde su verificación de inmediato. Patchwork ya no lo sugerirá a quienes piden ayuda. Si se había aprobado su dirección exacta, esta deja de ser pública. Después Patchwork elimina los archivos de evidencia. Quien la solicitó verá que se revocó la aprobación, pero no por qué, y puede apelar."
+          }
+        }
+      }
+    },
+    "evidence.revokeOrganizationEffect" : {
+      "comment" : "What revoking an organization's approval does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This organization loses its verification at once. It can no longer edit the listings it claimed, have a new claim approved or receive new gifts. Every exact address approved for it disappears from public view. Patchwork then deletes the evidence files. The applicant sees that the approval was revoked, but not why, and can appeal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta organización pierde su verificación de inmediato. Ya no podrá editar los recursos que reclamó, obtener la aprobación de una nueva solicitud de recurso ni recibir nuevas donaciones. Todas sus direcciones exactas aprobadas dejan de ser públicas. Después Patchwork elimina los archivos de evidencia. Quien la solicitó verá que se revocó la aprobación, pero no por qué, y puede apelar."
+          }
+        }
+      }
+    },
+    "evidence.revokeVolunteerEffect" : {
+      "comment" : "What revoking a volunteer's approval does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This person loses their verification at once. It no longer counts when Patchwork suggests helpers. Patchwork then deletes the evidence files. The person sees that the approval was revoked, but not why, and can appeal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta persona pierde su verificación de inmediato. Ya no contará cuando Patchwork sugiera quién puede ayudar. Después Patchwork elimina los archivos de evidencia. La persona verá que se revocó la aprobación, pero no por qué, y puede apelar."
+          }
+        }
+      }
+    },
+    "evidence.sent" : {
+      "comment" : "Name of the time the case was sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviada"
+          }
+        }
+      }
+    },
+    "evidence.shownReason" : {
+      "comment" : "Label of the reason for a decision on an address request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review reason that the applicant can read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo de la revisión, que puede leer quien envió la petición"
+          }
+        }
+      }
+    },
+    "evidence.status" : {
+      "comment" : "Name of the state of an application, appeal or request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado"
+          }
+        }
+      }
+    },
+    "evidence.title" : {
+      "comment" : "The screen where a reviewer decides about verification, and the link to it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verification review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisión de verificaciones"
+          }
+        }
+      }
+    },
+    "evidence.unsure" : {
+      "comment" : "An answer about a file was lost and the file's state does not settle it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is not as you saw it any more, but Patchwork cannot tell whether your decision did that. Check its state below."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo ya no está como lo viste, pero Patchwork no puede saber si fue por tu decisión. Comprueba su estado abajo."
+          }
+        }
+      }
+    },
+    "evidence.uphold" : {
+      "comment" : "Button that upholds an appeal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uphold the appeal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar la apelación"
+          }
+        }
+      }
+    },
+    "evidence.upholdEffect" : {
+      "comment" : "What upholding an appeal does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The verification becomes active for one year from now. An exact address that was removed does not come back: it has to be requested again. The applicant can read your answer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La verificación pasa a estar activa durante un año a partir de ahora. Una dirección exacta que se haya retirado no vuelve: hay que pedirla de nuevo. Quien apeló puede leer tu respuesta."
+          }
+        }
+      }
+    },
     "filters.active" : {
       "comment" : "Header over the filters in use.",
       "extractionState" : "manual",
