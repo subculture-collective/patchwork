@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
@@ -82,7 +83,12 @@ class ListingEditorJourneyTest {
     private fun count(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().size
     private fun await(tag: String) = compose.waitUntil(10_000) { count(tag) > 0 }
     private fun idle() = compose.waitUntil(10_000) { !model.state.busy }
-    private fun click(tag: String) = node(tag).performScrollTo().performClick()
+    /**
+     * Uses the control's own action instead of a tap at its position: typing brings the keyboard up some
+     * moments later, and a window that shrinks between the scroll and the tap swallows the tap.
+     */
+    private fun click(tag: String) = node(tag).performScrollTo().assertIsEnabled()
+        .performSemanticsAction(SemanticsActions.OnClick)
     private fun type(tag: String, value: String) = node(tag).performScrollTo().performTextReplacement(value)
     private fun next(): Pair<String?, JSONObject> {
         compose.waitUntil(10_000) { sent.isNotEmpty() }
@@ -153,6 +159,11 @@ class ListingEditorJourneyTest {
         val saved = next().second
         assertEquals(later, saved.getString("expectedUpdatedAt"))
         assertEquals(newHours, saved.getString("openHours"))
+    }
+
+    @Test fun theLastButtonOfAFormLongerThanTheScreenCanBeScrolledIntoView() {
+        openEditor()
+        node("listingEditor.close").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun leavingWithUnsavedTextAsksBeforeTheBackButtonOrCancelLoseIt() {
