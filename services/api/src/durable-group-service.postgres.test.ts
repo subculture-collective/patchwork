@@ -144,6 +144,44 @@ describe('DurableGroupService PostgreSQL boundary', () => {
         await expect(service.list(outsider)).resolves.toMatchObject({ groups: [] });
     });
 
+    it('leaves out only the groups a member may not see', async () => {
+        const service = new DurableGroupService(pool);
+        const join = async (by: string, name: string) => {
+            const created = await service.create(by, { name, description: '',
+                purpose: 'Help neighbors.', visibility: 'private' }, baseline);
+            const groupId = (created.group as { id: string }).id;
+            const invited = await service.invite(by, { groupId, inviteeDid: member,
+                role: 'moderator' }, baseline) as { invitation: { token: string } };
+            await service.respondToInvitation(member,
+                { token: invited.invitation.token, action: 'accept' }, baseline);
+            await service.invite(member, { groupId, inviteeDid: outsider, role: 'member' }, baseline);
+            return groupId;
+        };
+        const visible = await join(owner, 'Visible');
+        const moderated = await join(owner, 'Moderated');
+        await join(third, 'Blocked owner');
+        const linked = await join(owner, 'Linked request');
+        await pool.query(`INSERT INTO moderation_queue_items (subject_uri,queue_id,subject_type,
+                reasons,latest_reason,report_count,queue_status,visibility,appeal_state,context,
+                created_at,requested_at,updated_at)
+            VALUES ($1,'group-hidden','other','[]','other',1,'queued','suspended','none','{}',$2,$2,$2)`,
+            [`patchwork:group:${moderated}`, baseline]);
+        await pool.query(`INSERT INTO user_blocks (command_id,blocker_did,subject_did,created_at)
+            VALUES ('group-block',$1,$2,$3)`, [member, third, baseline]);
+        await pool.query(`INSERT INTO request_workflows (post_uri,requester_did,current_status,
+                create_command_id,created_at,updated_at)
+            VALUES ($1,$2,'open','group-request',$3,$3)`, [requestUri, owner, baseline]);
+        await pool.query(`UPDATE group_rooms SET linked_request_uri=$2 WHERE group_id=$1`,
+            [linked, requestUri]);
+
+        const listed = await service.list(member, baseline) as {
+            groups: { id: string }[]; outgoingInvitations: { groupId: string }[] };
+        expect(listed.groups.map((group) => group.id)).toEqual([visible]);
+        expect(listed.outgoingInvitations.map((invitation) => invitation.groupId)).toEqual([visible]);
+        await expect(service.leave(member, { groupId: moderated }))
+            .rejects.toMatchObject({ code: 'GROUP_MODERATED' });
+    });
+
     it('transfers owned groups on deactivation and immediately removes the former owner', async () => {
         const service = new DurableGroupService(pool);
         const created = await service.create(owner, {
