@@ -17,7 +17,7 @@ final class GroupsJourneyTests: XCTestCase {
     override func tearDown() {
         // The Keychain outlives the app, and the other tests expect a signed-out phone.
         let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
-        openAccount(app)
+        app.openAccount()
         if app.descendants(matching: .any)["auth.logout"].firstMatch.waitForExistence(timeout: 10) {
             app.tap("auth.logout", toSee: "auth.start")
         }
@@ -36,11 +36,11 @@ final class GroupsJourneyTests: XCTestCase {
         app.tap("groups.apply", toSee: "groups.pending")
 
         let application = "groups.application.77777777-7777-4777-8777-777777777777"
-        XCTAssertTrue(find(application, in: app).label.contains("Awaiting a moderator"))
+        XCTAssertTrue(app.reachAbove(application).label.contains("Awaiting a moderator"))
         // Another applicant's request in the same answer is not shown.
         XCTAssertFalse(app.descendants(matching: .any)["groups.application.99999999-9999-4999-8999-999999999999"].exists)
         app.tap("groups.withdraw.77777777-7777-4777-8777-777777777777", toSee: "groups.notice.applications")
-        XCTAssertTrue(find(application, in: app).label.contains("Withdrawn."))
+        XCTAssertTrue(app.reachAbove(application).label.contains("Withdrawn."))
         XCTAssertFalse(app.buttons["groups.withdraw.77777777-7777-4777-8777-777777777777"].exists)
         XCTAssertEqual(server.violations, [])
     }
@@ -51,7 +51,7 @@ final class GroupsJourneyTests: XCTestCase {
         field.tap()
         field.typeText("fictional-group-invitation-token-000000000000\n")
         app.tap("groups.accept", toSee: "groups.notice.invitation")
-        let joined = find("groups.group.44444444-4444-4444-8444-444444444444", in: app)
+        let joined = app.reachAbove("groups.group.44444444-4444-4444-8444-444444444444")
         XCTAssertTrue(joined.label.contains("Fictional tool library"), joined.label)
         XCTAssertFalse(app.descendants(matching: .any)["groups.invitation.66666666-6666-4666-8666-666666666666"].exists)
         XCTAssertEqual(server.violations, [])
@@ -68,38 +68,11 @@ final class GroupsJourneyTests: XCTestCase {
         XCTAssertEqual(server.violations, [])
     }
 
-    private func openAccount(_ app: XCUIApplication) {
-        let account = app.tabBars.buttons.element(boundBy: 1)
-        XCTAssertTrue(account.waitForExistence(timeout: 30))
-        account.tap()
-    }
-
     private func openGroups(language: String = "en", region: String = "en_US") -> XCUIApplication {
         let app = XCUIApplication.launched(language: language, region: region, options: ["-appLanguage", "system"])
-        openAccount(app)
-        let handle = app.textFields["auth.handle"]
-        XCTAssertTrue(handle.waitForExistence(timeout: 30), app.debugDescription)
-        handle.tap()
-        handle.typeText("member.example.test")
-        // A tap can be lost while the keyboard is moving. The button is disabled, or gone, once sign-in starts.
-        let start = app.descendants(matching: .any)["auth.start"].firstMatch
-        var started = false
-        for _ in 0..<3 where !started {
-            app.reach("auth.start").tap()
-            let deadline = Date().addingTimeInterval(5)
-            while !started && Date() < deadline { started = (try? start.snapshot())?.isEnabled != true }
-        }
-        XCTAssertTrue(app.descendants(matching: .any)["groups.open"].firstMatch.waitForExistence(timeout: 60),
-                      app.debugDescription)
+        app.signIn(toSee: "groups.open")
         app.tap("groups.open", toSee: "groups.refresh")
         return app
-    }
-
-    /// Like `reach`, for a row that may be above what is on screen.
-    private func find(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
-        let element = app.descendants(matching: .any)[identifier].firstMatch
-        for _ in 0..<6 where !(element.exists && element.isHittable) { app.swipeDown(velocity: .slow) }
-        return app.reach(identifier)
     }
 }
 
@@ -143,12 +116,8 @@ private final class GroupFixtures {
         }
     }
 
-    /// Read from the checkout: the simulator shares this machine's files. The server signs in another account.
+    /// The server signs in another account.
     private func fixture(_ name: String) -> [String: Any] {
-        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .appendingPathComponent("../../../packages/mobile-contracts/fixtures/\(name).json").standardizedFileURL
-        let text = ((try? String(contentsOf: file, encoding: .utf8)) ?? "")
-            .replacingOccurrences(of: "did:plc:alice", with: "did:plc:fixture")
-        return (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any] ?? [:]
+        FixtureServer.fixture(name, replacing: ["did:plc:alice": "did:plc:fixture"])
     }
 }

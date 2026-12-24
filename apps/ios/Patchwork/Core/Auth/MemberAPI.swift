@@ -32,6 +32,20 @@ struct MemberAPI {
         try await call { try await http.call(method, path, token: $0, idempotencyKey: idempotencyKey, body: body) }
     }
 
+    /// Verified handles of these accounts. An account without one is left out.
+    func handles(of dids: [String]) async throws -> [String: String] {
+        struct Answer: Decodable { let handles: [String: String] }
+        let wanted = Set(dids).sorted()
+        var found: [String: String] = [:]
+        // The server takes at most 50 at a time.
+        for start in stride(from: 0, to: wanted.count, by: 50) {
+            let batch = wanted[start..<min(start + 50, wanted.count)].joined(separator: ",")
+            let answer: Answer = try await get("/identity/handles", query: [URLQueryItem(name: "dids", value: batch)])
+            found.merge(answer.handles) { $1 }
+        }
+        return found
+    }
+
     private func call<Answer>(_ request: (String) async throws -> Answer) async throws -> Answer {
         do {
             guard let token = await self.token() else { throw RequestFailure(code: "SESSION_EXPIRED", status: 401) }

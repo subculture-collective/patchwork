@@ -12,6 +12,8 @@ struct AccountView: View {
                     Section {
                         NavigationLink("groups.title") { GroupsView(member: member) }
                             .accessibilityIdentifier("groups.open")
+                        NavigationLink("organizations.title") { OrganizationsView(member: member) }
+                            .accessibilityIdentifier("organizations.open")
                     }
                 }
                 AuthSections()

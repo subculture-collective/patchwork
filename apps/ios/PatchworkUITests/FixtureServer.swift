@@ -36,6 +36,16 @@ final class FixtureServer {
         set { queue.sync { closesPage = newValue } }
     }
 
+    /// A shared fixture, read from the checkout: the simulator shares this machine's files. The names in
+    /// `replacing` become the values beside them, for example to make the signed-in account one of its people.
+    static func fixture(_ name: String, replacing: [String: String]) -> [String: Any] {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../../packages/mobile-contracts/fixtures/\(name).json").standardizedFileURL
+        var text = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+        for (old, new) in replacing { text = text.replacingOccurrences(of: old, with: new) }
+        return (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any] ?? [:]
+    }
+
     func start() throws {
         let parameters = NWParameters.tcp
         parameters.allowLocalEndpointReuse = true

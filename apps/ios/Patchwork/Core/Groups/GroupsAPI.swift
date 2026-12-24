@@ -52,16 +52,7 @@ struct GroupsAPI {
 
     /// Verified handles of other people. An account without one is left out.
     func handles(_ dids: [String]) async throws -> [String: String] {
-        struct Answer: Decodable { let handles: [String: String] }
-        let others = Set(dids).subtracting([did]).sorted()
-        var found: [String: String] = [:]
-        // The server takes at most 50 at a time.
-        for start in stride(from: 0, to: others.count, by: 50) {
-            let batch = others[start..<min(start + 50, others.count)].joined(separator: ",")
-            let answer: Answer = try await api.get("/identity/handles", query: [URLQueryItem(name: "dids", value: batch)])
-            found.merge(answer.handles) { $1 }
-        }
-        return found
+        try await api.handles(of: dids.filter { $0 != did })
     }
 
     // The screen reads the server again after a change, so the answers to these are not used.
