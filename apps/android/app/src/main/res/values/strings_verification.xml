@@ -44,9 +44,9 @@
     <string name="verification_issuer">Issuer (optional)</string>
     <string name="verification_files">Private evidence file</string>
     <string name="verification_files_help">Images or PDFs, 10 MB each. Upload first, wait for the safety scan, then choose the file for this application.</string>
-    <string name="verification_files_removal">Only you and reviewers can open these files. A file that is part of an application cannot be deleted here.</string>
+    <string name="verification_files_removal">Only you and reviewers can open these files.</string>
     <string name="verification_files_empty">No private files uploaded.</string>
-    <string name="verification_files_delete">This cannot be undone.</string>
+    <string name="verification_files_delete">This cannot be undone. If the file is part of an application, reviewers can no longer open it. The application stays.</string>
     <string name="verification_file">Clean private attachment (optional)</string>
     <string name="verification_no_file">No file</string>
     <string name="verification_file_gone">The file you chose for the application is no longer available. Choose another one if you need it.</string>

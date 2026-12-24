@@ -44,9 +44,9 @@
     <string name="verification_issuer">Emisor (opcional)</string>
     <string name="verification_files">Archivo de evidencia privado</string>
     <string name="verification_files_help">Imágenes o archivos PDF de hasta 10 MB cada uno. Primero carga el archivo, espera el análisis de seguridad y luego elígelo para esta solicitud.</string>
-    <string name="verification_files_removal">Solo tú y las personas que revisan pueden abrir estos archivos. Un archivo que forma parte de una solicitud no se puede eliminar aquí.</string>
+    <string name="verification_files_removal">Solo tú y las personas que revisan pueden abrir estos archivos.</string>
     <string name="verification_files_empty">No se cargaron archivos privados.</string>
-    <string name="verification_files_delete">Esto no se puede deshacer.</string>
+    <string name="verification_files_delete">Esto no se puede deshacer. Si el archivo forma parte de una solicitud, las personas que revisan ya no podrán abrirlo. La solicitud se conserva.</string>
     <string name="verification_file">Adjunto privado limpio (opcional)</string>
     <string name="verification_no_file">Sin archivo</string>
     <string name="verification_file_gone">El archivo que elegiste para la solicitud ya no está disponible. Elige otro si lo necesitas.</string>
