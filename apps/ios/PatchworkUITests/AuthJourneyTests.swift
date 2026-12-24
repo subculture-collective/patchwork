@@ -73,13 +73,16 @@ final class AuthJourneyTests: XCTestCase {
         // The sheet is drawn by the system, and its button's name depends on the iOS version.
         let closes = NSPredicate(format: "label IN {'Cancel', 'Close', 'Done'}")
         let safari = XCUIApplication(bundleIdentifier: "com.apple.SafariViewService")
-        let sheets = [app, safari].map { $0.buttons.matching(closes).firstMatch }
-        let deadline = Date().addingTimeInterval(30)
+        let buttons = [app, safari].map { $0.buttons.matching(closes).firstMatch }
+        // Either process may list the button, and Safari's copy can have a position that cannot be tapped.
+        let deadline = Date().addingTimeInterval(60)
         var button: XCUIElement?
         while button == nil, Date() < deadline {
-            button = sheets.first { $0.waitForExistence(timeout: 1) }
+            button = buttons.first { $0.waitForExistence(timeout: 1) && $0.isHittable }
         }
-        guard let button else { return XCTFail("No close button: \(app.debugDescription)") }
+        guard let button else {
+            return XCTFail("No close button to tap: \(app.debugDescription) \(safari.debugDescription)")
+        }
         button.tap()
         assertAppears("auth.message", label: "Sign-in cancelled.", in: app)
         XCTAssertTrue(element("auth.start", in: app).exists)
