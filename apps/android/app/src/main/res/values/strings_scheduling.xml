@@ -49,7 +49,7 @@
     <string name="scheduling_problem_past">The start must be in the future.</string>
     <string name="scheduling_problem_long">A window can last seven days at most.</string>
     <string name="scheduling_refused_conflict">Not accepted. One of you already has a confirmed window that overlaps this one. Propose a different time.</string>
-    <string name="scheduling_refused_expired">Nothing was changed. This proposal expired. Propose a new time instead.</string>
+    <string name="scheduling_refused_expired">Nothing was changed. This proposal expired.</string>
     <string name="scheduling_refused_interval">Nothing was saved. A window must start in the future and last seven days at most.</string>
     <string name="scheduling_refused_offset">Nothing was saved. This phone and Patchwork disagree about the time zone rules for those times. Update the phone, or set it to another time zone, then clear the times and choose them again.</string>
     <string name="scheduling_refused_zone">Nothing was saved. Patchwork does not know that time zone. Set the phone to another time zone, then clear the times and choose them again.</string>

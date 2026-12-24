@@ -49,7 +49,7 @@
     <string name="scheduling_problem_past">El inicio debe estar en el futuro.</string>
     <string name="scheduling_problem_long">Un intervalo puede durar siete días como máximo.</string>
     <string name="scheduling_refused_conflict">No se aceptó. Una de las dos personas ya tiene un intervalo confirmado que se cruza con este. Propón otra hora.</string>
-    <string name="scheduling_refused_expired">No se cambió nada. Esta propuesta venció. Propón un horario nuevo.</string>
+    <string name="scheduling_refused_expired">No se cambió nada. Esta propuesta venció.</string>
     <string name="scheduling_refused_interval">No se guardó nada. Un intervalo debe empezar en el futuro y durar siete días como máximo.</string>
     <string name="scheduling_refused_offset">No se guardó nada. Este teléfono y Patchwork no coinciden en las reglas de zona horaria para esas horas. Actualiza el teléfono o ponle otra zona horaria, y luego borra las horas y elígelas de nuevo.</string>
     <string name="scheduling_refused_zone">No se guardó nada. Patchwork no conoce esa zona horaria. Pon otra zona horaria en el teléfono, y luego borra las horas y elígelas de nuevo.</string>
