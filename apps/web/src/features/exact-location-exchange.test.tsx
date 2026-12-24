@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
     consentToExactLocationViaApi,
     fetchExactLocationSessionViaApi,
+    revokeExactLocationSessionViaApi,
 } from './api-client';
 import { ExactLocationExchange } from './exact-location-exchange';
 
@@ -22,8 +23,9 @@ class Peer {
     connectionState = 'new';
     remoteDescription = null;
     onconnectionstatechange: (() => void) | null = null;
-    constructor() { Peer.all.push(this); }
-    createDataChannel() { return { close() {} }; }
+    channel: Record<string, any> = { send() {}, close() {} };
+    constructor(readonly configuration: unknown) { Peer.all.push(this); }
+    createDataChannel() { return this.channel; }
     async createOffer() { return { type: 'offer', sdp: 'fictional' }; }
     async setLocalDescription() {}
     close() { this.connectionState = 'closed'; }
@@ -36,6 +38,7 @@ const answer = { ok: true, data: { session: {
 } } };
 const consent = vi.mocked(consentToExactLocationViaApi);
 const poll = vi.mocked(fetchExactLocationSessionViaApi);
+const revoke = vi.mocked(revokeExactLocationSessionViaApi);
 let host: HTMLElement;
 let root: Root;
 /** Ends the server's answer that the page is waiting for. */
@@ -53,6 +56,7 @@ beforeEach(async () => {
     Peer.all = [];
     consent.mockReset().mockResolvedValue(answer as never);
     poll.mockReset().mockImplementation(() => new Promise(resolve => { arrive = () => resolve(answer as never); }));
+    revoke.mockClear();
     host = document.createElement('div');
     root = createRoot(host);
     await act(async () => root.render(<ExactLocationExchange connectionId='connection' />));
@@ -100,4 +104,56 @@ it('keeps asking for news while an attempt is running', async () => {
     await later(500);
     expect(poll).toHaveBeenCalledTimes(2);
     expect(Peer.all).toHaveLength(1);
+});
+
+it('connects through the relay when the session has one, and directly when it has none', async () => {
+    const relay = {
+        iceServers: [{ urls: ['turn:relay.example.org:3478'], username: 'fictional', credential: 'fictional' }],
+        iceTransportPolicy: 'relay',
+    };
+    consent.mockResolvedValueOnce({ ok: true, data: { session: { ...answer.data.session, ...relay } } } as never);
+    await press('exactLocation.start');
+    await press('exactLocation.stop');
+    await press('exactLocation.start');
+    expect(Peer.all.map(peer => peer.configuration)).toEqual([
+        relay, { iceServers: [], iceTransportPolicy: 'all' },
+    ]);
+});
+
+it('gives up after 25 seconds without a connection and can start again', async () => {
+    poll.mockResolvedValue(answer as never);
+    await press('exactLocation.start');
+    await later(24_900);
+    expect(host.textContent).toContain('exactLocation.establishing');
+    await later(100);
+    expect(host.textContent).toContain('exactLocation.timedOut');
+    expect(Peer.all[0]!.connectionState).toBe('closed');
+    expect(revoke).toHaveBeenCalledExactlyOnceWith('connection');
+    const asked = poll.mock.calls.length;
+    await later(5_000);
+    expect(poll).toHaveBeenCalledTimes(asked);
+    await press('exactLocation.start');
+    expect(Peer.all).toHaveLength(2);
+    expect(host.textContent).toContain('exactLocation.establishing');
+});
+
+it('ends the time limit with its attempt', async () => {
+    poll.mockResolvedValue(answer as never);
+    await press('exactLocation.start');
+    await later(20_000);
+    await press('exactLocation.stop');
+    await press('exactLocation.start');
+    revoke.mockClear();
+    await later(10_000);
+    expect(host.textContent).toContain('exactLocation.establishing');
+    expect(revoke).not.toHaveBeenCalled();
+});
+
+it('has no time limit once the other person is confirmed', async () => {
+    poll.mockResolvedValue(answer as never);
+    await press('exactLocation.start');
+    await act(async () => Peer.all[0]!.channel['onmessage']({ data: JSON.stringify({ kind: 'auth', proof: 'theirs' }) }));
+    await later(60_000);
+    expect(host.textContent).toContain('exactLocation.active');
+    expect(revoke).not.toHaveBeenCalled();
 });

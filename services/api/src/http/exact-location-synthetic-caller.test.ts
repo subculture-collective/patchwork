@@ -68,7 +68,7 @@ describe('exact-location sharing, played by both participants', () => {
             ...(body ? { method: 'POST', body: JSON.stringify({ connectionId, ...body }) } : {}),
         });
         expect(response.headers.get('cache-control')).toBe('no-store');
-        return { status: response.status, body: await response.json() };
+        return { status: response.status, body: await response.json() as any };
     };
     const consent = (headers: Record<string, string>) => call(headers, '/location/consent', { consent: true });
     const session = (headers: Record<string, string>, after = 0) =>
@@ -213,7 +213,7 @@ describe('exact-location sharing, played by both participants', () => {
 
     it('decides by the session itself, not by what else the request says', async () => {
         use();
-        for (const claim of [{ 'x-client': 'app' }, { 'user-agent': 'Patchwork iOS' }]) {
+        for (const claim of [{ 'x-client': 'app' }, { 'user-agent': 'Patchwork iOS' }] as Record<string, string>[]) {
             expect((await consent({ ...website('requester'), ...claim })).status).toBe(200);
             expect(refusal(await consent({ ...app('requester'), ...claim, 'user-agent': 'Mozilla/5.0' }))).toEqual(relayUnavailable);
         }
