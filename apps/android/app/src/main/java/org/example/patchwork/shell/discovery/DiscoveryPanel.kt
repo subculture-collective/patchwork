@@ -6,6 +6,7 @@ import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.PackageManager
+import android.content.res.AssetManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -45,11 +46,15 @@ data class DiscoveryState(val query: DiscoveryQuery = DiscoveryQuery(), val resu
         ?: selected?.takeIf { query.kind == DiscoveryKind.RESOURCES }?.let { ListingTarget(it.id, query.dataset, it) }
 }
 
+/** The public geography packaged with the app. Reading it blocks, so call it off the UI thread. */
+internal fun bundledGeography(assets: AssetManager): PublicGeography {
+    fun asset(name: String) = assets.open(name).bufferedReader().use { JSONObject(it.readText()) }
+    return PublicGeography(asset("postal-index.json"), asset("county-index.json"), asset("geography-names.json"))
+}
+
 class DiscoveryViewModel(application: Application) : AndroidViewModel(application) {
     private val repository by lazy {
-        fun asset(name: String) = application.assets.open(name).bufferedReader().use { JSONObject(it.readText()) }
-        PublicDiscoveryRepository(BuildConfig.API_BASE_URL,
-            PublicGeography(asset("postal-index.json"), asset("county-index.json"), asset("geography-names.json")),
+        PublicDiscoveryRepository(BuildConfig.API_BASE_URL, bundledGeography(application.assets),
             PublicDiscoveryCache(File(application.cacheDir, "public-discovery-v1")))
     }
     var state by mutableStateOf(DiscoveryState())

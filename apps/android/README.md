@@ -46,6 +46,19 @@ included. Development permits loopback cleartext; staging/release disable it.
 App/build identity is 0.1.0 (1), visible with environment in About. The source
 namespace remains separate from a future owned distribution application ID.
 
+## Request and offer drafts
+
+"Write a request or offer" in the Account tab keeps one draft for the signed-in
+account. It cannot publish yet (#267). The draft is encrypted under its own
+Keystore key, in the no-backup folder, and holds only the text and choices on the
+form. It is deleted seven days after its last change, on sign-out, on
+deactivation and when a different account signs in. A session that ends or is
+refused keeps it for the same account.
+
+A deactivation screen must call `AuthViewModel.deactivated()` once the server
+confirms. A deactivation made elsewhere reaches this app as a refused session, so
+the encrypted draft stays, hidden, until it expires or someone else signs in.
+
 ## Adding a screen for members
 
 1. Put the feature in its own package, with its copy in
