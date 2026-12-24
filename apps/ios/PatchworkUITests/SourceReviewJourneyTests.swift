@@ -30,7 +30,7 @@ final class SourceReviewJourneyTests: XCTestCase {
         let apply = app.buttons["Apply verified contact update"].firstMatch
         XCTAssertTrue(apply.waitForExistence(timeout: 10), app.debugDescription)
         apply.tap()
-        app.tap("listingReview.save", toSee: "review.confirm")
+        app.tap("listingReview.save", toSee: "review.cancel")
         XCTAssertTrue(app.reach("listingReview.effect").label.hasPrefix("This changes the public listing at once"))
         XCTAssertTrue(app.reach("listingReview.change.phone").label.contains("202-555-0199"))
         XCTAssertFalse(server.requests.contains { $0.hasPrefix("POST \(changes)/") })

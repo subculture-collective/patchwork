@@ -61,7 +61,7 @@ final class ListingReviewJourneyTests: XCTestCase {
         XCTAssertTrue(option.waitForExistence(timeout: 10), app.debugDescription)
         option.tap()
         app.type(reason, into: "listingReview.reason")
-        app.tap("listingReview.save", toSee: "review.confirm")
+        app.tap("listingReview.save", toSee: "review.cancel")
     }
 
     private let evidence = "/admin/source-refresh/directory-evidence"

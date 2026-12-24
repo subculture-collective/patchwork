@@ -31,7 +31,7 @@ final class ModerationJourneyTests: XCTestCase {
         app.tap("moderation.case.0", toSee: "moderation.name")
         XCTAssertFalse(app.reach("moderation.action.delist").isEnabled)
         app.type("Fictional reason", into: "moderation.reason")
-        app.tap("moderation.action.delist", toSee: "review.confirm")
+        app.tap("moderation.action.delist", toSee: "review.cancel")
         XCTAssertTrue(app.reach("moderation.effect").label.hasPrefix("People no longer see this in lists"))
         app.tap("review.confirm", toSee: "moderation.notice")
         XCTAssertEqual(app.reachAbove("moderation.notice").label, "Your decision was recorded.")
@@ -48,7 +48,7 @@ final class ModerationJourneyTests: XCTestCase {
         let reason = app.reach("pause.reason.integrity")
         let control = reason.switches.firstMatch
         (control.exists ? control : reason).tap()
-        app.tap("pause.ask", toSee: "review.confirm")
+        app.tap("pause.ask", toSee: "review.cancel")
         XCTAssertFalse(server.requests.contains { $0.hasPrefix("POST /maintenance/") })
         app.tap("review.confirm", toSee: "pause.notice")
         XCTAssertEqual(app.reachAbove("pause.state").label,
