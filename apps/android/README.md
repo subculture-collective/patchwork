@@ -170,7 +170,9 @@ and the screen says that sharing is not available.
 - Everything is in memory. The classes that hold secrets are not data classes, because
   those print their fields. `node scripts/check-exact-location-absence.mjs` fails when
   this package gets a way to store or log something, or when another one uses it.
-- The library's own log is dropped in every build, because it contains addresses.
+- The library writes shortened network addresses to the phone's log, and the app cannot stop that
+  ([#599](https://github.com/subculture-collective/patchwork/issues/599)). Full addresses, session
+  descriptions and messages must not appear there; `LocationJourneyTest` checks it.
 
 Sending the person's own position:
 

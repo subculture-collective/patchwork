@@ -169,8 +169,8 @@ internal class WebRtcPeer(context: Context, configuration: PeerConnection.RTCCon
         private var factory: PeerConnectionFactory? = null
 
         @Synchronized fun library(context: Context): PeerConnectionFactory = factory ?: run {
-            // The library's own log prints addresses. Without a logger it writes to the phone's log, so it gets
-            // one that drops everything, in every build.
+            // This drops the log of the library's Java part. It should silence the native part too, but WebRTC 150
+            // still writes shortened addresses to the phone's log, and nothing here can stop that (#599).
             PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions.builder(context.applicationContext)
                 .setInjectableLogger({ _, _, _ -> }, Logging.Severity.LS_NONE).createInitializationOptions())
             PeerConnectionFactory.builder().createPeerConnectionFactory().also { factory = it }

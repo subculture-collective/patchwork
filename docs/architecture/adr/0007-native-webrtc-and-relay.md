@@ -262,8 +262,12 @@ right default. We recommend no "allow direct" setting in the first release.
 **Never log or store**, in the API, the clients, crash reports or test
 artifacts: coordinates, proofs, session descriptions, candidates, network
 addresses from either, relay usernames or credentials, or connection IDs
-together with any of these. WebRTC's own debug log prints addresses, so keep it
-off in release builds.
+together with any of these.
+
+**Not met on Android yet:** WebRTC writes shortened network addresses to the
+phone's own log. The Java interface could still switch that off in WebRTC 144, but
+no longer in 150, nor in Jitsi's 155. #599 has the details and the options. On iOS,
+#285 checks it.
 
 The server stays free of coordinates: this change adds no field that could hold
 one. `node scripts/check-exact-location-absence.mjs` must still pass in #253.
@@ -288,6 +292,8 @@ No person has reviewed this yet. A reviewer should look at:
    web users, and the direct connection on the website until then.
 6. **The two publishers.** Do we accept a one-person project on iOS, and an
    Android fork several versions behind?
+7. **The phone's log on Android** (#599). Do we accept shortened addresses there
+   until WebRTC fixes it, or filter them in the app?
 
 ## Not proven
 
