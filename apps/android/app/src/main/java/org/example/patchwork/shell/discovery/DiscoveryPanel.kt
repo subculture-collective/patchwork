@@ -24,6 +24,7 @@ import org.example.patchwork.shell.listing.ListingScreen
 import org.example.patchwork.shell.listing.ListingTarget
 import org.example.patchwork.shell.organizations.OrganizationProfile
 import org.example.patchwork.shell.organizations.OrganizationProfileInfo
+import org.example.patchwork.shell.posting.PostingDraft
 import org.example.patchwork.shell.ui.ChoiceMenu
 import org.example.patchwork.shell.ui.displayTime
 import org.json.JSONObject
@@ -33,7 +34,7 @@ data class DiscoveryState(val query: DiscoveryQuery = DiscoveryQuery(), val resu
     val linked: String? = null) {
     /** The public resource on screen: one picked from the list, or one an organization links to. */
     val listing: ListingTarget? get() = linked?.let { ListingTarget(it, query.dataset) }
-        ?: selected?.takeIf { query.kind == DiscoveryKind.RESOURCES }?.let { ListingTarget(it.id, query.dataset, it) }
+        ?: selected?.takeIf { query.kind == DiscoveryKind.RESOURCES }?.let { ListingTarget(it.id, query.dataset, it, query.postalCode) }
 }
 
 /** The public geography packaged with the app. Reading it blocks, so call it off the UI thread. */
@@ -104,9 +105,9 @@ private val statusLabels = mapOf(
     "scheduled" to R.string.status_scheduled, "unavailable" to R.string.status_unavailable)
 
 @Composable
-fun NativeDiscoveryPanel(model: DiscoveryViewModel = viewModel()) {
+fun NativeDiscoveryPanel(ask: (PostingDraft) -> Unit, model: DiscoveryViewModel = viewModel()) {
     androidx.activity.compose.BackHandler(enabled = model.state.selected != null) { model.back() }
-    DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource) { ListingScreen(it) }
+    DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource) { ListingScreen(it, ask) }
 }
 
 @Composable

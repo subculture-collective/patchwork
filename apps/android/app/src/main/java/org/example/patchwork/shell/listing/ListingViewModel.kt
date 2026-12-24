@@ -13,8 +13,8 @@ import org.example.patchwork.shell.discovery.DiscoveryFailure
 import org.example.patchwork.shell.discovery.PublicApi
 import org.example.patchwork.shell.discovery.PublicCard
 
-/** Which listing to open. [summary] is the list's card for it, when there was one. */
-data class ListingTarget(val uri: String, val dataset: String, val summary: PublicCard? = null)
+/** Which listing to open. [summary] is the list's card for it, when there was one, and [searchedZip] the search's ZIP. */
+data class ListingTarget(val uri: String, val dataset: String, val summary: PublicCard? = null, val searchedZip: String = "")
 
 /** Loading until there is a [listing] or a [failure] code. */
 data class ListingState(val target: ListingTarget, val listing: Listing? = null, val failure: String? = null)

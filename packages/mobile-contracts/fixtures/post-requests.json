@@ -1,0 +1,33 @@
+{
+  "createWithZip": {
+    "$type": "app.patchwork.aid.post",
+    "version": "2.0.0",
+    "title": "Fictional soup",
+    "description": "Fictional neighbors need soup.",
+    "category": "food",
+    "urgency": "high",
+    "status": "open",
+    "location": {
+      "countryCode": "US",
+      "postalCode": "60601"
+    },
+    "createdAt": "2026-07-10T12:00:00.123Z",
+    "updatedAt": "2026-07-10T12:00:00.123Z"
+  },
+  "createOfferWithCounty": {
+    "$type": "app.patchwork.aid.post",
+    "version": "3.0.0",
+    "postType": "offer",
+    "title": "Fictional crib",
+    "description": "A fictional spare crib.",
+    "category": "childcare",
+    "urgency": "low",
+    "status": "open",
+    "location": {
+      "countryCode": "US",
+      "countyId": "36061"
+    },
+    "createdAt": "2026-07-10T12:00:00.123Z",
+    "updatedAt": "2026-07-10T12:00:00.123Z"
+  }
+}

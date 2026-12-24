@@ -152,6 +152,17 @@ route list. These tests cover the server contract only. Native decoding, live
 OAuth, durable retries and device behavior need separate tests. Historical
 `/chat/initiate` and `/push/register` remain excluded.
 
+## Publishing and changing a post (#267)
+
+`post-requests.json` holds records an app sends to `POST /at/aid-posts`: one with a
+ZIP and one with a county. `post-lifecycle.json` is the `GET /aid/post/lifecycle`
+answer for the post in `authoring-post.json`. `post-refusals.json` lists the status
+and code of each refusal an app explains. For `providerUnavailable` the outcome is
+not known: retry with the same Idempotency-Key and the same body.
+`services/api/src/http/mobile-post-contracts.test.ts` binds them to the real handlers.
+
+Run `node scripts/test.mjs unit services/api/src/http/mobile-post-contracts.test.ts`.
+
 ## Organizations (#466)
 
 The `organization-*`, `identity-resolve` and `identity-handles` fixtures are the
