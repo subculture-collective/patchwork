@@ -1,0 +1,984 @@
+{
+  "resources": {
+    "en": {
+      "review_accept_after_conflict": {
+        "source": "8699923f0cf84faa4ee1b42d8e34928e9babb64ebe31251aadb9eda8ea684d8f",
+        "translation": "8699923f0cf84faa4ee1b42d8e34928e9babb64ebe31251aadb9eda8ea684d8f"
+      },
+      "review_accept_blocked": {
+        "source": "38f5fad6b694d6eb579f5014c37461bccfce82ed903f95b1a6d76fae4ca95f90",
+        "translation": "38f5fad6b694d6eb579f5014c37461bccfce82ed903f95b1a6d76fae4ca95f90"
+      },
+      "review_applicant": {
+        "source": "0f8cf211e1f69323434699e8d9314cb48312e249df88b8a6318828af637843a7",
+        "translation": "0f8cf211e1f69323434699e8d9314cb48312e249df88b8a6318828af637843a7"
+      },
+      "review_apply_effect": {
+        "source": "2a52fe8c0aa212161b524d31ff05cecf80793b5d652cfa3fb3f8da471e39f3ce",
+        "translation": "2a52fe8c0aa212161b524d31ff05cecf80793b5d652cfa3fb3f8da471e39f3ce"
+      },
+      "review_approve_effect": {
+        "source": "295a90953d9ac7ad4e0b776aca8f738c4db3d82eba2a9999832e7826f17b04aa",
+        "translation": "295a90953d9ac7ad4e0b776aca8f738c4db3d82eba2a9999832e7826f17b04aa"
+      },
+      "review_ask_effect": {
+        "source": "f036bf8d428e8e157b630100015bd1748df59ee47825853d8c841fafc9939d80",
+        "translation": "f036bf8d428e8e157b630100015bd1748df59ee47825853d8c841fafc9939d80"
+      },
+      "review_back": {
+        "source": "c3eb0ba3a7bb813a2fed319ff014a150a455546a4addc56e42cea487b87bf217",
+        "translation": "c3eb0ba3a7bb813a2fed319ff014a150a455546a4addc56e42cea487b87bf217"
+      },
+      "review_back_facts": {
+        "source": "52072da71cedd338e0325c08dbed336d6c51c37ddd7da3b3135045bb25bf17e7",
+        "translation": "52072da71cedd338e0325c08dbed336d6c51c37ddd7da3b3135045bb25bf17e7"
+      },
+      "review_back_services": {
+        "source": "a6dba4047963e339bb07c7273eccf859e69a0421e234e79933ad066e33706232",
+        "translation": "a6dba4047963e339bb07c7273eccf859e69a0421e234e79933ad066e33706232"
+      },
+      "review_change_unreadable": {
+        "source": "f6261b1d917b198b11eccefe6c98516c63c301716991b148d8710f4e9a98c661",
+        "translation": "f6261b1d917b198b11eccefe6c98516c63c301716991b148d8710f4e9a98c661"
+      },
+      "review_changed": {
+        "source": "aa023e5292bff1c8b111c585b486ee049e6a5bf021833a5c10c9e0c8a8825a15",
+        "translation": "aa023e5292bff1c8b111c585b486ee049e6a5bf021833a5c10c9e0c8a8825a15"
+      },
+      "review_choose": {
+        "source": "3bbe22158d793a728aeb7c5341443932e5857a15e3486fb07676ae3bad2d806f",
+        "translation": "3bbe22158d793a728aeb7c5341443932e5857a15e3486fb07676ae3bad2d806f"
+      },
+      "review_claim_approve": {
+        "source": "92b9a58bab1918a0ed50959474083ebc0ef3f8b5cc1e81e9264aa023888637d1",
+        "translation": "92b9a58bab1918a0ed50959474083ebc0ef3f8b5cc1e81e9264aa023888637d1"
+      },
+      "review_claim_approved": {
+        "source": "088b3b5e1415da3b456e235eb440a42136b71ffa87dda7d3a287a27cdf195929",
+        "translation": "088b3b5e1415da3b456e235eb440a42136b71ffa87dda7d3a287a27cdf195929"
+      },
+      "review_claim_closed": {
+        "source": "f457206f29d7781e8981f4d268446e4010320a01a5274246f733afda19c77d29",
+        "translation": "f457206f29d7781e8981f4d268446e4010320a01a5274246f733afda19c77d29"
+      },
+      "review_claim_denied": {
+        "source": "0c00a8c75550b0852e6b1aedd9ad62c136ec45288f00e2cbd4890b5d3d6fabf0",
+        "translation": "0c00a8c75550b0852e6b1aedd9ad62c136ec45288f00e2cbd4890b5d3d6fabf0"
+      },
+      "review_claim_deny": {
+        "source": "93abd511f326fbb619d514e1f271b3bd5c1fd5cfaae5070fcb63dac5c09bc34e",
+        "translation": "93abd511f326fbb619d514e1f271b3bd5c1fd5cfaae5070fcb63dac5c09bc34e"
+      },
+      "review_claim_evidence": {
+        "source": "ef27000b0350cbe3fe974fe511885eb79f05552bf8653b6c9eb97a24bcd44c20",
+        "translation": "ef27000b0350cbe3fe974fe511885eb79f05552bf8653b6c9eb97a24bcd44c20"
+      },
+      "review_claim_pending": {
+        "source": "3def27831a2d53f3b7265ee0437e709cb92153e0358f4aa7181328a8a4edb37a",
+        "translation": "3def27831a2d53f3b7265ee0437e709cb92153e0358f4aa7181328a8a4edb37a"
+      },
+      "review_claim_reason": {
+        "source": "7506e0a5132339143e8019484701d61785a53922d92db0d6e9204148417338ed",
+        "translation": "7506e0a5132339143e8019484701d61785a53922d92db0d6e9204148417338ed"
+      },
+      "review_claim_revoke": {
+        "source": "316af676d2a3c22d1724be4e4e5f2bf9cfbd64669b6822ac264a7caa139523c3",
+        "translation": "316af676d2a3c22d1724be4e4e5f2bf9cfbd64669b6822ac264a7caa139523c3"
+      },
+      "review_claim_revoked": {
+        "source": "2edf2cc88a0986f56264f4fb9281a9dc2a1cdc56491acc8f3681464f8fc64979",
+        "translation": "2edf2cc88a0986f56264f4fb9281a9dc2a1cdc56491acc8f3681464f8fc64979"
+      },
+      "review_claims": {
+        "source": "8321f8c436e360077fe4b9dd0372aa7ac0507222d7b7a604819233e2d0f99aeb",
+        "translation": "8321f8c436e360077fe4b9dd0372aa7ac0507222d7b7a604819233e2d0f99aeb"
+      },
+      "review_close_effect": {
+        "source": "fff41ada5b3c94952088a8599919cc7068ab7e71d2a920e00e695a6ee49768fc",
+        "translation": "fff41ada5b3c94952088a8599919cc7068ab7e71d2a920e00e695a6ee49768fc"
+      },
+      "review_confirmed": {
+        "source": "a5ca8b0859750a264051de9e81847ba6cb1554ec840a4b3b5fb17babaaca1117",
+        "translation": "a5ca8b0859750a264051de9e81847ba6cb1554ec840a4b3b5fb17babaaca1117"
+      },
+      "review_conflict": {
+        "source": "e2465e7dd410d03fa1403884a67196624e58681d0cfbe1a5e3f54f1b7dbfb669",
+        "translation": "e2465e7dd410d03fa1403884a67196624e58681d0cfbe1a5e3f54f1b7dbfb669"
+      },
+      "review_conflict_open": {
+        "source": "e5d153b0e2064e830564a3dd8c9779da490cef64f8b67049242320308c8c6c34",
+        "translation": "e5d153b0e2064e830564a3dd8c9779da490cef64f8b67049242320308c8c6c34"
+      },
+      "review_conflict_state_none": {
+        "source": "2f83ef81bc76ac484ab4c81f93549a25311d6c0935a7c6984677cfe72f9d64c1",
+        "translation": "2f83ef81bc76ac484ab4c81f93549a25311d6c0935a7c6984677cfe72f9d64c1"
+      },
+      "review_conflict_state_open": {
+        "source": "bb6363375725fdc6c38e723f6770149de0b837c7f5e67a7d43e0d055ae73f63d",
+        "translation": "bb6363375725fdc6c38e723f6770149de0b837c7f5e67a7d43e0d055ae73f63d"
+      },
+      "review_conflict_state_resolved": {
+        "source": "11ace7a6578b99e24444ddd847eecd9f51038257aec025e06767eae3090294d3",
+        "translation": "11ace7a6578b99e24444ddd847eecd9f51038257aec025e06767eae3090294d3"
+      },
+      "review_contact_page": {
+        "source": "d53b17030c50e77034db417532643ca074c148a0034727f084c0b00f0bfe85b7",
+        "translation": "d53b17030c50e77034db417532643ca074c148a0034727f084c0b00f0bfe85b7"
+      },
+      "review_corrections": {
+        "source": "48d2f595cfaa29c2858e359d7df23e47faabe9bde3113060efeaa4348c27b845",
+        "translation": "48d2f595cfaa29c2858e359d7df23e47faabe9bde3113060efeaa4348c27b845"
+      },
+      "review_current": {
+        "source": "69ebf5a4044a1e86155bb398d66e64b5db27b9452adb69c95e70c96cf8648390",
+        "translation": "69ebf5a4044a1e86155bb398d66e64b5db27b9452adb69c95e70c96cf8648390"
+      },
+      "review_decide": {
+        "source": "261c81df4be07b96a14628bfb092db9716d006b97865aa34cbabe90186cbfb30",
+        "translation": "261c81df4be07b96a14628bfb092db9716d006b97865aa34cbabe90186cbfb30"
+      },
+      "review_decision": {
+        "source": "35ef15de051e5b4581b33ded82b4782f199704ced7ff341a54f29851554d62c4",
+        "translation": "35ef15de051e5b4581b33ded82b4782f199704ced7ff341a54f29851554d62c4"
+      },
+      "review_deny_effect": {
+        "source": "8295b69f238a03406b58de7b7febb1f4a1e91e6904cf4bf692a9282c6023462d",
+        "translation": "8295b69f238a03406b58de7b7febb1f4a1e91e6904cf4bf692a9282c6023462d"
+      },
+      "review_earlier_response": {
+        "source": "db2ce30e9e976e79d5eb44a04062b9668c0a380930dce80b7823742614e67662",
+        "translation": "db2ce30e9e976e79d5eb44a04062b9668c0a380930dce80b7823742614e67662"
+      },
+      "review_expires": {
+        "source": "1763856daffc5a2b5b0d6e7f3d4b9bbddf5088de386f4e67789e3b9f873b0429",
+        "translation": "1763856daffc5a2b5b0d6e7f3d4b9bbddf5088de386f4e67789e3b9f873b0429"
+      },
+      "review_fact_accept": {
+        "source": "d32e278bccbcb80e21440c64dffddda34205077f9868fbde7c213114cfe93a81",
+        "translation": "d32e278bccbcb80e21440c64dffddda34205077f9868fbde7c213114cfe93a81"
+      },
+      "review_fact_effect": {
+        "source": "2d2ab42210eaccfe7cfa352ba78b8a327b9419db6d00926c72c6b5ea0a15caa2",
+        "translation": "2d2ab42210eaccfe7cfa352ba78b8a327b9419db6d00926c72c6b5ea0a15caa2"
+      },
+      "review_fact_flag": {
+        "source": "7ed3aca7ee383e4b1498638f22adcb839df5cdea9ae2a947cdea66f4dbad0590",
+        "translation": "7ed3aca7ee383e4b1498638f22adcb839df5cdea9ae2a947cdea66f4dbad0590"
+      },
+      "review_fact_reject": {
+        "source": "74599f9e7e96b0898bbf2d1d17e06270771e5f7b7f6af7d38deff210f97be72f",
+        "translation": "74599f9e7e96b0898bbf2d1d17e06270771e5f7b7f6af7d38deff210f97be72f"
+      },
+      "review_fact_resolve": {
+        "source": "a0385e269bc5cc3e2699d3092788f950bb64fad9c02cfa1e6001aab6b0983240",
+        "translation": "a0385e269bc5cc3e2699d3092788f950bb64fad9c02cfa1e6001aab6b0983240"
+      },
+      "review_fact_title": {
+        "source": "abb49cf0d9e2fa20350bc4af308d284446be382f02c1cbed2a1bbb4ebb09cfa6",
+        "translation": "abb49cf0d9e2fa20350bc4af308d284446be382f02c1cbed2a1bbb4ebb09cfa6"
+      },
+      "review_facts_help": {
+        "source": "6d763afb52fefcf529439d1f10c0a50387897bc7626550b3728f607860b4b921",
+        "translation": "6d763afb52fefcf529439d1f10c0a50387897bc7626550b3728f607860b4b921"
+      },
+      "review_field": {
+        "source": "2e05ad0648bafde1e87fbebb004bc673f3ce829acdf5f068b1eaf5eb53d07a64",
+        "translation": "2e05ad0648bafde1e87fbebb004bc673f3ce829acdf5f068b1eaf5eb53d07a64"
+      },
+      "review_field_accessibility": {
+        "source": "9c2a44d288c39a2f7cdd5bf6263a5836ecb0d8bf00eaf0418c0d5be51ce2a8c5",
+        "translation": "9c2a44d288c39a2f7cdd5bf6263a5836ecb0d8bf00eaf0418c0d5be51ce2a8c5"
+      },
+      "review_field_application": {
+        "source": "1a14ffec7bf7f3cf11218e81382d7cdb14df3fc45a59a40870acd8453ca659f2",
+        "translation": "1a14ffec7bf7f3cf11218e81382d7cdb14df3fc45a59a40870acd8453ca659f2"
+      },
+      "review_field_appointment": {
+        "source": "4d046a3d736d81e04275b00ae98da3f4caeb16b7bae45818d94f7d97d802ddd4",
+        "translation": "4d046a3d736d81e04275b00ae98da3f4caeb16b7bae45818d94f7d97d802ddd4"
+      },
+      "review_field_cost": {
+        "source": "c93bfa933e2c4318d0546fd7fb2600511bc1559864b81e20e331b0e75a801bc6",
+        "translation": "c93bfa933e2c4318d0546fd7fb2600511bc1559864b81e20e331b0e75a801bc6"
+      },
+      "review_field_delivery": {
+        "source": "9e5e742f1cc9a3a3c2f04e130fe2565f0393b0659d87d9ebb708722b29164f52",
+        "translation": "9e5e742f1cc9a3a3c2f04e130fe2565f0393b0659d87d9ebb708722b29164f52"
+      },
+      "review_field_documents": {
+        "source": "56ee80bc5f034a0f2ffbb4b40fdadec602d73cee982ae568ae89d8bb8302745b",
+        "translation": "56ee80bc5f034a0f2ffbb4b40fdadec602d73cee982ae568ae89d8bb8302745b"
+      },
+      "review_field_eligibility": {
+        "source": "c018a08f75f0feded91fd7a36d7a911e9b7c5aacf65a579e29345bc462e0e60b",
+        "translation": "c018a08f75f0feded91fd7a36d7a911e9b7c5aacf65a579e29345bc462e0e60b"
+      },
+      "review_field_hours": {
+        "source": "ec7ee7a55e6645e3c05a9b35a1329bee28659caf89b42922ab0c59021bba0154",
+        "translation": "ec7ee7a55e6645e3c05a9b35a1329bee28659caf89b42922ab0c59021bba0154"
+      },
+      "review_field_languages": {
+        "source": "307f376a41480509de4d94826569edc11e3b44c920457ae2154db6983ff1ffd3",
+        "translation": "307f376a41480509de4d94826569edc11e3b44c920457ae2154db6983ff1ffd3"
+      },
+      "review_field_name": {
+        "source": "2f6c84d69249f9738a5528603ce6f5d47052c6e05c3c9be7379a76b24d92e978",
+        "translation": "2f6c84d69249f9738a5528603ce6f5d47052c6e05c3c9be7379a76b24d92e978"
+      },
+      "review_field_requirements": {
+        "source": "3f747c72802bed9b5ac15d3b999e421f03ffd7413e67bf7fec301ce8f6418d52",
+        "translation": "3f747c72802bed9b5ac15d3b999e421f03ffd7413e67bf7fec301ce8f6418d52"
+      },
+      "review_field_service_area": {
+        "source": "18d515b178db08219449e645ef3a823eda78bce4603c05f36b2df84a215f199e",
+        "translation": "18d515b178db08219449e645ef3a823eda78bce4603c05f36b2df84a215f199e"
+      },
+      "review_first_expiry": {
+        "source": "0751e388058dbb9d81c6799bd5c3d570caa577988d6e17b2542facb8ad64c1ea",
+        "translation": "0751e388058dbb9d81c6799bd5c3d570caa577988d6e17b2542facb8ad64c1ea"
+      },
+      "review_from_link": {
+        "source": "68e94a252855ce3509beeec4fa103eb3d5a25ada28bc9e21b71fd363d16c87e7",
+        "translation": "68e94a252855ce3509beeec4fa103eb3d5a25ada28bc9e21b71fd363d16c87e7"
+      },
+      "review_gone": {
+        "source": "6ba6f9dba1552bc6e05fff61f088fb876be4524b3bea979447afd7a890e8c3f7",
+        "translation": "6ba6f9dba1552bc6e05fff61f088fb876be4524b3bea979447afd7a890e8c3f7"
+      },
+      "review_independent_claim": {
+        "source": "b21748bfc3773637e0783cb54de8a215a54e6e5238b853494f09214905efe5a7",
+        "translation": "b21748bfc3773637e0783cb54de8a215a54e6e5238b853494f09214905efe5a7"
+      },
+      "review_independent_correction": {
+        "source": "5814d0171f52a734d96717ce2f2587915853b4feaf762665217348dd8e523362",
+        "translation": "5814d0171f52a734d96717ce2f2587915853b4feaf762665217348dd8e523362"
+      },
+      "review_independent_fact": {
+        "source": "662680ce14e0c396ac281aba181a99d543702a18d9d4f76b171a034e338e7d91",
+        "translation": "662680ce14e0c396ac281aba181a99d543702a18d9d4f76b171a034e338e7d91"
+      },
+      "review_inspect": {
+        "source": "627af1a9c7284cb7a8fe3321c28eb79ca5a3af67557f8f070d5f2fbcf60869a2",
+        "translation": "627af1a9c7284cb7a8fe3321c28eb79ca5a3af67557f8f070d5f2fbcf60869a2"
+      },
+      "review_intro": {
+        "source": "99f0cd74ba4a5caf805a0c495a15f2bcc6d90e53d40c84babacfbca8f6ac78aa",
+        "translation": "99f0cd74ba4a5caf805a0c495a15f2bcc6d90e53d40c84babacfbca8f6ac78aa"
+      },
+      "review_last_decision": {
+        "source": "66815e652be3529993d409838e2a6dd233ebb505b057f7ab8df4577481bbf9a8",
+        "translation": "66815e652be3529993d409838e2a6dd233ebb505b057f7ab8df4577481bbf9a8"
+      },
+      "review_limit": {
+        "source": "17d1fcc8525feb1119d9200bb52ab9f23f375e73268e8a2ca323a90d7a4f55b5",
+        "translation": "17d1fcc8525feb1119d9200bb52ab9f23f375e73268e8a2ca323a90d7a4f55b5"
+      },
+      "review_list_old": {
+        "source": "c37090b0f3d1bbfe8eaebbc17fcef1b4cb43e85271bd26c46a20518ece8d28ee",
+        "translation": "c37090b0f3d1bbfe8eaebbc17fcef1b4cb43e85271bd26c46a20518ece8d28ee"
+      },
+      "review_load_listing": {
+        "source": "e3a10a8c5194f1b7ccaae4705694f41ff617684d079e93d8f0162a57a6939f7c",
+        "translation": "e3a10a8c5194f1b7ccaae4705694f41ff617684d079e93d8f0162a57a6939f7c"
+      },
+      "review_look_again": {
+        "source": "dda107f616e07de6843934217ea1744c8e3581275738e9b82006f3e9520b08fd",
+        "translation": "dda107f616e07de6843934217ea1744c8e3581275738e9b82006f3e9520b08fd"
+      },
+      "review_missing": {
+        "source": "b52e58eaee46511745b78e476f033bf4f05593b3ef1ec2c96ccc7987de05eb1c",
+        "translation": "b52e58eaee46511745b78e476f033bf4f05593b3ef1ec2c96ccc7987de05eb1c"
+      },
+      "review_more": {
+        "source": "451aa33991970f39fce99b712f2dec538e945852c2f5c99c0e37be9293a00d02",
+        "translation": "451aa33991970f39fce99b712f2dec538e945852c2f5c99c0e37be9293a00d02"
+      },
+      "review_next": {
+        "source": "c1142dc5ad23f3b49dda8f75579f4e1dda33be00a1b288082dc7092aadcf643b",
+        "translation": "c1142dc5ad23f3b49dda8f75579f4e1dda33be00a1b288082dc7092aadcf643b"
+      },
+      "review_no_claims": {
+        "source": "c68605dbc4a18f29bebb22462313064561e2b1d81b4b67afc494aca35789dd62",
+        "translation": "c68605dbc4a18f29bebb22462313064561e2b1d81b4b67afc494aca35789dd62"
+      },
+      "review_no_corrections": {
+        "source": "d7534e98d878ad473b515f298b25eb927861b03fb8551a11c1e0ccd6ec557b7f",
+        "translation": "d7534e98d878ad473b515f298b25eb927861b03fb8551a11c1e0ccd6ec557b7f"
+      },
+      "review_no_date": {
+        "source": "9fa37024282f137ee623d23f2d49eed62bbb0348840ddc5679efad870243f464",
+        "translation": "9fa37024282f137ee623d23f2d49eed62bbb0348840ddc5679efad870243f464"
+      },
+      "review_no_facts": {
+        "source": "c2c7d997ea185efc02062e6ec1529cede1a4c6140e101cf641a10c8019ff52bf",
+        "translation": "c2c7d997ea185efc02062e6ec1529cede1a4c6140e101cf641a10c8019ff52bf"
+      },
+      "review_no_lock": {
+        "source": "0f82508109994e50389ee0977f58de65bf98fc90feddddbaab61e0bc6042aee2",
+        "translation": "0f82508109994e50389ee0977f58de65bf98fc90feddddbaab61e0bc6042aee2"
+      },
+      "review_no_services": {
+        "source": "ccf3fab8aa17743a73861e80f9d028e8b5ac823a37dfd24b4f5c3bb1afda6ca7",
+        "translation": "ccf3fab8aa17743a73861e80f9d028e8b5ac823a37dfd24b4f5c3bb1afda6ca7"
+      },
+      "review_not_current": {
+        "source": "6de7958158499a9946fafb30ed9a31328114b2d1457a583c5e4b55a4dd9016a5",
+        "translation": "6de7958158499a9946fafb30ed9a31328114b2d1457a583c5e4b55a4dd9016a5"
+      },
+      "review_not_yet": {
+        "source": "d562f043bc63f75a79f1f6da785899535447bb5139573fe21cb6fcc7f939a498",
+        "translation": "d562f043bc63f75a79f1f6da785899535447bb5139573fe21cb6fcc7f939a498"
+      },
+      "review_nothing_listed": {
+        "source": "8706f9cfdf08441d0ef51c9ea2b97cfcffc2a1ccad194d6a7152e8a9423b1392",
+        "translation": "8706f9cfdf08441d0ef51c9ea2b97cfcffc2a1ccad194d6a7152e8a9423b1392"
+      },
+      "review_observed": {
+        "source": "b444c72b3f3bc386abbe3343e82520008fc6db02ef32b8544c6647d16ecadb32",
+        "translation": "b444c72b3f3bc386abbe3343e82520008fc6db02ef32b8544c6647d16ecadb32"
+      },
+      "review_open": {
+        "source": "bf86521d827718527b79c73ac753eca29563850076ebd5e2e7a619dd8e086fd1",
+        "translation": "bf86521d827718527b79c73ac753eca29563850076ebd5e2e7a619dd8e086fd1"
+      },
+      "review_own_evidence": {
+        "source": "0a2d243bdbdfbcdacdbd8c05f5147bbb8402f6ec56b36c878b158c1051057f03",
+        "translation": "0a2d243bdbdfbcdacdbd8c05f5147bbb8402f6ec56b36c878b158c1051057f03"
+      },
+      "review_previous": {
+        "source": "6577504426600a999ed9ac4b6e3d3126726bf43547bcdb9b021ce0f6476fb377",
+        "translation": "6577504426600a999ed9ac4b6e3d3126726bf43547bcdb9b021ce0f6476fb377"
+      },
+      "review_published": {
+        "source": "64842c2fe751933d53d88979828eade5e81b75cdfa01e699894900ddfac20a23",
+        "translation": "64842c2fe751933d53d88979828eade5e81b75cdfa01e699894900ddfac20a23"
+      },
+      "review_quote": {
+        "source": "62ca788c26d517e00ac737908e8e095d9d9801da03659823b2a07646f261a888",
+        "translation": "62ca788c26d517e00ac737908e8e095d9d9801da03659823b2a07646f261a888"
+      },
+      "review_reason": {
+        "source": "231ac829788fef5f227552652f3d9b675f93cfeeb60f5c00c50a88d458de60cb",
+        "translation": "231ac829788fef5f227552652f3d9b675f93cfeeb60f5c00c50a88d458de60cb"
+      },
+      "review_recorded": {
+        "source": "37d15f8c453e1f69338a1f8564206d4dbb1dd82d7344b43559354e2679b67d04",
+        "translation": "37d15f8c453e1f69338a1f8564206d4dbb1dd82d7344b43559354e2679b67d04"
+      },
+      "review_refresh": {
+        "source": "6f3cbae803430fee11943f1708605eb2606f800749cc02c8ef74b6ea874a67d9",
+        "translation": "6f3cbae803430fee11943f1708605eb2606f800749cc02c8ef74b6ea874a67d9"
+      },
+      "review_refused_claimed": {
+        "source": "d632d5d83301f0545c1fb7b3ca1347e9eb653bf69c4381a4fc7211a417fd3d47",
+        "translation": "d632d5d83301f0545c1fb7b3ca1347e9eb653bf69c4381a4fc7211a417fd3d47"
+      },
+      "review_refused_listing_changed": {
+        "source": "530e282dfc5c203e5a97745fa3d90f03e077f0cc9cbdf3b3e7b2b47a91700e84",
+        "translation": "530e282dfc5c203e5a97745fa3d90f03e077f0cc9cbdf3b3e7b2b47a91700e84"
+      },
+      "review_refused_manager": {
+        "source": "94dc31af1d5ffb083703ed4a6a5659fffd622ccdb9ee9e4eba67df99ab99cc92",
+        "translation": "94dc31af1d5ffb083703ed4a6a5659fffd622ccdb9ee9e4eba67df99ab99cc92"
+      },
+      "review_refused_not_allowed": {
+        "source": "62014b1e3a7262d56e65b2529616ff3905eddbaccc76bfa6440e7f2d87de085d",
+        "translation": "62014b1e3a7262d56e65b2529616ff3905eddbaccc76bfa6440e7f2d87de085d"
+      },
+      "review_refused_verification": {
+        "source": "fe92c5dfe48d556d36289c926efe59c8cc4588c0fefeba10c9338c7d8cf02814",
+        "translation": "fe92c5dfe48d556d36289c926efe59c8cc4588c0fefeba10c9338c7d8cf02814"
+      },
+      "review_replacement": {
+        "source": "d2e5a2282a26591bfa664e33d2172abc57ac4023f10fbb7fa1a9a1d04c587812",
+        "translation": "d2e5a2282a26591bfa664e33d2172abc57ac4023f10fbb7fa1a9a1d04c587812"
+      },
+      "review_response": {
+        "source": "c212c081447bd9e3c784578cca0e088951dc0e5a1a1132b81eb5d8c90921d671",
+        "translation": "c212c081447bd9e3c784578cca0e088951dc0e5a1a1132b81eb5d8c90921d671"
+      },
+      "review_review": {
+        "source": "ac11bbf86d16eadcc44d49e7c10fdcb5a58d32d90ac89905fb5ca873317485a7",
+        "translation": "ac11bbf86d16eadcc44d49e7c10fdcb5a58d32d90ac89905fb5ca873317485a7"
+      },
+      "review_revoke_effect": {
+        "source": "886f5f30fb64ec484b8e4211a6fdd1f1c8205f5f18c9b443062bc98c45bd8066",
+        "translation": "886f5f30fb64ec484b8e4211a6fdd1f1c8205f5f18c9b443062bc98c45bd8066"
+      },
+      "review_save": {
+        "source": "4e39e558897fd7d32145b780b01804f01790ab67ad7ee62129f7b284e2b1c6c9",
+        "translation": "4e39e558897fd7d32145b780b01804f01790ab67ad7ee62129f7b284e2b1c6c9"
+      },
+      "review_sent": {
+        "source": "ba4dad8135fdf32a01dd8b28327b874da3cb5d4ca11b1f96779c1bc3b2f82308",
+        "translation": "ba4dad8135fdf32a01dd8b28327b874da3cb5d4ca11b1f96779c1bc3b2f82308"
+      },
+      "review_service_listing": {
+        "source": "8cb2ed27d86af785ee6462cbcaeaa22ad5b2d1ce79f1dd4b4810aad7bdee83e5",
+        "translation": "8cb2ed27d86af785ee6462cbcaeaa22ad5b2d1ce79f1dd4b4810aad7bdee83e5"
+      },
+      "review_services": {
+        "source": "1024e314604e2991b226b5abf1e5b265e4030d01180368b58c1e2d08e4057be3",
+        "translation": "1024e314604e2991b226b5abf1e5b265e4030d01180368b58c1e2d08e4057be3"
+      },
+      "review_services_decided": {
+        "source": "47906dde6b01d39add7433f3fd0ea521035ef7d645ae89b3610cd9ef463aead1",
+        "translation": "47906dde6b01d39add7433f3fd0ea521035ef7d645ae89b3610cd9ef463aead1"
+      },
+      "review_services_help": {
+        "source": "150521ae0ab7032cea0ed175da7dc74f9c1af85bde390f2e03df1d73a3c92bfa",
+        "translation": "150521ae0ab7032cea0ed175da7dc74f9c1af85bde390f2e03df1d73a3c92bfa"
+      },
+      "review_show": {
+        "source": "250389acedfd49991e1891485547b14c6951c9f9cb901bfd0d85962ea55e3b38",
+        "translation": "250389acedfd49991e1891485547b14c6951c9f9cb901bfd0d85962ea55e3b38"
+      },
+      "review_source": {
+        "source": "b2d27d48559ae6d800d4c8cf8f9074a3fab6b646952480d070c3041be1817477",
+        "translation": "b2d27d48559ae6d800d4c8cf8f9074a3fab6b646952480d070c3041be1817477"
+      },
+      "review_state_pending": {
+        "source": "a1aeb265c3fc4be4ba878e0405475e94109b2ece9d15e74e5dc0a8fb20cc8de4",
+        "translation": "a1aeb265c3fc4be4ba878e0405475e94109b2ece9d15e74e5dc0a8fb20cc8de4"
+      },
+      "review_state_rejected": {
+        "source": "df7ae95dd1d7400e3baf5421cf426096ba172ea1ced11662335e0ad87028e76a",
+        "translation": "df7ae95dd1d7400e3baf5421cf426096ba172ea1ced11662335e0ad87028e76a"
+      },
+      "review_state_reviewed": {
+        "source": "79d47584dcecbc3e49ff193bd82520b99b5e8633571d29df56312b4ff10eb050",
+        "translation": "79d47584dcecbc3e49ff193bd82520b99b5e8633571d29df56312b4ff10eb050"
+      },
+      "review_status": {
+        "source": "5b8dbc70ccc1223ca8c5f16d0bd5f144bd2a3af83ef9fd88063e9d826f3173a5",
+        "translation": "5b8dbc70ccc1223ca8c5f16d0bd5f144bd2a3af83ef9fd88063e9d826f3173a5"
+      },
+      "review_title": {
+        "source": "0cc09a7be1dfd48159b5f5afed9ac7ce5e335a91604e507ebfbeeeb725f82598",
+        "translation": "0cc09a7be1dfd48159b5f5afed9ac7ce5e335a91604e507ebfbeeeb725f82598"
+      },
+      "review_unanswered": {
+        "source": "4a49d9e1e08559cdeff15cb40c91b81be7d40662ae51768bb7748b9970e23603",
+        "translation": "4a49d9e1e08559cdeff15cb40c91b81be7d40662ae51768bb7748b9970e23603"
+      },
+      "review_undecided": {
+        "source": "d430a998e7734ad467ecf2487f276b7d22854765d44d18399e251cd5dea08756",
+        "translation": "d430a998e7734ad467ecf2487f276b7d22854765d44d18399e251cd5dea08756"
+      },
+      "review_unreadable": {
+        "source": "798829b454cb64f525f9023c833f9bf4ad797afcbbf1dc860541d3ce1f0e8e70",
+        "translation": "798829b454cb64f525f9023c833f9bf4ad797afcbbf1dc860541d3ce1f0e8e70"
+      },
+      "review_unsure": {
+        "source": "5020b1a96bac36220679742b1e6da2cc3360c605181b2f3ddc21f4cfbc70cb20",
+        "translation": "5020b1a96bac36220679742b1e6da2cc3360c605181b2f3ddc21f4cfbc70cb20"
+      },
+      "review_use_web": {
+        "source": "55e1712becb348994afbb8cf9e46c1fe3cf3221720237db0678006c10c5db616",
+        "translation": "55e1712becb348994afbb8cf9e46c1fe3cf3221720237db0678006c10c5db616"
+      },
+      "review_verified_source": {
+        "source": "a05d7d0ba30744e6e0b5bea31220227fae9805ac8e31208f7551518581ee3c88",
+        "translation": "a05d7d0ba30744e6e0b5bea31220227fae9805ac8e31208f7551518581ee3c88"
+      },
+      "review_view_listing": {
+        "source": "a72ae4e4b92c992a1f282c6496d5ff748f43f86da7d97f63407fa4d38f1dd272",
+        "translation": "a72ae4e4b92c992a1f282c6496d5ff748f43f86da7d97f63407fa4d38f1dd272"
+      },
+      "review_your_response": {
+        "source": "0e6b523092f8d836c0aa7fe0e6288b9c7240942ec14550d17bc943f972bb6281",
+        "translation": "0e6b523092f8d836c0aa7fe0e6288b9c7240942ec14550d17bc943f972bb6281"
+      }
+    },
+    "es": {
+      "review_accept_after_conflict": {
+        "source": "8699923f0cf84faa4ee1b42d8e34928e9babb64ebe31251aadb9eda8ea684d8f",
+        "translation": "2d51a20b9bb5c1fcb1ea383a1a640c9296919bcfe26abcd52e9a2b5af5b23461"
+      },
+      "review_accept_blocked": {
+        "source": "38f5fad6b694d6eb579f5014c37461bccfce82ed903f95b1a6d76fae4ca95f90",
+        "translation": "963aab8fc5faa987ba74eb0b41b74f73429c37b92d08e6f36e9182d645352831"
+      },
+      "review_applicant": {
+        "source": "0f8cf211e1f69323434699e8d9314cb48312e249df88b8a6318828af637843a7",
+        "translation": "dcb5d33e2337d99f8e4b10e84dded03c33e9fb2fe09e17780c7ec8bdeb9aa9db"
+      },
+      "review_apply_effect": {
+        "source": "2a52fe8c0aa212161b524d31ff05cecf80793b5d652cfa3fb3f8da471e39f3ce",
+        "translation": "e17ce6e067d8d10c2b6b1c878c5159bddde328eea421b65f47eacd84d39f7a64"
+      },
+      "review_approve_effect": {
+        "source": "295a90953d9ac7ad4e0b776aca8f738c4db3d82eba2a9999832e7826f17b04aa",
+        "translation": "31b80dd97888f75162652cff579fad1202292222a9be249135ae271689ff2606"
+      },
+      "review_ask_effect": {
+        "source": "f036bf8d428e8e157b630100015bd1748df59ee47825853d8c841fafc9939d80",
+        "translation": "95c8cb70b311b807236bd8bf1e2c04258cdf76d57e6666cc3b382742e7e9a7fa"
+      },
+      "review_back": {
+        "source": "c3eb0ba3a7bb813a2fed319ff014a150a455546a4addc56e42cea487b87bf217",
+        "translation": "ea8a833d12065122e351fe22173acad3b76edff257bfecfd9698126ac531eaac"
+      },
+      "review_back_facts": {
+        "source": "52072da71cedd338e0325c08dbed336d6c51c37ddd7da3b3135045bb25bf17e7",
+        "translation": "e1983106846587e5846fa16a62720c38bb07d1d16a09a2b52fa0b7c1e772b81e"
+      },
+      "review_back_services": {
+        "source": "a6dba4047963e339bb07c7273eccf859e69a0421e234e79933ad066e33706232",
+        "translation": "6a0c0ce647fb62b593ca835bef159cf6d63a38454f9038a5095723f464c80a40"
+      },
+      "review_change_unreadable": {
+        "source": "f6261b1d917b198b11eccefe6c98516c63c301716991b148d8710f4e9a98c661",
+        "translation": "31303069c40190fef1fdf538aa6bdb6b754387e155fed6b786040106e994e329"
+      },
+      "review_changed": {
+        "source": "aa023e5292bff1c8b111c585b486ee049e6a5bf021833a5c10c9e0c8a8825a15",
+        "translation": "282ae3b2e3799b1a2a4c8198a42827c0af93071daf5ee4bf1d3e9e6c41440a50"
+      },
+      "review_choose": {
+        "source": "3bbe22158d793a728aeb7c5341443932e5857a15e3486fb07676ae3bad2d806f",
+        "translation": "0442bc30aba3708e892d2315037658c588a84133fb8f0fbd54d31aad1442e7c1"
+      },
+      "review_claim_approve": {
+        "source": "92b9a58bab1918a0ed50959474083ebc0ef3f8b5cc1e81e9264aa023888637d1",
+        "translation": "2e6680dccf09065fb43f871561f0829f37de5a01608c5169672cf692df1f9fa2"
+      },
+      "review_claim_approved": {
+        "source": "088b3b5e1415da3b456e235eb440a42136b71ffa87dda7d3a287a27cdf195929",
+        "translation": "1487f75b87151d3474de753c8e8099b40def87bc877cc6a1ba796f9eb4c4b519"
+      },
+      "review_claim_closed": {
+        "source": "f457206f29d7781e8981f4d268446e4010320a01a5274246f733afda19c77d29",
+        "translation": "9ad595ea4ac25aaa6e9e321a7f63bac00532ae9c967d1e2d8f4c7d508b15059b"
+      },
+      "review_claim_denied": {
+        "source": "0c00a8c75550b0852e6b1aedd9ad62c136ec45288f00e2cbd4890b5d3d6fabf0",
+        "translation": "fa2a56251277243031a7e4abd8cbaacf8f95311dae2eba1190747107a077fbee"
+      },
+      "review_claim_deny": {
+        "source": "93abd511f326fbb619d514e1f271b3bd5c1fd5cfaae5070fcb63dac5c09bc34e",
+        "translation": "3402052e758e264ff3159ac8cf87e6d3afc52ac6fe70b3f08fd605fda2f28b9d"
+      },
+      "review_claim_evidence": {
+        "source": "ef27000b0350cbe3fe974fe511885eb79f05552bf8653b6c9eb97a24bcd44c20",
+        "translation": "e99a071dc57308088ac2286701788562481e1a85a9cc81e476ccdea7bb3464e1"
+      },
+      "review_claim_pending": {
+        "source": "3def27831a2d53f3b7265ee0437e709cb92153e0358f4aa7181328a8a4edb37a",
+        "translation": "345a746173115c56167d561841e97fd3e8643ea2d82de8df2f970d5fa397fbb5"
+      },
+      "review_claim_reason": {
+        "source": "7506e0a5132339143e8019484701d61785a53922d92db0d6e9204148417338ed",
+        "translation": "fec1b371f508c4266ac9f8a4005dd9a216b929b9c108b3b878e5c095077b4c8f"
+      },
+      "review_claim_revoke": {
+        "source": "316af676d2a3c22d1724be4e4e5f2bf9cfbd64669b6822ac264a7caa139523c3",
+        "translation": "b5566f028d4997e91ed215e13af42ccd83305ed66d2a70e03efe866ee03cbfdd"
+      },
+      "review_claim_revoked": {
+        "source": "2edf2cc88a0986f56264f4fb9281a9dc2a1cdc56491acc8f3681464f8fc64979",
+        "translation": "85618431ac049882a643749a3939a941b1cf6b4709d12fe59424fba18bd0b40d"
+      },
+      "review_claims": {
+        "source": "8321f8c436e360077fe4b9dd0372aa7ac0507222d7b7a604819233e2d0f99aeb",
+        "translation": "efbe2e1e80647697c66e2923449ffbbcf77d2e64f1a8f98ed02570f3abe3023e"
+      },
+      "review_close_effect": {
+        "source": "fff41ada5b3c94952088a8599919cc7068ab7e71d2a920e00e695a6ee49768fc",
+        "translation": "e7cc1ecb22cb3b121fffe1834d0a738618bc492624a6ba8a9aea651622ba8e42"
+      },
+      "review_confirmed": {
+        "source": "a5ca8b0859750a264051de9e81847ba6cb1554ec840a4b3b5fb17babaaca1117",
+        "translation": "2307c265aa9b726b2b51a5822b293261394316997c3d63e9fffdc0fcae14db92"
+      },
+      "review_conflict": {
+        "source": "e2465e7dd410d03fa1403884a67196624e58681d0cfbe1a5e3f54f1b7dbfb669",
+        "translation": "21a498f200aa4d15be43f81f95b99ac540eafbbe9596ebfc4e518c0dfeb70db3"
+      },
+      "review_conflict_open": {
+        "source": "e5d153b0e2064e830564a3dd8c9779da490cef64f8b67049242320308c8c6c34",
+        "translation": "826f61f51bb46727478a951b8932fe61406490c6c734fa05033dafbf50423aad"
+      },
+      "review_conflict_state_none": {
+        "source": "2f83ef81bc76ac484ab4c81f93549a25311d6c0935a7c6984677cfe72f9d64c1",
+        "translation": "c4c6b3219f7ccc172356f57810fd0b4c17389ecaef59c257cf474d42e6b91c0c"
+      },
+      "review_conflict_state_open": {
+        "source": "bb6363375725fdc6c38e723f6770149de0b837c7f5e67a7d43e0d055ae73f63d",
+        "translation": "570cf1bac67ebf1f4393a141fb9867e630578f8d86f1d49f761054986d583f28"
+      },
+      "review_conflict_state_resolved": {
+        "source": "11ace7a6578b99e24444ddd847eecd9f51038257aec025e06767eae3090294d3",
+        "translation": "1a7857985d0a456952c095188581e76cd644c7a8c6a9efaded3d622137e2cfb4"
+      },
+      "review_contact_page": {
+        "source": "d53b17030c50e77034db417532643ca074c148a0034727f084c0b00f0bfe85b7",
+        "translation": "2cf6774ecca85d7fe737c1f7824581796c7767d9572931011ba3b2d7a4e725c5"
+      },
+      "review_corrections": {
+        "source": "48d2f595cfaa29c2858e359d7df23e47faabe9bde3113060efeaa4348c27b845",
+        "translation": "ba6f611ad2bf46f3c62b15abb1f858ea2f498e618d0039ad8f46b1f3ebc2adc3"
+      },
+      "review_current": {
+        "source": "69ebf5a4044a1e86155bb398d66e64b5db27b9452adb69c95e70c96cf8648390",
+        "translation": "805e11cb255b1941a2cc962065660f77a83923ed2370e051ce1c612840f3a5a7"
+      },
+      "review_decide": {
+        "source": "261c81df4be07b96a14628bfb092db9716d006b97865aa34cbabe90186cbfb30",
+        "translation": "15d92fceae2993425d50b91f208c1f7045ad146fa2659e57aac6cc01162792f4"
+      },
+      "review_decision": {
+        "source": "35ef15de051e5b4581b33ded82b4782f199704ced7ff341a54f29851554d62c4",
+        "translation": "36e4628d93aacefafe4df67eeb911a91366668ad474e09eb85cb6a78772397cd"
+      },
+      "review_deny_effect": {
+        "source": "8295b69f238a03406b58de7b7febb1f4a1e91e6904cf4bf692a9282c6023462d",
+        "translation": "597f6e9968c12ae2ccd7deefdc2c8b2569f9362818e8940e8ab41f910df7a56c"
+      },
+      "review_earlier_response": {
+        "source": "db2ce30e9e976e79d5eb44a04062b9668c0a380930dce80b7823742614e67662",
+        "translation": "c896e5bd384b4606d681d3e8a4f36a4c31c62da0dcaee578f2ef4fb8f916a173"
+      },
+      "review_expires": {
+        "source": "1763856daffc5a2b5b0d6e7f3d4b9bbddf5088de386f4e67789e3b9f873b0429",
+        "translation": "b89c9d873a30d473bc778157acc91748513a2f463ddffbd6befc29da14a7806a"
+      },
+      "review_fact_accept": {
+        "source": "d32e278bccbcb80e21440c64dffddda34205077f9868fbde7c213114cfe93a81",
+        "translation": "75b9e88b1fbd6faff60b55b975280a2f079d373fd7bd94d715db4fe30d0f5ac2"
+      },
+      "review_fact_effect": {
+        "source": "2d2ab42210eaccfe7cfa352ba78b8a327b9419db6d00926c72c6b5ea0a15caa2",
+        "translation": "12db5ee9c6ed1a7904e60532bac49efcf89e41a525083c7775a3f24cabb0254c"
+      },
+      "review_fact_flag": {
+        "source": "7ed3aca7ee383e4b1498638f22adcb839df5cdea9ae2a947cdea66f4dbad0590",
+        "translation": "2552b8cf111fced28febbd30684c3992f2aa15598d96f5971ee099f8d1171c82"
+      },
+      "review_fact_reject": {
+        "source": "74599f9e7e96b0898bbf2d1d17e06270771e5f7b7f6af7d38deff210f97be72f",
+        "translation": "dfdd0e1382e659b32ee8c3f98a96817a57ae8cf3717a3beb8be0111ba4ae2bf5"
+      },
+      "review_fact_resolve": {
+        "source": "a0385e269bc5cc3e2699d3092788f950bb64fad9c02cfa1e6001aab6b0983240",
+        "translation": "eeeb9ac7ef56e29ebded090d1b4cb495716fdb89f53cc800474c466bd7fa19ac"
+      },
+      "review_fact_title": {
+        "source": "abb49cf0d9e2fa20350bc4af308d284446be382f02c1cbed2a1bbb4ebb09cfa6",
+        "translation": "abb49cf0d9e2fa20350bc4af308d284446be382f02c1cbed2a1bbb4ebb09cfa6"
+      },
+      "review_facts_help": {
+        "source": "6d763afb52fefcf529439d1f10c0a50387897bc7626550b3728f607860b4b921",
+        "translation": "9643f9bbba1eeaac61ae8d953bc3ef532cdcee4527022b20ebe5d029aeb96d5d"
+      },
+      "review_field": {
+        "source": "2e05ad0648bafde1e87fbebb004bc673f3ce829acdf5f068b1eaf5eb53d07a64",
+        "translation": "93045dfe32bba3f260f3da579227c55c5b3155c0d07aa9789b51b75792f029c0"
+      },
+      "review_field_accessibility": {
+        "source": "9c2a44d288c39a2f7cdd5bf6263a5836ecb0d8bf00eaf0418c0d5be51ce2a8c5",
+        "translation": "5d99b84ba331a6e07cf30cb4a847efe749dff4f0234f76c40f770d3f1d21859a"
+      },
+      "review_field_application": {
+        "source": "1a14ffec7bf7f3cf11218e81382d7cdb14df3fc45a59a40870acd8453ca659f2",
+        "translation": "03f38e491f05b5fbee91484b0acbf681cd8d405ab0304ce8c3ffc4a2e302278c"
+      },
+      "review_field_appointment": {
+        "source": "4d046a3d736d81e04275b00ae98da3f4caeb16b7bae45818d94f7d97d802ddd4",
+        "translation": "66ff9f5ae9859edfe9d4e3062b0e7c782a812006f62af6a05528230c53550c17"
+      },
+      "review_field_cost": {
+        "source": "c93bfa933e2c4318d0546fd7fb2600511bc1559864b81e20e331b0e75a801bc6",
+        "translation": "e355a812fe9b1977d58a0a4ded6571907a75c73402c0c439400b1ead8765ffc9"
+      },
+      "review_field_delivery": {
+        "source": "9e5e742f1cc9a3a3c2f04e130fe2565f0393b0659d87d9ebb708722b29164f52",
+        "translation": "ce6c6891b3c886205aeca0f49d2ebe07a2ddd7ae5aa40a3b1eab6de0c88d46ea"
+      },
+      "review_field_documents": {
+        "source": "56ee80bc5f034a0f2ffbb4b40fdadec602d73cee982ae568ae89d8bb8302745b",
+        "translation": "c9c9bb0a5a4cff5e7c82e286243fda8b971cd37315ef55df4eb0b468ec823183"
+      },
+      "review_field_eligibility": {
+        "source": "c018a08f75f0feded91fd7a36d7a911e9b7c5aacf65a579e29345bc462e0e60b",
+        "translation": "fc30b5871a746df0ffb9567f8b0c5c03a688baee06754ecd0cde14054082b425"
+      },
+      "review_field_hours": {
+        "source": "ec7ee7a55e6645e3c05a9b35a1329bee28659caf89b42922ab0c59021bba0154",
+        "translation": "067675a929284e3d3b39d52ad3ffedba489f4ee73990408efc3b5ce6587059e4"
+      },
+      "review_field_languages": {
+        "source": "307f376a41480509de4d94826569edc11e3b44c920457ae2154db6983ff1ffd3",
+        "translation": "c49c69f33584781424e497ac93569f0c7d8674f4d125ca9e7c30feac0f485ea5"
+      },
+      "review_field_name": {
+        "source": "2f6c84d69249f9738a5528603ce6f5d47052c6e05c3c9be7379a76b24d92e978",
+        "translation": "474e7fc8bd386e22ed6b280d00963407e711222c6ff906e8f8f379602914b771"
+      },
+      "review_field_requirements": {
+        "source": "3f747c72802bed9b5ac15d3b999e421f03ffd7413e67bf7fec301ce8f6418d52",
+        "translation": "7c2df7966d468270579b12961563fd757e7c0ec50662a9e63c051c3b0f5d3a14"
+      },
+      "review_field_service_area": {
+        "source": "18d515b178db08219449e645ef3a823eda78bce4603c05f36b2df84a215f199e",
+        "translation": "ca39aaa13827da7e63d25ebb19d604f00f237d2c7790724a0e1d2e725c1a771d"
+      },
+      "review_first_expiry": {
+        "source": "0751e388058dbb9d81c6799bd5c3d570caa577988d6e17b2542facb8ad64c1ea",
+        "translation": "2d6f597a39b97151361c4f1548987c1db7c719bfcca3fa46eddf14046e125761"
+      },
+      "review_from_link": {
+        "source": "68e94a252855ce3509beeec4fa103eb3d5a25ada28bc9e21b71fd363d16c87e7",
+        "translation": "96f9b3efc1f8c362d75c8dddae506a1f28ab06d28704f8e9cd79ea69c695a1b9"
+      },
+      "review_gone": {
+        "source": "6ba6f9dba1552bc6e05fff61f088fb876be4524b3bea979447afd7a890e8c3f7",
+        "translation": "8a8c2f8edaef7149a7d2a216a24847f07fd3b3419dd83a65f623b1a0a17028fd"
+      },
+      "review_independent_claim": {
+        "source": "b21748bfc3773637e0783cb54de8a215a54e6e5238b853494f09214905efe5a7",
+        "translation": "7523dbbbad8d84ca95454aee68af2883822556a09437177b25c7c37e70fd29ea"
+      },
+      "review_independent_correction": {
+        "source": "5814d0171f52a734d96717ce2f2587915853b4feaf762665217348dd8e523362",
+        "translation": "dbd8e9cf80b7a8e3c716b7b838fd843be51fffa82e8e3a12b0bf178637a2f39d"
+      },
+      "review_independent_fact": {
+        "source": "662680ce14e0c396ac281aba181a99d543702a18d9d4f76b171a034e338e7d91",
+        "translation": "0b129f0b020a2f02f968736ef5851f2bec690a28b261d08e1e5f7d03fea4f380"
+      },
+      "review_inspect": {
+        "source": "627af1a9c7284cb7a8fe3321c28eb79ca5a3af67557f8f070d5f2fbcf60869a2",
+        "translation": "2f2ad1cccb5d542a5b4747304adf5cc9764f43d964bc563a6237fcead775dec7"
+      },
+      "review_intro": {
+        "source": "99f0cd74ba4a5caf805a0c495a15f2bcc6d90e53d40c84babacfbca8f6ac78aa",
+        "translation": "1d2f513b2014cc095b12b154dedef0344cdb61e1bb197a22b769197709275ca9"
+      },
+      "review_last_decision": {
+        "source": "66815e652be3529993d409838e2a6dd233ebb505b057f7ab8df4577481bbf9a8",
+        "translation": "7b0ffba1b649a4bee88fe77d10bd13b5f997310c5ff844129e10c4183c61f4e2"
+      },
+      "review_limit": {
+        "source": "17d1fcc8525feb1119d9200bb52ab9f23f375e73268e8a2ca323a90d7a4f55b5",
+        "translation": "64a5d8691393a456c27ffc0667b0d59f2b12f776b7c862f89ff86eb520eb3320"
+      },
+      "review_list_old": {
+        "source": "c37090b0f3d1bbfe8eaebbc17fcef1b4cb43e85271bd26c46a20518ece8d28ee",
+        "translation": "2d65891f5c1bb57fa3b4a6ea0b91e792acd684fcc48b5858f3cd633a483b72cc"
+      },
+      "review_load_listing": {
+        "source": "e3a10a8c5194f1b7ccaae4705694f41ff617684d079e93d8f0162a57a6939f7c",
+        "translation": "f0cd911ebbc390d93703aff5bcea5f2861f0e16bf7605c03409eeeb54b069196"
+      },
+      "review_look_again": {
+        "source": "dda107f616e07de6843934217ea1744c8e3581275738e9b82006f3e9520b08fd",
+        "translation": "0daeb721cf772fa3d248fb9f58d22cfef04518f6ed9381c65ae1029f1a19de5e"
+      },
+      "review_missing": {
+        "source": "b52e58eaee46511745b78e476f033bf4f05593b3ef1ec2c96ccc7987de05eb1c",
+        "translation": "249211f37b9e099e3abd7bef75546ed0f74a74b92f25a6f5494272dd8abc7571"
+      },
+      "review_more": {
+        "source": "451aa33991970f39fce99b712f2dec538e945852c2f5c99c0e37be9293a00d02",
+        "translation": "cd17ae8905773b533618bdb89b6f34c87698003998218e7d87e61cb65b44a9f5"
+      },
+      "review_next": {
+        "source": "c1142dc5ad23f3b49dda8f75579f4e1dda33be00a1b288082dc7092aadcf643b",
+        "translation": "f7d547305e93d9df26f579e0ac9503cb81042621c70d16a85202d4eedaecef41"
+      },
+      "review_no_claims": {
+        "source": "c68605dbc4a18f29bebb22462313064561e2b1d81b4b67afc494aca35789dd62",
+        "translation": "a9f562690b7b35ac205b000f449cd7398f84e622c250ba739913b75a05b81b60"
+      },
+      "review_no_corrections": {
+        "source": "d7534e98d878ad473b515f298b25eb927861b03fb8551a11c1e0ccd6ec557b7f",
+        "translation": "2f13da00ac2c041fc0f34f2a73435b2572d1817354773ff98089ece6a6fc50ae"
+      },
+      "review_no_date": {
+        "source": "9fa37024282f137ee623d23f2d49eed62bbb0348840ddc5679efad870243f464",
+        "translation": "af48c72bb1c8940c81fb30cae9638f079172307c0a91e8406decf0cd834aa094"
+      },
+      "review_no_facts": {
+        "source": "c2c7d997ea185efc02062e6ec1529cede1a4c6140e101cf641a10c8019ff52bf",
+        "translation": "628a47b60527e8f1d517560bc1da2867aba01aeedfed611f952367358708c64b"
+      },
+      "review_no_lock": {
+        "source": "0f82508109994e50389ee0977f58de65bf98fc90feddddbaab61e0bc6042aee2",
+        "translation": "a979d15052280815f88ec8f4f1800740f34d13b9959feaaba5c7cc48926202ed"
+      },
+      "review_no_services": {
+        "source": "ccf3fab8aa17743a73861e80f9d028e8b5ac823a37dfd24b4f5c3bb1afda6ca7",
+        "translation": "fbc021ac658af505537f218d6eb91a89f7293fc1208bc2a6c6ff25586d9262fa"
+      },
+      "review_not_current": {
+        "source": "6de7958158499a9946fafb30ed9a31328114b2d1457a583c5e4b55a4dd9016a5",
+        "translation": "7871107a003a5c163c4d659b126817c4dd215cb644df621dfbfcfe3f42b2e204"
+      },
+      "review_not_yet": {
+        "source": "d562f043bc63f75a79f1f6da785899535447bb5139573fe21cb6fcc7f939a498",
+        "translation": "d05ab3af5c75a59a8521936947616882d55f9391afa39eaeb79d8e4f8047de18"
+      },
+      "review_nothing_listed": {
+        "source": "8706f9cfdf08441d0ef51c9ea2b97cfcffc2a1ccad194d6a7152e8a9423b1392",
+        "translation": "0b69a87835c4d1740e7a73791612c9077c61f4df9fac13e74cf36aa4d1ac30d1"
+      },
+      "review_observed": {
+        "source": "b444c72b3f3bc386abbe3343e82520008fc6db02ef32b8544c6647d16ecadb32",
+        "translation": "5cd9ba1a4a83b74b56d8aaa8b8ae005afc1680ca9a25eeda8b194e78d773c06b"
+      },
+      "review_open": {
+        "source": "bf86521d827718527b79c73ac753eca29563850076ebd5e2e7a619dd8e086fd1",
+        "translation": "02c40adc4c7c12556d9e7ec5d90ab1a9b82bc62672285093b30a3d83e98ec05a"
+      },
+      "review_own_evidence": {
+        "source": "0a2d243bdbdfbcdacdbd8c05f5147bbb8402f6ec56b36c878b158c1051057f03",
+        "translation": "fa485e0377958ae2370963ffc704315e3529cf02c975c169d35cd4ad6ad9a30e"
+      },
+      "review_previous": {
+        "source": "6577504426600a999ed9ac4b6e3d3126726bf43547bcdb9b021ce0f6476fb377",
+        "translation": "5c2864f672e12bb4ca3023f7c386e3080df87bb81fe4f914748cc121cc74cfb0"
+      },
+      "review_published": {
+        "source": "64842c2fe751933d53d88979828eade5e81b75cdfa01e699894900ddfac20a23",
+        "translation": "c1e74c1006c33254e36790b4895e0e4e153fb23d4fb569e06355bf44c8767e22"
+      },
+      "review_quote": {
+        "source": "62ca788c26d517e00ac737908e8e095d9d9801da03659823b2a07646f261a888",
+        "translation": "079fae9b338d4809cd5fd83cf9516a5be13e406499579051b13887fb33e05ebf"
+      },
+      "review_reason": {
+        "source": "231ac829788fef5f227552652f3d9b675f93cfeeb60f5c00c50a88d458de60cb",
+        "translation": "4f0aaa6c8444e3371e343ccd4e20fb988612382787bf7b3e15a4f3a22a304c7f"
+      },
+      "review_recorded": {
+        "source": "37d15f8c453e1f69338a1f8564206d4dbb1dd82d7344b43559354e2679b67d04",
+        "translation": "c5ef8c4349e2f5a8645fb94d6540c10e4de2e2adf56a35959aaee146049efb06"
+      },
+      "review_refresh": {
+        "source": "6f3cbae803430fee11943f1708605eb2606f800749cc02c8ef74b6ea874a67d9",
+        "translation": "3adbfb2df46f88ea20b072f85bc5cd80357ae62ab5b5bce40f523578a5a3fc35"
+      },
+      "review_refused_claimed": {
+        "source": "d632d5d83301f0545c1fb7b3ca1347e9eb653bf69c4381a4fc7211a417fd3d47",
+        "translation": "e0ce3d39dfa3b9f11c16a5472a65b936e6e06e55dc5b4c385d27f0bd1f72fce7"
+      },
+      "review_refused_listing_changed": {
+        "source": "530e282dfc5c203e5a97745fa3d90f03e077f0cc9cbdf3b3e7b2b47a91700e84",
+        "translation": "3952ea05975e15cd13ef4f5fce64c7011441957e124dedefc935fa98fb7f468a"
+      },
+      "review_refused_manager": {
+        "source": "94dc31af1d5ffb083703ed4a6a5659fffd622ccdb9ee9e4eba67df99ab99cc92",
+        "translation": "949a2b2b453e4ae1eff48973288d601fe7b2def7f6128883722fdb860cb3a44d"
+      },
+      "review_refused_not_allowed": {
+        "source": "62014b1e3a7262d56e65b2529616ff3905eddbaccc76bfa6440e7f2d87de085d",
+        "translation": "7b600d41d92477aae90ade7d7e15b5ad4bfa1280fea94a454d32cefd13b9bca4"
+      },
+      "review_refused_verification": {
+        "source": "fe92c5dfe48d556d36289c926efe59c8cc4588c0fefeba10c9338c7d8cf02814",
+        "translation": "b014c7521bc2fe99a66b998de0b1c3a603033d5341addf0170ef390edf8b10a7"
+      },
+      "review_replacement": {
+        "source": "d2e5a2282a26591bfa664e33d2172abc57ac4023f10fbb7fa1a9a1d04c587812",
+        "translation": "306dc72a38228db9d3db9470fc3393c3a27786fe765ba767739211a1f4db06f8"
+      },
+      "review_response": {
+        "source": "c212c081447bd9e3c784578cca0e088951dc0e5a1a1132b81eb5d8c90921d671",
+        "translation": "831e167d4c1f37814b0378b88eccbda5aabd8109e7dff09df5b8aba79f3441af"
+      },
+      "review_review": {
+        "source": "ac11bbf86d16eadcc44d49e7c10fdcb5a58d32d90ac89905fb5ca873317485a7",
+        "translation": "bf344da42943b9a17a323a48f03369020861695d3e7dd5157231f21fd0279424"
+      },
+      "review_revoke_effect": {
+        "source": "886f5f30fb64ec484b8e4211a6fdd1f1c8205f5f18c9b443062bc98c45bd8066",
+        "translation": "47dcbd9a132af3b55e662bd0da16b8ecb754c454347b85469dc145ba75ccd22a"
+      },
+      "review_save": {
+        "source": "4e39e558897fd7d32145b780b01804f01790ab67ad7ee62129f7b284e2b1c6c9",
+        "translation": "3e0d04fedfffa2b4fdd66ed8ace3cf1c46456d26c2edd714ecd545167eb98963"
+      },
+      "review_sent": {
+        "source": "ba4dad8135fdf32a01dd8b28327b874da3cb5d4ca11b1f96779c1bc3b2f82308",
+        "translation": "4d3a308b260387222d7ecdf0935b574e31ed21c619bc879dcdf2801d2d40b65d"
+      },
+      "review_service_listing": {
+        "source": "8cb2ed27d86af785ee6462cbcaeaa22ad5b2d1ce79f1dd4b4810aad7bdee83e5",
+        "translation": "6f7971ecd05ade69816800bb11540b4c4ddb930fe7b104ef58f35e3266469828"
+      },
+      "review_services": {
+        "source": "1024e314604e2991b226b5abf1e5b265e4030d01180368b58c1e2d08e4057be3",
+        "translation": "6521a44dc15d48ffeff7cfce7731512ba77adbf52d61bb43b7f54a8fe3629dfb"
+      },
+      "review_services_decided": {
+        "source": "47906dde6b01d39add7433f3fd0ea521035ef7d645ae89b3610cd9ef463aead1",
+        "translation": "ca52e94f55ff34cf25ab1319f173c6d42481a89ab828d2b019d2e021a0ced281"
+      },
+      "review_services_help": {
+        "source": "150521ae0ab7032cea0ed175da7dc74f9c1af85bde390f2e03df1d73a3c92bfa",
+        "translation": "f647108eb02a6339316972bf2d0ca4d9d36a72c81d817dd99a4bb6a695534eb0"
+      },
+      "review_show": {
+        "source": "250389acedfd49991e1891485547b14c6951c9f9cb901bfd0d85962ea55e3b38",
+        "translation": "d60a930a265fda5233ffb12b7017998f978ef1718c392d72a59269cb1503590a"
+      },
+      "review_source": {
+        "source": "b2d27d48559ae6d800d4c8cf8f9074a3fab6b646952480d070c3041be1817477",
+        "translation": "35920d2fb1b39dd805cb7659358e239c81855387e1981a78a1949254a9d8d102"
+      },
+      "review_state_pending": {
+        "source": "a1aeb265c3fc4be4ba878e0405475e94109b2ece9d15e74e5dc0a8fb20cc8de4",
+        "translation": "b5400d7d0931b598db0cb3ec16f0145c923d666c9fd198e9aa7ec6d1a9c43334"
+      },
+      "review_state_rejected": {
+        "source": "df7ae95dd1d7400e3baf5421cf426096ba172ea1ced11662335e0ad87028e76a",
+        "translation": "d4ef2307297baa63cb1f57152df71d7a519f35ea26cd4eae8720d934f158bf61"
+      },
+      "review_state_reviewed": {
+        "source": "79d47584dcecbc3e49ff193bd82520b99b5e8633571d29df56312b4ff10eb050",
+        "translation": "bdb5fb1ccea883d434f3db8a9fb9e0393542caca432d1e796547e3c1c1d3ada8"
+      },
+      "review_status": {
+        "source": "5b8dbc70ccc1223ca8c5f16d0bd5f144bd2a3af83ef9fd88063e9d826f3173a5",
+        "translation": "436bb48a35983dee99b89fe68d7c846c30b9a1e921dafb8abd23d5822795b010"
+      },
+      "review_title": {
+        "source": "0cc09a7be1dfd48159b5f5afed9ac7ce5e335a91604e507ebfbeeeb725f82598",
+        "translation": "13beeeea7af6e22823eba537862a344a02d8b035233a313d67a9917fa84553e3"
+      },
+      "review_unanswered": {
+        "source": "4a49d9e1e08559cdeff15cb40c91b81be7d40662ae51768bb7748b9970e23603",
+        "translation": "3ceb82cd67beea4878ccc31e63bfbbe4223d7ceb09eee406362bce369aaa4f85"
+      },
+      "review_undecided": {
+        "source": "d430a998e7734ad467ecf2487f276b7d22854765d44d18399e251cd5dea08756",
+        "translation": "47957f55187a5ae0b462a426abedf129d07a33613aa656f29572bab4a229d418"
+      },
+      "review_unreadable": {
+        "source": "798829b454cb64f525f9023c833f9bf4ad797afcbbf1dc860541d3ce1f0e8e70",
+        "translation": "15560a5159a546a3bf918806a03dacaea9a6d767bb307e789fdf9a83597dcfec"
+      },
+      "review_unsure": {
+        "source": "5020b1a96bac36220679742b1e6da2cc3360c605181b2f3ddc21f4cfbc70cb20",
+        "translation": "5170787d0e28fd45daf0e3665830643f1e9c0563450418b013602849f4125fb0"
+      },
+      "review_use_web": {
+        "source": "55e1712becb348994afbb8cf9e46c1fe3cf3221720237db0678006c10c5db616",
+        "translation": "4c96a80ec2daaba467e797045719e87a48276cb69144ebd158244ad40669d3c1"
+      },
+      "review_verified_source": {
+        "source": "a05d7d0ba30744e6e0b5bea31220227fae9805ac8e31208f7551518581ee3c88",
+        "translation": "80add32516281c38ca904d837a02b3f0daf23a3a038c3b923d955556c2e5550d"
+      },
+      "review_view_listing": {
+        "source": "a72ae4e4b92c992a1f282c6496d5ff748f43f86da7d97f63407fa4d38f1dd272",
+        "translation": "0f469160bc10d866cb1fb0a01522d6a76a4d3a57e542c2fd518fe3270d3d8351"
+      },
+      "review_your_response": {
+        "source": "0e6b523092f8d836c0aa7fe0e6288b9c7240942ec14550d17bc943f972bb6281",
+        "translation": "e416e8aff777d8ef95fad19a6ef04d85c61e19097661232f3d9a3907305496d8"
+      }
+    }
+  }
+}

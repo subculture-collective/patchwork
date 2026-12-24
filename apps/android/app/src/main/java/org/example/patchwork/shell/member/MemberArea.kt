@@ -113,6 +113,7 @@ val memberScreens: List<MemberScreen> = listOf(
     org.example.patchwork.shell.safety.safetyScreen,
     // Moderation
     org.example.patchwork.shell.moderation.moderationScreen,
+    org.example.patchwork.shell.listingreview.listingReviewScreen,
 )
 
 /** Shows the open screen to a signed-in member, or [account] with the list of screens. */

@@ -24,9 +24,12 @@ object CandidatesDone : Signal
 class RelayServer(val urls: List<String>, val username: String, val credential: String)
 class Relay(val servers: List<RelayServer>)
 
-/** [relay] is missing when the server did not say to use one and nothing else. Then nothing may connect. */
+/**
+ * [relay] is missing when the server did not say to use one and nothing else. Then nothing may connect.
+ * [serverMillis] is the server's time of day when it answered.
+ */
 class LocationSession(val id: String, val offers: Boolean, val ownProof: String, val peerProof: String, val relay: Relay?,
-    val lifeMillis: Long, val signals: List<Pair<Int, Signal>>)
+    val lifeMillis: Long, val serverMillis: Long, val signals: List<Pair<Int, Signal>>)
 
 /** [session] is missing while there is none and also once it is over. */
 class LocationAnswer(val agreed: Boolean, val freshMillis: Long, val session: LocationSession?)
@@ -92,7 +95,7 @@ class LocationApi(private val api: MemberApi, private val connection: String,
             "answerer" -> false
             else -> throw IllegalArgumentException()
         }, own, peer, relay(row), Duration.between(serverTime, Instant.parse(row.getString("expiresAt"))).toMillis(),
-            row.getJSONArray("signals").rows { it.getInt("sequence") to signal(it) }.sortedBy { it.first })
+            serverTime.toEpochMilli(), row.getJSONArray("signals").rows { it.getInt("sequence") to signal(it) }.sortedBy { it.first })
     }
 
     private fun relay(row: JSONObject): Relay? {

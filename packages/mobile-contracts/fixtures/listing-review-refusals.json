@@ -1,0 +1,62 @@
+{
+  "notReviewer": {
+    "status": 403,
+    "code": "REVIEWER_REQUIRED"
+  },
+  "independent": {
+    "status": 403,
+    "code": "INDEPENDENT_REVIEW_REQUIRED"
+  },
+  "correctionChanged": {
+    "status": 409,
+    "code": "CORRECTION_CHANGED"
+  },
+  "correctionMissing": {
+    "status": 404,
+    "code": "CORRECTION_NOT_FOUND"
+  },
+  "correctionEvidence": {
+    "status": 400,
+    "code": "CORRECTION_EVIDENCE_REQUIRED"
+  },
+  "correctionInvalid": {
+    "status": 400,
+    "code": "INVALID_CORRECTION"
+  },
+  "listingChanged": {
+    "status": 409,
+    "code": "RESOURCE_REVISION_CONFLICT"
+  },
+  "claimMissing": {
+    "status": 404,
+    "code": "CLAIM_NOT_FOUND"
+  },
+  "claimDecided": {
+    "status": 409,
+    "code": "CLAIM_STATE_CONFLICT"
+  },
+  "claimApplicantLeft": {
+    "status": 403,
+    "code": "ORGANIZATION_MANAGER_REQUIRED"
+  },
+  "claimUnverified": {
+    "status": 409,
+    "code": "ORGANIZATION_VERIFICATION_REQUIRED"
+  },
+  "claimTaken": {
+    "status": 409,
+    "code": "RESOURCE_ALREADY_CLAIMED"
+  },
+  "factChanged": {
+    "status": 409,
+    "code": "DIRECTORY_ASSERTION_CHANGED"
+  },
+  "factNotAllowed": {
+    "status": 409,
+    "code": "DIRECTORY_DECISION_NOT_ALLOWED"
+  },
+  "factMissing": {
+    "status": 404,
+    "code": "DIRECTORY_ASSERTION_NOT_FOUND"
+  }
+}
