@@ -55,11 +55,12 @@ internal fun bundledGeography(assets: AssetManager): PublicGeography {
     return PublicGeography(asset("postal-index.json"), asset("county-index.json"), asset("geography-names.json"))
 }
 
+/** The public reads and their cache, for this screen and the home screen. */
+internal fun publicRepository(context: Context, geography: PublicGeography) = PublicDiscoveryRepository(
+    BuildConfig.API_BASE_URL, geography, PublicDiscoveryCache(File(context.cacheDir, "public-discovery-v1")))
+
 class DiscoveryViewModel(application: Application) : AndroidViewModel(application) {
-    private val repository by lazy {
-        PublicDiscoveryRepository(BuildConfig.API_BASE_URL, bundledGeography(application.assets),
-            PublicDiscoveryCache(File(application.cacheDir, "public-discovery-v1")))
-    }
+    private val repository by lazy { publicRepository(application, bundledGeography(application.assets)) }
     var state by mutableStateOf(DiscoveryState())
         private set
     private var generation = 0
@@ -75,10 +76,18 @@ class DiscoveryViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { repository.load(query, position) } }
             if (ticket != generation) return@launch
-            state = result.fold({ DiscoveryState(query, result = it, position = position) }, {
-                DiscoveryState(query, code = (it as? DiscoveryFailure)?.code ?: "REQUEST_FAILED", position = position)
+            val card = state.selected
+            state = result.fold({ DiscoveryState(query, result = it, selected = card, position = position) }, {
+                DiscoveryState(query, code = (it as? DiscoveryFailure)?.code ?: "REQUEST_FAILED", selected = card,
+                    position = position)
             })
         }
+    }
+
+    /** The home screen's links: the results for [query], with [card] already open. */
+    fun show(query: DiscoveryQuery, card: PublicCard? = null) {
+        load(query)
+        state = state.copy(selected = card)
     }
 
     /** Finds the phone, then runs [query] around it. Call only once location permission is granted. */
@@ -125,6 +134,8 @@ class DiscoveryViewModel(application: Application) : AndroidViewModel(applicatio
     }
     fun back() {
         if (state.linked != null) state = state.copy(linked = null)
+        // Opened from the home screen before the list arrived: its load, or its failure, stays.
+        else if (state.result == null) state = state.copy(selected = null)
         else { ++generation; state = state.copy(selected = null, busy = false, code = null, detailFresh = false) }
     }
 }
