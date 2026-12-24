@@ -1,0 +1,37 @@
+{
+  "stewardships": [
+    {
+      "id": "66666666-6666-4666-8666-666666666661",
+      "organizationId": "33333333-3333-4333-8333-333333333333",
+      "resourceUri": "at://did:plc:fictionalowner/app.patchwork.directory.resource/fictional-bike-shed",
+      "stewardDid": "did:plc:fictionaladmin",
+      "status": "due",
+      "lastReconfirmedAt": "2026-08-01T12:00:00.000Z",
+      "reconfirmDueAt": "2026-10-30T12:00:00.000Z",
+      "createdAt": "2026-08-01T12:00:00.000Z",
+      "updatedAt": "2026-08-01T12:00:00.000Z"
+    },
+    {
+      "id": "66666666-6666-4666-8666-666666666662",
+      "organizationId": "33333333-3333-4333-8333-333333333333",
+      "resourceUri": "at://did:plc:fictionalowner/app.patchwork.directory.resource/fictional-garden",
+      "stewardDid": "did:plc:fictionalowner",
+      "status": "expired",
+      "lastReconfirmedAt": "2026-06-01T12:00:00.000Z",
+      "reconfirmDueAt": "2026-08-30T12:00:00.000Z",
+      "createdAt": "2026-06-01T12:00:00.000Z",
+      "updatedAt": "2026-06-01T12:00:00.000Z"
+    },
+    {
+      "id": "66666666-6666-4666-8666-666666666663",
+      "organizationId": "33333333-3333-4333-8333-333333333333",
+      "resourceUri": "at://did:plc:fictionalsteward/app.patchwork.directory.resource/fictional-pantry",
+      "stewardDid": "did:plc:fictionalsteward",
+      "status": "active",
+      "lastReconfirmedAt": "2026-11-16T12:00:00.000Z",
+      "reconfirmDueAt": "2027-02-14T12:00:00.000Z",
+      "createdAt": "2026-11-16T12:00:00.000Z",
+      "updatedAt": "2026-11-16T12:00:00.000Z"
+    }
+  ]
+}

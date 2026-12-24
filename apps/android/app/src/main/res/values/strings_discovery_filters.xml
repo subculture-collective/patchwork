@@ -4,7 +4,7 @@
     <string name="discovery_use_location">Use my location</string>
     <string name="discovery_update_location">Update location</string>
     <string name="discovery_locating">Finding your location…</string>
-    <string name="discovery_near_you">Searching near your approximate location. It is not saved.</string>
+    <string name="discovery_near_you">Searching near your approximate location. It is not saved unless you save the search.</string>
     <string name="discovery_clear_area">Clear area</string>
     <string name="discovery_nearest_first">Nearest first</string>
     <string name="discovery_location_denied">You did not allow Patchwork to use your location. ZIP code search still works.</string>

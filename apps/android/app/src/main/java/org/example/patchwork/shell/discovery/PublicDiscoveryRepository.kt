@@ -77,13 +77,15 @@ class PublicDiscoveryRepository(
         }
         if (query.kind.usesArea) {
             require(position == null || area == null)
+            require(query.savedCenter == null || (position == null && area == null))
             if (query.category.isNotEmpty()) url.addQueryParameter("category", query.category)
             // Requests and offers for a ZIP are matched by the ZIP itself, as on the web.
-            val center = position ?: area?.takeIf { query.kind == DiscoveryKind.RESOURCES || query.postalCode.isEmpty() }
+            val saved = query.savedCenter?.let { GeoPoint(it.latitude, it.longitude) }
+            val center = position ?: saved ?: area?.takeIf { query.kind == DiscoveryKind.RESOURCES || query.postalCode.isEmpty() }
                 ?.let { GeoPoint(it.latitude, it.longitude) }
             if (center != null) {
                 val radius = when {
-                    query.countyId.isNotEmpty() -> maxOf(25.0, area!!.radiusKm)
+                    query.countyId.isNotEmpty() -> countyRadiusKm(area!!)
                     query.radiusKm > 0 -> query.radiusKm.toDouble()
                     else -> DEFAULT_DISTANCE_KM.toDouble()
                 }
@@ -95,14 +97,18 @@ class PublicDiscoveryRepository(
         return url.build()
     }
 
-    /** A search by [position] is never read from or written to the cache: the address holds the position. */
+    /**
+     * A search by [position], or around a saved point that may have been one, is never read from or written
+     * to the cache: the address holds the point.
+     */
     fun load(query: DiscoveryQuery, position: GeoPoint? = null): DiscoveryResult {
         val sent = position?.takeIf { query.kind.usesArea }
         val url = try { url(query, sent) } catch (_: Exception) { throw DiscoveryFailure("INVALID_QUERY") }
-        val key = if (sent == null) url.toString() else null
+        val saved = query.savedCenter?.takeIf { query.kind.usesArea }?.let { GeoPoint(it.latitude, it.longitude) }
+        val key = if (sent == null && saved == null) url.toString() else null
         return try {
             // The server sends no distance for resources, so measure from the point searched, as the web app does.
-            val origin = if (query.kind != DiscoveryKind.RESOURCES) null else sent
+            val origin = if (query.kind != DiscoveryKind.RESOURCES) null else sent ?: saved
                 ?: geography.selected(query.postalCode, query.countyId)?.let { GeoPoint(it.latitude, it.longitude) }
             val page = PublicDiscoveryDecoder.page(api.get(url), query, now(), origin)
             if (key != null) try { cache.write(key, page) } catch (_: Exception) { /* Online discovery does not depend on writable cache storage. */ }

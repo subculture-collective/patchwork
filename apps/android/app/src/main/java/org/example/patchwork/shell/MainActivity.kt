@@ -42,13 +42,18 @@ import org.example.patchwork.shell.corrections.ReceiptCheckEntry
 import org.example.patchwork.shell.home.CrisisLines
 import org.example.patchwork.shell.home.HomeLink
 import org.example.patchwork.shell.home.NativeHome
+import org.example.patchwork.shell.member.LocalMemberLinks
 import org.example.patchwork.shell.member.MemberArea
+import org.example.patchwork.shell.member.MemberLinks
 import org.example.patchwork.shell.member.MemberScreen
 import org.example.patchwork.shell.member.memberScreens
+import org.example.patchwork.shell.offers.offersScreen
 import org.example.patchwork.shell.posting.PostingDraft
 import org.example.patchwork.shell.posting.postDrafts
 import org.example.patchwork.shell.posting.postingScreen
+import org.example.patchwork.shell.privacy.closesAccount
 import org.example.patchwork.shell.profile.volunteerProfileScreen
+import org.example.patchwork.shell.saved.LocalSaveMember
 
 class MainActivity : AppCompatActivity() {
     private val auth: AuthViewModel by viewModels()
@@ -59,7 +64,11 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val colors = if (isSystemInDarkTheme()) darkColorScheme(primary = Color(0xffbed2b1))
                 else lightColorScheme(primary = Color(0xff45593b))
-            MaterialTheme(colorScheme = colors) { PatchworkShell() }
+            // Who may save listings and searches, wherever the button appears.
+            val member = auth.member.takeIf { auth.state.phase == AuthPhase.READY }
+            MaterialTheme(colorScheme = colors) {
+                CompositionLocalProvider(LocalSaveMember provides member) { PatchworkShell() }
+            }
         }
     }
 
@@ -96,7 +105,23 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
     // The first tab starts on the home screen; the directory is one step in.
     var directory by rememberSaveable { mutableStateOf(false) }
+    // A post someone chose to answer. It is kept while they sign in.
+    var answerTo by rememberSaveable { mutableStateOf<String?>(null) }
     val drafts = postDrafts(LocalContext.current)
+    val ask = { draft: PostingDraft ->
+        drafts.start(draft)
+        openId = postingScreen.id
+        tab = Tab.ACCOUNT
+    }
+    val openScreen = { screen: MemberScreen ->
+        answerTo = null
+        openId = screen.id
+    }
+    val links = MemberLinks(answerTo, { answerTo = null }, { uri ->
+        answerTo = uri
+        openId = offersScreen.id
+        tab = Tab.ACCOUNT
+    }, openScreen, ask)
     val open = screens.find { it.id == openId }.takeIf { tab == Tab.ACCOUNT && !about }
     val browsing = tab == Tab.BROWSE && directory && !about
     val back = { if (about) about = false else if (open != null) openId = null else directory = false }
@@ -136,14 +161,11 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
                     Text(stringResource(R.string.shell_back))
                 }
             } else {
-                when (tab) {
+                CompositionLocalProvider(LocalMemberLinks provides links) { when (tab) {
                     Tab.BROWSE -> {
                         val account = { id: String -> openId = id; tab = Tab.ACCOUNT }
                         if (directory) {
-                            discoveryContent { draft ->
-                                drafts.start(draft)
-                                account(postingScreen.id)
-                            }
+                            discoveryContent(ask)
                             CrisisLines()
                         } else homeContent { link ->
                             when (link) {
@@ -156,11 +178,15 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
                     }
                     Tab.ACCOUNT -> {
                         val auth: AuthViewModel = viewModel()
-                        MemberArea(auth.member, auth.state.phase == AuthPhase.READY, screens, open, { openId = it.id }) {
+                        // A closed account leaves its screen, so the next person does not start there.
+                        LaunchedEffect(auth.state.code) { if (closesAccount(auth.state.code)) openId = null }
+                        MemberArea(auth.member, auth.state.phase == AuthPhase.READY, screens, open, openScreen) {
                             // After sign-in the composer opens by itself.
                             if (open != null && auth.state.phase == AuthPhase.SIGNED_OUT) {
                                 if (open.id == postingScreen.id) {
                                     Text(stringResource(R.string.posting_sign_in), Modifier.testTag("posting.signIn"))
+                                } else if (open.id == offersScreen.id && answerTo != null) {
+                                    Text(stringResource(R.string.offers_sign_in), Modifier.testTag("offers.signIn"))
                                 } else Text(stringResource(R.string.home_sign_in), Modifier.testTag("home.signIn"))
                             }
                             NativeAuthPanel(auth)
@@ -169,7 +195,7 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
                         }
                     }
                     Tab.SETTINGS -> LanguagePicker()
-                }
+                } }
                 if (open == null) Button(onClick = { about = true }, modifier = Modifier.testTag("shell.about")) {
                     Text(stringResource(R.string.shell_about))
                 }

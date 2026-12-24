@@ -1,0 +1,62 @@
+{
+  "items": [
+    {
+      "id": "5a0c1f7e-9b1d-4f0a-8a11-000000000001",
+      "kind": "resource",
+      "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+      "name": "Fictional Community Kitchen",
+      "createdAt": "2026-11-20T12:00:00.000Z",
+      "alertsEnabled": true
+    },
+    {
+      "id": "5a0c1f7e-9b1d-4f0a-8a11-000000000002",
+      "kind": "resource",
+      "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-closed-pantry",
+      "createdAt": "2026-11-19T12:00:00.000Z",
+      "alertsEnabled": false
+    },
+    {
+      "id": "5a0c1f7e-9b1d-4f0a-8a11-000000000003",
+      "kind": "search",
+      "search": {
+        "nearbyIntent": "resources",
+        "postalCode": "60601",
+        "radiusMeters": 50000,
+        "text": "fictional pantry",
+        "resourceService": "food",
+        "resourceProgram": "wic",
+        "includeLibraries": true
+      },
+      "createdAt": "2026-11-18T12:00:00.000Z",
+      "alertsEnabled": false
+    },
+    {
+      "id": "5a0c1f7e-9b1d-4f0a-8a11-000000000004",
+      "kind": "search",
+      "search": {
+        "nearbyIntent": "resources",
+        "center": { "lat": 41.89, "lng": -87.62 },
+        "radiusMeters": 16093,
+        "resourceCategory": "food-bank",
+        "status": "open",
+        "feedTab": "nearby"
+      },
+      "createdAt": "2026-11-17T12:00:00.000Z",
+      "alertsEnabled": true
+    },
+    {
+      "id": "5a0c1f7e-9b1d-4f0a-8a11-000000000005",
+      "kind": "search",
+      "search": {
+        "nearbyIntent": "requests",
+        "postType": "request",
+        "category": "food",
+        "status": "open",
+        "minUrgency": 3,
+        "feedTab": "latest"
+      },
+      "createdAt": "2026-11-16T12:00:00.000Z",
+      "alertsEnabled": false
+    }
+  ]
+}

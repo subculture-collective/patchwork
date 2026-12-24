@@ -76,6 +76,10 @@ position. The position is dropped when the person searches by ZIP or county,
 clears the area, or the process ends. Refusal, location off, no fix, a timeout
 and airplane mode are each explained, and ZIP search still works.
 
+A signed-in member who saves a search for public resources near the phone keeps
+that two-decimal point with their account, as the web app does (#488). The screen
+says so beside the Save button. Searches around a saved point skip the cache too.
+
 The server orders results and matches the words. It sends a distance for
 requests and offers searched from a point, but none for resources, so the app
 measures those from the searched point with the web app's formula.

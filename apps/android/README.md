@@ -74,8 +74,22 @@ Every change names the version on screen, and the app reads the post again after
 each answer. Closing marks the post resolved in Patchwork and then updates the public
 copy, as the web page does. Edits and the keys for these changes are in memory only.
 
-A deactivation screen must call `AuthViewModel.deactivated()` once the server
-confirms. A deactivation made elsewhere reaches this app as a refused session, so
+## Account export and closure
+
+"Account privacy" saves a data export and deactivates or deletes the account. The
+system's file picker decides where the export goes. The app holds the export in
+memory while it writes, and keeps no copy. An export that fails, or that the person
+signs out of, is deleted from the chosen place. If that place cannot delete, the
+file is emptied and the screen says so.
+
+A closure goes through `Member.session.close()`. The session record is marked before
+the request leaves. If no answer comes back, the app keeps the session and the draft
+and says that the account may be closed. When the server next accepts the session,
+the account is still open and the mark goes. When the session ends or is refused
+first, the app deletes the session and the draft and says that the closure was not
+confirmed. The mark survives a restart.
+
+A closure made elsewhere reaches this app as a refused session without a mark, so
 the encrypted draft stays, hidden, until it expires or someone else signs in.
 
 ## Private files
@@ -117,6 +131,16 @@ when the app closes.
 The receipt is also what stops a repeat from making a second report. It stays
 the same until the server gives a clear answer, even if the words change in
 between; the server then says the first version had arrived.
+
+## Saved listings and searches
+
+A listing and a search for public resources have a Save button. "Saved items" in the
+Account tab lists both, opens them, removes them and turns daily alerts on or off.
+The lists are read from the server and held in memory for the signed-in member only.
+A saved search keeps a ZIP, or a point rounded to about 1 km: a county's, or, as on
+the web, the approximate position the person searched near, which the screen says
+before they save. A search around a saved point is never cached on the phone. The
+app sends no phone notification for alerts yet (#295).
 
 ## Adding a screen for members
 

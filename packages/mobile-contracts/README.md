@@ -231,6 +231,12 @@ app explains, and the same test produces every one from the real service.
 
 ## Organizations (#466)
 
+The `resource-claim-*` and `stewardship-*` fixtures are the responses the
+Android app decodes for listing claims and reconfirmation.
+`services/api/src/stewardship-wire-contracts.postgres.test.ts` binds them to the
+real organization handler and services. `stewardship-refusals.json` lists the
+status and code of each refusal. Run `npm run test:integration -- stewardship`.
+
 The `organization-*`, `identity-resolve` and `identity-handles` fixtures are the
 responses the apps decode on the organizations screen.
 `services/api/src/organization-wire-contracts.postgres.test.ts` binds them to the
@@ -260,6 +266,17 @@ one report. The same receipt with other words is `SUBMISSION_CONFLICT`. The
 receipt is a secret that reads and answers its report: never store or log it.
 `mobile-correction-contracts.test.ts` binds these to the real handler and service
 over SQL doubles.
+
+## Saved listings and searches (#488)
+
+All need a session. `saved-discovery` is the `GET /account/saved-discovery` answer:
+resources (one no longer listed has no `name`) and searches, including one saved
+on the web around a point. `saved-discovery-inputs` holds the bodies an app sends
+with `PUT` to the same path; a search keeps a ZIP, or a point with two decimals.
+`saved-discovery-changes` holds the answers to saving, `DELETE` and
+`PUT /account/saved-discovery/alerts`, and the refusals an app explains.
+`services/api/src/http/mobile-saved-contracts.test.ts` binds them to the real
+handler and service over SQL-row doubles.
 
 ## Client imports
 
@@ -296,6 +313,52 @@ A save replaces the whole record. Read the current profile, change what the
 member edited and send back the fields the app does not show. No route returns
 a member's own profile without its URI; find it in `/query/volunteers` by
 `authorDid`.
+
+## Offers, asks and pickups (#270)
+
+All need a session. The answers are for two fictional accounts: an owner with a
+request for groceries, and a helper.
+
+| Fixture | Use |
+| --- | --- |
+| `coordination-post` | `GET /query/aid-post` for the request |
+| `coordination-owner`, `coordination-responder` | `GET /coordination/mine` for each side. The owner's pickup has two places and one is taken. |
+| `coordination-offer-sent`, `coordination-offer-accepted` | `POST /coordination/offers` and an accepting `POST /coordination/offer-decisions` |
+| `coordination-pickup-saved` | `POST /coordination/pickups` with `set-capacity` |
+| `coordination-suggestions` | `POST /coordination/matches` |
+| `coordination-refusals` | Status and code of each refusal an app explains |
+
+App rules:
+
+- Read `/coordination/mine` again after every change, refused or not, and show
+  what it says. A repeated Idempotency-Key brings back the first answer, which
+  may no longer be true.
+- If the answer to a change got lost, retry with the same key and body. After a
+  refusal, use a new key.
+- An offer to a pickup without a free place is stored and waits. The server
+  refuses to accept it (`PICKUP_FULL`). Only the owner sees the places.
+- The counterpart's identity is in `connections`, and only after acceptance.
+- A suggested volunteer is anonymous, and no route sends them a request. Say so.
+  A suggested resource has the address of its public listing. Do not show `score`.
+
+`services/api/src/coordination-wire-contracts.postgres.test.ts` binds them to the
+real handlers and services on PostgreSQL. Run
+`node scripts/test-database.mjs coordination-wire`.
+
+## Account export and closure (#303)
+
+`account-export` is the `GET /account/export` answer, `account-closed` the answer
+to both `POST /account/deactivate` (body `{}`) and `POST /account/delete` (body
+`{"confirmDeletion":true}`), and `account-closure-refusals` the status and code of
+each refusal. The export holds private data: do not cache, back up or log it.
+
+A repeat of an accepted closure can answer with `status` alone. The closure also
+ends the session, so after a lost answer the next request gets 401. That does not
+prove that the account is closed. Repeat with the same Idempotency-Key, or check
+the session: if it still works, the account is open.
+
+`account-privacy-handler.postgres.test.ts` compares the field names, exclusions and
+refusals with the real handler and service.
 
 ## Phone registration (#291)
 
