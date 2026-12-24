@@ -30,12 +30,14 @@ class TravelJourneyTest {
     @get:Rule val compose = createComposeRule()
     private val uri = "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen"
     private val server = MockWebServer().apply { start() }
+    // Looked up here because Android refuses it on the main thread, where the model is made.
+    private val base = server.url("/api").toString()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private fun fixture(name: String) = instrumentation.context.assets.open("$name.json").bufferedReader().use { it.readText() }
     private var origin = GeoPoint.coarse(41.88, -87.63)
     private var directions = 0
     private val model by lazy {
-        TravelViewModel({ origin }, TravelApi(server.url("/api").toString())::plan,
+        TravelViewModel({ origin }, TravelApi(base)::plan,
             { Instant.parse("2026-11-17T20:47:30Z") })
     }
     @After fun stop() = server.shutdown()
