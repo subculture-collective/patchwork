@@ -4,9 +4,9 @@ import { expect, test, type Page } from '@playwright/test';
 const publicUri = 'at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/food-1';
 const providerUri = 'at://did:plc:provider/app.patchwork.directory.resource/office';
 const listing = (uri: string) => ({ uri, authorDid: 'did:plc:source', name: 'Example pantry', category: 'food-bank', serviceArea: 'Chicago, IL 60608', status: 'unverified', operationalStatus: 'unknown', recordOrigin: 'sourced-public', approximateGeo: { latitude: 41.85, longitude: -87.67, precisionKm: 1 }, contact: { url: 'https://example.org/pantry', phone: '312-555-0100' }, openHours: 'Tuesday 9 to 12', eligibilityNotes: 'Bring a bag.', createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z', publicListing: { sourceName: 'Example source', sourceUrl: 'https://example.org', sourceRetrievedAt: '2026-12-06T12:00:00Z', claimStatus: 'unclaimed' }, exactPublicAddress: { streetAddress: '100 Public Street, Chicago', latitude: 41.85, longitude: -87.67, kind: 'sourced-public-resource', sourceExpiresAt: '2099-01-01T00:00:00Z' } });
-const mockApi = (page: Page, uri: string) => page.route('**/api/**', route => {
+const mockApi = (page: Page, uri: string, record: Record<string, unknown> = listing(uri)) => page.route('**/api/**', route => {
     const { pathname } = new URL(route.request().url());
-    if (pathname.endsWith('/query/directory') || pathname.endsWith('/query/directory-resource')) return route.fulfill({ json: { results: [listing(uri)], total: 1, page: 1, pageSize: 20, hasNextPage: false } });
+    if (pathname.endsWith('/query/directory') || pathname.endsWith('/query/directory-resource')) return route.fulfill({ json: { results: [record], total: 1, page: 1, pageSize: 20, hasNextPage: false } });
     return route.fulfill({ status: 401, json: { error: { code: 'AUTHENTICATION_REQUIRED', message: 'Sign in.' } } });
 });
 const copied = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
@@ -33,6 +33,21 @@ test('a listing has a page of its own to share and print', async ({ page }) => {
     for (const text of ['Example pantry', '100 Public Street, Chicago', 'Tuesday 9 to 12', 'Bring a bag.', '312-555-0100', 'https://example.org/pantry']) await expect(page.getByText(text, { exact: true })).toBeVisible();
     await expect(page.getByRole('button')).toHaveCount(0);
     await expect(page.getByRole('navigation')).toHaveCount(0);
+});
+
+test.describe('in a US timezone', () => {
+    test.use({ timezoneId: 'America/Chicago' });
+    for (const [language, category, source] of [
+        ['en', 'Library · Chicago, IL 60608', 'Source: Example source, checked Nov 10, 2026.'],
+        ['es', 'Biblioteca · Chicago, IL 60608', 'Fuente: Example source, consultada el 10 nov 2026.'],
+    ] as const) test(`a library names its category and the day its source was checked (${language})`, async ({ page }) => {
+        const record = listing(publicUri);
+        await mockApi(page, publicUri, { ...record, category: 'library', publicListing: { ...record.publicListing, sourceRetrievedAt: '2026-11-10T00:00:00Z' } });
+        await page.addInitScript(locale => localStorage.setItem('patchwork-locale', locale), language);
+        await page.goto('/places/food-1');
+        await expect(page.getByText(category, { exact: true })).toBeVisible();
+        await expect(page.getByText(source)).toBeVisible();
+    });
 });
 
 test('leaving a listing page and coming back keeps its address', async ({ page }) => {

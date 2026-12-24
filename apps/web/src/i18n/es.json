@@ -815,7 +815,8 @@
         "food-bank": "Banco de Alimentos",
         "clinic": "Clínica",
         "legal-aid": "Ayuda Legal",
-        "hotline": "Línea Directa"
+        "hotline": "Línea Directa",
+        "library": "Biblioteca"
     },
     "urgency": {
         "critical": "Crítica",
