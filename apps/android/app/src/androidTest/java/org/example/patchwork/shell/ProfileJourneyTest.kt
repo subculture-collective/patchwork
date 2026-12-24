@@ -84,7 +84,7 @@ class ProfileJourneyTest {
     private fun type(tag: String, value: String) = node(tag).performScrollTo().performTextReplacement(value)
 
     @Test fun volunteerProfileJourneyRecoversFromAStaleAndAnOfflineSaveThenDeletes() {
-        open(profileScreens)
+        open(listOf(volunteerProfileScreen))
         click("member.volunteer-profile")
         awaitTag("volunteer.name")
         compose.onNodeWithText(text(R.string.volunteer_public_heading)).assertExists()

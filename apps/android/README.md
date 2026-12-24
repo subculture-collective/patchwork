@@ -63,8 +63,9 @@ the encrypted draft stays, hidden, until it expires or someone else signs in.
 
 1. Put the feature in its own package, with its copy in
    `res/values/strings_<feature>.xml` and `res/values-es/strings_<feature>.xml`.
-2. Add a `MemberScreen` to `memberScreens` in `member/MemberArea.kt`. It then
-   appears in the Account tab for signed-in members only.
+2. Add a `MemberScreen` to `memberScreens` in `member/MemberArea.kt`, under the
+   line for its feature. It then appears in the Account tab for signed-in members
+   only.
 3. Create the view model inside the screen with `viewModel { … }`. It belongs to
    the signed-in person and is cleared when they sign out or someone else signs
    in. Keep private text there, not in `rememberSaveable`, which outlives a sign-out.

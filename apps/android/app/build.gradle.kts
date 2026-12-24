@@ -67,6 +67,10 @@ android {
     testOptions.unitTests.all {
         it.systemProperty("patchwork.contracts", rootProject.file("../../packages/mobile-contracts/fixtures").absolutePath)
         it.systemProperty("patchwork.geography", rootProject.file("../../packages/at-lexicons/src").absolutePath)
+        // The service and program lists the app copies; a test fails when they differ.
+        val services = rootProject.file("../../packages/shared/src/resource-services.ts")
+        it.inputs.file(services)
+        it.systemProperty("patchwork.services", services.absolutePath)
     }
 }
 
