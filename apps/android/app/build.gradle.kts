@@ -104,6 +104,8 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.3")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // Checked against gradle/verification-metadata.xml. Its version and checksum change together.
+    implementation("io.github.webrtc-sdk:android-prefixed-stripped:150.7871.10")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.ui:ui-tooling-preview")
