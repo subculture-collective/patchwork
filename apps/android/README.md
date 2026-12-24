@@ -465,12 +465,37 @@ the version or the file has changed. To accept a new version:
 2. Download the new `.aar`, `.module` and `.pom` from Maven Central and run
    `sha256sum` on them.
 3. Replace the version and the three checksums in the file.
+4. Renew the WebRTC notices, as "Licenses" below says.
 
 If the version did not change, do not copy the new checksum. The file is then not the
 one that was reviewed. Find out why first.
 
 To pin another library, exclude its group in the `trust` line as well, and add its
 files the same way.
+
+## Licenses
+
+"Open source licenses" on the About screen lists what the app is built from
+(`about/LicensesPanel.kt`). `LicensesTest` fails when a library in the release build
+has no entry there, or when the WebRTC notices are for another version than the one
+that is built. A new library gets an entry only after you have read its license.
+
+`assets/licenses/webrtc.txt` holds WebRTC's license, its patent grant and the
+licenses of the code built into the library. The publisher ships none of this in the
+`.aar`, so renew the file by hand when the version changes:
+
+1. The release notes of `webrtc-sdk/android` for the tag `v<version>` name the
+   `webrtc-sdk/webrtc` commit the library was built from. Take `LICENSE`, `PATENTS`,
+   `NOTICE` and the `LICENSE` files under `modules/third_party/` and
+   `common_audio/third_party/` at that commit.
+2. `tools_webrtc/libs/generate_licenses.py` there names the license file of each
+   third-party library. `DEPS` names the repository and revision of each folder; a
+   folder without its own entry comes from `src/third_party`.
+3. Check what is in the new library with `strings` on `jni/arm64-v8a/*.so`, and read
+   the fork's new source files for other licenses. WebRTC's script does not know
+   about the fork's additions.
+4. Keep one `# name` paragraph before each text. Change the version in the first two
+   paragraphs, and in the name in `LicensesPanel.kt`.
 
 ## Adding a screen for members
 
