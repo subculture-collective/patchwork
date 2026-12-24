@@ -339,6 +339,46 @@ jobs:
         if: always()
         run: docker rm -f patchwork-ci-objects patchwork-ci-clamav patchwork-ci-postgres >/dev/null 2>&1 || true
 
+  # The native apps take minutes on macOS and emulator runners, so their jobs
+  # run only for branches that touch an app or something it is built from.
+  native-changes:
+    if: github.repository == 'subculture-collective/patchwork'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      android: ${{ steps.paths.outputs.android }}
+      ios: ${{ steps.paths.outputs.ios }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Compare the branch with main
+        id: paths
+        run: |
+          set -euo pipefail
+          changed=$(git diff --name-only "$(git merge-base origin/main HEAD)" HEAD)
+          shared='packages/mobile-contracts/|\.github/workflows/mirror-ci\.yml$'
+          android="apps/android/|packages/at-lexicons/src/(.*index|geography-names)\.json$|scripts/.*android_localization\.py$|docs/localization/android|\.github/workflows/native-android\.yml$"
+          ios="apps/ios/|packages/at-lexicons/src/(.*index|geography-names)\.json$|scripts/.*ios_localization\.py$|docs/localization/ios|\.github/workflows/native-ios\.yml$"
+          touches() { if grep -qE "^($shared|$1)" <<<"$changed"; then echo true; else echo false; fi; }
+          {
+            echo "android=$(touches "$android")"
+            echo "ios=$(touches "$ios")"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  native-android:
+    needs: native-changes
+    if: needs.native-changes.outputs.android == 'true'
+    uses: ./.github/workflows/native-android.yml
+
+  native-ios:
+    needs: native-changes
+    if: needs.native-changes.outputs.ios == 'true'
+    uses: ./.github/workflows/native-ios.yml
+
   mirror-gate:
     name: Mirror CI gate
     if: always() && github.repository == 'subculture-collective/patchwork'
@@ -346,6 +386,9 @@ jobs:
       - quality-gates
       - images
       - e2e-production
+      - native-changes
+      - native-android
+      - native-ios
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -356,8 +399,11 @@ jobs:
           python3 - <<'PY'
           import json, os
           results = json.loads(os.environ["RESULTS"])
-          expected = {'quality-gates', 'images', 'e2e-production'}
+          expected = {'quality-gates', 'images', 'e2e-production', 'native-changes', 'native-android', 'native-ios'}
           assert set(results) == expected, results
+          changed = results['native-changes'].get('outputs', {})
           for name, result in results.items():
-              assert result["result"] == "success", name + " did not pass"
+              app = name.removeprefix('native-')
+              wanted = 'skipped' if name != app and changed.get(app) == 'false' else 'success'
+              assert result["result"] == wanted, f"{name}: {result['result']}, expected {wanted}"
           PY
