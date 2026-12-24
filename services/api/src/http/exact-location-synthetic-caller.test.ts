@@ -181,6 +181,28 @@ describe('exact-location sharing, played by both participants', () => {
         });
     });
 
+    it('waits for a new session when someone agrees again after the last one ended', async () => {
+        const ends: [string, () => unknown][] = [
+            ['revoked', () => call(website('helper'), '/location/revoke', {})],
+            ['expired', () => vi.setSystemTime(Date.now() + 300_000)],
+        ];
+        for (const [ended, end] of ends) {
+            use(relay);
+            await consent(app('requester'));
+            const first = (await consent(website('helper'))).body.session;
+            await end();
+            const again = await consent(website('helper'));
+            expect(again.body, ended).toMatchObject({ consent: { actorConsented: true }, session: null });
+            expect((await session(website('helper'))).body.session).toBeNull();
+            // The other person has not agreed again, so for them it is over.
+            expect((await session(app('requester'))).body.session).toMatchObject({ id: first.id, status: ended });
+            const second = (await consent(app('requester'))).body.session;
+            expect(second.status).toBe('pending');
+            expect(second.id).not.toBe(first.id);
+            expect((await session(website('helper'))).body.session.id).toBe(second.id);
+        }
+    });
+
     it('without a relay, refuses the apps before it stores consent and leaves the website as it is', async () => {
         use();
         expect(refusal(await consent(app('requester')))).toEqual(relayUnavailable);

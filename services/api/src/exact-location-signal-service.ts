@@ -425,7 +425,16 @@ export class ExactLocationSignalService {
             actorDid === connection.requester_did ?
                 connection.helper_did
             :   connection.requester_did;
-        const session = this.sessions.get(connection.connection_id);
+        const latest = this.sessions.get(connection.connection_id);
+        // Someone who agreed again after a session ended waits for the next one.
+        const session =
+            (
+                latest &&
+                ['revoked', 'expired'].includes(latest.status) &&
+                grants?.has(actorDid)
+            ) ?
+                undefined
+            :   latest;
         const relayCredentials = session?.relayCredentials.get(actorDid);
         return {
             connectionId: connection.connection_id,
