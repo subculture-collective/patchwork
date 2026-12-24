@@ -222,6 +222,20 @@ refusal an app explains. Tokens and signatures are fictional.
 These routes take no Idempotency-Key. After a lost answer, read the list. Retry with the
 same upload permission, which works only once.
 
+## Verification (#480)
+
+`verification-mine.json` is a member's own record: applications in several states, a
+denied appeal with its answer, and two exact-address requests.
+`verification-application-submitted.json`, `verification-appeal-submitted.json` and
+`verification-address-requested.json` answer one change each.
+`verification-refusals.json` lists the status and code of each refusal the clients tell
+apart. `services/api/src/verification-wire-contracts.postgres.test.ts` binds them to the
+real handlers and database:
+
+```sh
+node scripts/test-database.mjs verification-wire
+```
+
 ## Group membership (#271)
 
 All need a session. `group-mine` (GET /groups for an ordinary member),
@@ -396,6 +410,11 @@ App rules:
 
 - An outcome is allowed only on a `completed` connection, once for each
   participant. There is no route to change it.
+- A block, whoever made it, does not refuse an outcome, and
+  `GET /coordination/mine` keeps the completed connection. It leaves out blocked
+  connections in any other state, and all offers between the two.
+- Closing or deleting an account removes its connections, so an outcome for one
+  answers `missing`.
 - `GET /outcomes/mine` returns only what the caller recorded. The other
   participant never sees it.
 - A `safety-concern` tag opens a moderator case with the outcome and rating. The
