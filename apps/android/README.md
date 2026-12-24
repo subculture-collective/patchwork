@@ -2,15 +2,17 @@
 
 Independent Kotlin/Compose phone shell for #250, minimum API 29 and target API
 36. It uses native Material navigation, system text sizing, light/dark colors
-and external English/Spanish XML resources. Browse includes anonymous public
+and external English/Spanish XML resources. The directory includes anonymous public
 discovery; Account provides native sign-in and the screens that need it; Settings
-holds the language choice. Every tab links to About, and Android back dismisses it.
+holds the language choice. The first tab opens on the home screen (#486): the crisis
+lines bundled with the app, listings near a ZIP and the ways in. The public directory
+is one step in from there. Every tab links to About, and Android back dismisses it.
 
 Settings includes a persisted system-default/English/Spanish language choice.
 See [Android localization](../../docs/localization/android.md) for native
 resource validation, translator export/import and large-text pseudolocale tests.
 
-Browse includes anonymous public discovery and its bounded cache for #261.
+The directory includes anonymous public discovery and its bounded cache for #261.
 [Android public discovery](../../docs/operations/android-public-discovery.md)
 records the contract, offline limits, checks and pending device gate.
 
