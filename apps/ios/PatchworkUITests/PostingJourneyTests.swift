@@ -17,7 +17,7 @@ final class PostingJourneyTests: XCTestCase {
     func testDraftSurvivesARestartAndGoesWithTheSignOut() {
         let phone = ["-appLanguage", "system"]
         let app = XCUIApplication.launched(options: phone)
-        app.signInAfresh()
+        app.signInOnScreen()
         app.tap("account.posting", toSee: "posting.zip")
         // This ZIP covers little land, so the county is offered.
         app.type("10111", into: "posting.zip")

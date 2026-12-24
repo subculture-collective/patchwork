@@ -185,7 +185,10 @@ files with the same name in one target do not compile.
    run it again if either file changed on both sides.
 4. Give controls an `accessibilityIdentifier`. In an interface test, start with
    `XCUIApplication.launched()` and use `app.reach("identifier")`, which scrolls
-   to the element first. Open another screen with
+   to the element first. Type with `app.type("text", into: "identifier")`. A test
+   of a member's screen calls `server.skipConsent()` and then
+   `app.signInAfresh(toSee:)`, which starts the app with the fixture server's
+   member signed in. Only Debug builds have that shortcut. Open another screen with
    `app.tap("identifier", toSee: "next")`, because a slow simulator can lose a
    tap. `launched()` starts on the Browse tab; pass `tab: nil` for Home. Cover the
    largest text size as `PatchworkUITests/LocalizationTests.swift` does.

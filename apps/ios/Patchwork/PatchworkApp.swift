@@ -4,7 +4,7 @@ import SwiftUI
 struct PatchworkApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var auth = NativeAuth(
-        http: PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL), store: KeychainSessionStore(),
+        http: PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL), store: PatchworkApp.sessions,
         browser: WebSignInBrowser(), bundleIdentifier: Bundle.main.bundleIdentifier ?? "",
         data: PostDraftStore.onThisPhone)
     @State private var corrections = CorrectionsKeeper(http: PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL))
@@ -31,4 +31,28 @@ struct PatchworkApp: App {
             }
         }
     }
+
+    /// Interface tests start a development build with a member signed in. Nothing is stored then, and other builds
+    /// do not have this.
+    private static var sessions: SessionStore {
+        #if DEBUG
+        if let token = UserDefaults.standard.string(forKey: "PatchworkSession") {
+            return SessionInMemory(NativeSession(token: token, expiresAt: .now + 3600,
+                                                 apiBase: AppConfiguration.current.apiBaseURL.absoluteString))
+        }
+        #endif
+        return KeychainSessionStore()
+    }
 }
+
+#if DEBUG
+private final class SessionInMemory: SessionStore {
+    private var session: NativeSession?
+
+    init(_ session: NativeSession) { self.session = session }
+
+    func read() -> NativeSession? { session }
+    func write(_ session: NativeSession) { self.session = session }
+    func clear() { session = nil }
+}
+#endif

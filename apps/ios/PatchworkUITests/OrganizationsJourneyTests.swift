@@ -16,28 +16,16 @@ final class OrganizationsJourneyTests: XCTestCase {
         try server.start()
     }
 
-    override func tearDown() {
-        // The Keychain outlives the app, and the other tests expect a signed-out phone.
-        let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
-        app.openAccount()
-        if app.descendants(matching: .any)["auth.logout"].firstMatch.waitForExistence(timeout: 10) {
-            app.tap("auth.logout", toSee: "auth.start")
-        }
-        server.stop()
-    }
+    override func tearDown() { server.stop() }
 
     func testAnOrganizationIsCreatedAndAPersonInvited() {
         organizations.created = false
         let app = openOrganizations()
-        let name = app.reach("organizations.name")
-        name.tap()
-        name.typeText("Fictional Tool Library\n")
+        app.type("Fictional Tool Library\n", into: "organizations.name")
         app.tap("organizations.create", toSee: "organizations.role")
         XCTAssertEqual(app.reach("organizations.role").label, "Your role: Owner")
 
-        let invitee = app.reach("organizations.invitee")
-        invitee.tap()
-        invitee.typeText("invitee.example.test\n")
+        app.type("invitee.example.test\n", into: "organizations.invitee")
         let found = NSPredicate(format: "label CONTAINS %@", "@invitee.example.test")
         wait(for: [XCTNSPredicateExpectation(predicate: found, object: app.reach("organizations.lookup"))], timeout: 30)
         app.tap("organizations.invite", toSee: "organizations.notice.invite")

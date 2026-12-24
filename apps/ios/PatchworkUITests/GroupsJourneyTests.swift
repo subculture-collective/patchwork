@@ -14,25 +14,13 @@ final class GroupsJourneyTests: XCTestCase {
         try server.start()
     }
 
-    override func tearDown() {
-        // The Keychain outlives the app, and the other tests expect a signed-out phone.
-        let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
-        app.openAccount()
-        if app.descendants(matching: .any)["auth.logout"].firstMatch.waitForExistence(timeout: 10) {
-            app.tap("auth.logout", toSee: "auth.start")
-        }
-        server.stop()
-    }
+    override func tearDown() { server.stop() }
 
     func testAnApplicationIsSentAndWithdrawn() {
         let app = openGroups()
-        let link = app.reach("groups.link")
-        link.tap()
-        link.typeText("https://patchwork.example.test/groups?group=33333333-3333-4333-8333-333333333333\n")
+        app.type("https://patchwork.example.test/groups?group=33333333-3333-4333-8333-333333333333\n", into: "groups.link")
         XCTAssertEqual(app.reach("groups.found").label, "Fictional garden")
-        let introduction = app.reach("groups.introduction")
-        introduction.tap()
-        introduction.typeText("I can help on Saturdays.")
+        app.type("I can help on Saturdays.", into: "groups.introduction")
         app.tap("groups.apply", toSee: "groups.pending")
 
         let application = "groups.application.77777777-7777-4777-8777-777777777777"
@@ -47,9 +35,7 @@ final class GroupsJourneyTests: XCTestCase {
 
     func testAnInvitationIsAccepted() {
         let app = openGroups()
-        let field = app.reach("groups.token")
-        field.tap()
-        field.typeText("fictional-group-invitation-token-000000000000\n")
+        app.type("fictional-group-invitation-token-000000000000\n", into: "groups.token")
         app.tap("groups.accept", toSee: "groups.notice.invitation")
         let joined = app.reachAbove("groups.group.44444444-4444-4444-8444-444444444444")
         XCTAssertTrue(joined.label.contains("Fictional tool library"), joined.label)
@@ -60,9 +46,7 @@ final class GroupsJourneyTests: XCTestCase {
     func testAGroupThatIsNotAvailableInSpanish() {
         groups.hidesDetails = true
         let app = openGroups(language: "es", region: "es_US")
-        let link = app.reach("groups.link")
-        link.tap()
-        link.typeText("00000000-0000-4000-8000-000000000000\n")
+        app.type("00000000-0000-4000-8000-000000000000\n", into: "groups.link")
         XCTAssertEqual(app.reach("groups.notice.link").label, "Este grupo no está disponible.")
         XCTAssertFalse(app.descendants(matching: .any)["groups.found"].exists)
         XCTAssertEqual(server.violations, [])

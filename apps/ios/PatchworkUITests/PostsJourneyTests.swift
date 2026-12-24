@@ -16,7 +16,7 @@ final class PostsJourneyTests: XCTestCase {
 
     func testAnUnansweredPublishIsRetriedAndARefusedDeleteIsNotShownAsDone() {
         let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
-        app.signInAfresh()
+        app.signInOnScreen()
         app.tap("account.posting", toSee: "posting.zip")
         app.type("60601", into: "posting.zip")
         app.type(title, into: "posting.fieldTitle")
@@ -55,7 +55,7 @@ final class PostsJourneyTests: XCTestCase {
 
     func testAskingNeighborsFromAListingDoesNotReplaceADraftUnasked() {
         let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
-        app.signInAfresh()
+        app.signInOnScreen()
         app.tap("account.posting", toSee: "posting.zip")
         app.type(title, into: "posting.fieldTitle")
         app.navigationBars.buttons.element(boundBy: 0).tap()

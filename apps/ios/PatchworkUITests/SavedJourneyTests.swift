@@ -16,7 +16,7 @@ final class SavedJourneyTests: XCTestCase {
             saves.append(body)
             return (200, saved)
         }
-        defer { end(server) }
+        defer { server.stop() }
 
         let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
         // An earlier test that failed can leave a session in the Keychain.
@@ -58,7 +58,7 @@ final class SavedJourneyTests: XCTestCase {
                 return nil
             }
         }
-        defer { end(server) }
+        defer { server.stop() }
 
         let app = XCUIApplication.launched(language: "es")
         app.signInAfresh(toSee: "saved.mine.open")
@@ -92,14 +92,6 @@ final class SavedJourneyTests: XCTestCase {
         server.skipConsent()
         try server.start()
         return server
-    }
-
-    /// The Keychain outlives the app, and the other tests expect a signed-out phone.
-    private func end(_ server: FixtureServer) {
-        let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
-        app.openAccount()
-        if app.element("auth.logout").waitForExistence(timeout: 10) { app.tap("auth.logout", toSee: "auth.start") }
-        server.stop()
     }
 
     private func expect(_ element: XCUIElement, _ format: String, _ value: Any) -> XCTNSPredicateExpectation {
