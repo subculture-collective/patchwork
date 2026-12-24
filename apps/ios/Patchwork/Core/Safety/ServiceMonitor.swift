@@ -35,15 +35,27 @@ final class ServiceMonitor {
     private(set) var state = ServiceState.unchecked
     private(set) var checking = false
     private let http: PrivateHTTP
+    @ObservationIgnored private var askedAgain = false
 
     init(http: PrivateHTTP) { self.http = http }
 
     var paused: Bool { if case .paused = state { true } else { false } }
 
     func check() async {
-        guard !checking else { return }
+        guard !checking else {
+            // The answer on its way may be older than what this caller just did.
+            askedAgain = true
+            return
+        }
         checking = true
         defer { checking = false }
+        repeat {
+            askedAgain = false
+            await ask()
+        } while askedAgain
+    }
+
+    private func ask() async {
         do {
             let answer: Answer = try await http.call("GET", "/status")
             state = answer.maintenance.active ? .paused(answer.maintenance.message) : .running

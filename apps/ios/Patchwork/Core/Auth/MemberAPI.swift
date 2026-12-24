@@ -67,7 +67,9 @@ struct MemberAPI {
             guard let token = await self.token() else { throw RequestFailure(code: "SESSION_EXPIRED", status: 401) }
             return try await request(token)
         } catch let failure as RequestFailure {
-            if failure.status == 401 || ["ACCOUNT_DEACTIVATED", "CURRENT_POLICY_CONSENT_REQUIRED"].contains(failure.code) {
+            // Pausing needs a recent sign-in. The session itself still works.
+            let signInTooOld = failure.code == ModerationAPI.signInTooOld
+            if (failure.status == 401 && !signInTooOld) || ["ACCOUNT_DEACTIVATED", "CURRENT_POLICY_CONSENT_REQUIRED"].contains(failure.code) {
                 await refused()
             }
             if failure.code == "MAINTENANCE_MODE_ACTIVE" { await paused() }

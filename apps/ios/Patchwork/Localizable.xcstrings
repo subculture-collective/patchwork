@@ -12611,6 +12611,2340 @@
         }
       }
     },
+    "moderation.actions" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decide this case"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decidir este caso"
+          }
+        }
+      }
+    },
+    "moderation.all" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo"
+          }
+        }
+      }
+    },
+    "moderation.appeal" : {
+      "comment" : "Where an appeal against a decision stands.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appeal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apelación"
+          }
+        }
+      }
+    },
+    "moderation.appealNone" : {
+      "comment" : "Where an appeal against a decision stands.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No appeal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin apelación"
+          }
+        }
+      }
+    },
+    "moderation.appealPending" : {
+      "comment" : "Where an appeal against a decision stands.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting to be reviewed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En espera de revisión"
+          }
+        }
+      }
+    },
+    "moderation.appealRejected" : {
+      "comment" : "Where an appeal against a decision stands.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed, the decision was wrong (rejected)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrada, la decisión fue un error (rejected)"
+          }
+        }
+      }
+    },
+    "moderation.appealReview" : {
+      "comment" : "Where an appeal against a decision stands.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En revisión"
+          }
+        }
+      }
+    },
+    "moderation.appealUpheld" : {
+      "comment" : "Where an appeal against a decision stands.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed, the decision stands (upheld)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrada, la decisión se mantiene (upheld)"
+          }
+        }
+      }
+    },
+    "moderation.audit" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audit trail"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registro de auditoría"
+          }
+        }
+      }
+    },
+    "moderation.auditEmpty" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no decisions in the audit trail. Older ones may have been deleted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay decisiones en el registro de auditoría. Puede que se hayan eliminado las más antiguas."
+          }
+        }
+      }
+    },
+    "moderation.auditKept" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Newest first. Entries are deleted about seven days after the decision."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo más nuevo primero. Las entradas se eliminan unos siete días después de la decisión."
+          }
+        }
+      }
+    },
+    "moderation.auditUnread" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The audit trail could not be loaded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar el registro de auditoría."
+          }
+        }
+      }
+    },
+    "moderation.by %@" : {
+      "comment" : "Who decided. The value is an account identifier.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por %1$@"
+          }
+        }
+      }
+    },
+    "moderation.byClosed" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By an account that has been closed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por una cuenta que se cerró"
+          }
+        }
+      }
+    },
+    "moderation.case" : {
+      "comment" : "Title of the screen with one reported thing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caso"
+          }
+        }
+      }
+    },
+    "moderation.caseGone" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no longer has this case."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork ya no tiene este caso."
+          }
+        }
+      }
+    },
+    "moderation.caseOld" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is shown below is from the last time the case was loaded. Look at the case again before you decide."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que se muestra abajo es de la última vez que se cargó el caso. Vuelve a mirar el caso antes de decidir."
+          }
+        }
+      }
+    },
+    "moderation.change %@ %@" : {
+      "comment" : "What a decision changes: the state before and after, each a word such as Closed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From “%1$@” to “%2$@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De «%1$@» a «%2$@»"
+          }
+        }
+      }
+    },
+    "moderation.changed" : {
+      "comment" : "What became of a moderator’s decision.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your decision was not recorded and nothing was changed, because the case changed after you opened it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu decisión no quedó registrada y no se cambió nada, porque el caso cambió después de que lo abriste."
+          }
+        }
+      }
+    },
+    "moderation.count %lld" : {
+      "comment" : "Number of cases that match the filters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld case"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld cases"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld casos"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld caso"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld casos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "moderation.decidedAt" : {
+      "comment" : "Label of the time of a decision.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decided"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decidido"
+          }
+        }
+      }
+    },
+    "moderation.decidedByOther" : {
+      "comment" : "What became of a moderator’s decision.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone else decided this case after you opened it. Your decision was not recorded and changed nothing. This is their decision:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra persona decidió este caso después de que lo abriste. Tu decisión no quedó registrada y no cambió nada. Esta es su decisión:"
+          }
+        }
+      }
+    },
+    "moderation.delist" : {
+      "comment" : "Button and name of a moderator’s action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as delisted"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como retirado de listas"
+          }
+        }
+      }
+    },
+    "moderation.delistEffect" : {
+      "comment" : "Says what an action does, before a moderator confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People no longer see this in lists, on the map or in alerts. Anyone who has its address can still open it. Nobody can start new offers, arrangements, chats, groups or exact-location sharing for it; people who already have an arrangement keep it. Whoever posted a request gets a notice that a moderation action affects it. This lasts until a moderator removes the mark or closes an appeal because the decision was wrong."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La gente deja de ver este contenido en las listas, en el mapa y en las alertas. Quien tenga su dirección todavía puede abrirlo. Nadie puede iniciar ofertas, acuerdos, chats, grupos ni ubicación exacta compartida nuevos para él; quienes ya tienen un acuerdo lo conservan. Quien publicó una solicitud recibe un aviso de que una acción de moderación la afecta. Esto dura hasta que un moderador quite la marca o cierre una apelación porque la decisión fue un error."
+          }
+        }
+      }
+    },
+    "moderation.delisted" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delisted"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirado de listas"
+          }
+        }
+      }
+    },
+    "moderation.denied" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need moderator access to use this screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesitas acceso de moderación para usar esta pantalla."
+          }
+        }
+      }
+    },
+    "moderation.empty" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cases match these filters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún caso coincide con estos filtros."
+          }
+        }
+      }
+    },
+    "moderation.high" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alta"
+          }
+        }
+      }
+    },
+    "moderation.intro" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You see only previews that are safe to show. Exact addresses, private files, contact details and the full text of sensitive posts are left out on purpose."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo ves vistas previas que es seguro mostrar. Las direcciones exactas, los archivos privados, los datos de contacto y el texto completo de las publicaciones delicadas se omiten a propósito."
+          }
+        }
+      }
+    },
+    "moderation.loading" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando…"
+          }
+        }
+      }
+    },
+    "moderation.lookAgain" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look at the case again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a mirar el caso"
+          }
+        }
+      }
+    },
+    "moderation.low" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baja"
+          }
+        }
+      }
+    },
+    "moderation.mark" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marca"
+          }
+        }
+      }
+    },
+    "moderation.markNone" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna"
+          }
+        }
+      }
+    },
+    "moderation.markOnlyEffect" : {
+      "comment" : "Says what a mark does to an account or a conversation, before the decision.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mark hides nothing here, because this is not a post, a listing or a volunteer profile. Nobody can start new offers, arrangements, chats, groups or exact-location sharing for it. This lasts until a moderator removes the mark or closes an appeal because the decision was wrong."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí la marca no oculta nada, porque esto no es una publicación, un recurso ni un perfil de voluntariado. Nadie puede iniciar ofertas, acuerdos, chats, grupos ni ubicación exacta compartida nuevos para este contenido. Esto dura hasta que un moderador quite la marca o cierre una apelación porque la decisión fue un error."
+          }
+        }
+      }
+    },
+    "moderation.more %lld" : {
+      "comment" : "Button. The value is the number of cases not shown yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show more (%1$lld left)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar más (quedan %1$lld)"
+          }
+        }
+      }
+    },
+    "moderation.newEvidence" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New evidence"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevas pruebas"
+          }
+        }
+      }
+    },
+    "moderation.newReport" : {
+      "comment" : "What became of a moderator’s decision.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new report came in after you opened this case. Your decision was not recorded and changed nothing. Look at the case, then decide."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegó un reporte nuevo después de que abriste este caso. Tu decisión no quedó registrada y no cambió nada. Mira el caso y luego decide."
+          }
+        }
+      }
+    },
+    "moderation.noPasscode" : {
+      "comment" : "What became of a moderator’s decision.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This iPhone has no passcode, so you can read cases here but not decide them or pause Patchwork. Set a passcode in the iPhone’s Settings, then come back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este iPhone no tiene código de acceso, así que aquí puedes leer casos, pero no decidirlos ni pausar Patchwork. Configura un código en Ajustes del iPhone y vuelve."
+          }
+        }
+      }
+    },
+    "moderation.normal" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        }
+      }
+    },
+    "moderation.notRecorded" : {
+      "comment" : "What became of a moderator’s decision.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your decision was not recorded. You can decide again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu decisión no quedó registrada. Puedes decidir de nuevo."
+          }
+        }
+      }
+    },
+    "moderation.notUnlocked" : {
+      "comment" : "What became of a moderator’s decision.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was sent now, because the phone was not unlocked. You can try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envió nada ahora porque no se desbloqueó el teléfono. Puedes intentarlo de nuevo."
+          }
+        }
+      }
+    },
+    "moderation.openAppeal" : {
+      "comment" : "Button and name of a moderator’s action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open appeal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir apelación"
+          }
+        }
+      }
+    },
+    "moderation.openAppealEffect" : {
+      "comment" : "Says what an action does, before a moderator confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The case goes back to the queue. Until the appeal is closed, nobody can start new offers, arrangements, chats, groups or exact-location sharing for this content. Whoever posted a request gets a notice that a moderation action affects it. A mark stays as it is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El caso vuelve a la cola. Hasta que se cierre la apelación, nadie puede iniciar ofertas, acuerdos, chats, grupos ni ubicación exacta compartida nuevos para este contenido. Quien publicó una solicitud recibe un aviso de que una acción de moderación la afecta. Si hay una marca, queda como está."
+          }
+        }
+      }
+    },
+    "moderation.origin" : {
+      "comment" : "Where a reported thing came from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Origen"
+          }
+        }
+      }
+    },
+    "moderation.originSourced" : {
+      "comment" : "Where a reported thing came from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken from a public source"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomado de una fuente pública"
+          }
+        }
+      }
+    },
+    "moderation.originSynthetic" : {
+      "comment" : "Where a reported thing came from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made-up example"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejemplo inventado"
+          }
+        }
+      }
+    },
+    "moderation.originVisitor" : {
+      "comment" : "Where a reported thing came from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Written by a person here"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrito por una persona aquí"
+          }
+        }
+      }
+    },
+    "moderation.pauseAbuse" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active abuse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abuso en curso"
+          }
+        }
+      }
+    },
+    "moderation.pauseActive" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork is paused: it is read-only for everyone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork está en pausa: es de solo lectura para todas las personas."
+          }
+        }
+      }
+    },
+    "moderation.pauseAsk" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause Patchwork…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar Patchwork…"
+          }
+        }
+      }
+    },
+    "moderation.pauseAuthorization" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People can do or see things they should not"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La gente puede hacer o ver cosas que no debería"
+          }
+        }
+      }
+    },
+    "moderation.pauseBacklog" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many cases are waiting for moderation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay demasiados casos en espera de moderación"
+          }
+        }
+      }
+    },
+    "moderation.pauseBackup" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A backup or restore failed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falló una copia de seguridad o una restauración"
+          }
+        }
+      }
+    },
+    "moderation.pauseChoose" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose at least one reason."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige al menos un motivo."
+          }
+        }
+      }
+    },
+    "moderation.pauseConfirm" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause for everyone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar para todas las personas"
+          }
+        }
+      }
+    },
+    "moderation.pauseIntegrity" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data may be wrong or damaged"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos pueden ser incorrectos o estar dañados"
+          }
+        }
+      }
+    },
+    "moderation.pauseKeeps" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People can still read, sign in, report a post or profile, block someone, answer offers they already have, and delete what is theirs. Moderation keeps working."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La gente todavía puede leer, iniciar sesión, reportar una publicación o un perfil, bloquear a alguien, responder a ofertas que ya tiene y eliminar lo suyo. La moderación sigue funcionando."
+          }
+        }
+      }
+    },
+    "moderation.pauseMessage" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message everyone will see"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensaje que verán todas las personas"
+          }
+        }
+      }
+    },
+    "moderation.pauseMessageDefault" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New submissions are temporarily paused while safety checks run."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los envíos nuevos están pausados temporalmente mientras se realizan controles de seguridad."
+          }
+        }
+      }
+    },
+    "moderation.pauseMessageHelp %lld %lld" : {
+      "comment" : "Under the public message. Values: characters used and allowed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone sees this text as you write it. It is not translated. %1$lld of %2$lld characters"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las personas ven este texto tal como lo escribes. No se traduce. %1$lld de %2$lld caracteres"
+          }
+        }
+      }
+    },
+    "moderation.pauseMonitoring" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitoring is not working"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La supervisión no funciona"
+          }
+        }
+      }
+    },
+    "moderation.pauseOldSignIn" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You signed in more than five minutes ago. Patchwork asks for a newer sign-in before it can be paused or resumed. Sign in again first: what you type here is not kept."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciaste sesión hace más de cinco minutos. Patchwork pide un inicio de sesión más reciente antes de pausar o reanudar. Primero vuelve a iniciar sesión: lo que escribas aquí no se guarda."
+          }
+        }
+      }
+    },
+    "moderation.pauseOverride" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The people who run the servers set this pause. It cannot be ended from the app or the website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quienes administran los servidores activaron esta pausa. No se puede terminar desde la app ni desde el sitio web."
+          }
+        }
+      }
+    },
+    "moderation.pausePrivacy" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private information was exposed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se expuso información privada"
+          }
+        }
+      }
+    },
+    "moderation.pauseQuestion" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause Patchwork for everyone?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Pausar Patchwork para todas las personas?"
+          }
+        }
+      }
+    },
+    "moderation.pauseRead" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the state again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar el estado de nuevo"
+          }
+        }
+      }
+    },
+    "moderation.pauseReading" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asking Patchwork whether it is paused…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntando a Patchwork si está en pausa…"
+          }
+        }
+      }
+    },
+    "moderation.pauseReasons" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why are you pausing Patchwork?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué pausas Patchwork?"
+          }
+        }
+      }
+    },
+    "moderation.pauseRunning" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork is running. It is not paused."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork está funcionando. No está en pausa."
+          }
+        }
+      }
+    },
+    "moderation.pauseSent" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork recorded your request. The state below was asked for afterwards."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork registró tu solicitud. El estado de abajo se consultó después."
+          }
+        }
+      }
+    },
+    "moderation.pauseStepUp" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing has been paused or resumed yet. Patchwork asks for a sign-in from the last five minutes. Sign in again, then open Moderation and confirm. What you typed here is not kept."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no se ha pausado ni reanudado nada. Patchwork pide un inicio de sesión de los últimos cinco minutos. Vuelve a iniciar sesión, abre Moderación y confirma. Lo que escribiste aquí no se guarda."
+          }
+        }
+      }
+    },
+    "moderation.pauseStops" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This affects everyone, and all of Patchwork at once. Nobody can publish or change a post, a resource or a volunteer profile, make an offer, send a chat message, change groups, create an organization, apply for verification, add files, or share an exact location, until someone resumes Patchwork."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto afecta a todas las personas y a todo Patchwork a la vez. Nadie puede publicar ni cambiar una publicación, un recurso o un perfil de voluntariado, hacer una oferta, enviar un mensaje de chat, cambiar grupos, crear una organización, solicitar verificación, añadir archivos ni compartir una ubicación exacta hasta que alguien reanude Patchwork."
+          }
+        }
+      }
+    },
+    "moderation.pauseTitle" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause or resume Patchwork"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausar o reanudar Patchwork"
+          }
+        }
+      }
+    },
+    "moderation.pauseUnclear" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No clear answer came, so your request may or may not have worked. The state below was asked for afterwards."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No llegó una respuesta clara, así que tu solicitud puede haber funcionado o no. El estado de abajo se consultó después."
+          }
+        }
+      }
+    },
+    "moderation.pauseUnread" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app does not know right now whether Patchwork is paused."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app no sabe en este momento si Patchwork está en pausa."
+          }
+        }
+      }
+    },
+    "moderation.priority" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Priority"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prioridad"
+          }
+        }
+      }
+    },
+    "moderation.question" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record this decision?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Registrar esta decisión?"
+          }
+        }
+      }
+    },
+    "moderation.questionKept" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account and this reason go into the audit trail."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuenta y este motivo quedan en el registro de auditoría."
+          }
+        }
+      }
+    },
+    "moderation.queue" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safety review queue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cola de revisión de seguridad"
+          }
+        }
+      }
+    },
+    "moderation.queueOld" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The cases below are from the last time the queue was loaded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los casos de abajo son de la última vez que se cargó la cola."
+          }
+        }
+      }
+    },
+    "moderation.queued" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En espera de revisión"
+          }
+        }
+      }
+    },
+    "moderation.reason" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason for the audit trail"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo para el registro de auditoría"
+          }
+        }
+      }
+    },
+    "moderation.reasonGiven" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo"
+          }
+        }
+      }
+    },
+    "moderation.reasonHelp" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required. Write it before you choose an action. Other moderators can read it, so leave out private details."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obligatorio. Escríbelo antes de elegir una acción. Otras personas de moderación pueden leerlo, así que no incluyas datos privados."
+          }
+        }
+      }
+    },
+    "moderation.reasons" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reasons"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivos"
+          }
+        }
+      }
+    },
+    "moderation.recorded" : {
+      "comment" : "What became of a moderator’s decision.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your decision was recorded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu decisión quedó registrada."
+          }
+        }
+      }
+    },
+    "moderation.refresh" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load the queue again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargar la cola de nuevo"
+          }
+        }
+      }
+    },
+    "moderation.refused" : {
+      "comment" : "What became of a moderator’s decision.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was changed. Patchwork refused it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se cambió nada. Patchwork lo rechazó."
+          }
+        }
+      }
+    },
+    "moderation.rejectAppeal" : {
+      "comment" : "Button and name of a moderator’s action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close appeal: the decision was wrong (rejected)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar apelación: la decisión fue un error (rejected)"
+          }
+        }
+      }
+    },
+    "moderation.rejectAppealEffect" : {
+      "comment" : "Says what an action does, before a moderator confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This records that the earlier decision was wrong, removes the mark if there is one, and closes the case. People can see this again if the mark hid it, and can respond to it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto registra que la decisión anterior fue un error, quita la marca si la hay y cierra el caso. La gente vuelve a ver este contenido si la marca lo ocultaba, y puede responder."
+          }
+        }
+      }
+    },
+    "moderation.reopen" : {
+      "comment" : "Button and name of a moderator’s action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopen case"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reabrir caso"
+          }
+        }
+      }
+    },
+    "moderation.reopenEffect" : {
+      "comment" : "Says what an action does, before a moderator confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The case goes back to the queue. While it waits there, nobody can start new offers, arrangements, chats, groups or exact-location sharing for this content. A mark stays as it is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El caso vuelve a la cola. Mientras espera ahí, nadie puede iniciar ofertas, acuerdos, chats, grupos ni ubicación exacta compartida nuevos para este contenido. Si hay una marca, queda como está."
+          }
+        }
+      }
+    },
+    "moderation.reports" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reports and safety flags"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reportes y alertas de seguridad"
+          }
+        }
+      }
+    },
+    "moderation.requested" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last reported"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último reporte"
+          }
+        }
+      }
+    },
+    "moderation.resolved" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrado"
+          }
+        }
+      }
+    },
+    "moderation.restore" : {
+      "comment" : "Button and name of a moderator’s action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the mark"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar la marca"
+          }
+        }
+      }
+    },
+    "moderation.restoreEffect" : {
+      "comment" : "Says what an action does, before a moderator confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the mark hid this, people see it again in lists, on the map and at its address. New offers, arrangements, chats, groups and exact-location sharing are possible again for it, unless an appeal is still open."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la marca ocultaba este contenido, la gente vuelve a verlo en las listas, en el mapa y en su dirección. Vuelven a ser posibles ofertas, acuerdos, chats, grupos y ubicación exacta compartida nuevos para él, salvo que siga abierta una apelación."
+          }
+        }
+      }
+    },
+    "moderation.resume" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Patchwork"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reanudar Patchwork"
+          }
+        }
+      }
+    },
+    "moderation.resumeHelp" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone can post, make offers, chat and share locations again. Resume only when the reason for the pause is dealt with."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las personas pueden volver a publicar, hacer ofertas, chatear y compartir ubicaciones. Reanuda solo cuando se haya resuelto el motivo de la pausa."
+          }
+        }
+      }
+    },
+    "moderation.resumeQuestion" : {
+      "comment" : "Moderators’ screen that pauses or resumes all of Patchwork.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume Patchwork for everyone?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Reanudar Patchwork para todas las personas?"
+          }
+        }
+      }
+    },
+    "moderation.reviewAppeal" : {
+      "comment" : "Button and name of a moderator’s action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start appeal review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar revisión de apelación"
+          }
+        }
+      }
+    },
+    "moderation.reviewAppealEffect" : {
+      "comment" : "Says what an action does, before a moderator confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The appeal is shown as under review. What people can do with this content stays the same."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La apelación aparece como en revisión. Lo que la gente puede hacer con este contenido sigue igual."
+          }
+        }
+      }
+    },
+    "moderation.sendAgain" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send the same decision again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar la misma decisión otra vez"
+          }
+        }
+      }
+    },
+    "moderation.sending" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando…"
+          }
+        }
+      }
+    },
+    "moderation.signInAgain" : {
+      "comment" : "Shown on the sign-in screen after a moderator chose to sign in again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in again to pause or resume Patchwork. Nothing has been changed yet. After signing in, open Moderation and confirm within five minutes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a iniciar sesión para pausar o reanudar Patchwork. Todavía no se ha cambiado nada. Después de iniciar sesión, abre Moderación y confirma antes de que pasen cinco minutos."
+          }
+        }
+      }
+    },
+    "moderation.status" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Case"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caso"
+          }
+        }
+      }
+    },
+    "moderation.subject" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address in Patchwork"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirección en Patchwork"
+          }
+        }
+      }
+    },
+    "moderation.suspend" : {
+      "comment" : "Button and name of a moderator’s action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as suspended"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como suspendido"
+          }
+        }
+      }
+    },
+    "moderation.suspendEffect" : {
+      "comment" : "Says what an action does, before a moderator confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People no longer see this in lists, on the map or in alerts, and its address says that it does not exist. Only whoever published it, or the organization that runs it, can still see it, change it and delete it. Nobody can start new offers, arrangements, chats, groups or exact-location sharing for it; people who already have an arrangement keep it. Whoever posted a request gets a notice that a moderation action affects it. This lasts until a moderator removes the mark or closes an appeal because the decision was wrong."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La gente deja de ver este contenido en las listas, en el mapa y en las alertas, y su dirección dice que no existe. Solo quien lo publicó, o la organización que lo administra, puede seguir viéndolo, cambiarlo y eliminarlo. Nadie puede iniciar ofertas, acuerdos, chats, grupos ni ubicación exacta compartida nuevos para él; quienes ya tienen un acuerdo lo conservan. Quien publicó una solicitud recibe un aviso de que una acción de moderación la afecta. Esto dura hasta que un moderador quite la marca o cierre una apelación porque la decisión fue un error."
+          }
+        }
+      }
+    },
+    "moderation.suspended" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspended"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspendido"
+          }
+        }
+      }
+    },
+    "moderation.target" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We aim to review reports within two business days. We cannot guarantee it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuestro objetivo es revisar los reportes en dos días hábiles. No podemos garantizarlo."
+          }
+        }
+      }
+    },
+    "moderation.title" : {
+      "comment" : "Title of the moderators’ screen and the row that opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderación"
+          }
+        }
+      }
+    },
+    "moderation.type" : {
+      "comment" : "What kind of thing was reported.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo"
+          }
+        }
+      }
+    },
+    "moderation.typeConversation" : {
+      "comment" : "What kind of thing was reported.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversación"
+          }
+        }
+      }
+    },
+    "moderation.typeOther" : {
+      "comment" : "What kind of thing was reported.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro"
+          }
+        }
+      }
+    },
+    "moderation.typePost" : {
+      "comment" : "What kind of thing was reported.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aid post"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publicación de ayuda"
+          }
+        }
+      }
+    },
+    "moderation.typeResource" : {
+      "comment" : "What kind of thing was reported.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Directory resource"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurso del directorio"
+          }
+        }
+      }
+    },
+    "moderation.unanswered" : {
+      "comment" : "What became of a moderator’s decision.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No answer came, so your decision may or may not have been recorded. You can send the same decision again: it counts only once. Or look at the case again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No llegó respuesta, así que tu decisión puede haber quedado registrada o no. Puedes enviar la misma decisión otra vez: cuenta una sola vez. O vuelve a mirar el caso."
+          }
+        }
+      }
+    },
+    "moderation.unansweredLook" : {
+      "comment" : "What became of a moderator’s decision.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork had a problem, so your decision may or may not have been recorded. Look at the case again to find out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork tuvo un problema, así que tu decisión puede haber quedado registrada o no. Vuelve a mirar el caso para saberlo."
+          }
+        }
+      }
+    },
+    "moderation.unknown" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something this version of the app does not know"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo que esta versión de la app no conoce"
+          }
+        }
+      }
+    },
+    "moderation.unknownState" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app does not know the state of this case. Use the website to decide it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la app no conoce el estado de este caso. Usa el sitio web para decidirlo."
+          }
+        }
+      }
+    },
+    "moderation.unlockReason" : {
+      "comment" : "Shown by the iPhone when it asks for Face ID, Touch ID or the passcode.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm that it is you before this is sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirma que eres tú antes de enviar esto."
+          }
+        }
+      }
+    },
+    "moderation.unnamed" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submitted content"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenido enviado"
+          }
+        }
+      }
+    },
+    "moderation.updated" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last changed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Último cambio"
+          }
+        }
+      }
+    },
+    "moderation.upholdAppeal" : {
+      "comment" : "Button and name of a moderator’s action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close appeal: the decision stands (upheld)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar apelación: la decisión se mantiene (upheld)"
+          }
+        }
+      }
+    },
+    "moderation.upholdAppealEffect" : {
+      "comment" : "Says what an action does, before a moderator confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The earlier decision stands and the case is closed. The mark on this content stays as it is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La decisión anterior se mantiene y el caso se cierra. La marca de este contenido queda como está."
+          }
+        }
+      }
+    },
+    "moderation.urgent" : {
+      "comment" : "Moderators’ screens: the queue, one case or its audit trail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urgent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urgente"
+          }
+        }
+      }
+    },
     "offers.accept" : {
       "comment" : "Button that accepts an offer or ask.",
       "extractionState" : "manual",
