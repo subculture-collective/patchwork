@@ -57,7 +57,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun settle() {
         state = engine.state
-        member = member.after(state) { did -> Member(did, MemberApi(BuildConfig.API_BASE_URL, engine::token, ::refresh)) }
+        member = member.after(state) { did -> Member(did, MemberApi(BuildConfig.API_BASE_URL, engine.memberToken(), ::refresh)) }
         busy = false
     }
 
