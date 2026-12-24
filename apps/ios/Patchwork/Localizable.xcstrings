@@ -4166,6 +4166,24 @@
         }
       }
     },
+    "member.consentRequired" : {
+      "comment" : "A request needs the current policies to be accepted first.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review the current policies in the Account tab before you continue."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa las políticas actuales en la pestaña Cuenta antes de continuar."
+          }
+        }
+      }
+    },
     "member.failed" : {
       "comment" : "A change failed for a reason the app has no text for.",
       "extractionState" : "manual",
@@ -4216,6 +4234,2280 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo conectar con Patchwork. Revisa tu conexión y vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "offers.accept" : {
+      "comment" : "Button that accepts an offer or ask.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar"
+          }
+        }
+      }
+    },
+    "offers.acceptExplained" : {
+      "comment" : "Explains accepting before it is done.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You will both see who the other is. This is an agreement between the two of you, and you cannot undo it in the app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada persona verá quién es la otra. Es un acuerdo entre ustedes y no puedes deshacerlo en la aplicación."
+          }
+        }
+      }
+    },
+    "offers.acceptQuestion" : {
+      "comment" : "Title of the question before accepting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept this person?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Aceptar a esta persona?"
+          }
+        }
+      }
+    },
+    "offers.accepted" : {
+      "comment" : "The answer was accepted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepted. You can now see who the other person is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptada. Ahora puedes ver quién es la otra persona."
+          }
+        }
+      }
+    },
+    "offers.arrangementActive" : {
+      "comment" : "State of an accepted offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepted. You are arranging this together."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptada. Lo están organizando juntos."
+          }
+        }
+      }
+    },
+    "offers.arrangementCancelled" : {
+      "comment" : "State of an accepted offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepted, then cancelled"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptada y luego cancelada"
+          }
+        }
+      }
+    },
+    "offers.arrangementCompleted" : {
+      "comment" : "State of an accepted offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepted and completed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptada y completada"
+          }
+        }
+      }
+    },
+    "offers.arrangementExpired" : {
+      "comment" : "State of an accepted offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepted, but the arrangement expired"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptada, pero el acuerdo venció"
+          }
+        }
+      }
+    },
+    "offers.ask" : {
+      "comment" : "Button that asks for something offered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask for this"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedir esto"
+          }
+        }
+      }
+    },
+    "offers.askNote" : {
+      "comment" : "Label of the note on an ask.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why would this help, and when could you pick it up? (optional)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué te ayudaría y cuándo podrías recogerlo? (opcional)"
+          }
+        }
+      }
+    },
+    "offers.askPrivacy" : {
+      "comment" : "What the owner of an offer sees.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say why this would help and when you could pick it up. The person who posted it sees your note, not your name, until they accept."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta por qué te ayudaría y cuándo podrías recogerlo. Quien lo publicó ve tu nota, no tu nombre, hasta que acepte."
+          }
+        }
+      }
+    },
+    "offers.askSent" : {
+      "comment" : "The ask was sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ask was sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pedido fue enviado."
+          }
+        }
+      }
+    },
+    "offers.askSequence" : {
+      "comment" : "What happens after asking.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What happens next: the person who posted this chooses one neighbor. If they accept, you agree on a time together."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué pasa después: quien publicó esto elige a una persona. Si te acepta, acuerdan una hora."
+          }
+        }
+      }
+    },
+    "offers.cannotAsk" : {
+      "comment" : "Why a suggested volunteer cannot be asked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volunteers stay anonymous until they offer help, and Patchwork cannot send them your request yet. They can find it in Browse and offer help there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las personas voluntarias permanecen anónimas hasta que ofrecen ayuda, y Patchwork todavía no puede enviarles tu solicitud. Pueden encontrarla en Explorar y ofrecer ayuda allí."
+          }
+        }
+      }
+    },
+    "offers.capacity %lld" : {
+      "comment" : "Control that sets the number of places.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Places: %1$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plazas: %1$lld"
+          }
+        }
+      }
+    },
+    "offers.capacitySave" : {
+      "comment" : "Button that saves the number of places.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save places"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar plazas"
+          }
+        }
+      }
+    },
+    "offers.changed" : {
+      "comment" : "The server's state differs from what the change asked for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something changed at the same time. This is how it is now. Check it before you try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo cambió al mismo tiempo. Así está ahora. Revísalo antes de intentarlo de nuevo."
+          }
+        }
+      }
+    },
+    "offers.connected %@" : {
+      "comment" : "The other person after an acceptance. The argument is a short form of their account ID.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected with %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En contacto con %1$@"
+          }
+        }
+      }
+    },
+    "offers.decline" : {
+      "comment" : "Button that declines an offer or ask.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decline"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazar"
+          }
+        }
+      }
+    },
+    "offers.declined" : {
+      "comment" : "The answer was declined.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Declined."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazada."
+          }
+        }
+      }
+    },
+    "offers.demoOffer" : {
+      "comment" : "An example offer cannot be answered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This offer is an example. Real asks are unavailable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta es una oferta de ejemplo. No se pueden hacer pedidos reales."
+          }
+        }
+      }
+    },
+    "offers.demoRequest" : {
+      "comment" : "An example request cannot be answered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This request is an example. Real offers are unavailable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta es una solicitud de ejemplo. No admite ofertas reales."
+          }
+        }
+      }
+    },
+    "offers.endedOffer" : {
+      "comment" : "The offer is over.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This offer is not taking new asks."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta oferta no acepta pedidos nuevos."
+          }
+        }
+      }
+    },
+    "offers.endedRequest" : {
+      "comment" : "The request is over.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This request is not taking new offers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta solicitud no acepta ofertas nuevas."
+          }
+        }
+      }
+    },
+    "offers.expires %@" : {
+      "comment" : "When a waiting offer ends. The argument is a date and time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expires %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vence: %1$@"
+          }
+        }
+      }
+    },
+    "offers.full" : {
+      "comment" : "Every place is taken.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All places are taken. Waiting offers stay here. You can accept one when a place becomes free or after you add places."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las plazas están ocupadas. Las ofertas pendientes se quedan aquí. Puedes aceptar una cuando quede una plaza libre o después de añadir plazas."
+          }
+        }
+      }
+    },
+    "offers.goBack" : {
+      "comment" : "Closes a question without doing anything.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver"
+          }
+        }
+      }
+    },
+    "offers.gone" : {
+      "comment" : "The server has no such post for this member.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This post is not available to you. It may have been removed, or it may not be public yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta publicación no está disponible para ti. Puede que se haya eliminado o que aún no sea pública."
+          }
+        }
+      }
+    },
+    "offers.howAsk" : {
+      "comment" : "Heading of the form that asks for something.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to ask for it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo pedirla"
+          }
+        }
+      }
+    },
+    "offers.howOffer" : {
+      "comment" : "Heading of the form that offers help.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to help"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo ayudar"
+          }
+        }
+      }
+    },
+    "offers.identity" : {
+      "comment" : "When the two people learn who the other is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You see who someone is only after you accept them. They then see who you are."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo ves quién es una persona después de aceptarla. Entonces ella también ve quién eres."
+          }
+        }
+      }
+    },
+    "offers.inProgress" : {
+      "comment" : "Someone already helps with the request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone is already helping with this request. If every place is taken, your offer waits until one is free. If the request is not taking more offers, yours is not sent and you will see that here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien ya está ayudando con esta solicitud. Si todas las plazas están ocupadas, tu oferta espera hasta que se libere una. Si la solicitud no acepta más ofertas, la tuya no se envía y lo verás aquí."
+          }
+        }
+      }
+    },
+    "offers.languages" : {
+      "comment" : "Label of a search field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required languages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idiomas requeridos"
+          }
+        }
+      }
+    },
+    "offers.languagesExample" : {
+      "comment" : "How to write language codes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language codes with commas, for example: en, es"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Códigos de idioma separados por comas, por ejemplo: es, en"
+          }
+        }
+      }
+    },
+    "offers.loading" : {
+      "comment" : "Shown while offers are read or changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando…"
+          }
+        }
+      }
+    },
+    "offers.needs" : {
+      "comment" : "Label of a search field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility needs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesidades de accesibilidad"
+          }
+        }
+      }
+    },
+    "offers.needsExample" : {
+      "comment" : "How to write accessibility needs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With commas, for example: wheelchair-accessible"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separadas por comas, por ejemplo: wheelchair-accessible"
+          }
+        }
+      }
+    },
+    "offers.nextStep" : {
+      "comment" : "What to do after an acceptance.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next, write to each other and agree on a time and place. This app cannot do that yet. Open Messages on the Patchwork website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora escríbanse y acuerden una hora y un lugar. Esta aplicación todavía no puede hacerlo. Abre Mensajes en el sitio web de Patchwork."
+          }
+        }
+      }
+    },
+    "offers.note" : {
+      "comment" : "Label of the note on an offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How can you help? (optional)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo puedes ayudar? (opcional)"
+          }
+        }
+      }
+    },
+    "offers.offer" : {
+      "comment" : "Button that offers help, and its heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offer help"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ofrecer ayuda"
+          }
+        }
+      }
+    },
+    "offers.openListing" : {
+      "comment" : "Button that opens a suggested public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See how to contact them"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver cómo contactar"
+          }
+        }
+      }
+    },
+    "offers.openProfile" : {
+      "comment" : "Button to the volunteer profile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open volunteer profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el perfil de voluntariado"
+          }
+        }
+      }
+    },
+    "offers.ownNone" : {
+      "comment" : "No post of the member can be decided.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no open requests, and nobody has answered your posts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes solicitudes abiertas y nadie ha respondido a tus publicaciones."
+          }
+        }
+      }
+    },
+    "offers.ownPosts" : {
+      "comment" : "Heading over the member's own posts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On your posts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tus publicaciones"
+          }
+        }
+      }
+    },
+    "offers.ownerOffer" : {
+      "comment" : "How accepting works on an offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose one neighbor. Accepting one closes the other asks."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige a una persona. Al aceptar a una, se cierran los demás pedidos."
+          }
+        }
+      }
+    },
+    "offers.ownerRequest" : {
+      "comment" : "How accepting works on a request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepting one offer closes the others. If you need more than one person, set the number of places below first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al aceptar una oferta se cierran las demás. Si necesitas a más de una persona, primero indica abajo el número de plazas."
+          }
+        }
+      }
+    },
+    "offers.pickup" : {
+      "comment" : "Heading over the places of a pickup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pickup helper places"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plazas de ayuda para la recogida"
+          }
+        }
+      }
+    },
+    "offers.pickupClose" : {
+      "comment" : "Button that closes a pickup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close pickup"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar recogida"
+          }
+        }
+      }
+    },
+    "offers.pickupClosed" : {
+      "comment" : "The pickup was closed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The pickup is closed. If the public post still shows as open, update it in My requests and offers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La recogida está cerrada. Si la publicación pública sigue abierta, actualízala en Mis solicitudes y ofertas."
+          }
+        }
+      }
+    },
+    "offers.pickupExplained" : {
+      "comment" : "Explains closing a pickup before it is done.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This resolves your request and closes the offers that are still waiting. You cannot undo this in the app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto marca tu solicitud como resuelta y cierra las ofertas pendientes. No puedes deshacerlo en la aplicación."
+          }
+        }
+      }
+    },
+    "offers.pickupPolicy" : {
+      "comment" : "How places work.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose 1 to 20 places for one pickup. Offers that are waiting stay when it is full. A completed handoff keeps its place. A cancelled or expired one frees it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige entre 1 y 20 plazas para una recogida. Las ofertas pendientes se conservan cuando no quedan plazas. Una entrega completada conserva su plaza. Una cancelada o vencida la libera."
+          }
+        }
+      }
+    },
+    "offers.pickupQuestion" : {
+      "comment" : "Title of the question before closing a pickup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close this pickup?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cerrar esta recogida?"
+          }
+        }
+      }
+    },
+    "offers.pickupUnknown" : {
+      "comment" : "The pickup has a state the app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app cannot change this pickup. Update the app or use the website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la aplicación no puede cambiar esta recogida. Actualiza la aplicación o usa el sitio web."
+          }
+        }
+      }
+    },
+    "offers.places %lld %lld %lld" : {
+      "comment" : "Places taken, places there are, and arrangements going on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Places taken: %1$lld of %2$lld. Arrangements under way: %3$lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plazas ocupadas: %1$lld de %2$lld. Acuerdos en curso: %3$lld."
+          }
+        }
+      }
+    },
+    "offers.placesSaved" : {
+      "comment" : "The number of places was saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The number of places was saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guardó el número de plazas."
+          }
+        }
+      }
+    },
+    "offers.privacy" : {
+      "comment" : "What the owner of a request sees.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe how you can help and when. Your identity stays private until your offer is accepted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe cómo puedes ayudar y cuándo. Tu identidad permanece privada hasta que acepten tu oferta."
+          }
+        }
+      }
+    },
+    "offers.reasonAvailability %@" : {
+      "comment" : "The argument is an availability.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Availability: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponibilidad: %1$@"
+          }
+        }
+      }
+    },
+    "offers.reasonCategory %@" : {
+      "comment" : "Why a volunteer is suggested. The argument is a category.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helps with: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda con: %1$@"
+          }
+        }
+      }
+    },
+    "offers.reasonDistance %@" : {
+      "comment" : "The argument is a number of miles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %1$@ miles away"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A unas %1$@ millas"
+          }
+        }
+      }
+    },
+    "offers.reasonDistanceCounty %@" : {
+      "comment" : "The argument is a number of miles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %1$@ miles from the county area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A unas %1$@ millas de la zona del condado"
+          }
+        }
+      }
+    },
+    "offers.reasonDistanceUnknown" : {
+      "comment" : "The distance is not known.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The approximate distance is not known."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se conoce la distancia aproximada."
+          }
+        }
+      }
+    },
+    "offers.reasonLanguages %@" : {
+      "comment" : "The argument is a list of language codes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speaks: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habla: %1$@"
+          }
+        }
+      }
+    },
+    "offers.reasonLanguagesAny" : {
+      "comment" : "No language was asked for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You did not ask for a language."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pediste ningún idioma."
+          }
+        }
+      }
+    },
+    "offers.reasonNeeds %@" : {
+      "comment" : "The argument is a list of accessibility needs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meets these needs: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cubre estas necesidades: %1$@"
+          }
+        }
+      }
+    },
+    "offers.reasonNeedsAny" : {
+      "comment" : "No accessibility need was named.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You did not name an accessibility need."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No indicaste ninguna necesidad de accesibilidad."
+          }
+        }
+      }
+    },
+    "offers.reasonNotVerified" : {
+      "comment" : "A reason for a suggestion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volunteer verification is not active."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La verificación de voluntariado no está activa."
+          }
+        }
+      }
+    },
+    "offers.reasonResource %@" : {
+      "comment" : "Why a listing is suggested. The argument is a category.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offers: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ofrece: %1$@"
+          }
+        }
+      }
+    },
+    "offers.reasonResourceVerified" : {
+      "comment" : "A reason for a suggestion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The listing is verified and someone looks after it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El anuncio está verificado y alguien se ocupa de él."
+          }
+        }
+      }
+    },
+    "offers.reasonVerified" : {
+      "comment" : "A reason for a suggestion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volunteer verification is active."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La verificación de voluntariado está activa."
+          }
+        }
+      }
+    },
+    "offers.received" : {
+      "comment" : "Heading over the answers to the member's post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answers to this post"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuestas a esta publicación"
+          }
+        }
+      }
+    },
+    "offers.receivedNone" : {
+      "comment" : "Nobody has answered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody has answered this post yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie ha respondido a esta publicación todavía."
+          }
+        }
+      }
+    },
+    "offers.refresh" : {
+      "comment" : "Button that reads again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar"
+          }
+        }
+      }
+    },
+    "offers.refusedActive" : {
+      "comment" : "Why a pickup cannot be closed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone is still helping with this pickup. Complete or cancel each arrangement before you close it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien todavía está ayudando con esta recogida. Completa o cancela cada acuerdo antes de cerrarla."
+          }
+        }
+      }
+    },
+    "offers.refusedAlready" : {
+      "comment" : "Why nothing was sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent again. You already have an answer waiting on this post."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envió otra vez. Ya tienes una respuesta pendiente en esta publicación."
+          }
+        }
+      }
+    },
+    "offers.refusedBlocked" : {
+      "comment" : "Why nothing was done. It does not say who blocked whom.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not done. One of you has blocked the other, so you cannot arrange help through Patchwork."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se hizo. Una de las dos personas bloqueó a la otra, así que no pueden organizar ayuda en Patchwork."
+          }
+        }
+      }
+    },
+    "offers.refusedCapacity" : {
+      "comment" : "Why the places were not saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved. More places than that are already taken."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guardó. Ya hay más plazas ocupadas que ese número."
+          }
+        }
+      }
+    },
+    "offers.refusedClosed" : {
+      "comment" : "Why nothing was done.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not done. This post is no longer open for that."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se hizo. Esta publicación ya no está abierta para eso."
+          }
+        }
+      }
+    },
+    "offers.refusedCommitted" : {
+      "comment" : "Why an offer was not accepted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not accepted. This person already has a place in this pickup."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se aceptó. Esta persona ya tiene una plaza en esta recogida."
+          }
+        }
+      }
+    },
+    "offers.refusedDeactivated" : {
+      "comment" : "Why nothing was done.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not done. The other person’s account is no longer active."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se hizo. La cuenta de la otra persona ya no está activa."
+          }
+        }
+      }
+    },
+    "offers.refusedDemo" : {
+      "comment" : "Why nothing was done.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not done. This post or the other person’s profile is an example, so it cannot be used for real help."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se hizo. Esta publicación o el perfil de la otra persona es un ejemplo y no sirve para ayuda real."
+          }
+        }
+      }
+    },
+    "offers.refusedExpired" : {
+      "comment" : "Why nothing was changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was changed. This expired before it was answered."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se cambió nada. Venció antes de tener respuesta."
+          }
+        }
+      }
+    },
+    "offers.refusedForbidden" : {
+      "comment" : "Why nothing was changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not allow that. Nothing was changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no lo permitió. No se cambió nada."
+          }
+        }
+      }
+    },
+    "offers.refusedFull" : {
+      "comment" : "Why an offer was not accepted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not accepted. All places were taken in the meantime. The offer is still waiting."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se aceptó. Mientras tanto se ocuparon todas las plazas. La oferta sigue pendiente."
+          }
+        }
+      }
+    },
+    "offers.refusedLegacy" : {
+      "comment" : "Why the places were not saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved. Someone was already assigned to this request before it had places."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guardó. Ya se había asignado a alguien a esta solicitud antes de que tuviera plazas."
+          }
+        }
+      }
+    },
+    "offers.refusedModeration" : {
+      "comment" : "Why nothing was done.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not done. Moderators are reviewing this post or one of the people involved. Try again after the review."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se hizo. Moderación está revisando esta publicación o a una de las personas. Inténtalo después de la revisión."
+          }
+        }
+      }
+    },
+    "offers.refusedOwn" : {
+      "comment" : "Why nothing was done.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent. This is your own post."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envió. Esta es tu propia publicación."
+          }
+        }
+      }
+    },
+    "offers.refusedProfile" : {
+      "comment" : "Why nothing was sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent. You need an active volunteer profile before you can offer help. If you have one, its availability must not be “Unavailable”. Your note is still here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envió. Necesitas un perfil de voluntariado activo para ofrecer ayuda. Si ya tienes uno, su disponibilidad no puede ser «No disponible». Tu nota sigue aquí."
+          }
+        }
+      }
+    },
+    "offers.refusedStale" : {
+      "comment" : "Why nothing was changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was changed. This was already answered, withdrawn or closed. This is how it is now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se cambió nada. Esto ya se había respondido, retirado o cerrado. Así está ahora."
+          }
+        }
+      }
+    },
+    "offers.refusedUnconfigured" : {
+      "comment" : "Why a pickup was not closed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not closed. Save the number of places first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se cerró. Primero guarda el número de plazas."
+          }
+        }
+      }
+    },
+    "offers.refusedUndiscoverable" : {
+      "comment" : "Why there are no suggestions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggestions need a request that shows up in search. Yours does not right now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las sugerencias necesitan una solicitud que aparezca en la búsqueda. La tuya no aparece ahora."
+          }
+        }
+      }
+    },
+    "offers.review" : {
+      "comment" : "Button on the member's own request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offers, places and suggested helpers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ofertas, plazas y personas que podrían ayudar"
+          }
+        }
+      }
+    },
+    "offers.reviewAsks" : {
+      "comment" : "Button on the member's own offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See who asked for this"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver quién pidió esto"
+          }
+        }
+      }
+    },
+    "offers.searchInvalid" : {
+      "comment" : "The search fields hold too much.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use at most 10 languages and 10 needs. A language code has 2 to 16 characters, and a need has at most 80."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa como máximo 10 idiomas y 10 necesidades. Un código de idioma tiene de 2 a 16 caracteres y una necesidad, 80 como máximo."
+          }
+        }
+      }
+    },
+    "offers.sent" : {
+      "comment" : "The offer was sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your offer was sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu oferta fue enviada."
+          }
+        }
+      }
+    },
+    "offers.sentAsk" : {
+      "comment" : "Title of an ask the member sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You asked for something offered"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pediste algo que alguien ofrece"
+          }
+        }
+      }
+    },
+    "offers.sentHeading" : {
+      "comment" : "Heading over what the member offered or asked for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answers to other people"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus respuestas a otras personas"
+          }
+        }
+      }
+    },
+    "offers.sentNone" : {
+      "comment" : "The member has answered nothing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have not answered anyone’s post yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no has respondido a la publicación de nadie."
+          }
+        }
+      }
+    },
+    "offers.sentOffer" : {
+      "comment" : "Title of an offer the member sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You offered to help with a request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ofreciste ayuda para una solicitud"
+          }
+        }
+      }
+    },
+    "offers.sequence" : {
+      "comment" : "What happens after offering.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What happens next: the person who asked for help accepts or declines your offer. If they accept, you agree on a time together."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué pasa después: quien pidió ayuda acepta o rechaza tu oferta. Si la acepta, acuerdan una hora."
+          }
+        }
+      }
+    },
+    "offers.signIn" : {
+      "comment" : "Shown to a signed-out person who wants to answer a post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to answer this post. It opens again after you sign in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión para responder a esta publicación. Se abrirá de nuevo cuando lo hagas."
+          }
+        }
+      }
+    },
+    "offers.statusAccepted" : {
+      "comment" : "State of an offer or ask.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepted"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptada"
+          }
+        }
+      }
+    },
+    "offers.statusCancelled" : {
+      "comment" : "State of an offer or ask.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed without an agreement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrada sin acuerdo"
+          }
+        }
+      }
+    },
+    "offers.statusDeclined" : {
+      "comment" : "State of an offer or ask.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Declined"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazada"
+          }
+        }
+      }
+    },
+    "offers.statusExpired" : {
+      "comment" : "State of an offer or ask.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vencida"
+          }
+        }
+      }
+    },
+    "offers.statusPending" : {
+      "comment" : "State of an offer or ask.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for an answer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando respuesta"
+          }
+        }
+      }
+    },
+    "offers.suggest" : {
+      "comment" : "Button that looks for suggestions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find suggestions"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar sugerencias"
+          }
+        }
+      }
+    },
+    "offers.suggested" : {
+      "comment" : "Heading over suggested helpers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested helpers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personas que podrían ayudar"
+          }
+        }
+      }
+    },
+    "offers.suggestedCount %lld" : {
+      "comment" : "How many suggestions came back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld suggestion"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld suggestions"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld sugerencias"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld sugerencia"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld sugerencias"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "offers.suggestedHelp" : {
+      "comment" : "What suggestions use, and that nobody is assigned or scored.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggestions use category, approximate distance, availability, language, accessibility and active verification. They are only suggestions: Patchwork never assigns anyone automatically or gives people a reputation score."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las sugerencias usan categoría, distancia aproximada, disponibilidad, idioma, accesibilidad y verificación activa. Son solo sugerencias: Patchwork nunca asigna a nadie automáticamente ni da a las personas una puntuación de reputación."
+          }
+        }
+      }
+    },
+    "offers.suggestedNone" : {
+      "comment" : "No suggestion matches.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No suggestions match this right now. Your request stays open, and anyone eligible can still offer help."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna sugerencia coincide por ahora. Tu solicitud sigue abierta y cualquier persona que cumpla los requisitos puede ofrecer ayuda."
+          }
+        }
+      }
+    },
+    "offers.suggestionOther %lld" : {
+      "comment" : "A suggestion of a kind the app does not know. The argument is its number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggestion %1$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sugerencia %1$lld"
+          }
+        }
+      }
+    },
+    "offers.title" : {
+      "comment" : "Screen with offers and asks, and the row that opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offers and asks"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ofertas y pedidos"
+          }
+        }
+      }
+    },
+    "offers.unconfirmed" : {
+      "comment" : "No answer came for a change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm that change, so it may or may not have gone through. Refresh and check what is shown here before you try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó ese cambio, así que puede haberse hecho o no. Actualiza y revisa lo que aparece aquí antes de intentarlo de nuevo."
+          }
+        }
+      }
+    },
+    "offers.unknownPost" : {
+      "comment" : "The post has a kind or state the app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app cannot tell whether this post can be answered. Update the app or use the website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la aplicación no puede saber si se puede responder a esta publicación. Actualiza la aplicación o usa el sitio web."
+          }
+        }
+      }
+    },
+    "offers.volunteer %lld" : {
+      "comment" : "Stands for a volunteer's name. The argument is a number in the list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volunteer %1$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Persona voluntaria %1$lld"
+          }
+        }
+      }
+    },
+    "offers.waiting %lld" : {
+      "comment" : "Answers waiting on one post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld is waiting for your answer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld are waiting for your answer"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld esperan tu respuesta"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld espera tu respuesta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld esperan tu respuesta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "offers.waitingNone" : {
+      "comment" : "No answer waits on this post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is waiting for your answer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada espera tu respuesta."
+          }
+        }
+      }
+    },
+    "offers.withdraw" : {
+      "comment" : "Button that takes an offer back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel offer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar oferta"
+          }
+        }
+      }
+    },
+    "offers.withdrawAsk" : {
+      "comment" : "Button that takes an ask back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw ask"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirar pedido"
+          }
+        }
+      }
+    },
+    "offers.withdrawn" : {
+      "comment" : "The member's answer was taken back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdrawn. The other person can no longer accept it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirada. La otra persona ya no puede aceptarla."
+          }
+        }
+      }
+    },
+    "offers.yourAnswer" : {
+      "comment" : "Heading over the member's answer to a post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu respuesta"
+          }
+        }
+      }
+    },
+    "offers.yourOffer" : {
+      "comment" : "Stands for a post whose title is not known.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your offer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu oferta"
+          }
+        }
+      }
+    },
+    "offers.yourRequest" : {
+      "comment" : "Stands for a post whose title is not known.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu solicitud"
           }
         }
       }
