@@ -128,7 +128,7 @@ class GroupChatJourneyTest {
                     path.startsWith("/api/chat/") -> chat(request)
                     path == "/api/groups" -> json(groups)
                     path == "/api/groups/join-requests" -> json(requests)
-                    path == "/api/coordination/mine" -> json(fixture("inbox-mine"))
+                    path == "/api/coordination/mine" -> json(JSONObject("""{"offers":[],"connections":[]}"""))
                     path.startsWith("/api/inbox") -> json(fixture("inbox").apply {
                         getJSONArray("items").getJSONObject(1).put("type", "chat").put("title", "New message")
                             .put("actionUrl", "/chat?conversation=${entry.first}")
