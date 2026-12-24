@@ -32,6 +32,9 @@ final class FixtureServer {
     /// Answers a feature's own requests from the signed-in member. Set it before `start`.
     var feature: ((_ method: String, _ path: String, _ body: [String: Any]) -> (Int, [String: Any])?)?
 
+    /// The fixture that the public reads answer with. Set it before `start`.
+    var listingFixture = "listing-detail"
+
     /// Signs in without the policy questions, for journeys that are about something else.
     func skipConsent() { queue.sync { consented = true } }
 
@@ -195,7 +198,7 @@ final class FixtureServer {
             return (200, ["tokenType": "Bearer", "sessionToken": session!.token, "expiresAt": session!.expiresAt])
         case ("GET", "/query/directory"), ("GET", "/query/directory-resource"):
             if bearer != nil { problems.append("a public read carried a session") }
-            return (200, Self.fixture("listing-detail"))
+            return (200, Self.fixture(listingFixture))
         default:
             guard let session, bearer == "Bearer \(session.token)" else { return refusal(401, "SESSION_EXPIRED") }
             return memberAnswer(request, expiresAt: session.expiresAt)

@@ -55,7 +55,16 @@ and phone, from the approved claim or the listing's page (#477). The editor
 covers the tabs, so only its own button leaves it, and it asks first. A save
 says when the listing was last changed: the server refuses one that is out of
 date, and the editor keeps the text and shows what is published. What is typed
-is not stored or sent later. A listing's service details are edited on the web.
+is not stored or sent later.
+
+The same editor has the listing's services (#489): their details, requirements,
+and weekly, overnight and closed hours in the service's own time zone, with
+reconfirming and a preview drawn by the public listing's own views. Only what
+the steward changed is written again, so whatever the app cannot read is sent
+back as published, and a profile it cannot keep whole is not offered for
+editing. A problem in the list leads to its entry, removing an entry that has
+text asks first, and after a conflict each service that both sides changed is
+taken whole from one of them.
 
 Browse reads the public API without a session (#260): requests, offers,
 resources, volunteers and organizations, with search, ZIP or county, category,

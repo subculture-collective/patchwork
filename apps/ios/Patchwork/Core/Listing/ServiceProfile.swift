@@ -78,7 +78,7 @@ struct HoursFact: Equatable {
     let evidence: ServiceEvidence
 }
 
-enum ServiceQuestion: String {
+enum ServiceQuestion: String, CaseIterable {
     case ageYears, householdSize, annualIncome, state, veteran, pregnantOrPostpartum
 
     enum Kind { case number, state, yesNo }

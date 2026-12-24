@@ -87,7 +87,7 @@ final class ListingEditorJourneyTests: XCTestCase {
 
 /// One approved claim on the listing that the fixture server publishes, and the answers to saves of it. After
 /// the app starts, it is only used on the server's own queue.
-private final class ListingSaves {
+final class ListingSaves {
     var answers: [(Int, [String: Any])] = []
 
     func answer(_ method: String, _ path: String) -> (Int, [String: Any])? {

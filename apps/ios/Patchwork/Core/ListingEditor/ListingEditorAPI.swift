@@ -41,13 +41,26 @@ enum ListingProblem { case missing, tooLong, notALink }
 
 typealias ListingDetails = [ListingField: String]
 
+/// A listing's service details as published.
+struct PublishedServices: Equatable {
+    /// The provider's own profile, which a save replaces.
+    var profile: PublishedValue?
+    /// The copy a reviewer made from the provider's website, shown until the provider has its own.
+    var reviewed: PublishedValue?
+    var revision = 0
+    var sourceURL: String?
+    /// The form's starting point. Nil when this app cannot edit the profile without losing some of it.
+    var draft: ServicesDraft? { ServicesDraft(published: profile) }
+}
+
 /// A listing as published at `updatedAt`, which a save has to quote.
 struct ListingVersion: Equatable {
     let updatedAt: String
     let details: ListingDetails
+    var services = PublishedServices()
 }
 
-/// What a save sends. It names no service details, so the server keeps them as they are.
+/// What a save sends. Without service details the server keeps them as they are.
 struct ListingEdit: Encodable, Equatable {
     struct Contact: Encodable, Equatable {
         let url: String
@@ -56,6 +69,9 @@ struct ListingEdit: Encodable, Equatable {
 
     let resourceUri, expectedUpdatedAt, name, openHours, eligibilityNotes: String
     let contact: Contact
+    var serviceProfile: PublishedValue?
+    var serviceProfileRevision: Int?
+    var reconfirmServiceIds: [String]?
 
     init(uri: String, updatedAt: String, details: ListingDetails) {
         func value(_ field: ListingField) -> String { ListingField.trimmed(details[field] ?? "") }
@@ -80,10 +96,14 @@ struct ListingEditorAPI {
 
     private struct Read: Decodable {
         struct Contact: Decodable { let url, phone: String? }
+        struct Source: Decodable { let sourceUrl: String? }
         struct Row: Decodable {
             let uri, name, updatedAt: String
             let openHours, eligibilityNotes: String?
             let contact: Contact?
+            let serviceProfile, reviewedServiceProfile: PublishedValue?
+            let serviceProfileRevision: Int?
+            let publicListing: Source?
         }
         let results: [Row]
     }
@@ -97,7 +117,10 @@ struct ListingEditorAPI {
         }
         return ListingVersion(updatedAt: row.updatedAt, details: [
             .name: row.name, .hours: row.openHours ?? "", .requirements: row.eligibilityNotes ?? "",
-            .website: row.contact?.url ?? "", .phone: row.contact?.phone ?? ""])
+            .website: row.contact?.url ?? "", .phone: row.contact?.phone ?? ""],
+            services: PublishedServices(
+                profile: row.serviceProfile, reviewed: row.reviewedServiceProfile,
+                revision: row.serviceProfileRevision ?? 0, sourceURL: row.publicListing?.sourceUrl))
     }
 
     func save(_ edit: ListingEdit, key: String) async throws {

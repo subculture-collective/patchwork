@@ -148,7 +148,7 @@ struct ServiceWording {
         return lines.joined(separator: "\n")
     }
 
-    private func label(_ key: ServiceFactKey) -> String {
+    func label(_ key: ServiceFactKey) -> String {
         let copy: String.LocalizationValue = switch key {
         case .delivery: "services.fieldDelivery"
         case .serviceArea: "services.fieldServiceArea"
@@ -163,7 +163,7 @@ struct ServiceWording {
     }
 
     /// The fixed words of delivery and appointments. Everything else is the publisher's own text.
-    private func word(_ value: String, for key: ServiceFactKey) -> String {
+    func word(_ value: String, for key: ServiceFactKey) -> String {
         guard key == .delivery || key == .appointment else { return value }
         let copy: String.LocalizationValue? = switch value {
         case "in-person": "services.valueInPerson"

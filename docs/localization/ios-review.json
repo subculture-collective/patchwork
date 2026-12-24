@@ -1,5 +1,5 @@
 {
-  "provenance": "shell.* from #249; discovery.resultCount from the #254 web seed; the other discovery.*, category.* and status.* copy for #260, following the Android app; settings.*, account.title, auth.*, consent.* and member.* match the Android app, except auth.waiting and auth.deactivated, which are iOS copy for #257. posting.* and posts.* for #262 and #265 match the Android app, except posting.requestAbout, offerAbout, nothingMissing, kept, unreadable, retry and deleteFailed, which are iOS copy. listing.* is for #463, filters.* for #475, groups.* for #269, and profile.* and preferences.* for #264. listingEditor.* is for #477 and matches the Android app, except listingEditor.updatedDiffers and unconfirmed, which are iOS copy. The implementing agent reviewed the Spanish; an independent linguistic review is part of #308.",
+  "provenance": "shell.* from #249; discovery.resultCount from the #254 web seed; the other discovery.*, category.* and status.* copy for #260, following the Android app; settings.*, account.title, auth.*, consent.* and member.* match the Android app, except auth.waiting and auth.deactivated, which are iOS copy for #257. posting.* and posts.* for #262 and #265 match the Android app, except posting.requestAbout, offerAbout, nothingMissing, kept, unreadable, retry and deleteFailed, which are iOS copy. listing.* is for #463, filters.* for #475, groups.* for #269, and profile.* and preferences.* for #264. listingEditor.* is for #477 and matches the Android app, except listingEditor.updatedDiffers and unconfirmed, which are iOS copy. The implementing agent reviewed the Spanish; an independent linguistic review is part of #308. serviceEditor.* is for #489 and matches the Android app, except rowName, weeklyNumber, day, date, removeWeekly, removeOpening and removeConfirm, which are iOS copy.",
   "resources": {
     "en": {
       "CFBundleDisplayName": {
@@ -4025,6 +4025,318 @@
       "saved.unknownFilter %@": {
         "source": "de6b1fc59a3821c16a4ceda0bd2caf0b8252eb1b06ff3550d1543ff6074aa3ce",
         "translation": "de6b1fc59a3821c16a4ceda0bd2caf0b8252eb1b06ff3550d1543ff6074aa3ce"
+      },
+      "serviceEditor.addDate": {
+        "source": "155f4290e1d74db76623d1e4f6c646a83e670ae5f5ed6d87df4a3b27ad5378ed",
+        "translation": "155f4290e1d74db76623d1e4f6c646a83e670ae5f5ed6d87df4a3b27ad5378ed"
+      },
+      "serviceEditor.addHours": {
+        "source": "a464ebceefee1cca85590ff618175ff97f735fc0f8399e3ec19fcb085fa75005",
+        "translation": "a464ebceefee1cca85590ff618175ff97f735fc0f8399e3ec19fcb085fa75005"
+      },
+      "serviceEditor.addOpening %@": {
+        "source": "91297bfa318217e388489807b00042f1ca02016acccc1f8bccfb529e2b39df41",
+        "translation": "91297bfa318217e388489807b00042f1ca02016acccc1f8bccfb529e2b39df41"
+      },
+      "serviceEditor.addRule": {
+        "source": "6cd8ffff708e63e4ddf4d1b3f6c4dd091d458c7e5a5761ff1186f2ba390fda01",
+        "translation": "6cd8ffff708e63e4ddf4d1b3f6c4dd091d458c7e5a5761ff1186f2ba390fda01"
+      },
+      "serviceEditor.addService": {
+        "source": "4fa2227f3687ed51461e46cf0a01b64cd2541a28073a0e86a338a287b1f648ee",
+        "translation": "4fa2227f3687ed51461e46cf0a01b64cd2541a28073a0e86a338a287b1f648ee"
+      },
+      "serviceEditor.addWeekly": {
+        "source": "9bbf55690024d6196ed1ff328b7e0381713c7cfe541d2f17800dd097351fe401",
+        "translation": "9bbf55690024d6196ed1ff328b7e0381713c7cfe541d2f17800dd097351fe401"
+      },
+      "serviceEditor.application": {
+        "source": "ea7cccaa19f62e4d73454cc176e9d72bf0af0d6d2410798df5684d5080c07bd8",
+        "translation": "ea7cccaa19f62e4d73454cc176e9d72bf0af0d6d2410798df5684d5080c07bd8"
+      },
+      "serviceEditor.atLeast": {
+        "source": "64a76c6d4a989733559fc0ce6d99ceee360be7e8a51989c4996d732df0ae8d09",
+        "translation": "64a76c6d4a989733559fc0ce6d99ceee360be7e8a51989c4996d732df0ae8d09"
+      },
+      "serviceEditor.atMost": {
+        "source": "60cd7e1fd3ecdaa2f0fcedb0da8532cea312d69d280aae8fd445cad9b1213944",
+        "translation": "60cd7e1fd3ecdaa2f0fcedb0da8532cea312d69d280aae8fd445cad9b1213944"
+      },
+      "serviceEditor.attention": {
+        "source": "80552dfb0d24d8a27ac2ee17bca24a9fca2d3ae52cf47a7d0bf70bdfd808f0fa",
+        "translation": "80552dfb0d24d8a27ac2ee17bca24a9fca2d3ae52cf47a7d0bf70bdfd808f0fa"
+      },
+      "serviceEditor.backwards": {
+        "source": "a4b721ef5a8108c0c82de8aaafa4d513f778ff0e9dd509f4446fd495735c943d",
+        "translation": "a4b721ef5a8108c0c82de8aaafa4d513f778ff0e9dd509f4446fd495735c943d"
+      },
+      "serviceEditor.badDate": {
+        "source": "52692c0dcff0397d86e22a1ec5ba2915cc367067593091b9b36706c4dd5fcb81",
+        "translation": "52692c0dcff0397d86e22a1ec5ba2915cc367067593091b9b36706c4dd5fcb81"
+      },
+      "serviceEditor.badTime": {
+        "source": "321f2bdc82687e6e0b66ad0c45582f008f49331a3c5552958d7cbc86fc1e9f4f",
+        "translation": "321f2bdc82687e6e0b66ad0c45582f008f49331a3c5552958d7cbc86fc1e9f4f"
+      },
+      "serviceEditor.badTimezone": {
+        "source": "cf3766780f2efb1ee0772ccf938fcd7e38665065d732a02c00dcf74baf078f8a",
+        "translation": "cf3766780f2efb1ee0772ccf938fcd7e38665065d732a02c00dcf74baf078f8a"
+      },
+      "serviceEditor.clashHelp": {
+        "source": "60fe89c812d0b58b20d80f975099a4d9208901c4e50ff838d28b5bf9c8a1c748",
+        "translation": "60fe89c812d0b58b20d80f975099a4d9208901c4e50ff838d28b5bf9c8a1c748"
+      },
+      "serviceEditor.clearHours": {
+        "source": "50508b9005b3a6b8c1ebd8e1c115c368502b954ce18f64e601b6eb1edf7293eb",
+        "translation": "50508b9005b3a6b8c1ebd8e1c115c368502b954ce18f64e601b6eb1edf7293eb"
+      },
+      "serviceEditor.closedOn": {
+        "source": "8e08ce24e07591700bf6d59605635d56255125476ea472c66b148ecd1f85520d",
+        "translation": "8e08ce24e07591700bf6d59605635d56255125476ea472c66b148ecd1f85520d"
+      },
+      "serviceEditor.closes %@": {
+        "source": "3791e6d534ff34695933c46b73208a6c414ef99ed7b999bc5dc321c3303e4ffa",
+        "translation": "3791e6d534ff34695933c46b73208a6c414ef99ed7b999bc5dc321c3303e4ffa"
+      },
+      "serviceEditor.conflictServices": {
+        "source": "895cf606d98b8e30d3430407649092dd387bd3b2ab5dc892509378c86ae4852e",
+        "translation": "895cf606d98b8e30d3430407649092dd387bd3b2ab5dc892509378c86ae4852e"
+      },
+      "serviceEditor.conflictTheirs": {
+        "source": "754b97e6864b2bfb6625051e23b59d7e58e8fd699e7fba8bb439d6dc6d3884d6",
+        "translation": "754b97e6864b2bfb6625051e23b59d7e58e8fd699e7fba8bb439d6dc6d3884d6"
+      },
+      "serviceEditor.conflictUnreadable": {
+        "source": "e52ca8e8aec150456d9f22d06acd2e034e53dbbbac5dad335da94d3a2442abb9",
+        "translation": "e52ca8e8aec150456d9f22d06acd2e034e53dbbbac5dad335da94d3a2442abb9"
+      },
+      "serviceEditor.date %@": {
+        "source": "e16497931003035eeeb471c3bca4af439f9f79fcb807c4a578563d41e2e69234",
+        "translation": "e16497931003035eeeb471c3bca4af439f9f79fcb807c4a578563d41e2e69234"
+      },
+      "serviceEditor.dateHelp": {
+        "source": "666f36d568e22275fd401f61fbb7937c868319af2c5c24102dd78798763e1543",
+        "translation": "666f36d568e22275fd401f61fbb7937c868319af2c5c24102dd78798763e1543"
+      },
+      "serviceEditor.dateNumber %lld": {
+        "source": "c61995691c02375edb366311978fcfed5708da40103d2cd89395ddd46e195fca",
+        "translation": "c61995691c02375edb366311978fcfed5708da40103d2cd89395ddd46e195fca"
+      },
+      "serviceEditor.day %@": {
+        "source": "6c8f6bc66ce9510554788d401687e75f5c3f2fdf9cdb574010ec253eed3d7c29",
+        "translation": "6c8f6bc66ce9510554788d401687e75f5c3f2fdf9cdb574010ec253eed3d7c29"
+      },
+      "serviceEditor.description %lld": {
+        "source": "222e306fd8984088bd7e6e963f4be98fde98324ae7972ff906955243ece531ee",
+        "translation": "222e306fd8984088bd7e6e963f4be98fde98324ae7972ff906955243ece531ee"
+      },
+      "serviceEditor.equals": {
+        "source": "2120648afbca50407c4c4b36dc24b422616e15169f676328513b08915f1bb432",
+        "translation": "2120648afbca50407c4c4b36dc24b422616e15169f676328513b08915f1bb432"
+      },
+      "serviceEditor.hours": {
+        "source": "31112b6ab5e39ed62b46aa9e10b87c97f00147b3751ca968b19da380bfad500f",
+        "translation": "31112b6ab5e39ed62b46aa9e10b87c97f00147b3751ca968b19da380bfad500f"
+      },
+      "serviceEditor.keepMine %@": {
+        "source": "63217261906cf653120cdd97da141cceafc2dc575bb0fbfd9179c1486c169958",
+        "translation": "63217261906cf653120cdd97da141cceafc2dc575bb0fbfd9179c1486c169958"
+      },
+      "serviceEditor.kept": {
+        "source": "5a4080549e85322714fc7b32eba3e65baf817f313d98d0ecad7194dd233a1ce6",
+        "translation": "5a4080549e85322714fc7b32eba3e65baf817f313d98d0ecad7194dd233a1ce6"
+      },
+      "serviceEditor.lineTooLong %lld": {
+        "source": "79dd991f1e5c626a73d4a5192415fa30ac115316b26d0ca5d487f033a1c8afa1",
+        "translation": "79dd991f1e5c626a73d4a5192415fa30ac115316b26d0ca5d487f033a1c8afa1"
+      },
+      "serviceEditor.lines": {
+        "source": "18e6dd87f046b918560d826aa4c51e75eb74a940046c8fdb7f48361f991982bc",
+        "translation": "18e6dd87f046b918560d826aa4c51e75eb74a940046c8fdb7f48361f991982bc"
+      },
+      "serviceEditor.name": {
+        "source": "9b41d63a33aece23b22ccc94c522ac5362ae32f26f36de721f277e36ecb4022b",
+        "translation": "9b41d63a33aece23b22ccc94c522ac5362ae32f26f36de721f277e36ecb4022b"
+      },
+      "serviceEditor.newService": {
+        "source": "44d5a1ce1b861c099b7ed4afafccb2a4746499d8827c99fbbb8bc34576b6a5d4",
+        "translation": "44d5a1ce1b861c099b7ed4afafccb2a4746499d8827c99fbbb8bc34576b6a5d4"
+      },
+      "serviceEditor.noReconfirm": {
+        "source": "df91349817ab720dd2ec99b63b18fb9582e4f81a5d5ce4037c96b857f080f59b",
+        "translation": "df91349817ab720dd2ec99b63b18fb9582e4f81a5d5ce4037c96b857f080f59b"
+      },
+      "serviceEditor.nothing": {
+        "source": "f66faa920d151e2a91ccaa2643b022949f89fa9d17c80c6cd2add34aac6d4dd1",
+        "translation": "f66faa920d151e2a91ccaa2643b022949f89fa9d17c80c6cd2add34aac6d4dd1"
+      },
+      "serviceEditor.opening %lld %@": {
+        "source": "095c86ab791e9e3473205819674e92d6719d1b72762711af3f75cd434c298737",
+        "translation": "095c86ab791e9e3473205819674e92d6719d1b72762711af3f75cd434c298737"
+      },
+      "serviceEditor.opens %@": {
+        "source": "db2346f83020782a356211aee5ff39382050a8ae02dac35bf01aac2e8c21920e",
+        "translation": "db2346f83020782a356211aee5ff39382050a8ae02dac35bf01aac2e8c21920e"
+      },
+      "serviceEditor.operator %lld": {
+        "source": "bb41c4b2a608e311f00f21695785267743d90b12e27145aec4390f8362acaeb6",
+        "translation": "bb41c4b2a608e311f00f21695785267743d90b12e27145aec4390f8362acaeb6"
+      },
+      "serviceEditor.organization": {
+        "source": "ee514bd72567bccccd9d67d19936353750aacbb2168fad4bcb3fad0dafa805d8",
+        "translation": "ee514bd72567bccccd9d67d19936353750aacbb2168fad4bcb3fad0dafa805d8"
+      },
+      "serviceEditor.overnight": {
+        "source": "f398c9ba50757a6bdeb12e99fb1b291901f8176de8f9a0503d6e2009b3a6a92e",
+        "translation": "f398c9ba50757a6bdeb12e99fb1b291901f8176de8f9a0503d6e2009b3a6a92e"
+      },
+      "serviceEditor.preview": {
+        "source": "60eb090efd0a26861a16d4175fa7dc36cf7498378c699c6c8cc0b8e4c66efd27",
+        "translation": "60eb090efd0a26861a16d4175fa7dc36cf7498378c699c6c8cc0b8e4c66efd27"
+      },
+      "serviceEditor.previewFix": {
+        "source": "e8597dbe61d1de7789e8026787630f88d74b628c378737d8ea95ab1f174a3b43",
+        "translation": "e8597dbe61d1de7789e8026787630f88d74b628c378737d8ea95ab1f174a3b43"
+      },
+      "serviceEditor.previewNone": {
+        "source": "3e8df7ef47b5407ae6d252edda7c3a23caba32990fa49f5104472502955ca49a",
+        "translation": "3e8df7ef47b5407ae6d252edda7c3a23caba32990fa49f5104472502955ca49a"
+      },
+      "serviceEditor.previewNote": {
+        "source": "8a7a2bcb13109e08f0e98881b6e77a758371879a3fe5ed209eb01f8af38130e2",
+        "translation": "8a7a2bcb13109e08f0e98881b6e77a758371879a3fe5ed209eb01f8af38130e2"
+      },
+      "serviceEditor.problems": {
+        "source": "21a1ff7593f82282154d1dcb01e68c54de50886c8e8e4d786eb77a46b9b89a82",
+        "translation": "21a1ff7593f82282154d1dcb01e68c54de50886c8e8e4d786eb77a46b9b89a82"
+      },
+      "serviceEditor.question %lld": {
+        "source": "c12e815f1d3d77ed1be1d8ed6f0f20bfc29fd2d20d407c856bf06fbd74c6bc21",
+        "translation": "c12e815f1d3d77ed1be1d8ed6f0f20bfc29fd2d20d407c856bf06fbd74c6bc21"
+      },
+      "serviceEditor.reconfirm": {
+        "source": "3665a1fc7cc71447bef01afd369905bc9fbc1a661322f1da94c26b8fde9220ff",
+        "translation": "3665a1fc7cc71447bef01afd369905bc9fbc1a661322f1da94c26b8fde9220ff"
+      },
+      "serviceEditor.reloadServices": {
+        "source": "d5dcb46551f76b0efee4a78471f6696923b7cf8e1286f93a641a38d6bc729e21",
+        "translation": "d5dcb46551f76b0efee4a78471f6696923b7cf8e1286f93a641a38d6bc729e21"
+      },
+      "serviceEditor.removeBody": {
+        "source": "e74b5faa775283219bba5966f3aef37f16fb778faa27a286836981ab6a9fda02",
+        "translation": "e74b5faa775283219bba5966f3aef37f16fb778faa27a286836981ab6a9fda02"
+      },
+      "serviceEditor.removeClosure %@": {
+        "source": "3aa85a2b4c1550a71b3c7bb59daf3f76cad4ef25d2d91a63d1d91edb848bd8ff",
+        "translation": "3aa85a2b4c1550a71b3c7bb59daf3f76cad4ef25d2d91a63d1d91edb848bd8ff"
+      },
+      "serviceEditor.removeConfirm": {
+        "source": "65882744ae4aa95121273d2fc927aa580330e44ee8575b40e0bba0cb23441abf",
+        "translation": "65882744ae4aa95121273d2fc927aa580330e44ee8575b40e0bba0cb23441abf"
+      },
+      "serviceEditor.removeOpening %@": {
+        "source": "c5b6eda8ead2cb5271865258913754d79972a5e5f26a9dc3dea5d29acc3b3a53",
+        "translation": "c5b6eda8ead2cb5271865258913754d79972a5e5f26a9dc3dea5d29acc3b3a53"
+      },
+      "serviceEditor.removeRule %lld": {
+        "source": "0c0cff2e79909dc49605676303428b04ab56282254aa841730da48058140cb4f",
+        "translation": "0c0cff2e79909dc49605676303428b04ab56282254aa841730da48058140cb4f"
+      },
+      "serviceEditor.removeService %@": {
+        "source": "f63bf35c0269f267aeff918a19bd64f5e4fa130c0097b0dc65e337236c33ddc3",
+        "translation": "f63bf35c0269f267aeff918a19bd64f5e4fa130c0097b0dc65e337236c33ddc3"
+      },
+      "serviceEditor.removeSpecial %@": {
+        "source": "949bb9e7e88f7cdd76f7a55655b36f073b7b5dac589ff960978dbf88d6c61b43",
+        "translation": "949bb9e7e88f7cdd76f7a55655b36f073b7b5dac589ff960978dbf88d6c61b43"
+      },
+      "serviceEditor.removeTitle %@": {
+        "source": "a90c84f39d712cd5041d3996dee6b7ebb45101e1fcedd191e773ff6f6633c715",
+        "translation": "a90c84f39d712cd5041d3996dee6b7ebb45101e1fcedd191e773ff6f6633c715"
+      },
+      "serviceEditor.removeWeekly %@": {
+        "source": "2d7a979a2aaec014a6b91ee7ed98fee5f6547002ed2098e9dc67d06866313d26",
+        "translation": "2d7a979a2aaec014a6b91ee7ed98fee5f6547002ed2098e9dc67d06866313d26"
+      },
+      "serviceEditor.removed": {
+        "source": "d4d07ceacb09f09f7167f14eed4d248d4ea3189dd5e7cbfdb7fdbaf94f5f5f71",
+        "translation": "d4d07ceacb09f09f7167f14eed4d248d4ea3189dd5e7cbfdb7fdbaf94f5f5f71"
+      },
+      "serviceEditor.replacesWebsite": {
+        "source": "d249d61cbb56b85549ef05ea7bd7d16e9617278409adb2b4ba9b7bc81f787c69",
+        "translation": "d249d61cbb56b85549ef05ea7bd7d16e9617278409adb2b4ba9b7bc81f787c69"
+      },
+      "serviceEditor.requirementNumber %lld": {
+        "source": "90ba9d28e68f025c2b4dcc26138b046865ecc28f1844dbaed29260a6b5a6c952",
+        "translation": "90ba9d28e68f025c2b4dcc26138b046865ecc28f1844dbaed29260a6b5a6c952"
+      },
+      "serviceEditor.requirements": {
+        "source": "dcb0a2b5cabf380c7872cbb028289d5ecd9137d647fb81f468425bbd10db3f4a",
+        "translation": "dcb0a2b5cabf380c7872cbb028289d5ecd9137d647fb81f468425bbd10db3f4a"
+      },
+      "serviceEditor.rowName %@ %lld": {
+        "source": "71954a4caf19e6ff447a84db49285204c23000d933424de4b5b02cf0d200f101",
+        "translation": "71954a4caf19e6ff447a84db49285204c23000d933424de4b5b02cf0d200f101"
+      },
+      "serviceEditor.rulesHelp": {
+        "source": "0981d10ba79af9d781d7cb884479b7402af538ae867a6d57df54b553baf483df",
+        "translation": "0981d10ba79af9d781d7cb884479b7402af538ae867a6d57df54b553baf483df"
+      },
+      "serviceEditor.sameDate": {
+        "source": "093f30b9f760647de9637aea7ed62db195ee3e008fe9bc65e0d8a2c476963e8b",
+        "translation": "093f30b9f760647de9637aea7ed62db195ee3e008fe9bc65e0d8a2c476963e8b"
+      },
+      "serviceEditor.sameTime": {
+        "source": "bcf08fe91c814dba02da26dd0c33dd25015faf605900bc18be56c77f589add7e",
+        "translation": "bcf08fe91c814dba02da26dd0c33dd25015faf605900bc18be56c77f589add7e"
+      },
+      "serviceEditor.sourceNotice": {
+        "source": "5bac337f6183b86f4279f42497e3f4488e8de3ea70a5b6adcd32523d4529c93e",
+        "translation": "5bac337f6183b86f4279f42497e3f4488e8de3ea70a5b6adcd32523d4529c93e"
+      },
+      "serviceEditor.specialOn": {
+        "source": "916d1fa442e2c4ae5f81beb4705153a320a8fac6e0fde14397266d542aa68c72",
+        "translation": "916d1fa442e2c4ae5f81beb4705153a320a8fac6e0fde14397266d542aa68c72"
+      },
+      "serviceEditor.timeHelp": {
+        "source": "8f776b1cc57c95e7e4fb2724057760bcae2f43c16f7e38d6f5c2f2ffa54f3fe8",
+        "translation": "8f776b1cc57c95e7e4fb2724057760bcae2f43c16f7e38d6f5c2f2ffa54f3fe8"
+      },
+      "serviceEditor.timezone": {
+        "source": "6f4a482f6a4f0980e3955cdc8b381af8a7b33628f4f3b90eb47e96e8f5ad5b70",
+        "translation": "6f4a482f6a4f0980e3955cdc8b381af8a7b33628f4f3b90eb47e96e8f5ad5b70"
+      },
+      "serviceEditor.timezoneHelp": {
+        "source": "8a38659dc890f18a1683ee35fe4bef0573933cd68ba3a7ff522e7512e9b8fa7c",
+        "translation": "8a38659dc890f18a1683ee35fe4bef0573933cd68ba3a7ff522e7512e9b8fa7c"
+      },
+      "serviceEditor.tooManyLines %lld": {
+        "source": "5ae07091620acda58a0b5d4961a7e5f8daf8248a3f67ac39b44b2d620d8ceea7",
+        "translation": "5ae07091620acda58a0b5d4961a7e5f8daf8248a3f67ac39b44b2d620d8ceea7"
+      },
+      "serviceEditor.uneditable": {
+        "source": "2cc966b084a448f5a45e9fcdb9ec265408041d89db9ee4308e9f795e8f4eb764",
+        "translation": "2cc966b084a448f5a45e9fcdb9ec265408041d89db9ee4308e9f795e8f4eb764"
+      },
+      "serviceEditor.unknown": {
+        "source": "8ba09db9a361c88acffd7b0fe2f7607fdb71bc41ad69586e6b018f89da1c6594",
+        "translation": "8ba09db9a361c88acffd7b0fe2f7607fdb71bc41ad69586e6b018f89da1c6594"
+      },
+      "serviceEditor.usePublished %@": {
+        "source": "3bdb001ed06852fe5f2e7c17a2124c6c847f0469ef48f9ebcf6387476a659e74",
+        "translation": "3bdb001ed06852fe5f2e7c17a2124c6c847f0469ef48f9ebcf6387476a659e74"
+      },
+      "serviceEditor.value %lld": {
+        "source": "7d83e7eb7944cf1025c37842283b65b5fded11af4de20d36896ca4c6998fd255",
+        "translation": "7d83e7eb7944cf1025c37842283b65b5fded11af4de20d36896ca4c6998fd255"
+      },
+      "serviceEditor.weeklyNumber %lld": {
+        "source": "a68b54673b19ca7cf85032d092328398d8b45c54369522622a2e01265348582a",
+        "translation": "a68b54673b19ca7cf85032d092328398d8b45c54369522622a2e01265348582a"
+      },
+      "serviceEditor.willConfirm": {
+        "source": "11cf1b0470f618aa83020c6383749509a5b30448df2f93b086656de4d05266f5",
+        "translation": "11cf1b0470f618aa83020c6383749509a5b30448df2f93b086656de4d05266f5"
       },
       "services.apply": {
         "source": "b7ce8f658ff64a2c28958dede7ad55d2ac5be511dae0914e2f85861d7336e5f1",
@@ -8967,6 +9279,318 @@
       "saved.unknownFilter %@": {
         "source": "de6b1fc59a3821c16a4ceda0bd2caf0b8252eb1b06ff3550d1543ff6074aa3ce",
         "translation": "25b28410b65d83204383e5ee592d68375250706a1fde8feb5ef2036d9cb58a05"
+      },
+      "serviceEditor.addDate": {
+        "source": "155f4290e1d74db76623d1e4f6c646a83e670ae5f5ed6d87df4a3b27ad5378ed",
+        "translation": "8c93cc50b9c420f3258aa24556caa9959c598f89be96acd83ca0c06b604d6c2f"
+      },
+      "serviceEditor.addHours": {
+        "source": "a464ebceefee1cca85590ff618175ff97f735fc0f8399e3ec19fcb085fa75005",
+        "translation": "d775dd077b7a123c224c0802a7c302d6029ebcaa12484a0262205fb3ed864e78"
+      },
+      "serviceEditor.addOpening %@": {
+        "source": "91297bfa318217e388489807b00042f1ca02016acccc1f8bccfb529e2b39df41",
+        "translation": "113566d02cc277a5c61d8b936e223bdb3206bca6ab2fd7c8941185f04eb9b8a7"
+      },
+      "serviceEditor.addRule": {
+        "source": "6cd8ffff708e63e4ddf4d1b3f6c4dd091d458c7e5a5761ff1186f2ba390fda01",
+        "translation": "44c83bee4f7da889c21e0b9a903e5f03061eaa52bee5caadd80a9bcd606eb917"
+      },
+      "serviceEditor.addService": {
+        "source": "4fa2227f3687ed51461e46cf0a01b64cd2541a28073a0e86a338a287b1f648ee",
+        "translation": "5785c50bf05c123a05ee82dc28987d7f876875a02c3b5a80dc4c4f56cef7fd88"
+      },
+      "serviceEditor.addWeekly": {
+        "source": "9bbf55690024d6196ed1ff328b7e0381713c7cfe541d2f17800dd097351fe401",
+        "translation": "3b4373359c3cf18ee5b32be728a934f91132bb7823f43c06be3530deeee1dcc4"
+      },
+      "serviceEditor.application": {
+        "source": "ea7cccaa19f62e4d73454cc176e9d72bf0af0d6d2410798df5684d5080c07bd8",
+        "translation": "918a8fd357dda47bba0c192ac632e93bbd867ef71f8d950ded92f73a96f1f12e"
+      },
+      "serviceEditor.atLeast": {
+        "source": "64a76c6d4a989733559fc0ce6d99ceee360be7e8a51989c4996d732df0ae8d09",
+        "translation": "1543d4b34be90c67566968f564c03997578b8241accd949d9812b84b0bcc1dc1"
+      },
+      "serviceEditor.atMost": {
+        "source": "60cd7e1fd3ecdaa2f0fcedb0da8532cea312d69d280aae8fd445cad9b1213944",
+        "translation": "0624fe221c285ee4104005c4724fa8257e4d30cf26b32bf3ee19e169875a4a81"
+      },
+      "serviceEditor.attention": {
+        "source": "80552dfb0d24d8a27ac2ee17bca24a9fca2d3ae52cf47a7d0bf70bdfd808f0fa",
+        "translation": "097198a02016dc11d22252fa515c90b03ac8236afeab54853c80ac9cf919e86c"
+      },
+      "serviceEditor.backwards": {
+        "source": "a4b721ef5a8108c0c82de8aaafa4d513f778ff0e9dd509f4446fd495735c943d",
+        "translation": "854243b4b8b3c651086967d5de57f428211358edde7dbf0518ba4a4fb9c2be6e"
+      },
+      "serviceEditor.badDate": {
+        "source": "52692c0dcff0397d86e22a1ec5ba2915cc367067593091b9b36706c4dd5fcb81",
+        "translation": "72ed72c1dc74d00bc48e970dda9c6f13efcf6c926ed9b4ab28cf1915ed893264"
+      },
+      "serviceEditor.badTime": {
+        "source": "321f2bdc82687e6e0b66ad0c45582f008f49331a3c5552958d7cbc86fc1e9f4f",
+        "translation": "87865f0d6e566b8d612f23cfa60cd9108b814f867634eda9bd41726ba7a71a0a"
+      },
+      "serviceEditor.badTimezone": {
+        "source": "cf3766780f2efb1ee0772ccf938fcd7e38665065d732a02c00dcf74baf078f8a",
+        "translation": "979ba7ed89f37fade36bb3b196342591c9295d0be8bbbf431f52ed6b549138b1"
+      },
+      "serviceEditor.clashHelp": {
+        "source": "60fe89c812d0b58b20d80f975099a4d9208901c4e50ff838d28b5bf9c8a1c748",
+        "translation": "7f0b36ddfcb5e5641db215de559f8fd63604ebb741c76acfe097e8f990670a7b"
+      },
+      "serviceEditor.clearHours": {
+        "source": "50508b9005b3a6b8c1ebd8e1c115c368502b954ce18f64e601b6eb1edf7293eb",
+        "translation": "dbc9de7e8ad92c22ec948116b0d3c7bf3cb21860ae4f81c70397b1f5ead44d13"
+      },
+      "serviceEditor.closedOn": {
+        "source": "8e08ce24e07591700bf6d59605635d56255125476ea472c66b148ecd1f85520d",
+        "translation": "439bd2c985b7a342d3263c97fc880f7418c3cbb68b953e3f94d946927e7831d1"
+      },
+      "serviceEditor.closes %@": {
+        "source": "3791e6d534ff34695933c46b73208a6c414ef99ed7b999bc5dc321c3303e4ffa",
+        "translation": "df840f6fef3356c4844d5270cbf3f2eec5b944ad2c782904c96af0b8fdcdbae4"
+      },
+      "serviceEditor.conflictServices": {
+        "source": "895cf606d98b8e30d3430407649092dd387bd3b2ab5dc892509378c86ae4852e",
+        "translation": "eeb6e573c37b31ef8e71eb349fc97dbb28b59f266b7541220edc20812aedf3e2"
+      },
+      "serviceEditor.conflictTheirs": {
+        "source": "754b97e6864b2bfb6625051e23b59d7e58e8fd699e7fba8bb439d6dc6d3884d6",
+        "translation": "b9ac7cbc72a61297f657baf42985e6c66705651428b04c4c4bd99bc3d0791127"
+      },
+      "serviceEditor.conflictUnreadable": {
+        "source": "e52ca8e8aec150456d9f22d06acd2e034e53dbbbac5dad335da94d3a2442abb9",
+        "translation": "ee7169955319d1b45f572d14d7007500a723199c5a8f0f960f05f3566aae9f44"
+      },
+      "serviceEditor.date %@": {
+        "source": "e16497931003035eeeb471c3bca4af439f9f79fcb807c4a578563d41e2e69234",
+        "translation": "e0b523de75c07bf0fc9694ac86ba55a99eec242d6cd7d2465d4b00d8b592b656"
+      },
+      "serviceEditor.dateHelp": {
+        "source": "666f36d568e22275fd401f61fbb7937c868319af2c5c24102dd78798763e1543",
+        "translation": "4f5916beac3530f9064aed066f677e02bd6b52334fde9bb0940e526cf5d69b35"
+      },
+      "serviceEditor.dateNumber %lld": {
+        "source": "c61995691c02375edb366311978fcfed5708da40103d2cd89395ddd46e195fca",
+        "translation": "b880a246bfc51297700adb73cfcb1138b695e80ec0b5f0da697783b6b3e5fce2"
+      },
+      "serviceEditor.day %@": {
+        "source": "6c8f6bc66ce9510554788d401687e75f5c3f2fdf9cdb574010ec253eed3d7c29",
+        "translation": "012142a202035499951824aa3b996f261b9d0791fcc87d626bdd9fa2e3918b56"
+      },
+      "serviceEditor.description %lld": {
+        "source": "222e306fd8984088bd7e6e963f4be98fde98324ae7972ff906955243ece531ee",
+        "translation": "67dff74eba77e6338e4cf12b5af14f0259b51ffbbb820e70eb43fe242e542db7"
+      },
+      "serviceEditor.equals": {
+        "source": "2120648afbca50407c4c4b36dc24b422616e15169f676328513b08915f1bb432",
+        "translation": "1d82e7ce70c887dedfb296fa25b807abea1fc1cb4d931690d78317656c2c2258"
+      },
+      "serviceEditor.hours": {
+        "source": "31112b6ab5e39ed62b46aa9e10b87c97f00147b3751ca968b19da380bfad500f",
+        "translation": "a632a0276866819c575c99fc323b91732ec9ef199ec56a6139fb214389097e3e"
+      },
+      "serviceEditor.keepMine %@": {
+        "source": "63217261906cf653120cdd97da141cceafc2dc575bb0fbfd9179c1486c169958",
+        "translation": "a0c99f1a2f6d1416277882da93b50b0a27ea931f342658a2e60dacf26fb2e15b"
+      },
+      "serviceEditor.kept": {
+        "source": "5a4080549e85322714fc7b32eba3e65baf817f313d98d0ecad7194dd233a1ce6",
+        "translation": "fb03ec625c0f28d1a97eb327d022655b6816bf296ce340a84d866e23577aeea8"
+      },
+      "serviceEditor.lineTooLong %lld": {
+        "source": "79dd991f1e5c626a73d4a5192415fa30ac115316b26d0ca5d487f033a1c8afa1",
+        "translation": "f4ed2ad5a0341975392dc65ef4247656dc81d7b4326b6d22e7ceb0ea5f80163f"
+      },
+      "serviceEditor.lines": {
+        "source": "18e6dd87f046b918560d826aa4c51e75eb74a940046c8fdb7f48361f991982bc",
+        "translation": "4ca679dcc6ba9b806cc5d7748bd3ebb9c9a4180dd1c0e9795dcbc7690020aa0d"
+      },
+      "serviceEditor.name": {
+        "source": "9b41d63a33aece23b22ccc94c522ac5362ae32f26f36de721f277e36ecb4022b",
+        "translation": "02dcb6b62f41053801b9c3a93761aca277c784eb8399a80d893aa83f92cc8d14"
+      },
+      "serviceEditor.newService": {
+        "source": "44d5a1ce1b861c099b7ed4afafccb2a4746499d8827c99fbbb8bc34576b6a5d4",
+        "translation": "b5597ddd3711ec086dda604c300e11ba89bb6dbc847ec095a9f1097cf9b68765"
+      },
+      "serviceEditor.noReconfirm": {
+        "source": "df91349817ab720dd2ec99b63b18fb9582e4f81a5d5ce4037c96b857f080f59b",
+        "translation": "e2356515e6e2c833de894e917fe8553bfb1b43fcd39e7919245dab29253b7f2c"
+      },
+      "serviceEditor.nothing": {
+        "source": "f66faa920d151e2a91ccaa2643b022949f89fa9d17c80c6cd2add34aac6d4dd1",
+        "translation": "3f80294a8adb2db081d8ae4ca0b21c9311f21626530e2000984a99f53bfce909"
+      },
+      "serviceEditor.opening %lld %@": {
+        "source": "095c86ab791e9e3473205819674e92d6719d1b72762711af3f75cd434c298737",
+        "translation": "f4cc686e6df632edaed8ce67cc86cdfbfb2784fc9033977c9f45e5481d123978"
+      },
+      "serviceEditor.opens %@": {
+        "source": "db2346f83020782a356211aee5ff39382050a8ae02dac35bf01aac2e8c21920e",
+        "translation": "8e7eb8e0045cbb42258c8b207380b277759caa7bf26a797c151259f1fd9a35a0"
+      },
+      "serviceEditor.operator %lld": {
+        "source": "bb41c4b2a608e311f00f21695785267743d90b12e27145aec4390f8362acaeb6",
+        "translation": "d59bf86ee8b4d4c4ea1fb7cac2b96ed55efa723a1efa62b79088c101d0df9450"
+      },
+      "serviceEditor.organization": {
+        "source": "ee514bd72567bccccd9d67d19936353750aacbb2168fad4bcb3fad0dafa805d8",
+        "translation": "5e9c3acc3baabc917da1f48d1202e6727c2f6565b1463c32b6cf3b5af3e33d6a"
+      },
+      "serviceEditor.overnight": {
+        "source": "f398c9ba50757a6bdeb12e99fb1b291901f8176de8f9a0503d6e2009b3a6a92e",
+        "translation": "384506d61ea275b988959843cf832b8e07bcc4e9dd69673e336f3a2ea53894cc"
+      },
+      "serviceEditor.preview": {
+        "source": "60eb090efd0a26861a16d4175fa7dc36cf7498378c699c6c8cc0b8e4c66efd27",
+        "translation": "06aa99e396de9a77f1985895e8677a6a32778992aeef65940bf05558f07d2968"
+      },
+      "serviceEditor.previewFix": {
+        "source": "e8597dbe61d1de7789e8026787630f88d74b628c378737d8ea95ab1f174a3b43",
+        "translation": "79b3f72fa5de60384bdeeff3cfd34a24821e014af8057efdba0741bb98d83b50"
+      },
+      "serviceEditor.previewNone": {
+        "source": "3e8df7ef47b5407ae6d252edda7c3a23caba32990fa49f5104472502955ca49a",
+        "translation": "925f7f5edbce81da389084d289f6841bc78f5850b06f506ce8618da8542b20e3"
+      },
+      "serviceEditor.previewNote": {
+        "source": "8a7a2bcb13109e08f0e98881b6e77a758371879a3fe5ed209eb01f8af38130e2",
+        "translation": "facf08247242981c0211e86c553395b435bd78a123dc1c251b7815d405fd1e52"
+      },
+      "serviceEditor.problems": {
+        "source": "21a1ff7593f82282154d1dcb01e68c54de50886c8e8e4d786eb77a46b9b89a82",
+        "translation": "bf372600047ab0d14622aa690c2daa7bba0177d0ca1002c2637084810343481c"
+      },
+      "serviceEditor.question %lld": {
+        "source": "c12e815f1d3d77ed1be1d8ed6f0f20bfc29fd2d20d407c856bf06fbd74c6bc21",
+        "translation": "3ebc4020995a778d1dab97fa4fbbc87e48c88f7a31220a0aeef597fda3eaa8de"
+      },
+      "serviceEditor.reconfirm": {
+        "source": "3665a1fc7cc71447bef01afd369905bc9fbc1a661322f1da94c26b8fde9220ff",
+        "translation": "b24d57631f4347a506a2c3e11b41115a2d40f76473c6ede1022001d8951dc4b0"
+      },
+      "serviceEditor.reloadServices": {
+        "source": "d5dcb46551f76b0efee4a78471f6696923b7cf8e1286f93a641a38d6bc729e21",
+        "translation": "03d0f8068d764954126a0354da1856cfb5b84ea76c3b5ab29f22d0adc4daa715"
+      },
+      "serviceEditor.removeBody": {
+        "source": "e74b5faa775283219bba5966f3aef37f16fb778faa27a286836981ab6a9fda02",
+        "translation": "ef3953be45195f2ef3da8326cd37f0ce5e81cab0745c1d82978f082838ca8e8c"
+      },
+      "serviceEditor.removeClosure %@": {
+        "source": "3aa85a2b4c1550a71b3c7bb59daf3f76cad4ef25d2d91a63d1d91edb848bd8ff",
+        "translation": "4a4fd425022269218605bc4d1f040c926eda3391e76dc1b8704537642452e949"
+      },
+      "serviceEditor.removeConfirm": {
+        "source": "65882744ae4aa95121273d2fc927aa580330e44ee8575b40e0bba0cb23441abf",
+        "translation": "309150857e4346a4a28e92e1f2a0429f2134072779271926c186a1b33f9f33b6"
+      },
+      "serviceEditor.removeOpening %@": {
+        "source": "c5b6eda8ead2cb5271865258913754d79972a5e5f26a9dc3dea5d29acc3b3a53",
+        "translation": "5ac1544ba70f9becd29a91ea6671a61ed9aaffd27957472100aab2ff7d046fbf"
+      },
+      "serviceEditor.removeRule %lld": {
+        "source": "0c0cff2e79909dc49605676303428b04ab56282254aa841730da48058140cb4f",
+        "translation": "1a450c92077c2653bbd0e972683d2880689d3f0c8e3a3da3af7020d7d0f856d5"
+      },
+      "serviceEditor.removeService %@": {
+        "source": "f63bf35c0269f267aeff918a19bd64f5e4fa130c0097b0dc65e337236c33ddc3",
+        "translation": "33014995c8586a0ffef3d8a55328a25839e421c66119280599bb617cd2c93f7e"
+      },
+      "serviceEditor.removeSpecial %@": {
+        "source": "949bb9e7e88f7cdd76f7a55655b36f073b7b5dac589ff960978dbf88d6c61b43",
+        "translation": "e9c56c216eee36e271d36ba6e6d4cd2fcfc8115e90bed8385e866ab59e7d232c"
+      },
+      "serviceEditor.removeTitle %@": {
+        "source": "a90c84f39d712cd5041d3996dee6b7ebb45101e1fcedd191e773ff6f6633c715",
+        "translation": "2f803275f60d52f28e548f2cf52579386d92270623442992e1a3827fc1cf71e3"
+      },
+      "serviceEditor.removeWeekly %@": {
+        "source": "2d7a979a2aaec014a6b91ee7ed98fee5f6547002ed2098e9dc67d06866313d26",
+        "translation": "413eb855af0c3f1e766c936a5c62ad75d7b476c8ba8d1908068f82d73ac2f8ad"
+      },
+      "serviceEditor.removed": {
+        "source": "d4d07ceacb09f09f7167f14eed4d248d4ea3189dd5e7cbfdb7fdbaf94f5f5f71",
+        "translation": "9bc7e5dc74edb8a2e51dfa44f9d97bf63c4a799e440f144fda1e84c64be6ea62"
+      },
+      "serviceEditor.replacesWebsite": {
+        "source": "d249d61cbb56b85549ef05ea7bd7d16e9617278409adb2b4ba9b7bc81f787c69",
+        "translation": "005af5e770221dbd45b1df37fe13c1f160b4b918d37e137e13731c59e0228db0"
+      },
+      "serviceEditor.requirementNumber %lld": {
+        "source": "90ba9d28e68f025c2b4dcc26138b046865ecc28f1844dbaed29260a6b5a6c952",
+        "translation": "c48f3c343cfd7a68bd191a5393b8fa6a5e7fba4c3409f9d018541a962f8ce519"
+      },
+      "serviceEditor.requirements": {
+        "source": "dcb0a2b5cabf380c7872cbb028289d5ecd9137d647fb81f468425bbd10db3f4a",
+        "translation": "a5c01a4353390620f586c4aff3e6dec973ddfdd60f5c14eded0c5c13b7e7eaa6"
+      },
+      "serviceEditor.rowName %@ %lld": {
+        "source": "71954a4caf19e6ff447a84db49285204c23000d933424de4b5b02cf0d200f101",
+        "translation": "29457b833b8ecb3557630c97226f538cffd3b454bfea8708fb9b479ed5dd2ebf"
+      },
+      "serviceEditor.rulesHelp": {
+        "source": "0981d10ba79af9d781d7cb884479b7402af538ae867a6d57df54b553baf483df",
+        "translation": "d381fd3151494373b30add8f2880ada896d2ed45e0e6b38f948e08709258e968"
+      },
+      "serviceEditor.sameDate": {
+        "source": "093f30b9f760647de9637aea7ed62db195ee3e008fe9bc65e0d8a2c476963e8b",
+        "translation": "36f67e949c656c6575eccf484b1c1105c3ff2eb6754520f2d7318dbdfc39ea2d"
+      },
+      "serviceEditor.sameTime": {
+        "source": "bcf08fe91c814dba02da26dd0c33dd25015faf605900bc18be56c77f589add7e",
+        "translation": "9261a91a65a6403d9a986d09c808076b7a60c1ed17af6696f93806041f11de8a"
+      },
+      "serviceEditor.sourceNotice": {
+        "source": "5bac337f6183b86f4279f42497e3f4488e8de3ea70a5b6adcd32523d4529c93e",
+        "translation": "04108cc17b3a29903f7f8e3c24d1b06b9b4e3b9b885c977f740db8b6131b71b2"
+      },
+      "serviceEditor.specialOn": {
+        "source": "916d1fa442e2c4ae5f81beb4705153a320a8fac6e0fde14397266d542aa68c72",
+        "translation": "ec1d3f4279b66e0d2946b593085733a9941f700d98d0266572a084bebe20bb97"
+      },
+      "serviceEditor.timeHelp": {
+        "source": "8f776b1cc57c95e7e4fb2724057760bcae2f43c16f7e38d6f5c2f2ffa54f3fe8",
+        "translation": "57e62da54fba3845270372f5e169ef3e8517085e8a1f747596e7e8fadf105a5b"
+      },
+      "serviceEditor.timezone": {
+        "source": "6f4a482f6a4f0980e3955cdc8b381af8a7b33628f4f3b90eb47e96e8f5ad5b70",
+        "translation": "0744918c676a0ee20e02ae2be5d8d12ca7414f17955469633f45dd938254901a"
+      },
+      "serviceEditor.timezoneHelp": {
+        "source": "8a38659dc890f18a1683ee35fe4bef0573933cd68ba3a7ff522e7512e9b8fa7c",
+        "translation": "7db732cfff74215ce56818cd35fe4929bba6e70b4c1b242183bece4edb911ce7"
+      },
+      "serviceEditor.tooManyLines %lld": {
+        "source": "5ae07091620acda58a0b5d4961a7e5f8daf8248a3f67ac39b44b2d620d8ceea7",
+        "translation": "a97d6f22be7375d21b6d4856108437d3e8441eff14cf34e1ef7893759209354f"
+      },
+      "serviceEditor.uneditable": {
+        "source": "2cc966b084a448f5a45e9fcdb9ec265408041d89db9ee4308e9f795e8f4eb764",
+        "translation": "04611312cd1b354688dd03cbf02a399a37b62af05225248d48d1cb5542241854"
+      },
+      "serviceEditor.unknown": {
+        "source": "8ba09db9a361c88acffd7b0fe2f7607fdb71bc41ad69586e6b018f89da1c6594",
+        "translation": "2032a206fa4e1ac399e7a45ff07b6514b9a40029665722fdb96b89cab82ccce4"
+      },
+      "serviceEditor.usePublished %@": {
+        "source": "3bdb001ed06852fe5f2e7c17a2124c6c847f0469ef48f9ebcf6387476a659e74",
+        "translation": "5645381b67bfbeb16fa87ca48ce865de2c0dfeef2e444bb75cabac9d240f716f"
+      },
+      "serviceEditor.value %lld": {
+        "source": "7d83e7eb7944cf1025c37842283b65b5fded11af4de20d36896ca4c6998fd255",
+        "translation": "e0635132a172fe6c3fc96ba729b7d8c73bf212e0b78e6921a7b76385848d750c"
+      },
+      "serviceEditor.weeklyNumber %lld": {
+        "source": "a68b54673b19ca7cf85032d092328398d8b45c54369522622a2e01265348582a",
+        "translation": "219e0c6a3955688a24b49f909d58e052f6d6f547187d569823badfa28952cae7"
+      },
+      "serviceEditor.willConfirm": {
+        "source": "11cf1b0470f618aa83020c6383749509a5b30448df2f93b086656de4d05266f5",
+        "translation": "bb0d82e09d09eed4614eb20120c04d56e0a71029d27acf3082f08d253d8f428a"
       },
       "services.apply": {
         "source": "b7ce8f658ff64a2c28958dede7ad55d2ac5be511dae0914e2f85861d7336e5f1",

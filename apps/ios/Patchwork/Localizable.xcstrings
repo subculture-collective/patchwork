@@ -18419,6 +18419,1410 @@
         }
       }
     },
+    "serviceEditor.addDate" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add closure date"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir fecha de cierre"
+          }
+        }
+      }
+    },
+    "serviceEditor.addHours" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add confirmed hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir horarios confirmados"
+          }
+        }
+      }
+    },
+    "serviceEditor.addOpening %@" : {
+      "comment" : "Button naming the date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add opening hours on %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir horas de apertura: %1$@"
+          }
+        }
+      }
+    },
+    "serviceEditor.addRule" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add requirement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir requisito"
+          }
+        }
+      }
+    },
+    "serviceEditor.addService" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add service"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir servicio"
+          }
+        }
+      }
+    },
+    "serviceEditor.addWeekly" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add weekly hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir horario semanal"
+          }
+        }
+      }
+    },
+    "serviceEditor.application" : {
+      "comment" : "Field label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Official application or contact link"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace oficial de solicitud o contacto"
+          }
+        }
+      }
+    },
+    "serviceEditor.atLeast" : {
+      "comment" : "Comparison.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como mínimo"
+          }
+        }
+      }
+    },
+    "serviceEditor.atMost" : {
+      "comment" : "Comparison.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At most"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como máximo"
+          }
+        }
+      }
+    },
+    "serviceEditor.attention" : {
+      "comment" : "Summary of a service with a problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs attention before saving."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay que corregirlo antes de guardar."
+          }
+        }
+      }
+    },
+    "serviceEditor.backwards" : {
+      "comment" : "Problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On a single date, closing must be later than opening."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En una fecha concreta, el cierre debe ser posterior a la apertura."
+          }
+        }
+      }
+    },
+    "serviceEditor.badDate" : {
+      "comment" : "Problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a date as YYYY-MM-DD."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe la fecha como AAAA-MM-DD."
+          }
+        }
+      }
+    },
+    "serviceEditor.badTime" : {
+      "comment" : "Problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a 24-hour time such as 09:00 or 17:30."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe una hora de 24 horas, como 09:00 o 17:30."
+          }
+        }
+      }
+    },
+    "serviceEditor.badTimezone" : {
+      "comment" : "Problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a time zone name such as America/Chicago."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe el nombre de una zona horaria, como America/Chicago."
+          }
+        }
+      }
+    },
+    "serviceEditor.clashHelp" : {
+      "comment" : "Explains the conflict choices.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each service is taken whole from one version. Keeping yours puts back all of it, including parts someone else changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada servicio se toma entero de una versión. Si conservas la tuya, vuelve entera, incluidas las partes que otra persona cambió."
+          }
+        }
+      }
+    },
+    "serviceEditor.clearHours" : {
+      "comment" : "Button that removes all hours of a service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark hours unknown"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar horario desconocido"
+          }
+        }
+      }
+    },
+    "serviceEditor.closedOn" : {
+      "comment" : "Heading of a closure date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed on"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrado el"
+          }
+        }
+      }
+    },
+    "serviceEditor.closes %@" : {
+      "comment" : "Field label naming the entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closes (%1$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cierra (%1$@)"
+          }
+        }
+      }
+    },
+    "serviceEditor.conflictServices" : {
+      "comment" : "Conflict where the person changed services.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Services you did not change take the published details."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los servicios que no cambiaste toman los datos publicados."
+          }
+        }
+      }
+    },
+    "serviceEditor.conflictTheirs" : {
+      "comment" : "Conflict where only the other side changed services.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The published service details changed. You did not edit them, so they are not overwritten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos de servicios publicados cambiaron. No los editaste, así que no se sobrescriben."
+          }
+        }
+      }
+    },
+    "serviceEditor.conflictUnreadable" : {
+      "comment" : "Conflict the app cannot resolve.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app cannot edit the service details published now. Your text is still on the form and has not been saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta aplicación no puede editar los datos de servicios publicados ahora. Tu texto sigue en el formulario y no se ha guardado."
+          }
+        }
+      }
+    },
+    "serviceEditor.date %@" : {
+      "comment" : "Field label naming the entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date (%1$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha (%1$@)"
+          }
+        }
+      }
+    },
+    "serviceEditor.dateHelp" : {
+      "comment" : "Help under a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Year, month and day, for example 2026-11-23 or 20261123."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Año, mes y día, por ejemplo 2026-11-23 o 20261123."
+          }
+        }
+      }
+    },
+    "serviceEditor.dateNumber %lld" : {
+      "comment" : "Names a date entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "date %1$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fecha %1$lld"
+          }
+        }
+      }
+    },
+    "serviceEditor.day %@" : {
+      "comment" : "Picker label naming the entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day (%1$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día (%1$@)"
+          }
+        }
+      }
+    },
+    "serviceEditor.description %lld" : {
+      "comment" : "Field label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explain requirement %1$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explica el requisito %1$lld"
+          }
+        }
+      }
+    },
+    "serviceEditor.equals" : {
+      "comment" : "Comparison.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equals"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igual a"
+          }
+        }
+      }
+    },
+    "serviceEditor.hours" : {
+      "comment" : "Section title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service hours and closures"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horarios y cierres del servicio"
+          }
+        }
+      }
+    },
+    "serviceEditor.keepMine %@" : {
+      "comment" : "Choice in a conflict.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep my version of %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar mi versión de %1$@"
+          }
+        }
+      }
+    },
+    "serviceEditor.kept" : {
+      "comment" : "A part the app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app cannot edit this. It is kept as published."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta aplicación no puede editar esto. Se conserva tal como está publicado."
+          }
+        }
+      }
+    },
+    "serviceEditor.lineTooLong %lld" : {
+      "comment" : "A line of a list is too long.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %1$lld characters or fewer on each line."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa %1$lld caracteres o menos en cada línea."
+          }
+        }
+      }
+    },
+    "serviceEditor.lines" : {
+      "comment" : "Help under a list field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One on each line."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uno en cada línea."
+          }
+        }
+      }
+    },
+    "serviceEditor.name" : {
+      "comment" : "Field label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre del servicio"
+          }
+        }
+      }
+    },
+    "serviceEditor.newService" : {
+      "comment" : "A service without a name yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New service"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo servicio"
+          }
+        }
+      }
+    },
+    "serviceEditor.noReconfirm" : {
+      "comment" : "Instead of the reconfirm switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This service has details this app cannot show, so it cannot be confirmed here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este servicio tiene datos que esta aplicación no puede mostrar, así que no se puede confirmar aquí."
+          }
+        }
+      }
+    },
+    "serviceEditor.nothing" : {
+      "comment" : "Summary of an empty service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing filled in yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay nada rellenado."
+          }
+        }
+      }
+    },
+    "serviceEditor.opening %lld %@" : {
+      "comment" : "Names one opening on a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "opening %1$lld on %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "apertura %1$lld, %2$@"
+          }
+        }
+      }
+    },
+    "serviceEditor.opens %@" : {
+      "comment" : "Field label naming the entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens (%1$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre (%1$@)"
+          }
+        }
+      }
+    },
+    "serviceEditor.operator %lld" : {
+      "comment" : "Picker label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparison for requirement %1$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparación del requisito %1$lld"
+          }
+        }
+      }
+    },
+    "serviceEditor.organization" : {
+      "comment" : "Field label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la organización"
+          }
+        }
+      }
+    },
+    "serviceEditor.overnight" : {
+      "comment" : "Help for opening times.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A closing time earlier than opening continues into the next day. Dates below override weekly hours."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una hora de cierre anterior a la apertura continúa al día siguiente. Las fechas siguientes reemplazan el horario semanal."
+          }
+        }
+      }
+    },
+    "serviceEditor.preview" : {
+      "comment" : "Opens the preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview what people will see"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver cómo lo verá la gente"
+          }
+        }
+      }
+    },
+    "serviceEditor.previewFix" : {
+      "comment" : "No preview while something is wrong.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fix the marked entries to see the preview."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrige las entradas marcadas para ver la vista previa."
+          }
+        }
+      }
+    },
+    "serviceEditor.previewNone" : {
+      "comment" : "Empty preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The public page shows no service details."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página pública no muestra datos de servicios."
+          }
+        }
+      }
+    },
+    "serviceEditor.previewNote" : {
+      "comment" : "Above the preview.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As the public page will show it. Details you added, changed or reconfirmed are dated as confirmed when you save, for 30 days. The others keep their earlier dates."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así lo mostrará la página pública. Los datos que añadiste, cambiaste o volviste a confirmar quedan confirmados al guardar, por 30 días. Los demás conservan sus fechas anteriores."
+          }
+        }
+      }
+    },
+    "serviceEditor.problems" : {
+      "comment" : "Heading of the list of problems.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fix these before saving:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrige esto antes de guardar:"
+          }
+        }
+      }
+    },
+    "serviceEditor.question %lld" : {
+      "comment" : "Picker label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requirement %1$lld concerns"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El requisito %1$lld se refiere a"
+          }
+        }
+      }
+    },
+    "serviceEditor.reconfirm" : {
+      "comment" : "Switch that reconfirms a service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I checked all published requirements and hours for this service and confirm they are still current."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisé todos los requisitos y horarios publicados de este servicio y confirmo que siguen vigentes."
+          }
+        }
+      }
+    },
+    "serviceEditor.reloadServices" : {
+      "comment" : "The server refused a reconfirmation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload the service details before confirming them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a cargar los datos de los servicios antes de confirmarlos."
+          }
+        }
+      }
+    },
+    "serviceEditor.removeBody" : {
+      "comment" : "Explains a removal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It leaves the public page once you save."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desaparecerá de la página pública cuando guardes."
+          }
+        }
+      }
+    },
+    "serviceEditor.removeClosure %@" : {
+      "comment" : "Button naming the date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove closure on %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar cierre: %1$@"
+          }
+        }
+      }
+    },
+    "serviceEditor.removeConfirm" : {
+      "comment" : "Confirms a removal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar"
+          }
+        }
+      }
+    },
+    "serviceEditor.removeOpening %@" : {
+      "comment" : "Button naming the opening.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar %1$@"
+          }
+        }
+      }
+    },
+    "serviceEditor.removeRule %lld" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove requirement %1$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar requisito %1$lld"
+          }
+        }
+      }
+    },
+    "serviceEditor.removeService %@" : {
+      "comment" : "Button naming the service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove service: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar servicio: %1$@"
+          }
+        }
+      }
+    },
+    "serviceEditor.removeSpecial %@" : {
+      "comment" : "Button naming the date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove special hours on %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar horario especial: %1$@"
+          }
+        }
+      }
+    },
+    "serviceEditor.removeTitle %@" : {
+      "comment" : "Question before removing an entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %1$@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar %1$@?"
+          }
+        }
+      }
+    },
+    "serviceEditor.removeWeekly %@" : {
+      "comment" : "Button naming the entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove hours: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar horario: %1$@"
+          }
+        }
+      }
+    },
+    "serviceEditor.removed" : {
+      "comment" : "Said after a removal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminado."
+          }
+        }
+      }
+    },
+    "serviceEditor.replacesWebsite" : {
+      "comment" : "Shown when only a reviewer copy is published.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The public page now shows details Patchwork copied from the provider’s website. Saving service details here replaces them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La página pública muestra ahora datos que Patchwork copió del sitio web del proveedor. Al guardar datos de servicios aquí, se sustituyen."
+          }
+        }
+      }
+    },
+    "serviceEditor.requirementNumber %lld" : {
+      "comment" : "Names a requirement.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requirement %1$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requisito %1$lld"
+          }
+        }
+      }
+    },
+    "serviceEditor.requirements" : {
+      "comment" : "Section title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Published eligibility requirements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requisitos de elegibilidad publicados"
+          }
+        }
+      }
+    },
+    "serviceEditor.rowName %@ %lld" : {
+      "comment" : "Names a weekly hours entry: the day and its place in the list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, row %2$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, fila %2$lld"
+          }
+        }
+      }
+    },
+    "serviceEditor.rulesHelp" : {
+      "comment" : "Help above the requirements.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add only independent requirements that all applicants must meet. Leave alternative or complex rules in the access notes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade solo requisitos independientes que todas las personas solicitantes deben cumplir. Deja las reglas alternativas o complejas en las notas de acceso."
+          }
+        }
+      }
+    },
+    "serviceEditor.sameDate" : {
+      "comment" : "Problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each date can be listed once."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada fecha puede aparecer una sola vez."
+          }
+        }
+      }
+    },
+    "serviceEditor.sameTime" : {
+      "comment" : "Problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening and closing times cannot be the same."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La hora de apertura y la de cierre no pueden ser iguales."
+          }
+        }
+      }
+    },
+    "serviceEditor.sourceNotice" : {
+      "comment" : "Above the services form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter only requirements and hours your organization can confirm. They will need confirmation again in 30 days. Blank fields remain unknown."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce solo requisitos y horarios que tu organización pueda confirmar. Será necesario confirmarlos de nuevo en 30 días. Los campos vacíos permanecen desconocidos."
+          }
+        }
+      }
+    },
+    "serviceEditor.specialOn" : {
+      "comment" : "Heading of a date with special hours.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Special hours on"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horario especial el"
+          }
+        }
+      }
+    },
+    "serviceEditor.timeHelp" : {
+      "comment" : "Help for opening times.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the 24-hour clock where the service is, for example 09:00 or 1730."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa el reloj de 24 horas del lugar del servicio, por ejemplo 09:00 o 1730."
+          }
+        }
+      }
+    },
+    "serviceEditor.timezone" : {
+      "comment" : "Field label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service timezone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona horaria del servicio"
+          }
+        }
+      }
+    },
+    "serviceEditor.timezoneHelp" : {
+      "comment" : "Help under the time zone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example America/Chicago."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por ejemplo, America/Chicago."
+          }
+        }
+      }
+    },
+    "serviceEditor.tooManyLines %lld" : {
+      "comment" : "A list has too many lines.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %1$lld lines or fewer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa %1$lld líneas o menos."
+          }
+        }
+      }
+    },
+    "serviceEditor.uneditable" : {
+      "comment" : "The service details have a shape the app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app cannot edit these service details. They stay as they are."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta aplicación no puede editar estos datos de servicios. Se quedan como están."
+          }
+        }
+      }
+    },
+    "serviceEditor.unknown" : {
+      "comment" : "Choice that leaves a detail out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown / not supplied"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconocido / sin información"
+          }
+        }
+      }
+    },
+    "serviceEditor.usePublished %@" : {
+      "comment" : "Choice in a conflict.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the published version of %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar la versión publicada de %1$@"
+          }
+        }
+      }
+    },
+    "serviceEditor.value %lld" : {
+      "comment" : "Field label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required value for requirement %1$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valor requerido del requisito %1$lld"
+          }
+        }
+      }
+    },
+    "serviceEditor.weeklyNumber %lld" : {
+      "comment" : "Names a weekly hours entry in a problem.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly hours %1$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horario semanal %1$lld"
+          }
+        }
+      }
+    },
+    "serviceEditor.willConfirm" : {
+      "comment" : "Summary of a service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked to be confirmed as current."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcado para confirmarse como vigente."
+          }
+        }
+      }
+    },
     "services.apply" : {
       "comment" : "Button that opens the provider's application or contact page.",
       "extractionState" : "manual",
