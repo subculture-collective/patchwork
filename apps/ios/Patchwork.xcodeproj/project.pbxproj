@@ -1,7 +1,7 @@
 // !$*UTF8*$!
 { archiveVersion = 1; classes = {}; objectVersion = 77; objects = {
-000000000000000000000001 = { isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 2720; TargetAttributes = { 00000000000000000000000A = { CreatedOnToolsVersion = 27.2; }; 00000000000000000000000B = { CreatedOnToolsVersion = 27.2; TestTargetID = 00000000000000000000000A; }; }; }; buildConfigurationList = 000000000000000000000028; preferredProjectObjectVersion = 77; developmentRegion = en; knownRegions = (en, es, Base); mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (00000000000000000000000A, 00000000000000000000000B); };
-000000000000000000000002 = { isa = PBXGroup; children = (000000000000000000000004, 000000000000000000000005, 000000000000000000000006, 000000000000000000000076, 000000000000000000000003); sourceTree = "<group>"; };
+000000000000000000000001 = { isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 2720; TargetAttributes = { 00000000000000000000000A = { CreatedOnToolsVersion = 27.2; }; 00000000000000000000000B = { CreatedOnToolsVersion = 27.2; TestTargetID = 00000000000000000000000A; }; }; }; buildConfigurationList = 000000000000000000000028; preferredProjectObjectVersion = 77; developmentRegion = en; knownRegions = (en, es, Base); mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (00000000000000000000000A, 00000000000000000000000B); packageReferences = (000000000000000000000080); };
+000000000000000000000002 = { isa = PBXGroup; children = (000000000000000000000004, 000000000000000000000005, 000000000000000000000006, 000000000000000000000076, 000000000000000000000087, 000000000000000000000003); sourceTree = "<group>"; };
 000000000000000000000003 = { isa = PBXGroup; name = Products; children = (000000000000000000000014, 000000000000000000000015); sourceTree = "<group>"; };
 000000000000000000000004 = { isa = PBXFileSystemSynchronizedRootGroup; exceptions = (000000000000000000000060, 000000000000000000000061); explicitFileTypes = {}; explicitFolders = (); path = Patchwork; sourceTree = "<group>"; };
 /* Info.plist is a build setting, not a resource of the app. */
@@ -23,15 +23,25 @@
 000000000000000000000074 = { isa = PBXBuildFile; fileRef = 000000000000000000000071; };
 000000000000000000000075 = { isa = PBXBuildFile; fileRef = 000000000000000000000072; };
 000000000000000000000076 = { isa = PBXGroup; name = Geography; children = (000000000000000000000070, 000000000000000000000071, 000000000000000000000072); sourceTree = "<group>"; };
+/* The map SDK: exactly the version ADR-0006 measured. */
+000000000000000000000080 = { isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/maplibre/maplibre-gl-native-distribution"; requirement = { kind = exactVersion; version = 7.1.0; }; };
+000000000000000000000081 = { isa = XCSwiftPackageProductDependency; package = 000000000000000000000080; productName = MapLibre; };
+000000000000000000000082 = { isa = PBXBuildFile; productRef = 000000000000000000000081; };
+/* The map styles, letters and licenses both native apps use, copied as the folders "map" and "licenses". */
+000000000000000000000083 = { isa = PBXFileReference; lastKnownFileType = folder; name = map; path = "../../packages/mobile-map/assets/map"; sourceTree = SOURCE_ROOT; };
+000000000000000000000084 = { isa = PBXFileReference; lastKnownFileType = folder; name = licenses; path = "../../packages/mobile-map/assets/licenses"; sourceTree = SOURCE_ROOT; };
+000000000000000000000085 = { isa = PBXBuildFile; fileRef = 000000000000000000000083; };
+000000000000000000000086 = { isa = PBXBuildFile; fileRef = 000000000000000000000084; };
+000000000000000000000087 = { isa = PBXGroup; name = Map; children = (000000000000000000000083, 000000000000000000000084); sourceTree = "<group>"; };
 00000000000000000000000C = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-00000000000000000000000D = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000073, 000000000000000000000074, 000000000000000000000075); runOnlyForDeploymentPostprocessing = 0; };
-00000000000000000000000E = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+00000000000000000000000D = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000073, 000000000000000000000074, 000000000000000000000075, 000000000000000000000085, 000000000000000000000086); runOnlyForDeploymentPostprocessing = 0; };
+00000000000000000000000E = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000082); runOnlyForDeploymentPostprocessing = 0; };
 00000000000000000000000F = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 000000000000000000000010 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 000000000000000000000011 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 000000000000000000000012 = { isa = PBXContainerItemProxy; containerPortal = 000000000000000000000001; proxyType = 1; remoteGlobalIDString = 00000000000000000000000A; remoteInfo = Patchwork; };
 000000000000000000000013 = { isa = PBXTargetDependency; target = 00000000000000000000000A; targetProxy = 000000000000000000000012; };
-00000000000000000000000A = { isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000029; buildPhases = (000000000000000000000050, 00000000000000000000000C, 00000000000000000000000E, 00000000000000000000000D); buildRules = (); fileSystemSynchronizedGroups = (000000000000000000000004); dependencies = (); name = Patchwork; productName = Patchwork; productReference = 000000000000000000000014; productType = "com.apple.product-type.application"; };
+00000000000000000000000A = { isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000029; buildPhases = (000000000000000000000050, 00000000000000000000000C, 00000000000000000000000E, 00000000000000000000000D); buildRules = (); fileSystemSynchronizedGroups = (000000000000000000000004); packageProductDependencies = (000000000000000000000081); dependencies = (); name = Patchwork; productName = Patchwork; productReference = 000000000000000000000014; productType = "com.apple.product-type.application"; };
 00000000000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = 00000000000000000000002A; buildPhases = (00000000000000000000000F, 000000000000000000000011, 000000000000000000000010); buildRules = (); fileSystemSynchronizedGroups = (000000000000000000000005); dependencies = (000000000000000000000013); name = PatchworkUITests; productName = PatchworkUITests; productReference = 000000000000000000000015; productType = "com.apple.product-type.bundle.ui-testing"; };
 000000000000000000000028 = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000032, 000000000000000000000033, 000000000000000000000034); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 000000000000000000000032 = { isa = XCBuildConfiguration; buildSettings = { CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; ENABLE_USER_SCRIPT_SANDBOXING = YES; }; name = Debug; };

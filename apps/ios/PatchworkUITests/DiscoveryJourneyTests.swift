@@ -129,6 +129,7 @@ final class DiscoveryServer {
     private var current = Mode.answering
     private var paths: [String] = []
     private var replaced: [String: (Int, String)] = [:]
+    private var files: [String: (body: Data, ranges: Bool)] = [:]
 
     var mode: Mode {
         get { lock.withLock { current } }
@@ -155,6 +156,11 @@ final class DiscoveryServer {
         lock.withLock { replaced[path] = (status, body) }
     }
 
+    /// Answers this path with a file, in the parts that are asked for or always whole.
+    func serve(_ path: String, _ file: Data, ranges: Bool) {
+        lock.withLock { files[path] = (file, ranges) }
+    }
+
     var lastRequest: String { lock.withLock { paths.last ?? "" } }
 
     func requested(_ part: String) -> Bool {
@@ -173,7 +179,7 @@ final class DiscoveryServer {
             // The whole body too: closing on unread bytes can lose the answer.
             let declared = text.firstMatch(of: #/(?i)content-length: ([0-9]+)/#).flatMap { Int($0.1) } ?? 0
             if let end = request.range(of: Data("\r\n\r\n".utf8)), request.count - end.upperBound >= declared {
-                self?.answer(connection, path: text.split(separator: " ").dropFirst().first.map(String.init) ?? "")
+                self?.answer(connection, path: text.split(separator: " ").dropFirst().first.map(String.init) ?? "", request: text)
             } else if error == nil && !complete {
                 self?.read(connection, request)
             } else {
@@ -182,12 +188,24 @@ final class DiscoveryServer {
         }
     }
 
-    private func answer(_ connection: NWConnection, path: String) {
+    private func answer(_ connection: NWConnection, path: String, request: String) {
         lock.withLock { paths.append(path) }
-        let (status, body) = response(to: path)
-        var reply = Data(("HTTP/1.1 \(status) Fixture\r\nContent-Type: application/json\r\n"
-            + "Content-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n").utf8)
-        reply.append(Data(body.utf8))
+        var (status, extra, body) = (200, "", Data())
+        if let file = lock.withLock({ files[path] }) {
+            body = file.body
+            if file.ranges, let range = request.firstMatch(of: #/(?i)range: bytes=(\d+)-(\d+)/#),
+               let from = Int(range.1), let to = Int(range.2), from < body.count {
+                let last = min(to, body.count - 1)
+                (status, extra) = (206, "Content-Range: bytes \(from)-\(last)/\(body.count)\r\n")
+                body = body.subdata(in: from..<last + 1)
+            }
+        } else {
+            let answer = response(to: path)
+            (status, body) = (answer.0, Data(answer.1.utf8))
+        }
+        var reply = Data(("HTTP/1.1 \(status) Fixture\r\nContent-Type: application/json\r\n\(extra)"
+            + "Content-Length: \(body.count)\r\nConnection: close\r\n\r\n").utf8)
+        reply.append(body)
         connection.send(content: reply, isComplete: true, completion: .contentProcessed { _ in connection.cancel() })
     }
 
@@ -209,6 +227,9 @@ final class DiscoveryServer {
         case "/organizations": return (200, fixture("discovery-organizations-page"))
         case "/organizations/profile": return (200, fixture("discovery-organization-profile"))
         case "/query/directory-resource": return (200, fixture("discovery-resources"))
+        case "/query/map": return (200, fixture("request-map"))
+        case "/map-files.json": return (200, fixture("map-files"))
+        case let file where file.hasPrefix("/geography/"): return (200, #"{"type":"FeatureCollection","features":[]}"#)
         default: return (404, fixture("error-internal"))
         }
     }

@@ -25,10 +25,10 @@ struct AppConfiguration {
     static var current: AppConfiguration {
         let bundle = Bundle.main
         guard let environment = bundle.object(forInfoDictionaryKey: "PatchworkEnvironment") as? String,
-              let api = address(testAPIBaseURL(in: environment)
+              let api = address(testAddress("PatchworkAPIBaseURL", in: environment)
                 ?? bundle.object(forInfoDictionaryKey: "PatchworkAPIBaseURL") as? String, in: environment),
-              let web = address(bundle.object(forInfoDictionaryKey: "PatchworkWebOrigin") as? String,
-                                in: environment) else {
+              let web = address(testAddress("PatchworkWebOrigin", in: environment)
+                ?? bundle.object(forInfoDictionaryKey: "PatchworkWebOrigin") as? String, in: environment) else {
             preconditionFailure("Missing or invalid Patchwork build configuration")
         }
         let version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0"
@@ -45,7 +45,7 @@ struct AppConfiguration {
     }
 
     /// Interface tests start a development build against their own loopback server.
-    private static func testAPIBaseURL(in environment: String) -> String? {
-        environment == "development" ? UserDefaults.standard.string(forKey: "PatchworkAPIBaseURL") : nil
+    private static func testAddress(_ name: String, in environment: String) -> String? {
+        environment == "development" ? UserDefaults.standard.string(forKey: name) : nil
     }
 }

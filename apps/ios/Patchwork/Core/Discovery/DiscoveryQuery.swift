@@ -101,13 +101,15 @@ struct DiscoveryQuery: Equatable {
 
     /// `position` is the phone's, when the person is searching by it. It is not part of the query,
     /// so that it cannot be kept with one.
-    func url(base: URL, position: GeoPoint? = nil, geography: () throws -> PublicGeography) throws -> URL {
+    /// `map` asks for the counts of the whole search in place of a page of it.
+    func url(base: URL, position: GeoPoint? = nil, map: Bool = false,
+             geography: () throws -> PublicGeography) throws -> URL {
         let query = trimmed
         guard (1...100_000).contains(page), query.search.utf16.count <= Self.searchLimit,
               (0...5).contains(urgency), (0...8760).contains(maxAgeHours), (0...250).contains(radiusKm) else {
             throw DiscoveryFailure.invalidQuery
         }
-        var items = [("searchText", query.search), ("page", String(page)), ("pageSize", String(Self.pageSize)),
+        var items = [("searchText", query.search), ("page", String(page)), ("pageSize", String(map ? 1 : Self.pageSize)),
                      ("dataset", dataset.rawValue)]
         if !status.isEmpty, kind != .organizations {
             items.append((kind == .volunteers ? "availability" : "status", status))
@@ -127,7 +129,7 @@ struct DiscoveryQuery: Equatable {
             if !category.isEmpty { items.append(("category", category)) }
             items += try query.area(position: position, geography)
         }
-        return try Self.url(base: base, path: kind.path, items: items)
+        return try Self.url(base: base, path: map ? "/query/map" : kind.path, items: items)
     }
 
     private var trimmed: DiscoveryQuery {
