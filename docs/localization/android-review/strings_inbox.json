@@ -129,10 +129,6 @@
         "source": "9bf5095fd9b17b78f33ec82d55eaa2d4cb82a37bc365aa042a94b808a4959088",
         "translation": "9bf5095fd9b17b78f33ec82d55eaa2d4cb82a37bc365aa042a94b808a4959088"
       },
-      "inbox_outcome_elsewhere": {
-        "source": "235590eac9973318dbba285e96a85af112781af5e3c0e2c291ac7119bfcff762",
-        "translation": "235590eac9973318dbba285e96a85af112781af5e3c0e2c291ac7119bfcff762"
-      },
       "inbox_paused": {
         "source": "efaba033789e1877da6a50bb8dc58906c0438e3ee1e8e044c40d490ab1b2a176",
         "translation": "efaba033789e1877da6a50bb8dc58906c0438e3ee1e8e044c40d490ab1b2a176"
@@ -386,10 +382,6 @@
       "inbox_open_post": {
         "source": "9bf5095fd9b17b78f33ec82d55eaa2d4cb82a37bc365aa042a94b808a4959088",
         "translation": "c9050ec1f72ef10da4993525a2e41d28418b71e13778d3dd85d1ef12a2b17bef"
-      },
-      "inbox_outcome_elsewhere": {
-        "source": "235590eac9973318dbba285e96a85af112781af5e3c0e2c291ac7119bfcff762",
-        "translation": "e2861dfedd8bb0424bec28758cde1e7e4162846d8e727800a9f27b2822167216"
       },
       "inbox_paused": {
         "source": "efaba033789e1877da6a50bb8dc58906c0438e3ee1e8e044c40d490ab1b2a176",

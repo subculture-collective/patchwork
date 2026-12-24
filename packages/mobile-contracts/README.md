@@ -376,6 +376,29 @@ App rules:
 
 The same PostgreSQL test as above binds them.
 
+## Outcomes (#299)
+
+All need a session.
+
+| Fixture | Use |
+| --- | --- |
+| `outcome-recorded` | The owner's `POST /outcomes` for a completed connection, with a safety flag (201) |
+| `outcomes-mine` | The owner's `GET /outcomes/mine` afterwards |
+| `outcome-refusals` | Status and code for each reason an outcome is refused |
+
+App rules:
+
+- An outcome is allowed only on a `completed` connection, once for each
+  participant. There is no route to change it.
+- `GET /outcomes/mine` returns only what the caller recorded. The other
+  participant never sees it.
+- A `safety-concern` tag opens a moderator case with the outcome and rating. The
+  case has no comment and no participant DIDs.
+- After a lost answer, keep the key and read `/outcomes/mine`. A changed
+  outcome needs a new key.
+
+The same PostgreSQL test as above binds them.
+
 ## Account export and closure (#303)
 
 `account-export` is the `GET /account/export` answer, `account-closed` the answer
