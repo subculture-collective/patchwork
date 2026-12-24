@@ -1,12 +1,15 @@
 package org.example.patchwork.shell.listingeditor
 
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -18,6 +21,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.auth.AuthViewModel
@@ -44,8 +48,11 @@ fun ListingEditorHost() {
 @Composable
 fun ListingEditorDialog(state: ListingEditorState, actions: ListingEditorActions) {
     if (state.uri == null) return
-    Dialog(onDismissRequest = actions::close,
-        properties = DialogProperties(dismissOnClickOutside = false, usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = actions::close, properties = DialogProperties(dismissOnClickOutside = false)) {
+        // Stretched as a window, so the form is measured by the room the window has. Turning the platform's
+        // width off instead measures it by the whole screen, which puts the last buttons below the screen.
+        val window = (LocalView.current.parent as DialogWindowProvider).window
+        SideEffect { window.setLayout(MATCH_PARENT, MATCH_PARENT) }
         Surface(Modifier.fillMaxSize()) {
             ListingEditorPanel(state, actions, Modifier.verticalScroll(rememberScrollState()).padding(24.dp))
         }
@@ -66,7 +73,7 @@ fun ListingEditorPanel(state: ListingEditorState, actions: ListingEditorActions,
         if (state.original != null) {
             ListingField.entries.forEach { Field(it, state.draft[it].orEmpty(), !state.busy, actions) }
             Text(stringResource(R.string.listing_editor_address), Modifier.testTag("listingEditor.address"))
-            // #490 adds the service details here.
+            ServiceEditor(state, state.original, actions)
             if (state.conflict) Conflict(state, state.original, actions)
         }
         // Next to the buttons, where the person is looking when a save is answered.
@@ -132,8 +139,9 @@ private fun Conflict(state: ListingEditorState, original: ListingVersion, action
             }
             return@Column
         }
-        if (published.details == original.details) Text(stringResource(R.string.listing_editor_conflict_other),
-            Modifier.testTag("listingEditor.unchanged"))
+        if (published.details == original.details && published.services == original.services) {
+            Text(stringResource(R.string.listing_editor_conflict_other), Modifier.testTag("listingEditor.unchanged"))
+        }
         val nothing = stringResource(R.string.listing_editor_nothing)
         ListingField.entries.filter { state.draft[it] != published.details[it] }.forEach { field ->
             Column(Modifier.testTag("listingEditor.differs.${field.name.lowercase()}")) {
@@ -143,8 +151,9 @@ private fun Conflict(state: ListingEditorState, original: ListingVersion, action
                 Text(stringResource(R.string.listing_editor_on_form, state.draft[field].orEmpty().ifEmpty { nothing }))
             }
         }
+        ServiceConflict(state, original, published, actions)
         Text(stringResource(R.string.listing_editor_keep_help))
-        Button(onClick = actions::keepChanges, enabled = idle,
+        Button(onClick = actions::keepChanges, enabled = state.canKeep,
             modifier = Modifier.fillMaxWidth().testTag("listingEditor.keep")) {
             Text(stringResource(R.string.listing_editor_keep))
         }

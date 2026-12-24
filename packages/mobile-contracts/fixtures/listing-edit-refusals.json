@@ -26,5 +26,17 @@
   "editGone": {
     "status": 404,
     "code": "PUBLIC_LISTING_NOT_FOUND"
+  },
+  "editServicesChanged": {
+    "status": 409,
+    "code": "RESOURCE_REVISION_CONFLICT"
+  },
+  "editServicesListingChanged": {
+    "status": 409,
+    "code": "RESOURCE_REVISION_CONFLICT"
+  },
+  "editBadReconfirmation": {
+    "status": 400,
+    "code": "INVALID_RECONFIRMATION"
   }
 }

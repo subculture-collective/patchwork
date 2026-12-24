@@ -27,6 +27,10 @@ data class ListingEditorState(
     /** What the form was filled from. Nothing until the listing has been read. */
     val original: ListingVersion? = null,
     val draft: Map<ListingField, String> = emptyMap(),
+    /** The service details on the form. Nothing when they cannot be edited here, and then none are sent. */
+    val services: ServicesDraft? = null,
+    /** For each service both sides changed, whether the form's version is kept. */
+    val choices: Map<String, Boolean> = emptyMap(),
     /** The listing changed after it was read. [published] is what it says now, once that has been read. */
     val conflict: Boolean = false,
     val published: ListingVersion? = null,
@@ -37,9 +41,21 @@ data class ListingEditorState(
     /** A listing saved here that its page has not read again. */
     val savedUri: String? = null
 ) {
-    val dirty: Boolean get() = original != null && draft != original.details
-    val canSave: Boolean get() = !busy && !conflict && dirty &&
+    val servicesChanged: Boolean get() = original != null && services != original.services
+    val dirty: Boolean get() = original != null && (draft != original.details || servicesChanged)
+    val serviceProblems: List<ServiceProblem>
+        get() = original?.let { services?.problems(it.profile) }.orEmpty()
+    val canSave: Boolean get() = !busy && !conflict && dirty && serviceProblems.isEmpty() &&
         ListingField.entries.all { it.problem(draft[it].orEmpty()) == null }
+
+    /** The form's service changes over the published version, once it has been read after a conflict. */
+    val rebased: Rebase?
+        get() = if (!conflict || !servicesChanged) null
+            else published?.let { now -> services?.let { rebase(original?.profile, it, now.profile, choices) } }
+    /** Every service both sides changed has to be chosen, and the steward's text is never dropped unasked. */
+    val canKeep: Boolean
+        get() = !busy && published != null &&
+            (!servicesChanged || rebased?.clashes?.all { it.id in choices } == true)
 
     override fun toString() = "ListingEditorState(redacted)"
 }
@@ -47,6 +63,9 @@ data class ListingEditorState(
 interface ListingEditorActions {
     fun retry()
     fun edit(field: ListingField, value: String)
+    fun editServices(change: (ServicesDraft) -> ServicesDraft)
+    /** Which version of a service both sides changed is kept. */
+    fun choose(service: String, mine: Boolean)
     fun save()
     /** Reads what is published now, when that failed after a conflict. */
     fun compare()
@@ -69,7 +88,7 @@ class ListingEditorViewModel(
         private set
 
     // One key for each change until it is saved, so a retry is applied once.
-    private val keys = mutableMapOf<Pair<ListingVersion, String>, String>()
+    private val keys = mutableMapOf<Change, String>()
     private var job: Job? = null
 
     fun open(uri: String) {
@@ -96,23 +115,40 @@ class ListingEditorViewModel(
         state = state.copy(draft = state.draft + (field to value), notice = null)
     }
 
+    override fun editServices(change: (ServicesDraft) -> ServicesDraft) {
+        if (state.busy) return
+        val services = state.services ?: return
+        state = state.copy(services = change(services), notice = null)
+    }
+
+    override fun choose(service: String, mine: Boolean) {
+        if (state.busy) return
+        state = state.copy(choices = state.choices + (service to mine))
+    }
+
     override fun save() {
         val uri = state.uri ?: return
         val original = state.original ?: return
         if (!state.canSave) return
         val details = state.draft.mapValues { it.value.trimmed() }
-        val key = keys.getOrPut(ListingVersion(details, original.updatedAt) to uri) { UUID.randomUUID().toString() }
+        // Left out unless the steward touched them, so the server keeps them as they are.
+        val edited = state.services?.takeIf { state.servicesChanged }
+        val key = keys.getOrPut(Change(uri, original.updatedAt, details, edited)) { UUID.randomUUID().toString() }
+        val services = edited?.let { draft ->
+            ServiceChange(draft.json(original.profile, original.source(details.getValue(ListingField.WEBSITE))),
+                original.revision, draft.services.filter { it.reconfirm }.map { it.id })
+        }
         work {
             try {
-                withContext(io) { api.save(uri, original.updatedAt, details, key) }
+                withContext(io) { api.save(uri, original.updatedAt, details, key, services) }
                 keys.clear()
                 // The form is filled again from the server, so it shows what was published.
-                state = state.copy(original = null, draft = emptyMap(), savedUri = uri,
+                state = state.copy(original = null, draft = emptyMap(), services = null, savedUri = uri,
                     notice = R.string.listing_editor_updated)
                 read(uri)
             } catch (failure: MemberFailure) {
                 if (failure.code == "RESOURCE_REVISION_CONFLICT") {
-                    state = state.copy(conflict = true, published = null)
+                    state = state.copy(conflict = true, published = null, choices = emptyMap())
                     readPublished(uri)
                 } else state = state.copy(notice = listingSaveText(failure.code))
             }
@@ -127,18 +163,21 @@ class ListingEditorViewModel(
     override fun keepChanges() {
         val was = state.original ?: return
         val now = state.published ?: return
-        if (state.busy) return
+        if (!state.canKeep) return
         // A field the person left alone takes the published value, so saving does not undo someone else's change.
         val draft = ListingField.entries.associateWith { field ->
             if (state.draft[field] == was.details[field]) now.details.getValue(field) else state.draft.getValue(field)
         }
-        state = state.copy(original = now, draft = draft, conflict = false, published = null, notice = null)
+        val services = if (state.servicesChanged) state.rebased?.draft else now.services
+        state = state.copy(original = now, draft = draft, services = services, choices = emptyMap(), conflict = false,
+            published = null, notice = null)
     }
 
     override fun reload() {
         val now = state.published ?: return
         if (state.busy) return
-        if (state.draft == now.details) takePublished() else state = state.copy(asking = Discard.RELOAD)
+        val lost = state.draft != now.details || (state.servicesChanged && state.services != now.services)
+        if (lost) state = state.copy(asking = Discard.RELOAD) else takePublished()
     }
 
     override fun close() {
@@ -165,9 +204,13 @@ class ListingEditorViewModel(
 
     private fun takePublished() {
         val now = state.published ?: return
-        state = state.copy(original = now, draft = now.details, conflict = false, published = null, asking = null,
-            notice = null)
+        state = state.copy(original = now, draft = now.details, services = now.services, choices = emptyMap(),
+            conflict = false, published = null, asking = null, notice = null)
     }
+
+    /** What a save would publish. A retry of the same change quotes the same key. */
+    private data class Change(val uri: String, val updatedAt: String, val details: Map<ListingField, String>,
+        val services: ServicesDraft?)
 
     /** Runs one thing at a time, so a second tap sends nothing. */
     private fun work(block: suspend () -> Unit) {
@@ -182,7 +225,7 @@ class ListingEditorViewModel(
     private suspend fun read(uri: String) {
         state = try {
             val version = withContext(io) { api.read(uri) }
-            state.copy(original = version, draft = version.details, loadFailure = null)
+            state.copy(original = version, draft = version.details, services = version.services, loadFailure = null)
         } catch (failure: MemberFailure) {
             state.copy(loadFailure = listingLoadText(failure.code))
         }
@@ -203,6 +246,7 @@ internal fun listingSaveText(code: String): Int = when (code) {
     "ORGANIZATION_MANAGER_REQUIRED" -> R.string.listing_editor_manager_required
     "ORGANIZATION_VERIFICATION_REQUIRED" -> R.string.listing_editor_verification_required
     "PUBLIC_LISTING_NOT_FOUND" -> R.string.listing_editor_gone
+    "INVALID_RECONFIRMATION" -> R.string.service_editor_reload_services
     // The server answers input it refuses with this, without naming a field.
     "INTERNAL_ERROR" -> R.string.listing_editor_rejected
     else -> memberFailureText(code)

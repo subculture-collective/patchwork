@@ -8,6 +8,8 @@ import { labelRules, paintRules } from 'protomaps-leaflet';
  */
 const paperFlavor: Flavor = {
     ...namedFlavor('light'),
+    // Not drawn: this ESA WorldCover data (CC BY 4.0) would need a long credit of its own on the map.
+    landcover: undefined,
     background: '#e8e2d4',
     earth: '#efeadd',
     water: '#b9d2cd',
