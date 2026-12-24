@@ -815,7 +815,8 @@
         "food-bank": "Food Bank",
         "clinic": "Clinic",
         "legal-aid": "Legal Aid",
-        "hotline": "Hotline"
+        "hotline": "Hotline",
+        "library": "Library"
     },
     "urgency": {
         "critical": "Critical",

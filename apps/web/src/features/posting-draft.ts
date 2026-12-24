@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+/** The longest tags text the form accepts and a draft can hold. */
+export const postingTagsMaxLength = 1000;
 const draftSchema = z.object({
     postType: z.enum(['request', 'offer']).optional(),
     countyInstead: z.boolean().optional(),
@@ -7,7 +9,7 @@ const draftSchema = z.object({
     title: z.string().max(140), description: z.string().max(5000),
     category: z.enum(['food', 'shelter', 'medical', 'transport', 'childcare', 'other']),
     urgency: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
-    tagsText: z.string().max(1000), startAt: z.string().max(40), endAt: z.string().max(40),
+    tagsText: z.string().max(postingTagsMaxLength), startAt: z.string().max(40), endAt: z.string().max(40),
 });
 export type PostingTextDraft = z.infer<typeof draftSchema>;
 const key = 'patchwork:posting-text:v1';
