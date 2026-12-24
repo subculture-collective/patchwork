@@ -8,6 +8,8 @@ import SwiftUI
 struct ResourceListingSections: View {
     let listing: ResourceListing
     var isSaved = false
+    var now = Date()
+    @Binding var check: EligibilityCheck
     @Environment(\.locale) private var locale
     @Environment(\.openURL) private var openURL
     // Not private: that would make the memberwise initializer private too.
@@ -25,6 +27,10 @@ struct ResourceListingSections: View {
         // A demonstration listing offers nothing to act on, as on the web.
         if !listing.isDemo {
             visit
+            if let services {
+                ServiceDetailsSections(profile: services, wording: wording, check: $check)
+                Section { confirmation }
+            }
             contact
             origin
         }
@@ -43,10 +49,22 @@ struct ResourceListingSections: View {
             if !listing.visitNotes.isEmpty {
                 titled(line("listing.beforeVisit"), listing.visitNotes).accessibilityIdentifier("listing.visit")
             }
-            if let confirmed { Text(confirmed).bold().accessibilityIdentifier("listing.confirmed") }
-            Text(line("listing.contactHint"))
+            if services == nil { confirmation }
         }
     }
+
+    /// Follows the services, as on the web.
+    @ViewBuilder private var confirmation: some View {
+        if let confirmed { Text(confirmed).bold().accessibilityIdentifier("listing.confirmed") }
+        Text(line("listing.contactHint"))
+    }
+
+    /// The listing's service details, when it has any to show.
+    private var services: ServiceProfile? {
+        listing.services.flatMap { $0.services.isEmpty && !$0.unreadable ? nil : $0 }
+    }
+
+    private var wording: ServiceWording { ServiceWording(locale: locale, now: now) }
 
     private var contact: some View {
         Section {
@@ -116,6 +134,17 @@ struct ResourceListingSections: View {
         add(availability)
         add(listing.hours, under: line("listing.hoursTitle"))
         add(listing.visitNotes, under: line("listing.beforeVisit"))
+        if let services {
+            add(wording.notes(services).map(\.text).joined(separator: "\n"), under: line("services.heading"))
+            for service in services.services {
+                var parts = wording.parts(service).map { part in
+                    [part.text, part.apply?.absoluteString, part.confirmed, wording.source(part.evidence)]
+                        .compactMap { $0 }.joined(separator: "\n")
+                }
+                if service.incomplete { parts.append(line("services.incomplete")) }
+                add(parts.joined(separator: "\n\n"), under: service.name)
+            }
+        }
         add(confirmed)
         add(line("listing.contactHint"))
         add(listing.telephone == nil ? nil : listing.phone)

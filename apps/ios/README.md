@@ -43,8 +43,15 @@ refusal without the system's dialog, start a Debug build with
 A public resource has a page of its own (#463), read from
 `/query/directory-resource` each time it opens and never saved, so an address
 is only what the server sends then. It has call, website and Apple Maps
-directions buttons, share and print. Service details (#469), reports (#471),
-saving (#487) and the trip planner (#493) are not on it yet.
+directions buttons, share and print. Reports (#471), saving (#487) and the
+trip planner (#493) are not on it yet.
+
+It also shows each service's hours, closures, next opening, published facts and
+their sources (#469), with times in the place's time zone. The rules are
+`Core/Listing/ServiceProfile.swift`, and the shared table
+`service-details-cases.json` holds them to the web app's results. The
+eligibility answers stay in the screen's memory: they are not stored, sent or
+printed.
 
 From a clean checkout on the Mac workstation:
 

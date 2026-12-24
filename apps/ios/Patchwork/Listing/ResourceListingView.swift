@@ -13,15 +13,20 @@ struct ResourceListingView: View {
     /// The ZIP that was searched for, if any.
     var searchedZip = ""
     let repository: DiscoveryRepository
+    @Environment(NativeAuth.self) private var auth
     // Not private: that would make the memberwise initializer private too.
     @State var phase = Phase.loading
     @State var attempt = 0
+    /// The eligibility answers. They live as long as this screen and go nowhere else.
+    @State var check = EligibilityCheck()
+    /// Moves on each minute, so that "open now" stays true while the screen is open.
+    @State var now = Date()
 
     var body: some View {
         List {
             switch phase {
             case .loaded(let listing):
-                ResourceListingSections(listing: listing)
+                ResourceListingSections(listing: listing, now: now, check: $check)
                 AskNeighbors(listing: listing, searchedZip: searchedZip)
             // A listing the server says is gone shows nothing that was saved about it.
             case .failed(let failure) where failure != .notFound:
@@ -33,7 +38,7 @@ struct ResourceListingView: View {
                 }
                 if let summary {
                     let listing = ResourceListing(saved: summary)
-                    ResourceListingSections(listing: listing, isSaved: true)
+                    ResourceListingSections(listing: listing, isSaved: true, check: $check)
                     AskNeighbors(listing: listing, searchedZip: searchedZip)
                 }
             default:
@@ -45,14 +50,30 @@ struct ResourceListingView: View {
                 }
             }
         }
+        .scrollDismissesKeyboard(.immediately)
         .navigationTitle(Text("discovery.resources"))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: attempt) { await read() }
+        .task { await keepTime() }
+        // As on the web, someone else who signs in does not see what was answered.
+        .onChange(of: auth.state.identity?.did) { check = EligibilityCheck() }
+    }
+
+    private func keepTime() async {
+        while !Task.isCancelled {
+            now = Date()
+            try? await Task.sleep(for: .seconds(60 - now.timeIntervalSince1970.truncatingRemainder(dividingBy: 60)))
+        }
     }
 
     private func read() async {
         phase = .loading
-        do { phase = .loaded(try await repository.listing(uri: uri, dataset: dataset)) }
-        catch { if !Task.isCancelled { phase = .failed(error as? DiscoveryFailure ?? .failed) } }
+        do {
+            let listing = try await repository.listing(uri: uri, dataset: dataset)
+            now = Date()
+            phase = .loaded(listing)
+        } catch {
+            if !Task.isCancelled { phase = .failed(error as? DiscoveryFailure ?? .failed) }
+        }
     }
 }
