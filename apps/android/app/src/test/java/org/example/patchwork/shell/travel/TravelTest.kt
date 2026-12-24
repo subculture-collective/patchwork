@@ -124,6 +124,9 @@ class TravelTest {
         assertEquals(2, model.state.trips.size)
         assertNull(model.state.problem)
         assertFalse(model.state.toString().contains("41.8"))
+        // Turning the phone opens the same listing again.
+        model.open(uri)
+        assertEquals(2, model.state.trips.size)
         model.choose(model.state.choices.copy(arriveBy = true))
         assertTrue(model.state.trips.isEmpty())
         model.close()

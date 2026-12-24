@@ -56,7 +56,8 @@ fun TravelSection(resourceUri: String, latitude: Double, longitude: Double, dire
     }
     DisposableEffect(model, resourceUri) {
         model.open(resourceUri)
-        onDispose { model.close() }
+        // Turning the phone keeps the choices and the trips on screen.
+        onDispose { if (context.activity()?.isChangingConfigurations != true) model.close() }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) model.find()

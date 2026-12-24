@@ -40,8 +40,9 @@ class TravelViewModel(
 
     private fun fresh() = TravelState(TripChoices(defaultTripTime(now())))
 
-    /** Starts over for another listing, or for the same one opened again. */
+    /** Starts over for another listing, or for one that was closed. */
     fun open(uri: String) {
+        if (uri == resourceUri) return
         close()
         resourceUri = uri
     }
