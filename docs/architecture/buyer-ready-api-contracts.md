@@ -147,6 +147,8 @@ The implementation and verification sequence is recorded in
 
 All routes require a signed-in session. `GET /groups/details?groupId=<uuid>` returns only `id`, `name`, `purpose`, `description` and `memberCount` for an available public group. Private, missing, closed, blocked and held groups return the same `GROUP_NOT_FOUND` 404. Shared links use `/groups?group=<uuid>`; there is no directory or search endpoint.
 
+`GET /groups` leaves out a group the member may not see: one that is hidden or waiting for moderation, one whose owner and the member have a block between them, or one with an active room linked to a request the member may no longer see. Its outgoing invitations are left out too. The answer does not say so, and the member cannot leave such a group until it is visible again.
+
 `GET /groups/join-requests` lists the caller’s own requests and eligible pending requests for current owners/moderators, capped at 100. Ordinary members cannot read applications or their threads. `POST /groups/join-requests` accepts only `{ groupId, introduction }`; the introduction is one paragraph of 1–1,000 characters with control characters rejected. One pending request per applicant/group is enforced transactionally and by a unique index. Commands use the existing session-owned, CSRF-protected `Idempotency-Key` boundary.
 
 `POST /groups/join-decisions` accepts `{ groupId, requestId, action }`: `approve` and `decline` require a current owner/moderator; `withdraw` requires the applicant. A seven-day deadline applies before the sweep runs. Approval uses the invitation membership path and grants only `member`. Group locks serialize replies and decisions; the first concurrent decision wins and the other receives `GROUP_JOIN_CLOSED`.
