@@ -84,16 +84,21 @@ jobs:
           python3 -I apps/ios/scripts/interface_tests.py ${{ matrix.part }} 8 | tee "$RUNNER_TEMP/tests.txt"
           xcrun simctl boot "$SIMULATOR_UDID"
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
-          xcodebuild -project apps/ios/Patchwork.xcodeproj \
-            -scheme Patchwork -configuration Debug \
-            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
-            -derivedDataPath "$RUNNER_TEMP/patchwork-ios" \
-            -resultBundlePath "$RUNNER_TEMP/patchwork-ios.xcresult" \
-            -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- \
-            -retry-tests-on-failure -test-iterations 2 \
-            $(sed 's/^/-only-testing:/' "$RUNNER_TEMP/tests.txt") test |
-            tee "$RUNNER_TEMP/interface-tests.log" |
-            grep --line-buffered -E '^(Test (Suite|Case)|\*\*|Testing failed|.*: error:|.*: warning: .*[Tt]est)|Executed '
+          run_tests() {
+            rm -rf "$RUNNER_TEMP/patchwork-ios.xcresult"
+            xcodebuild -project apps/ios/Patchwork.xcodeproj \
+              -scheme Patchwork -configuration Debug \
+              -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+              -derivedDataPath "$RUNNER_TEMP/patchwork-ios" \
+              -resultBundlePath "$RUNNER_TEMP/patchwork-ios.xcresult" \
+              -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- \
+              -retry-tests-on-failure -test-iterations 2 \
+              $(sed 's/^/-only-testing:/' "$RUNNER_TEMP/tests.txt") test |
+              tee "$RUNNER_TEMP/interface-tests.log" |
+              grep --line-buffered -E '^(Test (Suite|Case)|\*\*|Testing failed|.*: error:|.*: warning: .*[Tt]est)|Executed '
+          }
+          # Now and then a simulator cannot start any test. Another Mac can take hours to get, so this one tries again.
+          run_tests || { ! grep -q "^Test Case .*' started" "$RUNNER_TEMP/interface-tests.log" && run_tests; }
       - name: Show what a failed test did last
         # Also after the time limit, which counts as cancelled.
         if: ${{ (failure() || cancelled()) && !inputs.compile_only }}
