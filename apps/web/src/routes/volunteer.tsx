@@ -17,6 +17,7 @@ import {
 } from '../volunteer-onboarding';
 import { StatusMessage } from '../components/StatusMessage';
 import { Badge } from '../components/Badge';
+import { ModerationNotice } from '../components/ModerationNotice';
 import { Button, ButtonLink } from '../components/Button';
 import { ToggleChip } from '../components/ToggleChip';
 import { Input } from '../components/Input';
@@ -749,6 +750,7 @@ export const VolunteerRoute = ({
                     {profiles.map((profile) => (
                         <Surface as='article' tone='quiet' key={profile.uri} title={profile.displayName}>
                             {supporterBadges.has(profile.authorDid) ? <SupporterBadge /> : null}
+                            <ModerationNotice mark={profile.moderationVisibility} owner />
                             {profile.recordOrigin === 'synthetic' ? (
                                 <Badge tone='info'>
                                     {t('volunteer.synthetic')}

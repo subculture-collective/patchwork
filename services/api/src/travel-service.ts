@@ -1,6 +1,7 @@
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import { PublicHttpError } from './http/error-response.js';
+import { notSuspended } from './moderation-marks.js';
 
 const requestSchema = z.object({
     resourceUri: z.string().min(1).max(500),
@@ -33,7 +34,7 @@ export class TravelService {
         const input=requestSchema.parse(body);
         if(this.active>=8) throw new PublicHttpError(503,'ROUTING_BUSY','Travel planning is busy. Try again shortly.');
         const destination=await this.pool.query(`SELECT latitude,longitude FROM eligible_public_resource_addresses
-            WHERE resource_uri=$1 ORDER BY basis DESC,valid_until DESC LIMIT 1`,[input.resourceUri]);
+            WHERE resource_uri=$1 AND ${notSuspended('resource_uri')} ORDER BY basis DESC,valid_until DESC LIMIT 1`,[input.resourceUri]);
         if(!destination.rowCount) throw new PublicHttpError(404,'ROUTING_DESTINATION_UNAVAILABLE','A current public destination address is unavailable.');
         const controller=new AbortController();
         const timer=setTimeout(()=>controller.abort(),10_000);

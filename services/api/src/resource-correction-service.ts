@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
 import { PublicHttpError } from './http/error-response.js';
+import { notSuspended } from './moderation-marks.js';
 import { editedListingSearchText, shownListingDetails } from './listing-details.js';
 const receipt = z.string().regex(/^[a-f0-9]{64}$/);
 export const publicUrl = z
@@ -95,7 +96,7 @@ export class ResourceCorrectionService {
                 return { id: previous.rows[0].id };
             }
             const listing = await client.query(
-                'SELECT 1 FROM public_resource_listings WHERE resource_uri=$1 AND listed',
+                `SELECT 1 FROM public_resource_listings WHERE resource_uri=$1 AND listed AND ${notSuspended('resource_uri')}`,
                 [input.resourceUri],
             );
             if (!listing.rowCount)

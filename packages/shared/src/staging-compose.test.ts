@@ -217,6 +217,11 @@ describe.each(['docker-compose.yml', 'docker-compose.staging.yml'])(
                     NOTIFICATION_FCM_PROJECT_ID: '',
                     NOTIFICATION_FCM_CLIENT_EMAIL: '',
                     NOTIFICATION_FCM_PRIVATE_KEY: '',
+                    NOTIFICATION_APNS_KEY_ID: '',
+                    NOTIFICATION_APNS_TEAM_ID: '',
+                    NOTIFICATION_APNS_PRIVATE_KEY: '',
+                    NOTIFICATION_APNS_TOPIC: '',
+                    NOTIFICATION_APNS_ENVIRONMENT: '',
                 });
                 for (const runtime of [
                     'patchwork-api',

@@ -86,7 +86,7 @@ describe('notifications on phones', () => {
         expect(await service.runDeliverySweep()).toEqual({ processed: 1, delivered: 1, failed: 0, lostLeases: 0 });
         expect(await service.runDeliverySweep()).toMatchObject({ processed: 0 });
         expect(fcm.sent).toEqual([{
-            token: phone.token, notificationId: expect.any(String), type: 'offer_received',
+            token: phone.token, deliveryId: expect.any(String), notificationId: expect.any(String), type: 'offer_received',
             title: 'New offer', body: 'Someone offered to help with your request.', ttlSeconds: 3_600,
         }]);
         expect(await attempts()).toEqual([expect.objectContaining({ channel: 'fcm', status: 'sent' })]);
@@ -137,6 +137,8 @@ describe('notifications on phones', () => {
         expect(fcm.sent[2]!.token).toBe(fcm.sent[0]!.token);
         // The same ID again, so the phone replaces the first copy.
         expect(new Set(fcm.sent.map(message => message.notificationId)).size).toBe(1);
+        expect(fcm.sent[2]!.deliveryId).toBe(fcm.sent[0]!.deliveryId);
+        expect(fcm.sent[1]!.deliveryId).not.toBe(fcm.sent[0]!.deliveryId);
     });
 
     it('gives up after five attempts and keeps the phone', async () => {
@@ -221,6 +223,37 @@ describe('notifications on phones', () => {
         expect(await tokens()).toEqual([fresh]);
     });
 
+    it('keeps a phone that registered again after the time in an APNs answer', async () => {
+        const apns = new FakeSender();
+        service = new DurableNotificationService(pool, { phones: { 'apns-production': apns } });
+        const [session, phone] = [await signIn(alice), iphone()];
+        await register(alice, phone, session);
+        const { updated_at: registeredAt } = (await pool.query<{ updated_at: Date }>(
+            'SELECT updated_at FROM notification_installations')).rows[0]!;
+        const refuse = async (invalidSince: Date) => {
+            await enqueue();
+            apns.results.push({ accepted: false, invalidTarget: true, errorCode: 'apns-unregistered', invalidSince });
+            await service.runDeliverySweep();
+        };
+        await refuse(new Date(registeredAt.getTime() - 1));
+        expect(await tokens()).toEqual([phone.token]);
+        await refuse(new Date(registeredAt.getTime() + 1));
+        expect(await tokens()).toEqual([]);
+        expect(apns.sent).toHaveLength(2);
+    });
+
+    it('sends to iPhones of its own APNs environment only', async () => {
+        const [apns, sandbox, production] = [new FakeSender(), { ...iphone(), environment: 'sandbox' } as Input, iphone()];
+        service = new DurableNotificationService(pool, { phones: { 'apns-sandbox': apns } });
+        for (const phone of [sandbox, production, android()]) await register(alice, phone);
+        await enqueue();
+        expect(await service.runDeliverySweep()).toMatchObject({ processed: 1, delivered: 1 });
+        expect(apns.sent.map(message => message.token)).toEqual([sandbox.token]);
+        expect(service.deliversToPhone('apns', 'sandbox')).toBe(true);
+        expect(service.deliversToPhone('apns', 'production')).toBe(false);
+        expect(service.deliversToPhone('fcm')).toBe(false);
+    });
+
     it('skips what is queued when the sender is turned off, and keeps the phone', async () => {
         const phone = android();
         await register(alice, phone);
@@ -251,7 +284,7 @@ describe('notifications on phones', () => {
         expect(fcm.sent).toHaveLength(1);
         const { token: _token, ...message } = fcm.sent[0]!;
         expect(JSON.stringify(message)).not.toMatch(/canary|cccc|phone-alice|inbox/u);
-        expect(Object.keys(message).sort()).toEqual(['body', 'notificationId', 'title', 'ttlSeconds', 'type']);
+        expect(Object.keys(message).sort()).toEqual(['body', 'deliveryId', 'notificationId', 'title', 'ttlSeconds', 'type']);
         expect(message.body).not.toBe('');
     });
 });

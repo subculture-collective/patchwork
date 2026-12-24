@@ -288,9 +288,10 @@ describe('native notification installations', () => {
     });
 
     it.each([
-        ['without a phone sender', false],
-        ['with FCM set up', true],
-    ])('serves registration and a late sign-out from the assembled API %s', async (_name, fcmOn) => {
+        ['without a phone sender', false, false],
+        ['with FCM set up', true, false],
+        ['with APNs set up', false, true],
+    ])('serves registration and a late sign-out from the assembled API %s', async (_name, fcmOn, apnsOn) => {
         for (const [name, value] of Object.entries({
             NODE_ENV: 'development', API_DATA_SOURCE: 'postgres', API_DATABASE_URL: process.env.TEST_DATABASE_URL!,
             ATPROTO_SERVICE_DID: 'did:example:patchwork-test', API_PUBLIC_ORIGIN: 'http://127.0.0.1:4000',
@@ -300,6 +301,12 @@ describe('native notification installations', () => {
                 NOTIFICATION_FCM_PROJECT_ID: 'fictional-project',
                 NOTIFICATION_FCM_CLIENT_EMAIL: 'sender@fictional-project.iam.gserviceaccount.com',
                 NOTIFICATION_FCM_PRIVATE_KEY: generateKeyPairSync('rsa', { modulusLength: 2048 })
+                    .privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
+            } : {}),
+            ...(apnsOn ? {
+                NOTIFICATION_APNS_KEY_ID: 'FICTKEY001', NOTIFICATION_APNS_TEAM_ID: 'FICTTEAM01',
+                NOTIFICATION_APNS_TOPIC: 'org.example.patchwork', NOTIFICATION_APNS_ENVIRONMENT: 'production',
+                NOTIFICATION_APNS_PRIVATE_KEY: generateKeyPairSync('ec', { namedCurve: 'P-256' })
                     .privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
             } : {}),
         })) vi.stubEnv(name, value);
@@ -320,8 +327,12 @@ describe('native notification installations', () => {
             expect(registered.status).toBe(201);
             expect(await registered.json()).toMatchObject({ deliveryAvailable: fcmOn });
             const apns = await fetch(`${base}${path}`, { method: 'POST', headers, body: JSON.stringify(phone()) });
-            expect(await apns.json()).toMatchObject({ deliveryAvailable: false });
-            expect(await rows()).toHaveLength(2);
+            expect(await apns.json()).toMatchObject({ deliveryAvailable: apnsOn });
+            const sandbox = await fetch(`${base}${path}`, {
+                method: 'POST', headers, body: JSON.stringify({ ...phone(), environment: 'sandbox' }),
+            });
+            expect(await sandbox.json()).toMatchObject({ deliveryAvailable: false });
+            expect(await rows()).toHaveLength(3);
             await expireSessions();
             expect((await fetch(`${base}/auth/session`, { method: 'DELETE', headers })).status).toBe(401);
             expect(await rows()).toEqual([]);

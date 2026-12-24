@@ -9,12 +9,13 @@ import {
 } from '@patchwork/shared';
 import { z } from 'zod';
 import { PublicHttpError } from './http/error-response.js';
+import { notSuspended, unmarked } from './moderation-marks.js';
 
 export class SavedDiscoveryService {
     constructor(private readonly pool: Pool) {}
     async list(did: string): Promise<{ items: SavedDiscoveryItem[] }> {
         const result = await this.pool.query(
-            `SELECT s.*,r.name FROM saved_discovery s LEFT JOIN indexer_directory_resource_projections r ON r.uri=s.resource_uri WHERE s.owner_did=$1 ORDER BY s.created_at DESC,s.id`,
+            `SELECT s.*,r.name FROM saved_discovery s LEFT JOIN indexer_directory_resource_projections r ON r.uri=s.resource_uri AND ${notSuspended('r.uri')} WHERE s.owner_did=$1 ORDER BY s.created_at DESC,s.id`,
             [did],
         );
         return {
@@ -82,7 +83,7 @@ export class SavedDiscoveryService {
                 );
             if (input.kind === 'resource') {
                 const found = await client.query(
-                    'SELECT 1 FROM indexer_directory_resource_projections WHERE uri=$1',
+                    `SELECT 1 FROM indexer_directory_resource_projections WHERE uri=$1 AND ${notSuspended('uri')}`,
                     [input.resourceUri],
                 );
                 if (!found.rowCount)
@@ -166,9 +167,11 @@ export class SavedDiscoveryService {
                     `SELECT p.name,p.contact,p.open_hours,p.eligibility_notes,p.operational_status,l.street_address,s.profile FROM indexer_directory_resource_projections p LEFT JOIN public_resource_listings l ON l.resource_uri=p.uri LEFT JOIN resource_service_profiles s ON s.resource_uri=p.uri WHERE p.uri=$1`,
                     [row.resource_uri],
                 );
-                baseline = createHash('sha256')
+                const shown = await client.query(`SELECT ${unmarked('$1')} AS shown`, [row.resource_uri]);
+                // Nothing about a marked resource is announced; once restored, it is compared with what was last seen.
+                baseline = shown.rows[0].shown ? createHash('sha256')
                     .update(JSON.stringify(resource.rows))
-                    .digest('hex');
+                    .digest('hex') : row.alert_baseline;
                 changed =
                     row.alert_baseline !== null &&
                     row.alert_baseline !== baseline;

@@ -1,6 +1,7 @@
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
 import { PublicHttpError } from './http/error-response.js';
+import type { ModerationMark } from '@patchwork/shared';
 import type { IdempotentCommand, IdempotentResponse } from './http/idempotency-store.js';
 
 const sourceResult = z.object({
@@ -57,6 +58,7 @@ export class AuthoringReceiptService {
             sync_state: string | null; sync_error: string | null;
             total: string; uri: string | null; title: string | null; status: string | null;
             source_cid: string | null; projected_cid: string | null; source_written_at: Date | null; post_type: 'request' | 'offer' | null;
+            moderation_visibility: ModerationMark | null;
         }>(`WITH owned AS (
             SELECT r.post_uri AS uri, r.title, COALESCE(w.current_status, r.public_status) AS status,
                 r.source_cid, p.cid AS projected_cid, r.source_written_at,
@@ -78,7 +80,9 @@ export class AuthoringReceiptService {
                 AND NOT EXISTS (SELECT 1 FROM indexer_aid_post_projections p WHERE p.uri = w.post_uri)
         ), filtered AS (SELECT * FROM owned WHERE ($2::text IS NULL OR uri = $2)),
         page AS (SELECT * FROM filtered ORDER BY source_written_at DESC, uri LIMIT 20 OFFSET $3)
-        SELECT totals.total, page.* FROM (SELECT COUNT(*) AS total FROM filtered) totals LEFT JOIN page ON TRUE`,
+        SELECT totals.total, page.*, m.visibility AS moderation_visibility FROM (SELECT COUNT(*) AS total FROM filtered) totals LEFT JOIN page ON TRUE
+        LEFT JOIN moderation_queue_items m ON m.subject_uri = page.uri AND m.visibility <> 'visible'
+        ORDER BY page.source_written_at DESC, page.uri`,
         [ownerDid, uri, (page - 1) * 20]);
         const total = Number(result.rows[0]?.total ?? 0);
         return { page, pageSize: 20, total, hasNextPage: page * 20 < total,
@@ -90,6 +94,7 @@ export class AuthoringReceiptService {
                     : row.sync_state === 'pending' ? 'sync_pending'
                     : row.source_cid && row.source_cid === row.projected_cid ? 'projected' : 'indexing',
                 publication: !['failed', 'pending'].includes(row.sync_state ?? '') && row.source_cid && row.source_cid === row.projected_cid ? 'projected' as const : 'pending' as const,
+                ...(row.moderation_visibility ? { moderationVisibility: row.moderation_visibility } : {}),
             })),
         };
     }

@@ -37,7 +37,8 @@ Apply moderation migration 006 before deploying the API and worker. Send a
 stable `reportId` with each `POST /moderation/queue/enqueue` request. Reuse
 it only for retries on the same subject. The worker returns the original
 response while the case exists. Read `/moderation/state` for current status.
-Receipts expire with the case. Chat identifies a repeat by message, reporter
+Receipts expire with the case, or with its details when its mark is kept
+(see [What a mark does](#what-a-mark-does)). Chat identifies a repeat by message, reporter
 and reason. Safety reviews use the submission idempotency key. Each escalated
 feedback record has its own subject.
 
@@ -73,12 +74,46 @@ repeated request with the same `Idempotency-Key` returns its first answer.
    - **Normal priority**: Routine reports requiring standard review.
 
 4. **Apply action** -- Based on assessment (senior_mod or above):
-   - `delist` -- Remove from public discovery while preserving for audit.
-   - `suspend-visibility` -- Fully hide content for policy violations.
-   - `restore-visibility` -- Reinstate content after review clears it.
+   - `delist` -- Take the content out of lists, the map and alerts. Its direct
+     address still opens.
+   - `suspend-visibility` -- Hide the content from everyone but its owner.
+   - `restore-visibility` -- Remove the mark, so the content shows everywhere
+     again.
 
 5. **Document** -- Every action requires a written reason. The audit trail
    records the actor, timestamp, previous state, and new state automatically.
+
+### What a mark does
+
+`delist` and `suspend-visibility` put a mark on one post, resource or volunteer
+profile. A report alone hides nothing. The automatic check on a submission also
+sets `suspended` when it holds the submission for review.
+
+| | Delisted | Suspended |
+| --- | --- | --- |
+| Lists, search, map and totals | Missing | Missing |
+| Saved-search alerts, matching suggestions, organization pages | Missing | Missing |
+| Search-engine list of `/places/` pages | Missing | Missing |
+| Direct address | Opens, with a note that a moderator removed it from public lists | Answers as if the address did not exist |
+| New offers, arrangements, chats, groups and exact-location sharing | Refused | Refused |
+| Arrangements, inbox and chats people already have | Stay | Stay |
+
+- The owner still sees the content in their own list and at its address, and can
+  edit, close and delete it. On the website a notice tells them about the mark.
+  For a claimed public listing, the owners and admins of the organization that
+  claimed it count as owner. Moderators do not: they read the case in the queue.
+- Editing the content or publishing it again does not remove the mark.
+- The mark lasts until a moderator uses `restore-visibility`, decides an appeal
+  with `resolve-appeal-rejected`, or the content or its owner's account is
+  deleted.
+- Seven days after the decision the hourly cleanup deletes the audit entries and
+  the reports. If the mark is still set, it also clears the reasons, the report
+  count and the preview, and keeps only the content's address, its type and
+  origin, the mark and the date. The case stays in the queue view under
+  **Resolved**, where a moderator can still remove the mark.
+- A mark on a whole account or on a conversation hides no content. It only stops
+  new offers, arrangements, chats, groups and exact-location sharing, and now
+  lasts until a moderator removes it.
 
 ### Timeline Target
 
@@ -150,8 +185,9 @@ moderation decisions.
 4. **Decision** -- The reviewer either:
    - **Upholds** the original action (`resolve-appeal-upheld`): the moderation
      action stands and the user is notified with the reason.
-   - **Reverses** the original action (`resolve-appeal-rejected`): the content
-     is restored and the user is notified.
+   - **Reverses** the original action (`resolve-appeal-rejected`): this also
+     removes the mark, so the content shows again without a separate
+     `restore-visibility`, and the user is notified.
 
 5. **Notify** -- The user receives a notification with the appeal outcome,
    the reviewer's reasoning, and any next steps.

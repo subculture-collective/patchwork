@@ -587,8 +587,8 @@ current policy consent. Neither needs a CSRF token.
 | `notification-installation-conflict` | 409 response when another account holds the token |
 
 `deliveryAvailable` is `true` only if this server can send to the phone's own
-platform. Android needs FCM credentials on the server; iOS has no sender yet
-(#294). A 201 response means the token is stored. Do not tell the member that notifications work
+platform and, on iOS, to its `environment`. The server needs FCM credentials for
+Android and an APNs key for iOS. A 201 response means the token is stored. Do not tell the member that notifications work
 because of it. `GET /notifications/channels` lists the account's phones under
 `phones`, each with its own `deliveryAvailable`.
 
@@ -668,7 +668,7 @@ directory sends none; `feed-area` covers the `distanceKm` the feed does send.
 | `moderation-decided` | Answer to `POST /moderation/policy/apply` |
 | `moderation-audit` | `POST /moderation/audit` after that decision. `idempotencyKey` is the header the sender used, so an app can find its own decision after a lost answer. |
 | `moderation-conflict` | 409 when `expectedUpdatedAt` is not the case's current `updatedAt`. Nothing was changed. |
-| `moderation-transitions` | Every state a case can be in and where each action leads. `null` means that the server refuses. A state is `[queueStatus, visibility, appealState]`. |
+| `moderation-transitions` | Every state a case can be in and where each action leads. `null` means that the server refuses. A state is `[queueStatus, visibility, appealState]`. Closing an appeal as rejected also makes the content visible. |
 | `moderation-pause-request` | `POST /maintenance/declare` |
 | `maintenance-override` | `GET /maintenance` while an environment setting keeps the pause on |
 | `moderation-refusals` | Refusals of these routes |

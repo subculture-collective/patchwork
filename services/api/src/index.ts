@@ -114,6 +114,7 @@ import {
     HttpEmailProvider,
     VapidPushProvider,
 } from './durable-notification-service.js';
+import { ApnsSender, type ApnsEnvironment } from './apns-sender.js';
 import { FcmSender } from './fcm-sender.js';
 import {
     createNotificationHandler,
@@ -614,6 +615,15 @@ const buildHttpServer = async (
     if (attachmentService) {
         await attachmentService.ensureReady();
     }
+    const apns = config.NOTIFICATION_APNS_KEY_ID && config.NOTIFICATION_APNS_TEAM_ID &&
+        config.NOTIFICATION_APNS_PRIVATE_KEY && config.NOTIFICATION_APNS_TOPIC &&
+        config.NOTIFICATION_APNS_ENVIRONMENT ? {
+            keyId: config.NOTIFICATION_APNS_KEY_ID, teamId: config.NOTIFICATION_APNS_TEAM_ID,
+            privateKey: config.NOTIFICATION_APNS_PRIVATE_KEY, topic: config.NOTIFICATION_APNS_TOPIC,
+            environment: config.NOTIFICATION_APNS_ENVIRONMENT as ApnsEnvironment,
+        } : undefined;
+    const apnsSender = apns && new ApnsSender(apns);
+    signal.addEventListener('abort', () => apnsSender?.close(), { once: true });
     const notificationProviders = {
         ...(config.NOTIFICATION_EMAIL_PROVIDER_URL &&
             config.NOTIFICATION_EMAIL_PROVIDER_TOKEN && config.NOTIFICATION_EMAIL_FROM ? {
@@ -635,6 +645,7 @@ const buildHttpServer = async (
                     clientEmail: config.NOTIFICATION_FCM_CLIENT_EMAIL,
                     privateKey: config.NOTIFICATION_FCM_PRIVATE_KEY }),
             } : {}),
+            ...(apns && apnsSender ? { [`apns-${apns.environment}` as const]: apnsSender } : {}),
         },
     };
     const notificationService =

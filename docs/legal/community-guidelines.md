@@ -101,8 +101,8 @@ platform's moderation system:
 | Action                    | Description                                  | Severity   |
 | ------------------------- | -------------------------------------------- | ---------- |
 | **Warning**               | A written notice that specific behaviour violates guidelines. No content change. | Low |
-| **Content delisting** (`delist`) | Content is removed from public discovery but preserved for audit review. | Medium |
-| **Visibility suspension** (`suspend-visibility`) | Content is fully hidden from all users for serious policy violations. | High |
+| **Content delisting** (`delist`) | Content is missing from public lists, the map and alerts. Its direct address still opens. | Medium |
+| **Visibility suspension** (`suspend-visibility`) | Content is hidden from everyone but its owner, for serious policy violations. | High |
 | **Account suspension**    | Temporary or permanent suspension of account access. | Severe |
 
 ### 5.1 Graduated Enforcement

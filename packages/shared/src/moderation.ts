@@ -320,7 +320,9 @@ export const applyModerationTransition = (
                     },
                 );
             }
+            // The decision was wrong, so its mark goes with it.
             next.appealState = 'rejected';
+            next.visibility = 'visible';
             next.queueStatus = 'resolved';
             break;
         default:

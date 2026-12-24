@@ -277,10 +277,10 @@ class MapJourneyTest {
         compose.onNodeWithTag("map.area.17").assertExists()
     }
 
-    @Test fun licensesOfTheMapCanBeRead() {
+    @Test fun licensesCanBeRead() {
         compose.setContent { MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) { Licenses() } } }
         press("about.licenses")
-        listOf("maplibre-native", "maplibre-java", "maplibre-gestures", "protomaps-basemaps", "noto-sans", "apache-2.0").forEach { file ->
+        listOf("maplibre-native", "maplibre-java", "maplibre-gestures", "protomaps-basemaps", "noto-sans", "webrtc", "apache-2.0").forEach { file ->
             press("license.$file")
             waitForTag("license.text")
             press("license.$file")

@@ -7,18 +7,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.example.patchwork.shell.R
 
-/** What the app is built from, with the file in `assets/licenses` that has its text. Names are not translated. */
-private val licenses = listOf(
-    "MapLibre Native" to "maplibre-native",
-    "MapLibre Java" to "maplibre-java",
-    "MapLibre Gestures for Android" to "maplibre-gestures",
-    "Protomaps Basemaps" to "protomaps-basemaps",
-    "Noto Sans" to "noto-sans",
-    "AndroidX, Jetpack Compose, Kotlin, OkHttp, Okio, Gson, Timber" to "apache-2.0"
+/**
+ * One thing the app is built from: its name on screen, the file in `assets/licenses` with its text, and the
+ * libraries in the release build that the file covers, as the start of `group:name:version`.
+ */
+internal class License(val name: String, val file: String, vararg val libraries: String)
+
+/** Names are not translated. `LicensesTest` fails when a library in the release build is not covered here. */
+internal val licenses = listOf(
+    License("MapLibre Native", "maplibre-native", "org.maplibre.gl:android-sdk-opengl:"),
+    License("MapLibre Java", "maplibre-java", "org.maplibre.gl:android-sdk-geojson:", "org.maplibre.gl:android-sdk-turf:"),
+    License("MapLibre Gestures for Android", "maplibre-gestures", "org.maplibre.gl:maplibre-android-gestures:"),
+    License("Protomaps Basemaps", "protomaps-basemaps"),
+    License("Noto Sans", "noto-sans"),
+    // The name has the version the file was written for.
+    License("WebRTC 150.7871.10", "webrtc", "io.github.webrtc-sdk:android-prefixed-stripped:"),
+    License("AndroidX, Jetpack Compose, Kotlin, OkHttp, Okio, Gson, Timber", "apache-2.0",
+        "androidx.", "org.jetbrains:annotations:", "org.jetbrains.kotlin:", "org.jetbrains.kotlinx:",
+        "com.squareup.okhttp3:", "com.squareup.okio:", "com.google.code.gson:", "com.google.guava:listenablefuture:",
+        "com.jakewharton.timber:")
 )
 
 /** The licenses the app has to show, on the About screen. */
@@ -32,8 +45,11 @@ internal fun Licenses() {
     if (!listed) return
     Text(stringResource(R.string.licenses_map_data))
     Text(stringResource(R.string.licenses_intro))
-    licenses.forEach { (name, file) ->
-        TextButton(onClick = { open = if (open == file) "" else file }, modifier = Modifier.testTag("license.$file")) { Text(name) }
+    licenses.forEach { license ->
+        val file = license.file
+        TextButton(onClick = { open = if (open == file) "" else file }, modifier = Modifier.testTag("license.$file")) {
+            Text(license.name)
+        }
         if (open == file) LicenseText(file)
     }
 }
@@ -50,6 +66,12 @@ private fun LicenseText(file: String) {
     if (paragraphs.isEmpty()) Text(stringResource(R.string.licenses_loading))
     // One text for each paragraph: the longest file is too tall for a single one.
     paragraphs.forEachIndexed { index, text ->
-        Text(text, if (index == 0) Modifier.testTag("license.text") else Modifier, style = MaterialTheme.typography.bodySmall)
+        val tag = if (index == 0) Modifier.testTag("license.text") else Modifier
+        // "# name" starts the part about one piece of software. TalkBack can jump from heading to heading.
+        if (text.startsWith("# ")) {
+            Text(text.removePrefix("# "), tag.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+        } else {
+            Text(text, tag, style = MaterialTheme.typography.bodySmall)
+        }
     }
 }

@@ -117,7 +117,8 @@ for (const path of androidLocationFiles) {
 }
 for (const path of androidFiles) {
     const source = withoutComments(read(path));
-    if (/\bwebrtc\b/.test(source) && !path.endsWith('location/WebRtcPeer.kt')) {
+    // The library's package, not the word: the About screen names its license.
+    if (/\borg\.webrtc\b/.test(source) && !path.endsWith('location/WebRtcPeer.kt')) {
         findings.push(`${path} uses WebRTC outside its adapter`);
     }
     // The inbox opens the screen. Nothing else needs what the package holds.

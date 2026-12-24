@@ -11,10 +11,12 @@ import {
     type ApiQueryAidResponse,
     type ApiQueryDirectoryResponse,
     type ApiQueryErrorResponse,
+    type ModerationMark,
     type NormalizedFirehoseEvent,
     type ProjectionFreshness,
     type ResourceProfile,
 } from '@patchwork/shared';
+import { markAtAddress, unmarked } from './moderation-marks.js';
 import { readReviewedServiceProfiles } from './db/resource-directory-store.js';
 import type { Pool } from 'pg';
 
@@ -51,6 +53,8 @@ export interface ApiVolunteerProfile {
         | null;
     updatedAt: string;
     recordOrigin?: 'synthetic' | 'sourced-public' | 'visitor-created';
+    /** Sent to the profile's owner only; everyone else gets a list without it. */
+    moderationVisibility?: ModerationMark;
 }
 
 export interface ApiVolunteerQueryResponse {
@@ -288,6 +292,7 @@ interface VolunteerProjectionQueryRow {
     record_updated_at: Date | string;
     projected_at: Date | string;
     record_origin: 'synthetic' | 'sourced-public' | 'visitor-created';
+    moderation_visibility: ModerationMark | null;
 }
 
 const volunteerQuerySchema = z
@@ -352,6 +357,13 @@ export const assessProjectionReadiness = (
     return { ready: true };
 };
 
+/** Tells the owner, and anyone opening a delisted address, that a moderator marked this content. */
+const withMark = (result: ApiRouteResult, mark?: ModerationMark): ApiRouteResult => {
+    if (!mark) return result;
+    const body = result.body as ApiQueryAidResponse;
+    return { ...result, body: { ...body, results: body.results.map(row => ({ ...row, moderationVisibility: mark })) } };
+};
+
 export class PostgresProjectionQueryService {
     constructor(private readonly pool: Pool) {}
 
@@ -360,10 +372,13 @@ export class PostgresProjectionQueryService {
         if (!uri || !/^at:\/\/did:[^/]+\/app\.patchwork\.aid\.post\/[^/]+$/.test(uri)) {
             return { statusCode: 400, body: { error: { code: 'INVALID_QUERY', message: 'A request URI is required.' } } };
         }
-        const result = await queryProjected(this.pool, new URLSearchParams({ dataset: params.get('dataset') ?? 'all' }), 'feed', viewerDid, uri);
+        const [result, { mark, hidden }] = await Promise.all([
+            queryProjected(this.pool, new URLSearchParams({ dataset: params.get('dataset') ?? 'all' }), 'feed', viewerDid, uri),
+            markAtAddress(this.pool, uri, viewerDid),
+        ]);
         if ('error' in result.body) return result;
-        if (!result.body.results.length) return { statusCode: 404, body: { error: { code: 'NOT_FOUND', message: 'This request is unavailable.' } } };
-        return result;
+        if (hidden || !result.body.results.length) return { statusCode: 404, body: { error: { code: 'NOT_FOUND', message: 'This request is unavailable.' } } };
+        return withMark(result, mark);
     }
 
     async queryMap(
@@ -380,15 +395,18 @@ export class PostgresProjectionQueryService {
         return this.queryAid(params, 'feed', viewerDid);
     }
 
-    async queryResource(params: URLSearchParams): Promise<ApiRouteResult> {
+    async queryResource(params: URLSearchParams, viewerDid?: string): Promise<ApiRouteResult> {
         const uri = params.get('uri');
         if (!uri || !/^at:\/\/did:[^/]+\/app\.patchwork\.directory\.resource\/[^/]+$/.test(uri)) {
             return { statusCode: 400, body: { error: { code: 'INVALID_QUERY', message: 'A resource URI is required.' } } };
         }
-        const result = await this.queryDirectory(new URLSearchParams({ dataset: params.get('dataset') ?? 'all' }), uri);
+        const [result, { mark, hidden }] = await Promise.all([
+            this.queryDirectory(new URLSearchParams({ dataset: params.get('dataset') ?? 'all' }), uri),
+            markAtAddress(this.pool, uri, viewerDid),
+        ]);
         if ('error' in result.body) return result;
-        if (!result.body.results.length) return { statusCode: 404, body: { error: { code: 'NOT_FOUND', message: 'This resource is unavailable.' } } };
-        return result;
+        if (hidden || !result.body.results.length) return { statusCode: 404, body: { error: { code: 'NOT_FOUND', message: 'This resource is unavailable.' } } };
+        return withMark(result, mark);
     }
 
     async queryDirectory(params: URLSearchParams, resourceUri?: string): Promise<ApiRouteResult> {
@@ -463,8 +481,12 @@ export class PostgresProjectionQueryService {
             const start = (input.page - 1) * input.pageSize;
             const [result, stateResult] = await Promise.all([
                 this.pool.query<{ rows: VolunteerProjectionQueryRow[]; total: string }>(`WITH filtered AS MATERIALIZED (
-                    SELECT p.* FROM indexer_volunteer_profile_projections p
-                    WHERE ($1::boolean IS NULL OR (record_origin = 'synthetic') = $1)
+                    SELECT p.*, (SELECT m.visibility FROM moderation_queue_items m
+                        WHERE m.subject_uri = p.uri AND m.visibility <> 'visible') AS moderation_visibility
+                    FROM indexer_volunteer_profile_projections p
+                    -- Members find their own profile in this list, so a mark never hides it from its owner.
+                    WHERE (split_part(p.uri, '/', 3) = $6 OR ${unmarked('p.uri')})
+                        AND ($1::boolean IS NULL OR (record_origin = 'synthetic') = $1)
                         AND ($2::text IS NULL OR capabilities ? $2::text)
                         AND ($3::text IS NULL OR languages ? $3::text)
                         AND ($4::text IS NULL OR availability = $4)
@@ -530,6 +552,9 @@ export class PostgresProjectionQueryService {
                                 row.record_updated_at,
                             ).toISOString(),
                             recordOrigin: row.record_origin,
+                            ...(row.moderation_visibility ?
+                                { moderationVisibility: row.moderation_visibility }
+                            :   {}),
                         };
                     }),
                     projectionFreshness: freshnessForRows(

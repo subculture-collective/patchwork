@@ -43,6 +43,8 @@ const start = async () => {
 it.each(['upheld', 'rejected'])(
     'retains %s decisions through concurrent evidence, replay and HTTP restart',
     async (outcome) => {
+        // Reversing the decision takes its mark away; upholding it keeps the mark.
+        const visibility = outcome === 'rejected' ? 'visible' : 'delisted';
         vi.stubEnv('NODE_ENV', 'test');
         vi.stubEnv('ATPROTO_SERVICE_DID', 'did:example:moderation-test');
         vi.stubEnv('DATABASE_URL', process.env.TEST_DATABASE_URL);
@@ -110,7 +112,7 @@ it.each(['upheld', 'rejected'])(
                     needsTriage: true,
                     queueStatus: 'resolved',
                     appealState: outcome,
-                    visibility: 'delisted',
+                    visibility,
                 }),
             ]);
             expect((await worker.request('audit', { subjectUri })).total).toBe(
@@ -120,7 +122,7 @@ it.each(['upheld', 'rejected'])(
                 queueStatus: 'queued',
                 needsTriage: false,
                 appealState: outcome,
-                visibility: 'delisted',
+                visibility,
             });
             const audit = await worker.request('audit', { subjectUri });
             expect(audit.total).toBe(5);
