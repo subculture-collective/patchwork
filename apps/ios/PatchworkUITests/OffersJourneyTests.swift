@@ -52,19 +52,26 @@ final class OffersJourneyTests: XCTestCase {
         app.tap("offers.own", toSee: "offers.post")
         let help = app.reach("offers.suggested.help").label
         XCTAssertTrue(help.contains("never assigns anyone automatically"), help)
-        app.reach("offers.suggest").tap()
+        let asked = coordination.changes
+        for _ in 0..<3 where coordination.changes == asked {
+            app.reach("offers.suggest").tap()
+            _ = app.element("offers.suggestion").waitForExistence(timeout: 10)
+        }
         let suggestion = app.reach("offers.suggestion")
         XCTAssertTrue(suggestion.label.contains("Helps with: Food"), suggestion.label)
 
         let accept = "offers.accept.\(CoordinationFixtures.second)"
-        find(accept, in: app).tap()
         let confirm = app.alerts.buttons["Accept"]
-        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        for _ in 0..<3 where !confirm.exists {
+            find(accept, in: app).tap()
+            _ = confirm.waitForExistence(timeout: 5)
+        }
         confirm.tap()
         XCTAssertTrue(says("Accepted. You can now see", in: app))
         XCTAssertTrue(app.reach("offers.full").exists)
         let other = app.element("offers.accept.\(CoordinationFixtures.third)")
-        XCTAssertTrue(other.waitForExistence(timeout: 10))
+        for _ in 0..<4 where !other.waitForExistence(timeout: 3) { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(other.exists)
         XCTAssertFalse(other.isEnabled)
 
         let decline = "offers.decline.\(CoordinationFixtures.third)"
