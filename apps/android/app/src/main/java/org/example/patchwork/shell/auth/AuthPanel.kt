@@ -24,6 +24,8 @@ import org.example.patchwork.shell.R
 import org.example.patchwork.shell.member.Member
 import org.example.patchwork.shell.member.MemberApi
 import org.example.patchwork.shell.member.after
+import org.example.patchwork.shell.signup.SignupArea
+import org.example.patchwork.shell.signup.SignupViewModel
 import org.example.patchwork.shell.ui.CheckRow
 
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
@@ -82,11 +84,15 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 }
 
 @Composable
-fun NativeAuthPanel(model: AuthViewModel = viewModel()) {
+fun NativeAuthPanel(model: AuthViewModel = viewModel(), signup: SignupViewModel = viewModel()) {
     val context = LocalContext.current
-    AuthPanel(model.state, model.busy, onBegin = { handle ->
+    val begin = { handle: String ->
         model.begin(handle) { url -> context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-    }, onCancel = model::cancel, onAccept = model::accept, onRefresh = model::refresh, onLogout = model::logout)
+    }
+    SignupArea(signup.signup, model.state, model.busy, signup::submit, begin) { signedOut ->
+        AuthPanel(model.state, model.busy, onBegin = begin, onCancel = model::cancel, onAccept = model::accept,
+            onRefresh = model::refresh, onLogout = model::logout, signedOut = signedOut)
+    }
 }
 
 private val documentLabels = mapOf(
@@ -100,7 +106,8 @@ private val documentLabels = mapOf(
 @Composable
 fun AuthPanel(
     state: AuthState, busy: Boolean, onBegin: (String) -> Unit, onCancel: () -> Unit,
-    onAccept: (Boolean, Boolean) -> Unit, onRefresh: () -> Unit, onLogout: () -> Unit
+    onAccept: (Boolean, Boolean) -> Unit, onRefresh: () -> Unit, onLogout: () -> Unit,
+    signedOut: (@Composable () -> Unit)? = null
 ) {
     if (busy) {
         Text(stringResource(R.string.auth_loading), Modifier.testTag("auth.loading"))
@@ -120,7 +127,7 @@ fun AuthPanel(
         Text(stringResource(message), Modifier.testTag("auth.message"))
     }
     when (state.phase) {
-        AuthPhase.SIGNED_OUT -> {
+        AuthPhase.SIGNED_OUT -> if (signedOut != null) signedOut() else {
             // Handles are memory-only too; do not restore another account's text after process death/logout.
             var handle by remember { mutableStateOf("") }
             OutlinedTextField(handle, { handle = it }, singleLine = true,
