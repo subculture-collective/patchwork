@@ -5,7 +5,7 @@ import { TextLink } from '../components/TextLink';
 import { fetchResourceViaApi } from '../features/api-client';
 import { ResourceActions } from '../features/resource-actions';
 import { useLocale } from '../i18n';
-import type { ResourceDetail } from '../resource-directory-ux';
+import { sourceCheckedDay, type ResourceDetail } from '../resource-directory-ux';
 
 /** One public listing at its own address, for sharing, printing and search engines. */
 export function PlaceRoute({ appTitle }: { appTitle: string }) {
@@ -38,7 +38,7 @@ export function PlaceRoute({ appTitle }: { appTitle: string }) {
             <p>{[resource.category === 'other' ? '' : t(`categories.${resource.category}`), resource.serviceArea].filter(Boolean).join(' · ')}</p>
             <h2 className='sr-only'>{t('resources.resourceDetailTitle')}</h2>
             <ResourceActions resource={resource} />
-            {listing && <p className='text-sm'>{t('place.source', { name: listing.sourceName, date: fmt.shortDate(listing.sourceRetrievedAt) })}</p>}
+            {listing && <p className='text-sm'>{t('place.source', { name: listing.sourceName, date: fmt.shortDate(sourceCheckedDay(listing.sourceRetrievedAt)) })}</p>}
             <p className='hidden text-sm print:block'>{window.location.origin}{window.location.pathname}</p>
         </>}
     </article>;
