@@ -137,6 +137,8 @@ tests on a Mac, see
   that view closes every member screen, so nothing the last person loaded or typed
   can stay on screen. A sheet opened elsewhere needs `.id(ObjectIdentifier(member))`
   itself, as in `Posting/AskNeighbors.swift`.
+- Put `.coveredInAppSwitcher()` on a screen that shows private text or a code, so
+  the picture in the app switcher does not show it.
 - Make requests with `member.api`: `get(_:query:)`, and `send(_:_:body:idempotencyKey:)`
   for changes. Keep the key while a person retries the same change, and use a new
   one for a new change.
