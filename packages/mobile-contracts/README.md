@@ -216,6 +216,20 @@ refusal an app explains. Tokens and signatures are fictional.
 These routes take no Idempotency-Key. After a lost answer, read the list. Retry with the
 same upload permission, which works only once.
 
+## Verification (#480)
+
+`verification-mine.json` is a member's own record: applications in several states, a
+denied appeal with its answer, and two exact-address requests.
+`verification-application-submitted.json`, `verification-appeal-submitted.json` and
+`verification-address-requested.json` answer one change each.
+`verification-refusals.json` lists the status and code of each refusal the clients tell
+apart. `services/api/src/verification-wire-contracts.postgres.test.ts` binds them to the
+real handlers and database:
+
+```sh
+node scripts/test-database.mjs verification-wire
+```
+
 ## Group membership (#271)
 
 All need a session. `group-mine` (GET /groups for an ordinary member),

@@ -28,8 +28,10 @@ class ShownFile(val name: String, val file: OpenFile, val page: Int, val image: 
 
 /** Everything here is in memory only. */
 data class AttachmentsState(val list: List<Attachment>? = null, val checking: Boolean = false, val upload: Upload? = null,
-    val shown: ShownFile? = null, val busy: Boolean = false, @StringRes val loadFailure: Int? = null, @StringRes val notice: Int? = null) {
-    val full get() = list.orEmpty().count { it.status.uploaded } >= MAX_FILES_PER_POST
+    val shown: ShownFile? = null, val busy: Boolean = false, @StringRes val loadFailure: Int? = null, @StringRes val notice: Int? = null,
+    val limit: Int? = MAX_FILES_PER_POST) {
+    /** Without a [limit] here, only the server's limit for the whole account counts. */
+    val full get() = limit != null && list.orEmpty().count { it.status.uploaded } >= limit
 }
 
 interface AttachmentsActions {
@@ -42,15 +44,21 @@ interface AttachmentsActions {
     fun delete(file: Attachment)
 }
 
-/** The private files of the member's own post at [postUri]. Cleared, with any request still running, on sign-out. */
+/**
+ * The member's private files for one [purpose] and [subject], such as their own post. Cleared, with any
+ * request still running, on sign-out. [photos] is where the camera leaves a photo, for screens that offer it.
+ */
 class AttachmentsViewModel(
     private val api: AttachmentsApi,
-    private val postUri: String,
+    private val subject: String?,
     private val view: (ByteArray) -> OpenFile,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
-    private val io: CoroutineDispatcher = Dispatchers.IO
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val purpose: String = AID_POST,
+    private val limit: Int? = MAX_FILES_PER_POST,
+    private val photos: PhotoInbox? = null
 ) : ViewModel(scope), AttachmentsActions {
-    var state by mutableStateOf(AttachmentsState())
+    var state by mutableStateOf(AttachmentsState(limit = limit))
         private set
     private var grant: UploadGrant? = null
     private var choosing = false
@@ -78,9 +86,20 @@ class AttachmentsViewModel(
         }
     }
 
-    fun cannotChoose() {
+    fun cannotChoose(@StringRes notice: Int = R.string.attachments_no_picker) {
         choosing = false
-        state = state.copy(notice = R.string.attachments_no_picker)
+        photos?.clear()
+        state = state.copy(notice = notice)
+    }
+
+    /** Call just before the camera opens. Returns the name it may write its photo to. */
+    fun photographing(): String? = photos?.open()?.also { choosing = true }
+
+    /** Moves a photo from the phone's storage into memory. One nobody here is waiting for is deleted unread. */
+    fun photographed(taken: Boolean) {
+        val inbox = photos ?: return
+        if (!taken || !choosing || state.upload != null) inbox.clear()
+        chosen(if (taken) inbox::take else null)
     }
 
     override fun upload() {
@@ -98,12 +117,12 @@ class AttachmentsViewModel(
     /** After an earlier try without an answer, looks first whether that one arrived. */
     private suspend fun send(file: PickedFile) {
         if (grant != null && arrived()) return
-        val current = grant ?: call { api.authorize(file, AID_POST, postUri) }.also { grant = it }
+        val current = grant ?: call { api.authorize(file, purpose, subject) }.also { grant = it }
         call { api.upload(current, file) }
     }
 
     private suspend fun arrived(): Boolean {
-        val known = call { api.list(AID_POST, postUri) }.find { it.id == grant?.id }
+        val known = call { api.list(purpose, subject) }.find { it.id == grant?.id }
         if (known == null) grant = null
         return known?.status?.uploaded == true
     }
@@ -193,7 +212,7 @@ class AttachmentsViewModel(
 
     private suspend fun refresh() {
         state = try {
-            val list = call { api.list(AID_POST, postUri) }
+            val list = call { api.list(purpose, subject) }
             state.copy(list = list, loadFailure = null)
         } catch (failure: MemberFailure) {
             // What was shown may be out of date.
@@ -214,6 +233,7 @@ class AttachmentsViewModel(
         drop()
         grant = null
         choosing = false
-        state = AttachmentsState()
+        photos?.clear()
+        state = AttachmentsState(limit = limit)
     }
 }
