@@ -211,6 +211,23 @@ describe('exact-location sharing, played by both participants', () => {
         }
     });
 
+    it('does not let someone else end the session', async () => {
+        use(relay);
+        await consent(app('requester'));
+        const { id } = (await consent(app('helper'))).body.session;
+        const forbidden = { status: 403, code: 'LOCATION_CONNECTION_FORBIDDEN' };
+        expect(refusal(await session(app('outsider')))).toEqual(forbidden);
+        expect(refusal(await signal(app('outsider'), id, 'end-of-candidates', {}))).toEqual(forbidden);
+        expect(refusal(await call(app('outsider'), '/location/revoke', {}))).toEqual(forbidden);
+        expect((await session(app('requester'))).body.session).toMatchObject({ id, status: 'pending' });
+
+        // It still ends as soon as a participant may no longer use it.
+        status = 'completed';
+        expect(refusal(await session(app('requester')))).toEqual({ status: 409, code: 'LOCATION_CONNECTION_NOT_ACTIVE' });
+        status = 'active';
+        expect((await session(app('requester'))).body.session).toMatchObject({ id, status: 'revoked' });
+    });
+
     it('decides by the session itself, not by what else the request says', async () => {
         use();
         for (const claim of [{ 'x-client': 'app' }, { 'user-agent': 'Patchwork iOS' }] as Record<string, string>[]) {
