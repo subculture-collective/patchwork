@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java.time.Instant
 import org.example.patchwork.shell.BuildConfig
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.ui.displayDate
@@ -43,10 +44,11 @@ private val categoryLabels = mapOf(
 
 /** [act] returns false when the phone cannot do it, and the listing then shows the text to copy. */
 @Composable
-fun ListingPanel(state: ListingState, webOrigin: String, retry: () -> Unit, act: (ListingAction) -> Boolean) {
+fun ListingPanel(state: ListingState, webOrigin: String, retry: () -> Unit, act: (ListingAction) -> Boolean,
+    clock: () -> Instant = Instant::now) {
     val loaded = state.listing
     if (loaded != null) {
-        ListingContent(loaded, webOrigin, saved = false, act)
+        ListingContent(loaded, webOrigin, saved = false, act, clock)
         return
     }
     val summary = state.target.summary
@@ -57,7 +59,7 @@ fun ListingPanel(state: ListingState, webOrigin: String, retry: () -> Unit, act:
             Modifier.testTag("listing.error"))
         if (summary != null) Text(stringResource(R.string.listing_saved), Modifier.testTag("listing.saved"))
         OutlinedButton(onClick = retry, modifier = Modifier.testTag("listing.retry")) { Text(stringResource(R.string.listing_retry)) }
-        summary?.let { ListingContent(it.savedListing(), webOrigin, saved = true, act) }
+        summary?.let { ListingContent(it.savedListing(), webOrigin, saved = true, act, clock) }
         return
     }
     summary?.let { Heading(it.title) }
@@ -78,7 +80,8 @@ private fun Section(title: String, text: String) {
 
 /** The same order as the web listing page. [saved] is the list's summary, which has no address. */
 @Composable
-private fun ListingContent(listing: Listing, webOrigin: String, saved: Boolean, act: (ListingAction) -> Boolean) {
+private fun ListingContent(listing: Listing, webOrigin: String, saved: Boolean, act: (ListingAction) -> Boolean,
+    clock: () -> Instant) {
     var unopened by remember(listing) { mutableStateOf<String?>(null) }
     var printFailed by remember(listing) { mutableStateOf(false) }
     fun open(link: String, text: String) { unopened = text.takeUnless { act(ListingAction.Open(link)) } }
@@ -123,6 +126,15 @@ private fun ListingContent(listing: Listing, webOrigin: String, saved: Boolean, 
         else -> R.string.discovery_origin_unknown
     })
     val url = shareUrl(webOrigin, listing.uri)
+    val now = clock()
+    val profile = listing.services?.takeIf { it.services.isNotEmpty() || it.unreadable }
+    val sections = profile?.let { serviceSections(it, now) }.orEmpty()
+    val servicesTitle = stringResource(R.string.services_heading)
+    val servicesNote = listOfNotNull(
+        profile?.organizationName?.takeIf { it.isNotEmpty() },
+        if (profile?.fromWebsite == true) stringResource(R.string.services_from_website) else null,
+        if (profile?.unreadable == true) stringResource(R.string.services_incomplete) else null)
+    val incomplete = stringResource(R.string.services_incomplete)
 
     if (address != null) {
         Text(address.street, Modifier.testTag("listing.address"), fontWeight = FontWeight.Bold)
@@ -131,6 +143,7 @@ private fun ListingContent(listing: Listing, webOrigin: String, saved: Boolean, 
     unknownAvailability?.let { Text(it) }
     if (listing.hours.isNotEmpty()) Section(hoursTitle, listing.hours)
     if (listing.visitNotes.isNotEmpty()) Section(visitTitle, listing.visitNotes)
+    profile?.let { ServiceDetails(listing.uri, it, sections, now, ::open) }
     confirmed?.let { Text(it, Modifier.testTag("listing.confirmed"), fontWeight = FontWeight.Bold) }
     Text(hint)
 
@@ -150,6 +163,14 @@ private fun ListingContent(listing: Listing, webOrigin: String, saved: Boolean, 
             unknownAvailability?.let { ListingParagraph(it) },
             listing.hours.takeIf { it.isNotEmpty() }?.let { ListingParagraph(it, hoursTitle) },
             listing.visitNotes.takeIf { it.isNotEmpty() }?.let { ListingParagraph(it, visitTitle) },
+            servicesNote.takeIf { it.isNotEmpty() }?.let { ListingParagraph(it.joinToString("\n"), servicesTitle) },
+            *sections.map { section ->
+                ListingParagraph((section.parts.map { part ->
+                    listOfNotNull(part.text, part.apply, part.confirmed, part.source.sourceName.takeIf { it.isNotEmpty() })
+                        .joinToString("\n")
+                } + listOfNotNull(incomplete.takeIf { section.service.incomplete })).joinToString("\n\n"),
+                    section.service.name)
+            }.toTypedArray(),
             confirmed?.let { ListingParagraph(it) },
             ListingParagraph(hint),
             telephone?.let { ListingParagraph(listing.phone) },

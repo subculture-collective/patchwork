@@ -3,6 +3,8 @@ import type { Pool } from 'pg';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PostgresProjectionQueryService } from './query-service.js';
 import { OrganizationService } from './organization-service.js';
+import { legacyServiceId, resourceProfileSchema } from '@patchwork/shared';
+import { hashRefreshValue } from './db/public-resource-refresh.js';
 
 const now = '2026-11-16T12:00:00.000Z';
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(
@@ -65,6 +67,55 @@ describe('native public discovery fixtures', () => {
         const result = await new PostgresProjectionQueryService({ query } as unknown as Pool).queryResource(new URLSearchParams({ uri }));
         expect(result).toEqual({ statusCode: 200, body: fixture(name) });
     });
+    const listingUri = 'at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen';
+    const evidence = (confirmedAt = '2026-11-10T00:00:00.000Z', expiresAt = '2026-12-10T00:00:00.000Z') => ({
+        sourceUrl: 'https://resources.example.test/source', sourceName: 'Fictional source', confirmedAt, expiresAt,
+        reviewStatus: 'reviewed' as const });
+    const listingRows = () => vi.fn().mockResolvedValueOnce({ rows: [{ rows: [{ ...resource, uri: listingUri }],
+            total: '1', projected_at: now, state: null }] })
+        .mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [] });
+    const detail = async (query: ReturnType<typeof vi.fn>) => new PostgresProjectionQueryService({ query } as unknown as Pool)
+        .queryResource(new URLSearchParams({ uri: listingUri }));
+
+    it('binds the structured service details a provider published', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(now);
+        const profile = { version: 1, organizationName: 'Fictional Community Kitchen', services: [{
+            id: 'pantry', name: 'Fictional pantry',
+            hours: { evidence: evidence(), value: { timezone: 'America/Chicago',
+                weekly: [{ day: 1, start: 540, end: 1020 }, { day: 4, start: 1320, end: 120 }],
+                exceptions: [{ date: '2026-11-23', intervals: [] }, { date: '2026-11-27', intervals: [{ start: 600, end: 720 }] }] } },
+            eligibilityNotes: { value: 'Bring a fictional card.', evidence: evidence('2026-05-01T00:00:00.000Z', '2026-06-01T00:00:00.000Z') },
+            cost: { value: 'Free', evidence: evidence() },
+            languages: { value: ['English', 'Spanish'], evidence: evidence() },
+            documents: { value: ['Fictional card'], evidence: evidence() },
+            appointment: { value: 'required', evidence: evidence() },
+            applicationUrl: { value: 'https://resources.example.test/apply', evidence: evidence() },
+            eligibility: [
+                { question: 'ageYears', operator: 'at-least', value: 18, description: 'Age 18 or older', evidence: evidence() },
+                { question: 'state', operator: 'equals', value: 'IL', description: 'Lives in Illinois', evidence: evidence() },
+                { question: 'veteran', operator: 'equals', value: true, description: 'Veterans only on Fridays',
+                    evidence: evidence('2026-05-01T00:00:00.000Z', '2026-06-01T00:00:00.000Z') },
+            ],
+        }] };
+        expect(resourceProfileSchema.parse(profile)).toEqual(profile);
+        const query = listingRows().mockResolvedValueOnce({ rows: [{ resource_uri: listingUri, profile, revision: 1 }] });
+        expect(await detail(query)).toEqual({ statusCode: 200, body: fixture('listing-detail-services') });
+    });
+
+    it('binds service details a reviewer copied from the provider website', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(now);
+        const serviceId = legacyServiceId(listingUri, 'pantry');
+        const assertion = { id: `${serviceId}:cost`, subjectType: 'service', subjectId: serviceId, field: 'cost', value: 'Free',
+            evidence: { sourceId: 'fictional-source', sourceName: 'Fictional source',
+                sourceUrl: 'https://resources.example.test/source', observedAt: now,
+                confirmedAt: '2026-11-10T00:00:00.000Z', expiresAt: '2026-12-10T00:00:00.000Z',
+                reviewState: 'reviewed', conflictState: 'none', rawSha256: null } };
+        const query = listingRows().mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{
+            resource_uri: listingUri, service_id: serviceId, service_name: 'Fictional pantry', organization_name: null,
+            id: assertion.id, payload: assertion, content_sha256: hashRefreshValue(assertion), conflict_state: 'none' }] });
+        expect(await detail(query)).toEqual({ statusCode: 200, body: fixture('listing-detail-reviewed-services') });
+    });
+
     it('binds public volunteers without a signed-in viewer', async () => {
         vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(now);
         const query = vi.fn().mockResolvedValueOnce({ rows: [{ rows: [volunteer], total: '1' }] }).mockResolvedValueOnce({ rows: [] });

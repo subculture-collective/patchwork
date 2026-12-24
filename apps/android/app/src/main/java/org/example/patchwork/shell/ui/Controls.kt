@@ -45,7 +45,7 @@ internal fun CheckRow(label: String, checked: Boolean, tag: String, enabled: Boo
 }
 
 @Composable
-private fun phoneLocale(): Locale {
+internal fun phoneLocale(): Locale {
     val context = LocalContext.current
     return if (Build.VERSION.SDK_INT >= 33) context.getSystemService(LocaleManager::class.java).systemLocales[0]
         else Resources.getSystem().configuration.locales[0]
