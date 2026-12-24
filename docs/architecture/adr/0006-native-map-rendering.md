@@ -1,11 +1,11 @@
 # ADR-0006: Draw the native maps with MapLibre Native
 
-- Status: Proposed; drawn on an Android emulator, **not yet run on iOS**
+- Status: Accepted; drawn on an Android emulator and an iOS simulator, not on a phone
 - Date: 2026-12-24
 - Decision source: time-boxed spike for [#252](https://github.com/subculture-collective/patchwork/issues/252)
 - Builds on: [ADR-0005](0005-separate-native-mobile-apps.md), [postal geography](../postal-geography.md)
 - Used by: #292 and #293 (request map), #305 and #307 (resource pins)
-- Spike code, never merged: [`8da71960`](https://github.com/subculture-collective/patchwork/tree/8da719609659b56041c5d991c2b4520c54ee6bbb)
+- Spike code, never merged: [`c6826a4e`](https://github.com/subculture-collective/patchwork/tree/c6826a4e2dd9ffeca58cfc787de7ddac7670cd88)
 
 ## Context
 
@@ -31,11 +31,6 @@ layers over it, credit the sources and stay within reasonable memory.
    Do not use a version range or Maven's "latest", which points to a
    prerelease. Android 13.8.1 needs API 23 and iOS 7.1.0 needs iOS 15.5; the
    apps already require newer systems.
-
-   The iOS half of this decision is provisional. No Mac runner was free, so the
-   iOS spike has not been compiled or run. It rests on the SDK's source code,
-   documentation and package. Run it before #292 starts (see
-   [What is left for iOS](#what-is-left-for-ios)).
 2. On Android, use the OpenGL ES package. The default `android-sdk` draws with
    Vulkan. It is larger, used more memory while a map was open, and its manifest
    requires Vulkan, so Google Play would hide the app from phones without it.
@@ -44,7 +39,8 @@ layers over it, credit the sources and stay within reasonable memory.
 4. Keep one style per appearance and language as MapLibre style JSON. Generate
    it in this repository and use the same files in both apps.
 5. Load boundary files by URL as GeoJSON sources, only for the states on
-   screen. Never load all ZIP files.
+   screen. Never load all ZIP files. On both platforms a boundary file that
+   cannot be loaded must not take the basemap away.
 6. Show the credit text next to the map at all times, and list the SDK's
    licences in the app.
 7. Keep the list as the complete alternative to the map. The SDKs do not
@@ -124,11 +120,20 @@ header, the metadata, the two directory levels and six or seven tiles. The SDK
 can ask for the same directory more than once while the first answer is on its
 way. It keeps the directories in memory and the tiles in a 50 MB cache on disk.
 
+iOS sent 14 range requests for 458 KB on the first view. Four of them repeated
+a range. After the app was started again, the same area needed no tile request.
+The boundary files were requested again each time, because the web server sends
+them with `no-store`. The spike's style named the state, county and ZIP files
+together, and the SDK loaded all three at every zoom, also where a zoom limit
+hid the layer. An app must therefore add only the source of the level on screen.
+
 **Without range support** there is no map. The SDK ignores the `200` status and
 downloads the whole file for each request. The Android runs show two complete
-downloads and then an empty background. With the national archive that would be
-865 MB. The SDK logged an error, but neither the "map failed" nor the "tile
-failed" listener was called. The apps therefore need two protections:
+downloads and then an empty background, and iOS did the same. With the national
+archive that would be 865 MB. On Android the SDK logged an error, but neither
+the "map failed" nor the "tile failed" listener was called. On iOS the map had
+not become idle after 25 seconds; the spike did not record whether its failure
+listener was called. The apps therefore need two protections:
 
 - a time limit after which the map is replaced by the "map unavailable" state
   and the source is removed;
@@ -139,6 +144,17 @@ failed" listener was called. The apps therefore need two protections:
 already seen were drawn from the cache. New areas stay empty, or show enlarged
 tiles of a lower zoom, and call the tile listener with an error. The boundary
 files were missing offline, because the web server sends them with `no-store`.
+
+iOS drew the basemap from the cache, even after the app was started again. It
+also drew the counts and the pins, which were part of the style and not files to
+load. The boundary lines were missing. In about 25 seconds the SDK asked
+for each of the three boundary files 15 times, and the map never became idle.
+
+So "idle" cannot tell the app whether a map works: a map with a good basemap may
+never reach it. The time limit must wait for the basemap, and a missing boundary
+file needs its own message. Take the source away after a failure, so the SDK
+stops asking, and offer a button to try again.
+
 MapLibre's offline packs do not support PMTiles, so the apps must not promise an
 offline map.
 
@@ -150,8 +166,13 @@ for months, so the address must come from the server at run time.
 
 On Android the map is one element, described as "Showing a Map created with
 MapLibre", plus the ⓘ button. The spike found no elements for areas, counts,
-labels or pins. On iOS the source shows the same limit: the SDK exposes the
-compass, the ⓘ button and classic annotations, but not features of style layers.
+labels or pins.
+
+On iOS the map is an element labelled "Map" with the value "Zoom 11x". It holds
+two buttons: "Compass", with the value "north", and "About this map". Nothing
+describes the areas, counts or pins, although the map showed eight counts and
+five pins at that moment. The credit is there as text only because the app
+itself puts it under the map. Both apps therefore need the same alternative:
 
 - Give the map a translated description of the area that is shown.
 - Offer every area, count and place in the list, with the same filters.
@@ -210,24 +231,34 @@ Runs: [first Android run](https://github.com/subculture-collective/patchwork/act
 [four Android combinations](https://github.com/subculture-collective/patchwork/actions/runs/51563315653).
 Their screenshots and reports are kept for 30 days.
 
-## What is left for iOS
+iOS ran on an iPhone 17 simulator with iOS 26.2. Memory is the app's physical
+footprint in MB, after the map became idle. It was 21 MB before the map. Each
+row is a new start of the app. Do not compare these numbers with the Android
+table: the two systems count memory differently.
 
-The CI job waited 15 minutes for a Mac twice and was cancelled both times, and
-the Mac workstation was not reachable. The spike branch holds the iOS map, its
-interface test and the test server. To finish the proof, run the `Native iOS
-app` workflow on `spike/252-native-maps` and check:
+| State | Memory | Seconds to idle |
+| --- | --- | --- |
+| Basemap, first load | 69 | 4.8 |
+| Illinois ZIPs, counts and pins | 103 | 1.6 |
+| Counties | 80 | 1.3 |
+| States | 75 | 1.0 |
+| Texas ZIPs, no basemap in the extract there | 86 | 1.3 |
+| Illinois ZIPs, dark, Spanish | 112 | 1.6 |
 
-- that the app compiles with the package and the map draws, with its text;
-- the requests, and what happens without range support;
-- what is drawn offline after the app was started again;
-- the memory the app reports, and what VoiceOver can reach.
+All place names and counts were drawn, and a tap at the reference point of ZIP
+60637 returned that ZIP. The dark style was as hard to read as on Android.
 
-If the map does not draw there, this decision has to be made again for iOS.
+<img src="images/0006-ios-zip.jpg" width="270" alt="iOS: Chicago with ZIP boundaries, eight invented counts, five invented places and the credit line">
+
+Run: [iOS](https://github.com/subculture-collective/patchwork/actions/runs/51584198065).
+GitHub shows it as failed. Two of its four tests hold the stages without range
+support and offline. The map never became idle there, so the tests got no report
+to read. All other stages passed.
 
 ## Consequences
 
-- #293 can start with this version, the shared style files and the zoom limits
-  above. #292 waits for the iOS run.
+- #292 and #293 use these versions, the shared style files and the zoom limits
+  above.
 - Two changes on the server come first: a way for the apps to read the current
   archive address, and versioned boundary files that a phone may cache.
 - Someone must update both packages together and look at the rendered map again,
@@ -245,4 +276,4 @@ If the map does not draw there, this decision has to be made again for iOS.
 - Slow or unstable mobile networks.
 - The size of a store download.
 - TalkBack or VoiceOver used by a person.
-- Everything on iOS, on a simulator or a phone.
+- iOS versions other than 26.2.

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="places_description">Mapa de recursos comunitarios públicos. %1$s Puedes abrir los mismos lugares con los botones que siguen al mapa.</string>
+    <plurals name="places_mapped">
+        <item quantity="one">%1$d lugar en esta vista.</item>
+        <item quantity="many">%1$d lugares en esta vista.</item>
+        <item quantity="other">%1$d lugares en esta vista.</item>
+    </plurals>
+    <plurals name="places_others">
+        <item quantity="one">%1$d resultado más está fuera de esta vista o no tiene una dirección pública. Puedes encontrarlo en la lista.</item>
+        <item quantity="many">%1$d resultados más están fuera de esta vista o no tienen una dirección pública. Puedes encontrarlos en la lista.</item>
+        <item quantity="other">%1$d resultados más están fuera de esta vista o no tienen una dirección pública. Puedes encontrarlos en la lista.</item>
+    </plurals>
+    <plurals name="places_same_address">
+        <item quantity="one">%1$d lugar en una misma dirección: %2$s</item>
+        <item quantity="many">%1$d lugares en una misma dirección, como %2$s</item>
+        <item quantity="other">%1$d lugares en una misma dirección, como %2$s</item>
+    </plurals>
+    <plurals name="places_group">
+        <item quantity="one">%1$d lugar cerca de %2$s. Acercar.</item>
+        <item quantity="many">%1$d lugares cerca de %2$s. Acercar.</item>
+        <item quantity="other">%1$d lugares cerca de %2$s. Acercar.</item>
+    </plurals>
+    <plurals name="places_too_close">
+        <item quantity="one">%1$d lugar está demasiado cerca de otros para mostrarlo por separado. Puedes encontrarlo en la lista.</item>
+        <item quantity="many">%1$d lugares están demasiado juntos para mostrarlos por separado. Puedes encontrarlos en la lista.</item>
+        <item quantity="other">%1$d lugares están demasiado juntos para mostrarlos por separado. Puedes encontrarlos en la lista.</item>
+    </plurals>
+    <plurals name="places_at_address">
+        <item quantity="one">%1$d lugar en esta dirección</item>
+        <item quantity="many">%1$d lugares en esta dirección</item>
+        <item quantity="other">%1$d lugares en esta dirección</item>
+    </plurals>
+    <string name="places_more_at_address">Más recursos comparten esta dirección. Consulta todos los resultados en la lista.</string>
+    <string name="places_member_failed">No se pudieron cargar los detalles. Abre la ficha para intentarlo de nuevo.</string>
+    <string name="places_back">Volver a los lugares de esta vista</string>
+    <string name="places_more">Mostrar más lugares</string>
+    <string name="places_all">Mostrar todo el país</string>
+    <string name="places_search_area">Buscar en esta zona</string>
+    <string name="places_search_closer">Acerca el mapa para buscar en la zona que muestra.</string>
+    <string name="places_loading">Cargando los lugares…</string>
+    <string name="places_failed">No se pudieron cargar los lugares del mapa. Todavía puedes usar la lista.</string>
+    <string name="places_area_active">Buscando en la zona que elegiste en el mapa.</string>
+    <string name="places_distance">A unas %1$s mi del centro de la zona del mapa</string>
+</resources>

@@ -22,6 +22,9 @@ import org.example.patchwork.shell.chat.ChatScreen
 import org.example.patchwork.shell.chat.ChatTarget
 import org.example.patchwork.shell.chat.chatModel
 import org.example.patchwork.shell.groups.shortDid
+import org.example.patchwork.shell.location.LocationScreen
+import org.example.patchwork.shell.location.LocationTarget
+import org.example.patchwork.shell.location.locationModel
 import org.example.patchwork.shell.member.LocalMemberLinks
 import org.example.patchwork.shell.member.MemberScreen
 import org.example.patchwork.shell.member.memberScreens
@@ -42,6 +45,11 @@ val inboxScreen = MemberScreen("inbox", R.string.inbox_title) { member ->
         ChatScreen(chat)
         return@MemberScreen
     }
+    val location = locationModel(member)
+    if (location.target != null) {
+        LocationScreen(location)
+        return@MemberScreen
+    }
     val model: InboxViewModel = viewModel {
         InboxViewModel(InboxApi(member.api, member.did), OffersApi(member.api, member.did))
     }
@@ -57,6 +65,7 @@ val inboxScreen = MemberScreen("inbox", R.string.inbox_title) { member ->
             is Place.Post -> links.openPost(place.uri)
             is Place.Arrangement -> model.open(place.id)
             is Place.Chat -> chat.open(place.target)
+            is Place.Location -> location.open(place.target)
             Place.Offers -> links.open(offersScreen)
             Place.Posts -> links.open(myPostsScreen)
             Place.Groups -> screen("groups")
@@ -165,7 +174,9 @@ private fun Arrangement(connection: Connection, state: InboxState, data: Inbox, 
     when (connection.status) {
         "active" -> {
             Link(R.string.chat_open, "inbox.chat") { go(Place.Chat(ChatTarget.Connection(connection.id))) }
-            Text(stringResource(R.string.inbox_not_here), Modifier.testTag("inbox.notHere"))
+            Link(R.string.location_title, "inbox.location") {
+                go(Place.Location(LocationTarget(connection.id, data.name(connection.counterpart))))
+            }
             Button(onClick = { confirming = Step.COMPLETE }, enabled = idle, modifier = Modifier.testTag("inbox.complete")) {
                 Text(stringResource(R.string.inbox_complete))
             }
