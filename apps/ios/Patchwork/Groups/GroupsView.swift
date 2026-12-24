@@ -25,6 +25,7 @@ struct GroupsView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(Text("groups.title"))
+        .coveredInAppSwitcher()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if model.busy { ProgressView().accessibilityLabel(Text("groups.loading")) }

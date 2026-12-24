@@ -20,6 +20,7 @@ struct OrganizationsView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(Text("organizations.title"))
+        .coveredInAppSwitcher()
         .toolbar { OrganizationsProgress(busy: model.busy) }
         // Once, so that coming back does not erase what the last request said.
         .task { if model.organizations == nil && model.openID == nil { await model.reload() } }
@@ -115,6 +116,7 @@ private struct OrganizationView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(Text("organizations.title"))
+        .coveredInAppSwitcher()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { OrganizationsProgress(busy: model.busy) }
         // The lookup starts once typing pauses.
