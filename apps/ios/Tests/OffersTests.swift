@@ -59,7 +59,7 @@ final class OffersTests: XCTestCase {
     }
 
     private func refuse(_ status: Int, _ code: String) throws {
-        try answer(["error": ["code": code]], status)
+        try answer(["error": ["code": code, "message": "fictional"]], status)
     }
 
     private func refuse(_ name: String) throws {

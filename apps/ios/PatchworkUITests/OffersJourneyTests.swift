@@ -154,8 +154,8 @@ private final class CoordinationFixtures {
                 return (200, fixture("coordination-suggestions"))
             case ("POST", "/coordination/offers"):
                 // The server first wants a profile, then its answer is lost, then it accepts the offer.
-                if count == 1 { return (403, ["error": ["code": "ACTIVE_VOLUNTEER_PROFILE_REQUIRED"]]) }
-                if count == 2 { return (503, ["error": ["code": "UNAVAILABLE"]]) }
+                if count == 1 { return (403, ["error": ["code": "ACTIVE_VOLUNTEER_PROFILE_REQUIRED", "message": "Fixture"]]) }
+                if count == 2 { return (503, ["error": ["code": "UNAVAILABLE", "message": "Fixture"]]) }
                 change("offers", at: 0, ["status": "pending"])
                 return (201, fixture("coordination-offer-sent"))
             case ("POST", "/coordination/offer-decisions"):
@@ -187,7 +187,7 @@ private final class CoordinationFixtures {
         default:
             // The other offer was settled on another device.
             change("offers", at: 1, ["status": "cancelled"])
-            return (409, ["error": ["code": "OFFER_NOT_PENDING"]])
+            return (409, ["error": ["code": "OFFER_NOT_PENDING", "message": "Fixture"]])
         }
     }
 
