@@ -64,6 +64,15 @@ class NativeAuth(
     /** The credential for a member request, from any thread. Never keep or log it. */
     fun token(): String? = session?.takeIf { now().isBefore(it.expiresAt) }?.token
 
+    /**
+     * Reads the credential of the session active now, for that person's requests. It answers null once
+     * someone else is signed in, so work begun by one person never continues as the next.
+     */
+    fun memberToken(): () -> String? {
+        val own = session?.token
+        return { token()?.takeIf { it == own } }
+    }
+
     private fun random(): String = Base64.getUrlEncoder().withoutPadding()
         .encodeToString(ByteArray(32).also { SecureRandom().nextBytes(it) })
 

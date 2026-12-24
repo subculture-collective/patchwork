@@ -26,6 +26,7 @@ class FixtureAuthApi : NativeAuthApi {
     var revocations = 0
     var checks = 0
     var refreshed = false
+    var token = "s".repeat(43)
     override fun start(handle: String, callback: String, state: String, challenge: String): String {
         appState = state; this.challenge = challenge
         return "https://provider.example.test/authorize"
@@ -36,7 +37,7 @@ class FixtureAuthApi : NativeAuthApi {
             MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray())))
         assertEquals(appState, state)
         error?.let { throw AuthFailure(it) }
-        return NativeSession("s".repeat(43), time.plusSeconds(3600), baseUrl)
+        return NativeSession(token, time.plusSeconds(3600), baseUrl)
     }
     override fun current(token: String, refresh: Boolean): SessionIdentity {
         checks++; refreshed = refresh
@@ -185,6 +186,20 @@ class NativeAuthTest {
         assertEquals("SESSION_STORAGE_UNAVAILABLE", auth.state.code)
         assertNull(auth.state.did)
         assertEquals(1, api.revocations)
+    }
+
+    @Test fun workBegunByOnePersonNeverUsesTheNextPersonsSession() {
+        val auth = signedIn()
+        val first = auth.memberToken()
+        assertEquals("s".repeat(43), first())
+        auth.restore()
+        assertEquals("s".repeat(43), first())
+        auth.logout()
+        assertNull(first())
+        api.token = "t".repeat(43)
+        auth.begin("other.test"); auth.complete(callback())
+        assertNull(first())
+        assertEquals("t".repeat(43), auth.memberToken()())
     }
 
     @Test fun onlySigningOutOrDeactivatingDeletesWhatIsKeptForTheAccount() {

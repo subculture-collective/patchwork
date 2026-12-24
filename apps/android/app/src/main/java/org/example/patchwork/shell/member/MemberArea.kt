@@ -55,12 +55,14 @@ val memberScreens: List<MemberScreen> = listOf(
         org.example.patchwork.shell.organizations.OrganizationsScreen(it)
     },
     // Volunteer profile
+    org.example.patchwork.shell.profile.volunteerProfileScreen,
     // Saved listings and searches
     // Listing corrections
     // Verification
     // Giving
     // Notifications
     // Preferences
+    org.example.patchwork.shell.profile.preferencesScreen,
     // Account data
     // Moderation
 )
