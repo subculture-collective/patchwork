@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
@@ -58,6 +59,7 @@ class SignupJourneyTest {
     private val signup = Signup()
     private val sent = mutableListOf<SignupRequest>()
     private val signIns = mutableListOf<String>()
+    private val copied = mutableListOf<String>()
 
     private fun show(tag: String) = compose.show(tag)
     private fun text(id: Int, vararg values: Any) = compose.activity.getString(id, *values)
@@ -77,7 +79,11 @@ class SignupJourneyTest {
             LocalContext provides LocalContext.current.createConfigurationContext(configuration),
             LocalConfiguration provides configuration,
             LocalDensity provides Density(LocalDensity.current.density, scale),
-            LocalAutofillTree provides (tree ?: LocalAutofillTree.current)
+            LocalAutofillTree provides (tree ?: LocalAutofillTree.current),
+            LocalClipboardManager provides object : ClipboardManager {
+                override fun getText(): AnnotatedString? = null
+                override fun setText(annotatedString: AnnotatedString) { copied += annotatedString.text }
+            }
         ) {
             MaterialTheme {
                 Column(Modifier.width(320.dp).verticalScroll(rememberScrollState()).padding(24.dp),
@@ -163,13 +169,11 @@ class SignupJourneyTest {
         show("signup.reveal").assertTextEquals(text(R.string.signup_show)).performClick()
         show("signup.reveal").assertTextEquals(text(R.string.signup_hide))
         assertEquals(PASSWORD, editable("signup.password"))
-        // Copying the visible password leaves the clipboard as it was.
-        val clipboard = compose.activity.getSystemService(android.content.ClipboardManager::class.java)
-        compose.runOnIdle { clipboard.setPrimaryClip(android.content.ClipData.newPlainText("", "before")) }
+        // Copying the visible password puts nothing on the clipboard.
         show("signup.password").performClick()
         field.performTextInputSelection(androidx.compose.ui.text.TextRange(0, PASSWORD.length))
         if (SemanticsActions.CopyText in field.fetchSemanticsNode().config) field.performSemanticsAction(SemanticsActions.CopyText)
-        assertEquals("before", compose.runOnIdle { clipboard.primaryClip!!.getItemAt(0).text.toString() })
+        compose.runOnIdle { assertTrue(copied.isEmpty()) }
         for (tag in listOf("signup.handle", "signup.email", "signup.password", "signup.invite")) {
             show(tag).performClick()
             compose.waitUntil(5_000) {
