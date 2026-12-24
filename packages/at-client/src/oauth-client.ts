@@ -1,5 +1,91 @@
-import type { NodeOAuthClient } from '@atproto/oauth-client-node';
+import {
+    FetchError,
+    FetchResponseError,
+    OAuthResolverError,
+    OAuthResponseError,
+    TokenInvalidError,
+    TokenRefreshError,
+    TokenRevokedError,
+    type NodeOAuthClient,
+} from '@atproto/oauth-client-node';
 import { toAtClientError } from './errors.js';
+
+const TEMPORARY_NETWORK_CODES = new Set([
+    'EAI_AGAIN',
+    'ECONNREFUSED',
+    'ECONNRESET',
+    'EHOSTUNREACH',
+    'ENETUNREACH',
+    'EPIPE',
+    'ETIMEDOUT',
+    'UND_ERR_BODY_TIMEOUT',
+    'UND_ERR_CONNECT_TIMEOUT',
+    'UND_ERR_HEADERS_TIMEOUT',
+    'UND_ERR_SOCKET',
+]);
+
+const REJECTED_AUTHORIZATION = new Set([
+    'invalid_grant',
+    'invalid_client',
+    'unauthorized_client',
+]);
+
+/**
+ * Whether restoring an OAuth session failed only because the provider did not
+ * answer: a timeout, a lost connection, 408, 429 or 5xx. Anything else,
+ * including an error this does not know, is not temporary.
+ *
+ * This reads the HTTP answer and the cause, never the message (the provider
+ * writes it) or the library's own `status`: that is 502 for a 401 that is not
+ * JSON, and 503 for a DID document that is not valid.
+ */
+export const isTemporaryProviderError = (error: unknown): boolean => {
+    let fromProvider = false;
+    for (
+        let current: unknown = error;
+        current instanceof Error;
+        current = current.cause
+    ) {
+        if (
+            current instanceof TokenRefreshError ||
+            current instanceof TokenInvalidError ||
+            current instanceof TokenRevokedError
+        ) {
+            return false;
+        }
+        if (
+            current instanceof OAuthResponseError ||
+            current instanceof FetchResponseError
+        ) {
+            if (
+                current instanceof OAuthResponseError &&
+                REJECTED_AUTHORIZATION.has(current.error ?? '')
+            ) {
+                return false;
+            }
+            const { status } = current.response;
+            if (status === 408 || status === 429 || status >= 500) return true;
+            if (status >= 400) return false;
+        }
+        // Only the library's own time limits abort these requests.
+        if (current.name === 'TimeoutError' || current.name === 'AbortError') {
+            return true;
+        }
+        // Our database fails with the same codes, but not inside these errors.
+        fromProvider ||=
+            current instanceof FetchError ||
+            current instanceof OAuthResolverError;
+        const { code } = current as { code?: unknown };
+        if (
+            fromProvider &&
+            typeof code === 'string' &&
+            TEMPORARY_NETWORK_CODES.has(code)
+        ) {
+            return true;
+        }
+    }
+    return false;
+};
 
 export interface OAuthSessionHandle {
     did: string;
