@@ -805,6 +805,816 @@
           }
         }
       }
+    },
+    "signup.again" : {
+      "comment" : "Button that goes back to the form, or sends it again, after a lost answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try creating it again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intentar crearla de nuevo"
+          }
+        }
+      }
+    },
+    "signup.codeMaybeUsed" : {
+      "comment" : "The server refused the invite code, and an earlier attempt that used it got no answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invite code is invalid or already used. The account you just tried to make may have used it, so try signing in first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código de invitación no es válido o ya se utilizó. Puede que lo haya usado la cuenta que acabas de intentar crear, así que primero intenta iniciar sesión."
+          }
+        }
+      }
+    },
+    "signup.continue" : {
+      "comment" : "Button that opens the provider's sign-in page for the account that was just created.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue to sign in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar para iniciar sesión"
+          }
+        }
+      }
+    },
+    "signup.create" : {
+      "comment" : "Button that opens the form for a new account, and the button that sends it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear cuenta"
+          }
+        }
+      }
+    },
+    "signup.created %@" : {
+      "comment" : "The account exists, but nobody has signed in with it yet. The argument is its handle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account created for %1$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta creada para %1$@."
+          }
+        }
+      }
+    },
+    "signup.email" : {
+      "comment" : "Label of the email field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email address"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo electrónico"
+          }
+        }
+      }
+    },
+    "signup.failed" : {
+      "comment" : "Creating the account failed for a reason the app has no text for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to create your account. Please try again or contact support."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo crear tu cuenta. Inténtalo de nuevo o contacta a soporte."
+          }
+        }
+      }
+    },
+    "signup.handle" : {
+      "comment" : "Label of the field for the first part of the new account's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your handle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige tu identificador"
+          }
+        }
+      }
+    },
+    "signup.handleFull %@" : {
+      "comment" : "Note below the handle field once it is valid. The argument is the whole handle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your full handle: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu identificador completo: %1$@"
+          }
+        }
+      }
+    },
+    "signup.handleHelp %@" : {
+      "comment" : "Note below the handle field. The argument is the fixed ending, such as .subcult.tv.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends in %1$@. Use 3–18 lowercase letters, numbers, or interior hyphens."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina en %1$@. Usa de 3 a 18 letras minúsculas, números o guiones interiores."
+          }
+        }
+      }
+    },
+    "signup.incomplete" : {
+      "comment" : "Explains why the button that sends the form is disabled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill in every field and tick both boxes to continue."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa todos los campos y marca las dos casillas para continuar."
+          }
+        }
+      }
+    },
+    "signup.invalid" : {
+      "comment" : "The server refused the entries without saying which one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The information you provided is invalid. Please check your entries and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La información proporcionada no es válida. Revísala e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "signup.invalidCode" : {
+      "comment" : "The server refused the typed invite code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The invite code you provided is invalid or has already been used."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El código de invitación no es válido o ya se utilizó."
+          }
+        }
+      }
+    },
+    "signup.invalidHandle" : {
+      "comment" : "The server refused the form of the handle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The handle format is invalid. Please choose a different one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El formato del identificador no es válido. Elige otro."
+          }
+        }
+      }
+    },
+    "signup.invalidLink" : {
+      "comment" : "The invitation link cannot be used.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invitation link is invalid, expired, or has been revoked."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este enlace de invitación no es válido, venció o fue revocado."
+          }
+        }
+      }
+    },
+    "signup.invalidPassword" : {
+      "comment" : "The server refused the password.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your password does not meet the requirements. It must be at least 8 characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña no cumple los requisitos. Debe tener al menos 8 caracteres."
+          }
+        }
+      }
+    },
+    "signup.invite" : {
+      "comment" : "Label of the field for the invitation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite code or invitation link"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código o enlace de invitación"
+          }
+        }
+      }
+    },
+    "signup.inviteHelp" : {
+      "comment" : "Note below the invitation field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type your code, or paste the whole link you received."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe tu código o pega el enlace completo que recibiste."
+          }
+        }
+      }
+    },
+    "signup.inviteReady" : {
+      "comment" : "Note below the invitation field once it holds a usable link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your invitation is ready"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu invitación está lista"
+          }
+        }
+      }
+    },
+    "signup.linksUnavailable" : {
+      "comment" : "The server cannot use invitation links at the moment. Codes may still work.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitation links do not work right now, so no account was created. Please try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los enlaces de invitación no funcionan en este momento, así que no se creó ninguna cuenta. Inténtalo de nuevo más tarde."
+          }
+        }
+      }
+    },
+    "signup.lost" : {
+      "comment" : "No answer, or no usable one, came back after the form was sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No clear answer arrived, so your account may or may not exist. Nothing was sent again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No llegó una respuesta clara, así que tu cuenta puede existir o no. No se volvió a enviar nada."
+          }
+        }
+      }
+    },
+    "signup.mismatch" : {
+      "comment" : "Shown while the two passwords differ.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passwords do not match"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las contraseñas no coinciden"
+          }
+        }
+      }
+    },
+    "signup.new" : {
+      "comment" : "Note below the button that opens the form for a new account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New here? You need an invitation to create an account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Es tu primera vez aquí? Necesitas una invitación para crear una cuenta."
+          }
+        }
+      }
+    },
+    "signup.offline" : {
+      "comment" : "The form could not be sent at all.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not reach Patchwork, so no account was created. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo conectar con Patchwork, así que no se creó ninguna cuenta. Comprueba tu conexión e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "signup.other" : {
+      "comment" : "Button that forgets the account shown and goes back to the normal sign-in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use a different account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar otra cuenta"
+          }
+        }
+      }
+    },
+    "signup.ownership" : {
+      "comment" : "First text of the form. Subcult is the name of the organization that runs the account server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subcult's community server hosts this account. It is not a Patchwork-only login: the account is yours and also works with Bluesky and other compatible apps. Deactivating Patchwork does not delete it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor comunitario de Subcult aloja esta cuenta. No es un inicio de sesión exclusivo de Patchwork: la cuenta es tuya y también funciona con Bluesky y otras aplicaciones compatibles. Desactivar Patchwork no la elimina."
+          }
+        }
+      }
+    },
+    "signup.password" : {
+      "comment" : "Label of the field for a new password.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraseña"
+          }
+        }
+      }
+    },
+    "signup.passwordHelp" : {
+      "comment" : "Note below the two password fields. They are emptied when the person switches to another app or tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At least 8 characters. Patchwork does not keep it, and empties these fields when you leave this screen or the app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al menos 8 caracteres. Patchwork no la guarda y vacía estos campos cuando sales de esta pantalla o de la aplicación."
+          }
+        }
+      }
+    },
+    "signup.policies %@" : {
+      "comment" : "Switch that accepts all policies. The argument is the policy version, a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I accept the current Terms of Use, Privacy Notice, Community Guidelines, synthetic-data disclosure, and location-sharing consent (version %1$@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acepto los Términos de uso, el Aviso de privacidad, las Normas de la comunidad, la divulgación de datos sintéticos y el consentimiento para compartir ubicación vigentes (versión %1$@)."
+          }
+        }
+      }
+    },
+    "signup.policyChanged" : {
+      "comment" : "The server requires newer policies than this version of the app knows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The policies have changed since this version of the app. Update the app to create an account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las políticas cambiaron después de esta versión de la aplicación. Actualízala para crear una cuenta."
+          }
+        }
+      }
+    },
+    "signup.rateLimited" : {
+      "comment" : "Too many attempts in a short time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many signup attempts. Please wait a moment and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos de registro. Espera un momento e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "signup.read %@" : {
+      "comment" : "Button that opens a policy. The argument is the name of the policy, from the consent.* names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer: %1$@"
+          }
+        }
+      }
+    },
+    "signup.recovery" : {
+      "comment" : "Note below the email field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep access to this email. Subcult's community server handles account recovery, not Patchwork."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conserva el acceso a este correo. La recuperación de la cuenta depende del servidor comunitario de Subcult, no de Patchwork."
+          }
+        }
+      }
+    },
+    "signup.refused" : {
+      "comment" : "The account server refused and gave no reason that the app knows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The account server refused these details. The email address may already be in use. Check your entries or contact support."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor de cuentas rechazó estos datos. Puede que el correo ya esté en uso. Revísalos o contacta a soporte."
+          }
+        }
+      }
+    },
+    "signup.repeat" : {
+      "comment" : "Label of the field where the person types the new password again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar contraseña"
+          }
+        }
+      }
+    },
+    "signup.reserved" : {
+      "comment" : "The handle is one that nobody can have, such as admin.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This handle is reserved and cannot be used. Please choose a different one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este identificador está reservado y no puede usarse. Elige otro."
+          }
+        }
+      }
+    },
+    "signup.sending" : {
+      "comment" : "Shown while the server creates the account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating account…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creando cuenta…"
+          }
+        }
+      }
+    },
+    "signup.signInAs %@" : {
+      "comment" : "Button that opens the provider's sign-in page. The argument is a handle that may exist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in as %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar sesión como %1$@"
+          }
+        }
+      }
+    },
+    "signup.taken" : {
+      "comment" : "Someone has this handle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This handle is already taken. Please choose a different one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este identificador ya está en uso. Elige otro."
+          }
+        }
+      }
+    },
+    "signup.takenMaybeYours" : {
+      "comment" : "The handle exists, and an earlier attempt to create it got no answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This handle already exists. It may be the account you just made, so try signing in with it first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este identificador ya existe. Puede ser la cuenta que acabas de crear, así que primero intenta iniciar sesión con él."
+          }
+        }
+      }
+    },
+    "signup.title" : {
+      "comment" : "Title of the form for a new account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create your account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear tu cuenta"
+          }
+        }
+      }
+    },
+    "signup.uncertain %@" : {
+      "comment" : "The answer to creating the account was lost. The argument is its handle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We could not confirm whether the account %1$@ was created."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos confirmar si se creó la cuenta %1$@."
+          }
+        }
+      }
+    },
+    "signup.uncertainHelp" : {
+      "comment" : "Follows signup.uncertain.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If it was created, you can sign in with it. If sign-in does not recognize it, try creating it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si se creó, puedes iniciar sesión con ella. Si no se reconoce al iniciar sesión, intenta crearla de nuevo."
+          }
+        }
+      }
+    },
+    "signup.unfinished" : {
+      "comment" : "Follows signup.created when signing in was interrupted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are not signed in yet. Your invitation was already used, so continue with the account you just created."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no has iniciado sesión. Tu invitación ya se usó; continúa con la cuenta que acabas de crear."
+          }
+        }
+      }
+    },
+    "signup.unsupported" : {
+      "comment" : "The server did not accept the way this version of the app asked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app cannot create accounts here. Update the app, or create your account on the Patchwork website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la aplicación no puede crear cuentas aquí. Actualízala o crea tu cuenta en el sitio web de Patchwork."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
