@@ -32,6 +32,11 @@ jobs:
         run: |
           python3 -B scripts/check_ios_localization.py
           python3 -B -m unittest discover -s scripts -p 'test_ios_localization.py'
+      - name: Check the privacy manifest
+        if: matrix.part == 1
+        run: |
+          python3 -B scripts/check_ios_privacy.py
+          python3 -B -m unittest discover -s scripts -p 'test_ios_privacy.py'
       - name: Test plain Swift and shared fixtures
         if: matrix.part == 1
         run: swift test --package-path apps/ios --jobs 2
