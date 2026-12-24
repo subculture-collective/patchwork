@@ -159,6 +159,8 @@ private class MapHolder(context: Context, private val files: MapFiles, camera: M
         val target = fit?.target ?: loaded.cameraPosition.target ?: return
         // No animation: nothing on the page moves by itself.
         loaded.moveCamera(CameraUpdateFactory.newLatLngZoom(target, maxOf(fit?.zoom ?: 0.0, move.zoom)))
+        // The new view first: once the move is over, the files of what is in view are read.
+        report(loaded)
         tell { arrived(move) }
     }
 
