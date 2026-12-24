@@ -1,0 +1,7 @@
+{
+  "accessDenied": { "status": 403, "code": "FORBIDDEN" },
+  "caseChanged": { "status": 409, "code": "MODERATION_CASE_CHANGED" },
+  "caseMissing": { "status": 404, "code": "QUEUE_ITEM_NOT_FOUND" },
+  "signInNotRecent": { "status": 401, "code": "MAINTENANCE_STEP_UP_REQUIRED" },
+  "override": { "status": 409, "code": "MAINTENANCE_ENVIRONMENT_OVERRIDE_ACTIVE" }
+}

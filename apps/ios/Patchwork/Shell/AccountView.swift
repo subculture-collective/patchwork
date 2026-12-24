@@ -18,6 +18,8 @@ struct AccountView: View {
                             .accessibilityIdentifier("offers.open")
                         NavigationLink("groups.title") { GroupsView(member: member) }
                             .accessibilityIdentifier("groups.open")
+                        NavigationLink("organizations.title") { OrganizationsView(member: member) }
+                            .accessibilityIdentifier("organizations.open")
                         NavigationLink("profile.title") { VolunteerProfileView(member: member) }
                             .accessibilityIdentifier("profile.open")
                         NavigationLink("preferences.title") { PreferencesView(member: member) }

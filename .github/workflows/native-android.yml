@@ -97,6 +97,9 @@ jobs:
           arch: x86_64
           profile: pixel_7
           disable-animations: true
+          # The action's own options, except the renderer: `swiftshader_indirect`
+          # leaves out the map's text, and MapJourneyTest looks for it.
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim
           script: apps/android/gradlew -p apps/android --no-daemon :app:connectedDebugAndroidTest
       - name: Check that every interface test ran
         if: always()

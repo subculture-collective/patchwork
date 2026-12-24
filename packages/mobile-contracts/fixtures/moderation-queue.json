@@ -1,0 +1,81 @@
+{
+  "total": 3,
+  "results": [
+    {
+      "queueId": "0000000d859577817765",
+      "subjectUri": "at://did:example:fictional-author/app.patchwork.aid.post/fictional-one",
+      "subjectType": "aid-post",
+      "reasons": [
+        "user-report:fraud"
+      ],
+      "latestReason": "user-report:fraud",
+      "reportCount": 1,
+      "needsTriage": false,
+      "queueStatus": "queued",
+      "visibility": "visible",
+      "appealState": "none",
+      "context": {},
+      "priority": "urgent",
+      "reasonCodes": [
+        "contact-details"
+      ],
+      "safePreview": {
+        "label": "Fictional request: https://example.org/ride",
+        "submissionType": "aid-post"
+      },
+      "automatedDecision": null,
+      "recordOrigin": "visitor-created",
+      "createdAt": "2026-12-24T08:00:00.000Z",
+      "requestedAt": "2026-12-24T08:00:00.000Z",
+      "updatedAt": "2026-12-24T08:00:00.000Z"
+    },
+    {
+      "queueId": "000000158bc4f338bdca",
+      "subjectUri": "at://did:example:fictional-author/app.patchwork.directory.resource/fictional-two",
+      "subjectType": "directory-resource",
+      "reasons": [
+        "user-report:other"
+      ],
+      "latestReason": "user-report:other",
+      "reportCount": 1,
+      "needsTriage": false,
+      "queueStatus": "queued",
+      "visibility": "delisted",
+      "appealState": "under-review",
+      "context": {},
+      "priority": "high",
+      "reasonCodes": [],
+      "safePreview": {},
+      "automatedDecision": null,
+      "recordOrigin": "sourced-public",
+      "createdAt": "2026-12-24T08:01:00.000Z",
+      "requestedAt": "2026-12-24T08:01:00.000Z",
+      "updatedAt": "2026-12-24T08:01:00.000Z"
+    },
+    {
+      "queueId": "000000077f6bfe22bd06",
+      "subjectUri": "at://did:example:fictional-author/app.patchwork.group/fictional-three",
+      "subjectType": "other",
+      "reasons": [
+        "user-report:spam"
+      ],
+      "latestReason": "user-report:spam",
+      "reportCount": 1,
+      "needsTriage": true,
+      "queueStatus": "resolved",
+      "visibility": "suspended",
+      "appealState": "rejected",
+      "context": {},
+      "priority": "normal",
+      "reasonCodes": [
+        "spam"
+      ],
+      "safePreview": {},
+      "automatedDecision": null,
+      "recordOrigin": "visitor-created",
+      "createdAt": "2026-12-24T08:02:00.000Z",
+      "requestedAt": "2026-12-24T08:02:00.000Z",
+      "updatedAt": "2026-12-24T08:02:00.000Z"
+    }
+  ]
+}

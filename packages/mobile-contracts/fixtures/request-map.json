@@ -1,0 +1,97 @@
+{
+  "total": 26,
+  "page": 1,
+  "pageSize": 1,
+  "hasNextPage": true,
+  "results": [
+    {
+      "uri": "at://did:example:mobile-fixture/app.patchwork.aid.post/demo",
+      "authorDid": "did:example:mobile-fixture",
+      "cid": "demo-cid",
+      "createdAt": "2026-11-15T12:00:00.000Z",
+      "updatedAt": "2026-11-15T12:00:00.000Z",
+      "recordOrigin": "synthetic",
+      "title": "Share spare groceries",
+      "summary": "Fictional example for native contract tests.",
+      "postType": "offer",
+      "category": "food",
+      "urgency": "low",
+      "status": "open",
+      "ranking": {
+        "distanceBandScore": 0.3,
+        "recencyScore": 1,
+        "trustScore": 0.5,
+        "finalScore": 0.585
+      }
+    }
+  ],
+  "aggregates": {
+    "requestCount": 26,
+    "locatedRequestCount": 24,
+    "truncated": false,
+    "cells": [
+      {
+        "latitude": 21.315,
+        "longitude": -157.845,
+        "count": 2,
+        "radiusKm": 2,
+        "postalCode": "96813",
+        "countyId": null
+      },
+      {
+        "latitude": 41.815,
+        "longitude": -87.755,
+        "count": 3,
+        "radiusKm": 31,
+        "postalCode": null,
+        "countyId": "17031"
+      },
+      {
+        "latitude": 41.845,
+        "longitude": -87.675,
+        "count": 4,
+        "radiusKm": 2,
+        "postalCode": "60608",
+        "countyId": null
+      },
+      {
+        "latitude": 41.905,
+        "longitude": -87.685,
+        "count": 2,
+        "radiusKm": 2,
+        "postalCode": "60622",
+        "countyId": null
+      },
+      {
+        "latitude": 41.915,
+        "longitude": -87.705,
+        "count": 7,
+        "radiusKm": 2,
+        "postalCode": "60647",
+        "countyId": null
+      },
+      {
+        "latitude": 42.325,
+        "longitude": -88.015,
+        "count": 1,
+        "radiusKm": 31,
+        "postalCode": null,
+        "countyId": "17097"
+      },
+      {
+        "latitude": 43.045,
+        "longitude": -87.905,
+        "count": 5,
+        "radiusKm": 2,
+        "postalCode": "53202",
+        "countyId": null
+      }
+    ]
+  },
+  "projectionFreshness": {
+    "latestCursor": null,
+    "projectedAt": "2026-11-15T12:00:00.000Z",
+    "observedAt": null,
+    "lagSeconds": null
+  }
+}

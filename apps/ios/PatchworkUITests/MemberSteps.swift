@@ -6,22 +6,33 @@ extension XCUIApplication {
         descendants(matching: .any)[identifier].firstMatch
     }
 
+    /// By position, because the tab's name depends on the language.
     func openAccount() {
-        XCTAssertTrue(tabBars.buttons["Account"].waitForExistence(timeout: 30))
-        tabBars.buttons["Account"].tap()
+        let account = tabBars.buttons.element(boundBy: 1)
+        XCTAssertTrue(account.waitForExistence(timeout: 30))
+        account.tap()
     }
 
     /// Signs in from whatever the last test left. Signing out first removes that test's draft.
-    func signInAfresh() {
+    func signInAfresh(toSee link: String = "account.posting") {
         openAccount()
         // An earlier test that failed can leave a session in the Keychain.
         if !element("auth.start").waitForExistence(timeout: 10) { tap("auth.logout", toSee: "auth.start") }
-        signIn()
+        signIn(toSee: link)
     }
 
-    func signIn() {
-        type("member.example.test\n", into: "auth.handle")
-        XCTAssertTrue(element("account.posting").waitForExistence(timeout: 60), debugDescription)
+    /// Signs in on the Account tab, then waits for a member's link.
+    func signIn(toSee link: String = "account.posting") {
+        type("member.example.test", into: "auth.handle")
+        // A tap can be lost while the keyboard is moving. The button is disabled, or gone, once sign-in starts.
+        let start = element("auth.start")
+        var started = false
+        for _ in 0..<3 where !started {
+            reach("auth.start").tap()
+            let deadline = Date().addingTimeInterval(5)
+            while !started && Date() < deadline { started = (try? start.snapshot())?.isEnabled != true }
+        }
+        XCTAssertTrue(element(link).waitForExistence(timeout: 60), debugDescription)
     }
 
     /// A tap can be lost, and typing without the keyboard focus fails.

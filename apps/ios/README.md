@@ -14,6 +14,13 @@ requests, and applying through a pasted public group link or ID. Nothing on
 that screen is stored, and there is no directory or search. The app has no
 universal links, so a shared link is pasted into the field.
 
+It also opens Organizations (#465): the person's organizations, creating one,
+joining one with an invitation token, and for owners and admins the member list
+with roles, removal and invitations. Searching and public profiles are on the
+Browse tab. The app offers only what the person's current role allows and reads
+the server again after every change or refusal. A new invitation token is shown
+once, can be copied only to this phone's clipboard and is not stored.
+
 Browse reads the public API without a session (#260): requests, offers,
 resources, volunteers and organizations, with search, ZIP or county, category,
 status, demo or community data and pages. The ZIP and county points come from
@@ -123,6 +130,8 @@ tests on a Mac, see
   that view closes every member screen, so nothing the last person loaded or typed
   can stay on screen. A sheet opened elsewhere needs `.id(ObjectIdentifier(member))`
   itself, as in `Posting/AskNeighbors.swift`.
+- Put `.coveredInAppSwitcher()` on a screen that shows private text or a code, so
+  the picture in the app switcher does not show it.
 - Make requests with `member.api`: `get(_:query:)`, and `send(_:_:body:idempotencyKey:)`
   for changes. Keep the key while a person retries the same change, and use a new
   one for a new change.
