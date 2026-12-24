@@ -139,6 +139,8 @@ class PostingViewModelTest {
         file.beforeWrite = { assertEquals("The key must be saved before the request", 0, server.requestCount) }
         model.publish()
         assertTrue(model.state.published)
+        // Private files can only be added to a post that exists.
+        assertEquals(contract("authoring-post").getString("uri"), model.state.publishedUri)
         assertEquals(PostingDraft(), model.state.draft)
         assertNull(file.content)
         val request = server.takeRequest()

@@ -36,7 +36,7 @@ check that on real phones before a store release.
 | Travel planner | /resources /places | /travel/plan | #493 | #494 | |
 | Provider confirms a listing from a link | /confirm-listing | /resource-corrections/links/open /resource-corrections/links/answer | web | web | The provider has no account and no app, and opens the link once |
 | **Requests and offers** | | | | | |
-| Write, edit and close a post | /posting /requests/mine | /at/aid-posts /at/aid-posts/close /at/aid-posts/status/reconcile /account/requests | #265 | done: MyPostsPanel.kt, PostsJourneyTest.kt | Drafts: #262 and #263. Android writes and publishes in PostingPanel.kt (PostingJourneyTest.kt). Attachments: #282 |
+| Write, edit and close a post | /posting /requests/mine | /at/aid-posts /at/aid-posts/close /at/aid-posts/status/reconcile /account/requests | #265 | done: MyPostsPanel.kt, PostsJourneyTest.kt | Drafts: #262 and #263. Android writes and publishes in PostingPanel.kt (PostingJourneyTest.kt). Private files are added after publishing (AttachmentsPanel.kt) |
 | Open a request, respond, decide offers and pickups | /requests/view /feed | /query/aid-post /aid/post/lifecycle /aid/post/transition /aid/post/assign /aid/post/accept /aid/post/decline /aid/post/handoff /coordination/offers /coordination/offer-decisions /coordination/pickups | #268 | #270 | |
 | Suggested helpers | /feed /volunteer | /coordination/matches | #268 | #270 | |
 | Volunteer profile | /volunteer | /at/volunteer-profile | #264 | done: VolunteerProfilePanel.kt, ProfileJourneyTest.kt | |
@@ -59,7 +59,7 @@ check that on real phones before a store release.
 | Notification list, channels and email | /notifications | /notifications /notifications/read /notifications/read-all /notifications/archive /notifications/channels /notifications/email /notifications/email/confirm | #300 | #301 | |
 | Push notifications | /notifications | /notifications/push /notifications/installations | #300 | #301 | Browsers use the first path. The apps register phones on the second (#291). Sending: #294 and #295 |
 | Report, block and restricted states | /feed /settings | /reports /blocks /status /maintenance | #284 | #287 | |
-| Private files | /chat /verification | /attachments /attachments/uploads /attachments/uploads/:attachmentId /attachments/:attachmentId /attachments/access /attachments/content/:attachmentId | #280 | #282 | |
+| Private files | /chat /verification | /attachments /attachments/uploads /attachments/uploads/:attachmentId /attachments/:attachmentId /attachments/access /attachments/content/:attachmentId | #280 | done: AttachmentsPanel.kt, AttachmentsJourneyTest.kt | Files of the member's own posts. Evidence for verification: #480. Chat: #277 |
 | **Organizations** | | | | | |
 | Create organizations and manage members | /organizations | /organizations /organizations/profile /organizations/mine /organizations/audit /organizations/invitations /organizations/members /organizations/members/role /organization-invitations /organization-invitations/accept | #465 | done: OrganizationsPanel.kt, OrganizationsJourneyTest.kt | The web shows no audit or invitation list and offers no way to leave, so Android has none of these |
 | Claim listings and reconfirm them | /organizations /resources | /organizations/resource-claims /organizations/stewardships /organizations/stewardships/reconfirm /organizations/resources | #467 | #468 | |

@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.attachments.PostFiles
 import org.example.patchwork.shell.discovery.bundledGeography
 import org.example.patchwork.shell.member.MemberScreen
 
@@ -27,6 +28,8 @@ val myPostsScreen = MemberScreen("myPosts", R.string.posts_title) { member ->
         if (model.state.edit != null) model.cancelEdit() else model.open(null)
     }
     MyPostsPanel(model.state, model)
+    // Outside the panel, so that reading the post again does not close a file that is open.
+    model.state.open?.takeIf { model.state.edit == null }?.let { PostFiles(member, it.row.uri, it.canAddFiles) }
 }
 
 private val statusLabels = mapOf(

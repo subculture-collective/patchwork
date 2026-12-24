@@ -29,6 +29,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import java.time.LocalDateTime
 import java.time.ZoneId
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.attachments.PostFiles
 import org.example.patchwork.shell.discovery.PostalArea
 import org.example.patchwork.shell.discovery.bundledGeography
 import org.example.patchwork.shell.member.MemberScreen
@@ -44,7 +45,8 @@ val postingScreen = MemberScreen("posting", R.string.posting_title) { member ->
     }
     LaunchedEffect(model) { postDrafts(app).takeStarted(member.did)?.let(model::start) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { model.save() }
-    PostingPanel(model.state, model::edit, { model.check() }, { model.publish() }, model::answerOffered, model::delete) { current, picked ->
+    PostingPanel(model.state, model::edit, { model.check() }, { model.publish() }, model::answerOffered, model::delete,
+        files = { PostFiles(member, it, canAdd = true) }) { current, picked ->
         pickTime(context, current, picked)
     }
 }
@@ -76,14 +78,18 @@ internal fun String.limit(max: Int) = if (length <= max) this else
 /** The composer. Only the publish button sends anything. */
 @Composable
 fun PostingPanel(state: PostingState, edit: (PostingDraft) -> Unit, check: () -> Unit, publish: () -> Unit,
-    answerOffered: (use: Boolean) -> Unit, delete: () -> Unit, pickTime: (current: String, picked: (String) -> Unit) -> Unit) {
+    answerOffered: (use: Boolean) -> Unit, delete: () -> Unit, files: @Composable (postUri: String) -> Unit = {},
+    pickTime: (current: String, picked: (String) -> Unit) -> Unit) {
     if (state.loading) {
         Text(stringResource(R.string.posting_loading), Modifier.testTag("posting.loading"))
         return
     }
     val draft = state.draft
     val idle = !state.publishing
-    if (state.published) Notice(R.string.posting_published, "posting.published")
+    if (state.published) {
+        Notice(R.string.posting_published, "posting.published")
+        state.publishedUri?.let { files(it) }
+    }
     state.offered?.let {
         Notice(R.string.posting_offered, "posting.offered")
         Text(it.title)
@@ -124,6 +130,7 @@ fun PostingPanel(state: PostingState, edit: (PostingDraft) -> Unit, check: () ->
     Text(stringResource(R.string.posting_before_publishing), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(if (draft.offer) R.string.posting_offer_public else R.string.posting_request_public))
     Text(stringResource(R.string.posting_never_public))
+    Text(stringResource(R.string.attachments_after_publishing), style = MaterialTheme.typography.bodySmall)
 
     state.issues?.let { Issues(it) }
     OutlinedButton(onClick = check, enabled = idle, modifier = Modifier.testTag("posting.check")) {

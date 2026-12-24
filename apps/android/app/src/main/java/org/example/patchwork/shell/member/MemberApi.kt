@@ -8,6 +8,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 
@@ -22,6 +23,8 @@ class MemberApi(private val baseUrl: String, private val token: () -> String?, p
     // No shared cookies, redirects, HTTP cache, body logging or automatic retries of a change.
     private val client = OkHttpClient.Builder().cookieJar(CookieJar.NO_COOKIES).followRedirects(false)
         .followSslRedirects(false).retryOnConnectionFailure(false).callTimeout(20, TimeUnit.SECONDS).build()
+    // A private file can be 10 MB on a slow connection.
+    private val fileClient = client.newBuilder().callTimeout(3, TimeUnit.MINUTES).readTimeout(30, TimeUnit.SECONDS).build()
 
     fun get(path: String, query: Map<String, String> = emptyMap()): JSONObject =
         call(Request.Builder().url(url(path, query)))
@@ -31,22 +34,43 @@ class MemberApi(private val baseUrl: String, private val token: () -> String?, p
         call(Request.Builder().url(url(path)).header("Idempotency-Key", key)
             .method(method, body.toString().toRequestBody("application/json".toMediaType())))
 
+    /** Sends one file. A one-time upload token belongs in [headers], never in the address. */
+    fun upload(path: String, headers: Map<String, String>, file: RequestBody): JSONObject =
+        call(Request.Builder().url(url(path)).apply { headers.forEach { (name, value) -> header(name, value) } }.put(file), fileClient)
+
+    /** Reads one private file into memory. It is never cached or written to the phone. */
+    fun download(path: String, query: Map<String, String>, maxBytes: Long): ByteArray {
+        val (status, raw) = exchange(Request.Builder().url(url(path, query)), fileClient, maxBytes)
+        if (status !in 200..299) answer(status, raw)
+        return raw
+    }
+
     private fun url(path: String, query: Map<String, String> = emptyMap()): HttpUrl =
         (baseUrl.trimEnd('/') + path).toHttpUrl().newBuilder().apply {
             query.forEach { (name, value) -> addQueryParameter(name, value) }
         }.build()
 
-    private fun call(request: Request.Builder): JSONObject {
+    private fun call(request: Request.Builder, client: OkHttpClient = this.client): JSONObject {
+        val (status, raw) = exchange(request, client, MAX_BODY_BYTES)
+        return answer(status, raw)
+    }
+
+    private fun exchange(request: Request.Builder, client: OkHttpClient, maxBytes: Long): Pair<Int, ByteArray> {
         val session = token() ?: refused(MemberFailure("SESSION_EXPIRED", 401))
         request.header("Authorization", "Bearer $session").header("Accept", "application/json")
             .header("Cache-Control", "no-store")
-        val (status, raw) = try {
+        return try {
             client.newCall(request.build()).execute().use { response ->
                 val source = response.body?.source() ?: throw MemberFailure("INVALID_RESPONSE", response.code)
-                if (source.request(MAX_BODY_BYTES + 1)) throw MemberFailure("INVALID_RESPONSE", response.code)
-                response.code to source.readUtf8()
+                if (source.request(maxBytes + 1)) throw MemberFailure("INVALID_RESPONSE", response.code)
+                response.code to source.readByteArray()
             }
         } catch (_: IOException) { throw MemberFailure("OFFLINE") }
+    }
+
+    /** The JSON of a successful answer. Throws for every other one. */
+    private fun answer(status: Int, content: ByteArray): JSONObject {
+        val raw = String(content, Charsets.UTF_8)
         val successful = status in 200..299
         val body = try { if (successful && raw.isEmpty()) JSONObject() else JSONObject(raw) } catch (_: Exception) {
             throw MemberFailure(if (successful) "INVALID_RESPONSE" else "REQUEST_FAILED", status)
