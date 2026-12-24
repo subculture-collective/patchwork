@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Checksums of the libraries this build must not take from anywhere else.
+  Only the groups named below are checked. A build that stops with "Dependency
+  verification failed" is explained in apps/android/README.md, "Pinned libraries".
+-->
+<verification-metadata xmlns="https://schema.gradle.org/dependency-verification"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://schema.gradle.org/dependency-verification https://schema.gradle.org/dependency-verification/dependency-verification-1.3.xsd">
+    <configuration>
+        <verify-metadata>true</verify-metadata>
+        <verify-signatures>false</verify-signatures>
+        <trusted-artifacts>
+            <trust group="^(?!io\.github\.webrtc-sdk$).*" regex="true" reason="Not pinned by checksum. Add a group here to pin it."/>
+            <trust file=".*-(sources|javadoc)[.]jar" regex="true" reason="Android Studio reads these; no build runs them."/>
+        </trusted-artifacts>
+    </configuration>
+    <components>
+        <component group="io.github.webrtc-sdk" name="android-prefixed-stripped" version="150.7871.10">
+            <artifact name="android-prefixed-stripped-150.7871.10.aar">
+                <sha256 value="9032a662101426b384b2a24c4badb2a6706cf53486591c6de00e0e2f033d21a6" origin="ADR-0007, compared with Maven Central on 2026-12-24"/>
+            </artifact>
+            <artifact name="android-prefixed-stripped-150.7871.10.module">
+                <sha256 value="81f002f91811934f4cceec035cf585f369dea21a4fc2519f9f1b6a5fb5fd7006" origin="Maven Central on 2026-12-24"/>
+            </artifact>
+            <artifact name="android-prefixed-stripped-150.7871.10.pom">
+                <sha256 value="3b096b78d2b3fb5bb78233e692f3ec49e38c253f7428018bf76ef5f4cbd2dbec" origin="Maven Central on 2026-12-24"/>
+            </artifact>
+        </component>
+    </components>
+</verification-metadata>

@@ -1,0 +1,152 @@
+{
+  "resources": {
+    "en": {
+      "places_all": {
+        "source": "09111f86b72456e671f9a29ed722278d79fde6edda0197adcf50aeab7eb78e1c",
+        "translation": "09111f86b72456e671f9a29ed722278d79fde6edda0197adcf50aeab7eb78e1c"
+      },
+      "places_area_active": {
+        "source": "2e9a652b18a7ca3bb2aa7c1105a485b607b3562fed49dd579a0157c63b790b73",
+        "translation": "2e9a652b18a7ca3bb2aa7c1105a485b607b3562fed49dd579a0157c63b790b73"
+      },
+      "places_at_address": {
+        "source": "b2d4f512b8435a541f7953badc2acb2941a171e2ae10a856011173a446fc013c",
+        "translation": "b2d4f512b8435a541f7953badc2acb2941a171e2ae10a856011173a446fc013c"
+      },
+      "places_back": {
+        "source": "7f7dfea8a72dcd96ae955586231cf3e45bb4431a1e4915d9b2354407f2c342ea",
+        "translation": "7f7dfea8a72dcd96ae955586231cf3e45bb4431a1e4915d9b2354407f2c342ea"
+      },
+      "places_description": {
+        "source": "27046d8cf4534b130102ea0764f8d150d0b0d062689aa941b5cc79b97225dbd5",
+        "translation": "27046d8cf4534b130102ea0764f8d150d0b0d062689aa941b5cc79b97225dbd5"
+      },
+      "places_distance": {
+        "source": "7a92f5bca258e4ae77a1bf5fe9e8b3c95f30010bc87b87a983a13cf11bd914c3",
+        "translation": "7a92f5bca258e4ae77a1bf5fe9e8b3c95f30010bc87b87a983a13cf11bd914c3"
+      },
+      "places_failed": {
+        "source": "0f61bd9a8b9d0f1fd1d2110988f1ca3ff995975cf7acb0a40663bca68478596e",
+        "translation": "0f61bd9a8b9d0f1fd1d2110988f1ca3ff995975cf7acb0a40663bca68478596e"
+      },
+      "places_group": {
+        "source": "4b6481facc8e981a11ee0d99ab53f7a3473ff0e84fb9bbe10b0bb63c613a3cc7",
+        "translation": "4b6481facc8e981a11ee0d99ab53f7a3473ff0e84fb9bbe10b0bb63c613a3cc7"
+      },
+      "places_loading": {
+        "source": "524ca1e850edcd713a4d6cafc62533fa5f8f8754077c235f6674ddb87a9f3267",
+        "translation": "524ca1e850edcd713a4d6cafc62533fa5f8f8754077c235f6674ddb87a9f3267"
+      },
+      "places_mapped": {
+        "source": "c5eab6c7fdb5d882af40b55577b079f1f2686193ad7a216fd071f800f2cbd314",
+        "translation": "c5eab6c7fdb5d882af40b55577b079f1f2686193ad7a216fd071f800f2cbd314"
+      },
+      "places_member_failed": {
+        "source": "357d581084775e1296b90c15a68f54586634e6263a8cd7221f9c230bf5ba1224",
+        "translation": "357d581084775e1296b90c15a68f54586634e6263a8cd7221f9c230bf5ba1224"
+      },
+      "places_more": {
+        "source": "ab690a1cd7281d54679364b12e486a363b0aeec314ad26f690f9158fdbcc194a",
+        "translation": "ab690a1cd7281d54679364b12e486a363b0aeec314ad26f690f9158fdbcc194a"
+      },
+      "places_more_at_address": {
+        "source": "036093754cc09f0a8495486006365a0e466318305e6d838d34aa72f0db498f41",
+        "translation": "036093754cc09f0a8495486006365a0e466318305e6d838d34aa72f0db498f41"
+      },
+      "places_others": {
+        "source": "9804ee1bb947753f92eb502bddc8f03549facfc76144d34a81d51cd5490b9983",
+        "translation": "9804ee1bb947753f92eb502bddc8f03549facfc76144d34a81d51cd5490b9983"
+      },
+      "places_same_address": {
+        "source": "3ae78f64eb682b3999cee477b9a440779b2f5aaef9d29fa2b18685c4b41efecc",
+        "translation": "3ae78f64eb682b3999cee477b9a440779b2f5aaef9d29fa2b18685c4b41efecc"
+      },
+      "places_search_area": {
+        "source": "2aaf432d3e75692124da0f27b39614ee48d0a2f615ed57fdde18d035f9a7e8d9",
+        "translation": "2aaf432d3e75692124da0f27b39614ee48d0a2f615ed57fdde18d035f9a7e8d9"
+      },
+      "places_search_closer": {
+        "source": "01cd996d2102925908c06e700185176481a45298dac0fea407b4d6e8a3520e8c",
+        "translation": "01cd996d2102925908c06e700185176481a45298dac0fea407b4d6e8a3520e8c"
+      },
+      "places_too_close": {
+        "source": "06d8bd48beb47345c0f8c3eafb0ec385db3b2c00322ec648b2b81156f2d7e620",
+        "translation": "06d8bd48beb47345c0f8c3eafb0ec385db3b2c00322ec648b2b81156f2d7e620"
+      }
+    },
+    "es": {
+      "places_all": {
+        "source": "09111f86b72456e671f9a29ed722278d79fde6edda0197adcf50aeab7eb78e1c",
+        "translation": "b1a0decf8ea5e74072e4a827521b6cc9216ad565f651dcb207e1f68a90b87674"
+      },
+      "places_area_active": {
+        "source": "2e9a652b18a7ca3bb2aa7c1105a485b607b3562fed49dd579a0157c63b790b73",
+        "translation": "fc17f03b74ba49d41818b7006365b378e5ee7bb194e50f08b480bf392b170740"
+      },
+      "places_at_address": {
+        "source": "b2d4f512b8435a541f7953badc2acb2941a171e2ae10a856011173a446fc013c",
+        "translation": "0669e8143dab2a5860605c651ef77128eb7a65f13948e57b81d98e0f54e88101"
+      },
+      "places_back": {
+        "source": "7f7dfea8a72dcd96ae955586231cf3e45bb4431a1e4915d9b2354407f2c342ea",
+        "translation": "848e80b1f11d571cebb0a0dd7a590c03e32b111d46fd26fff355a69647d807dd"
+      },
+      "places_description": {
+        "source": "27046d8cf4534b130102ea0764f8d150d0b0d062689aa941b5cc79b97225dbd5",
+        "translation": "b7907ddcb1854db9ec02434fe2425e62050972dc2224957af98bc5ce61841f37"
+      },
+      "places_distance": {
+        "source": "7a92f5bca258e4ae77a1bf5fe9e8b3c95f30010bc87b87a983a13cf11bd914c3",
+        "translation": "b1d2e432856ceeed2d0c082a0b831af3e2897ac6739edcd9de516835051236b9"
+      },
+      "places_failed": {
+        "source": "0f61bd9a8b9d0f1fd1d2110988f1ca3ff995975cf7acb0a40663bca68478596e",
+        "translation": "1d05bb2c10ef05a6f5ca12302e09ca265931bf22c36b89618c1877d54f94405c"
+      },
+      "places_group": {
+        "source": "4b6481facc8e981a11ee0d99ab53f7a3473ff0e84fb9bbe10b0bb63c613a3cc7",
+        "translation": "04791a65e8e4e06beb07fd4fccaca8a243c5cb879ab4a9f57e304d5f40a1464e"
+      },
+      "places_loading": {
+        "source": "524ca1e850edcd713a4d6cafc62533fa5f8f8754077c235f6674ddb87a9f3267",
+        "translation": "d7468068e46c29f4089ca80eb65b219755639b1600b65bf2e006a589dbb8861b"
+      },
+      "places_mapped": {
+        "source": "c5eab6c7fdb5d882af40b55577b079f1f2686193ad7a216fd071f800f2cbd314",
+        "translation": "be6194e733a0caaf3e3604d2621b8f50ae0b53344be70a6c4f89bcf0e3db495d"
+      },
+      "places_member_failed": {
+        "source": "357d581084775e1296b90c15a68f54586634e6263a8cd7221f9c230bf5ba1224",
+        "translation": "fa2ebedb236e7d9e98d471a2a4cfa969b218062e003e1302021d883f4c06f434"
+      },
+      "places_more": {
+        "source": "ab690a1cd7281d54679364b12e486a363b0aeec314ad26f690f9158fdbcc194a",
+        "translation": "bb9251792d621b7ba388ac8069a3950e5c1674bebc8d940a5b42d88b7eef2b31"
+      },
+      "places_more_at_address": {
+        "source": "036093754cc09f0a8495486006365a0e466318305e6d838d34aa72f0db498f41",
+        "translation": "7c3efc2f115181f10632481f34b590f3ccf14ea94d6ce22ee4bb94f5b5f6807a"
+      },
+      "places_others": {
+        "source": "9804ee1bb947753f92eb502bddc8f03549facfc76144d34a81d51cd5490b9983",
+        "translation": "55394584771405475bf0ff5cd7a67136518d539e289197ee369543c07686901c"
+      },
+      "places_same_address": {
+        "source": "3ae78f64eb682b3999cee477b9a440779b2f5aaef9d29fa2b18685c4b41efecc",
+        "translation": "844014cb057d7d84c356ceb86b96befd94819bc9a75faf4e014206cf528880e4"
+      },
+      "places_search_area": {
+        "source": "2aaf432d3e75692124da0f27b39614ee48d0a2f615ed57fdde18d035f9a7e8d9",
+        "translation": "aff6ccd99760192b0bc12f10e12b65c6bf94ac50be6159a34ab46f5c04a18aa9"
+      },
+      "places_search_closer": {
+        "source": "01cd996d2102925908c06e700185176481a45298dac0fea407b4d6e8a3520e8c",
+        "translation": "f807533b1e13f7e2538eb59d808d158b76d6810b1777d11e465a0164ed669a3e"
+      },
+      "places_too_close": {
+        "source": "06d8bd48beb47345c0f8c3eafb0ec385db3b2c00322ec648b2b81156f2d7e620",
+        "translation": "4e8e29f96524c9f6ca360d9bc05cac80717ae872736609354032959b5eb0205c"
+      }
+    }
+  }
+}

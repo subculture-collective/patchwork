@@ -3,6 +3,7 @@ package org.example.patchwork.shell.inbox
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.example.patchwork.shell.chat.ChatKind
 import org.example.patchwork.shell.chat.ChatTarget
+import org.example.patchwork.shell.location.LocationTarget
 import org.example.patchwork.shell.member.MemberApi
 import org.example.patchwork.shell.member.MemberFailure
 import org.example.patchwork.shell.organizations.OrganizationsApi
@@ -35,6 +36,7 @@ sealed interface Place {
     data class Post(val uri: String) : Place
     data class Arrangement(val id: String) : Place
     data class Chat(val target: ChatTarget) : Place
+    class Location(val target: LocationTarget) : Place
     data object Offers : Place
     data object Posts : Place
     data object Groups : Place

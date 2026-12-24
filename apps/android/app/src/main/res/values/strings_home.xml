@@ -33,6 +33,7 @@
     <string name="home_example">Example</string>
     <string name="home_public_source">Public-source reference</string>
     <string name="home_directory">Browse the directory</string>
+    <string name="home_map">See places on a map</string>
     <string name="home_start">What brings you here?</string>
     <string name="home_needs_title">I could use some help</string>
     <string name="home_needs">See what others have asked for, or post your own request: a ride, a meal, an hour of childcare.</string>

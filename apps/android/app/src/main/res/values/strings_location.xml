@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="location_title">Private exact-location exchange</string>
+    <string name="location_with">With %1$s</string>
+    <string name="location_connection">This opens an encrypted connection to the other person that Patchwork sets up. It always goes through a relay server, which passes everything on in encrypted form. Patchwork does not save what is sent.</string>
+    <string name="location_not_yours">This version of the app cannot read or send your location yet. It shows a location that the other person sends.</string>
+    <string name="location_times">Both of you must start within two minutes. The connection then lasts five minutes at most.</string>
+    <string name="location_ends">It ends when either of you presses Stop. It also ends when you leave this screen, open another app or lock the phone. Nothing starts again by itself.</string>
+    <string name="location_start">Start private location sharing</string>
+    <string name="location_stop">Stop and clear</string>
+    <string name="location_agreeing">Recording fresh location-sharing consent…</string>
+    <string name="location_waiting">Waiting for the other participant’s fresh consent…</string>
+    <string name="location_connecting">Establishing an encrypted peer channel…</string>
+    <string name="location_connected">Encrypted peer channel active. Patchwork does not save a location sent over it, and it is cleared here when either of you stops.</string>
+    <string name="location_time_left">Time left: %1$s</string>
+    <string name="location_send_made_up">Send a made-up location (test builds only)</string>
+    <string name="location_received">Location received from the other person</string>
+    <string name="location_cleared">It is cleared from this screen when sharing ends.</string>
+    <string name="location_unavailable">Sharing an exact location is not available in the app at the moment. No connection was made and nothing was shared. You can still write to the other person in your messages.</string>
+    <string name="location_ended_stopped">Location sharing stopped and was cleared.</string>
+    <string name="location_ended_left">Location sharing ended and was cleared, because this screen was no longer in front. To try again, both of you must start again.</string>
+    <string name="location_ended_paused">Patchwork is paused, so locations cannot be shared now. Try again later.</string>
+    <string name="location_ended_not_allowed">Location sharing stopped because the secure session is unavailable.</string>
+    <string name="location_ended_offline">Patchwork could not be reached, so location sharing ended. Check your connection. To try again, both of you must start again.</string>
+    <string name="location_ended_nobody">The other person did not start within two minutes. To try again, both of you must start again.</string>
+    <string name="location_ended_session">The location session ended. To try again, both of you must start again.</string>
+    <string name="location_ended_expired">Location session expired and was cleared.</string>
+    <string name="location_ended_time_limit">No connection after 25 seconds. Your location was not sent. To try again, both of you must start again.</string>
+    <string name="location_ended_interrupted">The connection to the other person was interrupted. To try again, both of you must start again.</string>
+    <string name="location_ended_failed">The encrypted connection failed. To try again, both of you must start again.</string>
+    <string name="location_ended_invalid">The encrypted location channel received invalid data and was closed.</string>
+</resources>

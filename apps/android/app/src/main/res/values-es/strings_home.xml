@@ -33,6 +33,7 @@
     <string name="home_example">Ejemplo</string>
     <string name="home_public_source">Referencia de fuente pública</string>
     <string name="home_directory">Explorar el directorio</string>
+    <string name="home_map">Ver lugares en un mapa</string>
     <string name="home_start">¿Qué te trae por aquí?</string>
     <string name="home_needs_title">Me vendría bien una ayuda</string>
     <string name="home_needs">Mira lo que han pedido otras personas o publica tu propia solicitud: que alguien te lleve, una comida, una hora de cuidado de niños.</string>

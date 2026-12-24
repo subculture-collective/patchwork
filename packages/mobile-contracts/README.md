@@ -535,6 +535,22 @@ and how many are in each published ZIP or county. It takes the filters of
   `requestCount` and not in `locatedRequestCount`.
 - `truncated` means that there are more areas than the answer holds.
 
+## Map of places (#307)
+
+`resource-map` is the `GET /query/resource-map` answer: the approved public
+addresses in the asked view, with the filters of `/query/directory`.
+`mobile-wire-contracts.test.ts` compares it with the real handler, and
+`query-service.postgres.test.ts` compares its fields with the real query.
+
+- `mapZoom`, `west`, `east`, `south` and `north` are required. `west` may be greater
+  than `east`, across the date line.
+- `total` counts all matches. `mapped` counts those with an approved address in the
+  view. The others have no point here, and an app must not make one up.
+- The server never leaves out a cell. It makes the cells larger instead.
+- A cell is one place, several places at one address, or several addresses. The last
+  kind has no `members`. The first two name at most 20, so `count` can be higher.
+- Approvals end. Draw only the newest answer, and do not store it.
+
 ## Exact-location session (#253)
 
 | Fixture | Use |

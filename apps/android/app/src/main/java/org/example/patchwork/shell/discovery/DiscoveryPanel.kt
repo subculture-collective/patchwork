@@ -51,6 +51,8 @@ data class DiscoveryState(val query: DiscoveryQuery = DiscoveryQuery(), val resu
     val linked: String? = null,
     /** The phone's position while the person is searching by it. Memory only: it is never saved or restored. */
     val position: GeoPoint? = null, val locating: Boolean = false, val problem: LocationProblem? = null) {
+    /** The list was asked for around a point that may be where someone is. The map leaves that point out. */
+    val hidesPoint get() = position != null || query.savedCenter?.fromMap == false
     /** The public resource on screen: one picked from the list, or one an organization links to. */
     val listing: ListingTarget? get() = linked?.let { ListingTarget(it, query.dataset) }
         ?: selected?.takeIf { query.kind == DiscoveryKind.RESOURCES }?.let { ListingTarget(it.id, query.dataset, it, query.postalCode) }
@@ -71,6 +73,8 @@ class DiscoveryViewModel @JvmOverloads constructor(application: Application,
     private val repository by lazy { publicRepository(application, bundledGeography(application.assets)) }
     var state by mutableStateOf(DiscoveryState())
         private set
+    /** The home screen asked for the map. The panel turns to it once. */
+    var mapFirst by mutableStateOf(false)
     private var generation = 0
     private var locating: Job? = null
     init { load(initial) }
@@ -95,7 +99,8 @@ class DiscoveryViewModel @JvmOverloads constructor(application: Application,
     }
 
     /** The home screen's links: the results for [query], with [card] already open. */
-    fun show(query: DiscoveryQuery, card: PublicCard? = null) {
+    fun show(query: DiscoveryQuery, card: PublicCard? = null, map: Boolean = false) {
+        mapFirst = map
         load(query)
         state = state.copy(selected = card)
     }
@@ -152,7 +157,7 @@ class DiscoveryViewModel @JvmOverloads constructor(application: Application,
 
 @Composable
 fun NativeDiscoveryPanel(ask: (PostingDraft) -> Unit, model: DiscoveryViewModel = viewModel()) {
-    androidx.activity.compose.BackHandler(enabled = model.state.selected != null) { model.back() }
+    androidx.activity.compose.BackHandler(enabled = model.state.selected != null || model.state.linked != null) { model.back() }
     val context = LocalContext.current
     var asked by remember { mutableStateOf<DiscoveryQuery?>(null) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -167,7 +172,10 @@ fun NativeDiscoveryPanel(ask: (PostingDraft) -> Unit, model: DiscoveryViewModel 
     }
     DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource, near, model::clearArea,
         LocalMemberLinks.current.openPost, { SaveSearch(model.state) },
-        { showList -> RequestMap(model.state, model::load, showList) }) { ListingScreen(it, ask) }
+        { showList ->
+            if (model.state.query.kind.isPosts) RequestMap(model.state, model::load, showList)
+            else PlacesOnMap(model.state, model::load, showList, model::resource)
+        }, model.mapFirst, { model.mapFirst = false }) { ListingScreen(it, ask) }
 }
 
 private fun Context.activity(): Activity? = this as? Activity ?: (this as? ContextWrapper)?.baseContext?.activity()
@@ -177,17 +185,21 @@ private fun Context.activity(): Activity? = this as? Activity ?: (this as? Conte
 fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select: (PublicCard) -> Unit,
     back: () -> Unit, resource: (String) -> Unit, near: (DiscoveryQuery) -> Unit = {}, clearArea: () -> Unit = {},
     respond: (String) -> Unit = {}, saveSearch: @Composable () -> Unit = {},
-    map: (@Composable (showList: () -> Unit) -> Unit)? = null, listing: @Composable (ListingTarget) -> Unit = {}) {
+    map: (@Composable (showList: () -> Unit) -> Unit)? = null, mapFirst: Boolean = false, mapTurned: () -> Unit = {},
+    listing: @Composable (ListingTarget) -> Unit = {}) {
     var mapChosen by rememberSaveable { mutableStateOf(false) }
     // An area was chosen on the map, so the page goes to its results below the filters.
     var toResults by remember { mutableStateOf(false) }
     val results = remember { BringIntoViewRequester() }
-    if (state.selected != null) {
+    LaunchedEffect(mapFirst) { if (mapFirst) { mapChosen = true; mapTurned() } }
+    // A place opened from the map has only its address in the directory.
+    if (state.selected != null || state.linked != null) {
         TextButton(onClick = back, modifier = Modifier.testTag("discovery.back")) { Text(stringResource(R.string.discovery_back)) }
         state.listing?.let {
             listing(it)
             return
         }
+        if (state.selected == null) return
         state.result?.takeIf { it.stale && !state.detailFresh }?.let { Text(stringResource(R.string.discovery_cached)) }
         if (state.query.kind == DiscoveryKind.ORGANIZATIONS) {
             with(state.selected) { OrganizationProfile(OrganizationProfileInfo(title, summary, origin, sourceUrl, verifiedAt, nonEndorsement)) }
@@ -206,8 +218,8 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
         KindMenu(state.query.kind, state.busy) { load(defaultQuery(it)) }
     }
     ActiveFilters(state.query, !state.busy, load)
-    val mapShown = map != null && state.query.kind.isPosts && mapChosen
-    if (map != null && state.query.kind.isPosts) {
+    val mapShown = map != null && state.query.kind.usesArea && mapChosen
+    if (map != null && state.query.kind.usesArea) {
         ViewSwitch(mapChosen) { mapChosen = it }
         if (mapShown) map { mapChosen = false; toResults = true }
     }
