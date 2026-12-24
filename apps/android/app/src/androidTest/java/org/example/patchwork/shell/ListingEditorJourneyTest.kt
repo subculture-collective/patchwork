@@ -142,7 +142,7 @@ class ListingEditorJourneyTest {
         node("listingEditor.differs.name").assertDoesNotExist()
         node("listingEditor.save").performScrollTo().assertIsNotEnabled()
         click("listingEditor.reload")
-        click("listingEditor.confirm.keep")
+        node("listingEditor.confirm.keep").performClick()
         node("listingEditor.hours").performScrollTo().assertTextContains(newHours)
 
         click("listingEditor.keep")
@@ -162,7 +162,7 @@ class ListingEditorJourneyTest {
         compose.waitForIdle()
         instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         await("listingEditor.confirm")
-        click("listingEditor.confirm.keep")
+        node("listingEditor.confirm.keep").performClick()
         node("listingEditor.hours").performScrollTo().assertTextContains(newHours)
         click("listingEditor.close")
         node("listingEditor.confirm.discard").performClick()
