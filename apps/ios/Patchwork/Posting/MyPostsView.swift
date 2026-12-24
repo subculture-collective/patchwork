@@ -5,8 +5,10 @@ struct MyPostsView: View {
     @State private var model: MyPosts
     @State private var confirmingClose = false
     @State private var confirmingDelete = false
+    private let member: Member
 
     init(member: Member) {
+        self.member = member
         _model = State(initialValue: MyPosts(posts: PostsAPI(api: member.api, did: member.did)) {
             try PublicGeography(directory: Bundle.main.resourceURL ?? Bundle.main.bundleURL)
         })
@@ -118,6 +120,12 @@ struct MyPostsView: View {
                 Text(post.record.description)
                 Text("posts.area \(post.area)").accessibilityIdentifier("posts.area")
             }
+        }
+        Section {
+            let title: LocalizedStringKey = open.row.postType == "offer" ? "offers.reviewAsks" : "offers.review"
+            NavigationLink(title) { PostOffersView(member: member, uri: open.row.uri) }
+                .disabled(model.busy)
+                .accessibilityIdentifier("posts.offers")
         }
         if let post = open.post, let lifecycle = open.lifecycle {
             let needsSync = lifecycle.needsSync(post), canClose = lifecycle.canClose(post)

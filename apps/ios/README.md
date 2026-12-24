@@ -176,6 +176,22 @@ sent. When no answer comes back, publishing the same content again repeats the k
 the time, so the server creates one post. Changed content gets a new key, and the
 screen says that the earlier post may already be public.
 
+## Offers and asks
+
+A request or offer in Browse has "Offer help" or "Ask for this". "Offers and asks" in
+the Account tab lists the member's posts that have answers or places, and the answers
+the member sent. "My requests and offers" leads to the same screen for one post. There
+the owner accepts or declines, sets the places for a pickup, closes it and sees
+suggested helpers. The code is in `Core/Offers/` and `Offers/`.
+
+After each change the app reads the member's list and the post again, and says a change
+was made only when that read or the server's answer shows it. When no answer comes
+back, trying the same change again on that screen repeats its idempotency key. Leaving
+the screen forgets the key, and the note.
+
+Messages and meeting times are not in the app, so an accepted answer points to the
+website. No route asks a suggested volunteer for help (#543).
+
 ## Drafts of requests and offers
 
 The draft holds the text and choices on the form, never a position or an attachment.

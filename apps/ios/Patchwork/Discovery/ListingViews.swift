@@ -44,6 +44,8 @@ struct ListingDetailView: View {
         List {
             if selection.saved && profile == nil { Text("discovery.cached") }
             ListingFields(listing: profile ?? selection.listing)
+            // Only requests and offers have a post type.
+            if !selection.listing.postType.isEmpty { RespondEntry(listing: selection.listing) }
             if selection.kind == .organizations {
                 if failed {
                     Text("discovery.detailUnavailable").accessibilityIdentifier("discovery.error")

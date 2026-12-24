@@ -14,6 +14,8 @@ struct AccountView: View {
                             .accessibilityIdentifier("account.posting")
                         NavigationLink("posts.title") { MyPostsView(member: member) }
                             .accessibilityIdentifier("account.myPosts")
+                        NavigationLink("offers.title") { OffersView(member: member) }
+                            .accessibilityIdentifier("offers.open")
                         NavigationLink("groups.title") { GroupsView(member: member) }
                             .accessibilityIdentifier("groups.open")
                         NavigationLink("organizations.title") { OrganizationsView(member: member) }
