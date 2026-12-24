@@ -36,8 +36,12 @@ loopback `http://10.0.2.2:4000`. `staging` uses
 `https://staging.patchwork.invalid/api`. Override `-PpatchworkApiBaseUrl` for an
 authorized environment. These test identities make no ownership claim.
 
+Shared listing links use the web app's origin: `http://10.0.2.2:5173` for
+`debug` and `https://staging.patchwork.invalid` for `staging`, or
+`-PpatchworkWebOrigin`.
+
 Release tasks require an explicit owned `-PpatchworkApplicationId` and HTTPS
-`-PpatchworkApiBaseUrl`. No release signing configuration or credentials are
+`-PpatchworkApiBaseUrl` and `-PpatchworkWebOrigin`. No release signing configuration or credentials are
 included. Development permits loopback cleartext; staging/release disable it.
 App/build identity is 0.1.0 (1), visible with environment in About. The source
 namespace remains separate from a future owned distribution application ID.
