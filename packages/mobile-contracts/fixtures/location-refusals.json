@@ -1,0 +1,6 @@
+{
+  "relayUnavailable": {
+    "status": 503,
+    "code": "LOCATION_RELAY_UNAVAILABLE"
+  }
+}

@@ -2795,6 +2795,9 @@ export interface ExactLocationSessionState {
         expiresAt: string;
         participantProof: string | null;
         expectedPeerProof: string | null;
+        /** Present only when the server has a relay. Keep them in memory only. */
+        iceServers?: RTCIceServer[];
+        iceTransportPolicy?: RTCIceTransportPolicy;
         signals: ExactLocationSignal[];
     } | null;
     serverTime: string;

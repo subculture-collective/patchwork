@@ -119,6 +119,14 @@ const apiSchema = baseSchema.merge(atprotoSchema).extend({
     ATPROTO_OAUTH_CLIENT_ID: optionalUrlField,
     ATPROTO_OAUTH_REDIRECT_URI: optionalUrlField,
     ATPROTO_SESSION_ENCRYPTION_KEY: optionalSecretField,
+    LOCATION_RELAY_URLS: z
+        .string()
+        .default('')
+        .transform(value =>
+            value.trim() === '' ? []
+            :   value.split(',').map(entry => entry.trim()),
+        ),
+    LOCATION_RELAY_SECRET: optionalSecretField,
     PATCHWORK_PAYMENTS_MODE: blankAsDefault(
         z.enum(['off', 'test', 'live']).default('off'),
     ),
@@ -153,6 +161,18 @@ const stripeKeyMode = (key: string): 'test' | 'live' | undefined =>
     /^(sk|rk)_test_/u.test(key) ? 'test'
     : /^(sk|rk)_live_/u.test(key) ? 'live'
     : undefined;
+
+// Checked here because a browser refuses a malformed relay address only when two
+// people try to connect.
+const isRelayUrl = (value: string): boolean => {
+    const match =
+        /^turns?:(?:[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?|\[[0-9a-f:.]+\])(?::(\d{1,5}))?(?:\?transport=(?:udp|tcp))?$/iu.exec(
+            value,
+        );
+    if (!match) return false;
+    const port = Number(match[1] ?? 3478);
+    return port >= 1 && port <= 65_535;
+};
 
 const apiSchemaWithRefinements = apiSchema.superRefine((value, context) => {
     if (
@@ -203,6 +223,37 @@ const apiSchemaWithRefinements = apiSchema.superRefine((value, context) => {
             code: z.ZodIssueCode.custom,
             path: ['NOTIFICATION_EMAIL_PROVIDER_URL'],
             message: 'Brevo delivery requires its official SMTP email API URL.',
+        });
+    }
+    const relayUrls = value.LOCATION_RELAY_URLS;
+    if (relayUrls.length > 0 !== Boolean(value.LOCATION_RELAY_SECRET)) {
+        const missing =
+            relayUrls.length > 0 ?
+                'LOCATION_RELAY_SECRET'
+            :   'LOCATION_RELAY_URLS';
+        context.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [missing],
+            message: `The location relay also requires ${missing}.`,
+        });
+    }
+    if (!relayUrls.every(isRelayUrl)) {
+        context.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['LOCATION_RELAY_URLS'],
+            message:
+                'LOCATION_RELAY_URLS must be a comma-separated list of turn: or turns: URLs.',
+        });
+    }
+    if (
+        value.LOCATION_RELAY_SECRET &&
+        !/^\S{32,}$/u.test(value.LOCATION_RELAY_SECRET)
+    ) {
+        context.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['LOCATION_RELAY_SECRET'],
+            message:
+                'LOCATION_RELAY_SECRET must be at least 32 characters without spaces.',
         });
     }
     const stripeFields = [
