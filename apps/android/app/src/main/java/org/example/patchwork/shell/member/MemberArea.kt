@@ -7,7 +7,10 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -15,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import java.time.Instant
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.auth.AccountSession
 import org.example.patchwork.shell.auth.AuthPhase
@@ -28,13 +32,26 @@ class Member(val did: String, val api: MemberApi, val session: AccountSession = 
     private val lasting: ViewModelStore = ViewModelStore()) : ViewModelStoreOwner {
     override val viewModelStore = ViewModelStore()
 
+    /** The role the server last named for this person. It decides what is offered, never what is allowed. */
+    var role by mutableStateOf<String?>(null)
+        private set
+    var signedInAt by mutableStateOf<Instant?>(null)
+        private set
+    val moderates get() = role in setOf("moderator", "admin", "super_admin")
+
+    internal fun told(role: String?, signedInAt: Instant?): Member {
+        this.role = role
+        this.signedInAt = signedInAt
+        return this
+    }
+
     /** Owns what must stay when this person's screens start over, such as the answer to a block. */
     val kept = object : ViewModelStoreOwner { override val viewModelStore get() = lasting }
 
     /** The same person with every screen cleared, so each one asks the server again. */
     fun renewed(): Member {
         viewModelStore.clear()
-        return Member(did, api, session, lasting)
+        return Member(did, api, session, lasting).told(role, signedInAt)
     }
 
     fun clear() {
@@ -48,13 +65,16 @@ fun Member?.after(state: AuthState, signIn: (String) -> Member): Member? {
     // A session that cannot be checked right now, for example offline, keeps its unsent text.
     if (state.phase == AuthPhase.UNAVAILABLE) return this
     // Until this person accepts the current policies, the server shows them none of what is on these screens.
-    if (this != null && state.phase == AuthPhase.READY && state.did == did) return this
+    if (this != null && state.phase == AuthPhase.READY && state.did == did) return told(state.role, state.signedInAt)
     this?.clear()
-    return if (state.phase == AuthPhase.READY && state.did != null) signIn(state.did) else null
+    return if (state.phase == AuthPhase.READY && state.did != null) signIn(state.did).told(state.role, state.signedInAt) else null
 }
 
-/** One entry in the Account tab. [id] is saved across restarts and names the test tag. */
-class MemberScreen(val id: String, @StringRes val title: Int, val content: @Composable (Member) -> Unit)
+/**
+ * One entry in the Account tab. [id] is saved across restarts and names the test tag. The entry is listed for
+ * members that are [shown] it; a screen that is already open decides for itself what to say.
+ */
+class MemberScreen(val id: String, @StringRes val title: Int, val shown: (Member) -> Boolean = { true }, val content: @Composable (Member) -> Unit)
 
 /**
  * Add a member feature by putting its screen under its line below, with the package name
@@ -92,6 +112,7 @@ val memberScreens: List<MemberScreen> = listOf(
     // Safety
     org.example.patchwork.shell.safety.safetyScreen,
     // Moderation
+    org.example.patchwork.shell.moderation.moderationScreen,
 )
 
 /** Shows the open screen to a signed-in member, or [account] with the list of screens. */
@@ -103,7 +124,7 @@ fun MemberArea(member: Member?, ready: Boolean, screens: List<MemberScreen>, ope
         return
     }
     account()
-    if (member != null && ready) screens.forEach { screen ->
+    if (member != null && ready) screens.filter { it.shown(member) }.forEach { screen ->
         OutlinedCard(onClick = { onOpen(screen) }, modifier = Modifier.fillMaxWidth().testTag("member.${screen.id}")) {
             Text(stringResource(screen.title), Modifier.padding(16.dp))
         }

@@ -144,6 +144,8 @@ class VerificationJourneyTest {
         tag("file.$file").performClick()
         press("submit")
         awaitNotice(R.string.verification_submitted)
+        // The applications are read again after an answer, and Renew does nothing until they are here.
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("verification.loading").fetchSemanticsNodes().isEmpty() }
         sent.last().second.let {
             assertEquals("volunteer", it.getString("subjectType"))
             assertEquals(file, it.getJSONArray("evidence").getJSONObject(0).getString("attachmentId"))

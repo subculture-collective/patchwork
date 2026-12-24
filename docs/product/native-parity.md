@@ -25,9 +25,9 @@ check that on real phones before a store release.
 | **Finding help** | | | | | |
 | Browse requests, offers, places, volunteers and organizations | /feed /resources /volunteer /organizations | /query/feed /query/directory /query/directory-resource /query/volunteers /organizations | #260 | done: DiscoveryPanel.kt, DiscoveryJourneyTest.kt | Works offline from a 24-hour cache |
 | Filter and search near a ZIP or the phone's position | /feed /resources /map | /query/feed /query/directory | #475 | done: DiscoveryPanel.kt, FilterJourneyTest.kt | |
-| Map of requests and offers | /map | /query/map | #292 | #293 | |
+| Map of requests and offers | /map | /query/map | #292 | done: RequestMapPanel.kt, MapJourneyTest.kt | Android counts all areas and has no "search this area" button. A county shows its ZIPs, and "Search around" it is a radius search |
 | Map of places | /map /resources | /query/resource-map | #305 | #307 | |
-| Home screen: nearby help and crisis lines | / | /query/feed /query/directory | #485 | done: HomePanel.kt, HomeJourneyTest.kt | Android has no map yet (#293), so it links to the directory |
+| Home screen: nearby help and crisis lines | / | /query/feed /query/directory | #485 | done: HomePanel.kt, HomeJourneyTest.kt | Android has no map of places yet (#307), so it links to the directory |
 | Terms, privacy, guidelines and support contact | /legal/terms /legal/privacy /legal/community-guidelines | — | #485 | done: HomePanel.kt, HomeJourneyTest.kt | Android opens the web pages in the browser and the contact in the mail app |
 | Full listing with contact, directions, share and print | /places /resources | /query/directory-resource | #463 | done: ListingPanel.kt, ListingJourneyTest.kt | Android also has "Ask the community for help" (#267); on iOS it comes with posting (#265) |
 | Service details and eligibility check | /places /resources | /query/directory-resource | #469 | done: ServiceDetails.kt, ServiceDetailsJourneyTest.kt | Android also names the next opening and each part's confirmation date |
@@ -71,7 +71,7 @@ check that on real phones before a store release.
 | Ways to give, gift history and recognition | /support | /support/tiers /support/recipients /support/badges /support/supporters /account/support /account/support/recognition | #481 | #482 | Store rules: #461 |
 | Start a payment, manage billing and set up donations | /support /support/thanks /support/cancelled /organizations | /support/checkout /support/portal /organizations/payments /organizations/payments/onboarding | #481 | #482 | The apps start it; the payment page opens in the phone's browser |
 | **Moderation and administration** | | | | | |
-| Safety queue, audit trail and shutdown | /moderation | /moderation/queue /moderation/state /moderation/audit /moderation/policy/apply /maintenance/declare /maintenance/resume | #473 | #474 | |
+| Safety queue, audit trail and shutdown | /moderation | /moderation/queue /moderation/state /moderation/audit /moderation/policy/apply /maintenance/declare /maintenance/resume | #473 | done: ModerationPanel.kt, ModerationJourneyTest.kt | Android asks for the phone's unlock and a confirmation, and its decision is refused when the case changed after it was opened. The web has none of these. The pause is one switch for all of Patchwork |
 | Decide verification, files and exact addresses | /verification /moderation | /verification/review /verification/decisions /verification/appeal-decisions /verification/exact-address/review /verification/exact-address/decisions /attachments/review | #491 | #492 | |
 | Decide corrections, claims and service details | /moderation /resources /organizations | /resource-corrections/review /organizations/resource-claims/decision /admin/source-refresh/directory-evidence /admin/source-refresh/directory-evidence/services /admin/source-refresh/directory-evidence/decisions | #483 | #484 | |
 | Decide changes from public sources | /moderation | /admin/source-refresh/candidates /admin/source-refresh/candidates/apply-contact /admin/source-refresh/candidates/dismiss | #495 | #496 | |

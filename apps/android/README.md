@@ -74,6 +74,21 @@ Every change names the version on screen, and the app reads the post again after
 each answer. Closing marks the post resolved in Patchwork and then updates the public
 copy, as the web page does. Edits and the keys for these changes are in memory only.
 
+## Request map
+
+Requests and offers in the directory have a List and Map switch (#293). The map
+counts them by state, county and ZIP, and choosing a ZIP filters the list. See
+[Android public discovery](../../docs/operations/android-public-discovery.md#the-map).
+It uses MapLibre Native with the styles in
+[`packages/mobile-map`](../../packages/mobile-map/README.md). About lists the licenses.
+
+`MapJourneyTest` serves a small archive to the map in byte ranges. That file,
+`src/androidTest/assets/map-test/chicago.pmtiles`, has land, water, borders and
+place names for zoom 0 to 7 around Chicago, cut from a Protomaps build
+(© OpenStreetMap contributors, ODbL). The test looks for the numbers in the drawn
+pixels, so it needs an emulator that draws map text: start it with
+`-gpu swangle_indirect`, as CI does.
+
 ## Inbox
 
 "Inbox" in the Account tab lists accepted connections and recent activity. The
@@ -341,6 +356,33 @@ the shell. A screen adds `RecordSafety(uri)`, `ReportButton(uri)` or
 - The server tells a member that their account is limited or under review only by
   refusing an action, and today only in groups.
 
+## Moderation
+
+`moderation/` shows the safety review queue, one case with its audit trail, and
+the switch that pauses all of Patchwork. The Account tab lists it when the
+session's `role` is `moderator`, `admin` or `super_admin`. The server decides: a
+403 on any call clears the screen.
+
+- `ModerationApi.kt` has the rules. `CaseState.after` repeats
+  `applyModerationTransition`; both run the table in
+  `moderation-transitions.json`.
+- A decision names the version of the case the moderator saw. If the case changed
+  since, the server answers 409 and changes nothing. The screen then shows the
+  other decision or says that a new report came in. It never sends the old
+  decision by itself.
+- After a lost answer the same `Decision` goes out again with its key, or the
+  audit trail tells whether it was recorded. The API keeps a 500 for its key, so
+  after one the app only offers to look.
+- `UnlockGate` asks for the phone's own unlock before a decision, a pause or a
+  resume, if the last one was more than five minutes ago. It protects a phone that
+  lies open. It proves nothing to the server. A phone without a screen lock can
+  only read.
+- A pause also needs a sign-in from the last five minutes, which the server
+  checks. After every command the app reads the state again and shows only that.
+- Everything stays in memory and goes when the screen closes, except the time of
+  the last unlock, which goes when the person signs out. The windows are left out
+  of screenshots.
+
 ## Pinned libraries
 
 Gradle checks the SHA-256 of the WebRTC library against
@@ -368,7 +410,7 @@ files the same way.
    `res/values/strings_<feature>.xml` and `res/values-es/strings_<feature>.xml`.
 2. Add a `MemberScreen` to `memberScreens` in `member/MemberArea.kt`, under the
    line for its feature. It then appears in the Account tab for signed-in members
-   only.
+   only. Pass `shown` to list it for some of them.
 3. Create the view model inside the screen with `viewModel { … }`. It belongs to
    the signed-in person and is cleared when they sign out or someone else signs
    in. Keep private text there, not in `rememberSaveable`, which outlives a sign-out.

@@ -101,7 +101,7 @@ it('starts nothing when the person stops before the server has answered the cons
 it('keeps asking for news while an attempt is running', async () => {
     await press('exactLocation.start');
     await act(async () => arrive());
-    await later(500);
+    await later(1_000);
     expect(poll).toHaveBeenCalledTimes(2);
     expect(Peer.all).toHaveLength(1);
 });
@@ -147,6 +147,16 @@ it('ends the time limit with its attempt', async () => {
     await later(10_000);
     expect(host.textContent).toContain('exactLocation.establishing');
     expect(revoke).not.toHaveBeenCalled();
+});
+
+it('leaves room for two people behind one network address', async () => {
+    poll.mockResolvedValue(answer as never);
+    await press('exactLocation.start');
+    await later(24_000);
+    await act(async () => Peer.all[0]!.channel['onmessage']({ data: JSON.stringify({ kind: 'auth', proof: 'theirs' }) }));
+    await later(36_000);
+    // The API answers 120 reads a minute for one address, whoever asks and whatever for.
+    expect(poll.mock.calls.length).toBeLessThan(50);
 });
 
 it('has no time limit once the other person is confirmed', async () => {
