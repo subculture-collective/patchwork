@@ -202,6 +202,8 @@ private fun ListingContent(listing: Listing, webOrigin: String, saved: Boolean, 
     val request = listing.request(stringResource(R.string.posting_listing_title, listing.name), searchedZip)
     OutlinedButton(onClick = { ask(request) },
         modifier = Modifier.fillMaxWidth().testTag("listing.ask")) { Text(stringResource(R.string.posting_ask_community)) }
+    if (address != null && directions != null) org.example.patchwork.shell.travel.TravelSection(
+        listing.uri, address.latitude, address.longitude) { open(directions, address.street) }
     unopened?.let { Text(stringResource(R.string.listing_unopened, it), Modifier.testTag("listing.unopened")) }
     if (printFailed) Text(stringResource(R.string.listing_print_failed), Modifier.testTag("listing.printFailed"))
     noContact?.let { Text(it, Modifier.testTag("listing.noContact")) }

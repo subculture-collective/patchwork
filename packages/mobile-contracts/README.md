@@ -163,6 +163,16 @@ the account, trying again with the same code gets `INVALID_INVITE_CODE` or
 a fake account server. Three codes that need a database come from the services
 behind the route.
 
+## Travel planner (#494)
+
+`POST /travel/plan` needs no session, and the app sends none. `travel-requests`
+holds the two bodies the Android app sends and the area the server takes a starting
+point in. `travel-plan` is the answer. `travel-refusals` lists the status and code
+of each refusal the app explains. A rate limit (429 `RATE_LIMITED`) comes from the
+server in front of this handler and has no fixture.
+`services/api/src/http/mobile-travel-contracts.test.ts` binds them to the real
+handler and service, with a fake database and router.
+
 ## Member capabilities (#385)
 
 All reads and writes below require a session. Native callers send a bearer
@@ -358,6 +368,27 @@ App rules:
 `services/api/src/coordination-wire-contracts.postgres.test.ts` binds them to the
 real handlers and services on PostgreSQL. Run
 `node scripts/test-database.mjs coordination-wire`.
+
+## Inbox and accepted connections (#274)
+
+All need a session. The IDs match across these files.
+
+| Fixture | Use |
+| --- | --- |
+| `inbox-mine` | `GET /coordination/mine` for the owner while the connection is active |
+| `inbox-connection-completed` | The owner's `POST /coordination/connections` with `complete` |
+| `inbox` | The owner's `GET /inbox` afterwards |
+| `inbox-read` | `POST /inbox/read` for the first entry |
+
+App rules:
+
+- `GET /inbox` sends the newest 100 entries and has no cursor. `unread` counts
+  only the entries it sent.
+- `actionUrl` is a path on the website. Follow only the paths the app knows.
+- Read `/coordination/mine` before completing or cancelling a connection, and
+  again afterwards.
+
+The same PostgreSQL test as above binds them.
 
 ## Account export and closure (#303)
 

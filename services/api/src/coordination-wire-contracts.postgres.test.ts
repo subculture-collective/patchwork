@@ -21,21 +21,22 @@ const offered = `at://${did('owner')}/app.patchwork.aid.post/blankets`;
 const resource = `at://${did('pantry')}/app.patchwork.directory.resource/pantry`;
 const time = '2026-12-01T12:00:00.000Z';
 
-/** Fixed times and IDs, so a response can be compared with a fixture. An ID keeps its number within a body. */
-const scrub = (body: unknown): unknown => {
-    const ids: string[] = [];
-    return JSON.parse(JSON.stringify(body), (key, value) => {
+/** Fixed times and IDs, so a response can be compared with a fixture. An ID keeps its number across the bodies that share `ids`. */
+const scrub = (body: unknown, ids: string[] = []): unknown =>
+    JSON.parse(JSON.stringify(body), (key, value) => {
         // How far the whole index is, not something about this post. Other test files leave their own state behind.
         if (['latestCursor', 'observedAt', 'lagSeconds'].includes(key)) return null;
         if (key === 'expiresAt') return '2026-12-08T12:00:00.000Z';
         if (/At$/.test(key) && typeof value === 'string') return time;
-        if (typeof value !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value)) return value;
-        if (!ids.includes(value)) ids.push(value);
-        return `00000000-0000-4000-8000-${String(ids.indexOf(value) + 1).padStart(12, '0')}`;
+        if (typeof value !== 'string') return value;
+        // Also inside an address, such as an inbox entry's `/inbox?connection=<id>`.
+        return value.replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, id => {
+            if (!ids.includes(id)) ids.push(id);
+            return `00000000-0000-4000-8000-${String(ids.indexOf(id) + 1).padStart(12, '0')}`;
+        });
     });
-};
-const matches = (name: string, body: unknown) => {
-    expect(scrub(body), name).toEqual(fixture(name));
+const matches = (name: string, body: unknown, ids?: string[]) => {
+    expect(scrub(body, ids), name).toEqual(fixture(name));
 };
 
 describe('native offer and pickup HTTP contracts', () => {
@@ -210,6 +211,42 @@ describe('native offer and pickup HTTP contracts', () => {
         await refused('expired', decide('owner', waiting, 'accept', key));
         await refused('expired', decide('owner', waiting, 'accept', key));
         await refused('noLongerWaiting', decide('owner', waiting, 'accept'));
+    });
+
+    it('shows each side its activity and lets only them settle an accepted connection', async () => {
+        const offerId = await respondId('helper');
+        const connectionId = (await decide('owner', offerId, 'accept')).body.connection.id as string;
+        const change = (actor: string, action: string, key?: string) =>
+            call(actor, '/coordination/connections', { connectionId, action }, key);
+        // The bodies share their IDs, so an app's tests can follow one from the list to the entry.
+        const ids: string[] = [];
+        matches('inbox-mine', (await call('owner', '/coordination/mine')).body, ids);
+        await refused('notParticipant', change('third', 'cancel'));
+        const key = randomUUID();
+        const completed = await change('owner', 'complete', key);
+        expect(completed.status).toBe(200);
+        matches('inbox-connection-completed', completed.body, ids);
+        // A lost answer comes back with its key, and asking again under a new key is still a success.
+        expect(await change('owner', 'complete', key)).toEqual(completed);
+        expect((await change('owner', 'complete')).status).toBe(200);
+        await refused('notActive', change('helper', 'cancel'));
+        const inbox = await call('owner', '/inbox');
+        expect(inbox.status).toBe(200);
+        matches('inbox', inbox.body, ids);
+        const itemId = inbox.body.items[0].id as string;
+        await refused('notYourEntry', call('helper', '/inbox/read', { itemId }));
+        const read = await call('owner', '/inbox/read', { itemId });
+        expect(read.status).toBe(200);
+        matches('inbox-read', read.body, ids);
+        expect((await call('owner', '/inbox?unread=true')).body).toMatchObject({ unread: 1, items: [{ type: 'offer' }] });
+        // Someone else sees none of it.
+        expect((await call('third', '/inbox')).body).toEqual({ items: [], unread: 0 });
+    });
+
+    it('refuses to settle a connection that is past its thirty days', async () => {
+        const connectionId = (await decide('owner', await respondId('helper'), 'accept')).body.connection.id as string;
+        await pool.query("UPDATE coordination_connections SET accepted_at = NOW() - INTERVAL '31 days'");
+        await refused('connectionExpired', call('helper', '/coordination/connections', { connectionId, action: 'complete' }));
     });
 
     it('explains suggestions without names, scores of people or assignment', async () => {

@@ -74,6 +74,21 @@ Every change names the version on screen, and the app reads the post again after
 each answer. Closing marks the post resolved in Patchwork and then updates the public
 copy, as the web page does. Edits and the keys for these changes are in memory only.
 
+## Inbox
+
+"Inbox" in the Account tab lists accepted connections and recent activity. The
+server sends the newest 100 items and has no way to ask for older ones. An item is
+marked read only when the member asks. Items open the post, the connection, groups
+or organizations; offers are still answered and decided on the offers screen.
+
+While the screen is in front, it reads again every 30 seconds, 20 times, then says
+that it stopped. "Refresh" or coming back to the screen starts over. Nothing runs
+in the background. A read that fails clears what was on screen.
+
+Completing or cancelling a connection asks for confirmation, reads the connection
+from the server first and reads everything again afterwards. A retry repeats its
+idempotency key.
+
 ## Account export and closure
 
 "Account privacy" saves a data export and deactivates or deletes the account. The

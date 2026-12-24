@@ -33,14 +33,14 @@ check that on real phones before a store release.
 | Service details and eligibility check | /places /resources | /query/directory-resource | #469 | done: ServiceDetails.kt, ServiceDetailsJourneyTest.kt | Android also names the next opening and each part's confirmation date |
 | Saved listings, saved searches and daily alerts | /resources | /account/saved-discovery /account/saved-discovery/alerts | #487 | done: SavedPanel.kt, SavedJourneyTest.kt | Android saves searches for places only, as the web does; a search near the phone keeps a point rounded to about 1 km |
 | Report a wrong listing and follow the report | /resources /places | /resource-corrections /resource-corrections/status /resource-corrections/respond | #471 | done: CorrectionsPanel.kt, CorrectionsJourneyTest.kt | Android also lists a member's own reports, which the web page does not |
-| Travel planner | /resources /places | /travel/plan | #493 | #494 | |
+| Travel planner | /resources /places | /travel/plan | #493 | done: TravelPanel.kt, TravelJourneyTest.kt | Android starts from the approximate position (about 1 km), takes and shows Chicago time, names each leg's start time and names known modes in the chosen language |
 | Provider confirms a listing from a link | /confirm-listing | /resource-corrections/links/open /resource-corrections/links/answer | web | web | The provider has no account and no app, and opens the link once |
 | **Requests and offers** | | | | | |
 | Write, edit and close a post | /posting /requests/mine | /at/aid-posts /at/aid-posts/close /at/aid-posts/status/reconcile /account/requests | #265 | done: MyPostsPanel.kt, PostsJourneyTest.kt | Drafts: #262 and #263. Android writes and publishes in PostingPanel.kt (PostingJourneyTest.kt). Private files are added after publishing (AttachmentsPanel.kt) |
 | Open a request, respond, decide offers and pickups | /requests/view /feed | /query/aid-post /aid/post/lifecycle /aid/post/transition /aid/post/assign /aid/post/accept /aid/post/decline /aid/post/handoff /coordination/offers /coordination/offer-decisions /coordination/pickups | #268 | done: OffersPanel.kt, OffersJourneyTest.kt | Android closes a post in MyPostsPanel.kt. The owner's other status buttons (/aid/post/transition) are on the web only |
 | Suggested helpers | /feed /volunteer | /coordination/matches | #268 | done: OffersPanel.kt, OffersJourneyTest.kt | No route sends a request to a suggested volunteer, so no client can ask one directly |
 | Volunteer profile | /volunteer | /at/volunteer-profile | #264 | done: VolunteerProfilePanel.kt, ProfileJourneyTest.kt | |
-| Inbox and accepted connections | /inbox | /inbox /inbox/read /coordination/mine /coordination/connections /identity/handles | #272 | #274 | |
+| Inbox and accepted connections | /inbox | /inbox /inbox/read /coordination/mine /coordination/connections /identity/handles | #272 | done: InboxPanel.kt, InboxJourneyTest.kt | Android answers and decides offers on its offers screen. Chat: #277 |
 | Agree on a time | /scheduling | /coordination/windows /coordination/window-decisions | #296 | #298 | |
 | Outcomes and feedback | /inbox | /outcomes /outcomes/mine | #297 | #299 | |
 | Exchange exact location | /inbox | /location/session /location/consent /location/signal /location/revoke | #286 | #289 | Transport: #285 and #288 |
@@ -54,7 +54,7 @@ check that on real phones before a store release.
 | Sign in and accept the policies | /login /auth/callback | /auth/native/start /auth/native/exchange /auth/session /auth/refresh /account/onboarding /account/consent | #257 | done: AuthPanel.kt, AuthJourneyTest.kt | |
 | Create an account | /signup | /auth/signup | #304 | done: SignupPanel.kt, SignupJourneyTest.kt | An invitation link is pasted into the form. Links open on the web |
 | Preferences | /settings | /account/preferences | #264 | done: PreferencesPanel.kt, ProfileJourneyTest.kt | |
-| English and Spanish | — | — | #255 | done: MainActivity.kt, LocalizationTest.kt | |
+| English and Spanish | — | — | done: SettingsView.swift, LocalizationTests.swift | done: MainActivity.kt, LocalizationTest.kt | |
 | Export, deactivate and delete an account | /settings /account/delete | /account/export /account/deactivate /account/delete | #302 | done: AccountPrivacyPanel.kt, AccountPrivacyJourneyTest.kt | |
 | Notification list, channels and email | /notifications | /notifications /notifications/read /notifications/read-all /notifications/archive /notifications/channels /notifications/email /notifications/email/confirm | #300 | #301 | |
 | Push notifications | /notifications | /notifications/push /notifications/installations | #300 | #301 | Browsers use the first path. The apps register phones on the second (#291). Sending: #294 and #295 |

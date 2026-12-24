@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="travel_title">Planificar un viaje</string>
+    <string name="travel_privacy">Tu ubicación aproximada (alrededor de 1 km) se solicita solo cuando eliges planificar. Se usa para esta solicitud de viaje y Patchwork no la guarda. Los viajes empiezan en ese punto, así que revisa el primer tramo a pie.</string>
+    <string name="travel_zone">Las fechas y horas son de Chicago.</string>
+    <string name="travel_mode">Modo de viaje</string>
+    <string name="travel_transit">Transporte público y a pie</string>
+    <string name="travel_walk">Solo a pie</string>
+    <string name="travel_depart_at">Salir a las</string>
+    <string name="travel_arrive_at">Llegar a las</string>
+    <string name="travel_arrive_by">Planificar para llegar a esta hora</string>
+    <string name="travel_wheelchair">Viaje accesible en silla de ruedas</string>
+    <string name="travel_use_location">Usar mi ubicación y planificar</string>
+    <string name="travel_locating">Obteniendo tu ubicación…</string>
+    <string name="travel_planning">Planificando viaje…</string>
+    <string name="travel_options">Opciones de viaje</string>
+    <string name="travel_option">Opción %1$d</string>
+    <string name="travel_summary">%1$s–%2$s · %3$d min</string>
+    <string name="travel_minutes">%1$d min</string>
+    <string name="travel_from_to">%1$s → %2$s</string>
+    <string name="travel_mode_walk">A pie</string>
+    <string name="travel_mode_bus">Autobús</string>
+    <string name="travel_mode_subway">Metro</string>
+    <string name="travel_mode_rail">Tren</string>
+    <string name="travel_mode_tram">Tranvía</string>
+    <string name="travel_mode_ferry">Transbordador</string>
+    <string name="travel_mode_other">Otro transporte</string>
+    <string name="travel_directions">Cómo llegar con una aplicación de mapas</string>
+    <string name="travel_location_denied">No permitiste que Patchwork use tu ubicación, así que no se planificó ningún viaje.</string>
+    <string name="travel_location_blocked">Patchwork no tiene permiso para usar tu ubicación. Si tu teléfono ya no pregunta, permítelo en los ajustes del teléfono para Patchwork.</string>
+    <string name="travel_location_off">La ubicación está desactivada en este teléfono. Actívala e inténtalo de nuevo.</string>
+    <string name="travel_location_unavailable">Tu teléfono no pudo proporcionar una ubicación. Inténtalo de nuevo.</string>
+    <string name="travel_location_airplane">El modo avión está activado y tu teléfono no pudo encontrar su ubicación. Desactiva el modo avión e inténtalo de nuevo.</string>
+    <string name="travel_outside_area">La planificación de viajes cubre solo la zona de Chicago.</string>
+    <string name="travel_no_trips">No se encontraron viajes para esa hora.</string>
+    <string name="travel_no_answer">El planificador de rutas no pudo calcular este viaje. Puede que no haya ruta. Prueba otra hora u otro modo de viaje.</string>
+    <string name="travel_offline">No se pudo conectar con Patchwork. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="travel_rate_limited">Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo.</string>
+    <string name="travel_busy">La planificación de viajes está ocupada. Inténtalo de nuevo en breve.</string>
+    <string name="travel_timeout">La planificación del viaje tardó demasiado. Inténtalo de nuevo.</string>
+    <string name="travel_unavailable">La planificación de viajes no está disponible temporalmente.</string>
+    <string name="travel_no_destination">Este lugar no tiene una dirección pública vigente para planificar un viaje.</string>
+    <string name="travel_invalid">Revisa los datos del viaje e inténtalo de nuevo.</string>
+    <string name="travel_failed">No se pudo planificar el viaje. Inténtalo de nuevo.</string>
+</resources>

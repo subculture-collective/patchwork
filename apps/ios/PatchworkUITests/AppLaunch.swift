@@ -1,0 +1,19 @@
+import XCTest
+
+extension XCUIApplication {
+    /// Starts the app as on a phone set to `language` and `region`.
+    static func launched(language: String = "en", region: String = "en_US", options: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", region] + options
+        app.launch()
+        return app
+    }
+
+    /// The element with this accessibility identifier, scrolled to where it can be tapped.
+    func reach(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        let element = descendants(matching: .any)[identifier].firstMatch
+        for _ in 0..<12 where !(element.waitForExistence(timeout: 1) && element.isHittable) { swipeUp(velocity: .slow) }
+        XCTAssertTrue(element.exists && element.isHittable, "Cannot reach \(identifier)", file: file, line: line)
+        return element
+    }
+}
