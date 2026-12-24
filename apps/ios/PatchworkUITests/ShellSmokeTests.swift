@@ -2,7 +2,8 @@ import XCTest
 
 final class ShellSmokeTests: XCTestCase {
     func testLaunchAndNavigation() {
-        let app = XCUIApplication.launched()
+        // Another test may have left a language chosen in the app.
+        let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
         XCTAssertTrue(app.buttons["browse.about"].waitForExistence(timeout: 10))
         app.buttons["browse.about"].tap()
         XCTAssertTrue(environment(in: app).waitForExistence(timeout: 5))
