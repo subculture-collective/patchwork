@@ -1,7 +1,7 @@
 <resources>
     <!-- A listing's service details and the short eligibility check (#470). -->
     <string name="services_heading">Servicios en este lugar</string>
-    <string name="services_from_website">Patchwork copió estos datos del sitio web del proveedor. El proveedor no los ha confirmado aquí, así que verifíquelos antes de ir.</string>
+    <string name="services_from_website">Patchwork copió estos datos del sitio web del proveedor. El proveedor no los ha confirmado aquí, así que verifícalos antes de ir.</string>
     <string name="services_incomplete">Esta aplicación no puede mostrar algunos datos publicados. Consulta con el proveedor.</string>
     <string name="services_schedule_open">Horario de atención ahora — confirma disponibilidad</string>
     <string name="services_schedule_closed">Fuera del horario de atención</string>

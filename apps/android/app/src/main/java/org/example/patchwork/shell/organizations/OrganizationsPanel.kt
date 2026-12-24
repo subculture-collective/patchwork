@@ -202,7 +202,8 @@ internal fun OrganizationProfile(profile: OrganizationProfileInfo) {
             modifier = Modifier.testTag("organizations.source")) { Text(stringResource(R.string.organizations_source)) }
     }
     if (profile.verifiedAt.isNotEmpty()) Text(stringResource(R.string.discovery_verified, displayTime(profile.verifiedAt)))
-    if (profile.nonEndorsement.isNotEmpty()) Text(profile.nonEndorsement)
+    // The server's sentence says the same, in English only.
+    if (profile.nonEndorsement.isNotEmpty()) Text(stringResource(R.string.discovery_non_participation))
 }
 
 @Composable

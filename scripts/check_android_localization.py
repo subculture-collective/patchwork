@@ -12,6 +12,14 @@ APP = ROOT / "apps/android/app/src/main"
 REVIEW = ROOT / "docs/localization/android-review"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 FORMAT = re.compile(r"%(?:([1-9][0-9]*)\$)?([sd])")
+# Where a Kotlin literal is copy, even a single word.
+VISIBLE = re.compile(r'\b(?:Text|setTitle|setMessage|setContentTitle|setContentText)\s*\(\s*(?:text\s*=\s*)?"'
+                     r'|\b(?:contentDescription|stateDescription|onClickLabel|paneTitle|label|title)\s*=\s*"')
+# Two words in any other literal are copy too, unless they are for developers, a pattern, a name or a comparison.
+PROSE = re.compile(r"[^\W\d_]{2,},? +[^\W\d_]{2,}")
+INTERNAL_BEFORE = re.compile(r"(?:Exception|\berror|\bRegex|@Deprecated|\bLicense|\barrayOf|\bviewModel)\((?:key = )?$"
+                             r"|\b(?:check|require)\(.*\{ $")
+INTERNAL_AFTER = re.compile(r" (?:in|to ReasonKind)\b")
 PLURALS = {"zero", "one", "two", "few", "many", "other"}
 
 
@@ -92,9 +100,31 @@ def inspect(app=APP):
             records[locale][key] = {"source": fingerprint(source), "translation": fingerprint(translated)}
     # Icons are decorative and share the visible navigation label. Visible literal copy must use resources.
     for path in (app / "java").rglob("*.kt"):
-        if re.search(r'\bText\s*\(\s*"|contentDescription\s*=\s*"', path.read_text()):
-            raise ValueError(f"Hard-coded visible/accessibility copy: {path}")
+        if lines := hard_coded(path.read_text()):
+            raise ValueError(f"Hard-coded visible/accessibility copy: {path}:{lines[0]}")
     return records
+
+
+def literals(code):
+    """Yield each Kotlin string literal as (line, what stands before it, text, what stands after it).
+
+    Reads line by line, not as a compiler: literals inside a "${…}" are part of the outer one.
+    """
+    code = re.sub(r"/\*.*?\*/", lambda comment: "\n" * comment[0].count("\n"), code, flags=re.S)
+    for number, line in enumerate(code.splitlines(), 1):
+        for match in re.finditer(r'//.*|\'"\'|"((?:[^"\\]|\\.)*)"', line):
+            if match[0].startswith("//"):
+                break
+            if match[1]:
+                yield number, line[:match.start()], re.sub(r"\$\{[^}]*\}|\$\w+", "\0", match[1]), line[match.end():]
+
+
+def hard_coded(code):
+    """The lines whose literals are visible or spoken copy."""
+    return sorted({code.count("\n", 0, match.start()) + 1 for match in VISIBLE.finditer(code)} | {
+        line for line, before, text, after in literals(code)
+        if PROSE.search(text) and not text.startswith("<") and not INTERNAL_BEFORE.search(before)
+        and not INTERNAL_AFTER.match(after)})
 
 
 def by_file(app=APP):

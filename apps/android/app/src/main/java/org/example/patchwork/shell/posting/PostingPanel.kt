@@ -177,10 +177,11 @@ internal fun PostFields(draft: PostingDraft, area: PostalArea?, refusal: PostRef
 
     Text(stringResource(R.string.posting_category))
     ChoiceMenu(draft.category, AidCategory.entries, { stringResource(categoryLabels.getValue(it)) }, enabled,
-        "posting.category") { edit(draft.copy(category = it)) }
+        "posting.category", stringResource(R.string.posting_category)) { edit(draft.copy(category = it)) }
     if (!draft.offer) {
         Text(stringResource(R.string.posting_urgency))
-        ChoiceMenu(draft.urgency, (1..5).toList(), { it.toString() }, enabled, "posting.urgency") { edit(draft.copy(urgency = it)) }
+        ChoiceMenu(draft.urgency, (1..5).toList(), { it.toString() }, enabled, "posting.urgency",
+            stringResource(R.string.posting_urgency)) { edit(draft.copy(urgency = it)) }
         Text(stringResource(R.string.posting_urgency_hint), style = MaterialTheme.typography.bodySmall)
     }
 }

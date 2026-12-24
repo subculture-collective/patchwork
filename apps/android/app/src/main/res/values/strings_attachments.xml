@@ -1,9 +1,9 @@
 <resources>
     <!-- Private files on a member's own post. The title and help repeat the web app's posting form. -->
-    <string name="attachments_title">Private attachments (optional)</string>
-    <string name="attachments_help">Up to five images or PDFs, 10 MB each. Files remain private, are scanned and transformed, and are available only to authenticated people.</string>
+    <string name="attachments_title">Attachments (optional)</string>
+    <string name="attachments_help">Up to five images or PDFs, 10 MB each. Patchwork scans each file and keeps a cleaned copy. The public post does not show the files, but they are not secret: other people who are signed in may be able to open them.</string>
     <string name="attachments_removed_with_post">Patchwork removes these files when you close or delete the post.</string>
-    <string name="attachments_after_publishing">You can add private images or PDFs after you publish.</string>
+    <string name="attachments_after_publishing">You can add images or PDFs after you publish.</string>
     <string name="attachments_choose_image">Choose an image</string>
     <string name="attachments_choose_pdf">Choose a PDF</string>
     <string name="attachments_no_picker">This phone has no app for choosing a file.</string>

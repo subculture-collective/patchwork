@@ -5,7 +5,7 @@
     <string name="review_corrections">Revisión de correcciones de recursos</string>
     <string name="review_claims">Solicitudes de recursos</string>
     <string name="review_services">Detalles de servicios por revisar</string>
-    <string name="review_services_help">Datos tomados de los sitios web de los proveedores, como horarios y qué llevar. Abra un servicio y compare cada dato con la fuente citada antes de aceptarlo o rechazarlo. Los datos aceptados aparecen en la ficha pública.</string>
+    <string name="review_services_help">Datos tomados de los sitios web de los proveedores, como horarios y qué llevar. Abre un servicio y compara cada dato con la fuente citada antes de aceptarlo o rechazarlo. Los datos aceptados aparecen en el recurso público.</string>
     <string name="review_undecided">Necesita una decisión</string>
     <string name="review_services_decided">Todo decidido</string>
     <string name="review_no_corrections">No hay correcciones para mostrar.</string>
@@ -39,8 +39,8 @@
     <string name="review_claim_denied">Rechazada</string>
     <string name="review_claim_revoked">Revocada</string>
     <string name="review_first_expiry">La primera evidencia vence el %1$s</string>
-    <string name="review_service_listing">Ficha: %1$s</string>
-    <string name="review_facts_help">Compare todas las fuentes antes de decidir. Los datos aceptados aparecen en la ficha pública, salvo que el proveedor haya publicado sus propios detalles.</string>
+    <string name="review_service_listing">Recurso: %1$s</string>
+    <string name="review_facts_help">Compara todas las fuentes antes de decidir. Los datos aceptados aparecen en el recurso público, salvo que el proveedor haya publicado sus propios detalles.</string>
     <string name="review_own_evidence">Si tú recopilaste esta evidencia, deja que decida otra persona revisora. Patchwork no sabe quién la recopiló.</string>
     <string name="review_missing">Sin evidencia de: %1$s.</string>
     <string name="review_fact_title">%1$s · %2$s</string>
@@ -61,7 +61,7 @@
     <string name="review_conflict_state_open">Abierto</string>
     <string name="review_conflict_state_resolved">Resuelto</string>
     <string name="review_last_decision">Última decisión: %1$s, %2$s</string>
-    <string name="review_unreadable">Esta versión de la app no puede mostrar este valor.</string>
+    <string name="review_unreadable">Esta versión de la aplicación no puede mostrar este valor.</string>
     <string name="review_nothing_listed">No se indica nada</string>
     <string name="review_field_name">Nombre</string>
     <string name="review_field_delivery">Modalidad</string>
@@ -76,15 +76,15 @@
     <string name="review_field_appointment">Cita</string>
     <string name="review_field_application">Enlace de solicitud</string>
     <string name="review_changed">Esto ha cambiado desde la última vez que lo viste. No se registró ninguna decisión tuya. Léelo de nuevo antes de decidir.</string>
-    <string name="review_unsure">Esto ha cambiado desde que enviaste tu decisión. La app no puede saber si la tuya se registró.</string>
+    <string name="review_unsure">Esto ha cambiado desde que enviaste tu decisión. La aplicación no puede saber si la tuya se registró.</string>
     <string name="review_unanswered">No llegó respuesta, así que puede que tu decisión ya esté registrada. Envía la misma decisión de nuevo y solo se registrará una vez. O vuelve a leer esto para averiguarlo.</string>
     <string name="review_not_yet">Hasta ahora tu decisión no está registrada. Nada ha cambiado aquí, así que puedes guardarla de nuevo.</string>
     <string name="review_no_lock">Este teléfono no tiene bloqueo de pantalla, así que aquí puedes leer, pero no decidir. Configura un PIN, un patrón o una contraseña en los ajustes del teléfono, en Seguridad, y vuelve.</string>
     <string name="review_gone">Esto ya no está en la lista. Puede que ya se haya decidido.</string>
     <string name="review_independent_correction">Debe decidir otra persona revisora. Tú enviaste esta corrección o perteneces a la organización que reclamó este recurso.</string>
     <string name="review_independent_claim">Debe decidir una persona revisora ajena a la organización que presentó la solicitud.</string>
-    <string name="review_independent_fact">Debe decidir una persona revisora ajena a la organización que reclamó este listado.</string>
-    <string name="review_refused_manager">Quien presentó la solicitud ya no es titular ni administra esta organización, así que no se puede aprobar.</string>
+    <string name="review_independent_fact">Debe decidir una persona revisora ajena a la organización que reclamó este recurso.</string>
+    <string name="review_refused_manager">Quien presentó la solicitud ya no es propietario ni administrador de esta organización, así que no se puede aprobar.</string>
     <string name="review_refused_verification">Verifica la organización antes de aprobar su solicitud.</string>
     <string name="review_refused_claimed">Otra solicitud ya controla este recurso.</string>
     <string name="review_refused_listing_changed">El recurso cambió. Vuelve a cargarlo antes de aplicar esta corrección.</string>
@@ -94,8 +94,8 @@
     <string name="review_choose">Elige</string>
     <string name="review_save">Guardar decisión</string>
     <string name="review_claim_closed">Esta solicitud ya está decidida. No queda nada por hacer aquí.</string>
-    <string name="review_use_web">Esta versión de la app no conoce todo sobre esto, así que no ofrece ninguna decisión. Usa el sitio web.</string>
-    <string name="review_change_unreadable">El proveedor también cambió algo que esta versión de la app no puede mostrar. Aplica esta corrección en el sitio web.</string>
+    <string name="review_use_web">Esta versión de la aplicación no conoce todo sobre esto, así que no ofrece ninguna decisión. Usa el sitio web.</string>
+    <string name="review_change_unreadable">El proveedor también cambió algo que esta versión de la aplicación no puede mostrar. Aplica esta corrección en el sitio web.</string>
     <string name="review_accept_after_conflict">Resuelve el conflicto abierto antes de aceptar.</string>
     <string name="review_accept_blocked">No se puede aceptar: falta la confirmación de la fuente o no está vigente.</string>
     <string name="review_response">Respuesta visible para quien envió esta corrección</string>
@@ -107,9 +107,9 @@
     <string name="review_replacement">Información corregida</string>
     <string name="review_limit">Hasta %1$d caracteres.</string>
     <string name="review_verified_source">Enlace a la fuente pública verificada</string>
-    <string name="review_claim_approve">Aprobar titularidad</string>
+    <string name="review_claim_approve">Aprobar la propiedad</string>
     <string name="review_claim_deny">Rechazar solicitud</string>
-    <string name="review_claim_revoke">Revocar titularidad</string>
+    <string name="review_claim_revoke">Revocar la propiedad</string>
     <string name="review_fact_accept">Aceptar como revisada</string>
     <string name="review_fact_reject">Rechazar</string>
     <string name="review_fact_flag">Marcar un conflicto</string>
@@ -120,5 +120,5 @@
     <string name="review_approve_effect">La organización podrá editar este recurso público. Quien presentó la solicitud puede leer tu motivo.</string>
     <string name="review_deny_effect">Esto cierra la solicitud. La organización puede enviar otra. Quien la presentó puede leer tu motivo.</string>
     <string name="review_revoke_effect">La organización ya no podrá editar este recurso, que se podrá reclamar de nuevo. Quien presentó la solicitud puede leer tu motivo.</string>
-    <string name="review_fact_effect">Una decisión registra solo su revisión de esta fuente. Un dato aceptado aparece en la ficha pública; si lo rechaza después, se retira.</string>
+    <string name="review_fact_effect">Una decisión registra solo tu revisión de esta fuente. Un dato aceptado aparece en el recurso público; si lo rechazas después, se retira.</string>
 </resources>

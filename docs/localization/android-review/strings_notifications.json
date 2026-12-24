@@ -242,8 +242,8 @@
         "translation": "98ca26ba7e23d68d3ac941e4d09a5d2a2a2dedba4ba692b9c3b2f80a239d21a1"
       },
       "notifications_phone_stopped": {
-        "source": "dc43386f6a094efdf94b919114d720c948fbd4685eac262cb687a69838985939",
-        "translation": "dc43386f6a094efdf94b919114d720c948fbd4685eac262cb687a69838985939"
+        "source": "5cd941da5134bcc27d33e150983bf54cfc89bca4fb93bf7fefc6a0437f800a89",
+        "translation": "5cd941da5134bcc27d33e150983bf54cfc89bca4fb93bf7fefc6a0437f800a89"
       },
       "notifications_phone_turn_off": {
         "source": "8b0370928fe769e237ed91b3c1ed0a7c18f4654030c5d5a6005b077fa3519231",
@@ -473,7 +473,7 @@
       },
       "notifications_permission_blocked": {
         "source": "5588c114333e416bc8e35e178f376fcc475c911f5b3cdb0888524a23421bfe59",
-        "translation": "b0129eae224cf022fbc12c8d6bd55da33e38fed355922bf4adbe6f851c85d171"
+        "translation": "283541743b8be5089024e390208e30308f24cffb1195113e8648ddeb49ac287d"
       },
       "notifications_permission_denied": {
         "source": "02d2f715222f1ae9691ce96909ad55bf1e771d6e6ded38bbcbb6523902188442",
@@ -489,7 +489,7 @@
       },
       "notifications_phone_held_back": {
         "source": "c612e137c128f9bc27fd40e68f307a60b50ddaf0085ba1d17fe2ef30ccebb3c9",
-        "translation": "07b2c8ababc0ec8be1d065a6aa071837a54f8e6246f9ce9d37e967669b6496c2"
+        "translation": "85d7b9651b748190c56dc6afc075dfebac148a163114264eca2dedc32e91b2a9"
       },
       "notifications_phone_no_services": {
         "source": "64ec87c93fd770be406e3416c3d347b9697bae57486048dd9c74a12223fd86fc",
@@ -525,11 +525,11 @@
       },
       "notifications_phone_settings": {
         "source": "98ca26ba7e23d68d3ac941e4d09a5d2a2a2dedba4ba692b9c3b2f80a239d21a1",
-        "translation": "208d89a43b22e8c28f4e56db41c28e901f686e788d4994313a7bdbbc3b1f8b21"
+        "translation": "7c4ad9c0cae860e641b8333275aa29a58ad9423b03797203f82c29b0a834cba2"
       },
       "notifications_phone_stopped": {
-        "source": "dc43386f6a094efdf94b919114d720c948fbd4685eac262cb687a69838985939",
-        "translation": "b0ee6e1ba187b470820a1d5c30d5a1a62e519322096f4e9a3e5a1b6efb2ea9af"
+        "source": "5cd941da5134bcc27d33e150983bf54cfc89bca4fb93bf7fefc6a0437f800a89",
+        "translation": "3184bb17a1d1cb15761b93cc40915876b1d989f029ab13e5a435d737b325b841"
       },
       "notifications_phone_turn_off": {
         "source": "8b0370928fe769e237ed91b3c1ed0a7c18f4654030c5d5a6005b077fa3519231",

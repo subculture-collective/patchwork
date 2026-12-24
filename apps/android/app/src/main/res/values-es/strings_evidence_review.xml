@@ -25,7 +25,7 @@
     <string name="evidence_notes">Nota privada de la persona solicitante</string>
     <string name="evidence_no_file">Sin archivo.</string>
     <string name="evidence_file">Archivo</string>
-    <string name="evidence_opening">Preparando el archivo…</string>
+    <string name="evidence_opening">Abriendo el archivo…</string>
     <string name="evidence_review_file">Poner en cuarentena, analizar o eliminar: %1$s</string>
     <string name="evidence_file_help">Este archivo está solo en la memoria del teléfono. Se borra de ella cuando lo cierras.</string>
     <string name="evidence_file_recorded">Se registró tu decisión sobre el archivo.</string>
@@ -36,7 +36,7 @@
     <string name="evidence_kind_community">Referencia de la comunidad</string>
     <string name="evidence_kind_training">Formación</string>
     <string name="evidence_kind_other">Otro</string>
-    <string name="evidence_own">Este caso es tuyo. La app deja la decisión a otra persona revisora.</string>
+    <string name="evidence_own">Este caso es tuyo. La aplicación deja la decisión a otra persona revisora.</string>
     <string name="evidence_independent">Debe decidir otra persona revisora, porque tú tienes relación con este caso. Tu decisión no se registró.</string>
     <string name="evidence_held">La dirección no se aprobó. Patchwork apartó la petición, porque antes la organización y el recurso necesitan una verificación activa. La dirección sigue siendo privada.</string>
     <string name="evidence_reason">Motivo de la revisión, que no se muestra a quien envió la solicitud</string>
@@ -49,7 +49,7 @@
     <string name="evidence_uphold">Aceptar la apelación</string>
     <string name="evidence_deny_appeal">Rechazar la apelación</string>
     <string name="evidence_approve_address">Aprobar la dirección exacta</string>
-    <string name="evidence_reject_address">Rechazar</string>
+    <string name="evidence_reject_address">Rechazar la petición</string>
     <string name="evidence_quarantine">Poner el archivo en cuarentena</string>
     <string name="evidence_rescan">Analizar el archivo de nuevo</string>
     <string name="evidence_delete">Eliminar el archivo</string>

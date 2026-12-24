@@ -41,7 +41,7 @@
     <string name="organizations_one_time_token">Token de invitación de un solo uso</string>
     <string name="organizations_copy">Copiar el token</string>
     <string name="organizations_invitation_refused">Esta cuenta no puede aceptar esta invitación. Puede que el token sea incorrecto, que ya se haya usado o que sea para otra persona.</string>
-    <string name="organizations_invitation_expired">Esta invitación ha caducado. Pide una nueva.</string>
+    <string name="organizations_invitation_expired">Esta invitación ha vencido. Pide una nueva.</string>
     <string name="organizations_invitation_invalid">Eso no es un token de invitación completo. Cópialo entero e inténtalo de nuevo.</string>
     <string name="organizations_invalid">El servidor no aceptó ese nombre o esa descripción.</string>
     <string name="organizations_member_exists">Esa cuenta ya es miembro.</string>
@@ -54,5 +54,5 @@
     <string name="organizations_origin_synthetic">Sintético</string>
     <string name="organizations_origin_sourced">Fuente pública</string>
     <string name="organizations_origin_visitor">Creado por visitante</string>
-    <string name="organizations_source">Fuente: registro público autorizado</string>
+    <string name="organizations_source">Fuente: registro público oficial</string>
 </resources>

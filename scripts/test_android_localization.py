@@ -95,15 +95,26 @@ class AndroidLocalizationTest(unittest.TestCase):
             native.validate(self.app)
 
     def test_native_xml_translator_round_trip(self):
-        # Export the maintained native file, parse/save as an XML editor would, then import it.
-        exported = Path(self.directory.name) / "translator/values-es/strings.xml"
-        exported.parent.mkdir(parents=True)
-        shutil.copy2(self.spanish, exported)
-        tree = ET.parse(exported)
-        ET.indent(tree)
-        tree.write(exported, encoding="unicode", xml_declaration=True)
-        shutil.copy2(exported, self.spanish)
+        # Export every maintained native file, parse/save as an XML editor would, then import it.
+        exported = Path(self.directory.name) / "translator/values-es"
+        shutil.copytree(self.spanish.parent, exported)
+        for path in exported.glob("strings*.xml"):
+            tree = ET.parse(path)
+            ET.indent(tree)
+            tree.write(path, encoding="unicode", xml_declaration=True)
+        shutil.copytree(exported, self.spanish.parent, dirs_exist_ok=True)
         native.validate(self.app)
+
+    def test_hard_coded_copy_is_found(self):
+        for code in ('Text("Open")', 'Text(\n    text = "Open")', 'Text("$count left")', 'stateDescription = "Open"',
+                     'builder.setMessage("Open")', 'show("Try again later")', 'val words = if (x) "Not now" else ""'):
+            self.assertTrue(native.hard_coded(code), code)
+
+    def test_copy_from_resources_and_developer_text_is_not(self):
+        for code in ('Text(stringResource(R.string.open))', 'Text(name)', '// Text for "two words"', '/* "Two words" */',
+                     'throw IOException("File changed")', 'check(ready) { "Not ready yet" }', 'Regex("Two words")',
+                     'testTag("shell.about")', 'License("Noto Sans", "noto-sans")', 'val quote = \'"\' // "two words"'):
+            self.assertEqual(native.hard_coded(code), [], code)
 
 
 if __name__ == "__main__":

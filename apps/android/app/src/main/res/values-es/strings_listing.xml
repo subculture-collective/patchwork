@@ -5,7 +5,7 @@
     <string name="listing_missing">Este recurso no está disponible. Es posible que haya cerrado o que se haya retirado.</string>
     <string name="listing_saved">Se muestra el resumen guardado de tus resultados. No incluye una dirección y los detalles pueden haber cambiado.</string>
     <string name="listing_retry">Reintentar</string>
-    <string name="listing_demo">Este es un anuncio de ejemplo. Los contactos y las solicitudes no están disponibles para recursos de demostración.</string>
+    <string name="listing_demo">Este es un recurso de ejemplo. Los contactos y las solicitudes no están disponibles para recursos de demostración.</string>
     <string name="listing_last_checked">Dirección comprobada por última vez el %1$s. Confírmala con el proveedor antes de ir.</string>
     <string name="listing_availability_unknown">Disponibilidad sin confirmar</string>
     <string name="listing_hours">Horario publicado</string>

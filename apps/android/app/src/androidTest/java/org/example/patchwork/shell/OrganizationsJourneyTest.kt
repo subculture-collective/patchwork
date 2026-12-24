@@ -124,7 +124,9 @@ class OrganizationsJourneyTest {
             }
         }
         compose.onNodeWithText(card.title).assertExists()
-        compose.onNodeWithText(card.nonEndorsement).assertExists()
+        // In the language of the app, whatever language the server's sentence is in.
+        compose.onNodeWithText(InstrumentationRegistry.getInstrumentation().targetContext
+            .getString(R.string.discovery_non_participation)).assertExists()
         tag("organizations.source").performScrollTo().assertIsDisplayed()
     }
 }

@@ -210,12 +210,12 @@
         "translation": "6548eefd44019fd96826956ac91c821c7260afe9fa092c72ea2fa363185429c0"
       },
       "safety_service_paused": {
-        "source": "a867a8cbf4a23e9974f00871f4ce4887104b061aa3c071eeac10880dbebcb269",
-        "translation": "a867a8cbf4a23e9974f00871f4ce4887104b061aa3c071eeac10880dbebcb269"
+        "source": "5be2e5dcf39d281b17f0149e9752bd3ef2d71ea26295b0eb34dcb336d1dc7ef1",
+        "translation": "5be2e5dcf39d281b17f0149e9752bd3ef2d71ea26295b0eb34dcb336d1dc7ef1"
       },
       "safety_service_paused_help": {
-        "source": "de133753c25208acfdb03be27155957ac2f1b286833bb4caf1045756d3ecb8bb",
-        "translation": "de133753c25208acfdb03be27155957ac2f1b286833bb4caf1045756d3ecb8bb"
+        "source": "c091e65ea0226ec1e3c428ce9edcda1a53f1bef39d8bce0c5f74d21ceaaead0c",
+        "translation": "c091e65ea0226ec1e3c428ce9edcda1a53f1bef39d8bce0c5f74d21ceaaead0c"
       },
       "safety_service_running": {
         "source": "5e8e1b539c8548143913f4ba9a5250b0d6d39228ef3426a5b092b8540ffdefdb",
@@ -253,7 +253,7 @@
     "es": {
       "safety_account_review": {
         "source": "bba6d306c9c7812c2866f45ba40e7b2d6e6374f658687ccd234a65b2bc02bd0e",
-        "translation": "08c4b0665b96160ae1cc021b3955d2bda913fd03a92465a1027429f9a0b93f7c"
+        "translation": "ad351a9ee9085e0a79bb3055d99c72ce86dd8269a33b6fdea1409bc867a3e152"
       },
       "safety_block": {
         "source": "df0a5adbe15d3d10a2016df2e913fd54a75035ebc57633cbaedf03cf42fb7a8d",
@@ -333,7 +333,7 @@
       },
       "safety_consent_help": {
         "source": "f2e28d322c576ca4969237dcc739a53d614961094aa2687c1579f0821c020f6f",
-        "translation": "3c03002f840e1ddbfab2bebbe96d5281d9ce8a084d8b0ea404fdc5ed7d623d10"
+        "translation": "11d93f7b9f65e29cc87931998c48f7515d2f78c7aad248d404668610d7470e6b"
       },
       "safety_consent_open": {
         "source": "108547edc9f84a3716eb995cbf3f282c45b5c25a8c07a2ba5892f8bbd6633d49",
@@ -460,12 +460,12 @@
         "translation": "18c85ad7b1516183595606527579d4c1b0a680545fd09cfef22fa3a590a00390"
       },
       "safety_service_paused": {
-        "source": "a867a8cbf4a23e9974f00871f4ce4887104b061aa3c071eeac10880dbebcb269",
-        "translation": "8b3dfbde67ea5c365fea53eca9145bed0313dc9734cc6476acb2d259008a0c54"
+        "source": "5be2e5dcf39d281b17f0149e9752bd3ef2d71ea26295b0eb34dcb336d1dc7ef1",
+        "translation": "b65c38c9624e0141dbb1c236bcb3d2bfbb4f17e14c7c98e1b30348b2e2dd1b7f"
       },
       "safety_service_paused_help": {
-        "source": "de133753c25208acfdb03be27155957ac2f1b286833bb4caf1045756d3ecb8bb",
-        "translation": "65afc85db9c4ef25736d5cff25aeffdfa2ac18b8451c78ec6b4b57843b72e275"
+        "source": "c091e65ea0226ec1e3c428ce9edcda1a53f1bef39d8bce0c5f74d21ceaaead0c",
+        "translation": "3424ed529de6e9d98654b92125f3cc995e9aa3b9e20e20671d52079304b79bed"
       },
       "safety_service_running": {
         "source": "5e8e1b539c8548143913f4ba9a5250b0d6d39228ef3426a5b092b8540ffdefdb",
