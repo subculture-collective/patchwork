@@ -48,18 +48,27 @@ struct PublicGeography: @unchecked Sendable {
 
     /// The point of a county, named by its five-digit code or as "Cook County, Illinois".
     func countyPoint(_ county: String) -> Point? {
-        var id = county
-        if !Self.isFiveDigits(county) {
-            let matches = counties.keys.filter { key in
-                guard let name = names[key], let state = counties[key]?[2] as? String, let stateName = names[state]
-                else { return false }
-                return "\(name), \(stateName)".caseInsensitiveCompare(county) == .orderedSame
-            }
-            guard matches.count == 1 else { return nil }
-            id = matches[0]
-        }
-        guard let values = counties[id] else { return nil }
+        guard let id = countyID(county), let values = counties[id] else { return nil }
         return point(values, areaAt: 3)
+    }
+
+    /// The public name, such as "Cook County, Illinois", and the point of a five-digit ZIP or a named county.
+    func area(_ value: String) -> (label: String, point: Point)? {
+        let zip = Self.isFiveDigits(value)
+        guard let point = zip ? postalPoint(value) : countyPoint(value),
+              let county = zip ? postal[value]?[2] as? String : countyID(value), let name = names[county],
+              let state = counties[county]?[2] as? String, let stateName = names[state] else { return nil }
+        return ("\(name), \(stateName)", point)
+    }
+
+    private func countyID(_ county: String) -> String? {
+        if Self.isFiveDigits(county) { return county }
+        let matches = counties.keys.filter { key in
+            guard let name = names[key], let state = counties[key]?[2] as? String, let stateName = names[state]
+            else { return false }
+            return "\(name), \(stateName)".caseInsensitiveCompare(county) == .orderedSame
+        }
+        return matches.count == 1 ? matches[0] : nil
     }
 
     private func point(_ values: [Any], areaAt: Int) -> Point? {

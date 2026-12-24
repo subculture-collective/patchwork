@@ -16,6 +16,10 @@ struct AccountView: View {
                             .accessibilityIdentifier("account.myPosts")
                         NavigationLink("groups.title") { GroupsView(member: member) }
                             .accessibilityIdentifier("groups.open")
+                        NavigationLink("profile.title") { VolunteerProfileView(member: member) }
+                            .accessibilityIdentifier("profile.open")
+                        NavigationLink("preferences.title") { PreferencesView(member: member) }
+                            .accessibilityIdentifier("preferences.open")
                     }
                 }
                 AuthSections()

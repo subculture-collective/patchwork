@@ -39,7 +39,7 @@ check that on real phones before a store release.
 | Write, edit and close a post | /posting /requests/mine | /at/aid-posts /at/aid-posts/close /at/aid-posts/status/reconcile /account/requests | done: MyPostsView.swift, PostsJourneyTests.swift | done: MyPostsPanel.kt, PostsJourneyTest.kt | Drafts: #263 on Android, #262 on iOS. Writing and publishing: PostingPanel.kt (PostingJourneyTest.kt) and PostingView.swift (PostingJourneyTests.swift). Private files are added after publishing: AttachmentsPanel.kt on Android, #280 on iOS |
 | Open a request, respond, decide offers and pickups | /requests/view /feed | /query/aid-post /aid/post/lifecycle /aid/post/transition /aid/post/assign /aid/post/accept /aid/post/decline /aid/post/handoff /coordination/offers /coordination/offer-decisions /coordination/pickups | #268 | done: OffersPanel.kt, OffersJourneyTest.kt | Android closes a post in MyPostsPanel.kt. The owner's other status buttons (/aid/post/transition) are on the web only |
 | Suggested helpers | /feed /volunteer | /coordination/matches | #268 | done: OffersPanel.kt, OffersJourneyTest.kt | No route sends a request to a suggested volunteer, so no client can ask one directly |
-| Volunteer profile | /volunteer | /at/volunteer-profile | #264 | done: VolunteerProfilePanel.kt, ProfileJourneyTest.kt | |
+| Volunteer profile | /volunteer | /at/volunteer-profile | done: VolunteerProfileView.swift, ProfileJourneyTests.swift | done: VolunteerProfilePanel.kt, ProfileJourneyTest.kt | |
 | Inbox and accepted connections | /inbox | /inbox /inbox/read /coordination/mine /coordination/connections /identity/handles | #272 | done: InboxPanel.kt, InboxJourneyTest.kt | Android answers and decides offers on its offers screen |
 | Agree on a time | /scheduling | /coordination/windows /coordination/window-decisions | #296 | done: SchedulingPanel.kt, SchedulingJourneyTest.kt | On Android it is part of the accepted connection in the inbox |
 | Outcomes and feedback | /inbox | /outcomes /outcomes/mine | #297 | done: OutcomePanel.kt, OutcomesJourneyTest.kt | Android also shows the member what they recorded; the web page only says that it is recorded |
@@ -53,7 +53,7 @@ check that on real phones before a store release.
 | **Account and safety** | | | | | |
 | Sign in and accept the policies | /login /auth/callback | /auth/native/start /auth/native/exchange /auth/session /auth/refresh /account/onboarding /account/consent | done: AuthSections.swift, AuthJourneyTests.swift | done: AuthPanel.kt, AuthJourneyTest.kt | |
 | Create an account | /signup | /auth/signup | #304 | done: SignupPanel.kt, SignupJourneyTest.kt | An invitation link is pasted into the form. Links open on the web |
-| Preferences | /settings | /account/preferences | #264 | done: PreferencesPanel.kt, ProfileJourneyTest.kt | |
+| Preferences | /settings | /account/preferences | done: PreferencesView.swift, ProfileJourneyTests.swift | done: PreferencesPanel.kt, ProfileJourneyTest.kt | |
 | English and Spanish | — | — | done: SettingsView.swift, LocalizationTests.swift | done: MainActivity.kt, LocalizationTest.kt | |
 | Export, deactivate and delete an account | /settings /account/delete | /account/export /account/deactivate /account/delete | #302 | done: AccountPrivacyPanel.kt, AccountPrivacyJourneyTest.kt | |
 | Notification list, channels and email | /notifications | /notifications /notifications/read /notifications/read-all /notifications/archive /notifications/channels /notifications/email /notifications/email/confirm | #300 | #301 | |

@@ -6182,6 +6182,1734 @@
         }
       }
     },
+    "preferences.audience" : {
+      "comment" : "Heading over who can see the profile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile visibility"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visibilidad del perfil"
+          }
+        }
+      }
+    },
+    "preferences.audience.hidden" : {
+      "comment" : "Visibility choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oculto"
+          }
+        }
+      }
+    },
+    "preferences.audience.public" : {
+      "comment" : "Visibility choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Público"
+          }
+        }
+      }
+    },
+    "preferences.audience.signedIn" : {
+      "comment" : "Visibility choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed-in people"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personas con sesión iniciada"
+          }
+        }
+      }
+    },
+    "preferences.language" : {
+      "comment" : "Heading over the account's language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma"
+          }
+        }
+      }
+    },
+    "preferences.languageHelp" : {
+      "comment" : "Under the language choice. Settings is the app's Settings tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choosing a language here saves it to your account, for notifications, and changes this app. The choice in Settings is for use without signing in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El idioma que elijas aquí se guarda en tu cuenta, para las notificaciones, y cambia esta aplicación. La opción de Ajustes es para usarla sin iniciar sesión."
+          }
+        }
+      }
+    },
+    "preferences.loading" : {
+      "comment" : "Shown while the preferences are being read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading preferences…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando preferencias…"
+          }
+        }
+      }
+    },
+    "preferences.noAddress" : {
+      "comment" : "Switch. Having no permanent address is a normal answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I do not have a permanent address"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tengo una dirección permanente"
+          }
+        }
+      }
+    },
+    "preferences.preview %@ %@" : {
+      "comment" : "What others can see. The arguments are the chosen visibility and location choices.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audience: %1$@. Location: %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audiencia: %1$@. Ubicación: %2$@."
+          }
+        }
+      }
+    },
+    "preferences.refused" : {
+      "comment" : "Error message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not accept these preferences. Nothing changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no aceptó estas preferencias. Nada cambió."
+          }
+        }
+      }
+    },
+    "preferences.retry" : {
+      "comment" : "Button that reads the preferences again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a intentarlo"
+          }
+        }
+      }
+    },
+    "preferences.save" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save preferences"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar preferencias"
+          }
+        }
+      }
+    },
+    "preferences.saved" : {
+      "comment" : "Result message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferences saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferencias guardadas."
+          }
+        }
+      }
+    },
+    "preferences.saving" : {
+      "comment" : "Shown while the preferences are being saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving preferences…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando preferencias…"
+          }
+        }
+      }
+    },
+    "preferences.sharing" : {
+      "comment" : "Heading over how much of the location is shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location visibility"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visibilidad de ubicación"
+          }
+        }
+      }
+    },
+    "preferences.sharing.approximate" : {
+      "comment" : "Location choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approximate only"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo aproximada"
+          }
+        }
+      }
+    },
+    "preferences.sharing.hidden" : {
+      "comment" : "Location choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oculto"
+          }
+        }
+      }
+    },
+    "preferences.title" : {
+      "comment" : "Screen title, and the link to it on the Account tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferences"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferencias"
+          }
+        }
+      }
+    },
+    "preferences.unknown %@" : {
+      "comment" : "A value from a newer server. The argument is the value as sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not recognized by this version (%1$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión no lo reconoce (%1$@)"
+          }
+        }
+      }
+    },
+    "profile.area" : {
+      "comment" : "Heading over the service area fields.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approximate service area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Área aproximada de servicio"
+          }
+        }
+      }
+    },
+    "profile.area.help" : {
+      "comment" : "Under the service area fields. GPS is the phone's satellite location.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a ZIP code, or a county and state such as Cook County, Illinois, to set an approximate area. GPS is not used. Anyone browsing volunteers can see the area and this answer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe un código postal, o un condado y estado como Cook County, Illinois, para fijar un área aproximada. No se usa GPS. Cualquier persona que explore el voluntariado puede ver el área y esta respuesta."
+          }
+        }
+      }
+    },
+    "profile.area.label" : {
+      "comment" : "Label of the public service area name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approximate service-area label"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiqueta del área aproximada de servicio"
+          }
+        }
+      }
+    },
+    "profile.area.point" : {
+      "comment" : "Shown when the area has a map point from public data.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An approximate area point is set from public ZIP or county data."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay un punto de área aproximado, tomado de datos públicos de código postal o condado."
+          }
+        }
+      }
+    },
+    "profile.area.precision" : {
+      "comment" : "Label of the field for how rough the area is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precision (km, minimum 1)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precisión (km, mínimo 1)"
+          }
+        }
+      }
+    },
+    "profile.area.remove" : {
+      "comment" : "Button that clears the service area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove service area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar el área de servicio"
+          }
+        }
+      }
+    },
+    "profile.area.search" : {
+      "comment" : "Label of the field used to look up an area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP code or county and state"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código postal o condado y estado"
+          }
+        }
+      }
+    },
+    "profile.area.unknown" : {
+      "comment" : "The typed ZIP or county was not found.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a supported five-digit ZIP code, or a county with its state."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe un código postal válido de cinco dígitos o un condado con su estado."
+          }
+        }
+      }
+    },
+    "profile.area.use" : {
+      "comment" : "Button that looks up the typed area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar esta área"
+          }
+        }
+      }
+    },
+    "profile.availability" : {
+      "comment" : "Label of the availability choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Availability"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponibilidad"
+          }
+        }
+      }
+    },
+    "profile.availability.immediate" : {
+      "comment" : "Availability choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immediate"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inmediata"
+          }
+        }
+      }
+    },
+    "profile.availability.scheduled" : {
+      "comment" : "Availability choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheduled"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programada"
+          }
+        }
+      }
+    },
+    "profile.availability.unavailable" : {
+      "comment" : "Availability choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unavailable"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No disponible"
+          }
+        }
+      }
+    },
+    "profile.availability.withinDay" : {
+      "comment" : "Availability choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Within 24 hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En 24 horas"
+          }
+        }
+      }
+    },
+    "profile.bio" : {
+      "comment" : "Label of the public biography field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public bio"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biografía pública"
+          }
+        }
+      }
+    },
+    "profile.capabilities" : {
+      "comment" : "Heading over the capability switches.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capabilities"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacidades"
+          }
+        }
+      }
+    },
+    "profile.capability.childcare" : {
+      "comment" : "Capability.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Childcare"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuidado infantil"
+          }
+        }
+      }
+    },
+    "profile.capability.firstAid" : {
+      "comment" : "Capability.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First aid"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeros auxilios"
+          }
+        }
+      }
+    },
+    "profile.capability.foodDelivery" : {
+      "comment" : "Capability.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Food delivery"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrega de alimentos"
+          }
+        }
+      }
+    },
+    "profile.capability.other" : {
+      "comment" : "Capability.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra"
+          }
+        }
+      }
+    },
+    "profile.capability.translation" : {
+      "comment" : "Capability.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traducción"
+          }
+        }
+      }
+    },
+    "profile.capability.transport" : {
+      "comment" : "Capability.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transport"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transporte"
+          }
+        }
+      }
+    },
+    "profile.check" : {
+      "comment" : "Shown next to the save button when fields have errors.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the marked fields."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa los campos marcados."
+          }
+        }
+      }
+    },
+    "profile.conflict" : {
+      "comment" : "A save was refused because the profile had changed elsewhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This profile changed somewhere else, so your change was not made. What you typed is still here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este perfil cambió en otro lugar, así que no se hizo tu cambio. Lo que escribiste sigue aquí."
+          }
+        }
+      }
+    },
+    "profile.conflict.both" : {
+      "comment" : "Under a field that was changed both here and elsewhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You changed this too. Keeping your changes replaces the saved value."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú también lo cambiaste. Si conservas tus cambios, se reemplaza el valor guardado."
+          }
+        }
+      }
+    },
+    "profile.conflict.compare" : {
+      "comment" : "Button that reads the saved profile to show what changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See what changed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver qué cambió"
+          }
+        }
+      }
+    },
+    "profile.conflict.empty" : {
+      "comment" : "The saved value of a field is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacío"
+          }
+        }
+      }
+    },
+    "profile.conflict.keep" : {
+      "comment" : "Button that keeps the edits and takes the other fields from the saved profile. It does not save.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep my changes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar mis cambios"
+          }
+        }
+      }
+    },
+    "profile.conflict.nothingShown" : {
+      "comment" : "The other change touched only details this screen does not show.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing shown on this screen changed there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allí no cambió nada de lo que muestra esta pantalla."
+          }
+        }
+      }
+    },
+    "profile.conflict.precision %@" : {
+      "comment" : "The saved precision of the service area. The argument is a number of kilometers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precision: %1$@ km"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precisión: %1$@ km"
+          }
+        }
+      }
+    },
+    "profile.conflict.useSaved" : {
+      "comment" : "Button that replaces what is on screen with the saved profile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the saved version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar la versión guardada"
+          }
+        }
+      }
+    },
+    "profile.delete" : {
+      "comment" : "Button that deletes the profile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar perfil"
+          }
+        }
+      }
+    },
+    "profile.delete.keep" : {
+      "comment" : "Button that cancels the deletion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar el perfil"
+          }
+        }
+      }
+    },
+    "profile.delete.message" : {
+      "comment" : "Text of the delete confirmation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This removes your public profile and private details."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto elimina tu perfil público y los detalles privados."
+          }
+        }
+      }
+    },
+    "profile.delete.title" : {
+      "comment" : "Title of the delete confirmation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete your volunteer profile?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar tu perfil de voluntariado?"
+          }
+        }
+      }
+    },
+    "profile.deleted" : {
+      "comment" : "Result message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volunteer profile deleted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil de voluntariado eliminado."
+          }
+        }
+      }
+    },
+    "profile.email" : {
+      "comment" : "Label of the private email field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private contact email"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo de contacto privado"
+          }
+        }
+      }
+    },
+    "profile.error.emergency" : {
+      "comment" : "The server held the profile because it may describe an emergency.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This may describe an emergency. Patchwork is not an emergency service, and the profile was held for review. If someone is in danger, call 911."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto puede describir una emergencia. Patchwork no es un servicio de emergencias y el perfil quedó retenido para revisión. Si alguien está en peligro, llama al 911."
+          }
+        }
+      }
+    },
+    "profile.error.held" : {
+      "comment" : "The server held the profile for review.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This was held for safety review and was not published. Check the public fields for personal details."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedó retenido para una revisión de seguridad y no se publicó. Revisa que los campos públicos no tengan datos personales."
+          }
+        }
+      }
+    },
+    "profile.error.rejected" : {
+      "comment" : "Error message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not accept this profile. Check the fields and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no aceptó este perfil. Revisa los campos e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "profile.error.safetyUnavailable" : {
+      "comment" : "Error message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publication safety checks are unavailable. Nothing was published."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las comprobaciones de seguridad no están disponibles. No se publicó nada."
+          }
+        }
+      }
+    },
+    "profile.error.tooLong" : {
+      "comment" : "Error message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is too long to publish safely."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es demasiado largo para publicarlo de forma segura."
+          }
+        }
+      }
+    },
+    "profile.error.usOnly" : {
+      "comment" : "Error message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork currently accepts U.S. service areas only."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por ahora Patchwork solo acepta áreas de servicio en Estados Unidos."
+          }
+        }
+      }
+    },
+    "profile.languages" : {
+      "comment" : "Label of the public languages field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public languages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idiomas públicos"
+          }
+        }
+      }
+    },
+    "profile.languages.hint" : {
+      "comment" : "Example inside the empty languages field. These are language codes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en, es"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "es, en"
+          }
+        }
+      }
+    },
+    "profile.leave.back" : {
+      "comment" : "Button that goes back while there are unsaved edits.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atrás"
+          }
+        }
+      }
+    },
+    "profile.leave.discard" : {
+      "comment" : "Button that leaves and drops the edits.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard changes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar cambios"
+          }
+        }
+      }
+    },
+    "profile.leave.message" : {
+      "comment" : "Text of the question before leaving unsaved edits.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you changed here will be lost."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se perderá lo que cambiaste aquí."
+          }
+        }
+      }
+    },
+    "profile.leave.stay" : {
+      "comment" : "Button that stays on the screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep editing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir editando"
+          }
+        }
+      }
+    },
+    "profile.leave.title" : {
+      "comment" : "Title of the question before leaving unsaved edits.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave without saving?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Salir sin guardar?"
+          }
+        }
+      }
+    },
+    "profile.loading" : {
+      "comment" : "Shown while the profile is being read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading volunteer profile…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando el perfil de voluntariado…"
+          }
+        }
+      }
+    },
+    "profile.name" : {
+      "comment" : "Label of the name field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre visible"
+          }
+        }
+      }
+    },
+    "profile.noAddress" : {
+      "comment" : "Switch. Having no permanent address is a normal answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I do not have a permanent address"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tengo domicilio permanente"
+          }
+        }
+      }
+    },
+    "profile.private" : {
+      "comment" : "Heading over the fields only their owner reads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private operational details"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalles operativos privados"
+          }
+        }
+      }
+    },
+    "profile.private.help" : {
+      "comment" : "Under the private fields.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact details and matching preferences stay private to each volunteer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos de contacto y las preferencias de asignación son privados de cada persona."
+          }
+        }
+      }
+    },
+    "profile.problem.area" : {
+      "comment" : "Field error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a service-area label of up to 120 characters. It is needed to save having no permanent address."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega una etiqueta de área de hasta 120 caracteres. Hace falta para guardar que no tienes domicilio permanente."
+          }
+        }
+      }
+    },
+    "profile.problem.bio" : {
+      "comment" : "Field error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the bio to 500 characters or fewer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La biografía no puede pasar de 500 caracteres."
+          }
+        }
+      }
+    },
+    "profile.problem.capabilities" : {
+      "comment" : "Field error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose at least one capability."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige al menos una capacidad."
+          }
+        }
+      }
+    },
+    "profile.problem.email" : {
+      "comment" : "Field error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid email address or leave it blank."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe un correo válido o deja el campo vacío."
+          }
+        }
+      }
+    },
+    "profile.problem.languages" : {
+      "comment" : "Field error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use up to 20 language codes, such as en or es."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa hasta 20 códigos de idioma, como es o en."
+          }
+        }
+      }
+    },
+    "profile.problem.list" : {
+      "comment" : "Field error for a comma-separated list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use up to 50 entries of 64 characters or fewer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa hasta 50 elementos de 64 caracteres como máximo."
+          }
+        }
+      }
+    },
+    "profile.problem.name" : {
+      "comment" : "Field error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a display name of up to 80 characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe un nombre visible de 80 caracteres como máximo."
+          }
+        }
+      }
+    },
+    "profile.problem.precision" : {
+      "comment" : "Field error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a precision from 1 to 50 km."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe una precisión de 1 a 50 km."
+          }
+        }
+      }
+    },
+    "profile.public" : {
+      "comment" : "Heading over the fields that others can see.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil público"
+          }
+        }
+      }
+    },
+    "profile.public.help" : {
+      "comment" : "Under the public fields.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone browsing volunteers can see these."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier persona que explore el voluntariado puede ver esto."
+          }
+        }
+      }
+    },
+    "profile.publish" : {
+      "comment" : "Button that publishes a new profile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publicar perfil"
+          }
+        }
+      }
+    },
+    "profile.published" : {
+      "comment" : "Result message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volunteer profile published."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil de voluntariado publicado."
+          }
+        }
+      }
+    },
+    "profile.removed" : {
+      "comment" : "The profile was deleted elsewhere while it was being edited.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no published profile now. You can publish what is on screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no hay ningún perfil publicado. Puedes publicar lo que aparece en pantalla."
+          }
+        }
+      }
+    },
+    "profile.retry" : {
+      "comment" : "Button that reads the profile again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a intentarlo"
+          }
+        }
+      }
+    },
+    "profile.save" : {
+      "comment" : "Button that saves a published profile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar perfil"
+          }
+        }
+      }
+    },
+    "profile.skills" : {
+      "comment" : "Label of the public skills field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public skills"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habilidades públicas"
+          }
+        }
+      }
+    },
+    "profile.skills.hint" : {
+      "comment" : "Example inside the empty skills field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "meal delivery, route planning"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entrega de comidas, planificación de rutas"
+          }
+        }
+      }
+    },
+    "profile.title" : {
+      "comment" : "Screen title, and the link to it on the Account tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volunteer profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil de voluntariado"
+          }
+        }
+      }
+    },
+    "profile.unknown %@" : {
+      "comment" : "A value from a newer server. The argument is the value as sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not recognized by this version (%1$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión no lo reconoce (%1$@)"
+          }
+        }
+      }
+    },
+    "profile.updated" : {
+      "comment" : "Result message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volunteer profile updated."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perfil de voluntariado actualizado."
+          }
+        }
+      }
+    },
+    "profile.windows" : {
+      "comment" : "Label of the private field for when the person is free.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private availability windows"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ventanas privadas de disponibilidad"
+          }
+        }
+      }
+    },
+    "profile.working" : {
+      "comment" : "Shown while the profile is being read again, saved or deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procesando…"
+          }
+        }
+      }
+    },
     "settings.language" : {
       "comment" : "Heading of the interface language choice.",
       "extractionState" : "manual",
