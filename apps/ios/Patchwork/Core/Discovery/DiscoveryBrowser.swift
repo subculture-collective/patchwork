@@ -96,14 +96,17 @@ final class DiscoveryBrowser {
     }
 
     /// Forgets the ZIP, the county and the phone's position.
-    func clearArea() {
+    func clearArea() { searchArea() }
+
+    /// Searches a ZIP or a county chosen on the map, in place of any other area.
+    func searchArea(zip: String = "", county: String = "") {
         position = nil
-        draft.postalCode = ""
-        draft.county = ""
+        draft.postalCode = zip
+        draft.county = county
         draft.radiusKm = 0
         var query = applied
-        query.postalCode = ""
-        query.county = ""
+        query.postalCode = zip
+        query.county = county
         query.radiusKm = 0
         query.page = 1
         load(query)

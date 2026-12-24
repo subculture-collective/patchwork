@@ -23,20 +23,14 @@ actor DiscoveryRepository {
 
     /// A search by `position` is never read from or written to the saved copies: its address holds the point.
     func load(_ query: DiscoveryQuery, position: GeoPoint? = nil) async throws -> DiscoveryResult {
-        func read() throws -> PublicGeography {
-            // Read once, and only for a search that needs it.
-            if let geography { return geography }
-            let places = try PublicGeography(directory: geographyDirectory)
-            geography = places
-            return places
-        }
         let sent = query.kind.usesArea ? position : nil
-        let url = try query.url(base: baseURL, position: sent, geography: read)
+        let url = try query.url(base: baseURL, position: sent, geography: { try readGeography() })
         let key = sent == nil ? url : nil
         // The server sends no distance for resources, so it is measured from the point searched, as on the web.
         var origin: GeoPoint?
         if query.kind == .resources {
-            origin = try sent ?? query.areaPoint(read).map { GeoPoint(latitude: $0.latitude, longitude: $0.longitude) }
+            let point = try query.areaPoint { try readGeography() }
+            origin = sent ?? point.map { GeoPoint(latitude: $0.latitude, longitude: $0.longitude) }
         }
         do {
             let page = try PublicDiscoveryDecoder.page(await api.get(url), for: query, fetchedAt: cache.now(),
@@ -48,6 +42,25 @@ actor DiscoveryRepository {
             guard let key, let page = cache.read(key) else { throw failure }
             return DiscoveryResult(page: page, savedBecause: failure)
         }
+    }
+
+    /// Read once, and only for a search that needs it.
+    private func readGeography() throws -> PublicGeography {
+        if let geography { return geography }
+        let places = try PublicGeography(directory: geographyDirectory)
+        geography = places
+        return places
+    }
+
+    func mapPlaces(stateBounds: URL) throws -> MapPlaces {
+        try MapPlaces(readGeography(), bounds: MapBox.states(stateBounds))
+    }
+
+    /// The counts for the map, with the list's filters and its ZIP or county.
+    func mapAreas(_ query: DiscoveryQuery, in places: MapPlaces) async throws -> MapAreas {
+        let url = try query.url(base: baseURL, map: true, geography: { try readGeography() })
+        // One count for every ZIP and county can take several megabytes.
+        return places.areas(try MapCounts.decode(await api.get(url, limit: 8 * 1024 * 1024)))
     }
 
     func organization(id: String) async throws -> PublicListing {

@@ -4670,6 +4670,117 @@
         }
       }
     },
+    "licenses.basemaps" : {
+      "comment" : "Name of software or data in the app. The same in every language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protomaps Basemaps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protomaps Basemaps"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "licenses.intro" : {
+      "comment" : "Introduces the list of software and data with their licenses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork is built with this software and data. Choose a name to read its license."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork está hecho con este software y estos datos. Elige un nombre para leer su licencia."
+          }
+        }
+      }
+    },
+    "licenses.mapData" : {
+      "comment" : "Credit for the map's data on the licenses screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The map shows data from OpenStreetMap contributors under the Open Database License, prepared by Protomaps, and boundaries from the US Census Bureau, 2020."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mapa muestra datos de los colaboradores de OpenStreetMap con la Open Database License, preparados por Protomaps, y límites de la Oficina del Censo de EE. UU., 2020."
+          }
+        }
+      }
+    },
+    "licenses.mapLibre" : {
+      "comment" : "Name of software or data in the app. The same in every language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MapLibre Native"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MapLibre Native"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "licenses.notoSans" : {
+      "comment" : "Name of software or data in the app. The same in every language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noto Sans"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noto Sans"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "licenses.title" : {
+      "comment" : "Link to, and title of, the screen with the licenses of the software and data in the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open source licenses"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licencias de código abierto"
+          }
+        }
+      }
+    },
     "listing.approximate" : {
       "comment" : "When the server sends no address to go to.",
       "extractionState" : "manual",
@@ -5134,6 +5245,798 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visitar sitio web"
+          }
+        }
+      }
+    },
+    "map.boundariesFailed" : {
+      "comment" : "The outlines of states, counties or ZIP areas did not load.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geographic boundaries could not load. You can still use the list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los límites geográficos. Todavía puedes usar la lista."
+          }
+        }
+      }
+    },
+    "map.byCounty" : {
+      "comment" : "Heading of the list of counties on screen and their counts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By county"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por condado"
+          }
+        }
+      }
+    },
+    "map.byState" : {
+      "comment" : "Heading of the list of states and their counts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By state"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por estado"
+          }
+        }
+      }
+    },
+    "map.byZip" : {
+      "comment" : "Heading of the list of ZIP areas on screen and their counts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By ZIP area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por zona postal"
+          }
+        }
+      }
+    },
+    "map.counties" : {
+      "comment" : "Button for the map of counties. Also named in the spoken description of the map.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counties"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condados"
+          }
+        }
+      }
+    },
+    "map.countiesIn %@" : {
+      "comment" : "Heading of the list of one state's counties. The value is the state.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counties in %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condados en %1$@"
+          }
+        }
+      }
+    },
+    "map.countsFailed" : {
+      "comment" : "The counts of the areas did not load.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The counts could not load. You can still use the list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar las cantidades. Todavía puedes usar la lista."
+          }
+        }
+      }
+    },
+    "map.countsLoading" : {
+      "comment" : "Shown while the counts of the areas load.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading counts…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando las cantidades…"
+          }
+        }
+      }
+    },
+    "map.countyOnly %lld" : {
+      "comment" : "Shown with the ZIP areas: count of matches that only name a county.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld match names a county and no ZIP. Choose “Counties” to see it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld matches name a county and no ZIP. Choose “Counties” to see them."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultados indican un condado y ningún código postal. Elige «Condados» para verlos."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultado indica un condado y ningún código postal. Elige «Condados» para verlo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultados indican un condado y ningún código postal. Elige «Condados» para verlos."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "map.credit" : {
+      "comment" : "Credit for the map's data, always shown under the map. A link to the OpenStreetMap copyright page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "© OpenStreetMap contributors · Protomaps · Boundaries: US Census Bureau, 2020"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "© colaboradores de OpenStreetMap · Protomaps · Límites: Oficina del Censo de EE. UU., 2020"
+          }
+        }
+      }
+    },
+    "map.description %@ %@" : {
+      "comment" : "What VoiceOver says for the map. The values are the level, such as \"States\", and the three areas with the most.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map. Showing %1$@. The most are in %2$@. You can choose the same areas with the buttons after the map."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa. Se muestran: %1$@. Donde hay más: %2$@. Puedes elegir las mismas zonas con los botones que siguen al mapa."
+          }
+        }
+      }
+    },
+    "map.descriptionEmpty %@" : {
+      "comment" : "What VoiceOver says for a map without matches. The value is the level, such as \"States\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map. Showing %1$@. No matches in this area."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa. Se muestran: %1$@. No hay resultados en esta zona."
+          }
+        }
+      }
+    },
+    "map.levels" : {
+      "comment" : "Label of the three buttons for how much of the map to show: states, counties or ZIP areas.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map detail levels"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveles de detalle del mapa"
+          }
+        }
+      }
+    },
+    "map.listView" : {
+      "comment" : "Button that shows the requests and offers as a list instead of a map.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista"
+          }
+        }
+      }
+    },
+    "map.loading" : {
+      "comment" : "Shown until the map is drawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading the map…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando el mapa…"
+          }
+        }
+      }
+    },
+    "map.more" : {
+      "comment" : "Button for the next 20 areas of the list beside the map.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show more areas"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar más zonas"
+          }
+        }
+      }
+    },
+    "map.nearCounty %@" : {
+      "comment" : "Button that searches the list around an open county. The value is the county.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search around %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar alrededor de %1$@"
+          }
+        }
+      }
+    },
+    "map.noAreas" : {
+      "comment" : "The part of the map on screen has no matches.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matches in this area."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay resultados en esta zona."
+          }
+        }
+      }
+    },
+    "map.notNearby" : {
+      "comment" : "Shown over the map while the list is searched by the phone's position.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The map shows every area. It does not use your location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mapa muestra todas las zonas. No usa tu ubicación."
+          }
+        }
+      }
+    },
+    "map.offers %lld %@" : {
+      "comment" : "Button for a state, county or ZIP area. The values are the count of offers and the area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld offer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld offers"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld ofertas"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld oferta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld ofertas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "map.posts %lld %@" : {
+      "comment" : "Button for a state, county or ZIP area. The values are the count of requests and offers and the area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld request or offer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld requests and offers"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld solicitudes y ofertas"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld solicitud u oferta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld solicitudes y ofertas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "map.requests %lld %@" : {
+      "comment" : "Button for a state, county or ZIP area. The values are the count of requests and the area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld request"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld requests"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld solicitudes"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld solicitud"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%2$@: %1$lld solicitudes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "map.retry" : {
+      "comment" : "Button that loads the parts of the map that failed again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intentar de nuevo"
+          }
+        }
+      }
+    },
+    "map.states" : {
+      "comment" : "Button for the map of states. Also named in the spoken description of the map.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "States"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estados"
+          }
+        }
+      }
+    },
+    "map.tilesFailed" : {
+      "comment" : "A part of the base map did not load.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Part of the base map could not load. You can still choose an area below or use the list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar una parte del mapa base. Todavía puedes elegir una zona abajo o usar la lista."
+          }
+        }
+      }
+    },
+    "map.total %lld" : {
+      "comment" : "Count of all matches on the map, and what to do next.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld match across the map. Choose a ZIP to narrow the list."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld matches across the map. Choose a ZIP to narrow the list."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultados en el mapa. Elige un código postal para reducir la lista."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultado en el mapa. Elige un código postal para reducir la lista."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultados en el mapa. Elige un código postal para reducir la lista."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "map.truncated" : {
+      "comment" : "The server left areas out of the counts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are more areas than the map can show. Add filters to see the rest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay más zonas de las que el mapa puede mostrar. Agrega filtros para ver el resto."
+          }
+        }
+      }
+    },
+    "map.unavailable" : {
+      "comment" : "The map did not start. The list of areas stays below.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The map could not load. You can still choose an area below or use the list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar el mapa. Todavía puedes elegir una zona abajo o usar la lista."
+          }
+        }
+      }
+    },
+    "map.view" : {
+      "comment" : "Button that shows the requests and offers on a map instead of a list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa"
+          }
+        }
+      }
+    },
+    "map.withoutArea %lld" : {
+      "comment" : "Count of matches that have no ZIP or county and so are not on the map.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld match has no published area. You can find it in the list."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld matches have no published area. You can find them in the list."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultados no tienen una zona publicada. Puedes encontrarlos en la lista."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultado no tiene una zona publicada. Puedes encontrarlo en la lista."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultados no tienen una zona publicada. Puedes encontrarlos en la lista."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "map.zips" : {
+      "comment" : "Button for the map of ZIP areas. Also named in the spoken description of the map.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP areas"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonas postales"
+          }
+        }
+      }
+    },
+    "map.zipsIn %@" : {
+      "comment" : "Heading of the list of ZIP areas in an open county or state. The value is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP areas in %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonas postales en %1$@"
+          }
+        }
+      }
+    },
+    "map.zoomIn" : {
+      "comment" : "Button that shows a smaller part of the map.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acercar"
+          }
+        }
+      }
+    },
+    "map.zoomOut" : {
+      "comment" : "Button that shows a larger part of the map.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alejar"
           }
         }
       }
