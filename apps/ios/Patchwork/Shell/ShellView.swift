@@ -24,7 +24,9 @@ struct ShellView: View {
             BrowseView(browser: browser, path: $browsePath, repository: Self.repository, resources: Self.resources)
                 .tabItem { Label("shell.browse", systemImage: "map") }
                 .tag(Page.browse)
-            AccountView(path: $accountPath)
+            // A sign-in or sign-out gives the account view another identity. Without a container that stays, the tab
+            // bar takes that for another tab and goes back to its first one.
+            ZStack { AccountView(path: $accountPath) }
                 .tabItem { Label("account.title", systemImage: "person.crop.circle") }
                 .tag(Page.account)
             SettingsView(language: $language, languages: languages)

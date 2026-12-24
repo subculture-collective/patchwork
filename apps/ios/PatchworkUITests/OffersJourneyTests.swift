@@ -9,14 +9,7 @@ final class OffersJourneyTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    override func tearDown() {
-        guard let server else { return }
-        // The Keychain outlives the app, and the other tests expect a signed-out phone.
-        let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
-        app.openAccount()
-        if app.element("auth.logout").waitForExistence(timeout: 10) { app.tap("auth.logout", toSee: "auth.start") }
-        server.stop()
-    }
+    override func tearDown() { server?.stop() }
 
     func testBrowseAsksASignedOutPersonToSignInInSpanish() throws {
         let browse = try DiscoveryServer()

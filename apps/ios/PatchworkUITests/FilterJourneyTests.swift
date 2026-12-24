@@ -45,8 +45,8 @@ final class FilterJourneyTests: XCTestCase {
         XCTAssertTrue(app.reach("discovery.locationProblem").label.contains("did not allow"))
         XCTAssertTrue(app.reach("discovery.openSettings").exists)
 
-        find("discovery.zip", in: app).tap()
-        app.typeText("60601\n")
+        _ = find("discovery.zip", in: app)
+        app.type("60601\n", into: "discovery.zip")
         XCTAssertTrue(app.reach("discovery.card").exists)
         XCTAssertTrue(server.requested("postalCode=60601"))
         XCTAssertFalse(server.requested("latitude="))

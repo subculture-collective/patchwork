@@ -21,13 +21,7 @@ final class ChatJourneyTests: XCTestCase {
         app.tap("chat.open", toSee: "chat.title")
     }
 
-    override func tearDown() {
-        // The Keychain outlives the app, and the other tests expect a signed-out phone.
-        let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
-        app.openAccount()
-        if app.element("auth.logout").waitForExistence(timeout: 10) { app.tap("auth.logout", toSee: "auth.start") }
-        server.stop()
-    }
+    override func tearDown() { server.stop() }
 
     func testSendsAgainAfterALostAnswer() {
         XCTAssertTrue(app.reach("chat.readable").label.contains("not end-to-end encrypted"))

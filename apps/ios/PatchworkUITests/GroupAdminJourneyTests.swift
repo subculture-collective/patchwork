@@ -16,13 +16,7 @@ final class GroupAdminJourneyTests: XCTestCase {
         try server.start()
     }
 
-    override func tearDown() {
-        // The Keychain outlives the app, and the other tests expect a signed-out phone.
-        let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
-        app.openAccount()
-        if app.element("auth.logout").waitForExistence(timeout: 10) { app.tap("auth.logout", toSee: "auth.start") }
-        server.stop()
-    }
+    override func tearDown() { server.stop() }
 
     func testAJoinRequestIsApprovedAndAnInvitationMadeAndRevoked() {
         let app = openPantry()
@@ -95,10 +89,7 @@ final class GroupAdminJourneyTests: XCTestCase {
 
     private func openPantry(language: String = "en", region: String = "en_US") -> XCUIApplication {
         let app = XCUIApplication.launched(language: language, region: region, options: ["-appLanguage", "system"])
-        app.openAccount()
-        // An earlier test that failed can leave a session in the Keychain.
-        if !app.element("auth.start").waitForExistence(timeout: 10) { app.tap("auth.logout", toSee: "auth.start") }
-        app.signIn()
+        app.signInAfresh(toSee: "groups.open")
         app.tap("groups.open", toSee: "groups.refresh")
         app.tap("groups.group.\(pantry)", toSee: "groups.members.\(pantry)")
         app.tap("groups.members.\(pantry)", toSee: "groups.admin.refresh")

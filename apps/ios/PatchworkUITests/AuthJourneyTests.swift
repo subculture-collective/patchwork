@@ -83,7 +83,12 @@ final class AuthJourneyTests: XCTestCase {
         guard let button else {
             return XCTFail("No close button to tap: \(app.debugDescription) \(safari.debugDescription)")
         }
-        button.tap()
+        // A tap on the element scrolls to it first, which fails for a button of another process. Its place can
+        // also come divided by the screen's scale, and a button this size is 44 points wide.
+        let frame = button.frame
+        let scale = frame.width < 30 ? 44 / frame.width : 1
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX * scale, dy: frame.midY * scale)).tap()
         assertAppears("auth.message", label: "Sign-in cancelled.", in: app)
         XCTAssertTrue(element("auth.start", in: app).exists)
         XCTAssertFalse(server.hasSession)
@@ -105,9 +110,7 @@ final class AuthJourneyTests: XCTestCase {
     }
 
     private func signIn(_ app: XCUIApplication) {
-        let handle = app.textFields["auth.handle"]
-        handle.tap()
-        handle.typeText("member.example.test")
+        app.type("member.example.test", into: "auth.handle")
         // A tap can be lost while the keyboard is still moving. The button is disabled, or gone, once the
         // sign-in has started.
         let start = element("auth.start", in: app)

@@ -19,12 +19,10 @@ final class ServiceDetailsJourneyTests: XCTestCase {
             .replacingOccurrences(of: "2026-12-10", with: "2099-12-10")
             .replacingOccurrences(of: "2026-06-01", with: "2099-06-01"), language: "system", named: "Public resources")
         showCheck(app)
-        app.reach("services.question.ageYears").tap()
-        app.typeText("40")
+        app.type("40", into: "services.question.ageYears")
         // Scrolling puts the number keypad away.
         app.swipeDown(velocity: .slow)
-        app.reach("services.question.state").tap()
-        app.typeText("il\n")
+        app.type("il\n", into: "services.question.state")
         let yes = app.reach("services.question.veteran.true")
         // VoiceOver reads the question with the choice.
         XCTAssertEqual(yes.label, "Are you a veteran? Yes")

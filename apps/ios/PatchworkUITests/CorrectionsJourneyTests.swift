@@ -75,13 +75,7 @@ final class CorrectionsJourneyTests: XCTestCase {
         }
         server.skipConsent()
         try server.start()
-        defer {
-            // The Keychain outlives the app, and the other tests expect a signed-out phone.
-            let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
-            app.openAccount()
-            if app.element("auth.logout").waitForExistence(timeout: 10) { app.tap("auth.logout", toSee: "auth.start") }
-            server.stop()
-        }
+        defer { server.stop() }
 
         let app = XCUIApplication.launched(options: ["-appLanguage", "es"])
         app.signInAfresh(toSee: "corrections.mine.open")
