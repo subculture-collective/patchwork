@@ -33,7 +33,7 @@ check that on real phones before a store release.
 | Service details and eligibility check | /places /resources | /query/directory-resource | #469 | done: ServiceDetails.kt, ServiceDetailsJourneyTest.kt | Android also names the next opening and each part's confirmation date |
 | Saved listings, saved searches and daily alerts | /resources | /account/saved-discovery /account/saved-discovery/alerts | #487 | done: SavedPanel.kt, SavedJourneyTest.kt | Android saves searches for places only, as the web does; a search near the phone keeps a point rounded to about 1 km |
 | Report a wrong listing and follow the report | /resources /places | /resource-corrections /resource-corrections/status /resource-corrections/respond | #471 | done: CorrectionsPanel.kt, CorrectionsJourneyTest.kt | Android also lists a member's own reports, which the web page does not |
-| Travel planner | /resources /places | /travel/plan | #493 | #494 | |
+| Travel planner | /resources /places | /travel/plan | #493 | done: TravelPanel.kt, TravelJourneyTest.kt | Android starts from the approximate position (about 1 km), takes and shows Chicago time, names each leg's start time and names known modes in the chosen language |
 | Provider confirms a listing from a link | /confirm-listing | /resource-corrections/links/open /resource-corrections/links/answer | web | web | The provider has no account and no app, and opens the link once |
 | **Requests and offers** | | | | | |
 | Write, edit and close a post | /posting /requests/mine | /at/aid-posts /at/aid-posts/close /at/aid-posts/status/reconcile /account/requests | #265 | done: MyPostsPanel.kt, PostsJourneyTest.kt | Drafts: #262 and #263. Android writes and publishes in PostingPanel.kt (PostingJourneyTest.kt). Attachments: #282 |

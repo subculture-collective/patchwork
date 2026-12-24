@@ -163,6 +163,16 @@ the account, trying again with the same code gets `INVALID_INVITE_CODE` or
 a fake account server. Three codes that need a database come from the services
 behind the route.
 
+## Travel planner (#494)
+
+`POST /travel/plan` needs no session, and the app sends none. `travel-requests`
+holds the two bodies the Android app sends and the area the server takes a starting
+point in. `travel-plan` is the answer. `travel-refusals` lists the status and code
+of each refusal the app explains. A rate limit (429 `RATE_LIMITED`) comes from the
+server in front of this handler and has no fixture.
+`services/api/src/http/mobile-travel-contracts.test.ts` binds them to the real
+handler and service, with a fake database and router.
+
 ## Member capabilities (#385)
 
 All reads and writes below require a session. Native callers send a bearer

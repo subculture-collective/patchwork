@@ -50,7 +50,7 @@ val postingScreen = MemberScreen("posting", R.string.posting_title) { member ->
 }
 
 /** The phone's own date and time pickers. */
-private fun pickTime(context: Context, current: String, picked: (String) -> Unit) {
+internal fun pickTime(context: Context, current: String, picked: (String) -> Unit) {
     val start = if (current.isEmpty()) LocalDateTime.now() else LocalDateTime.parse(current)
     DatePickerDialog(context, { _, year, month, day ->
         TimePickerDialog(context, { _, hour, minute ->
