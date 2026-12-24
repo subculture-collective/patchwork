@@ -277,6 +277,8 @@ coordinates must not become an API payload or relay log. Infrastructure
 deployment and its operating costs are a separate implementation dependency;
 this planning change deploys nothing. Check native/native and native/web
 interoperability, including the existing proof and signaling formats.
+[ADR-0007](../../architecture/adr/0007-native-webrtc-and-relay.md) records the
+F01 result: the packages, the relay settings and what is still unproven.
 
 The proposed mobile behavior is live updates only while the dedicated sharing
 screen is visible, both participants have consented and the session remains
