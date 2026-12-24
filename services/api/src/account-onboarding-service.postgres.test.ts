@@ -27,7 +27,7 @@ describe('durable account onboarding', () => {
         );
         await pool.query(
             `TRUNCATE account_preference_audit, account_preferences,
-                      account_policy_consents`,
+                      account_policy_consents, notification_installations`,
         );
     });
 

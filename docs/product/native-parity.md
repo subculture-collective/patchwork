@@ -57,7 +57,7 @@ check that on real phones before a store release.
 | English and Spanish | — | — | done: SettingsView.swift, LocalizationTests.swift | done: MainActivity.kt, LocalizationTest.kt | |
 | Export, deactivate and delete an account | /settings /account/delete | /account/export /account/deactivate /account/delete | #302 | #303 | |
 | Notification list, channels and email | /notifications | /notifications /notifications/read /notifications/read-all /notifications/archive /notifications/channels /notifications/email /notifications/email/confirm | #300 | #301 | |
-| Push notifications | /notifications | /notifications/push | #300 | #301 | This path serves browsers. The apps register phones through #291 |
+| Push notifications | /notifications | /notifications/push /notifications/installations | #300 | #301 | Browsers use the first path. The apps register phones on the second (#291). Sending: #294 and #295 |
 | Report, block and restricted states | /feed /settings | /reports /blocks /status /maintenance | #284 | #287 | |
 | Private files | /chat /verification | /attachments /attachments/uploads /attachments/uploads/:attachmentId /attachments/:attachmentId /attachments/access /attachments/content/:attachmentId | #280 | #282 | |
 | **Organizations** | | | | | |
