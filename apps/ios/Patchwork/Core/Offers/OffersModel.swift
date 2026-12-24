@@ -220,7 +220,8 @@ final class OffersModel {
         }
     }
 
-    private static func failure(_ code: String) -> String {
+    /// Why something could not be read or confirmed.
+    static func failure(_ code: String) -> String {
         switch code {
         case "OFFLINE": "member.offline"
         case "MAINTENANCE_MODE_ACTIVE": "member.maintenance"

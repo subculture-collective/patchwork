@@ -210,7 +210,26 @@ back, trying the same change again on that screen repeats its idempotency key. L
 the screen forgets the key, and the note.
 
 Messages and meeting times are not in the app, so an accepted answer points to the
-website. No route asks a suggested volunteer for help (#543).
+website for them and to the inbox for the rest. No route asks a suggested volunteer
+for help (#543).
+
+## Inbox
+
+"Inbox" in the Account tab lists the accepted connections and the newest 100 activity
+entries, all of them or only the unread ones. An entry leads to its post, its
+connection, the groups or the organizations, or says that the website has it. It is
+marked as read only when the person presses "Mark read". The code is in `Core/Inbox/`
+and `Inbox/`.
+
+While the inbox or a connection is in front, the app reads again every 30 seconds, 20
+times, and then waits for "Refresh". It stops when the screen is left or the app leaves
+the foreground. A read that fails or is refused clears what was shown.
+
+The two people complete or cancel a connection, after a question. The app asks the
+server first whether the connection is still active, and afterwards it says what the
+server shows. When no answer comes back, trying again repeats the idempotency key.
+Messages, meeting times, outcomes and the exact location are not in the app. Each can
+add its own section to `Inbox/ConnectionView.swift`.
 
 ## Drafts of requests and offers
 

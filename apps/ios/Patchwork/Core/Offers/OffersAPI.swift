@@ -40,9 +40,10 @@ struct Offer: Decodable, Equatable, Identifiable {
     var pending: Bool { status == "pending" }
 }
 
-/// What an accepted offer became. Only then does the server say who the other person is.
-struct Agreement: Decodable, Equatable {
-    let offerId, status, counterpartDid: String
+/// The accepted connection an offer became. Only then does the server say who the other person is.
+struct Agreement: Decodable, Equatable, Identifiable {
+    let id, offerId, requestUri, status, requesterDid, helperDid, counterpartDid, acceptedAt: String
+    let postType, completedAt: String?
 }
 
 /// Places for helpers on one of the member's own requests. One place until the owner sets a number.
