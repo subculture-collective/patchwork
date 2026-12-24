@@ -35,7 +35,7 @@ import org.example.patchwork.shell.discovery.approximatePosition
 import org.example.patchwork.shell.posting.pickTime
 import org.example.patchwork.shell.ui.CheckRow
 import org.example.patchwork.shell.ui.ChoiceMenu
-import org.example.patchwork.shell.ui.phoneLocale
+import org.example.patchwork.shell.ui.displayLocale
 
 /**
  * The trip planner of one listing, whose published address is at [latitude] and [longitude].
@@ -108,7 +108,7 @@ fun TravelPanel(state: TravelState, choose: (TripChoices) -> Unit, find: () -> U
     pick: (current: LocalDateTime, picked: (LocalDateTime) -> Unit) -> Unit) {
     val choices = state.choices
     val idle = state.step == TripStep.IDLE
-    val locale = phoneLocale()
+    val locale = displayLocale()
     fun clock(time: Instant) = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)
         .format(time.atZone(travelZone))
 

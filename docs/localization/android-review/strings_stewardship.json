@@ -325,7 +325,7 @@
       },
       "stewardship_expired": {
         "source": "1b8bbe9edd2a99ba388f283e7ad2a33e8f2e33796d862d493b6055725695f175",
-        "translation": "492c2f8ed3d5b1b35f214e2633654bf3356d158dbf35b8e62528f2f77be2e983"
+        "translation": "4723029f914190b4512f5ff080c9c5b3cf60836fb0d7b262f27d38ebe862871f"
       },
       "stewardship_gone": {
         "source": "42a9ae878537ccda2dd881aa798a6120473b08d5a549457d3cf27f18bf51b9c9",
@@ -337,7 +337,7 @@
       },
       "stewardship_join": {
         "source": "649703b443c04894b7ad6eafa846f32470f0d1178c7f66f1463162bc59c35170",
-        "translation": "ee93149a121668935c26539747acbd02249b776dac48fe6cc97ee646e95c6404"
+        "translation": "2ac058a1745c1088dc771374474a983bd6ad87365b9050d576bea196e3158d66"
       },
       "stewardship_line": {
         "source": "abb49cf0d9e2fa20350bc4af308d284446be382f02c1cbed2a1bbb4ebb09cfa6",
@@ -361,7 +361,7 @@
       },
       "stewardship_members_required": {
         "source": "18f79bc177bf01cf52146665499945bfed3fd4a783b40822f4368c1375176bff",
-        "translation": "3244d7c9bc0730ba631581f64cbfc341db2555218c27cbcff6dc798cedd09215"
+        "translation": "0bf7932d561d1e13113ebff6c11e11c61478fceb685d9b963226777d4d9b6660"
       },
       "stewardship_no_organizations": {
         "source": "ac8fa5ec7c2c7dc79c1812f445685169b6ca659ade3f7e8d99b656963cbac085",
@@ -369,7 +369,7 @@
       },
       "stewardship_no_resources": {
         "source": "b3713cdc584776d276b62e02535a384bd47ff1d0268423a0aa083d449fc6c11d",
-        "translation": "553caf912cb1dab9759c842b9d30e9b78b81651c6c9da752e41d967b177d65fa"
+        "translation": "b9da5aefec5ccfcb1c5a13e953adad8d83f8c047d099f2d04099383d3af0ae70"
       },
       "stewardship_none": {
         "source": "101723ef895e7f28e73c960d946a291ae3b0078b50dd7ff809d1f034a0fa2db0",
@@ -377,7 +377,7 @@
       },
       "stewardship_not_public": {
         "source": "8ec8dc0cfd738cfd2fa816f9663962bb57c93a8dd55d26a599b0bacb15c732a0",
-        "translation": "e813fad2a11728e0d95d60ad8773537771b31ae16f8d11bd3909e2f828c77915"
+        "translation": "e1d5a8998fbc20d58fb9d539f6133f7486bd72a11c2e9e841fe6721dd73465dd"
       },
       "stewardship_organization": {
         "source": "220df72fd5fce66fa919166b059de68986cbb35492835f0cae8e579aacfac369",

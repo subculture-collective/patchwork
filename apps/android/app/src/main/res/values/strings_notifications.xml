@@ -43,7 +43,7 @@
     <string name="notifications_phone_retry">Try again</string>
     <string name="notifications_phone_held_back">Notifications are on here, but the settings of your phone hold them back.</string>
     <string name="notifications_phone_settings">Open phone settings</string>
-    <string name="notifications_phone_stopped">Notifications are off. Nothing more arrives on this phone.</string>
+    <string name="notifications_phone_stopped">Notifications are turned off. One that was already on its way can still appear.</string>
     <string name="notifications_phone_off_elsewhere">Phone and browser notifications were turned off for your whole account, so this phone is off too. You can turn them on again.</string>
     <string name="notifications_phone_service">The notification service on this phone did not answer. Check your connection and try again.</string>
     <string name="notifications_permission_denied">You did not allow notifications, so they stay off. You can press the button again whenever you like.</string>

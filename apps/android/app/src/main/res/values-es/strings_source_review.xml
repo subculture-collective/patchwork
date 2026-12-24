@@ -18,7 +18,7 @@
     <string name="source_fields">Campos modificados</string>
     <string name="source_none">Ninguno</string>
     <string name="source_nothing">Nada registrado</string>
-    <string name="source_unknown">%1$s (esta versión de la app no lo conoce)</string>
+    <string name="source_unknown">%1$s (esta versión de la aplicación no lo conoce)</string>
     <string name="source_applied">Aplicado</string>
     <string name="source_dismissed">Descartado</string>
     <string name="source_superseded">Sustituido por una lectura más reciente de la fuente</string>
@@ -31,11 +31,11 @@
     <string name="source_missing_help">La fuente ya no menciona este recurso, así que no hay nada que comparar. Eso no significa que el lugar haya cerrado.</string>
     <string name="source_same_help">La fuente dice lo mismo que antes. Los motivos de revisión indican qué hay que mirar.</string>
     <string name="source_rest">Lo que no cambió</string>
-    <string name="source_evidence">Evidencia editorial</string>
+    <string name="source_evidence">Evidencia de la fuente</string>
     <string name="source_no_evidence">No hay ninguna página registrada para esto.</string>
     <string name="source_open_page">Abrir la página</string>
     <string name="source_leave">¿Salir de Patchwork?</string>
-    <string name="source_leave_help">Esto se abre fuera de la app: %1$s</string>
+    <string name="source_leave_help">Esto se abre fuera de la aplicación: %1$s</string>
     <string name="source_sha">SHA-256</string>
     <string name="source_services">Evidencia del servicio</string>
     <string name="source_no_services">No hay servicios estructurados vinculados a este recurso.</string>
@@ -45,7 +45,7 @@
     <string name="source_reason">Motivo del descarte</string>
     <string name="source_no_reason">Aplicar no requiere un motivo.</string>
     <string name="source_apply_none">Solo se puede aplicar un cambio que se limita al teléfono o al sitio web. Puedes descartar este o dejarlo en la lista.</string>
-    <string name="source_apply_hidden">La app no puede mostrar todo lo que cambiaría al aplicar esto, así que no lo ofrece. Usa el sitio web.</string>
+    <string name="source_apply_hidden">La aplicación no puede mostrar todo lo que cambiaría al aplicar esto, así que no lo ofrece. Usa el sitio web.</string>
     <string name="source_apply_effect">Esto cambia el recurso público de inmediato, y la fecha de su última actualización. No cambia nada más en él. Se cierran otros cambios de contacto que esperan para este recurso. Tu cuenta queda en el registro de auditoría. Solo una corrección, una edición o un cambio más reciente puede devolver los datos anteriores.</string>
     <string name="source_dismiss_effect">Esto cierra el cambio y deja el recurso como está. No puedes reabrirlo. Puede volver a aparecer cuando se lea de nuevo la fuente. Se registran tu cuenta y este motivo.</string>
     <string name="source_closed">Este cambio está cerrado. No queda nada por hacer aquí.</string>

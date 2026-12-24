@@ -29,7 +29,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.member.Member
-import org.example.patchwork.shell.ui.phoneLocale
+import org.example.patchwork.shell.ui.displayLocale
 
 /**
  * The time window part of a connection's screen. It reads again whenever [screenRead] changes, which is each
@@ -169,7 +169,7 @@ private fun Current(connectionId: String, window: Window?, did: String, state: S
 /** The window in the phone's zone and, when that is another one, in the zone it was proposed in. */
 @Composable
 private fun Times(window: Window, phone: ZoneId) {
-    val locale = phoneLocale()
+    val locale = displayLocale()
     Line(R.string.scheduling_in_phone_zone, "scheduling.zone", phone.id)
     Line(R.string.scheduling_starts_at, "scheduling.startsAt", zonedText(window.start, phone, locale))
     Line(R.string.scheduling_ends_at, "scheduling.endsAt", zonedText(window.end, phone, locale))
@@ -210,7 +210,7 @@ private fun Form(connectionId: String, window: Window?, state: SchedulingState, 
 @Composable
 private fun TimeField(@StringRes label: Int, time: PickedTime, zone: ZoneId, tag: String, enabled: Boolean,
     pickTime: (String, (String) -> Unit) -> Unit, change: (PickedTime) -> Unit) {
-    val locale = phoneLocale()
+    val locale = displayLocale()
     val offsets = time.offsets(zone)
     val written = if (time.local.isEmpty()) stringResource(R.string.scheduling_time_unset)
         else DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(locale)

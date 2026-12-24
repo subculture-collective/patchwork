@@ -64,6 +64,7 @@
         "cancelled": "Cancelled",
         "active": "Active",
         "completed": "Completed",
+        "partially-successful": "Partly successful",
         "immediate": "Immediate",
         "within-24h": "Within 24 hours",
         "scheduled": "Scheduled",

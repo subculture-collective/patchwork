@@ -21,7 +21,7 @@
     <string name="privacy_kept_audit">Registros de auditoría, con un código en lugar del identificador de tu cuenta: hasta 30 días.</string>
     <string name="privacy_kept_marker">Una marca codificada que impide iniciar sesión con la cuenta o que vuelvan sus publicaciones: mientras la cuenta esté cerrada.</string>
     <string name="privacy_kept_payments">Registros de pago necesarios para la contabilidad, sin el identificador de tu cuenta. El proveedor de pagos conserva sus propios registros.</string>
-    <string name="privacy_kept_files">El historial compartido de grupos, organizaciones y fichas, sin tu nombre. Las copias de seguridad caducan según su propio calendario.</string>
+    <string name="privacy_kept_files">El historial compartido de grupos, organizaciones y recursos, sin tu nombre. Las copias de seguridad vencen según su propio calendario.</string>
     <string name="privacy_provider">Qué no elimina Patchwork</string>
     <string name="privacy_provider_help">No se eliminan tu cuenta AT independiente, sus registros públicos en tu proveedor ni las copias ya federadas. Gestiona esos datos con tu proveedor de cuenta.</string>
     <string name="privacy_deactivate">Desactivar cuenta</string>

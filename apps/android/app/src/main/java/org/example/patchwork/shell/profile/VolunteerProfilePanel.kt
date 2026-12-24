@@ -95,7 +95,7 @@ fun VolunteerProfilePanel(state: VolunteerState, onEdit: (VolunteerForm) -> Unit
             problem(ProfileField.NAME, R.string.volunteer_error_name)) { onEdit(form.copy(displayName = it)) }
         Text(stringResource(R.string.volunteer_availability))
         ChoiceMenu(form.availability, AVAILABILITY, { knownLabel(it, availabilityLabels) }, idle,
-            "volunteer.availability") { onEdit(form.copy(availability = it)) }
+            "volunteer.availability", stringResource(R.string.volunteer_availability)) { onEdit(form.copy(availability = it)) }
         Field(form.bio, R.string.volunteer_bio, "volunteer.bio", idle,
             problem(ProfileField.BIO, R.string.volunteer_error_bio), lines = 3) { onEdit(form.copy(bio = it)) }
         Text(stringResource(R.string.volunteer_capabilities))

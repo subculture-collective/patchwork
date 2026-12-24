@@ -20,7 +20,7 @@
     <string name="corrections_receipt_not_saved">Esta aplicación no guarda el comprobante. Se pierde cuando la aplicación se cierra.</string>
     <string name="corrections_copy">Copiar comprobante</string>
     <string name="corrections_forget">Quitar el comprobante y escribir otra corrección</string>
-    <string name="corrections_check_title">Consultar un informe sobre un recurso</string>
+    <string name="corrections_check_title">Consultar una corrección de un recurso</string>
     <string name="corrections_receipt">Comprobante privado de corrección</string>
     <string name="corrections_receipt_invalid">Un comprobante tiene 64 caracteres: las cifras del 0 al 9 y las letras de la a a la f.</string>
     <string name="corrections_check">Consultar estado de la corrección</string>
@@ -52,7 +52,7 @@
     <string name="corrections_refresh">Actualizar correcciones</string>
     <string name="corrections_previous">Correcciones anteriores</string>
     <string name="corrections_next">Correcciones siguientes</string>
-    <string name="corrections_receipt_unavailable">Este comprobante no está disponible o ha caducado.</string>
+    <string name="corrections_receipt_unavailable">Este comprobante no está disponible o ha vencido.</string>
     <string name="corrections_listing_unavailable">Este recurso público no está disponible.</string>
     <string name="corrections_invalid">Revisa los campos de la corrección e inténtalo de nuevo.</string>
     <string name="corrections_rate_limited">Demasiados intentos. Espera un minuto y vuelve a intentarlo.</string>

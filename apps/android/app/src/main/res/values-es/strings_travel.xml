@@ -8,7 +8,7 @@
     <string name="travel_walk">Solo a pie</string>
     <string name="travel_depart_at">Salir a las</string>
     <string name="travel_arrive_at">Llegar a las</string>
-    <string name="travel_arrive_by">Planificar para llegar a esta hora</string>
+    <string name="travel_arrive_by">Planificar para llegar a más tardar a esta hora</string>
     <string name="travel_wheelchair">Viaje accesible en silla de ruedas</string>
     <string name="travel_use_location">Usar mi ubicación y planificar</string>
     <string name="travel_locating">Obteniendo tu ubicación…</string>

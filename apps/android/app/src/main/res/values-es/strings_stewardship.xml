@@ -12,7 +12,7 @@
     <string name="stewardship_none">No hay gestión de recursos asignada.</string>
     <string name="stewardship_current">Confirmado. Reconfírmalo antes del %1$s.</string>
     <string name="stewardship_due">Falta reconfirmarlo. El plazo venció el %1$s. Hasta que se reconfirme, la página pública de la organización no lo muestra.</string>
-    <string name="stewardship_expired">Caducado. El plazo venció el %1$s y no se reconfirmó a tiempo.</string>
+    <string name="stewardship_expired">Vencido. El plazo terminó el %1$s y no se reconfirmó a tiempo.</string>
     <string name="stewardship_withdrawn">Revocado. Hay que asignarlo de nuevo.</string>
     <string name="stewardship_yours">Eres el gestor asignado.</string>
     <string name="stewardship_reconfirm">Reconfirmar recurso</string>
@@ -22,12 +22,12 @@
     <string name="stewardship_reconfirmed">Recurso reconfirmado durante 90 días.</string>
     <string name="stewardship_gone">Esa gestión ya no existe.</string>
     <string name="stewardship_steward_required">La cuenta asignada debe tener un rol de gestor.</string>
-    <string name="stewardship_members_required">Tanto tú como la persona que publicó el recurso debéis ser miembros activos de esta organización.</string>
+    <string name="stewardship_members_required">Tanto tú como la persona que publicó el recurso deben ser miembros activos de esta organización.</string>
     <string name="stewardship_assign">Asignar gestión de recurso</string>
     <string name="stewardship_resource">Recurso</string>
     <string name="stewardship_choose_resource">Elige un recurso</string>
     <string name="stewardship_has_steward">%1$s (con gestor)</string>
-    <string name="stewardship_no_resources">Todavía no hay fichas del directorio creadas por miembros de esta organización.</string>
+    <string name="stewardship_no_resources">Todavía no hay recursos creados por miembros de esta organización.</string>
     <string name="stewardship_steward">Gestor</string>
     <string name="stewardship_choose_steward">Elige un gestor</string>
     <string name="stewardship_you">Tú · %1$s</string>
@@ -45,7 +45,7 @@
     <string name="stewardship_claim">Reclamar este recurso</string>
     <string name="stewardship_sign_in">Inicia sesión para reclamar un recurso y elige tu organización.</string>
     <string name="stewardship_representative">Para representantes autorizados a administrar este recurso. Una persona revisora comprobará la verificación de tu organización y su relación con este lugar.</string>
-    <string name="stewardship_join">Solo un propietario o administrador de una organización puede reclamar un recurso. Crea o únete a tu organización antes de reclamarlo.</string>
+    <string name="stewardship_join">Solo un propietario o administrador de una organización puede reclamar un recurso. Crea tu organización o únete a ella antes de reclamarlo.</string>
     <string name="stewardship_all_pending">Tus organizaciones ya tienen una solicitud pendiente de revisión.</string>
     <string name="stewardship_evidence">Evidencia de tu relación con el recurso</string>
     <string name="stewardship_evidence_limit">Obligatorio, de %1$d a %2$d caracteres.</string>
@@ -55,7 +55,7 @@
     <string name="stewardship_taken">Una organización ya gestiona este recurso, así que no se puede volver a reclamar.</string>
     <string name="stewardship_pending_refused">Tu organización ya tiene una solicitud pendiente de revisión.</string>
     <string name="stewardship_manager_required">Un propietario o administrador de la organización debe enviar y gestionar esta solicitud.</string>
-    <string name="stewardship_not_public">Este recurso no es una ficha pública importada.</string>
+    <string name="stewardship_not_public">Este recurso no se importó de una fuente pública.</string>
     <string name="stewardship_claim_unknown">Esta aplicación no reconoce el estado de reclamación de este recurso, así que no se puede reclamar aquí.</string>
     <string name="stewardship_manage_hint">Para ver lo que gestiona tu organización, abre Cuenta y luego Recursos y solicitudes.</string>
 </resources>

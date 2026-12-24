@@ -47,7 +47,7 @@
     </plurals>
     <string name="groups_introduction">Tu presentación</string>
     <string name="groups_join_privacy">Solo la persona solicitante y los moderadores actuales pueden ver una presentación pendiente y su conversación. El servidor puede leer las respuestas. Cerrar la solicitud termina el acceso a la conversación.</string>
-    <string name="groups_join_lifetime">Escribe un párrafo de hasta 1.000 caracteres. Las solicitudes vencen a los siete días y se conservan hasta 90 días. No incluyas ubicaciones exactas ni pruebas privadas.</string>
+    <string name="groups_join_lifetime">Escribe un párrafo de hasta 1000 caracteres. Las solicitudes vencen a los siete días y se conservan hasta 90 días. No incluyas ubicaciones exactas ni evidencia privada.</string>
     <string name="groups_apply">Solicitar ingreso</string>
     <string name="groups_unavailable">Este grupo no está disponible.</string>
     <string name="groups_invitation_unavailable">Esta invitación no está disponible. Revisa el token o pide uno nuevo a una persona moderadora del grupo.</string>
@@ -55,7 +55,7 @@
     <string name="groups_join_closed">La solicitud de ingreso ya no está pendiente.</string>
     <string name="groups_join_pending">Ya hay una solicitud de ingreso pendiente.</string>
     <string name="groups_already_member">Ya perteneces a este grupo.</string>
-    <string name="groups_join_invalid">Escribe una presentación de 1 a 1.000 caracteres sin caracteres de control.</string>
+    <string name="groups_join_invalid">Escribe una presentación de 1 a 1000 caracteres sin caracteres de control.</string>
     <string name="groups_link_invalid">Eso no es un enlace ni un ID de grupo.</string>
     <string name="groups_requests">Solicitudes de ingreso a grupos</string>
     <string name="groups_no_requests">No hay solicitudes de ingreso por decidir.</string>
@@ -114,7 +114,7 @@
     <string name="groups_name">Nombre del grupo</string>
     <string name="groups_name_limit">Obligatorio. Hasta 80 caracteres.</string>
     <string name="groups_description">Descripción</string>
-    <string name="groups_description_limit">Opcional. Hasta 1.000 caracteres.</string>
+    <string name="groups_description_limit">Opcional. Hasta 1000 caracteres.</string>
     <string name="groups_purpose">Propósito</string>
     <string name="groups_purpose_limit">Obligatorio. Hasta 300 caracteres.</string>
     <string name="groups_visibility">Visibilidad</string>

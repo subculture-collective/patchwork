@@ -28,7 +28,7 @@
     <string name="offers_arrangement_expired">Accepted, but the arrangement expired</string>
     <string name="offers_expires">Expires %1$s</string>
     <string name="offers_connected">Connected with %1$s</string>
-    <string name="offers_next_step">Next, write to each other and agree on a time and place. Go to Account, open the Inbox and choose this connection under Connections. You can open messages and propose a time window there.</string>
+    <string name="offers_next_step">Next, write to each other and agree on a time and place. Open your Inbox under Account, then the connection, to send messages and propose a time. You also complete or cancel the connection there.</string>
     <string name="offers_offer">Offer help</string>
     <string name="offers_ask">Ask for this</string>
     <string name="offers_how_offer">How to help</string>

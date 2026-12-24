@@ -19,7 +19,7 @@
     <string name="discovery_distance_within">A menos de %1$s mi</string>
     <string name="discovery_all_services">Todos los servicios</string>
     <string name="discovery_all_programs">Todos los programas</string>
-    <string name="discovery_program_help">Los filtros de programa incluyen solo servicios con información publicada del programa. Confirme la elegibilidad y las citas con el proveedor.</string>
+    <string name="discovery_program_help">Los filtros de programa incluyen solo servicios con información publicada del programa. Confirma la elegibilidad y las citas con el proveedor.</string>
     <string name="discovery_include_libraries">Incluir bibliotecas</string>
     <string name="discovery_any_urgency">Cualquier urgencia</string>
     <string name="discovery_urgency_at_least">Urgencia %1$d+</string>

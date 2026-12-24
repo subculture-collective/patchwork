@@ -226,7 +226,7 @@ private fun FieldInput(service: ServiceDraft, field: ServiceField, problem: Serv
         Text(label)
         ChoiceMenu(value, listOf("") + field.choices, {
             stringResource(valueLabels[it] ?: R.string.service_editor_unknown)
-        }, enabled, tag, ::change)
+        }, enabled, tag, label, ::change)
         return
     }
     Input(label, value, tag, problem, enabled,
@@ -357,16 +357,17 @@ private fun RulesForm(service: ServiceDraft, problems: List<ServiceProblem>, ena
         ChoiceMenu(draft.question, Question.entries, { stringResource(questionLabels.getValue(it)) }, enabled,
             "$entry.question") { if (it != draft.question) set(draft.about(it)) }
         if (draft.question.kind == AnswerKind.NUMBER) {
-            Text(stringResource(R.string.service_editor_operator, number))
+            val operator = stringResource(R.string.service_editor_operator, number)
+            Text(operator)
             ChoiceMenu(draft.operator, Operator.entries, { stringResource(operatorLabels.getValue(it)) }, enabled,
-                "$entry.operator") { set(draft.copy(operator = it)) }
+                "$entry.operator", operator) { set(draft.copy(operator = it)) }
         }
         val value = stringResource(R.string.service_editor_value, number)
         if (draft.question.kind == AnswerKind.YES_NO) {
             Text(value)
             ChoiceMenu(draft.value, listOf("true", "false"), {
                 stringResource(if (it == "true") R.string.services_yes else R.string.services_no)
-            }, enabled, "$entry.value") { set(draft.copy(value = it)) }
+            }, enabled, "$entry.value", value) { set(draft.copy(value = it)) }
         } else {
             Input(value, draft.value, "$entry.value", problems.at("rule.$index.value"), enabled,
                 keyboard = if (draft.question.kind == AnswerKind.STATE) KeyboardOptions(autoCorrectEnabled = false,

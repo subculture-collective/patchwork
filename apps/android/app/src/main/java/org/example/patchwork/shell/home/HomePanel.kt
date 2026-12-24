@@ -7,7 +7,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -158,18 +157,17 @@ private fun Listings(listings: NearbyListings, zip: String, open: (HomeLink) -> 
     }
     if (listings.places.isEmpty()) return
     Heading(stringResource(R.string.home_places), MaterialTheme.typography.titleMedium)
-    val locale = LocalConfiguration.current.locales[0]
     listings.places.forEach { card ->
         val date = card.retrievedAt.ifEmpty { card.verifiedAt }
         val checked = if (date.isEmpty()) null
             else stringResource(R.string.home_source_checked, displayDate(date, utcDay = true))
-        val distance = card.distanceKm?.let { stringResource(R.string.home_distance, miles(it, locale)) }
+        val distance = card.distanceKm?.let { stringResource(R.string.home_distance, miles(it)) }
         Excerpt("home.place", card, listOfNotNull(card.area.ifEmpty { null }, checked, distance).joinToString(" · ")) {
             open(HomeLink.Directory(nearbyPlaces(zip), card))
         }
     }
     Text(pluralStringResource(R.plurals.home_place_count, listings.placeTotal, listings.placeTotal,
-        miles(DEFAULT_DISTANCE_KM.toDouble(), locale)), Modifier.testTag("home.count"))
+        miles(DEFAULT_DISTANCE_KM.toDouble())), Modifier.testTag("home.count"))
 }
 
 @Composable
