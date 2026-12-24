@@ -288,6 +288,8 @@ class LocationJourneyTest {
         // The library's own log would have the addresses and keys of this connection.
         val log = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "--pid=${Process.myPid()}"))
             .inputStream.bufferedReader().use { it.readText() }
-        for (secret in listOf("candidate:", "ice-pwd", "a=fingerprint")) assertFalse(secret in log)
+        // Everything here is made up, so a failure may show the lines.
+        assertEquals(emptyList<String>(), log.lines()
+            .filter { line -> listOf("candidate:", "ice-pwd", "a=fingerprint").any { it in line } }.take(6).map { it.take(200) })
     }
 }
