@@ -270,7 +270,12 @@ export const ExactLocationExchange = ({
             }
             setPhase('connecting');
             setNotice(t('exactLocation.establishing'));
-            const peer = new RTCPeerConnection({ iceServers: [] });
+            // Spike #251 only: the harness may add relay settings to the session.
+            const relay = session as unknown as RTCConfiguration;
+            const peer = new RTCPeerConnection({
+                iceServers: relay.iceServers ?? [],
+                iceTransportPolicy: relay.iceTransportPolicy ?? 'all',
+            });
             peerRef.current = peer;
             peer.onicecandidate = (event) => {
                 const operation = event.candidate
