@@ -92,6 +92,17 @@ Reviewers evaluate appeals against the published tier criteria (see
   grant but does not require a full re-review unless the tier criteria have
   changed.
 
+### Two reviewers and one case
+
+`POST /verification/decisions` and `POST /verification/exact-address/decisions`
+accept an optional `expectedUpdatedAt`: the `updatedAt` of the application or
+address request as the reviewer saw it. If it has changed since, the server
+records nothing and answers 409 with `VERIFICATION_APPLICATION_CHANGED` or
+`EXACT_ADDRESS_REQUEST_CHANGED`. `POST /attachments/review` accepts
+`expectedStatus` in the same way and answers `ATTACHMENT_CHANGED`. A request
+without the field applies to whatever state the case is in; the web console
+works that way. The Android app always sends it.
+
 ## Audit Trail
 
 Every verification action (grant, revoke, renew, appeal, escalate) creates
