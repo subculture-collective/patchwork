@@ -42,6 +42,10 @@ class AuthViewModel(application: Application) : AndroidViewModel(application), A
     var member by mutableStateOf<Member?>(null)
         private set
 
+    /** How often the server refused a change because Patchwork is paused. */
+    var pauses by mutableIntStateOf(0)
+        private set
+
     init { action { drafts.removeExpired(); engine.restore() } }
 
     private fun action(after: () -> Unit = {}, effect: () -> Unit) {
@@ -60,12 +64,12 @@ class AuthViewModel(application: Application) : AndroidViewModel(application), A
     private fun settle() {
         state = engine.state
         member = member.after(state) { did ->
-            Member(did, MemberApi(BuildConfig.API_BASE_URL, engine.memberToken(), ::refresh), this)
+            Member(did, MemberApi(BuildConfig.API_BASE_URL, engine.memberToken(), ::refresh, { pauses++ }), this)
         }
         busy = false
     }
 
-    override fun onCleared() { member?.viewModelStore?.clear() }
+    override fun onCleared() { member?.clear() }
 
     fun begin(handle: String, openBrowser: (String) -> Unit) {
         viewModelScope.launch {
@@ -91,6 +95,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application), A
     override fun check(done: (Boolean) -> Unit) =
         action({ done(state.phase == AuthPhase.READY) }) { engine.restore() }
     override fun signInAgain() = action { engine.signInAgain() }
+    override fun startOver() { member = member?.renewed() }
     fun revalidateIfSignedIn() {
         if (!busy && state.phase in setOf(AuthPhase.READY, AuthPhase.CONSENT)) refresh()
     }
@@ -164,6 +169,7 @@ fun AuthPanel(
                 var accepted by rememberSaveable { mutableStateOf(setOf<String>()) }
                 var adult by rememberSaveable { mutableStateOf(false) }
                 Text(stringResource(R.string.consent_title))
+                Text(stringResource(R.string.safety_consent_help), Modifier.testTag("consent.effect"))
                 Text(stringResource(R.string.consent_version, policy.version))
                 if (policy.documents.toSet() != documentLabels.keys || policy.documents.size != documentLabels.size) {
                     Text(stringResource(R.string.auth_policy_unavailable))

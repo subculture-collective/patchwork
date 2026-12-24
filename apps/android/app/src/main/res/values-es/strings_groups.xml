@@ -57,7 +57,6 @@
     <string name="groups_already_member">Ya perteneces a este grupo.</string>
     <string name="groups_join_invalid">Escribe una presentación de 1 a 1.000 caracteres sin caracteres de control.</string>
     <string name="groups_link_invalid">Eso no es un enlace ni un ID de grupo.</string>
-    <string name="groups_account_restricted">Tu cuenta no puede usar grupos en este momento.</string>
     <string name="groups_requests">Solicitudes de ingreso a grupos</string>
     <string name="groups_no_requests">No hay solicitudes de ingreso por decidir.</string>
     <string name="groups_approve">Aprobar a %1$s</string>

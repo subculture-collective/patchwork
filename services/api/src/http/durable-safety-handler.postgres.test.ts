@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import { once } from 'node:events';
@@ -13,6 +14,11 @@ import { createIdempotentMutation } from './idempotent-mutation.js';
 import { PostgresIdempotencyExecutor } from './idempotency-store.js';
 
 const databaseUrl = process.env.TEST_DATABASE_URL;
+
+/** What the Android app is tested against. */
+const fixture = (name: string) => JSON.parse(readFileSync(new URL(
+    `../../../../packages/mobile-contracts/fixtures/${name}.json`, import.meta.url,
+), 'utf8'));
 
 const startServer = async (pool: Pool) => {
     const idempotency = new PostgresIdempotencyExecutor(pool);
@@ -140,5 +146,54 @@ describe('durable safety HTTP boundary', () => {
                 reason: 'Unsafe contact.',
             },
         ]);
+    });
+
+    it('answers the mobile app with the shared fixtures, also when a person is blocked again', async () => {
+        await pool.query(
+            'TRUNCATE http_idempotency_commands, user_blocks, abuse_reports RESTART IDENTITY CASCADE',
+        );
+        const running = await startServer(pool);
+        const send = async (path: string, key: string, body: unknown, session?: string) => {
+            const response = await fetch(running.origin + path, {
+                method: 'POST',
+                headers: {
+                    'content-type': 'application/json', 'idempotency-key': key,
+                    ...(session ? { authorization: `Bearer ${session}` } : {}),
+                },
+                body: JSON.stringify(body),
+            });
+            return { status: response.status, body: await response.json() };
+        };
+        const refusal = ({ status, body }: Awaited<ReturnType<typeof send>>) =>
+            ({ status, code: (body as { error: { code: string } }).error.code });
+        const { report, block } = fixture('safety-requests');
+        const answers = fixture('safety-answers');
+        const refusals = fixture('safety-refusals');
+        try {
+            expect(await send('/reports', 'mobile-report-1', report, 'viewer-session'))
+                .toEqual({ status: 201, body: answers.reported });
+            expect(await send('/blocks', 'mobile-block-1', block, 'viewer-session'))
+                .toEqual({ status: 201, body: answers.blocked });
+            await pool.query("UPDATE user_blocks SET retention_until = now() + interval '1 day'");
+            expect(await send('/blocks', 'mobile-block-2', block, 'viewer-session'))
+                .toEqual({ status: 200, body: answers.blockedAgain });
+            const standing = await pool.query(
+                "SELECT retention_until > now() + interval '364 days' AS renewed FROM user_blocks",
+            );
+            expect(standing.rows).toEqual([{ renewed: true }]);
+            await pool.query("UPDATE user_blocks SET retention_until = now() + interval '900 days'");
+            await send('/blocks', 'mobile-block-3', block, 'viewer-session');
+            expect((await pool.query(
+                "SELECT 1 FROM user_blocks WHERE retention_until > now() + interval '899 days'",
+            )).rowCount).toBe(1);
+
+            expect(refusal(await send('/blocks', 'mobile-block-4', { subjectDid: 'did:plc:viewer' }, 'viewer-session')))
+                .toEqual(refusals.blockSelf);
+            expect(refusal(await send('/reports', 'mobile-report-2',
+                { ...report, subjectUri: block.subjectDid }, 'viewer-session'))).toEqual(refusals.reportSubject);
+            expect(refusal(await send('/reports', 'mobile-report-3', report))).toEqual(refusals.signedOut);
+        } finally {
+            await stopServer(running.server);
+        }
     });
 });
