@@ -48,7 +48,7 @@ final class SignupJourneyTests: XCTestCase {
         signIn(tapping: "signup.continue", in: app)
         XCTAssertFalse(element("signup.account", in: app).exists)
         app.tap("auth.logout", toSee: "auth.start")
-        XCTAssertTrue(element("signup.open", in: app).waitForExistence(timeout: 10))
+        _ = app.reach("signup.open")
 
         let requests = server.requests
         for canary in [password, email, invite] {

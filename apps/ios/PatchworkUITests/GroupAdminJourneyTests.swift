@@ -71,9 +71,7 @@ final class GroupAdminJourneyTests: XCTestCase {
         XCTAssertTrue(app.alerts["¿Eliminar a carol.example.test?"].waitForExistence(timeout: 10))
         app.alerts.buttons["Eliminar miembro"].tap()
 
-        let notice = app.element("groups.notice.members")
-        XCTAssertTrue(notice.waitForExistence(timeout: 10), app.debugDescription)
-        XCTAssertEqual(notice.label,
+        XCTAssertEqual(app.reachAbove("groups.notice.members").label,
                        "Solo la persona propietaria o un moderador puede hacer eso. Puede que tu rol haya cambiado.")
         wait(for: "exists == false", on: app.element("groups.remove.did:plc:carol"))
         XCTAssertFalse(app.element("groups.approve.99999999-9999-4999-8999-999999999999").exists)

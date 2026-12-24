@@ -49,7 +49,6 @@ final class ListingEditorJourneyTests: XCTestCase {
         app.reach("listingEditor.save").tap()
         _ = app.reachAbove("listingEditor.conflict")
         XCTAssertTrue(app.reach("listingEditor.differs.name").label.contains("On this form:"))
-        _ = app.reachAbove("listingEditor.name")
         XCTAssertTrue(typed(in: app).contains("Zz"))
         // No tab leads away from the text.
         XCTAssertFalse(app.tabBars.buttons.allElementsBoundByIndex.contains { $0.isHittable })
@@ -75,7 +74,7 @@ final class ListingEditorJourneyTests: XCTestCase {
     }
 
     private func typed(in app: XCUIApplication) -> String {
-        app.element("listingEditor.name").value as? String ?? ""
+        app.reachAbove("listingEditor.name").value as? String ?? ""
     }
 }
 
