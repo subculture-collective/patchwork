@@ -19,7 +19,11 @@ for(const locale of ['en','es'] as const) test(`small ZIP warning and county-onl
         if(path.endsWith('/query/aid-post'))return reply({total:record?1:0,results:record?[{uri,authorDid:did,cid:'county-cid',title:'County pickup',summary:'Help with groceries.',status:'open',category:'food',urgency:'medium',updatedAt:'2026-10-28T12:00:00Z',countyId:'36061',approximateGeo:{latitude:area.latitude,longitude:area.longitude,precisionKm:area.precisionKm}}]:[]});
         return reply({error:{code:'NOT_FOUND'}},404);
     });
-    await page.goto('/posting');
+    for(const type of ['offer','request']){
+        await page.goto(`/posting?type=${type}`);
+        await expect(page.getByText(locale==='en'?'Accessibility tags and times are not published.':'Las etiquetas de accesibilidad y las horas no se publican.')).toBeVisible();
+        await expect(page.getByText(/other Bluesky-compatible apps|otras aplicaciones compatibles con Bluesky/)).not.toHaveText(/accessibility|time window|accesibilidad|franja horaria/);
+    }
     await page.locator('#posting-zip').fill('60625');
     await expect(page.getByRole('checkbox',{name:/Show my county|Mostrar mi condado/})).toHaveCount(0);
     await page.locator('#posting-zip').fill('10006');
