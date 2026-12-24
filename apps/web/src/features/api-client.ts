@@ -2190,6 +2190,7 @@ const parseDirectoryCategory = (
         value === 'clinic' ||
         value === 'legal-aid' ||
         value === 'hotline' ||
+        value === 'library' ||
         value === 'other'
     ) {
         return value;
