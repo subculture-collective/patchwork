@@ -485,6 +485,17 @@ describe('authenticated account privacy HTTP boundary', () => {
             [viewerDid, 'd'.repeat(64)],
         );
         await pool.query(
+            `INSERT INTO notification_installations (
+                id, owner_did, installation_id_hash, platform, environment, token,
+                token_hash, session_id_hash, created_at, updated_at, expires_at
+             ) VALUES (
+                'cccccccc-cccc-4ccc-8ccc-cccccccccccc', $1, 'private-installation-hash',
+                'apns', 'production', 'private-device-token', 'private-token-hash',
+                'private-installation-session', NOW(), NOW(), NOW() + INTERVAL '30 days'
+             )`,
+            [viewerDid],
+        );
+        await pool.query(
             `INSERT INTO activity_inbox_items (
                 item_id, recipient_did, item_type, title, summary, action_url,
                 source_key, occurred_at, retention_until
@@ -640,6 +651,14 @@ describe('authenticated account privacy HTTP boundary', () => {
                             id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
                         }),
                     ],
+                    installations: [{
+                        id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+                        platform: 'apns',
+                        environment: 'production',
+                        createdAt: expect.any(String),
+                        updatedAt: expect.any(String),
+                        expiresAt: expect.any(String),
+                    }],
                 },
             },
             exclusions: expect.arrayContaining([
@@ -658,6 +677,9 @@ describe('authenticated account privacy HTTP boundary', () => {
         );
         expect(serialized).not.toContain('private-p256dh-material');
         expect(serialized).not.toContain('private-auth-material');
+        expect(serialized).not.toContain('private-device-token');
+        expect(serialized).not.toContain('private-token-hash');
+        expect(serialized).not.toContain('private-installation');
         expect(serialized).not.toContain('private-delivery-');
         expect(serialized).not.toContain('other-notify@example.test');
         expect(serialized).not.toContain('c'.repeat(64));
@@ -732,6 +754,7 @@ describe('authenticated account privacy HTTP boundary', () => {
         expect(await queuedOwners()).toEqual(['private-delivery-' + otherDid]);
         expect((await pool.query('SELECT owner_did FROM notification_email_endpoints')).rows)
             .toEqual([{ owner_did: otherDid }]);
+        expect((await pool.query('SELECT 1 FROM notification_installations')).rowCount).toBe(0);
         expect((await pool.query('SELECT 1 FROM activity_inbox_items WHERE recipient_did = $1', [viewerDid])).rowCount).toBe(0);
         expect(response.status).toBe(200);
         expect(response.headers.get('set-cookie')).toContain(
@@ -755,6 +778,7 @@ describe('authenticated account privacy HTTP boundary', () => {
                 notificationIntents: expect.any(Number),
                 notificationEmailEndpoints: 1,
                 notificationPushSubscriptions: 1,
+                notificationInstallations: 1,
                 policyConsents: 1,
                 preferences: 1,
             },
