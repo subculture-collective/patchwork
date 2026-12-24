@@ -92,7 +92,11 @@ class OrganizationsViewModel(
     }
 
     /** Leaving the screen forgets both invitation codes, as leaving the web page does. */
-    fun forgetCodes() { state = state.copy(token = "", code = null) }
+    fun forgetCodes() {
+        // The name of an unfinished accept holds the code it was tried with.
+        keys.keys.removeAll { it.startsWith("accept:") }
+        state = state.copy(token = "", code = null)
+    }
 
     override fun editToken(value: String) { state = state.copy(token = value) }
     override fun editName(value: String) { state = state.copy(name = value) }

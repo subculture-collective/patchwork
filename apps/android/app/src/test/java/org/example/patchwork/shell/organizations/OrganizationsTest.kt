@@ -169,6 +169,22 @@ class OrganizationsTest {
         assertEquals(R.string.organizations_accepted, model.state.notice?.text)
     }
 
+    @Test fun leavingForgetsACodeWhoseAcceptanceWasNotAnswered() {
+        answer(fixture("organization-mine"))
+        model.reload()
+        requests()
+        fun keyOfAnUnansweredAccept(): String? {
+            model.editToken(token)
+            drop()
+            model.accept()
+            return requests().single().getHeader("Idempotency-Key")
+        }
+        val first = keyOfAnUnansweredAccept()
+        assertEquals(first, keyOfAnUnansweredAccept())
+        model.forgetCodes()
+        assertNotEquals(first, keyOfAnUnansweredAccept())
+    }
+
     @Test fun explainsWrongExpiredAndUsedInvitations() {
         answer(fixture("organization-mine"))
         model.reload()
