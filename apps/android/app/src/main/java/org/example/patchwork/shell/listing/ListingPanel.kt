@@ -40,7 +40,7 @@ fun ListingScreen(target: ListingTarget, ask: (PostingDraft) -> Unit, model: Lis
     }
     model.state?.takeIf { it.target == target }?.let {
         ListingPanel(it, BuildConfig.WEB_ORIGIN, { model.open(target) }, phone::perform, ask, { uri -> ListingReport(uri) },
-            claim = { listing -> ListingClaim(listing.uri, listing.source?.claimStatus.orEmpty()) },
+            claim = { listing -> ListingClaim(listing.uri, listing.source?.claimStatus.orEmpty()) { model.open(target) } },
             save = { SaveListing(target.uri) })
     }
 }

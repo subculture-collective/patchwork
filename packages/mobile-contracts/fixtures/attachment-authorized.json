@@ -1,0 +1,21 @@
+{
+  "attachment": {
+    "id": "00000009-1111-4111-8111-111111111111",
+    "purpose": "aid-post",
+    "subjectRef": "at://did:plc:alice/app.patchwork.aid.post/3abc",
+    "filename": "fictional-flyer.png",
+    "declaredMime": "image/png",
+    "detectedMime": null,
+    "byteSize": 20480,
+    "status": "authorized",
+    "uploadExpiresAt": "2099-01-01T00:10:00.000Z",
+    "retentionExpiresAt": "2099-12-31T00:00:00.000Z",
+    "createdAt": "2026-12-20T12:00:00.000Z",
+    "updatedAt": "2026-12-20T12:00:00.000Z"
+  },
+  "upload": {
+    "token": "fictional-upload-token-000000000000000000000",
+    "expiresAt": "2099-01-01T00:10:00.000Z",
+    "maximumBytes": 10485760
+  }
+}

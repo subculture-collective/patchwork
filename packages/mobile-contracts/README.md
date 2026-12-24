@@ -210,6 +210,18 @@ not known: retry with the same Idempotency-Key and the same body.
 
 Run `node scripts/test.mjs unit services/api/src/http/mobile-post-contracts.test.ts`.
 
+## Private files (#282)
+
+`attachment-list.json` has every status `GET /attachments` can return, including an
+upload that was never finished. `attachment-authorized.json`, `attachment-uploaded.json`,
+`attachment-access.json` and `attachment-deleted.json` are the answers to one upload, one
+opening and one deletion. `attachment-refusals.json` lists the status and code of each
+refusal an app explains. Tokens and signatures are fictional.
+`services/api/src/http/mobile-attachment-contracts.test.ts` binds them to the real handler.
+
+These routes take no Idempotency-Key. After a lost answer, read the list. Retry with the
+same upload permission, which works only once.
+
 ## Group membership (#271)
 
 All need a session. `group-mine` (GET /groups for an ordinary member),
@@ -367,6 +379,29 @@ App rules:
 - `actionUrl` is a path on the website. Follow only the paths the app knows.
 - Read `/coordination/mine` before completing or cancelling a connection, and
   again afterwards.
+
+The same PostgreSQL test as above binds them.
+
+## Outcomes (#299)
+
+All need a session.
+
+| Fixture | Use |
+| --- | --- |
+| `outcome-recorded` | The owner's `POST /outcomes` for a completed connection, with a safety flag (201) |
+| `outcomes-mine` | The owner's `GET /outcomes/mine` afterwards |
+| `outcome-refusals` | Status and code for each reason an outcome is refused |
+
+App rules:
+
+- An outcome is allowed only on a `completed` connection, once for each
+  participant. There is no route to change it.
+- `GET /outcomes/mine` returns only what the caller recorded. The other
+  participant never sees it.
+- A `safety-concern` tag opens a moderator case with the outcome and rating. The
+  case has no comment and no participant DIDs.
+- After a lost answer, keep the key and read `/outcomes/mine`. A changed
+  outcome needs a new key.
 
 The same PostgreSQL test as above binds them.
 

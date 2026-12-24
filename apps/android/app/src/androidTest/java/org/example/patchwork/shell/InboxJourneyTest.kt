@@ -68,6 +68,7 @@ class InboxJourneyTest {
                         read = true
                         json(fixture("inbox-read"))
                     }
+                    path == "/api/outcomes/mine" -> json(JSONObject().put("feedback", org.json.JSONArray()))
                     path == "/api/coordination/mine" -> json(fixture("inbox-mine").apply {
                         getJSONArray("connections").getJSONObject(0).put("status", status)
                     })
@@ -138,7 +139,7 @@ class InboxJourneyTest {
         compose.runOnIdle { assertEquals(1, changes.size) }
         click("inbox.complete")
         node("inbox.confirm").performClick() // In a dialog, which does not scroll.
-        awaitTag("inbox.outcome")
+        awaitTag("outcomes.send")
         node("inbox.complete").assertDoesNotExist()
         node("inbox.cancel").assertDoesNotExist()
         assertEquals("complete", JSONObject(changes.last()).getString("action"))

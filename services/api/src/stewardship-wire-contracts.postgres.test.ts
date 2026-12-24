@@ -9,6 +9,7 @@ import { createIdempotentMutation } from './http/idempotent-mutation.js';
 import { PostgresIdempotencyExecutor } from './http/idempotency-store.js';
 import { createOrganizationHandler } from './http/organization-handler.js';
 import { OrganizationService } from './organization-service.js';
+import { PostgresProjectionQueryService } from './query-service.js';
 
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(
     `../../../packages/mobile-contracts/fixtures/${name}.json`, import.meta.url), 'utf8'));
@@ -18,6 +19,9 @@ const library = fixture('organization-created').organization;
 const claims = fixture('resource-claim-list').claims;
 const stewardships = fixture('stewardship-list').stewardships;
 const resources = fixture('stewardship-resources').resources;
+const edit = fixture('listing-edit-request');
+const editRefusals = fixture('listing-edit-refusals');
+const listing = fixture('listing-detail').results[0];
 const did = (name: string) => `did:plc:fictional${name}`;
 const time = library.createdAt;
 const catalog = 'at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/';
@@ -56,7 +60,8 @@ describe('native claim and stewardship HTTP contracts', () => {
         await pool.query(`TRUNCATE public_resource_claims, public_resource_audit_events, public_resource_listings,
             organizations, http_idempotency_commands RESTART IDENTITY CASCADE`);
         await pool.query(`DELETE FROM indexer_directory_resource_projections WHERE uri = ANY($1::text[])`,
-            [resources.map((item: any) => item.uri)]);
+            [[...resources.map((item: any) => item.uri), listing.uri]]);
+        await pool.query('DELETE FROM resource_service_profiles WHERE resource_uri = $1', [listing.uri]);
     };
 
     beforeAll(async () => {
@@ -169,5 +174,54 @@ describe('native claim and stewardship HTTP contracts', () => {
         const assigned = await assign('admin', shelf, 'steward');
         expect(assigned.status).toBe(200);
         expect(Object.keys(assigned.body.stewardship)).toEqual(Object.keys(fixture('stewardship-saved').stewardship));
+    });
+
+    it('lets only an owner or admin of the verified holding organization edit a listing', async () => {
+        const refusedEdit = async (name: string, actor: string, body: unknown = edit) => {
+            const { status, body: answer } = await call(actor, '/organizations/public-resource', 'PUT', body);
+            expect({ status, code: answer.error?.code }, name).toEqual(editRefusals[name]);
+        };
+        const published = async () => (await new PostgresProjectionQueryService(pool).queryResource(
+            new URLSearchParams({ uri: listing.uri }))).body as any;
+        await pool.query(`INSERT INTO indexer_directory_resource_projections (uri, collection, cid, revision,
+            author_did_hash, name, service_area, category, verification_status, contact, open_hours,
+            eligibility_notes, searchable_text, operational_status, record_created_at, record_updated_at,
+            record_origin, source_cursor, source_event_id)
+            VALUES ($1,'app.patchwork.directory.resource','bafy','1',$2,$3,$4,$5,'unverified',$6,$7,$8,$3,'unknown',
+            $9,$9,'sourced-public',1,$1)`,
+        [listing.uri, createHash('sha256').update(listing.authorDid).digest('hex'), listing.name, listing.serviceArea,
+            listing.category, JSON.stringify(listing.contact), listing.openHours, listing.eligibilityNotes,
+            listing.updatedAt]);
+        const services = { version: 1, services: [] };
+        await pool.query('INSERT INTO resource_service_profiles(resource_uri, profile) VALUES ($1,$2)',
+            [listing.uri, JSON.stringify(services)]);
+
+        await refusedEdit('editNotClaimed', 'owner');
+        await pool.query(`UPDATE public_resource_listings SET claimed_by_organization_id = $2 WHERE resource_uri = $1`,
+            [listing.uri, library.id]);
+        await refusedEdit('editByMember', 'member');
+        await refusedEdit('editBySteward', 'steward');
+        await refusedEdit('editByOutsider', 'outsider');
+        await refusedEdit('editUnverified', 'owner');
+        await pool.query(`INSERT INTO verification_applications (application_id, applicant_did, subject_type,
+            organization_id, subject_ref, status, submitted_at, expires_at, updated_at)
+            VALUES ($1,$2,'organization',$3::uuid,$3::uuid::text,'approved',NOW(),NOW()+INTERVAL '1 year',NOW())`,
+        [randomUUID(), did('owner'), library.id]);
+        expect((await published()).results[0].updatedAt).toBe(edit.expectedUpdatedAt);
+
+        const key = randomUUID();
+        const saved = await call('admin', '/organizations/public-resource', 'PUT', edit, key);
+        expect(saved).toEqual({ status: 200, body: fixture('listing-edit-saved') });
+        expect(await call('admin', '/organizations/public-resource', 'PUT', edit, key)).toEqual(saved);
+        const after = (await published()).results[0];
+        expect(after).toMatchObject({ name: edit.name, openHours: edit.openHours,
+            eligibilityNotes: edit.eligibilityNotes, contact: edit.contact, serviceProfile: services,
+            serviceProfileRevision: 1 });
+        expect(after.updatedAt).not.toBe(edit.expectedUpdatedAt);
+
+        // The version the form was opened from is now old.
+        await refusedEdit('editChanged', 'owner');
+        await pool.query('DELETE FROM indexer_directory_resource_projections WHERE uri = $1', [listing.uri]);
+        await refusedEdit('editGone', 'owner');
     });
 });
