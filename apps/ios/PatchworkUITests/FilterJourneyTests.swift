@@ -73,6 +73,7 @@ final class FilterJourneyTests: XCTestCase {
     private func find(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         let element = app.descendants(matching: .any)[identifier].firstMatch
         for _ in 0..<4 where !(element.exists && element.isHittable) { app.swipeDown(velocity: .fast) }
+        app.pull(identifier)
         return app.reach(identifier)
     }
 

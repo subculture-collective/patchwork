@@ -116,6 +116,7 @@ final class DiscoveryJourneyTests: XCTestCase {
             let deadline = Date().addingTimeInterval(10)
             while server.requestCount == before, Date() < deadline { Thread.sleep(forTimeInterval: 0.2) }
             if server.requestCount > before { return }
+            app.pull("discovery.apply")
         }
         XCTFail("Tapping Search asks the server for nothing: \(app.debugDescription)")
     }
@@ -125,6 +126,7 @@ final class DiscoveryJourneyTests: XCTestCase {
         let element = app.descendants(matching: .any)[identifier].firstMatch
         // A swipe takes about ten seconds on GitHub's Macs, so none is made without need.
         for _ in 0..<4 where !(element.exists && element.isHittable) { app.swipeDown(velocity: .fast) }
+        app.pull(identifier)
         return app.reach(identifier)
     }
 }

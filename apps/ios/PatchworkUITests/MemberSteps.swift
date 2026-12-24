@@ -52,6 +52,7 @@ extension XCUIApplication {
             field.tap()
             let focused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
             if XCTWaiter().wait(for: [focused], timeout: 5) == .completed { break }
+            pull(identifier)
         }
         field.typeText(text)
     }
