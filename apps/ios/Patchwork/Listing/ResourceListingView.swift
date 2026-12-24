@@ -52,6 +52,7 @@ struct ResourceListingView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle(Text("discovery.resources"))
+        .coveredInAppSwitcher(check.shown)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: attempt) { await read() }
         .task { await keepTime() }

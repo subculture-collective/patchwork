@@ -211,15 +211,16 @@ struct PostIssues: View {
 
 extension View {
     /// Keeps what was typed out of the picture that iOS takes for the app switcher.
-    func coveredInAppSwitcher() -> some View { modifier(AppSwitcherCover()) }
+    func coveredInAppSwitcher(_ covered: Bool = true) -> some View { modifier(AppSwitcherCover(covered: covered)) }
 }
 
 private struct AppSwitcherCover: ViewModifier {
+    let covered: Bool
     @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
         content.overlay {
-            if scenePhase != .active { Color(.systemBackground).ignoresSafeArea() }
+            if covered && scenePhase != .active { Color(.systemBackground).ignoresSafeArea() }
         }
     }
 }
