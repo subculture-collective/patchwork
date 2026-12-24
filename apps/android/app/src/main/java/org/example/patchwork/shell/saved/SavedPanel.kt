@@ -1,6 +1,7 @@
 package org.example.patchwork.shell.saved
 
 import android.app.Application
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -13,6 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.discovery.DiscoveryKind
@@ -47,14 +49,23 @@ fun SavedScreen(member: Member) {
     val ask = LocalAskCommunity.current
     val search = open.search
     if (search == null) {
-        ListingScreen(ListingTarget(open.resourceUri, "all"), ask)
+        WithAppViewModels { ListingScreen(ListingTarget(open.resourceUri, "all"), ask) }
         return
     }
     if (search.incomplete) Text(stringResource(R.string.saved_incomplete), Modifier.testTag("saved.incomplete"))
     if (search.rounded) Text(stringResource(R.string.saved_distance_rounded), Modifier.testTag("saved.rounded"))
-    NativeDiscoveryPanel(ask, viewModel(key = "saved.search.${model.state.opens}") {
-        DiscoveryViewModel(application, search.query)
-    })
+    // The search itself belongs to the member, so signing out clears it.
+    val results = viewModel(key = "saved.search.${model.state.opens}") { DiscoveryViewModel(application, search.query) }
+    WithAppViewModels { NativeDiscoveryPanel(ask, results) }
+}
+
+/**
+ * Listings look up app-wide view models, such as the signed-in session, as they do on the Browse tab.
+ * In a member screen they would otherwise make a second session of their own in the member's store.
+ */
+@Composable
+private fun WithAppViewModels(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalViewModelStoreOwner provides LocalContext.current as ComponentActivity, content = content)
 }
 
 @Composable
