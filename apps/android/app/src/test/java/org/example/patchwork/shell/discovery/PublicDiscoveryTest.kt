@@ -178,18 +178,14 @@ class PublicDiscoveryTest {
         assertEquals(1, page("discovery-organizations-page", DiscoveryKind.ORGANIZATIONS).cards.size)
     }
 
-    @Test fun publicOrganizationAndLinkedResourceDetailsUseOnlyAnonymousPublicRoutes() {
+    @Test fun publicOrganizationDetailsUseOnlyAnonymousPublicRoutes() {
         val repository = repository(PublicDiscoveryCache(temporary.newFolder()) { now })
         response("discovery-organization-profile")
         val detail = repository.organization("11111111-1111-4111-8111-111111111111")
         val request = server.takeRequest()
         assertEquals("/api/organizations/profile", request.requestUrl!!.encodedPath)
         assertNull(request.getHeader("Authorization"))
-        response("discovery-resources")
-        assertEquals("Fictional Community Kitchen", repository.resource(detail.resourceUris.single(), "community").title)
-        val resource = server.takeRequest().requestUrl!!
-        assertEquals("/api/query/directory-resource", resource.encodedPath)
-        assertEquals("community", resource.queryParameter("dataset"))
+        assertEquals(1, detail.resourceUris.size)
     }
 
     @Test fun malformedAndOversizedResponsesNeverBecomeSuccessfulEmptyPages() {

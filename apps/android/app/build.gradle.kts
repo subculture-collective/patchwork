@@ -8,10 +8,17 @@ plugins {
 
 val configuredId = providers.gradleProperty("patchworkApplicationId")
 val configuredApi = providers.gradleProperty("patchworkApiBaseUrl")
+// The public web app's origin, used for the addresses people share.
+val configuredWeb = providers.gradleProperty("patchworkWebOrigin")
 configuredId.orNull?.let { require(Regex("[a-zA-Z][a-zA-Z0-9_]*([.][a-zA-Z][a-zA-Z0-9_]*)+").matches(it)) }
 configuredApi.orNull?.let { value ->
     val uri = URI(value)
     require(uri.scheme in listOf("http", "https") && uri.host != null && uri.userInfo == null && uri.fragment == null)
+}
+configuredWeb.orNull?.let { value ->
+    val uri = URI(value)
+    require(uri.scheme in listOf("http", "https") && uri.host != null && uri.userInfo == null && uri.fragment == null &&
+        uri.query == null && uri.path in listOf("", "/"))
 }
 android {
     namespace = "org.example.patchwork.shell"
@@ -31,6 +38,7 @@ android {
             applicationIdSuffix = ".development"
             buildConfigField("String", "ENVIRONMENT", "\"development\"")
             buildConfigField("String", "API_BASE_URL", "\"${configuredApi.getOrElse("http://10.0.2.2:4000")}\"")
+            buildConfigField("String", "WEB_ORIGIN", "\"${configuredWeb.getOrElse("http://10.0.2.2:5173")}\"")
             manifestPlaceholders["cleartextAllowed"] = "true"
         }
         create("staging") {
@@ -40,11 +48,13 @@ android {
             matchingFallbacks += listOf("debug")
             buildConfigField("String", "ENVIRONMENT", "\"staging\"")
             buildConfigField("String", "API_BASE_URL", "\"${configuredApi.getOrElse("https://staging.patchwork.invalid/api")}\"")
+            buildConfigField("String", "WEB_ORIGIN", "\"${configuredWeb.getOrElse("https://staging.patchwork.invalid")}\"")
             manifestPlaceholders["cleartextAllowed"] = "false"
         }
         release {
             buildConfigField("String", "ENVIRONMENT", "\"release\"")
             buildConfigField("String", "API_BASE_URL", "\"${configuredApi.getOrElse("")}\"")
+            buildConfigField("String", "WEB_ORIGIN", "\"${configuredWeb.getOrElse("")}\"")
             manifestPlaceholders["cleartextAllowed"] = "false"
         }
     }
@@ -76,6 +86,9 @@ gradle.taskGraph.whenReady {
         require(configuredApi.isPresent && URI(configuredApi.get()).let {
             it.scheme == "https" && it.host != null && it.userInfo == null
         }) { "Release requires an explicit HTTPS -PpatchworkApiBaseUrl." }
+        require(configuredWeb.isPresent && URI(configuredWeb.get()).scheme == "https") {
+            "Release requires an explicit HTTPS -PpatchworkWebOrigin."
+        }
     }
 }
 
