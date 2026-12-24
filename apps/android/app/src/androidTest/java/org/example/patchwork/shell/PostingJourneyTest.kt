@@ -70,7 +70,9 @@ class PostingJourneyTest {
         assertFalse(path.exists())
     }
 
-    private fun model() = PostingViewModel(did, store(), { bundledGeography(context.assets) })
+    /** The store of the newest model. Reading through another one during a save would lose the save. */
+    private lateinit var modelStore: PostDraftStore
+    private fun model() = PostingViewModel(did, store().also { modelStore = it }, { bundledGeography(context.assets) })
 
     private fun show(tag: String) = compose.onNodeWithTag(tag).performScrollTo()
 
@@ -117,7 +119,7 @@ class PostingJourneyTest {
         show("posting.offer").performClick()
         compose.onNodeWithTag("posting.urgency").assertDoesNotExist()
         compose.runOnIdle { current.save() }
-        compose.waitUntil(10_000) { store().load(did)?.offer == true }
+        compose.waitUntil(10_000) { modelStore.load(did)?.offer == true }
 
         compose.runOnIdle { current = model() }
         awaitTag("posting.restored")

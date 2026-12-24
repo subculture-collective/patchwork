@@ -1,4 +1,3 @@
-import json
 from pathlib import Path
 import shutil
 import tempfile
@@ -43,6 +42,26 @@ class AndroidLocalizationTest(unittest.TestCase):
             '<resources><string name="extra_title">Adicional</string></resources>')
         self.assertIn("extra_title", native.inspect(self.app)["es"])
 
+    def test_a_feature_changes_only_its_own_record(self):
+        review = Path(self.directory.name) / "review"
+        shutil.copytree(native.REVIEW, review)
+        before = {path.name: path.read_text() for path in review.iterdir()}
+        for folder, copy in [("values", "Extra"), ("values-es", "Adicional")]:
+            (self.app / f"res/{folder}/strings_extra.xml").write_text(
+                f'<resources><string name="extra_title">{copy}</string></resources>')
+        with self.assertRaisesRegex(ValueError, "for: strings_extra$"):
+            native.validate(self.app, review)
+        native.record(self.app, review)
+        native.validate(self.app, review)
+        after = {path.name: path.read_text() for path in review.iterdir()}
+        self.assertEqual(after.keys() - before.keys(), {"strings_extra.json"})
+        self.assertEqual({name: after[name] for name in before}, before)
+        # The record of a removed feature goes with it.
+        for folder in ["values", "values-es"]:
+            (self.app / f"res/{folder}/strings_extra.xml").unlink()
+        native.record(self.app, review)
+        self.assertEqual({path.name for path in review.iterdir()}, before.keys())
+
     def test_same_key_in_two_files_fails(self):
         (self.app / "res/values/strings_extra.xml").write_text(
             '<resources><string name="shell_browse">Browse</string></resources>')
@@ -84,7 +103,7 @@ class AndroidLocalizationTest(unittest.TestCase):
         ET.indent(tree)
         tree.write(exported, encoding="unicode", xml_declaration=True)
         shutil.copy2(exported, self.spanish)
-        self.assertEqual(native.validate(self.app), json.loads(native.REVIEW.read_text())["resources"])
+        native.validate(self.app)
 
 
 if __name__ == "__main__":
