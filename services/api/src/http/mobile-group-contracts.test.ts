@@ -121,6 +121,10 @@ const query = vi.fn(
           closed_at: null,
         })),
       };
+    } else if (sql.includes("FROM request_workflows w")) {
+      return { rows: fixture("group-linkable-requests").requests };
+    } else if (sql.includes("SELECT * FROM group_memberships")) {
+      return { rows: target ? [target] : [] };
     } else if (sql.includes("SELECT group_id,member_did,role,status")) {
       if (sql.includes("FOR UPDATE")) return { rows: target ? [target] : [] };
       return {
@@ -303,6 +307,13 @@ describe("mobile group HTTP contracts", () => {
     expect(await get("/groups/join-requests")).toEqual([200, joins]);
   });
 
+  it("lists the requests a member may link", async () => {
+    expect(await get("/groups/linkable-requests")).toEqual([
+      200,
+      fixture("group-linkable-requests"),
+    ]);
+  });
+
   it("answers a hidden group and a blocked one in the same way", async () => {
     const details = fixture("group-details");
     expect(await get("/groups/details?groupId=" + details.group.id)).toEqual([
@@ -397,6 +408,14 @@ describe("mobile group HTTP contracts", () => {
     status: "active",
   });
   const invitee = { groupId: group.id, inviteeDid: "did:plc:frank" };
+  const newGroup = {
+    name: "Fictional seed swap",
+    purpose: "Share seeds.",
+    visibility: "private",
+  };
+  const newRoom = { groupId: group.id, name: "Fictional planning" };
+  const oneRoom = { groupId: group.id, roomId: group.rooms[0].id };
+  const hiddenRequest = "at://did:plc:erin/app.patchwork.aid.post/hidden";
   const member = { groupId: group.id, memberDid: "did:plc:carol" };
 
   it("answers a new invitation with its token once", async () => {
@@ -534,6 +553,60 @@ describe("mobile group HTTP contracts", () => {
       "/groups/join-decisions",
       decision,
       () => (decided = requestRow({ ...others, status: "declined" })),
+    ],
+    memberCreatesRoom: [
+      "/groups/rooms",
+      newRoom,
+      () => (membership = as("member")),
+    ],
+    memberClosesRoom: [
+      "/groups/room-closures",
+      oneRoom,
+      () => (membership = as("member")),
+    ],
+    moderatorClosesGroup: [
+      "/groups/closures",
+      { groupId: group.id },
+      () => (membership = as("moderator")),
+    ],
+    removedModeratorClosesRoom: [
+      "/groups/room-closures",
+      oneRoom,
+      () => (membership = as("moderator", "removed")),
+    ],
+    roomInClosedGroup: [
+      "/groups/rooms",
+      newRoom,
+      () => (membership = { ...as("owner"), status: "closed" }),
+    ],
+    closedGroupClosedAgain: [
+      "/groups/closures",
+      { groupId: group.id },
+      () => (membership = { ...as("owner"), status: "closed" }),
+    ],
+    roomAlreadyClosed: [
+      "/groups/room-closures",
+      oneRoom,
+      () => (membership = as("moderator")),
+    ],
+    invalidGroup: ["/groups", { ...newGroup, name: " " }, () => {}],
+    invalidRoom: [
+      "/groups/rooms",
+      { ...newRoom, name: "r".repeat(81) },
+      () => (membership = as("owner")),
+    ],
+    groupLinkedToHiddenRequest: [
+      "/groups",
+      { ...newGroup, linkedRequestUri: hiddenRequest },
+      () => {},
+    ],
+    memberNotAuthorizedForRequest: [
+      "/groups/rooms",
+      { ...newRoom, linkedRequestUri: hiddenRequest },
+      () => {
+        membership = as("owner");
+        target = person("member");
+      },
     ],
   };
 

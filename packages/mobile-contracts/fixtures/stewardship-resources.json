@@ -1,0 +1,44 @@
+{
+  "resources": [
+    {
+      "uri": "at://did:plc:fictionalowner/app.patchwork.directory.resource/fictional-bike-shed",
+      "name": "Fictional Bike Shed",
+      "category": "food-bank",
+      "authorDid": "did:plc:fictionalowner",
+      "stewardship": {
+        "id": "66666666-6666-4666-8666-666666666661",
+        "stewardDid": "did:plc:fictionaladmin",
+        "status": "due"
+      }
+    },
+    {
+      "uri": "at://did:plc:fictionalowner/app.patchwork.directory.resource/fictional-garden",
+      "name": "Fictional Garden",
+      "category": "food-bank",
+      "authorDid": "did:plc:fictionalowner",
+      "stewardship": {
+        "id": "66666666-6666-4666-8666-666666666662",
+        "stewardDid": "did:plc:fictionalowner",
+        "status": "expired"
+      }
+    },
+    {
+      "uri": "at://did:plc:fictionalsteward/app.patchwork.directory.resource/fictional-pantry",
+      "name": "Fictional Pantry",
+      "category": "food-bank",
+      "authorDid": "did:plc:fictionalsteward",
+      "stewardship": {
+        "id": "66666666-6666-4666-8666-666666666663",
+        "stewardDid": "did:plc:fictionalsteward",
+        "status": "active"
+      }
+    },
+    {
+      "uri": "at://did:plc:fictionalsteward/app.patchwork.directory.resource/fictional-seed-shelf",
+      "name": "Fictional Seed Shelf",
+      "category": "food-bank",
+      "authorDid": "did:plc:fictionalsteward",
+      "stewardship": null
+    }
+  ]
+}

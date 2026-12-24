@@ -219,6 +219,12 @@ app explains, and the same test produces every one from the real service.
 
 ## Organizations (#466)
 
+The `resource-claim-*` and `stewardship-*` fixtures are the responses the
+Android app decodes for listing claims and reconfirmation.
+`services/api/src/stewardship-wire-contracts.postgres.test.ts` binds them to the
+real organization handler and services. `stewardship-refusals.json` lists the
+status and code of each refusal. Run `npm run test:integration -- stewardship`.
+
 The `organization-*`, `identity-resolve` and `identity-handles` fixtures are the
 responses the apps decode on the organizations screen.
 `services/api/src/organization-wire-contracts.postgres.test.ts` binds them to the

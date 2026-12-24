@@ -113,4 +113,41 @@
         <item quantity="one">%1$d join request to decide</item>
         <item quantity="other">%1$d join requests to decide</item>
     </plurals>
+    <!-- Creating groups and rooms, and closing them (#279). -->
+    <string name="groups_create">Create group</string>
+    <string name="groups_created">Group created.</string>
+    <string name="groups_trust">Group membership and room details are stored by Patchwork. Never put exact personal locations, credentials, or private evidence in group fields.</string>
+    <string name="groups_name">Group name</string>
+    <string name="groups_name_limit">Required. Up to 80 characters.</string>
+    <string name="groups_description">Description</string>
+    <string name="groups_description_limit">Optional. Up to 1,000 characters.</string>
+    <string name="groups_purpose">Purpose</string>
+    <string name="groups_purpose_limit">Required. Up to 300 characters.</string>
+    <string name="groups_visibility">Visibility</string>
+    <string name="groups_visibility_private">Private</string>
+    <string name="groups_visibility_public">Public by link for signed-in neighbors</string>
+    <string name="groups_linked_optional">Linked request (optional)</string>
+    <string name="groups_linked_help">Every member must already be authorized for a linked request.</string>
+    <string name="groups_not_linked">Not linked to a request</string>
+    <string name="groups_untitled_request">Untitled request</string>
+    <string name="groups_your_request">your request</string>
+    <string name="groups_helping">you\'re helping</string>
+    <string name="groups_linkable_loading">Loading…</string>
+    <string name="groups_linkable_failed">Could not load the requests you can link. You can create this without one, or try again.</string>
+    <string name="groups_linkable_retry">Try again</string>
+    <string name="groups_create_room">Create room</string>
+    <string name="groups_room_name">Room name</string>
+    <string name="groups_add_room">Add room</string>
+    <string name="groups_close_room">Close room %1$s</string>
+    <string name="groups_close_title">Close %1$s?</string>
+    <string name="groups_close_room_warning">Chat access to this room ends immediately and it cannot be reopened. The group and its other rooms stay.</string>
+    <string name="groups_close_room_confirm">Close room</string>
+    <string name="groups_close">Close group</string>
+    <string name="groups_close_warning">Close this group and all of its rooms? This immediately ends chat access. Pending invitations and join requests are cancelled, and members are told that the group closed. It cannot be reopened.</string>
+    <string name="groups_invalid">Check the name, description and purpose. No group was created.</string>
+    <string name="groups_room_invalid">Check the room name. No room was created.</string>
+    <string name="groups_link_refused">No group was created. That request can no longer be linked.</string>
+    <string name="groups_room_link_refused">No room was created. Every member must already be authorized for a linked request.</string>
+    <string name="groups_room_gone">That room is already closed or no longer there.</string>
+    <string name="groups_close_unconfirmed">Patchwork did not confirm that this was closed. Refresh to check, or try again.</string>
 </resources>
