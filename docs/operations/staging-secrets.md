@@ -131,6 +131,7 @@ first configured end-to-end run and its exact deployed digests separately.
 | Variable | Requirement | Consumer |
 | --- | --- | --- |
 | `STAGING_NOTIFICATION_FCM_PROJECT_ID`, `STAGING_NOTIFICATION_FCM_CLIENT_EMAIL`, `STAGING_NOTIFICATION_FCM_PRIVATE_KEY` | A Google service account that sends to Android phones. Set all three or none; see [Turning FCM on and off](../notification-delivery.md#turning-fcm-on-and-off) | API |
+| `STAGING_NOTIFICATION_APNS_KEY_ID`, `STAGING_NOTIFICATION_APNS_TEAM_ID`, `STAGING_NOTIFICATION_APNS_PRIVATE_KEY`, `STAGING_NOTIFICATION_APNS_TOPIC`, `STAGING_NOTIFICATION_APNS_ENVIRONMENT` | An Apple signing key that sends to iPhones. Set all five or none; see [Turning APNs on and off](../notification-delivery.md#turning-apns-on-and-off) | API |
 
 ## Protected browser-lifecycle inputs
 

@@ -110,9 +110,9 @@ chat as end-to-end encrypted. The current project still has independent review
 and operational qualification gates; a native build does not waive them.
 
 The selected map, WebRTC and push dependencies need an actual SDK/version/data
-inventory once the feasibility issues choose them. For Android notifications the
-server sends Google the push token, a notification ID, its type and a general
-text ([details](../notification-delivery.md#sending)). Review manifests, required
+inventory once the feasibility issues choose them. For notifications the
+server sends Google (Android) or Apple (iOS) the push token, a notification ID,
+its type and a general text ([details](../notification-delivery.md#sending)). Review manifests, required
 API reasons, location purpose text, FCM/device identifiers and any telemetry
 against observed behavior before filling Apple privacy/Google Data safety
 forms. Nothing in this spike certifies an unselected SDK. Refer to current

@@ -14,7 +14,7 @@ The sweep reports expired or superseded completions in `delivery.lostLeases`. Th
 
 ## Phones
 
-The apps register an APNs or FCM token with `POST /notifications/installations`. The worker sends to Android phones through FCM once its credentials are set. Without them nothing is queued for those phones and the answer says `deliveryAvailable: false`. There is no APNs sender yet (#294). `GET /notifications/channels` lists the account's phones and says for each whether this server can send to it.
+The apps register an APNs or FCM token with `POST /notifications/installations`. The worker sends to Android phones through FCM and to iPhones through APNs, each once its own credentials are set. Without them nothing is queued for those phones and the answer says `deliveryAvailable: false`. `GET /notifications/channels` lists the account's phones and says for each whether this server can send to it.
 
 **What proves control of a phone.** The app generates a random installation ID and keeps it on the phone. The server stores only its hash and never returns it. A request with the installation ID replaces whatever that phone registered before, under any account. So when a second member signs in on the phone and registers, the first member's registration is gone, even if they never signed out.
 
@@ -40,9 +40,9 @@ Each phone is a destination of its own in the outbox, with its own attempts, lea
 
 The sender reads the token right before each request. It sends nothing if the registration is gone, expired, changed its token or belongs to another account, or if the member turned push off. The attempt then ends as `skipped` with `target-ineligible`. Registering again with the same token does not cancel queued messages.
 
-Google can read what it delivers. A message holds the notification ID, its type and a general text in the member's language. The text comes from a fixed list in the code. A stored title is only used to look the text up, and an unknown title gives "You have a new notification".
+Google and Apple can read what they deliver. A message holds the notification ID, its type and a general text in the member's language. The text comes from a fixed list in the code. A stored title is only used to look the text up, and an unknown title gives "You have a new notification".
 
-If an answer is lost, the retry can arrive twice. Both copies carry the notification ID as the Android `tag`, so the second replaces the first. FCM ignores `collapse_key` for messages it displays itself, so the sender does not set one. Google keeps trying to reach an offline phone for one hour.
+If an answer is lost, the retry can arrive twice. Both copies carry the notification ID as the Android `tag`, so the second replaces the first. FCM ignores `collapse_key` for messages it displays itself, so the sender does not set one. For iPhones the notification ID is the `apns-collapse-id`, and the `apns-id` stays the same for every attempt to reach one phone. Google and Apple keep trying to reach an offline phone for one hour.
 
 ### Turning FCM on and off
 
@@ -71,6 +71,37 @@ To turn it off, empty all three values and restart. Queued messages for Android 
 | `fcm-http-400` | Bad token or bad message. Google's answer does not separate them reliably | No retry. The phone stays until its registration expires |
 | `fcm-http-429`, `fcm-http-5xx`, `fcm-oauth-http-5xx` | Temporary | Retry, no sooner than `Retry-After` |
 | `fcm-timeout`, `fcm-network`, `fcm-oauth-timeout`, `fcm-oauth-network` | No answer | Retry |
+
+### Turning APNs on and off
+
+The owner needs a paid Apple developer account. There they turn on push notifications for the app's bundle ID and create an APNs key, limited to that bundle ID if possible. Apple lets you download the key file once. Then set all five values in the environment of every API process:
+
+| Setting | Value |
+| --- | --- |
+| `NOTIFICATION_APNS_KEY_ID` | The key's 10-character ID |
+| `NOTIFICATION_APNS_TEAM_ID` | The 10-character ID of the developer team |
+| `NOTIFICATION_APNS_PRIVATE_KEY` | The content of the `.p8` file, on one line with `\n` between the lines |
+| `NOTIFICATION_APNS_TOPIC` | The app's bundle ID |
+| `NOTIFICATION_APNS_ENVIRONMENT` | `sandbox` for builds installed from Xcode, `production` for TestFlight and the App Store |
+
+A server sends to one environment. A phone that registered for the other gets `deliveryAvailable: false`, and nothing is queued for it.
+
+Restart, check, turn off and replace the key as for FCM. The sender keeps one connection to Apple open. It opens a new one after an error, a timeout or a notice from Apple that it is closing, and closes it when the API stops.
+
+### APNs answers
+
+| Code in `last_error_code` | Meaning | What happens |
+| --- | --- | --- |
+| `apns-unregistered` | The token is gone | That registration is deleted, unless it changed or the phone registered again after the time Apple gives |
+| `apns-setup-credentials` | Apple refused the key, key ID or team ID, or the server clock is wrong | Retry. The channel pauses for a minute |
+| `apns-setup-token-updates` | Provider tokens were renewed too often | Retry. The channel pauses for 20 minutes |
+| `apns-setup-bad-device-token` | A bad token, or the wrong `NOTIFICATION_APNS_ENVIRONMENT` | No retry. The phone stays |
+| `apns-setup-topic` | The token belongs to another app, or `NOTIFICATION_APNS_TOPIC` is wrong | No retry. The phone stays |
+| `apns-setup-forbidden` | The key may not send in this environment or for this app | No retry. The phone stays |
+| `apns-http-429` | Too many messages to this phone | Retry after a minute or more |
+| `apns-http-5xx` | A problem at Apple | Retry after 15 minutes or more, as Apple asks |
+| `apns-timeout`, `apns-network` | No answer | Retry |
+| Other `apns-http-` codes | Apple refused the message | No retry. The phone stays |
 
 ### Migration 0062
 

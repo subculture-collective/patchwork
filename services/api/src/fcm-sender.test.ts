@@ -17,6 +17,7 @@ const credentials = {
 const phoneToken = 'fictional-phone-token';
 const message = {
     currentToken: async () => phoneToken as string | undefined,
+    deliveryId: '7d1f3c52-0000-4000-8000-000000000002',
     notificationId: '7d1f3c52-0000-4000-8000-000000000001',
     type: 'offer_received' as const,
     title: 'New offer',
