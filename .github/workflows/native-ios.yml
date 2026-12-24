@@ -46,6 +46,7 @@ jobs:
           print(f"iPhone {model}, iOS {major}.{minor}", file=sys.stderr)
           print(f"SIMULATOR_UDID={udid}")
           PY
+      # The Keychain refuses an app without a signature, so this one is signed ad hoc, without an account.
       - name: Run the interface tests in the simulator
         run: |
           set -o pipefail
@@ -56,7 +57,7 @@ jobs:
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -derivedDataPath "$RUNNER_TEMP/patchwork-ios" \
             -resultBundlePath "$RUNNER_TEMP/patchwork-ios.xcresult" \
-            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test |
+            -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- test |
             grep -E '^(Test (Suite|Case)|\*\*|Testing failed|.*: error:|.*: warning: .*[Tt]est)|Executed '
       - name: Check that every interface test ran
         if: always()

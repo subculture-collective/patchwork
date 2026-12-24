@@ -1,0 +1,129 @@
+import XCTest
+
+/// Signs in through the real sign-in sheet, Keychain and HTTP stack, against a server in the test.
+final class AuthJourneyTests: XCTestCase {
+    private var server: FixtureServer!
+    private let documents = ["terms-of-use", "privacy-notice", "community-guidelines", "synthetic-data-disclosure",
+                             "location-sharing-consent"]
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        server = FixtureServer()
+        try server.start()
+    }
+
+    override func tearDown() { server.stop() }
+
+    func testNamedAuthJourney() throws {
+        let app = signedOutApp()
+        signIn(app)
+        assertAppears("consent.terms-of-use", in: app)
+        for name in documents + ["adult"] {
+            XCTAssertFalse(app.reach("auth.accept").isEnabled, "Accept is enabled before \(name)")
+            app.swipeDown(velocity: .fast)
+            turnOn("consent.\(name)", in: app)
+        }
+        app.reach("auth.accept").tap()
+        assertSignedIn(app)
+
+        // The session comes back from the Keychain.
+        app.terminate()
+        app.launch()
+        openAccount(app)
+        assertSignedIn(app)
+
+        // Without a connection the account is not shown, and the session is kept.
+        app.terminate()
+        server.stop()
+        app.launch()
+        openAccount(app)
+        assertAppears("auth.unavailable", in: app)
+        XCTAssertFalse(element("auth.ready", in: app).exists)
+        try server.start()
+        app.reach("auth.refresh").tap()
+        assertSignedIn(app)
+
+        app.reach("auth.logout").tap()
+        assertAppears("auth.start", in: app)
+        XCTAssertFalse(element("auth.message", in: app).exists)
+        XCTAssertFalse(server.hasSession)
+        app.terminate()
+        app.launch()
+        openAccount(app)
+        assertAppears("auth.start", in: app)
+
+        // A session that ended elsewhere signs this phone out.
+        signIn(app)
+        assertSignedIn(app)
+        server.revoke()
+        app.reach("auth.refresh").tap()
+        assertAppears("auth.message", label: "Your session has ended. Sign in again.", in: app)
+        XCTAssertFalse(element("auth.ready", in: app).exists)
+        XCTAssertEqual(server.violations, [])
+    }
+
+    func testClosingTheProviderPageReturnsToSignIn() {
+        server.providerApproves = false
+        let app = signedOutApp()
+        signIn(app)
+        // The sheet is drawn by the system, and its button's name depends on the iOS version.
+        let closes = NSPredicate(format: "label IN {'Cancel', 'Close', 'Done'}")
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.SafariViewService")
+        let sheets = [app, safari].map { $0.buttons.matching(closes).firstMatch }
+        let deadline = Date().addingTimeInterval(30)
+        var button: XCUIElement?
+        while button == nil, Date() < deadline {
+            button = sheets.first { $0.waitForExistence(timeout: 1) }
+        }
+        guard let button else { return XCTFail("No close button: \(app.debugDescription)") }
+        button.tap()
+        assertAppears("auth.message", label: "Sign-in cancelled.", in: app)
+        XCTAssertTrue(element("auth.start", in: app).exists)
+        XCTAssertFalse(server.hasSession)
+        XCTAssertEqual(server.violations, [])
+    }
+
+    private func openAccount(_ app: XCUIApplication) {
+        XCTAssertTrue(app.tabBars.buttons["Account"].waitForExistence(timeout: 30))
+        app.tabBars.buttons["Account"].tap()
+    }
+
+    /// An earlier test that failed can leave a session in the Keychain.
+    private func signedOutApp() -> XCUIApplication {
+        let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
+        openAccount(app)
+        if !element("auth.start", in: app).waitForExistence(timeout: 10) { app.reach("auth.logout").tap() }
+        assertAppears("auth.start", in: app)
+        return app
+    }
+
+    private func signIn(_ app: XCUIApplication) {
+        let handle = app.textFields["auth.handle"]
+        handle.tap()
+        handle.typeText("member.example.test")
+        app.reach("auth.start").tap()
+    }
+
+    private func assertSignedIn(_ app: XCUIApplication, line: UInt = #line) {
+        assertAppears("auth.ready", label: "Signed in as member.example.test", in: app, line: line)
+    }
+
+    /// Finds a row whatever its element type is, because that depends on the iOS version.
+    private func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)[identifier].firstMatch
+    }
+
+    private func assertAppears(_ identifier: String, label: String? = nil, in app: XCUIApplication, line: UInt = #line) {
+        let row = element(identifier, in: app)
+        XCTAssertTrue(row.waitForExistence(timeout: 30), "No \(identifier): \(app.debugDescription)", line: line)
+        if let label { XCTAssertEqual(row.label, label, line: line) }
+    }
+
+    /// A row's label is not part of the switch, so this taps the switch itself.
+    private func turnOn(_ identifier: String, in app: XCUIApplication) {
+        let row = app.reach(identifier)
+        let control = row.switches.firstMatch
+        (control.exists ? control : row).tap()
+        XCTAssertEqual(app.switches[identifier].firstMatch.value as? String, "1", identifier)
+    }
+}

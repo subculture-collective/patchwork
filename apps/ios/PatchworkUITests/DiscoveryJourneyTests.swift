@@ -3,11 +3,11 @@ import XCTest
 
 /// The discovery journey against the shared API fixtures, served on this machine in place of the API.
 final class DiscoveryJourneyTests: XCTestCase {
-    private var server: FixtureServer!
+    private var server: DiscoveryServer!
 
     override func setUpWithError() throws {
         continueAfterFailure = false
-        server = try FixtureServer()
+        server = try DiscoveryServer()
     }
 
     override func tearDown() {
@@ -117,7 +117,7 @@ final class DiscoveryJourneyTests: XCTestCase {
 }
 
 /// A small HTTP server on the loopback address that answers with the shared fixtures.
-private final class FixtureServer {
+private final class DiscoveryServer {
     enum Mode { case answering, failing, maintenance }
 
     private let listener: NWListener

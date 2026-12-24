@@ -4,7 +4,9 @@ SwiftUI phone shell for #249, iOS deployment target 17.0. Browse, Account and
 Settings use native tabs, lists and navigation, system text sizes and light/dark
 colors. All copy is in one string catalog in English and Spanish, and Settings
 has the language choice; see [iOS localization](../../docs/localization/ios.md).
-The app cannot sign in yet (#257) and the Account tab says so.
+The Account tab signs people in; see
+[iOS sign-in](../../docs/operations/ios-native-auth.md). No member change is
+simulated by this shell.
 
 Browse reads the public API without a session (#260): requests, offers,
 resources, volunteers and organizations, with search, ZIP or county, category,
@@ -79,6 +81,25 @@ Then compile the app with the command above. CI runs all of this and the
 interface tests for every branch that touches `apps/ios`. To run the interface
 tests on a Mac, see
 [the build notes](../../docs/operations/native-build-environment.md).
+
+## Adding a screen for members
+
+`NativeAuth` in `Patchwork/Core/Auth/` holds the session. Views read it with
+`@Environment(NativeAuth.self) private var auth`.
+
+- Open a member screen only while `auth.state.phase == .ready`, and give it
+  `auth.member` and `.id(ObjectIdentifier(member))`. Someone else who signs in is
+  a new `Member`, so nothing the last person loaded or typed can stay on screen.
+- Make requests with `member.api`: `get(_:query:)`, and `send(_:_:body:idempotencyKey:)`
+  for changes. Keep the key while a person retries the same change, and use a new
+  one for a new change.
+- Requests throw `RequestFailure` with the server's stable `code`, or `OFFLINE`,
+  `INVALID_RESPONSE` or `REQUEST_FAILED`. Match on the code and never show or log
+  anything else from the server. `CancellationError` means that the screen closed.
+- Do not handle an ended session or a new policy version. The client makes the app
+  check the session, and the Account tab then says what happened.
+- Anything a feature stores for one account must be deleted in `NativeAuth.signOut`
+  and when another account signs in. Nothing is stored yet besides the session.
 
 ## Verification on 2026-11-15
 

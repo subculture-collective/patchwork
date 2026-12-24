@@ -12,7 +12,7 @@ private func fixture(_ name: String) throws -> Data {
 }
 
 /// Answers requests in place of the network, and remembers them.
-private final class StubServer: URLProtocol {
+private final class PublicStub: URLProtocol {
     struct Answer {
         var status = 200
         var body = Data()
@@ -25,7 +25,7 @@ private final class StubServer: URLProtocol {
 
     static func api() -> PublicAPI {
         let configuration = URLSessionConfiguration.ephemeral
-        configuration.protocolClasses = [StubServer.self]
+        configuration.protocolClasses = [PublicStub.self]
         return PublicAPI(session: PublicAPI.makeSession(configuration))
     }
 
@@ -56,8 +56,8 @@ final class DiscoveryTests: XCTestCase {
 
     override func setUp() {
         directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        StubServer.requests = []
-        StubServer.answer = { _ in StubServer.Answer() }
+        PublicStub.requests = []
+        PublicStub.answer = { _ in PublicStub.Answer() }
     }
 
     override func tearDown() {
@@ -195,8 +195,8 @@ final class DiscoveryTests: XCTestCase {
         XCTAssertNil(configuration.urlCredentialStorage)
         XCTAssertNil(configuration.urlCache)
 
-        _ = try await StubServer.api().get(base.appendingPathComponent("query/feed"))
-        let request = try XCTUnwrap(StubServer.requests.first)
+        _ = try await PublicStub.api().get(base.appendingPathComponent("query/feed"))
+        let request = try XCTUnwrap(PublicStub.requests.first)
         XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
         XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
     }
@@ -209,11 +209,11 @@ final class DiscoveryTests: XCTestCase {
         ]
         for (status, name, expected) in cases {
             let body = try fixture(name)
-            StubServer.answer = { _ in StubServer.Answer(status: status, body: body) }
-            await assertFailure(expected) { _ = try await StubServer.api().get(base) }
+            PublicStub.answer = { _ in PublicStub.Answer(status: status, body: body) }
+            await assertFailure(expected) { _ = try await PublicStub.api().get(base) }
         }
-        StubServer.answer = { _ in StubServer.Answer(body: Data(count: PublicAPI.responseLimit + 1)) }
-        await assertFailure(.failed) { _ = try await StubServer.api().get(base) }
+        PublicStub.answer = { _ in PublicStub.Answer(body: Data(count: PublicAPI.responseLimit + 1)) }
+        await assertFailure(.failed) { _ = try await PublicStub.api().get(base) }
     }
 
     // MARK: Saved copies
@@ -269,13 +269,13 @@ final class DiscoveryTests: XCTestCase {
     // MARK: Repository and screen state
 
     private func repository(at time: Date = start) -> DiscoveryRepository {
-        DiscoveryRepository(baseURL: base, geographyDirectory: geographyDirectory, api: StubServer.api(),
+        DiscoveryRepository(baseURL: base, geographyDirectory: geographyDirectory, api: PublicStub.api(),
                             cache: cache(at: time))
     }
 
     private func serve(_ name: String, status: Int = 200) throws {
         let body = try fixture(name)
-        StubServer.answer = { _ in StubServer.Answer(status: status, body: body) }
+        PublicStub.answer = { _ in PublicStub.Answer(status: status, body: body) }
     }
 
     func testRepositoryFallsBackToASavedList() async throws {
@@ -310,7 +310,7 @@ final class DiscoveryTests: XCTestCase {
         try serve("discovery-resources")
         let resource = try await repository().resource(uri: profile.resourceURIs[0], dataset: .all)
         XCTAssertEqual(resource.category, "food-bank")
-        XCTAssertEqual(StubServer.requests.map { $0.url?.path },
+        XCTAssertEqual(PublicStub.requests.map { $0.url?.path },
                        ["/organizations/profile", "/query/directory-resource"])
     }
 
@@ -319,9 +319,9 @@ final class DiscoveryTests: XCTestCase {
         let first = String(decoding: try fixture("feed-global"), as: UTF8.self)
             .replacingOccurrences(of: "\"hasNextPage\": false", with: "\"hasNextPage\": true")
         let second = first.replacingOccurrences(of: "\"page\": 1,", with: "\"page\": 2,")
-        StubServer.answer = { request in
+        PublicStub.answer = { request in
             let page2 = request.url?.query?.contains("&page=2&") == true
-            return StubServer.Answer(body: Data((page2 ? second : first).utf8))
+            return PublicStub.Answer(body: Data((page2 ? second : first).utf8))
         }
         let browser = DiscoveryBrowser(repository: repository())
         browser.start()
@@ -338,18 +338,18 @@ final class DiscoveryTests: XCTestCase {
         guard case .loaded(let result) = browser.phase else { return XCTFail("\(browser.phase)") }
         XCTAssertEqual(result.page.page, 2)
 
-        let count = StubServer.requests.count
+        let count = PublicStub.requests.count
         browser.refreshIfExpired(now: start.addingTimeInterval(60))
-        XCTAssertEqual(StubServer.requests.count, count)
+        XCTAssertEqual(PublicStub.requests.count, count)
         browser.refreshIfExpired(now: start.addingTimeInterval(DiscoveryCache.lifetime))
         XCTAssertEqual(browser.phase, .loading)
         await browser.loading?.value
 
         // A slower answer to a replaced search never takes the screen.
         let empty = try fixture("feed-empty")
-        StubServer.answer = { request in
+        PublicStub.answer = { request in
             request.url?.query?.contains("searchText=slow") == true
-                ? StubServer.Answer(status: 500, delay: 0.3) : StubServer.Answer(body: empty)
+                ? PublicStub.Answer(status: 500, delay: 0.3) : PublicStub.Answer(body: empty)
         }
         browser.draft.search = "slow"
         browser.search()

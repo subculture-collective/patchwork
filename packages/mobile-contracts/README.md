@@ -295,6 +295,21 @@ member edited and send back the fields the app does not show. No route returns
 a member's own profile without its URI; find it in `/query/volunteers` by
 `authorDid`.
 
+## Account export and closure (#303)
+
+`account-export` is the `GET /account/export` answer, `account-closed` the answer
+to both `POST /account/deactivate` (body `{}`) and `POST /account/delete` (body
+`{"confirmDeletion":true}`), and `account-closure-refusals` the status and code of
+each refusal. The export holds private data: do not cache, back up or log it.
+
+A repeat of an accepted closure can answer with `status` alone. The closure also
+ends the session, so after a lost answer the next request gets 401. That does not
+prove that the account is closed. Repeat with the same Idempotency-Key, or check
+the session: if it still works, the account is open.
+
+`account-privacy-handler.postgres.test.ts` compares the field names, exclusions and
+refusals with the real handler and service.
+
 ## Phone registration (#291)
 
 `POST /notifications/installations` registers the phone for the signed-in
