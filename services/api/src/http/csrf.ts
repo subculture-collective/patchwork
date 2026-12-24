@@ -55,6 +55,31 @@ export const assertCsrfProtection = (
     }
 };
 
+/**
+ * Account creation accepts two kinds of request: a page on the public web origin,
+ * or an app that shows no sign of being a browser. Browsers add Origin and Sec-Fetch
+ * headers to a JSON POST and page scripts cannot remove them, so another site cannot
+ * pass for an app. Like the native sign-in paths, an app request must not carry
+ * credentials.
+ */
+export const assertSignupOrigin = (
+    headers: IncomingHttpHeaders,
+    publicOrigin: string,
+): void => {
+    if (headers.origin === publicOrigin) return;
+    const fromApp = !Object.keys(headers).some(
+        name =>
+            ['origin', 'cookie', 'referer', 'authorization'].includes(name) ||
+            name.startsWith('sec-'),
+    );
+    if (fromApp) return;
+    throw new PublicHttpError(
+        403,
+        'CSRF_ORIGIN_INVALID',
+        'The request origin is not allowed.',
+    );
+};
+
 export const createCsrfToken = (): string => randomBytes(32).toString('base64url');
 
 export const serializeCsrfCookie = (

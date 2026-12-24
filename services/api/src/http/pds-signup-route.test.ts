@@ -1,6 +1,7 @@
-import type { Server } from 'node:http';
+import { request as httpRequest, type Server } from 'node:http';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PublicHttpError } from './error-response.js';
+import { authLimiter } from '../rate-limiter.js';
 import {
     CURRENT_POLICY_VERSION,
     requiredPolicyDocuments,
@@ -34,6 +35,7 @@ describe('POST /auth/signup', () => {
 
     beforeEach(() => {
         createAccount.mockReset();
+        authLimiter.resetAll();
     });
 
     afterAll(async () => {
@@ -210,5 +212,93 @@ describe('POST /auth/signup', () => {
         expect(response.status).toBe(400);
         const text = await response.text();
         expect(text).not.toContain('secret');
+    });
+
+    // fetch() in Node adds Sec-Fetch-Mode, so app requests need a plain HTTP client.
+    const send = (headers: Record<string, string>) =>
+        new Promise<{ status: number; code?: string }>((resolve, reject) => {
+            const request = httpRequest(
+                `${origin}/auth/signup`,
+                { method: 'POST', headers: { 'content-type': 'application/json', ...headers } },
+                response => {
+                    let text = '';
+                    response.on('data', chunk => (text += chunk));
+                    response.on('end', () =>
+                        resolve({
+                            status: response.statusCode ?? 0,
+                            code: JSON.parse(text).error?.code,
+                        }),
+                    );
+                },
+            );
+            request.on('error', reject);
+            request.end(
+                JSON.stringify({
+                    handle: 'alice.subcult.tv',
+                    email: 'alice@example.test',
+                    password: 'password123',
+                    inviteCode: 'invite-1',
+                    policyVersion: CURRENT_POLICY_VERSION,
+                    asserted18OrOlder: true,
+                    acceptedDocuments: [...requiredPolicyDocuments],
+                }),
+            );
+        });
+    const created = { did: 'did:plc:newdid', handle: 'alice.subcult.tv' };
+    const publicOrigin = 'https://patchwork.test';
+
+    it.each<[string, Record<string, string>]>([
+        ['an app without any browser header', { accept: 'application/json', 'user-agent': 'okhttp/4.12.0' }],
+        ['an app that names its language', { 'accept-language': 'es' }],
+        ['the public web origin', { origin: publicOrigin }],
+        ['the public web origin with browser metadata', { origin: publicOrigin, 'sec-fetch-site': 'same-origin', referer: `${publicOrigin}/signup` }],
+        ['the public web origin with an unrelated cookie', { origin: publicOrigin, cookie: 'theme=dark' }],
+        ['a signed-in browser with its CSRF proof', { origin: publicOrigin, cookie: 'patchwork_session=s; patchwork_csrf=token', 'x-csrf-token': 'token' }],
+    ])('accepts %s', async (_name, headers) => {
+        createAccount.mockResolvedValueOnce(created);
+        expect(await send(headers)).toEqual({ status: 201, code: undefined });
+        expect(createAccount).toHaveBeenCalledTimes(1);
+    });
+
+    it.each<[string, Record<string, string>]>([
+        ['another origin', { origin: 'https://evil.test' }],
+        ['an opaque origin', { origin: 'null' }],
+        ['an empty origin', { origin: '' }],
+        ['the public origin over HTTP', { origin: 'http://patchwork.test' }],
+        ['a subdomain of the public origin', { origin: 'https://evil.patchwork.test' }],
+        ['another origin with same-origin metadata', { origin: 'https://evil.test', 'sec-fetch-site': 'same-origin' }],
+        ['no origin but any cookie', { cookie: 'theme=dark' }],
+        ['no origin but a session cookie', { cookie: 'patchwork_session=s' }],
+        ['no origin but a session cookie with its CSRF proof', { cookie: 'patchwork_session=s; patchwork_csrf=token', 'x-csrf-token': 'token' }],
+        ['no origin but Sec-Fetch-Site', { 'sec-fetch-site': 'cross-site' }],
+        ['no origin but same-origin fetch metadata', { 'sec-fetch-site': 'same-origin' }],
+        ['no origin but Sec-Fetch-Mode', { 'sec-fetch-mode': 'cors' }],
+        ['no origin but Sec-Fetch-Dest', { 'sec-fetch-dest': 'empty' }],
+        ['no origin but browser client hints', { 'sec-ch-ua': '"Browser";v="1"' }],
+        ['no origin but a Referer', { referer: `${publicOrigin}/signup` }],
+        ['no origin but a bearer token', { authorization: 'Bearer token' }],
+    ])('refuses %s', async (_name, headers) => {
+        expect(await send(headers)).toEqual({ status: 403, code: 'CSRF_ORIGIN_INVALID' });
+        expect(createAccount).not.toHaveBeenCalled();
+    });
+
+    it('still requires JSON from an app, which a cross-site form cannot send', async () => {
+        expect(await send({ 'content-type': 'text/plain' })).toEqual({
+            status: 415,
+            code: 'UNSUPPORTED_MEDIA_TYPE',
+        });
+        expect(createAccount).not.toHaveBeenCalled();
+    });
+
+    it('counts app and web signups against one rate limit', async () => {
+        createAccount.mockResolvedValue(created);
+        for (let index = 0; index < 5; index++) {
+            expect((await send({})).status).toBe(201);
+            expect((await send({ origin: publicOrigin })).status).toBe(201);
+        }
+        const refused = { status: 429, code: 'RATE_LIMITED' };
+        expect(await send({})).toEqual(refused);
+        expect(await send({ origin: publicOrigin })).toEqual(refused);
+        expect(createAccount).toHaveBeenCalledTimes(10);
     });
 });

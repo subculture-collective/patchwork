@@ -541,3 +541,64 @@ test('named AT account accepts an invitation and receives only its granted stewa
     await expect(page.getByText('Invite a member')).toHaveCount(0);
     await expect(page.getByText('Assign resource stewardship')).toHaveCount(0);
 });
+
+test('member controls name people, offer only allowed roles and keep a token with its organization', async ({
+    page,
+    baseURL,
+}) => {
+    if (!baseURL) throw new Error('Playwright baseURL is required.');
+    await page.context().addCookies([
+        { name: 'patchwork_csrf', value: 'organization-csrf', url: baseURL },
+    ]);
+    const at = '2026-07-28T12:00:00.000Z';
+    const ownedId = 'e7b8b206-c3c3-4ae7-8f29-6877b5a93531';
+    const actorDid = 'did:plc:organization-actor';
+    const member = (id: string, memberDid: string, role: string) => ({
+        organizationId: id, memberDid, role, status: 'active',
+        invitedByDid: ownerDid, joinedAt: at, updatedAt: at,
+    });
+    const mine = (id: string, name: string, role: string) => ({
+        id, slug: name.toLowerCase(), name, description: '', origin: 'visitor-created',
+        provenance: null, nonEndorsementLabel: 'Fictional.', createdAt: at, updatedAt: at,
+        membership: member(id, actorDid, role),
+    });
+    await page.route('**/api/**', async route => {
+        const url = new URL(route.request().url());
+        const answers: Record<string, unknown> = {
+            '/auth/session': { session: { did: actorDid, handle: 'actor.test', expiresAt: '2099-01-01T00:00:00.000Z' } },
+            '/account/onboarding': { policyVersion: '2026-07-28', requiredDocuments: [], consentRequired: false, acceptedAt: at },
+            '/organizations': { organizations: [] },
+            '/organizations/mine': { organizations: [mine(organizationId, 'Northside', 'admin'), mine(ownedId, 'Southside', 'owner')] },
+            '/organizations/members': {
+                members: [member(url.searchParams.get('organizationId') ?? '', stewardDid, 'steward')],
+            },
+            '/organizations/stewardships': { stewardships: [] },
+            '/organizations/resources': { resources: [] },
+            '/organizations/invitations': { invitation: { id: 'c7b8b206-c3c3-4ae7-8f29-6877b5a93531', status: 'pending' }, token: 'northside-token' },
+            '/identity/handles': { handles: { [stewardDid]: 'steward.example' } },
+            '/identity/resolve': { identity: { did: 'did:plc:new-person', handle: 'new.example' } },
+        };
+        const body = answers[url.pathname.replace(/^\/api/, '')];
+        await route.fulfill({ status: body ? 200 : 404, contentType: 'application/json', body: JSON.stringify(body ?? {}) });
+    });
+
+    await page.goto('/organizations');
+    await expect(page.getByText('Your role: Admin')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Remove @steward.example' })).toBeVisible();
+    const roles = page.getByLabel(/^Role for/);
+    await expect(roles.locator('option')).toHaveText(['Steward', 'Member']);
+
+    await page.getByLabel('Person to invite').fill('@new.example');
+    await expect(page.getByText('Found @new.example.')).toBeVisible();
+    await page.getByRole('button', { name: 'Create invitation' }).click();
+    await expect(page.getByLabel('One-time invitation token')).toHaveValue('northside-token');
+
+    const organization = page.locator('select', { has: page.locator(`option[value="${ownedId}"]`) });
+    await organization.selectOption(ownedId);
+    await expect(page.getByText('Your role: Owner')).toBeVisible();
+    await expect(roles.locator('option')).toHaveText(['Admin', 'Steward', 'Member']);
+    await expect(page.getByLabel('One-time invitation token')).toHaveCount(0);
+    await organization.selectOption(organizationId);
+    await expect(page.getByText('Your role: Admin')).toBeVisible();
+    await expect(page.getByLabel('One-time invitation token')).toHaveCount(0);
+});

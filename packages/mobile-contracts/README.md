@@ -8,6 +8,20 @@ journey tests consume these fixtures; a separate PostgreSQL test verifies bounde
 organization pages and legacy response compatibility. All examples are fictional
 public data. Device qualification remains separate from these contract checks.
 
+`listing-detail`, `listing-detail-expired` and `listing-detail-no-address` (#464)
+are `GET /query/directory-resource` answers: a current public address, one whose
+evidence has expired (kept, and shown with `publicListing.sourceRetrievedAt`),
+and one the server withholds (no `exactPublicAddress`; the approximate point is
+not an address). The same test binds them to the production resource presenter.
+
+`listing-detail-services` and `listing-detail-reviewed-services` (#470) add the
+provider's `serviceProfile` and a reviewed `reviewedServiceProfile`, bound the
+same way. `service-details-cases` is a table of one service, an instant and
+answers, with the schedule, next opening and eligibility result each gives.
+`packages/shared/src/resource-profile.mobile-cases.test.ts` checks it against
+the shared functions the web app uses, and the Android unit tests run the same
+table, so a change to the rules fails both until the apps agree.
+
 Addresses [#247](https://github.com/subculture-collective/patchwork/issues/247).
 These bundled JSON files can be copied into Swift/Kotlin test resources without
 a JavaScript runtime or generated client SDK. This directory is fixture-only;
@@ -126,6 +140,29 @@ production handoff and onboarding services. The Android HTTP/auth tests read
 these same files in a deterministic caller journey. They do not qualify real
 provider login or device callback delivery.
 
+## Account creation (#306)
+
+`POST /auth/signup` needs no session. Send no `Origin`, cookie, `Authorization`,
+`Referer` or `Sec-` header, or the answer is 403 `CSRF_ORIGIN_INVALID`. Turn
+off redirects and automatic retries.
+
+| Fixture | Use |
+| --- | --- |
+| `signup-request-code` | Request with an invite code. No other fields are allowed. |
+| `signup-request-invitation` | Request with the 43-character token from a `/signup?invite=` link instead |
+| `signup-created` | 201 response |
+| `signup-errors` | Every error code with its status |
+
+`accountMayExist` marks the answers that can arrive after the account was
+created. Treat them, any other 5xx and a missing answer as unknown: do not
+resend, and offer sign-in with the same handle. If the first attempt did create
+the account, trying again with the same code gets `INVALID_INVITE_CODE` or
+`HANDLE_ALREADY_EXISTS`.
+
+`signup-wire-contracts.test.ts` runs the real route against these fixtures with
+a fake account server. Three codes that need a database come from the services
+behind the route.
+
 ## Member capabilities (#385)
 
 All reads and writes below require a session. Native callers send a bearer
@@ -145,6 +182,47 @@ AT storage, SQL results and idempotency storage. The second checks the published
 route list. These tests cover the server contract only. Native decoding, live
 OAuth, durable retries and device behavior need separate tests. Historical
 `/chat/initiate` and `/push/register` remain excluded.
+
+## Publishing and changing a post (#267)
+
+`post-requests.json` holds records an app sends to `POST /at/aid-posts`: one with a
+ZIP and one with a county. `post-lifecycle.json` is the `GET /aid/post/lifecycle`
+answer for the post in `authoring-post.json`. `post-refusals.json` lists the status
+and code of each refusal an app explains. For `providerUnavailable` the outcome is
+not known: retry with the same Idempotency-Key and the same body.
+`services/api/src/http/mobile-post-contracts.test.ts` binds them to the real handlers.
+
+Run `node scripts/test.mjs unit services/api/src/http/mobile-post-contracts.test.ts`.
+
+## Group membership (#271)
+
+All need a session. `group-mine` (GET /groups for an ordinary member),
+`group-join-requests` (GET /groups/join-requests) and `group-details`
+(GET /groups/details) are the reads. A moderator's join-request list also holds
+other people's applications, so a member screen keeps only its own
+`requesterDid`. `group-join-withdrawn` answers POST /groups/join-decisions and
+is the same for a repeat with the same Idempotency-Key.
+
+`group-unavailable` is the one answer for a private, missing, closed or blocked
+public group, and for leaving after being removed. `group-owner-departure` and
+`group-invitation-expired` are the other refusals the apps explain.
+
+`mobile-group-contracts.test.ts` binds these to the real handler, group service
+and idempotency executor over SQL-page doubles. The PostgreSQL group suites
+remain the proof of the queries.
+
+## Organizations (#466)
+
+The `organization-*`, `identity-resolve` and `identity-handles` fixtures are the
+responses the apps decode on the organizations screen.
+`services/api/src/organization-wire-contracts.postgres.test.ts` binds them to the
+real organization handler and service. Identity lookups use fixed answers.
+`organization-refusals.json` lists the status and code of each refusal. A wrong,
+used or someone else's invitation token are all `INVITATION_NOT_ACCEPTABLE`. A
+private and a missing organization are both `ORGANIZATION_MEMBERSHIP_REQUIRED`.
+The invitation token is returned once: never store or log it.
+
+Run `npm run test:integration -- organization`.
 
 ## Client imports
 
@@ -211,3 +289,7 @@ App rules:
 `notification-installations.test.ts` runs the real handler against these
 fixtures. `native-installations.postgres.test.ts` covers rotation, account
 switching, sign-out and deactivation on PostgreSQL. Neither contacts APNs or FCM.
+
+`discovery-resources-nearby` (#476) is the directory answer for a resource with a
+public approximate point. The app measures distance from it, because the
+directory sends none; `feed-area` covers the `distanceKm` the feed does send.

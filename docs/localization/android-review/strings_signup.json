@@ -1,0 +1,392 @@
+{
+  "resources": {
+    "en": {
+      "signup_again": {
+        "source": "787686720460c9bc255339085b2c0a65872fd26bc324c4ed8177c208f93e6de2",
+        "translation": "787686720460c9bc255339085b2c0a65872fd26bc324c4ed8177c208f93e6de2"
+      },
+      "signup_close": {
+        "source": "d3e2480ca44bf14688d7392cfcc2640a90c49a2f9de3da31d6be35c0f7e021ec",
+        "translation": "d3e2480ca44bf14688d7392cfcc2640a90c49a2f9de3da31d6be35c0f7e021ec"
+      },
+      "signup_code_maybe_used": {
+        "source": "14fde165c9b43dd38f25fd1a48d0f0a501482e65618cea8d555ea5fbca379676",
+        "translation": "14fde165c9b43dd38f25fd1a48d0f0a501482e65618cea8d555ea5fbca379676"
+      },
+      "signup_continue": {
+        "source": "60e548b8e12110d4a48374035fdb668cc7f0a93c4ac9c27c7b22cce0b0b575ab",
+        "translation": "60e548b8e12110d4a48374035fdb668cc7f0a93c4ac9c27c7b22cce0b0b575ab"
+      },
+      "signup_create": {
+        "source": "4aa98acc363e09c02e8c57df17bf1f8fb75b7159d149031505bdf3379eae5357",
+        "translation": "4aa98acc363e09c02e8c57df17bf1f8fb75b7159d149031505bdf3379eae5357"
+      },
+      "signup_created": {
+        "source": "1d8cf75995d03e057330252e442ad2c5c8ed901a547ba4547d77de98f368748e",
+        "translation": "1d8cf75995d03e057330252e442ad2c5c8ed901a547ba4547d77de98f368748e"
+      },
+      "signup_email": {
+        "source": "dcb6c7dcd3834c952fea4e87642fe3204b5210c267b801f087e152aa534324f4",
+        "translation": "dcb6c7dcd3834c952fea4e87642fe3204b5210c267b801f087e152aa534324f4"
+      },
+      "signup_failed": {
+        "source": "fc125dd2de42d4f335afd95ede6f5aaef658466dde0b03fb87252cd01e69d7a3",
+        "translation": "fc125dd2de42d4f335afd95ede6f5aaef658466dde0b03fb87252cd01e69d7a3"
+      },
+      "signup_handle": {
+        "source": "bfea0955b10b76241a0099bc0926a7733ce0d3a104cd0f9f21d3ce10a4535832",
+        "translation": "bfea0955b10b76241a0099bc0926a7733ce0d3a104cd0f9f21d3ce10a4535832"
+      },
+      "signup_handle_full": {
+        "source": "0759512a54d3fd2bfb2fb35290cc5d0f948874ede90273b27c489a2a5b1beab6",
+        "translation": "0759512a54d3fd2bfb2fb35290cc5d0f948874ede90273b27c489a2a5b1beab6"
+      },
+      "signup_handle_help": {
+        "source": "abd0681f1ae8f5ccf6d176259c85e46d07ef7d1ec62a01e1003be0f3d12ac9fc",
+        "translation": "abd0681f1ae8f5ccf6d176259c85e46d07ef7d1ec62a01e1003be0f3d12ac9fc"
+      },
+      "signup_hide": {
+        "source": "9d1cb1e1de5549af87a3d834c1ea1f515d198e8241ad8f326f3f28ad8d99b4e3",
+        "translation": "9d1cb1e1de5549af87a3d834c1ea1f515d198e8241ad8f326f3f28ad8d99b4e3"
+      },
+      "signup_incomplete": {
+        "source": "d5debd9d68772a46173e7c6d2672e6738cd53a88884061727a61380079ea98cb",
+        "translation": "d5debd9d68772a46173e7c6d2672e6738cd53a88884061727a61380079ea98cb"
+      },
+      "signup_invalid": {
+        "source": "694f3957730cd4fb5f5b3411c28cbfb93051cd3ca1cd114764a9c95244193c08",
+        "translation": "694f3957730cd4fb5f5b3411c28cbfb93051cd3ca1cd114764a9c95244193c08"
+      },
+      "signup_invalid_code": {
+        "source": "4f232a8cec57bb0347cf80c8b26c8514554cfa6d735d71bddaf96898b6b7f253",
+        "translation": "4f232a8cec57bb0347cf80c8b26c8514554cfa6d735d71bddaf96898b6b7f253"
+      },
+      "signup_invalid_handle": {
+        "source": "eeb13af0384dc79cfa8e317b714395e95dafd1e2cecbbde47a554a4b698e4107",
+        "translation": "eeb13af0384dc79cfa8e317b714395e95dafd1e2cecbbde47a554a4b698e4107"
+      },
+      "signup_invalid_link": {
+        "source": "165141d61a7e1237de9a5f2b90229d18dfdccf3af125569d7f39d7d19afd5eeb",
+        "translation": "165141d61a7e1237de9a5f2b90229d18dfdccf3af125569d7f39d7d19afd5eeb"
+      },
+      "signup_invalid_password": {
+        "source": "8a3dcd1180e6ff6fe1435b2d06a995732ed9fc8504e35cafb9a83b3c5d890808",
+        "translation": "8a3dcd1180e6ff6fe1435b2d06a995732ed9fc8504e35cafb9a83b3c5d890808"
+      },
+      "signup_invite": {
+        "source": "8b2536904acda2a0217952e128e0e53e5e249af3b46103f23d018d6db25aa6a4",
+        "translation": "8b2536904acda2a0217952e128e0e53e5e249af3b46103f23d018d6db25aa6a4"
+      },
+      "signup_invite_help": {
+        "source": "3415119752c294145e82051a00217c08ce58046cf3a918df26f6078cf5f13577",
+        "translation": "3415119752c294145e82051a00217c08ce58046cf3a918df26f6078cf5f13577"
+      },
+      "signup_invite_ready": {
+        "source": "a460e75fda79196d24b1dc5a4da5b885455e350d6c5367a8af5edc81f72df8df",
+        "translation": "a460e75fda79196d24b1dc5a4da5b885455e350d6c5367a8af5edc81f72df8df"
+      },
+      "signup_links_unavailable": {
+        "source": "2640ee3258d2d85aed40cbe4a102b76e48a99fb65540961e21f3c79c9c3b4fa6",
+        "translation": "2640ee3258d2d85aed40cbe4a102b76e48a99fb65540961e21f3c79c9c3b4fa6"
+      },
+      "signup_lost": {
+        "source": "f45c47f5b9cbe29f58a55b46de3b244515d820048d1efe1aac1bdb97baaeee74",
+        "translation": "f45c47f5b9cbe29f58a55b46de3b244515d820048d1efe1aac1bdb97baaeee74"
+      },
+      "signup_mismatch": {
+        "source": "146ece89e1a7b0c3660482023a2aae95768691661835e51426ce0aac76a1495f",
+        "translation": "146ece89e1a7b0c3660482023a2aae95768691661835e51426ce0aac76a1495f"
+      },
+      "signup_new": {
+        "source": "f144f1e134538ef7a9b3a1c915c7a7ec23fcc8f637b66292212d4a4feaac6076",
+        "translation": "f144f1e134538ef7a9b3a1c915c7a7ec23fcc8f637b66292212d4a4feaac6076"
+      },
+      "signup_offline": {
+        "source": "c4a233ae66b8fa42da8b1c79cb7286f19240c00c32f232d7414644cc1035d5d6",
+        "translation": "c4a233ae66b8fa42da8b1c79cb7286f19240c00c32f232d7414644cc1035d5d6"
+      },
+      "signup_other": {
+        "source": "4df27ed5ce113df27351d8f1ca62d26ec535528922e1dc735ecb8ba212a82762",
+        "translation": "4df27ed5ce113df27351d8f1ca62d26ec535528922e1dc735ecb8ba212a82762"
+      },
+      "signup_ownership": {
+        "source": "75f9a9255bba8b63bdda1afafa905f9f2cc74cf86f71559f14159dffc428d144",
+        "translation": "75f9a9255bba8b63bdda1afafa905f9f2cc74cf86f71559f14159dffc428d144"
+      },
+      "signup_password": {
+        "source": "13070005179b1c064291816d35c151bd6faafc69b6a03231164c3de84610b10e",
+        "translation": "13070005179b1c064291816d35c151bd6faafc69b6a03231164c3de84610b10e"
+      },
+      "signup_password_help": {
+        "source": "88c3c22eb2c51ec41c07e6877a7f9e62c41efe01776a1d1f72b2707aee1bd4c7",
+        "translation": "88c3c22eb2c51ec41c07e6877a7f9e62c41efe01776a1d1f72b2707aee1bd4c7"
+      },
+      "signup_policies": {
+        "source": "c8f43b805fe7fcf87094ee16a4781699a49349541315fc806c74477b6cbfda18",
+        "translation": "c8f43b805fe7fcf87094ee16a4781699a49349541315fc806c74477b6cbfda18"
+      },
+      "signup_policy_changed": {
+        "source": "c0970c1fc9fa80a4178b12cafe1fd4e006aeba42ca428aff7c0ded96f43feea2",
+        "translation": "c0970c1fc9fa80a4178b12cafe1fd4e006aeba42ca428aff7c0ded96f43feea2"
+      },
+      "signup_rate_limited": {
+        "source": "c4273b9ff730bdbeb223cd5e6842677011f41b7395f430c8eedad1a4b56864af",
+        "translation": "c4273b9ff730bdbeb223cd5e6842677011f41b7395f430c8eedad1a4b56864af"
+      },
+      "signup_read": {
+        "source": "1c721a66e453b686ac2221e216c65cf0ba675a3c5ba7bde48b8cdc4fd94a67dc",
+        "translation": "1c721a66e453b686ac2221e216c65cf0ba675a3c5ba7bde48b8cdc4fd94a67dc"
+      },
+      "signup_recovery": {
+        "source": "22870111023a643bb92f851d00c77e0c351e262899e4b912dcd7300a9d0d33f0",
+        "translation": "22870111023a643bb92f851d00c77e0c351e262899e4b912dcd7300a9d0d33f0"
+      },
+      "signup_refused": {
+        "source": "3cc1f899e741048a808a271c050b040a8d5e2c0818cfd453cfd96070705b0b6c",
+        "translation": "3cc1f899e741048a808a271c050b040a8d5e2c0818cfd453cfd96070705b0b6c"
+      },
+      "signup_repeat": {
+        "source": "f6e34d48ce32280e17d92b5dde111042e42d125985cb846196e01ccd5f7142f8",
+        "translation": "f6e34d48ce32280e17d92b5dde111042e42d125985cb846196e01ccd5f7142f8"
+      },
+      "signup_reserved": {
+        "source": "805a7507512f66f71616af7ae02aa4d679c28955c1a51f6a99a2b303b3530098",
+        "translation": "805a7507512f66f71616af7ae02aa4d679c28955c1a51f6a99a2b303b3530098"
+      },
+      "signup_sending": {
+        "source": "30341882ca27e48b6dcdf35a6120cfcc35222df79515d96def76141456cc2fdc",
+        "translation": "30341882ca27e48b6dcdf35a6120cfcc35222df79515d96def76141456cc2fdc"
+      },
+      "signup_show": {
+        "source": "c3e42353f08d2901a32a6e773eb1c1c4ef3de2f3071bdca23c47c748899b7421",
+        "translation": "c3e42353f08d2901a32a6e773eb1c1c4ef3de2f3071bdca23c47c748899b7421"
+      },
+      "signup_sign_in_as": {
+        "source": "7a0e9d054ff6c826df3bc4d7363b47c715ce0d9e70109fe8db12e33e12bc88b8",
+        "translation": "7a0e9d054ff6c826df3bc4d7363b47c715ce0d9e70109fe8db12e33e12bc88b8"
+      },
+      "signup_taken": {
+        "source": "ea8bedec678c0077716cc63d3e68825a0d245d222b50dffd5f976c2cc68ebfa7",
+        "translation": "ea8bedec678c0077716cc63d3e68825a0d245d222b50dffd5f976c2cc68ebfa7"
+      },
+      "signup_taken_maybe_yours": {
+        "source": "cde9f87e72200b5f6370d5a32c6e94ea8d3a0ea66c7a64c9d2b7287e890c7e2d",
+        "translation": "cde9f87e72200b5f6370d5a32c6e94ea8d3a0ea66c7a64c9d2b7287e890c7e2d"
+      },
+      "signup_title": {
+        "source": "481f10d7559d591b4f2471b3ab40f82730ccab12cd5549e41e4fcbc6fc558764",
+        "translation": "481f10d7559d591b4f2471b3ab40f82730ccab12cd5549e41e4fcbc6fc558764"
+      },
+      "signup_uncertain": {
+        "source": "de7b8cbc6d9b56b54d21cd24e6ea758b2176e358436a39d94202f0755c8fbb87",
+        "translation": "de7b8cbc6d9b56b54d21cd24e6ea758b2176e358436a39d94202f0755c8fbb87"
+      },
+      "signup_uncertain_help": {
+        "source": "20ee4560efdf9907dbf6ddda09ced61234be075b91bbc4bf6f058b7a831bd5e9",
+        "translation": "20ee4560efdf9907dbf6ddda09ced61234be075b91bbc4bf6f058b7a831bd5e9"
+      },
+      "signup_unfinished": {
+        "source": "fad6a5b901b751f22c488bf07ae233a392dd86a9d6cb96e08a8b6b63e0a9bf68",
+        "translation": "fad6a5b901b751f22c488bf07ae233a392dd86a9d6cb96e08a8b6b63e0a9bf68"
+      },
+      "signup_unsupported": {
+        "source": "7bf45f007c766b093d4aad3b0adb3d59fbd90a68a39c104430c2f64e032985fd",
+        "translation": "7bf45f007c766b093d4aad3b0adb3d59fbd90a68a39c104430c2f64e032985fd"
+      }
+    },
+    "es": {
+      "signup_again": {
+        "source": "787686720460c9bc255339085b2c0a65872fd26bc324c4ed8177c208f93e6de2",
+        "translation": "2462f9254c17161a2f90886936aae4472450cfd6e4c357bf408adfe1ea41970c"
+      },
+      "signup_close": {
+        "source": "d3e2480ca44bf14688d7392cfcc2640a90c49a2f9de3da31d6be35c0f7e021ec",
+        "translation": "7a7af96bf9706baf11a1200cb30c73c4538cbba276ce8d343b4fb58dbc54764a"
+      },
+      "signup_code_maybe_used": {
+        "source": "14fde165c9b43dd38f25fd1a48d0f0a501482e65618cea8d555ea5fbca379676",
+        "translation": "975c410592767b181419e3fe2ec94766c03e1668a622a00f16cdaf003dcbe90c"
+      },
+      "signup_continue": {
+        "source": "60e548b8e12110d4a48374035fdb668cc7f0a93c4ac9c27c7b22cce0b0b575ab",
+        "translation": "f149f8a532db384e42add4042eab8495678b05d87abe8ffc05d2b14502e1c3c2"
+      },
+      "signup_create": {
+        "source": "4aa98acc363e09c02e8c57df17bf1f8fb75b7159d149031505bdf3379eae5357",
+        "translation": "b2dbe97b20dfd5cb72ed1178d3f9396fb24d61556b1557c7914d75bcd453cdac"
+      },
+      "signup_created": {
+        "source": "1d8cf75995d03e057330252e442ad2c5c8ed901a547ba4547d77de98f368748e",
+        "translation": "3908bbbc5bf9ec4e88b122fd90df0d26c537bb0170dece161a091956725072f3"
+      },
+      "signup_email": {
+        "source": "dcb6c7dcd3834c952fea4e87642fe3204b5210c267b801f087e152aa534324f4",
+        "translation": "66b8d3fb08918b51b28e0d4987eced2000b3bef050f2c43dbc63f2e65d7d4369"
+      },
+      "signup_failed": {
+        "source": "fc125dd2de42d4f335afd95ede6f5aaef658466dde0b03fb87252cd01e69d7a3",
+        "translation": "140095ec75736b3f2289b1be6e04966b6c9d70aaf4ce789074b213d9e1a84109"
+      },
+      "signup_handle": {
+        "source": "bfea0955b10b76241a0099bc0926a7733ce0d3a104cd0f9f21d3ce10a4535832",
+        "translation": "a9a1a4a8db4d8c6f96ea6f7a80579ed2749df16a092769a2716891842929f546"
+      },
+      "signup_handle_full": {
+        "source": "0759512a54d3fd2bfb2fb35290cc5d0f948874ede90273b27c489a2a5b1beab6",
+        "translation": "e8d283db4014f727dc419c16166526bf31a4127e549c2fef2ad85d56f21ab2e4"
+      },
+      "signup_handle_help": {
+        "source": "abd0681f1ae8f5ccf6d176259c85e46d07ef7d1ec62a01e1003be0f3d12ac9fc",
+        "translation": "68dc6c12ec0c98b53657b00dbb855f4a7419fa0b52f08fba207323f856b0ebf8"
+      },
+      "signup_hide": {
+        "source": "9d1cb1e1de5549af87a3d834c1ea1f515d198e8241ad8f326f3f28ad8d99b4e3",
+        "translation": "4bc893010c0b13a16101576b33304aee5eb049403fd3f9c028a98f9d06f67a91"
+      },
+      "signup_incomplete": {
+        "source": "d5debd9d68772a46173e7c6d2672e6738cd53a88884061727a61380079ea98cb",
+        "translation": "b3e62158a7e699dfae784c38ee06cd5187523c99f67f183320b9a6d301613a6e"
+      },
+      "signup_invalid": {
+        "source": "694f3957730cd4fb5f5b3411c28cbfb93051cd3ca1cd114764a9c95244193c08",
+        "translation": "d15727c6c5c66cd2cf4d3c7bfb12209516a25361b28fa73e3e7ae277119360e9"
+      },
+      "signup_invalid_code": {
+        "source": "4f232a8cec57bb0347cf80c8b26c8514554cfa6d735d71bddaf96898b6b7f253",
+        "translation": "55f1a48a1abf9e691f1824c86c0a63e821f0a9d3f06d8bb1936f066173f464b4"
+      },
+      "signup_invalid_handle": {
+        "source": "eeb13af0384dc79cfa8e317b714395e95dafd1e2cecbbde47a554a4b698e4107",
+        "translation": "494d418b7aadbd3e00935a20f4ee102490b032b5a861749c715615261ee6454b"
+      },
+      "signup_invalid_link": {
+        "source": "165141d61a7e1237de9a5f2b90229d18dfdccf3af125569d7f39d7d19afd5eeb",
+        "translation": "ff6966e4d394d8ef30a34c285fd934ae90281ddbf4f1fa61b8e48e23361d437e"
+      },
+      "signup_invalid_password": {
+        "source": "8a3dcd1180e6ff6fe1435b2d06a995732ed9fc8504e35cafb9a83b3c5d890808",
+        "translation": "f496154da40260c4c164365717a9bed6cc04d989ecd1a9263745d5d212b4bf2b"
+      },
+      "signup_invite": {
+        "source": "8b2536904acda2a0217952e128e0e53e5e249af3b46103f23d018d6db25aa6a4",
+        "translation": "374d6484f0f8891f560ac5f7a1e4856164f83c9c7c2e2dd3b03aa87a1e9bfcb6"
+      },
+      "signup_invite_help": {
+        "source": "3415119752c294145e82051a00217c08ce58046cf3a918df26f6078cf5f13577",
+        "translation": "0b7b389cc22c5144c941eb5d6b926b92d57b13d2afd4e202fe8ccb2b4ad51186"
+      },
+      "signup_invite_ready": {
+        "source": "a460e75fda79196d24b1dc5a4da5b885455e350d6c5367a8af5edc81f72df8df",
+        "translation": "c2f5442532f9ef6f82b6f1066a4b9a69b7daca2a2f2753e88066818f80c27384"
+      },
+      "signup_links_unavailable": {
+        "source": "2640ee3258d2d85aed40cbe4a102b76e48a99fb65540961e21f3c79c9c3b4fa6",
+        "translation": "028f2b48de0c0d8637df57d8654f8eb024daecb7b08ab22ddf98fa64fccc0065"
+      },
+      "signup_lost": {
+        "source": "f45c47f5b9cbe29f58a55b46de3b244515d820048d1efe1aac1bdb97baaeee74",
+        "translation": "3e158fe209dcfacfc7e7d03bdca378b74b604fb9c84251382f0100dcdff6f0e6"
+      },
+      "signup_mismatch": {
+        "source": "146ece89e1a7b0c3660482023a2aae95768691661835e51426ce0aac76a1495f",
+        "translation": "5490d4645164d4f28dd4eed5b9f80cbdebdc8fbf044563f62f12c2074539f2de"
+      },
+      "signup_new": {
+        "source": "f144f1e134538ef7a9b3a1c915c7a7ec23fcc8f637b66292212d4a4feaac6076",
+        "translation": "3ca926fcc68f294f3aa439c4221ef7f556aafd6ae4d7c8845e92bfe1bcc04a3a"
+      },
+      "signup_offline": {
+        "source": "c4a233ae66b8fa42da8b1c79cb7286f19240c00c32f232d7414644cc1035d5d6",
+        "translation": "6aaf6c491b1158ec5d63dab2e4566346144e72194074deb6b612815b0acc3e07"
+      },
+      "signup_other": {
+        "source": "4df27ed5ce113df27351d8f1ca62d26ec535528922e1dc735ecb8ba212a82762",
+        "translation": "d510e8d021fc28cf7494411a973aac01113e0fcb87e5069f9d38af74640fa7c6"
+      },
+      "signup_ownership": {
+        "source": "75f9a9255bba8b63bdda1afafa905f9f2cc74cf86f71559f14159dffc428d144",
+        "translation": "e01f1177b4618fb4ea17ec0b37965e67e26448ff0ed5f6c9d761baf828114f65"
+      },
+      "signup_password": {
+        "source": "13070005179b1c064291816d35c151bd6faafc69b6a03231164c3de84610b10e",
+        "translation": "213496aeaeb1d7ea4c9be20dbbb68e3e2c8647d343d2abf8617d09f16304f518"
+      },
+      "signup_password_help": {
+        "source": "88c3c22eb2c51ec41c07e6877a7f9e62c41efe01776a1d1f72b2707aee1bd4c7",
+        "translation": "671713173012f759e9824ad89f899150d9d58a79937ad393e2632e02402d24be"
+      },
+      "signup_policies": {
+        "source": "c8f43b805fe7fcf87094ee16a4781699a49349541315fc806c74477b6cbfda18",
+        "translation": "155b1c8212bfbe8da9c7b42375bde647edcc04c1a82dd1165eef1cfb90099d6a"
+      },
+      "signup_policy_changed": {
+        "source": "c0970c1fc9fa80a4178b12cafe1fd4e006aeba42ca428aff7c0ded96f43feea2",
+        "translation": "13f91528577e17468d9b9c19ba14b840e0dcffea2587126d9c0bc1e0c9f76f04"
+      },
+      "signup_rate_limited": {
+        "source": "c4273b9ff730bdbeb223cd5e6842677011f41b7395f430c8eedad1a4b56864af",
+        "translation": "cde898ece2bf54661482987327a7eaa5cc60c122f59f6a642b9ef2898f82604a"
+      },
+      "signup_read": {
+        "source": "1c721a66e453b686ac2221e216c65cf0ba675a3c5ba7bde48b8cdc4fd94a67dc",
+        "translation": "65fafda94531d0681a4d7069132c5a2ec981d7eb02e24058f8e436f486c09d77"
+      },
+      "signup_recovery": {
+        "source": "22870111023a643bb92f851d00c77e0c351e262899e4b912dcd7300a9d0d33f0",
+        "translation": "4c63ac658120b98f05d65222c8c0cfbc62e4fbcd95301486b3a10bd9629582f6"
+      },
+      "signup_refused": {
+        "source": "3cc1f899e741048a808a271c050b040a8d5e2c0818cfd453cfd96070705b0b6c",
+        "translation": "71232b869ccaabebb3949c24436c1f9993f9a0e1ea6161a46310c2beac2f6811"
+      },
+      "signup_repeat": {
+        "source": "f6e34d48ce32280e17d92b5dde111042e42d125985cb846196e01ccd5f7142f8",
+        "translation": "9af705127b0ab2128490daa671ac7c53432bbb50ffc1bdb6f956c83da1a6d3b1"
+      },
+      "signup_reserved": {
+        "source": "805a7507512f66f71616af7ae02aa4d679c28955c1a51f6a99a2b303b3530098",
+        "translation": "a2972f7fca9c27ae1561211a3c1b3cbf827f78d4d5e3a519ca2e4853cec08602"
+      },
+      "signup_sending": {
+        "source": "30341882ca27e48b6dcdf35a6120cfcc35222df79515d96def76141456cc2fdc",
+        "translation": "dec53bbca2dbf6cd681c54de072a56aca649ed8e6567f6d0e66d6943b913ccfe"
+      },
+      "signup_show": {
+        "source": "c3e42353f08d2901a32a6e773eb1c1c4ef3de2f3071bdca23c47c748899b7421",
+        "translation": "6777dc7b1f86737fcc4671c23f5e4690bd6f76ae8d5a253f2d229c3d722a3659"
+      },
+      "signup_sign_in_as": {
+        "source": "7a0e9d054ff6c826df3bc4d7363b47c715ce0d9e70109fe8db12e33e12bc88b8",
+        "translation": "2dd6cd2012e39c4c26874a0b9c7366d68186d73bad22daabe892db347a8abd05"
+      },
+      "signup_taken": {
+        "source": "ea8bedec678c0077716cc63d3e68825a0d245d222b50dffd5f976c2cc68ebfa7",
+        "translation": "80ccca151a55c6bdb1c36f210147e4ad55891c719ca9436848ca0713afffd986"
+      },
+      "signup_taken_maybe_yours": {
+        "source": "cde9f87e72200b5f6370d5a32c6e94ea8d3a0ea66c7a64c9d2b7287e890c7e2d",
+        "translation": "9572add2cf880098168696dc4f5277635ba30fc6c0f39fa44bde543acf83a915"
+      },
+      "signup_title": {
+        "source": "481f10d7559d591b4f2471b3ab40f82730ccab12cd5549e41e4fcbc6fc558764",
+        "translation": "b6f61195346f1383df6f36518921e6892d626688ef90cb0aca07c83e2f52548d"
+      },
+      "signup_uncertain": {
+        "source": "de7b8cbc6d9b56b54d21cd24e6ea758b2176e358436a39d94202f0755c8fbb87",
+        "translation": "a9688c67fcb5e18f600364decc8dd75297dd48d4892d131fc595527a43b48ffe"
+      },
+      "signup_uncertain_help": {
+        "source": "20ee4560efdf9907dbf6ddda09ced61234be075b91bbc4bf6f058b7a831bd5e9",
+        "translation": "e5df7ab12b254537c2e45eea53faaa93ac6d882e856fc1951777c94b31790bb4"
+      },
+      "signup_unfinished": {
+        "source": "fad6a5b901b751f22c488bf07ae233a392dd86a9d6cb96e08a8b6b63e0a9bf68",
+        "translation": "b5d7cd751a39431bb67aaa4eba425215a7ae499b7246fb1a880965a8b05412ff"
+      },
+      "signup_unsupported": {
+        "source": "7bf45f007c766b093d4aad3b0adb3d59fbd90a68a39c104430c2f64e032985fd",
+        "translation": "0cd3499b8814e0828bab0b1c50aed52795fa6b29c06445fc61c8e8650b230665"
+      }
+    }
+  }
+}

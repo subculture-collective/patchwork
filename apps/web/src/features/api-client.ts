@@ -2190,6 +2190,7 @@ const parseDirectoryCategory = (
         value === 'clinic' ||
         value === 'legal-aid' ||
         value === 'hotline' ||
+        value === 'library' ||
         value === 'other'
     ) {
         return value;
@@ -3892,7 +3893,6 @@ export const createAidPostViaApi = async (
                 category: record.category,
                 status: 'open',
                 urgency: input.draft.urgency,
-                accessibilityTags: input.draft.accessibilityTags,
                 createdAt: record.createdAt,
                 updatedAt: record.updatedAt ?? record.createdAt,
                 location: {

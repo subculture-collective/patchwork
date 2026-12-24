@@ -293,13 +293,17 @@ export class SubmissionSafetyService {
         const contentHash = createHash('sha256')
             .update(stable(input.record))
             .digest('hex');
+        // A stored decision answers a repeat of the same submission only.
+        const reviewKey = `${input.idempotencyKey}:${createHash('sha256')
+            .update(stable(input))
+            .digest('hex')}`;
         const existing = await this.pool.query<ReviewRow>(
             `SELECT decision, priority, reason_codes, user_reason_code,
                     user_message, safe_preview,
                     provider_version, reviewed_at
                FROM moderation_submission_reviews
               WHERE idempotency_key = $1`,
-            [input.idempotencyKey],
+            [reviewKey],
         );
         if (existing.rows[0]) {
             return this.render(existing.rows[0]);
@@ -345,9 +349,23 @@ export class SubmissionSafetyService {
                  ) VALUES (
                     $1, $2, $3, $4, $5, $6, $7, $8, $9,
                     $10::jsonb, $11, $12, $13::jsonb, $14, $15
-                 )`,
+                 )
+                 ON CONFLICT (subject_uri, content_hash) DO UPDATE SET
+                    idempotency_key = EXCLUDED.idempotency_key,
+                    actor_did = EXCLUDED.actor_did,
+                    submission_type = EXCLUDED.submission_type,
+                    operation = EXCLUDED.operation,
+                    provider_version = EXCLUDED.provider_version,
+                    decision = EXCLUDED.decision,
+                    priority = EXCLUDED.priority,
+                    reason_codes = EXCLUDED.reason_codes,
+                    user_reason_code = EXCLUDED.user_reason_code,
+                    user_message = EXCLUDED.user_message,
+                    safe_preview = EXCLUDED.safe_preview,
+                    reviewed_at = EXCLUDED.reviewed_at,
+                    retention_until = EXCLUDED.retention_until`,
                 [
-                    input.idempotencyKey,
+                    reviewKey,
                     input.actorDid,
                     input.subjectUri,
                     input.submissionType,
