@@ -185,9 +185,12 @@ const handler = createExactLocationSignalHandler({
         consent: async (from: string, body: any) => decorate(from, body.connectionId, await service.consent(from, body)),
         state: async (from: string, id: string, after: number) => decorate(from, id, await service.state(from, id, after)),
         signal: async (from: string, body: any) => {
-            const result = await service.signal(from, body);
             const scenario = scenarios.get(body.connectionId)!;
             const who = from === did(actorOf(scenario, 'web')) ? 'web' : 'native';
+            const result = await service.signal(from, body).catch(error => {
+                console.log(`REFUSED ${scenario.name}: ${who} ${body.kind} ${body.payload?.type ?? ''} ${error.code ?? error.message}; before: ${scenario.signals.map(line => line.slice(0, 40)).join(' / ')}`);
+                throw error;
+            });
             scenario.signals.push(`${who} ${describe(body)}`);
             return result;
         },
@@ -209,6 +212,11 @@ const decorate = (from: string, id: string, state: any) => {
 
 createServer((request, response) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
+    if (url.pathname === '/location/signal') {
+        const started = Date.now();
+        const from = String(request.headers['x-spike-actor']).split(':')[0];
+        response.on('close', () => console.log(`signal from ${from} port ${request.socket.remotePort} at ${started}: ${response.statusCode}, finished=${response.writableFinished}, ${Date.now() - started} ms`));
+    }
     if (handler(request, response, url)) return;
     void (async () => {
         const body = await readBody(request);

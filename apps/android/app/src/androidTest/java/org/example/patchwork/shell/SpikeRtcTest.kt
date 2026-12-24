@@ -39,6 +39,8 @@ class SpikeRtcTest {
     @Test fun d_relayNativeOffers() = exchange("relay only, native offers", "answerer", "relay")
     @Test fun e_firefoxRelay() = exchange("relay only, Firefox offers", "offerer", "relay", "firefox")
 
+    @Test fun e_firefoxRelayAgain() = exchange("relay only, Firefox offers, second time", "offerer", "relay", "firefox")
+
     @Test fun f_webRefusesWrongProof() = refusedByWeb("web refuses wrong native proof") { it.sendAuth("not-the-proof") }
     @Test fun g_webRefusesBinaryProof() = refusedByWeb("web refuses proof sent as binary") { it.sendAuth(it.proof, binary = true) }
     @Test fun h_webRefusesLocationFirst() = refusedByWeb("web refuses location before proof") { it.sendLocation() }
@@ -301,8 +303,8 @@ class SpikeRtcTest {
             PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions
                 .builder(InstrumentationRegistry.getInstrumentation().targetContext.applicationContext)
                 .createInitializationOptions())
-            // The monitor reads network state, which needs a permission this app does not hold.
-            val monitor = InstrumentationRegistry.getArguments().getString("networkMonitor") == "on"
+            // The monitor needs ACCESS_NETWORK_STATE, which src/debug adds for this spike.
+            val monitor = InstrumentationRegistry.getArguments().getString("networkMonitor") != "off"
             PeerConnectionFactory.builder()
                 .setOptions(PeerConnectionFactory.Options().apply { disableNetworkMonitor = !monitor })
                 .createPeerConnectionFactory()
