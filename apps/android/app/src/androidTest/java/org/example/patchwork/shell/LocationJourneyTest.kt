@@ -1,10 +1,16 @@
 package org.example.patchwork.shell
 
+import android.Manifest
 import android.content.res.Configuration
 import android.os.LocaleList
 import android.os.Process
+import android.os.SystemClock
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -21,6 +27,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.test.platform.app.InstrumentationRegistry
 import java.util.concurrent.CopyOnWriteArrayList
@@ -98,7 +105,34 @@ class LocationJourneyTest {
         override fun close() { closed = true }
     }
     private val peers = CopyOnWriteArrayList<StandIn>()
-    private val model = LocationViewModel({ _, _, events -> StandIn(events).also { peers += it } }) { LocationApi(member.api, it) }
+
+    /** Stands in for the phone's position. Used on the main thread only. */
+    private class Positions : PositionSource {
+        var allowed = Precision.EXACT
+        var listening = 0
+        val listeners = mutableListOf<(Position) -> Unit>()
+        override fun allowed() = allowed
+        override fun listen(found: (Position) -> Unit, off: () -> Unit): () -> Unit {
+            listeners += found
+            listening++
+            return { listening-- }
+        }
+        /** In the open sea. Also reaches listeners that were taken away, as a late answer would. */
+        fun find() {
+            val now = SystemClock.elapsedRealtime()
+            listeners.toList().forEach { it(Position(12.3456789, -98.7654321, 8.2f, now, 1_798_113_600_000)) }
+        }
+    }
+    private val positions = Positions()
+    private val model = LocationViewModel({ _, _, events -> StandIn(events).also { peers += it } }, positions) {
+        LocationApi(member.api, it)
+    }
+    private fun locations() = peers.single().said.map(::JSONObject).filter { it.getString("kind") == "location" }
+    /** A position is only sent when it is younger than the press, so the phone finds one a moment later. */
+    private fun find() = await {
+        compose.runOnUiThread { positions.find() }
+        locations().isNotEmpty()
+    }
 
     @After fun stop() {
         compose.runOnUiThread {
@@ -126,7 +160,7 @@ class LocationJourneyTest {
             opened()
             said(JSONObject().put("kind", "auth").put("proof", peerProof).toString())
         }
-        awaitTag("location.notYours")
+        awaitTag("location.share")
     }
 
     @Test fun withoutARelayTheScreenSaysSoAndNothingConnects() {
@@ -161,7 +195,7 @@ class LocationJourneyTest {
         assertFalse(secure)
     }
 
-    @Test fun aMadeUpSessionRunsUntilStopAndLeavesNothingBehind() {
+    @Test fun sendingStartsByItsOwnPressAndStopLeavesNothingBehind() {
         compose.runOnUiThread { model.open(LocationTarget(connection, "@helper.example.test")) }
         // Asking Android itself to save would count as leaving the app, which ends the session.
         val saving = SaveableStateRegistry(null) { true }
@@ -174,29 +208,80 @@ class LocationJourneyTest {
         confirm()
         await { changes("signal").size == 2 }
         assertEquals(ownProof, JSONObject(peers.single().said.single()).getString("proof"))
-        click("location.try")
-        compose.runOnIdle { assertEquals("location", JSONObject(peers.single().said.last()).getString("kind")) }
+        // Agreeing to the connection sends nothing, and the screen says beforehand what the button does and for whom.
+        node("location.about").assertTextContains("@helper.example.test", substring = true)
+        compose.runOnIdle { assertEquals(0, positions.listeners.size) }
+        click("location.share")
+        awaitText(text(R.string.location_looking))
+        find()
+        assertEquals(setOf("kind", "latitude", "longitude", "capturedAt"), locations().single().keys().asSequence().toSet())
+        assertEquals(12.3456789, locations().single().getDouble("latitude"), 0.0)
+        awaitTag("location.sent")
+        node("location.stopSharing").assertExists()
         onPeer { said("""{"kind":"location","latitude":1.25,"longitude":-31.5,"capturedAt":"2026-12-24T12:00:00.000Z"}""") }
         awaitTag("location.received")
 
         // While everything is held: not in what Android would save, and not in a file.
         val session = fixture("location-session-relay").getJSONObject("session").getString("id")
-        val secrets = listOf("canary", session, "-31.5")
+        val secrets = listOf("canary", session, "12.34567", "98.76543", "-31.5")
         val kept = compose.runOnIdle { saving.performSave() }.toString()
         for (secret in secrets) assertFalse("$secret in the saved state", secret in kept)
         instrumentation.targetContext.dataDir.walk().filter { it.isFile && it.canRead() }.forEach { file ->
             val content = file.readBytes().toString(Charsets.ISO_8859_1)
-            for (secret in secrets.take(2)) assertFalse("$secret in ${file.name}", secret in content)
+            for (secret in secrets.take(4)) assertFalse("$secret in ${file.name}", secret in content)
         }
 
         click("location.stop")
         awaitText(text(R.string.location_ended_stopped))
         node("location.received").assertDoesNotExist()
         node("location.left").assertDoesNotExist()
+        node("location.sent").assertDoesNotExist()
+        compose.runOnIdle {
+            assertEquals(0, positions.listening)
+            positions.find()
+            assertEquals(1, locations().size)
+        }
         assertTrue(peers.single().closed)
         await { changes("revoke").size == 1 }
         assertEquals(connection, changes("revoke").single().getString("connectionId"))
         assertEquals(1, changes("consent").size)
+    }
+
+    @Test fun theApproximatePermissionSendsNothingAndSaysWhy() {
+        positions.allowed = Precision.NONE
+        val asked = CopyOnWriteArrayList<List<String>>()
+        // The phone's question, answered with "approximate".
+        val phone = object : ActivityResultRegistryOwner {
+            override val activityResultRegistry = object : ActivityResultRegistry() {
+                override fun <I, O> onLaunch(requestCode: Int, contract: ActivityResultContract<I, O>, input: I, options: ActivityOptionsCompat?) {
+                    asked += (input as Array<*>).map { it.toString() }
+                    positions.allowed = Precision.APPROXIMATE
+                    dispatchResult(requestCode, mapOf(Manifest.permission.ACCESS_COARSE_LOCATION to true,
+                        Manifest.permission.ACCESS_FINE_LOCATION to false))
+                }
+            }
+        }
+        compose.runOnUiThread { model.open(LocationTarget(connection, "@helper.example.test")) }
+        compose.setContent {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides phone) {
+                MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) { LocationScreen(model) } }
+            }
+        }
+        click("location.start")
+        confirm()
+        // Neither opening the screen nor the confirmed connection asks.
+        assertTrue(asked.isEmpty())
+        click("location.share")
+        awaitText(text(R.string.location_trouble_approximate))
+        assertEquals(listOf(listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)), asked)
+        node("location.settings").assertExists()
+        node("location.share").assertExists()
+        node("location.stop").assertExists()
+        compose.runOnIdle {
+            assertTrue(positions.listeners.isEmpty())
+            assertTrue(locations().isEmpty())
+            assertFalse(peers.single().closed)
+        }
     }
 
     @Test fun goingToTheBackgroundEndsItAndComingBackStartsNothing() {
@@ -209,7 +294,9 @@ class LocationJourneyTest {
         compose.runOnUiThread { model.open(LocationTarget(connection, "@helper.example.test")) }
         compose.setContent {
             CompositionLocalProvider(LocalContext provides spanish, LocalConfiguration provides configuration,
-                LocalDensity provides Density(LocalDensity.current.density, 2f)) {
+                LocalDensity provides Density(LocalDensity.current.density, 2f),
+                // The translated context hides the activity that asks for the permission.
+                LocalActivityResultRegistryOwner provides compose.activity) {
                 MaterialTheme {
                     Box(Modifier.width(320.dp).fillMaxHeight()) {
                         Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) { LocationScreen(model) }
@@ -219,11 +306,21 @@ class LocationJourneyTest {
         }
         node("location.start").performScrollTo().assertIsDisplayed().performClick()
         confirm()
-        for (tag in listOf("location.back", "location.stop", "location.left", "location.try"))
+        for (tag in listOf("location.back", "location.stop", "location.left", "location.share"))
             node(tag).performScrollTo().assertIsDisplayed()
+        click("location.share")
+        awaitTag("location.stopSharing")
+        find()
+        awaitTag("location.sent")
+        compose.runOnIdle { assertEquals(1, positions.listening) }
 
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         assertTrue(peers.single().closed)
+        instrumentation.runOnMainSync {
+            assertEquals(0, positions.listening)
+            positions.find()
+        }
+        assertEquals(1, locations().size)
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         awaitText(spanish.getString(R.string.location_ended_left))
         node("location.start").performScrollTo().assertIsDisplayed()
@@ -231,6 +328,8 @@ class LocationJourneyTest {
         compose.runOnIdle {
             assertEquals(1, changes("consent").size)
             assertEquals(1, peers.size)
+            assertEquals(1, positions.listeners.size)
+            assertEquals(0, positions.listening)
         }
     }
 

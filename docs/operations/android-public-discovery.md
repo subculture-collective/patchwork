@@ -67,8 +67,9 @@ and county is rejected.
 
 ## The phone's position
 
-The app declares `ACCESS_COARSE_LOCATION` only, and Android asks for it after the
-person presses "Use my location". It reads the platform `LocationManager` once
+Search asks for `ACCESS_COARSE_LOCATION` only, after the person presses "Use my
+location". The app also declares `ACCESS_FINE_LOCATION`, which only exact-location
+sharing asks for (see `apps/android/README.md`). Search reads the platform `LocationManager` once
 (a fix up to five minutes old, or a new one within 15 seconds), rounds it to two
 decimals and holds it in the view model only. A search by position skips the
 cache for reading and writing, because the request address contains the

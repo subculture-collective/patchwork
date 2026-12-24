@@ -87,7 +87,10 @@ const androidForbidden = {
     store: /\b(\w*SharedPreferences|\w*DataStore\w*|SQLite\w*|RoomDatabase|ContentValues|ProtectedFile|Keystore\w*|File|\w+OutputStream|\w*[wW]riter|openFileOutput|(write|append)(Text|Bytes)|\w*(cache|files|data)Dir|\w*FilesDir)\b/,
     save:
         /\b(rememberSaveable|SavedState\w*|Bundle|Parcel\w*)\b/,
-    'pass on': /\b(Intent|\w*Clipboard\w*|Notification\w*|WorkManager)\b/,
+    'pass on':
+        /\b(Intent|PendingIntent|Uri|\w*UriHandler|openUri|startActivity\w*|ACTION_\w+|\w*Clipboard\w*|SelectionContainer|Notification\w*|WorkManager)\b/,
+    // Only a position taken after the person's press may be sent.
+    'mix old positions into': /\b(getLastKnownLocation|getCurrentLocation)\b/,
 };
 const withoutComments = source =>
     source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
@@ -125,6 +128,41 @@ for (const path of androidFiles) {
     ) {
         findings.push(`${path} uses the exact-location package`);
     }
+    // Search and travel ask for the approximate position only.
+    if (
+        /\bACCESS_FINE_LOCATION\b/.test(source) &&
+        !androidLocationFiles.includes(path)
+    ) {
+        findings.push(`${path} uses the precise-location permission`);
+    }
+}
+// The location screen may open the phone's settings for this app. The Intent for
+// that lives outside the package, in a function that takes nothing, so the
+// package itself still cannot make one.
+const androidSettings = join(androidRoot, 'ui/AppSettings.kt');
+const settingsSource = withoutComments(read(androidSettings));
+if (
+    (settingsSource.match(/\bfun\b/g) ?? []).length !== 1 ||
+    !/\bfun Activity\.openAppSettings\(\)/.test(settingsSource) ||
+    (settingsSource.match(/\bIntent\(/g) ?? []).length !== 1 ||
+    !settingsSource.includes(
+        'Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))',
+    ) ||
+    /\b(putExtra\w*|\w*[eE]xtras?|clipData|ClipData)\b/.test(settingsSource)
+) {
+    findings.push(
+        `${androidSettings} may only open this app's settings page, with the package name and nothing else`,
+    );
+}
+const androidManifest = read('apps/android/app/src/main/AndroidManifest.xml');
+const manifestMatch =
+    /ACCESS_BACKGROUND_LOCATION|FOREGROUND_SERVICE_LOCATION|foregroundServiceType="[^"]*location/.exec(
+        androidManifest,
+    );
+if (manifestMatch) {
+    findings.push(
+        `the Android app could read the position in the background: ${manifestMatch[0]}`,
+    );
 }
 if (
     !/iceTransportsType\s*=\s*PeerConnection\.IceTransportsType\.RELAY\b/.test(

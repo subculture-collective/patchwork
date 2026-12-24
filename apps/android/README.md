@@ -163,17 +163,17 @@ a later read says whether it arrived. Drafts are in memory only.
 ## Exact-location sharing
 
 `location/` opens and ends the connection for sharing an exact location, by
-[ADR-0007](../../docs/architecture/adr/0007-native-webrtc-and-relay.md). It is
-reached from an active connection in the inbox.
+[ADR-0007](../../docs/architecture/adr/0007-native-webrtc-and-relay.md), and sends the
+phone's position over it. It is reached from an active connection in the inbox.
 
 It is not usable yet. No environment has a relay, so the server refuses every start
-and the screen says that sharing is not available. The app also cannot read or send
-the phone's position (#289). Debug and staging builds have a button that sends a
-made-up one; the public build does not.
+and the screen says that sharing is not available.
 
 | File | What it does |
 | --- | --- |
 | `LocationAttempt.kt` | The rules for one attempt, without WebRTC or Android |
+| `PositionSharing.kt` | The rules for sending the person's own position, with their limits |
+| `PhonePositions.kt` | The phone's position, from Android's own `LocationManager` |
 | `LocationApi.kt` | The four calls to the server |
 | `WebRtcPeer.kt` | The only file that knows the WebRTC library |
 | `LocationPanel.kt`, `LocationViewModel.kt` | The screen |
@@ -192,8 +192,29 @@ made-up one; the public build does not.
   ([#599](https://github.com/subculture-collective/patchwork/issues/599)). Full addresses, session
   descriptions and messages must not appear there; `LocationJourneyTest` checks it.
 
-`LocationAttemptTest` covers the rules with a clock set by hand. `LocationJourneyTest`
-covers the screen, and connects two real peers inside one process without a relay.
+Sending the person's own position:
+
+- It starts with its own press on the confirmed connection, and only that press asks for
+  the precise permission. Search and travel ask for the approximate one. There is no
+  background permission, service or notification.
+- With the approximate permission or none, nothing is sent and the screen says why. The
+  permission is checked again for every position and every second.
+- A position is sent when it was taken after the press, is at most 10 seconds old by the
+  phone's monotonic clock, and is accurate to 50 metres or better. The other person is not
+  told the accuracy, because the message has no field for it.
+- At most one position every 10 seconds goes out, and at most 30 on one connection. After
+  60 seconds without a good one, the phone stops looking. The connection stays open.
+- Whether the connection may still carry a position is checked when it is sent. Whatever
+  ends the attempt first takes the listener away from the phone.
+- The app does not keep the person's own position, only when the last one was sent and how
+  accurate it was. The other person's is marked as old after a minute.
+- The button that opens the phone's settings calls `ui/AppSettings.kt`, which takes no
+  argument, so this package still has no `Intent`. Going to the settings ends the sharing.
+
+`LocationAttemptTest` and `PositionSharingTest` cover the rules with a clock and a
+position set by hand. `LocationJourneyTest` covers the screen, and connects two real peers
+inside one process without a relay. `PhonePositionsTest` checks on the emulator's location
+service that the listener is really taken away.
 No test uses a relay, two phones or two networks.
 
 ## Account export and closure
