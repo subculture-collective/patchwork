@@ -4,7 +4,7 @@ SwiftUI phone shell for #249, iOS deployment target 17.0. Home, Browse, Account 
 Settings use native tabs, lists and navigation, system text sizes and light/dark
 colors. All copy is in one string catalog in English and Spanish, and Settings
 has the language choice; see [iOS localization](../../docs/localization/ios.md).
-The Account tab signs people in; see
+The Account tab creates accounts and signs people in; see
 [iOS sign-in](../../docs/operations/ios-native-auth.md). No member change is
 simulated by this shell.
 
@@ -227,7 +227,8 @@ tests on a Mac, see
   check the session, and the Account tab then says what happened.
 - Anything a feature stores for one account must be deleted on sign-out and when
   another account signs in. `NativeAuth` tells its `AccountData` when. Today that is
-  the draft below, in a `ProtectedFile`.
+  the draft below, in a `ProtectedFile`. The handle of an account created here is
+  kept until its first sign-in.
 
 ## Requests and offers
 

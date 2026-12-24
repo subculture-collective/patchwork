@@ -8,6 +8,7 @@ enum MemberPage: Hashable {
 struct AccountView: View {
     @Binding var path: NavigationPath
     @Environment(NativeAuth.self) private var auth
+    @State private var signup = Signup(api: SignupAPI(baseURL: AppConfiguration.current.apiBaseURL))
 
     var body: some View {
         // Member screens are open only while this person's session is ready.
@@ -40,7 +41,7 @@ struct AccountView: View {
                             .accessibilityIdentifier("preferences.open")
                     }
                 }
-                AuthSections()
+                AuthSections(signup: signup)
                 // Signed-in members find this with their reports.
                 if member == nil {
                     Section {
@@ -53,6 +54,11 @@ struct AccountView: View {
             .navigationDestination(for: MemberPage.self) { page in
                 destination(page, member)
             }
+            .navigationDestination(isPresented: $signup.isOpen) { SignupView(signup: signup) }
+        }
+        .onChange(of: auth.state.phase, initial: true) { _, phase in
+            // Someone has a session, so no account waits for its first sign-in.
+            if [.consent, .ready, .unavailable].contains(phase) { signup.close() }
         }
         // A sign-out, an ended session or another person closes every member screen and what it held.
         .id(member.map(ObjectIdentifier.init))

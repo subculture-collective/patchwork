@@ -20,6 +20,37 @@ The scheme is not registered in `Info.plist`. `ASWebAuthenticationSession` gives
 the answer only to the session that asked, so another app can neither receive nor
 send it.
 
+## Creating an account
+
+The Account tab offers this to a signed-out person (#304). The form sends one
+`POST /auth/signup`, as [the wire contract](../../packages/mobile-contracts/README.md)
+describes, and the account then goes through the same sign-in and policies as any
+other. The app never makes an identity of its own.
+
+| After the form is sent | What the app does |
+| --- | --- |
+| The account was created | Starts the sign-in with its handle. Until someone signs in, the Account tab says that the account exists and offers only to sign in or to use another account |
+| The server refused | Says why, on the form. Unknown codes get a general message |
+| No usable answer after sending | Says that the account may or may not exist. Nothing is sent again by itself. The person can sign in with the handle, or fill in the password again and retry |
+
+The password is in a secure field and is never shown, logged or stored. The app
+drops it when the form is sent, when the form closes and when the app goes to the
+background. An invitation is as private, but stays on the form for a correction
+until the form closes. An opaque cover hides the form from the app switcher.
+
+What iOS leaves open:
+
+- Swift cannot overwrite the memory of a text it has let go of, so a copy can
+  remain in the app's own memory until iOS uses that memory again.
+- Ordinary fields have no switch against learning. The app turns correction and
+  capitals off, which also turns suggestions off. Another company's keyboard sees
+  the handle, email and invitation. iOS never uses such a keyboard for a secure field.
+- The password fields are marked as a new password. iOS suggests a strong password,
+  and offers to save it, only for an app linked to its website (Associated Domains),
+  which is not set up. A person can still save it in a password manager.
+- If iOS ends the app while the answer is under way, nothing remembers the handle.
+  Creating the account again then says that the handle is taken.
+
 ## The provider's page
 
 `WebSignInBrowser` uses a private (ephemeral) browser session. With a shared one,
@@ -41,6 +72,7 @@ page in the sheet. The app then sees only that the person closed it.
 | Session token, its end time and the API address | Keychain, one generic password item | `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`, not synchronized with iCloud |
 | A flag that a session is stored | `UserDefaults` | None. It holds no account data |
 | One draft of a request or offer | A file of its own, see [the app's README](../../apps/ios/README.md#drafts-of-requests-and-offers) | Unreadable while the phone is locked, and not in backups |
+| The handle of a created account, until its first sign-in or "Use a different account" | `UserDefaults` | None. A handle is public |
 
 Keychain items survive deleting an app, and `UserDefaults` does not. Without the
 flag, the app deletes the item instead of using it, so a reinstalled app starts
@@ -108,6 +140,10 @@ later request.
 - `Tests/MemberAPITests.swift` covers the shared client for member screens.
 - `PatchworkUITests/AuthJourneyTests.swift` signs in on a simulator through the
   real sign-in sheet, Keychain and HTTP stack, against a server inside the test.
+- `Tests/SignupTests.swift` covers the account form, its request and every answer
+  with the shared signup fixtures. `PatchworkUITests/SignupJourneyTests.swift`
+  creates an account on a simulator, interrupts the sign-in and the answer, and
+  looks for the password in the app's files, on the screen and in every request.
 - `services/api/src/native-auth-wire-contracts.test.ts` binds the shared fixtures
   to the server's own services.
 
