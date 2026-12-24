@@ -4670,6 +4670,1170 @@
         }
       }
     },
+    "inbox.acceptedOn %@" : {
+      "comment" : "When the offer was accepted. The value is a date and time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepted %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptada %1$@"
+          }
+        }
+      }
+    },
+    "inbox.activity" : {
+      "comment" : "Heading over the recent activity.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actividad"
+          }
+        }
+      }
+    },
+    "inbox.cancel" : {
+      "comment" : "Button that cancels a connection, and the answer yes to the question about it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel connection"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar conexión"
+          }
+        }
+      }
+    },
+    "inbox.cancelExplained" : {
+      "comment" : "What cancelling does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This ends the arrangement for both of you. You cannot undo this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto termina el acuerdo para las dos partes. No puedes deshacerlo."
+          }
+        }
+      }
+    },
+    "inbox.cancelQuestion" : {
+      "comment" : "Asked before a connection is cancelled.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel this connection?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cancelar esta conexión?"
+          }
+        }
+      }
+    },
+    "inbox.cancelled" : {
+      "comment" : "The server confirmed the cancellation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection is cancelled."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conexión está cancelada."
+          }
+        }
+      }
+    },
+    "inbox.complete" : {
+      "comment" : "Button that marks the handoff done, and the answer yes to the question about it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete handoff"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completar entrega"
+          }
+        }
+      }
+    },
+    "inbox.completeExplained" : {
+      "comment" : "What completing does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This marks it completed for both of you. You cannot undo this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto la marca como completada para las dos partes. No puedes deshacerlo."
+          }
+        }
+      }
+    },
+    "inbox.completeQuestion" : {
+      "comment" : "Asked before a connection is completed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is the handoff done?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ya se hizo la entrega?"
+          }
+        }
+      }
+    },
+    "inbox.completed" : {
+      "comment" : "The server confirmed the completion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The handoff is completed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La entrega está completada."
+          }
+        }
+      }
+    },
+    "inbox.completedOn %@" : {
+      "comment" : "When the connection was completed. The value is a date and time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completada %1$@"
+          }
+        }
+      }
+    },
+    "inbox.connected %@" : {
+      "comment" : "The other person in a connection, by handle or account identifier.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected with %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectado con %1$@"
+          }
+        }
+      }
+    },
+    "inbox.connection" : {
+      "comment" : "Title of the screen for one accepted connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conexión"
+          }
+        }
+      }
+    },
+    "inbox.connections" : {
+      "comment" : "Heading over the accepted connections.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connections"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conexiones"
+          }
+        }
+      }
+    },
+    "inbox.goBack" : {
+      "comment" : "Answer that leaves the connection as it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go back"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver"
+          }
+        }
+      }
+    },
+    "inbox.gone" : {
+      "comment" : "The connection is not among this person's connections.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This connection is not available to you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta conexión no está disponible para ti."
+          }
+        }
+      }
+    },
+    "inbox.limit %lld" : {
+      "comment" : "The list is cut at this many entries.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the newest %1$lld items are shown."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se muestran los %1$lld elementos más recientes."
+          }
+        }
+      }
+    },
+    "inbox.loading" : {
+      "comment" : "Spoken and shown while the inbox is read or changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando…"
+          }
+        }
+      }
+    },
+    "inbox.markRead" : {
+      "comment" : "Button that marks one entry as read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como leído"
+          }
+        }
+      }
+    },
+    "inbox.markReadFor %@" : {
+      "comment" : "Spoken name of the mark read button. The value is the entry's title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark %1$@ as read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como leído: %1$@"
+          }
+        }
+      }
+    },
+    "inbox.markedRead" : {
+      "comment" : "The server confirmed it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked as read."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcado como leído."
+          }
+        }
+      }
+    },
+    "inbox.new" : {
+      "comment" : "Marks an entry that has not been marked as read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unread"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin leer"
+          }
+        }
+      }
+    },
+    "inbox.noActivity" : {
+      "comment" : "There is no activity.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No activity items."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay elementos de actividad."
+          }
+        }
+      }
+    },
+    "inbox.noConnections" : {
+      "comment" : "There are no accepted connections yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepted offers will appear here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las ofertas aceptadas aparecerán aquí."
+          }
+        }
+      }
+    },
+    "inbox.noUnread" : {
+      "comment" : "There is nothing unread.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No unread items."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay elementos sin leer."
+          }
+        }
+      }
+    },
+    "inbox.notHere" : {
+      "comment" : "On an active connection: what the app cannot do yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages, meeting times and exact locations are not in this app yet. Use the Patchwork website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes, los horarios de encuentro y las ubicaciones exactas todavía no están en esta aplicación. Usa el sitio web de Patchwork."
+          }
+        }
+      }
+    },
+    "inbox.onWebsite" : {
+      "comment" : "The entry leads somewhere the app does not have.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app cannot show this yet. Use the Patchwork website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta aplicación todavía no puede mostrar esto. Usa el sitio web de Patchwork."
+          }
+        }
+      }
+    },
+    "inbox.openConnection" : {
+      "comment" : "Button from an entry to its connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open connection"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir conexión"
+          }
+        }
+      }
+    },
+    "inbox.openGroups" : {
+      "comment" : "Button from an entry to the person's groups.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open groups"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir grupos"
+          }
+        }
+      }
+    },
+    "inbox.openOrganizations" : {
+      "comment" : "Button from an entry to the person's organizations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open organizations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir organizaciones"
+          }
+        }
+      }
+    },
+    "inbox.openPost" : {
+      "comment" : "Button from an entry or a connection to its post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open post"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir publicación"
+          }
+        }
+      }
+    },
+    "inbox.outcomeNotHere" : {
+      "comment" : "On a completed connection: recording how it went is not in the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app cannot record how it went yet. Use the Patchwork website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta aplicación todavía no puede registrar cómo fue. Usa el sitio web de Patchwork."
+          }
+        }
+      }
+    },
+    "inbox.paused" : {
+      "comment" : "The screen read by itself for a while and then stopped.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This screen stopped updating by itself after 10 minutes. Press Refresh to start again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta pantalla dejó de actualizarse sola después de 10 minutos. Pulsa Actualizar para empezar de nuevo."
+          }
+        }
+      }
+    },
+    "inbox.refresh" : {
+      "comment" : "Button that reads the inbox again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar"
+          }
+        }
+      }
+    },
+    "inbox.refusedEntry" : {
+      "comment" : "The entry was not found when it was marked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This item is no longer in your inbox."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este elemento ya no está en tu bandeja."
+          }
+        }
+      }
+    },
+    "inbox.refusedExpired" : {
+      "comment" : "The connection had expired.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was changed. This connection expired."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se cambió nada. Esta conexión venció."
+          }
+        }
+      }
+    },
+    "inbox.refusedNotActive" : {
+      "comment" : "The connection had already ended.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was changed. This connection is no longer active."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se cambió nada. Esta conexión ya no está activa."
+          }
+        }
+      }
+    },
+    "inbox.statusActive" : {
+      "comment" : "Status of a connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa"
+          }
+        }
+      }
+    },
+    "inbox.statusCancelled" : {
+      "comment" : "Status of a connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelled"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelada"
+          }
+        }
+      }
+    },
+    "inbox.statusCompleted" : {
+      "comment" : "Status of a connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completada"
+          }
+        }
+      }
+    },
+    "inbox.statusExpired" : {
+      "comment" : "Status of a connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vencida"
+          }
+        }
+      }
+    },
+    "inbox.title" : {
+      "comment" : "Title of the screen with the person's accepted connections and recent activity, and the button that opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inbox"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bandeja"
+          }
+        }
+      }
+    },
+    "inbox.typeAssignment" : {
+      "comment" : "Kind of an activity entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assignment"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asignación"
+          }
+        }
+      }
+    },
+    "inbox.typeChat" : {
+      "comment" : "Kind of an activity entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensaje"
+          }
+        }
+      }
+    },
+    "inbox.typeExpiry" : {
+      "comment" : "Kind of an activity entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expiry"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vencimiento"
+          }
+        }
+      }
+    },
+    "inbox.typeGroup" : {
+      "comment" : "Kind of an activity entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grupo"
+          }
+        }
+      }
+    },
+    "inbox.typeModeration" : {
+      "comment" : "Kind of an activity entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderación"
+          }
+        }
+      }
+    },
+    "inbox.typeNotification" : {
+      "comment" : "Kind of an activity entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notice"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviso"
+          }
+        }
+      }
+    },
+    "inbox.typeOffer" : {
+      "comment" : "Kind of an activity entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oferta"
+          }
+        }
+      }
+    },
+    "inbox.typeOther" : {
+      "comment" : "Kind of an activity entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novedad"
+          }
+        }
+      }
+    },
+    "inbox.typeOutcome" : {
+      "comment" : "Kind of an activity entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outcome"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resultado"
+          }
+        }
+      }
+    },
+    "inbox.typeRequest" : {
+      "comment" : "Kind of an activity entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitud"
+          }
+        }
+      }
+    },
+    "inbox.typeScheduling" : {
+      "comment" : "Kind of an activity entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheduling"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programación"
+          }
+        }
+      }
+    },
+    "inbox.typeVerification" : {
+      "comment" : "Kind of an activity entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verification"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificación"
+          }
+        }
+      }
+    },
+    "inbox.unknown" : {
+      "comment" : "The server sent a connection status this version does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app cannot change this connection. Update the app or use the website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la aplicación no puede cambiar esta conexión. Actualiza la aplicación o usa el sitio web."
+          }
+        }
+      }
+    },
+    "inbox.unreadCount %lld" : {
+      "comment" : "How many of the entries shown are unread.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld unread item."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld unread items."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld de elementos sin leer."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld elemento sin leer."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld elementos sin leer."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inbox.unreadOnly" : {
+      "comment" : "Switch that leaves only unread entries.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show unread only"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar solo no leídos"
+          }
+        }
+      }
+    },
+    "inbox.youAnswered" : {
+      "comment" : "This person answered someone else's post, of a kind this version does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You answered this post"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respondiste a esta publicación"
+          }
+        }
+      }
+    },
+    "inbox.youAsked" : {
+      "comment" : "This person answered someone else's offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You asked for something offered"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pediste algo ofrecido"
+          }
+        }
+      }
+    },
+    "inbox.youOffered" : {
+      "comment" : "This person answered someone else's request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You offered to help"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ofreciste ayuda"
+          }
+        }
+      }
+    },
+    "inbox.yourOffer" : {
+      "comment" : "This person offered something with this post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your offer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu oferta"
+          }
+        }
+      }
+    },
+    "inbox.yourPost" : {
+      "comment" : "This person wrote the post, of a kind this version does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your post"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu publicación"
+          }
+        }
+      }
+    },
+    "inbox.yourRequest" : {
+      "comment" : "This person asked for help with this post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu solicitud"
+          }
+        }
+      }
+    },
     "listing.approximate" : {
       "comment" : "When the server sends no address to go to.",
       "extractionState" : "manual",
@@ -5883,13 +7047,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next, write to each other and agree on a time and place. This app cannot do that yet. Open Messages on the Patchwork website."
+            "value" : "Next, write to each other and agree on a time and place. This app cannot do that yet. Open Messages on the Patchwork website. When the handoff is done, or to cancel, open your Inbox under Account."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ahora escríbanse y acuerden una hora y un lugar. Esta aplicación todavía no puede hacerlo. Abre Mensajes en el sitio web de Patchwork."
+            "value" : "Ahora escríbanse y acuerden una hora y un lugar. Esta aplicación todavía no puede hacerlo. Abre Mensajes en el sitio web de Patchwork. Cuando se haga la entrega, o para cancelar, abre tu Bandeja en Cuenta."
           }
         }
       }
