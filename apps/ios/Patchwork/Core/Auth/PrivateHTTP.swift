@@ -18,10 +18,16 @@ struct NoAnswer: Decodable {}
 struct PrivateHTTP {
     let baseURL: URL
     private let session: URLSession
+    /// For answers that can take longer than a screen's.
+    private let downloads: URLSession
 
     init(baseURL: URL, configuration: URLSessionConfiguration = PrivateHTTP.configuration) {
         self.baseURL = baseURL
         session = URLSession(configuration: configuration, delegate: RedirectRefusal(), delegateQueue: nil)
+        let patient = configuration.copy() as! URLSessionConfiguration
+        patient.timeoutIntervalForRequest = 30
+        patient.timeoutIntervalForResource = 180
+        downloads = URLSession(configuration: patient, delegate: RedirectRefusal(), delegateQueue: nil)
     }
 
     static var configuration: URLSessionConfiguration {
@@ -39,6 +45,22 @@ struct PrivateHTTP {
 
     func call<Answer: Decodable>(_ method: String, _ path: String, query: [URLQueryItem] = [], token: String? = nil,
                                  idempotencyKey: String? = nil, body: (any Encodable)? = nil) async throws -> Answer {
+        let (data, status) = try await exchange(method, path, query: query, token: token, idempotencyKey: idempotencyKey,
+                                                body: body, over: session)
+        guard let answer = try? Readback.decode(Answer.self, from: data.isEmpty ? Data("{}".utf8) : data) else {
+            throw RequestFailure(code: "INVALID_RESPONSE", status: status)
+        }
+        return answer
+    }
+
+    /// The answer exactly as the server sent it. It is held in memory and written nowhere.
+    func download(_ path: String, token: String) async throws -> Data {
+        try await exchange("GET", path, token: token, over: downloads).0
+    }
+
+    private func exchange(_ method: String, _ path: String, query: [URLQueryItem] = [], token: String?,
+                          idempotencyKey: String? = nil, body: (any Encodable)? = nil,
+                          over session: URLSession) async throws -> (Data, Int) {
         var request = URLRequest(url: try url(path, query))
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -63,10 +85,7 @@ struct PrivateHTTP {
             let known = code.wholeMatch(of: #/[A-Z0-9_]{1,80}/#) != nil
             throw RequestFailure(code: known ? code : "REQUEST_FAILED", status: status)
         }
-        guard let answer = try? Readback.decode(Answer.self, from: data.isEmpty ? Data("{}".utf8) : data) else {
-            throw RequestFailure(code: "INVALID_RESPONSE", status: status)
-        }
-        return answer
+        return (data, status)
     }
 
     private func url(_ path: String, _ query: [URLQueryItem]) throws -> URL {

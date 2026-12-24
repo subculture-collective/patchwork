@@ -99,7 +99,7 @@ final class NativeAuthTests: XCTestCase {
 
     private func app(_ base: String = "https://api.example.test/api") -> NativeAuth {
         NativeAuth(http: StubServer.http(base), store: store, browser: api,
-                   bundleIdentifier: "org.example.patchwork.shell.Development", data: drafts, now: { [api] in api!.time })
+                   bundleIdentifier: "org.example.patchwork.shell.Development", data: [drafts], now: { [api] in api!.time })
     }
 
     /// Signed in, with the policies accepted.

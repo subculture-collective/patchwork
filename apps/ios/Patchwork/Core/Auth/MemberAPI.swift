@@ -26,6 +26,11 @@ struct MemberAPI {
         try await call { try await http.call("GET", path, query: query, token: $0) }
     }
 
+    /// Private data for the person to keep outside the app. It is not decoded.
+    func download(_ path: String) async throws -> Data {
+        try await call { try await http.download(path, token: $0) }
+    }
+
     /// Makes a change. Use the same key when retrying the same change, so the server applies it once.
     func send<Answer: Decodable>(_ method: String, _ path: String, body: some Encodable,
                                  idempotencyKey: String) async throws -> Answer {

@@ -15503,6 +15503,960 @@
         }
       }
     },
+    "privacy.account %@" : {
+      "comment" : "Which account is closed. The argument is the person's account identifier.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta: %1$@"
+          }
+        }
+      }
+    },
+    "privacy.check" : {
+      "comment" : "Button that asks the server whether the session still works.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check my account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar mi cuenta"
+          }
+        }
+      }
+    },
+    "privacy.checking" : {
+      "comment" : "The same button while the check runs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando…"
+          }
+        }
+      }
+    },
+    "privacy.close" : {
+      "comment" : "Section heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate or delete your account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar o eliminar tu cuenta"
+          }
+        }
+      }
+    },
+    "privacy.closeSame" : {
+      "comment" : "What both ways to close the account have in common.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both close your Patchwork account and remove the same data. Neither is a pause. To use Patchwork again you would have to ask support for a review, and the removed data would not come back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las dos opciones cierran tu cuenta de Patchwork y eliminan los mismos datos. Ninguna es una pausa. Para volver a usar Patchwork tendrías que pedir una revisión a soporte, y los datos eliminados no se recuperarían."
+          }
+        }
+      }
+    },
+    "privacy.deactivate" : {
+      "comment" : "Button that opens the question below.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar cuenta"
+          }
+        }
+      }
+    },
+    "privacy.deactivateConfirm" : {
+      "comment" : "Question before the account is deactivated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate this Patchwork account?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desactivar esta cuenta de Patchwork?"
+          }
+        }
+      }
+    },
+    "privacy.deactivateHelp" : {
+      "comment" : "Text under the question.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You will be signed out immediately. To reactivate, you will need to ask support for a review."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu sesión se cerrará de inmediato. Para reactivar la cuenta tendrás que pedir una revisión a soporte."
+          }
+        }
+      }
+    },
+    "privacy.deactivateSubmit" : {
+      "comment" : "Button that deactivates the account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm deactivation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar desactivación"
+          }
+        }
+      }
+    },
+    "privacy.deactivated" : {
+      "comment" : "Shown over the sign-in form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Patchwork account is deactivated. You have been signed out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuenta de Patchwork está desactivada. Se cerró tu sesión."
+          }
+        }
+      }
+    },
+    "privacy.deactivating" : {
+      "comment" : "The same button while the request runs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivating…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivando…"
+          }
+        }
+      }
+    },
+    "privacy.delete" : {
+      "comment" : "Button that opens the question below.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Patchwork account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar cuenta de Patchwork"
+          }
+        }
+      }
+    },
+    "privacy.deleteConfirm" : {
+      "comment" : "Question before the account is deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete your Patchwork account?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar tu cuenta de Patchwork?"
+          }
+        }
+      }
+    },
+    "privacy.deleteHelp" : {
+      "comment" : "Text under the question.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You will be signed out immediately. Deleting needs a sign-in from the last five minutes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu sesión se cerrará de inmediato. Para eliminar la cuenta debes haber iniciado sesión en los últimos cinco minutos."
+          }
+        }
+      }
+    },
+    "privacy.deleteSubmit" : {
+      "comment" : "Button that deletes the account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm deletion"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar eliminación"
+          }
+        }
+      }
+    },
+    "privacy.deleteUnderstood" : {
+      "comment" : "Switch that must be on before the account can be deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I understand what is removed and retained, and confirm deletion of this Patchwork account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entiendo qué se elimina y qué se conserva, y confirmo la eliminación de esta cuenta de Patchwork."
+          }
+        }
+      }
+    },
+    "privacy.deleted" : {
+      "comment" : "Shown over the sign-in form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Patchwork account deletion was accepted. You have been signed out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se aceptó la eliminación de tu cuenta de Patchwork. Se cerró tu sesión."
+          }
+        }
+      }
+    },
+    "privacy.deleting" : {
+      "comment" : "The same button while the request runs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminando…"
+          }
+        }
+      }
+    },
+    "privacy.export" : {
+      "comment" : "Section heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data export"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportación de datos"
+          }
+        }
+      }
+    },
+    "privacy.exportBusy" : {
+      "comment" : "The same button while the export is being prepared.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing export…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparando exportación…"
+          }
+        }
+      }
+    },
+    "privacy.exportEnded" : {
+      "comment" : "Result message after the share sheet closed, whether or not the file was shared.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharing has ended. This app kept no copy of your data export."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se cerró la hoja para compartir. Esta aplicación no guardó ninguna copia de tu exportación."
+          }
+        }
+      }
+    },
+    "privacy.exportFailed" : {
+      "comment" : "Result message for a reason the app has no text for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork could not prepare your export. Nothing was shared. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no pudo preparar tu exportación. No se compartió nada. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "privacy.exportFile" : {
+      "comment" : "Advice about the exported file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You choose where the file goes. It holds private data, such as your messages and contact details, and anyone who can open that place can read it. This app deletes its own copy when sharing ends."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú eliges dónde se guarda el archivo. Contiene datos privados, como tus mensajes y datos de contacto, y cualquiera que pueda abrir ese lugar podrá leerlo. Esta aplicación elimina su propia copia cuando terminas de compartir."
+          }
+        }
+      }
+    },
+    "privacy.exportHelp" : {
+      "comment" : "What the export holds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download a versioned snapshot of the account data Patchwork holds. It leaves out credentials and third-party casework, and it is not a full copy of the records your account provider keeps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descarga una copia con versión de los datos de cuenta que guarda Patchwork. No incluye credenciales ni casos de terceros, y no es una copia completa de los registros que guarda tu proveedor de cuenta."
+          }
+        }
+      }
+    },
+    "privacy.exportIncomplete" : {
+      "comment" : "Result message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server did not send a complete export of your account, so it was not shared. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no envió una exportación completa de tu cuenta, así que no se compartió. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "privacy.exportInterrupted" : {
+      "comment" : "Result message. The person left the screen or signed out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The export was interrupted, and nothing was shared. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La exportación se interrumpió y no se compartió nada. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "privacy.exportLeftover" : {
+      "comment" : "Result message. The temporary file is still on the phone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharing has ended, but this app could not delete its copy yet. It tries again when you sign out or next open the app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se cerró la hoja para compartir, pero esta aplicación todavía no pudo eliminar su copia. Lo intentará de nuevo cuando cierres sesión o vuelvas a abrir la aplicación."
+          }
+        }
+      }
+    },
+    "privacy.exportNotPrepared" : {
+      "comment" : "Result message. The phone refused to write the temporary file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone could not prepare the file. Nothing was shared. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono no pudo preparar el archivo. No se compartió nada. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "privacy.exportNotShared" : {
+      "comment" : "Result message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The export could not be shared. Try again, or choose another place."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo compartir la exportación. Inténtalo de nuevo o elige otro lugar."
+          }
+        }
+      }
+    },
+    "privacy.exportStart" : {
+      "comment" : "Button that prepares the export and then opens the share sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download data export"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargar exportación de datos"
+          }
+        }
+      }
+    },
+    "privacy.gifts" : {
+      "comment" : "What happens to monthly gifts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly gifts are canceled at the end of the period you already paid for."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las donaciones mensuales se cancelan al final del periodo que ya pagaste."
+          }
+        }
+      }
+    },
+    "privacy.keep" : {
+      "comment" : "Button that closes the question without a change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep account active"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener cuenta activa"
+          }
+        }
+      }
+    },
+    "privacy.kept" : {
+      "comment" : "Section heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Patchwork keeps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué conserva Patchwork"
+          }
+        }
+      }
+    },
+    "privacy.keptAudit" : {
+      "comment" : "Item under What Patchwork keeps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audit records, under a code instead of your account identifier: up to 30 days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros de auditoría, con un código en lugar del identificador de tu cuenta: hasta 30 días."
+          }
+        }
+      }
+    },
+    "privacy.keptCases" : {
+      "comment" : "Item under What Patchwork keeps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open moderation cases: until they are decided, and then until their retention period ends."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casos de moderación abiertos: hasta que se resuelven y, después, hasta que termina su plazo de conservación."
+          }
+        }
+      }
+    },
+    "privacy.keptFiles" : {
+      "comment" : "Item under What Patchwork keeps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared history of groups, organizations and listings, without your name. Backups expire on their own schedule."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El historial compartido de grupos, organizaciones y fichas, sin tu nombre. Las copias de seguridad caducan según su propio calendario."
+          }
+        }
+      }
+    },
+    "privacy.keptMarker" : {
+      "comment" : "Item under What Patchwork keeps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A coded marker that stops the account from signing in or its posts from coming back: for as long as the account is closed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una marca codificada que impide iniciar sesión con la cuenta o que vuelvan sus publicaciones: mientras la cuenta esté cerrada."
+          }
+        }
+      }
+    },
+    "privacy.keptPayments" : {
+      "comment" : "Item under What Patchwork keeps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment records needed for accounting, without your account identifier. The payment provider keeps its own records."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registros de pago necesarios para la contabilidad, sin el identificador de tu cuenta. El proveedor de pagos conserva sus propios registros."
+          }
+        }
+      }
+    },
+    "privacy.keptReceipt" : {
+      "comment" : "Item under What Patchwork keeps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A receipt of this request, with your account identifier: up to 7 days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un comprobante de esta solicitud, con el identificador de tu cuenta: hasta 7 días."
+          }
+        }
+      }
+    },
+    "privacy.keptSafety" : {
+      "comment" : "Item under What Patchwork keeps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocks and safety reports, without their details: up to 7 days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueos y reportes de seguridad, sin sus detalles: hasta 7 días."
+          }
+        }
+      }
+    },
+    "privacy.noAnswer" : {
+      "comment" : "The answer got lost, so nobody knows whether the account is closed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not answer. Your account may already be closed, or it may still be open. Check your account, or send the same request again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no respondió. Puede que tu cuenta ya esté cerrada o que siga abierta. Comprueba tu cuenta o vuelve a enviar la misma solicitud."
+          }
+        }
+      }
+    },
+    "privacy.owned" : {
+      "comment" : "What happens to organizations and groups the person owns.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An organization you own passes to another active administrator, and a group you own to another active member. If there is nobody, the organization is deleted and the group is closed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una organización tuya pasa a otra persona administradora activa, y un grupo tuyo a otra persona integrante activa. Si no hay nadie, la organización se elimina y el grupo se cierra."
+          }
+        }
+      }
+    },
+    "privacy.provider" : {
+      "comment" : "Section heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Patchwork does not delete"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué no elimina Patchwork"
+          }
+        }
+      }
+    },
+    "privacy.providerHelp" : {
+      "comment" : "The AT Protocol account and what is published there belong to the person.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your independently owned AT account, its public records at your provider and already federated copies are not deleted. Manage those through your account provider."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se eliminan tu cuenta AT independiente, sus registros públicos en tu proveedor ni las copias ya federadas. Gestiona esos datos con tu proveedor de cuenta."
+          }
+        }
+      }
+    },
+    "privacy.refused" : {
+      "comment" : "Result message. The reason follows it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account was not closed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuenta no se cerró."
+          }
+        }
+      }
+    },
+    "privacy.removed" : {
+      "comment" : "What closing the account removes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed at once: your posts and volunteer profile in Patchwork, the text of your messages, your offers, saved items, preferences, notifications and registered phones. You are signed out everywhere. Attached files are deleted soon after."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se elimina de inmediato: tus publicaciones y tu perfil de voluntariado en Patchwork, el texto de tus mensajes, tus ofertas, elementos guardados, preferencias, notificaciones y teléfonos registrados. Se cierra tu sesión en todos los dispositivos. Los archivos adjuntos se eliminan poco después."
+          }
+        }
+      }
+    },
+    "privacy.sendAgain" : {
+      "comment" : "Button that repeats the request after a lost answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send the request again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a enviar la solicitud"
+          }
+        }
+      }
+    },
+    "privacy.signInAgain" : {
+      "comment" : "Shown over the sign-in form after the person chose to sign in again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in again to delete your account. Then open Account privacy and confirm within five minutes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a iniciar sesión para eliminar tu cuenta. Después abre Privacidad de la cuenta y confirma antes de que pasen cinco minutos."
+          }
+        }
+      }
+    },
+    "privacy.stepUp" : {
+      "comment" : "The server wants a newer sign-in before it deletes the account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account was not deleted. Sign in again, then confirm within five minutes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuenta no se eliminó. Vuelve a iniciar sesión y confirma antes de que pasen cinco minutos."
+          }
+        }
+      }
+    },
+    "privacy.stepUpStart" : {
+      "comment" : "Button that signs out so that the person can sign in again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a iniciar sesión"
+          }
+        }
+      }
+    },
+    "privacy.stillOpen" : {
+      "comment" : "Result of the check.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account is still open. You can try again or keep it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuenta sigue abierta. Puedes intentarlo de nuevo o mantenerla."
+          }
+        }
+      }
+    },
+    "privacy.title" : {
+      "comment" : "Screen title, and the link to it on the Account tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account privacy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidad de la cuenta"
+          }
+        }
+      }
+    },
+    "privacy.unconfirmed" : {
+      "comment" : "Shown on the Account tab when the session ended, or cannot be checked, after a lost answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You asked to close your account, and Patchwork has not confirmed it. The account may be closed. Try to sign in or check the session: a closed account cannot sign in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pediste cerrar tu cuenta y Patchwork no lo ha confirmado. Puede que la cuenta esté cerrada. Intenta iniciar sesión o comprobar la sesión: con una cuenta cerrada no se puede iniciar sesión."
+          }
+        }
+      }
+    },
     "profile.area" : {
       "comment" : "Heading over the service area fields.",
       "extractionState" : "manual",
