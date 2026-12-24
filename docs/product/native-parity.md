@@ -55,7 +55,7 @@ check that on real phones before a store release.
 | Create an account | /signup | /auth/signup | #304 | done: SignupPanel.kt, SignupJourneyTest.kt | An invitation link is pasted into the form. Links open on the web |
 | Preferences | /settings | /account/preferences | #264 | done: PreferencesPanel.kt, ProfileJourneyTest.kt | |
 | English and Spanish | — | — | done: SettingsView.swift, LocalizationTests.swift | done: MainActivity.kt, LocalizationTest.kt | |
-| Export, deactivate and delete an account | /settings /account/delete | /account/export /account/deactivate /account/delete | #302 | #303 | |
+| Export, deactivate and delete an account | /settings /account/delete | /account/export /account/deactivate /account/delete | #302 | done: AccountPrivacyPanel.kt, AccountPrivacyJourneyTest.kt | |
 | Notification list, channels and email | /notifications | /notifications /notifications/read /notifications/read-all /notifications/archive /notifications/channels /notifications/email /notifications/email/confirm | #300 | #301 | |
 | Push notifications | /notifications | /notifications/push /notifications/installations | #300 | #301 | Browsers use the first path. The apps register phones on the second (#291). Sending: #294 and #295 |
 | Report, block and restricted states | /feed /settings | /reports /blocks /status /maintenance | #284 | #287 | |

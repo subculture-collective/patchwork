@@ -1,0 +1,14 @@
+{
+  "signInNotRecent": {
+    "status": 401,
+    "code": "ACCOUNT_DELETION_STEP_UP_REQUIRED"
+  },
+  "confirmationMissing": {
+    "status": 400,
+    "code": "ACCOUNT_DELETION_CONFIRMATION_REQUIRED"
+  },
+  "keyReused": {
+    "status": 409,
+    "code": "IDEMPOTENCY_KEY_REUSED"
+  }
+}

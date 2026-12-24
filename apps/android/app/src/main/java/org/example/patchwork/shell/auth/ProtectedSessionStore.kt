@@ -12,7 +12,8 @@ class ProtectedSessionStore(context: Context) : SessionStore {
     override fun read(): NativeSession? = try {
         file.read()?.let { content ->
             val json = JSONObject(String(content, Charsets.UTF_8))
-            NativeSession(json.getString("token"), Instant.parse(json.getString("expiresAt")), json.getString("apiBase"))
+            NativeSession(json.getString("token"), Instant.parse(json.getString("expiresAt")), json.getString("apiBase"),
+                json.optBoolean("closing"))
         }
     } catch (_: Exception) {
         clear()
@@ -21,7 +22,7 @@ class ProtectedSessionStore(context: Context) : SessionStore {
 
     override fun write(session: NativeSession) {
         file.write(JSONObject().put("token", session.token).put("expiresAt", session.expiresAt.toString())
-            .put("apiBase", session.apiBase).toString().toByteArray(Charsets.UTF_8))
+            .put("apiBase", session.apiBase).put("closing", session.closing).toString().toByteArray(Charsets.UTF_8))
     }
 
     override fun clear() { file.delete() }
