@@ -13,6 +13,18 @@ export interface ApplyDurablePolicyCommand {
     reason: string;
     occurredAt: string;
     idempotencyKey: string;
+    /** The case's `updatedAt` as the moderator saw it. Without it, the action always applies. */
+    expectedUpdatedAt?: string;
+}
+
+/** The case changed after the moderator read it. Nothing was written. */
+export class ModerationCaseChangedError extends Error {
+    readonly code = 'MODERATION_CASE_CHANGED';
+
+    constructor(readonly item: ModerationQueueItem) {
+        super('The case changed after it was read.');
+        this.name = 'ModerationCaseChangedError';
+    }
 }
 
 export interface ApplyDurablePolicyOutcome {
@@ -156,6 +168,13 @@ export class PostgresModerationAuditStore {
                     item: current,
                     audit: toAudit(concurrentlyInserted),
                 };
+            }
+            // PostgreSQL keeps microseconds and clients see milliseconds, so compare what was sent.
+            if (
+                command.expectedUpdatedAt !== undefined &&
+                Date.parse(command.expectedUpdatedAt) !== Date.parse(current.updatedAt)
+            ) {
+                throw new ModerationCaseChangedError(current);
             }
             const next = applyModerationTransition(current, command.action);
             const retentionUntil = new Date(

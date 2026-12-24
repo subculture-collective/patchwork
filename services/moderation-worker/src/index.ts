@@ -19,6 +19,7 @@ import {
 } from '@patchwork/shared';
 import { ModerationMetrics } from './metrics.js';
 import { createModerationRuntime } from './moderation-runtime.js';
+import { ModerationCaseChangedError } from './postgres-audit-store.js';
 import { hasValidServiceCredential } from './service-auth.js';
 
 const config = loadModerationWorkerConfig();
@@ -264,15 +265,46 @@ const routeHandlers: Readonly<Record<string, ModerationRouteDefinition>> = {
     } },
     '/moderation/policy/apply': { method: 'POST', handler: async body => {
         if (!durableService) return { statusCode: 503, body: { error: { code: 'DURABLE_MODERATION_REQUIRED' } } };
-        const item = await durableService.applyPolicy({
-            subjectUri: required(body, 'subjectUri'),
-            actorDid: required(body, 'actorDid'),
-            action: policyAction(required(body, 'action')),
-            reason: required(body, 'reason'),
-            occurredAt: required(body, 'occurredAt'),
-            idempotencyKey: required(body, 'idempotencyKey'),
-        });
-        return { statusCode: 200, body: { item } };
+        const expectedUpdatedAt = (body as Record<string, unknown>)['expectedUpdatedAt'];
+        if (
+            expectedUpdatedAt !== undefined &&
+            (typeof expectedUpdatedAt !== 'string' || Number.isNaN(Date.parse(expectedUpdatedAt)))
+        ) {
+            // Never treat an unreadable version as "no version": that would overwrite.
+            return {
+                statusCode: 400,
+                body: {
+                    error: {
+                        code: 'INVALID_CASE_VERSION',
+                        message: 'expectedUpdatedAt must be the updatedAt of the case.',
+                    },
+                },
+            };
+        }
+        try {
+            const item = await durableService.applyPolicy({
+                subjectUri: required(body, 'subjectUri'),
+                actorDid: required(body, 'actorDid'),
+                action: policyAction(required(body, 'action')),
+                reason: required(body, 'reason'),
+                occurredAt: required(body, 'occurredAt'),
+                idempotencyKey: required(body, 'idempotencyKey'),
+                expectedUpdatedAt,
+            });
+            return { statusCode: 200, body: { item } };
+        } catch (error) {
+            if (!(error instanceof ModerationCaseChangedError)) throw error;
+            return {
+                statusCode: 409,
+                body: {
+                    error: {
+                        code: error.code,
+                        message: 'The case changed after you opened it. Nothing was changed.',
+                    },
+                    item: error.item,
+                },
+            };
+        }
     } },
     '/moderation/state': { method: 'POST', handler: async body => {
         if (!durableService) return { statusCode: 503, body: { error: { code: 'DURABLE_MODERATION_REQUIRED' } } };

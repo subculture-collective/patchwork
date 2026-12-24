@@ -92,6 +92,33 @@ They are nearby searches, not county-boundary membership tests or personal
 coordinates. Volunteer/organization APIs have no area filter, so those controls
 are absent there.
 
+## The map
+
+Requests and offers can be shown on a map (#293). It uses the list's filters, and
+the counts come from `/query/map`. The map starts with states. Choosing one shows
+its counties, choosing a county shows its ZIPs, and choosing a ZIP filters the
+list. The buttons under the map do the same as a tap, so the map is not needed for
+any of it.
+
+- **What it draws.** Published states, counties and ZIPs only, with each number at
+  the area's published reference point. It draws no request, person or position.
+  In a search by the phone's position or a saved point, it shows all areas and says so.
+- **What it reads.** Each time it opens, it reads `/map-files.json` from the web
+  app's site and accepts only paths on that site. Its HTTP client then reads the
+  archive and the boundary files and nothing else. It sends no cookies or phone
+  details, and follows no redirects.
+- **What the site learns.** The archive ranges and boundary files it is asked for
+  show which part of the country someone looks at.
+- **What the phone keeps.** MapLibre keeps up to 50 MB of the map on disk in the
+  app's private files. The app does not store the place or the zoom.
+- **Memory.** Boundary files are loaded for the states on screen and dropped when
+  the state leaves it.
+- **When it fails.** If the map cannot start, or draws nothing within 20 seconds,
+  the page says so and keeps the area buttons and the list. A server that ignores
+  byte ranges counts as a failure, because the whole archive would be downloaded.
+
+The archive is not available offline.
+
 ## Bounded offline behavior
 
 Only explicit `PublicCard`/`PublicPage` fields are serialized into

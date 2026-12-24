@@ -1,0 +1,30 @@
+{
+  "item": {
+    "queueId": "0000000d859577817765",
+    "subjectUri": "at://did:example:fictional-author/app.patchwork.aid.post/fictional-one",
+    "subjectType": "aid-post",
+    "reasons": [
+      "user-report:fraud"
+    ],
+    "latestReason": "user-report:fraud",
+    "reportCount": 1,
+    "needsTriage": false,
+    "queueStatus": "resolved",
+    "visibility": "delisted",
+    "appealState": "none",
+    "context": {},
+    "priority": "urgent",
+    "reasonCodes": [
+      "contact-details"
+    ],
+    "safePreview": {
+      "label": "Fictional request: https://example.org/ride",
+      "submissionType": "aid-post"
+    },
+    "automatedDecision": null,
+    "recordOrigin": "visitor-created",
+    "createdAt": "2026-12-24T08:00:00.000Z",
+    "requestedAt": "2026-12-24T08:00:00.000Z",
+    "updatedAt": "2026-12-24T09:00:00.000Z"
+  }
+}

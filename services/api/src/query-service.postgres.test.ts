@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { recordNsid } from '@patchwork/shared';
@@ -113,6 +114,11 @@ describe('PostgresProjectionQueryService', () => {
         expect(await service.queryDirectory(new URLSearchParams({ dataset: 'demo' }))).toMatchObject({ body: { total: 1, results: [{ name: 'Northside Community Pantry' }] } });
         const map = await service.queryMap(new URLSearchParams({ latitude: '41.88', longitude: '-87.63', radiusKm: '50' }));
         expect(map).toMatchObject({ body: { total: 3 } });
+        // The database writes the counts, so their shape is compared with what the apps decode here.
+        const counts = (body: unknown) => (body as { aggregates: { cells: object[] } }).aggregates;
+        const fixture = counts(JSON.parse(readFileSync(new URL('../../../packages/mobile-contracts/fixtures/request-map.json', import.meta.url), 'utf8')));
+        expect(Object.keys(counts(map.body)).sort()).toEqual(Object.keys(fixture).sort());
+        expect(Object.keys(counts(map.body).cells[0]!).sort()).toEqual(Object.keys(fixture.cells[0]!).sort());
     });
 
     it('labels each post with its type and filters requests, offers or both', async () => {

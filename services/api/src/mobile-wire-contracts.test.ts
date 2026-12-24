@@ -50,6 +50,18 @@ describe('server-owned mobile wire fixtures', () => {
         expect(await feed([])).toEqual({ statusCode: 200, body: read('fixtures/feed-empty.json') });
     });
 
+    it('matches the counts the map reads', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(now);
+        const fixture = read<{ total: number; aggregates: object }>('fixtures/request-map.json');
+        const query = vi.fn().mockResolvedValue({ rows: [{
+            rows: [row], total: String(fixture.total), projected_at: now, state: null, aggregates: fixture.aggregates,
+        }] });
+        const result = await new PostgresProjectionQueryService({ query } as unknown as Pool)
+            .queryMap(new URLSearchParams({ pageSize: '1' }));
+        expect(result).toEqual({ statusCode: 200, body: fixture });
+    });
+
     it('canonicalizes county geometry rather than returning an arbitrary row point', async () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(now);

@@ -94,7 +94,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application), A
     }
     override fun check(done: (Boolean) -> Unit) =
         action({ done(state.phase == AuthPhase.READY) }) { engine.restore() }
-    override fun signInAgain() = action { engine.signInAgain() }
+    override fun signInAgain(notice: String) = action { engine.signInAgain(notice) }
     override fun startOver() { member = member?.renewed() }
     fun revalidateIfSignedIn() {
         if (!busy && state.phase in setOf(AuthPhase.READY, AuthPhase.CONSENT)) refresh()
@@ -139,7 +139,8 @@ fun AuthPanel(
             "NATIVE_AUTH_UNAVAILABLE" -> R.string.auth_unavailable
             "SESSION_STORAGE_UNAVAILABLE" -> R.string.auth_storage_unavailable
             "LOCAL_LOGOUT_ONLY" -> R.string.auth_local_logout
-            "SIGN_IN_AGAIN" -> R.string.privacy_sign_in_again
+            SIGN_IN_AGAIN -> R.string.privacy_sign_in_again
+            SIGN_IN_AGAIN_SERVICE -> R.string.moderation_sign_in_again
             CLOSURE_UNCONFIRMED -> R.string.privacy_unconfirmed
             CloseAccount.DEACTIVATE.notice -> R.string.privacy_deactivated
             CloseAccount.DELETE.notice -> R.string.privacy_deleted

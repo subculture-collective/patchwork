@@ -38,15 +38,20 @@ interface AccountSession {
     fun close(notice: String, request: () -> Closure, done: (Closure) -> Unit) {}
     /** Asks the server about the session. True when it still works, so the account is still open. */
     fun check(done: (Boolean) -> Unit) {}
-    /** Ends the session so that its owner can sign in again. Their draft waits for them. */
-    fun signInAgain() {}
+    /** Ends the session so that its owner can sign in again. Their draft waits for them. [notice] says why at sign-in. */
+    fun signInAgain(notice: String = SIGN_IN_AGAIN) {}
     /** Clears every member screen, because what they show may no longer be this member's to see. */
     fun startOver() {}
 }
 
 data class PolicyStatus(val version: String, val documents: List<String>, val required: Boolean)
-data class SessionIdentity(val did: String, val expiresAt: Instant)
+/** [role] and [signedInAt] are what the server says about this session. Neither is proof of what it will allow. */
+data class SessionIdentity(val did: String, val expiresAt: Instant, val role: String? = null, val signedInAt: Instant? = null)
 class AuthFailure(val code: String) : Exception(code)
+
+/** Sign-in messages for a person who has to prove again who they are: to delete the account, or to pause Patchwork. */
+const val SIGN_IN_AGAIN = "SIGN_IN_AGAIN"
+const val SIGN_IN_AGAIN_SERVICE = "SIGN_IN_AGAIN_SERVICE"
 
 /** The account may be closed: the request had no answer, and the session has ended or cannot be checked. */
 const val CLOSURE_UNCONFIRMED = "CLOSURE_UNCONFIRMED"
@@ -66,7 +71,9 @@ data class AuthState(
     val phase: AuthPhase = AuthPhase.SIGNED_OUT,
     val did: String? = null,
     val policy: PolicyStatus? = null,
-    val code: String? = null
+    val code: String? = null,
+    val role: String? = null,
+    val signedInAt: Instant? = null
 )
 
 /** Call serially off the UI thread. Pending PKCE material deliberately stays memory-only. */
@@ -175,7 +182,8 @@ class NativeAuth(
         mark(closing = false)
         data.keepOnly(identity.did)
         val policy = api.policy(saved.token)
-        state = AuthState(if (policy.required) AuthPhase.CONSENT else AuthPhase.READY, identity.did, policy)
+        state = AuthState(if (policy.required) AuthPhase.CONSENT else AuthPhase.READY, identity.did, policy,
+            role = identity.role, signedInAt = identity.signedInAt)
     }
 
     fun accept(adult: Boolean, documentsAccepted: Boolean) {
@@ -220,7 +228,7 @@ class NativeAuth(
     }
 
     /** The same person comes back to prove who they are, so what is kept for them stays. */
-    fun signInAgain() = leave("SIGN_IN_AGAIN")
+    fun signInAgain(notice: String = SIGN_IN_AGAIN) = leave(notice)
 
     private fun leave(notice: String? = null) {
         val token = session?.token
