@@ -233,6 +233,11 @@ endpoints, subscription keys, notification bodies, exact locations, private
 evidence, moderation notes, or provider credentials in incident notes.
 Provider feedback uses its dedicated bearer-token boundary.
 
+The setup-failures metric counts phone messages that failed in the last hour
+because Google refused our credentials or settings. Look up the
+`last_error_code` in [the list of codes](../notification-delivery.md#fcm-answers).
+No phone is removed for these errors.
+
 ### Payment webhooks
 
 Stripe deliveries are recorded by event ID only, then applied by a sweep that

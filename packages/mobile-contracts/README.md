@@ -586,9 +586,11 @@ current policy consent. Neither needs a CSRF token.
 | `notification-installation-removal`, `notification-installation-removed` | Request to remove one phone and its response. An empty object `{}` removes every phone of the account. |
 | `notification-installation-conflict` | 409 response when another account holds the token |
 
-`deliveryAvailable` is `false` until #294 and #295 add senders. A 201 response
-means the token is stored. Do not tell the member that notifications work
-because of it.
+`deliveryAvailable` is `true` only if this server can send to the phone's own
+platform. Android needs FCM credentials on the server; iOS has no sender yet
+(#294). A 201 response means the token is stored. Do not tell the member that notifications work
+because of it. `GET /notifications/channels` lists the account's phones under
+`phones`, each with its own `deliveryAvailable`.
 
 App rules:
 

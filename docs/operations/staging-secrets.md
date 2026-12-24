@@ -126,6 +126,12 @@ first configured end-to-end run and its exact deployed digests separately.
 | `INDEXER_FIREHOSE_URL` | Approved Jetstream/WebSocket source | Indexer |
 | `JETSTREAM_API_KEY` | Bluesky Preferred Providers API key; required for metered v2 replay HTTP requests and never sent to the v1 source | v2 shadow indexer |
 
+## Optional runtime values
+
+| Variable | Requirement | Consumer |
+| --- | --- | --- |
+| `STAGING_NOTIFICATION_FCM_PROJECT_ID`, `STAGING_NOTIFICATION_FCM_CLIENT_EMAIL`, `STAGING_NOTIFICATION_FCM_PRIVATE_KEY` | A Google service account that sends to Android phones. Set all three or none; see [Turning FCM on and off](../notification-delivery.md#turning-fcm-on-and-off) | API |
+
 ## Protected browser-lifecycle inputs
 
 The deploy workflow has two non-mocked browser suites. They run in the Gitea

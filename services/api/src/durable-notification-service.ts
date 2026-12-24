@@ -14,6 +14,8 @@ const MAX_PAGE_SIZE = 100;
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_DELIVERY_ATTEMPTS = 5;
 const DELIVERY_LOCK_TIMEOUT_MS = 5 * 60_000;
+/** How long Google or Apple keeps trying to reach a phone that is offline. */
+const PHONE_MESSAGE_TTL_SECONDS = 60 * 60;
 const EMAIL_VERIFICATION_TTL_MS = 30 * 60_000;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 const UUID_PATTERN =
@@ -67,7 +69,7 @@ interface DeliveryRow {
     eligible: boolean;
     delivery_id: string;
     notification_id: string;
-    channel: 'email' | 'push';
+    channel: 'email' | 'push' | PhoneChannel;
     target_id: string;
     provider_idempotency_key: string;
     attempt_count: number;
@@ -296,6 +298,68 @@ export const localizedNotificationCopy = (
         ? (spanishCopyByEnglishTitle[fallback.title] ?? spanishNotificationCopy[type] ?? fallback)
         : fallback;
 
+/**
+ * What a phone may show, by the English title the outbox stores: the same words as browser
+ * push. Browser push is encrypted for the browser, but Google and Apple can read this. So
+ * the text comes from here, and text from the database is never sent. A title that is
+ * missing here gives the general text.
+ */
+const phoneCopyByEnglishTitle: ReadonlyMap<string, string> = new Map([
+    ['New offer', 'Someone offered to help with your request.'],
+    ['Someone asked for your offer', 'A neighbor asked for what you offered. Their identity stays private until you accept.'],
+    ['Offer accepted', 'Your offer was accepted. Open coordination for next steps.'],
+    ['Ask accepted', 'Your ask was accepted. Open coordination for next steps.'],
+    ['Offer declined', 'Your offer was declined.'],
+    ['Ask declined', 'Your ask was declined.'],
+    ['Offer closed', 'This request no longer needs your offer.'],
+    ['Ask closed', 'The poster accepted someone else for this offer.'],
+    ['Offer expired', 'Your offer expired before it was accepted.'],
+    ['Ask expired', 'Your ask expired before it was accepted.'],
+    ['Connection started', 'Your mutual-aid connection is ready for coordination.'],
+    ['Handoff completed', 'The mutual-aid handoff was marked complete.'],
+    ['Connection closed', 'The mutual-aid connection is no longer active.'],
+    ['Request status updated', 'Your request moved to a new lifecycle state.'],
+    ['Verification submitted', 'Your private verification application was received.'],
+    ['Verification expired', 'Your verification expired and may be renewed.'],
+    ['Verification updated', 'A moderator updated your verification application.'],
+    ['Appeal received', 'Your verification appeal is awaiting review.'],
+    ['Appeal decided', 'A moderator resolved your verification appeal.'],
+    ['Report status updated', 'A moderator updated the status of your report.'],
+    ['Urgent moderation review', 'A high-risk submission is waiting for moderator review.'],
+    ['Private attachment reviewed', 'A moderator updated one of your private attachments.'],
+    ['Resource reconfirmation due', 'A stewarded resource requires reconfirmation.'],
+    ['Your saved items have updates', 'Open My activity to review changes to your saved items.'],
+    ['Coordination reminder', 'A confirmed coordination window begins soon.'],
+    ['Coordination window expired', 'Open your connection to review the schedule status.'],
+    ['Coordination schedule updated', 'Open your connection to review the schedule status.'],
+    ['New message', 'Open Patchwork to read a new message.'],
+    ['New group join request', 'Open Groups to review a private join request.'],
+    ['Group join request updated', 'Open Groups to see the decision on your join request.'],
+    ['Group invitation', 'You have a new group invitation.'],
+    ['A member joined your group', 'Open the group to review its members.'],
+    ['Group membership ended', 'You no longer have access to this group.'],
+    ['Group role updated', 'Open the group to review your current role.'],
+    ['Group closed', 'A group you belonged to has closed.'],
+    ['Your gift was received', 'Thank you. Stripe emails your receipt. Your giving history is in Settings.'],
+    ['Your gift could not be charged', 'Update your payment method in Stripe from Settings to keep your monthly gift going.'],
+    ['Your monthly gift is ending', 'Your monthly gift will not renew. See the details in Settings.'],
+    ['Your monthly gift is paused', 'The organization can no longer receive gifts through Patchwork. You will not be charged while it is paused.'],
+]);
+
+export const phoneNotificationCopy = (
+    type: NotificationType,
+    language: string,
+    storedTitle: string,
+): NotificationCopy => {
+    const body = phoneCopyByEnglishTitle.get(storedTitle);
+    const known = body === undefined ? undefined : { title: storedTitle, body };
+    return language === 'es'
+        ? localizedNotificationCopy(type, 'es', known ?? {
+            title: 'Patchwork', body: 'Tienes una notificación nueva. Abre Patchwork para verla.',
+        })
+        : known ?? { title: 'Patchwork', body: 'You have a new notification. Open Patchwork to see it.' };
+};
+
 export interface NotificationListResult {
     items: Notification[];
     total: number;
@@ -310,6 +374,29 @@ export interface DeliveryProviderResult {
     retryable?: boolean;
     invalidTarget?: boolean;
     errorCode?: string;
+    /** The destination stopped being valid before anything was sent. */
+    skipped?: boolean;
+    /** The provider asked for at least this long before a retry of this message. */
+    retryAfterSeconds?: number;
+    /** Nothing else can be sent on this channel for this long. */
+    pauseSeconds?: number;
+}
+
+/** Outbox channels for phones, as the view eligible_notification_targets names them. */
+export type PhoneChannel = 'fcm';
+
+export interface PhoneMessage {
+    /** The phone's token if it may still receive this message. Call it right before sending. */
+    currentToken(): Promise<string | undefined>;
+    notificationId: string;
+    type: NotificationType;
+    title: string;
+    body: string;
+    ttlSeconds: number;
+}
+
+export interface PhoneSender {
+    send(message: PhoneMessage): Promise<DeliveryProviderResult>;
 }
 
 export interface EmailProvider {
@@ -476,17 +563,34 @@ export class VapidPushProvider implements PushProvider {
     }
 }
 
+const phoneChannel = (platform: string, environment?: string | null): string =>
+    environment ? `${platform}-${environment}` : platform;
+
 export class DurableNotificationService {
+    /** When a provider that asked us to stop can be used again, by channel. */
+    private readonly pausedUntil = new Map<string, number>();
+
     constructor(
         private readonly pool: Pool,
         private readonly providers: {
             email?: EmailProvider;
             push?: PushProvider;
+            phones?: Partial<Record<PhoneChannel, PhoneSender>>;
         } = {},
         private readonly options: {
             publicWebOrigin?: string;
         } = {},
     ) {}
+
+    private phoneSender(channel: string): PhoneSender | undefined {
+        const phones: Partial<Record<string, PhoneSender>> = this.providers.phones ?? {};
+        return Object.hasOwn(phones, channel) ? phones[channel] : undefined;
+    }
+
+    /** Whether this server can send to a phone of this platform and APNs environment. */
+    deliversToPhone(platform: string, environment?: string | null): boolean {
+        return this.phoneSender(phoneChannel(platform, environment)) !== undefined;
+    }
 
     async list(
         ownerDid: string,
@@ -612,7 +716,7 @@ export class DurableNotificationService {
     }
 
     async getChannelState(ownerDid: string) {
-        const [preferences, email, push] = await Promise.all([
+        const [preferences, email, push, phones] = await Promise.all([
             this.pool.query<{ notifications: unknown }>(
                 `SELECT notifications
                    FROM account_preferences
@@ -635,6 +739,15 @@ export class DurableNotificationService {
                   WHERE owner_did = $1 AND revoked_at IS NULL`,
                 [ownerDid],
             ),
+            this.pool.query<{
+                id: string; platform: string; environment: string | null; expires_at: Date;
+            }>(
+                `SELECT id, platform, environment, expires_at
+                   FROM notification_installations
+                  WHERE owner_did = $1 AND expires_at > NOW()
+                  ORDER BY created_at, id`,
+                [ownerDid],
+            ),
         ]);
         const configured = this.parsePreferences(
             preferences.rows[0]?.notifications,
@@ -655,6 +768,13 @@ export class DurableNotificationService {
                 publicKey: process.env['NOTIFICATION_VAPID_PUBLIC_KEY'] ?? null,
                 activeSubscriptions: Number(push.rows[0]?.count ?? 0),
             },
+            phones: phones.rows.map(row => ({
+                id: row.id,
+                platform: row.platform,
+                environment: row.environment,
+                expiresAt: iso(row.expires_at),
+                deliveryAvailable: this.deliversToPhone(row.platform, row.environment),
+            })),
         };
     }
 
@@ -822,6 +942,11 @@ export class DurableNotificationService {
     }
 
     async materializeChannels(batchSize = 100): Promise<number> {
+        const channels = [
+            ...(this.providers.email ? ['email'] : []),
+            ...(this.providers.push ? ['push'] : []),
+            ...Object.keys(this.providers.phones ?? {}),
+        ];
         const client = await this.pool.connect();
         try {
             await client.query('BEGIN');
@@ -848,11 +973,9 @@ export class DurableNotificationService {
                             $1::text || ':' || channel || ':' || target_id::text,
                             'pending', 0, NOW(), NOW(), NOW()
                        FROM eligible_notification_targets
-                      WHERE owner_did = $2 AND ((channel = 'email' AND $3)
-                                           OR (channel = 'push' AND $4))
+                      WHERE owner_did = $2 AND channel = ANY($3::text[])
                      ON CONFLICT (notification_id, channel, target_id) DO NOTHING`,
-                    [intent.notification_id, intent.recipient_did,
-                        Boolean(this.providers.email), Boolean(this.providers.push)],
+                    [intent.notification_id, intent.recipient_did, channels],
                 );
                 await client.query(
                     `UPDATE notification_intents
@@ -966,18 +1089,20 @@ export class DurableNotificationService {
                 : { accepted: false, errorCode: 'target-ineligible' };
             if (!await this.finishClaim(delivery, result)) lostLeases++;
             else if (result.accepted) delivered++;
-            else if (delivery.eligible) failed++;
+            else if (delivery.eligible && !result.skipped) failed++;
         }
         return { processed, delivered, failed, lostLeases };
     }
 
     private async claimDelivery() {
+        const paused = [...this.pausedUntil].filter(([, until]) => until > Date.now()).map(([channel]) => channel);
         const claimed = await this.pool.query<DeliveryRow>(
             `WITH candidates AS (
                 SELECT delivery_id
                   FROM notification_delivery_attempts
                  WHERE status IN ('pending', 'retry')
                    AND next_attempt_at <= NOW()
+                   AND channel <> ALL($1::text[])
                  ORDER BY next_attempt_at, created_at, delivery_id
                  FOR UPDATE SKIP LOCKED
                  LIMIT 1
@@ -1010,11 +1135,13 @@ export class DurableNotificationService {
                  ON c.channel = 'email' AND e.endpoint_id = c.target_id
                LEFT JOIN notification_push_subscriptions p
                  ON c.channel = 'push' AND p.subscription_id = c.target_id`,
+            [paused],
         );
         return claimed.rows[0];
     }
 
     private async sendClaim(delivery: DeliveryRow): Promise<DeliveryProviderResult> {
+        if (delivery.channel !== 'email' && delivery.channel !== 'push') return this.sendToPhone(delivery);
         const retryWindow = delivery.channel === 'email'
             ? this.providers.email?.retryWindowMs : undefined;
         const retryExpired = retryWindow !== undefined && delivery.attempt_count > 1 &&
@@ -1024,10 +1151,36 @@ export class DurableNotificationService {
             : await this.deliver(delivery);
     }
 
+    private async sendToPhone(delivery: DeliveryRow): Promise<DeliveryProviderResult> {
+        const sender = this.phoneSender(delivery.channel);
+        // Turned off after the message was queued. The phone stays registered.
+        if (!sender) return { accepted: false, skipped: true, errorCode: 'sender-off' };
+        const result = await sender.send({
+            currentToken: async () => (await this.pool.query<{ token: string }>(
+                `SELECT i.token
+                   FROM notification_intents n
+                   JOIN eligible_notification_targets t ON t.owner_did = n.recipient_did
+                   JOIN notification_installations i
+                     ON i.id = t.target_id AND i.target_version = t.target_version
+                  WHERE n.notification_id = $1 AND t.channel = $2
+                    AND t.target_id = $3 AND t.target_version = $4`,
+                [delivery.notification_id, delivery.channel, delivery.target_id, delivery.target_version],
+            )).rows[0]?.token,
+            notificationId: delivery.notification_id,
+            type: delivery.notification_type,
+            ...phoneNotificationCopy(delivery.notification_type, delivery.language, delivery.title),
+            ttlSeconds: PHONE_MESSAGE_TTL_SECONDS,
+        });
+        if (result.pauseSeconds) {
+            this.pausedUntil.set(delivery.channel, Date.now() + result.pauseSeconds * 1_000);
+        }
+        return result;
+    }
+
     private async finishClaim(delivery: DeliveryRow, result: DeliveryProviderResult) {
         const invalidate = delivery.eligible && !result.accepted && !!result.invalidTarget;
         const retry = result.retryable && delivery.attempt_count < MAX_DELIVERY_ATTEMPTS;
-        const status = !delivery.eligible || invalidate ? 'skipped'
+        const status = !delivery.eligible || invalidate || result.skipped ? 'skipped'
             : result.accepted ? (result.delivered ? 'delivered' : 'sent')
             : retry ? 'retry' : 'dead-letter';
         const error = result.accepted ? null : result.errorCode ??
@@ -1058,11 +1211,17 @@ export class DurableNotificationService {
                   FROM finished f
                  WHERE $8 AND f.channel = 'push' AND p.subscription_id = f.target_id
                    AND p.target_version = f.target_version
+             ), removed AS (
+                DELETE FROM notification_installations i
+                 USING finished f
+                 WHERE $8 AND f.channel NOT IN ('email', 'push') AND i.id = f.target_id
+                   AND i.target_version = f.target_version
              )
              SELECT 1 FROM finished`,
             [delivery.delivery_id, delivery.attempt_count, DELIVERY_LOCK_TIMEOUT_MS,
                 status, result.accepted ? result.providerMessageId ?? null : null, error,
-                Math.min(3600, 30 * 2 ** (delivery.attempt_count - 1)), invalidate],
+                Math.max(result.retryAfterSeconds ?? 0, Math.min(3600, 30 * 2 ** (delivery.attempt_count - 1))),
+                invalidate],
         );
         return completed.rowCount === 1;
     }
@@ -1142,6 +1301,7 @@ export class DurableNotificationService {
             pending: string;
             retrying: string;
             dead_letter: string;
+            setup_failures: string;
             oldest_pending_seconds: string;
         }>(
             `SELECT
@@ -1156,6 +1316,11 @@ export class DurableNotificationService {
                 COUNT(*) FILTER (
                     WHERE status = 'dead-letter'
                 )::text AS dead_letter,
+                COUNT(*) FILTER (
+                    WHERE status IN ('retry', 'dead-letter')
+                      AND last_error_code LIKE '%-setup-%'
+                      AND updated_at > NOW() - INTERVAL '1 hour'
+                )::text AS setup_failures,
                 COALESCE(EXTRACT(EPOCH FROM (
                     NOW() - MIN(created_at) FILTER (
                         WHERE status IN ('pending', 'retry', 'processing')
@@ -1169,6 +1334,7 @@ export class DurableNotificationService {
             pending: Number(row.pending),
             retrying: Number(row.retrying),
             deadLetter: Number(row.dead_letter),
+            setupFailures: Number(row.setup_failures),
             oldestPendingSeconds: Number(row.oldest_pending_seconds),
         };
     }

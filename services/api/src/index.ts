@@ -114,6 +114,7 @@ import {
     HttpEmailProvider,
     VapidPushProvider,
 } from './durable-notification-service.js';
+import { FcmSender } from './fcm-sender.js';
 import {
     createNotificationHandler,
     isNotificationRoute,
@@ -626,6 +627,14 @@ const buildHttpServer = async (
                 publicKey: config.NOTIFICATION_VAPID_PUBLIC_KEY,
                 privateKey: config.NOTIFICATION_VAPID_PRIVATE_KEY }),
         } : {}),
+        phones: {
+            ...(config.NOTIFICATION_FCM_PROJECT_ID && config.NOTIFICATION_FCM_CLIENT_EMAIL &&
+                config.NOTIFICATION_FCM_PRIVATE_KEY ? {
+                fcm: new FcmSender({ projectId: config.NOTIFICATION_FCM_PROJECT_ID,
+                    clientEmail: config.NOTIFICATION_FCM_CLIENT_EMAIL,
+                    privateKey: config.NOTIFICATION_FCM_PRIVATE_KEY }),
+            } : {}),
+        },
     };
     const notificationService =
         postgresPool ?
@@ -1237,6 +1246,9 @@ const buildHttpServer = async (
             '# HELP patchwork_notification_delivery_dead_letters External notification deliveries exhausted or permanently rejected.',
             '# TYPE patchwork_notification_delivery_dead_letters gauge',
             `patchwork_notification_delivery_dead_letters{project="patchwork",service="api",component="stitch"} ${delivery?.deadLetter ?? 0}`,
+            '# HELP patchwork_notification_delivery_setup_failures External notification deliveries that failed in the last hour because a provider refused our credentials or settings.',
+            '# TYPE patchwork_notification_delivery_setup_failures gauge',
+            `patchwork_notification_delivery_setup_failures{project="patchwork",service="api",component="stitch"} ${delivery?.setupFailures ?? 0}`,
             '# HELP patchwork_notification_delivery_oldest_pending_seconds Age of the oldest pending external notification delivery.',
             '# TYPE patchwork_notification_delivery_oldest_pending_seconds gauge',
             `patchwork_notification_delivery_oldest_pending_seconds{project="patchwork",service="api",component="stitch"} ${delivery?.oldestPendingSeconds ?? 0}`,

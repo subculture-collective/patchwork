@@ -351,6 +351,8 @@ export const createNotificationHandler = (dependencies: {
             const installations = pathname === '/notifications/installations';
             const registration = installations && method === 'POST'
                 ? parseInstallation(nativeInstallationRegistrationSchema, body) : undefined;
+            const deliveryAvailable = registration !== undefined && dependencies.service.deliversToPhone(
+                registration.platform, registration.platform === 'apns' ? registration.environment : undefined);
             const removal = installations && method === 'DELETE'
                 ? parseInstallation(nativeInstallationRemovalSchema, body) : undefined;
             const result = await dependencies.executor.execute({
@@ -363,7 +365,8 @@ export const createNotificationHandler = (dependencies: {
             }, async client => {
                 if (registration) {
                     return { statusCode: 201, body: await registerInstallation(
-                        client, actorDid, authenticated.sessionToken, registration,
+                        client, actorDid, authenticated.sessionToken, registration, new Date(),
+                        deliveryAvailable,
                     ) };
                 }
                 if (removal) {

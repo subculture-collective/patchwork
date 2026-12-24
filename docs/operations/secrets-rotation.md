@@ -8,6 +8,7 @@ deployment.
 | Secret                       | Used by                       | Source           |
 | ---------------------------- | ----------------------------- | ---------------- |
 | `PATCHWORK_POSTGRES_PASSWORD`| postgres, patchwork-api       | `.env` on host   |
+| `NOTIFICATION_FCM_PRIVATE_KEY` (only with FCM) | patchwork-api | `.env` on host; see [Turning FCM on and off](../notification-delivery.md#turning-fcm-on-and-off) |
 | `LOCATION_RELAY_SECRET` (only with a relay) | patchwork-api, relay | `.env` on host; see [the relay page](location-relay.md#replacing-the-secret) |
 
 ## Pre-requisites

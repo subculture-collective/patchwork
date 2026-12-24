@@ -167,6 +167,11 @@ groups:
         for: 5m
         labels: { severity: warning, owner: patchwork-primary-on-call }
         annotations: { runbook_url: "docs/operations/incident-response.md#notification-delivery" }
+      - alert: PatchworkNotificationSetupRefused
+        expr: patchwork_notification_delivery_setup_failures{service="api",environment="staging"} > 0
+        for: 5m
+        labels: { severity: warning, owner: patchwork-primary-on-call }
+        annotations: { runbook_url: "docs/operations/incident-response.md#notification-delivery" }
       - alert: PatchworkNotificationDeliveryStale
         expr: patchwork_notification_delivery_oldest_pending_seconds{service="api",environment="staging"} > 900
         for: 10m
