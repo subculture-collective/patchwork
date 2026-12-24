@@ -15,12 +15,14 @@ permissions:
 jobs:
   test:
     runs-on: macos-15
-    timeout-minutes: 60
-    # The interface tests are slow on these Macs, so seven share them. The first also does the other checks.
+    timeout-minutes: 90
+    # The interface tests are slow on these Macs, so eight jobs share them. The first also does the other checks.
+    # GitHub lends five Macs at once and cancels a job that waits 15 minutes for one.
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
-        part: ${{ fromJSON(inputs.compile_only && '[1]' || '[1, 2, 3, 4, 5, 6, 7]') }}
+        part: ${{ fromJSON(inputs.compile_only && '[1]' || '[1, 2, 3, 4, 5, 6, 7, 8]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -70,11 +72,11 @@ jobs:
           PY
       # The Keychain refuses an app without a signature, so this one is signed ad hoc, without an account.
       # A simulator here can stall for a minute, so a test that fails is tried once more. The check below names it.
-      - name: Run a seventh of the interface tests in the simulator
+      - name: Run an eighth of the interface tests in the simulator
         if: ${{ !inputs.compile_only }}
         run: |
           set -o pipefail
-          python3 -I apps/ios/scripts/interface_tests.py ${{ matrix.part }} 7 | tee "$RUNNER_TEMP/tests.txt"
+          python3 -I apps/ios/scripts/interface_tests.py ${{ matrix.part }} 8 | tee "$RUNNER_TEMP/tests.txt"
           xcrun simctl boot "$SIMULATOR_UDID"
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
           xcodebuild -project apps/ios/Patchwork.xcodeproj \
