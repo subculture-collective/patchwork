@@ -56,7 +56,7 @@ class PublicDiscoveryRepository(
         require(query.search.length <= 120)
         require(query.urgency in 0..5 && query.maxAgeHours in 0..8760 && query.radiusKm in 0..250)
         val area = geography.selected(query.postalCode, query.countyId)
-        val url = api.url(if (map) "/query/map" else query.kind.path)
+        val url = api.url(if (!map) query.kind.path else if (query.kind.isPosts) "/query/map" else "/query/resource-map")
         url.addQueryParameter("searchText", query.search)
         url.addQueryParameter("page", query.page.toString()).addQueryParameter("pageSize", if (map) "1" else "20")
             .addQueryParameter("dataset", query.dataset)
@@ -131,6 +131,17 @@ class PublicDiscoveryRepository(
         }
         // One count for every ZIP and county can take several megabytes.
         return MapCounts.decode(api.get(url, 8 * 1024 * 1024L))
+    }
+
+    /**
+     * The public addresses in [view], with the list's filters and area. The server sends only addresses that are
+     * approved now, so this is never cached. A saved point is left out unless it was chosen on the map.
+     */
+    fun placeMap(query: DiscoveryQuery, view: MapBox): PlaceMap {
+        val asked = query.copy(savedCenter = query.savedCenter?.takeIf { it.fromMap }, page = 1)
+        val url = try { url(asked, map = true).newBuilder() } catch (_: Exception) { throw DiscoveryFailure("INVALID_QUERY") }
+        view.viewport().forEach { (name, value) -> url.addQueryParameter(name, value) }
+        return PlaceMap.decode(api.get(url.build(), 2 * 1024 * 1024L))
     }
 
     fun organization(id: String): PublicCard = PublicDiscoveryDecoder.organization(api.get(

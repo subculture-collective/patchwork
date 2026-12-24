@@ -1,0 +1,53 @@
+{
+  "total": 8,
+  "mapped": 6,
+  "cells": [
+    {
+      "latitude": 41.5,
+      "longitude": -87,
+      "count": 1,
+      "members": [
+        {
+          "uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+          "name": "Fictional Community Kitchen"
+        }
+      ],
+      "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+      "west": -87,
+      "east": -87,
+      "south": 41.5,
+      "north": 41.5
+    },
+    {
+      "latitude": 42.3,
+      "longitude": -87.0,
+      "count": 3,
+      "members": [],
+      "resourceUri": null,
+      "west": -87.1,
+      "east": -86.9,
+      "south": 42.2,
+      "north": 42.4
+    },
+    {
+      "latitude": 42.4,
+      "longitude": -88.4,
+      "count": 2,
+      "members": [
+        {
+          "uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-clinic",
+          "name": "Fictional Clinic"
+        },
+        {
+          "uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-library",
+          "name": "Fictional Library"
+        }
+      ],
+      "resourceUri": null,
+      "west": -88.4,
+      "east": -88.4,
+      "south": 42.4,
+      "north": 42.4
+    }
+  ]
+}
