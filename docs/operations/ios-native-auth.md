@@ -73,6 +73,8 @@ page in the sheet. The app then sees only that the person closed it.
 | A flag that a session is stored | `UserDefaults` | None. It holds no account data |
 | One draft of a request or offer | A file of its own, see [the app's README](../../apps/ios/README.md#drafts-of-requests-and-offers) | Unreadable while the phone is locked, and not in backups |
 | The handle of a created account, until its first sign-in or "Use a different account" | `UserDefaults` | None. A handle is public |
+| A mark on the session that a closure of the account was requested | In the same Keychain item | As above |
+| A data export, only while the share sheet is open | A file of its own in the temporary folder, see [the app's README](../../apps/ios/README.md#export-and-closing-the-account) | As the draft |
 
 Keychain items survive deleting an app, and `UserDefaults` does not. Without the
 flag, the app deletes the item instead of using it, so a reinstalled app starts
@@ -96,6 +98,9 @@ Release builds stop at launch unless their API address uses HTTPS.
 | No connection, maintenance or a server error | Kept | "Your saved session cannot be checked", without the account's name |
 | Keychain cannot be read, for example while the phone is locked | Kept | The same, with a button to check again |
 | New policy version | Kept | The policies, before anything else |
+| The server confirms that the account is deactivated or deleted (#302) | Deleted | Which of the two happened |
+| The session ends after a closure request that got no answer | Deleted, with the draft | That the account may be closed, and that a closed account cannot sign in |
+| "Sign in again" before deleting the account | Deleted; the draft stays | To sign in, then confirm within five minutes |
 
 The app checks the session at launch, when it returns from the background, when
 the server refuses a member request, and on request. At launch and on request it

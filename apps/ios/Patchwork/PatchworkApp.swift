@@ -6,7 +6,7 @@ struct PatchworkApp: App {
     @State private var auth = NativeAuth(
         http: PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL), store: PatchworkApp.sessions,
         browser: WebSignInBrowser(), bundleIdentifier: Bundle.main.bundleIdentifier ?? "",
-        data: PostDraftStore.onThisPhone)
+        data: [PostDraftStore.onThisPhone, AccountExportFile.onThisPhone, SavedListings(cache: .onThisPhone)])
     @State private var corrections = CorrectionsKeeper(http: PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL))
     @State private var left = false
 
@@ -18,6 +18,8 @@ struct PatchworkApp: App {
                 // A member's reports leave memory as soon as they sign out.
                 .onChange(of: auth.member.map(ObjectIdentifier.init)) { corrections.keep(auth.member) }
                 .task {
+                    // What an app that stopped while sharing left behind.
+                    AccountExportFile.onThisPhone.remove()
                     PostDraftStore.onThisPhone.removeExpired()
                     await auth.restore()
                 }

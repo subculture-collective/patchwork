@@ -304,7 +304,7 @@ private enum CorrectionsCopy {
 }
 
 /// VoiceOver would not otherwise notice what a request said further down the list.
-@MainActor private func announce(_ key: String?, _ locale: Locale) {
+@MainActor func announce(_ key: String?, _ locale: Locale) {
     guard let key else { return }
     let words = String(localized: LocalizedStringResource(String.LocalizationValue(key), locale: locale))
     AccessibilityNotification.Announcement(words).post()

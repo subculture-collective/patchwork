@@ -57,7 +57,8 @@ resources, volunteers and organizations, with search, ZIP or county, category,
 status, demo or community data and pages. The ZIP and county points come from
 the files in `packages/at-lexicons/src`, which the project bundles. Answers are
 kept in Caches for at most 24 hours (20 lists of up to 256 KB, not backed up)
-and shown, marked as a saved copy, when the server cannot be reached.
+and shown, marked as a saved copy, when the server cannot be reached. Signing out,
+closing the account and a new sign-in delete them.
 
 Filters and area search (#475) follow the web app: service, program, libraries
 and distance for resources, urgency and age for requests and offers, with each
@@ -239,8 +240,9 @@ tests on a Mac, see
   check the session, and the Account tab then says what happened.
 - Anything a feature stores for one account must be deleted on sign-out and when
   another account signs in. `NativeAuth` tells its `AccountData` when. Today that is
-  the draft below, in a `ProtectedFile`. The handle of an account created here is
-  kept until its first sign-in.
+  the draft and the data export below, each in a `ProtectedFile`, and the saved lists
+  of Browse. The phone's push registration (#294) must be added there too. The handle
+  of an account created here is kept until its first sign-in.
 
 ## Requests and offers
 
@@ -327,6 +329,27 @@ new text was not sent. Leaving the screen forgets the key with the text.
 People remove their own messages, for 24 hours after sending, and report the other
 person's. A report names the message and does not carry its text.
 
+## Export and closing the account
+
+"Account privacy" in the Account tab exports the person's data and deactivates or
+deletes the account (#302). The rules are in `Core/Privacy`.
+
+The export is read into memory and checked to be this person's. The share sheet needs
+a file, so one is written with complete file protection to a temporary folder that
+backups leave out. It is deleted when sharing ends, is cancelled or fails, when the
+screen closes, when the session ends and at the next start. The clipboard is not
+offered. What the chosen app does with its copy is out of this app's control.
+
+Before the question, the screen says what Patchwork removes, what it keeps and for how
+long, and that the AT Protocol account stays. Deleting also needs a switch to be turned
+on, and a sign-in from the last five minutes.
+
+The session is marked before the request leaves. Without a clear answer the app says
+that the account may or may not be closed, and offers to check or to send the same
+request again with the same key. A session that still works shows that the account is
+open and removes the mark. If the marked session ends instead, the app deletes
+everything of this person and says that the closure was not confirmed.
+
 ## Drafts of requests and offers
 
 The draft holds the text and choices on the form, never a position or an attachment.
@@ -337,7 +360,7 @@ The draft holds the text and choices on the form, never a position or an attachm
 | Not in backups | Its directory, `member-post-draft-v1` in Application Support, is marked as excluded |
 | One account | The owner is inside the record. Only the account that last signed in can read or write it |
 | Seven days after the last change | Deleted at launch, on return to the app, or on the next read. The app must run for this |
-| Sign-out, another account, a refusal with `ACCOUNT_DEACTIVATED` | `NativeAuth` deletes it. Deleting works while the phone is locked |
+| Sign-out, closing the account, another account, a refusal with `ACCOUNT_DEACTIVATED` | `NativeAuth` deletes it. Deleting works while the phone is locked |
 | Storage that cannot be read now | The form stays closed and nothing is written, so the draft is neither shown as missing nor replaced |
 
 A session that only ends keeps the draft for the same account. The server reports an

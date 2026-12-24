@@ -7,6 +7,8 @@ struct NativeSession: Codable, Equatable, CustomStringConvertible, CustomDebugSt
     let expiresAt: Date
     /// The server that issued it. A session is never sent to another one.
     let apiBase: String
+    /// Set before a request to close the account leaves, and until the server shows that the account is open.
+    var closing: Bool?
 
     var description: String { "NativeSession(redacted)" }
     var debugDescription: String { description }

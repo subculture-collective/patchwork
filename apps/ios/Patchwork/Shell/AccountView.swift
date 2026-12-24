@@ -39,6 +39,8 @@ struct AccountView: View {
                             .accessibilityIdentifier("profile.open")
                         NavigationLink("preferences.title") { PreferencesView(member: member) }
                             .accessibilityIdentifier("preferences.open")
+                        NavigationLink("privacy.title") { AccountPrivacyView(member: member, auth: auth) }
+                            .accessibilityIdentifier("privacy.open")
                     }
                 }
                 AuthSections(signup: signup)
