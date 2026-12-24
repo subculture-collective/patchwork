@@ -47,9 +47,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        intent.dataString?.let { auth.callback(it) }
-        // Drop the single-use callback from activity recreation/task state immediately.
-        setIntent(Intent(this, MainActivity::class.java))
+        takeCallback(intent)
         setContent {
             val colors = if (isSystemInDarkTheme()) darkColorScheme(primary = Color(0xffbed2b1))
                 else lightColorScheme(primary = Color(0xff45593b))
@@ -59,7 +57,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.dataString?.let { auth.callback(it) }
+        takeCallback(intent)
+    }
+
+    private fun takeCallback(intent: Intent) {
+        auth.callback(intent.dataString ?: return)
+        // Drop the single-use callback from activity recreation/task state immediately.
         setIntent(Intent(this, MainActivity::class.java))
     }
 

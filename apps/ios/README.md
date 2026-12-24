@@ -32,14 +32,17 @@ and UI-test target plus the Staging app compiled successfully from a task-owned 
 `~/Work/Builds/patchwork-wave2-9c67d399`. This is compilation only.
 The same checks run from checkout in `.github/workflows/native-ios.yml`.
 
-T3 enumerated no iOS device host. Installation, test execution and interactive
-launch/navigation are therefore **unverified**. The UI test is compiled, not
-passed. To finish #249, register the Mac workstation with the shared device service, acquire
-an iOS simulator using `device_open`, install the task's compiled app, and use
-the returned command for launch/navigation. Then run Xcode's test runner with
-that acquired destination. Do not guess a simulator UDID or bypass the device
-service with SSH UI commands. No runtime download was attempted on the
-capacity-constrained Mac.
+No iOS device host was available then, so the smoke test was compiled but not
+run. Since 2026-12-23 CI runs it. For every branch that touches this app,
+`native-ios.yml` picks the newest iPhone simulator on a clean GitHub macOS
+runner, installs the Debug app there without signing and runs the interface
+tests. The merge gate requires them to pass, and a skipped test counts as a
+failure. The run log names the simulator and iOS version.
+
+A person has not yet used the app on a simulator or a phone. To run the tests
+on the Mac workstation, take a simulator with the shared device tools and pass
+its UDID to the test command in
+[the build notes](../../docs/operations/native-build-environment.md).
 
 Native list/navigation accessibility follows [SwiftUI's built-in accessibility
 behavior](https://developer.apple.com/documentation/SwiftUI/View-Accessibility);
@@ -47,8 +50,7 @@ physical-device, larger-text and screen-reader qualification remain future
 acceptance work.
 
 The shell declares the SwiftUI scene lifecycle explicitly and uses a named
-light/dark accent. Source review caught both before release. Simulator launch
-is still unverified despite successful compilation.
+light/dark accent. Source review caught both before release.
 
 ## Transport contract tests
 

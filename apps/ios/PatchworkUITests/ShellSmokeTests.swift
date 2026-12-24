@@ -7,9 +7,16 @@ final class ShellSmokeTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.buttons["browse.about"].waitForExistence(timeout: 10))
         app.buttons["browse.about"].tap()
-        XCTAssertTrue(app.staticTexts["development"].waitForExistence(timeout: 5))
+        XCTAssertTrue(environment(in: app).waitForExistence(timeout: 5))
         app.tabBars.buttons["Settings"].tap()
         app.buttons["settings.about"].tap()
-        XCTAssertTrue(app.staticTexts["development"].waitForExistence(timeout: 5))
+        XCTAssertTrue(environment(in: app).waitForExistence(timeout: 5))
+    }
+
+    /// The About row reads as one element, with the environment in its label or value.
+    private func environment(in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'development' OR value CONTAINS 'development'"))
+            .firstMatch
     }
 }

@@ -1,16 +1,19 @@
-name: Native Android shell
+name: Native Android app
+# Mirror CI calls this for branches that touch the Android app or its
+# contracts, and its gate requires the result.
 on:
-  pull_request:
-    paths: ['apps/android/**', 'packages/mobile-contracts/**', 'packages/at-lexicons/src/*index.json', 'packages/at-lexicons/src/geography-names.json', 'scripts/*android_localization.py', 'docs/localization/android*', '.github/workflows/native-android.yml']
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   compile:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
           distribution: temurin
@@ -39,4 +42,62 @@ jobs:
                   raise SystemExit(f"{variant} member decoder cases missing or skipped")
               for case in suite.findall("testcase"):
                   print(variant, case.attrib["name"])
+          PY
+
+  # A clean emulator for every run, so interface tests never depend on a
+  # shared device.
+  interface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install native SDK platform
+        run: |
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Build the app and its interface tests
+        run: |
+          apps/android/gradlew -p apps/android --no-daemon \
+            :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Allow the emulator to use hardware virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the interface tests in an emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: apps/android/gradlew -p apps/android --no-daemon :app:connectedDebugAndroidTest
+      - name: Check that every interface test ran
+        if: always()
+        run: |
+          python3 -I - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree
+
+          reports = list(Path("apps/android/app/build/outputs/androidTest-results/connected").rglob("TEST-*.xml"))
+          passed, problems = 0, []
+          for report in reports:
+              for case in ElementTree.parse(report).getroot().iter("testcase"):
+                  name = f"{case.attrib['classname'].rsplit('.', 1)[-1]}.{case.attrib['name']}"
+                  bad = [child for child in case if child.tag in ("failure", "error", "skipped")]
+                  if bad:
+                      problems.append(name)
+                      print("NOT PASSED", name, (bad[0].text or "")[:1500])
+                  else:
+                      passed += 1
+                      print("passed", name)
+          if problems or not passed:
+              raise SystemExit(f"{passed} passed, {len(problems)} did not")
           PY

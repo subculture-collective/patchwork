@@ -59,6 +59,10 @@ namespace remains separate from a future owned distribution application ID.
 
 ## Device verification
 
+CI runs `:app:connectedDebugAndroidTest` on a clean Android 15 emulator for
+every branch that touches this app, and the merge gate requires it to pass. A
+skipped test counts as a failure. Use a device here only to look at a screen.
+
 Use `device_list` and `device_open` before any interaction. On the acquired
 development host emulator, install the debug APK and launch through the returned
 `agent-device` command. Use that command for taps, back, settings and screenshots.

@@ -1,28 +1,70 @@
-name: Native iOS shell
+name: Native iOS app
+# Mirror CI calls this for branches that touch the iOS app or its contracts,
+# and its gate requires the result.
 on:
-  pull_request:
-    paths: ['packages/mobile-contracts/fixtures/**', 'apps/ios/**', '.github/workflows/native-ios.yml']
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  compile:
+  test:
     runs-on: macos-15
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - name: Test iOS transport against shared fixtures
         run: swift test --package-path apps/ios --jobs 2
-      - name: Compile unsigned simulator app and smoke-test target
-        run: |
-          xcodebuild -version
-          xcodebuild -quiet -project apps/ios/Patchwork.xcodeproj \
-            -scheme Patchwork -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/patchwork-ios" CODE_SIGNING_ALLOWED=NO build-for-testing
       - name: Compile staging environment
         run: |
+          xcodebuild -version
           xcodebuild -quiet -project apps/ios/Patchwork.xcodeproj \
             -scheme Patchwork -configuration Staging -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/patchwork-ios-staging" CODE_SIGNING_ALLOWED=NO build
+      - name: Choose an iPhone simulator
+        run: |
+          xcrun simctl list devices available --json > "$RUNNER_TEMP/simulators.json"
+          python3 -I - "$RUNNER_TEMP/simulators.json" >> "$GITHUB_ENV" <<'PY'
+          import json, re, sys
+          runtimes = json.load(open(sys.argv[1]))["devices"]
+          found = []
+          for runtime, devices in runtimes.items():
+              version = re.search(r"\.iOS-(\d+)-(\d+)", runtime)
+              for device in devices if version else []:
+                  model = re.fullmatch(r"iPhone (\d+)", device["name"])
+                  if model:
+                      found.append((int(version[1]), int(version[2]), int(model[1]), device["udid"]))
+          if not found:
+              raise SystemExit("No numbered iPhone simulator is installed on this runner")
+          major, minor, model, udid = max(found)
+          print(f"iPhone {model}, iOS {major}.{minor}", file=sys.stderr)
+          print(f"SIMULATOR_UDID={udid}")
+          PY
+      - name: Run the interface tests in the simulator
+        run: |
+          set -o pipefail
+          xcrun simctl boot "$SIMULATOR_UDID"
+          xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+          xcodebuild -project apps/ios/Patchwork.xcodeproj \
+            -scheme Patchwork -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -derivedDataPath "$RUNNER_TEMP/patchwork-ios" \
+            -resultBundlePath "$RUNNER_TEMP/patchwork-ios.xcresult" \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test |
+            grep -E '^(Test (Suite|Case)|\*\*|Testing failed|.*: error:|.*: warning: .*[Tt]est)|Executed '
+      - name: Check that every interface test ran
+        if: always()
+        run: |
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/patchwork-ios.xcresult" > "$RUNNER_TEMP/summary.json"
+          python3 -I - "$RUNNER_TEMP/summary.json" <<'PY'
+          import json, sys
+          summary = json.load(open(sys.argv[1]))
+          counts = {key: summary[key] for key in ("result", "totalTestCount", "passedTests", "failedTests", "skippedTests")}
+          print(counts)
+          for failure in summary.get("testFailures", []):
+              print("NOT PASSED", failure.get("testName"), failure.get("failureText"))
+          if summary["result"] != "Passed" or not summary["passedTests"] or summary["skippedTests"]:
+              raise SystemExit("Interface tests failed, were skipped or did not run")
+          PY
