@@ -18,6 +18,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthState
+import org.example.patchwork.shell.organizations.OrganizationsScreen
 import org.example.patchwork.shell.posting.postingScreen
 import org.example.patchwork.shell.profile.profileScreens
 
@@ -41,7 +42,10 @@ fun Member?.after(state: AuthState, signIn: (String) -> Member): Member? {
 class MemberScreen(val id: String, @StringRes val title: Int, val content: @Composable (Member) -> Unit)
 
 /** Add a member feature by adding its screen here. */
-val memberScreens: List<MemberScreen> = listOf(postingScreen) + profileScreens
+val memberScreens: List<MemberScreen> = listOf(
+    postingScreen,
+    MemberScreen("organizations", R.string.organizations_title) { OrganizationsScreen(it) },
+) + profileScreens
 
 /** Shows the open screen to a signed-in member, or [account] with the list of screens. */
 @Composable
