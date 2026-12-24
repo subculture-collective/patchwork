@@ -12,7 +12,7 @@ final class LocalizationTests: XCTestCase {
         app.reach("language.es").tap()
         assertTabs(["Explorar", "Cuenta", "Ajustes"], in: app)
         XCTAssertTrue(app.navigationBars["Ajustes"].exists)
-        XCTAssertTrue(app.staticTexts["Predeterminado del sistema"].exists)
+        XCTAssertEqual(app.reach("language.system").label, "Predeterminado del sistema")
 
         app.terminate()
         app.launch()
@@ -79,9 +79,16 @@ final class LocalizationTests: XCTestCase {
         _ = app.reach("account.unavailable")
         tabs.element(boundBy: 2).tap()
         // Pseudolanguages are for tests only, so the choice is the phone's language or a real one.
-        for language in ["system", "en", "es"] { _ = app.reach("language.\(language)") }
-        XCTAssertEqual(app.descendants(matching: .staticText)
-            .matching(NSPredicate(format: "identifier BEGINSWITH 'language.'")).count, 3)
+        // A row is a text or a button, depending on the iOS version, and only rows near the screen exist.
+        let choices = ["language.system", "language.en", "language.es"]
+        var found = Set<String>()
+        for identifier in choices + ["settings.about"] {
+            _ = app.reach(identifier)
+            found.formUnion(app.descendants(matching: .any)
+                .matching(NSPredicate(format: "identifier BEGINSWITH 'language.'"))
+                .allElementsBoundByIndex.map(\.identifier))
+        }
+        XCTAssertEqual(found, Set(choices))
         app.reach("settings.about").tap()
         XCTAssertTrue(app.reach("about.content").exists)
         for index in 0..<3 { XCTAssertTrue(tabs.element(boundBy: index).isHittable) }
