@@ -137,20 +137,20 @@ export const AuthProvider = ({
 
     useEffect(() => {
         if (status !== 'authenticated' || !session) return undefined;
-        // After a refresh the provider did not answer, wait for the session to
-        // end and check it then, instead of asking the provider again at once.
-        const checkAt =
-            new Date(session.expiresAt).getTime() - (error ? 0 : 60_000);
-        const delay = Math.min(
-            2_147_483_647,
-            Math.max(0, checkAt - Date.now()),
-        );
-        const timer = window.setTimeout(
-            () => void (error ? restore() : refresh()),
-            delay,
-        );
+        // A refresh asks the provider and does not extend the session. So there is
+        // one, a minute before the end, and then a check once a minute, also when
+        // this device's clock is ahead and the session lasts longer than it seems.
+        const untilRefresh =
+            new Date(session.expiresAt).getTime() - 60_000 - Date.now();
+        const timer =
+            untilRefresh > 0 ?
+                window.setTimeout(
+                    () => void refresh(),
+                    Math.min(2_147_483_647, untilRefresh),
+                )
+            :   window.setTimeout(() => void restore(), 60_000);
         return () => window.clearTimeout(timer);
-    }, [error, refresh, restore, session, status]);
+    }, [refresh, restore, session, status]);
 
     const value = useMemo<AuthContextValue>(
         () => ({ status, session, error, login, refresh, logout, restore }),
