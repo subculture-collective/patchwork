@@ -10,6 +10,7 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.QueueDispatcher
 import okhttp3.mockwebserver.RecordedRequest
 import okhttp3.mockwebserver.SocketPolicy
 import org.example.patchwork.shell.auth.AuthState
@@ -23,12 +24,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class GroupsTest {
-    private val server = MockWebServer()
+    // Looking up handles follows every list, so it is answered without being queued.
+    private val server = MockWebServer().apply {
+        dispatcher = object : QueueDispatcher() {
+            override fun dispatch(request: RecordedRequest) = if (request.path!!.startsWith("/api/identity/handles"))
+                MockResponse().setBody("""{"handles":{"did:plc:bob":"bob.example.test"}}""") else super.dispatch(request)
+        }
+    }
     private val did = "did:plc:alice"
     private val member = Member(did, MemberApi(server.url("/api").toString(), { "s".repeat(43) }, {}))
     private val api = GroupsApi(member.api, did)
     // Unconfined runs every step, requests included, before the action returns.
-    private val model = GroupsViewModel(api, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined)
+    private val model = GroupsViewModel(api, CoroutineScope(Dispatchers.Unconfined), Dispatchers.Unconfined, 0)
     private val mine = fixture("group-mine")
     private val applications = fixture("group-join-requests")
     private val groupId = mine.getJSONArray("groups").getJSONObject(0).getString("id")
@@ -46,8 +53,11 @@ class GroupsTest {
     private fun load(memberships: JSONObject = mine) {
         answerLists(memberships)
         model.reload()
-        repeat(2) { server.takeRequest() }
+        repeat(2) { sent() }
     }
+    /** The next request that is not a handle lookup. */
+    private fun sent(): RecordedRequest = generateSequence { server.takeRequest(5, TimeUnit.SECONDS)!! }
+        .first { !it.path!!.startsWith("/api/identity/handles") }
     private fun paths() = List(server.requestCount) { server.takeRequest(1, TimeUnit.SECONDS)?.path }
 
     @After fun stop() = server.shutdown()
@@ -65,7 +75,11 @@ class GroupsTest {
         assertEquals("2099-01-01T00:00:00.000Z", data.invitations.single().expiresAt)
         // The response also holds an application this member could decide as a moderator.
         assertEquals("Fictional garden", data.applications.single().groupName)
+        // It stays apart from this member's own, with the introduction kept out of anything printed.
+        assertEquals("did:plc:dana", data.requests.single().requesterDid)
         assertFalse(data.toString().contains("Another fictional applicant"))
+        assertEquals("@bob.example.test", model.state.accountName("did:plc:bob"))
+        assertEquals("did:plc:carol", model.state.accountName("did:plc:carol"))
         answer(details)
         assertEquals(4, api.publicGroup(details.getJSONObject("group").getString("id")).memberCount)
     }
@@ -76,6 +90,8 @@ class GroupsTest {
             only { put("status", "future") })) {
             load(memberships)
             assertFalse(model.state.data!!.groups.single().canLeave)
+            val group = model.state.data!!.groups.single()
+            if (group.role != "owner") assertFalse(group.canModerate)
         }
         answer(only { remove("actorRole") })
         model.reload()
@@ -108,8 +124,8 @@ class GroupsTest {
         model.find()
         assertNull(model.state.found)
         assertEquals(GroupsNotice(GroupsArea.LINK, "GROUP_NOT_FOUND"), model.state.notice)
-        assertEquals("/api/groups/details?groupId=$groupId", server.takeRequest().path)
-        assertEquals(3, server.requestCount)
+        assertEquals("/api/groups/details?groupId=$groupId", sent().path)
+        assertEquals(4, server.requestCount)
     }
 
     @Test fun applyingSendsOneParagraphAndAGroupThatBecameHiddenIsForgotten() {
@@ -119,13 +135,13 @@ class GroupsTest {
         answer(details)
         answerLists()
         model.find()
-        repeat(3) { server.takeRequest() }
+        repeat(3) { sent() }
         model.editIntroduction("I can help\non Saturdays.")
         assertEquals("I can help on Saturdays.", model.state.introduction)
         answer(fixture("group-unavailable"), 404)
         answerLists()
         model.apply()
-        val sent = server.takeRequest()
+        val sent = sent()
         assertEquals("/api/groups/join-requests", sent.path)
         assertEquals("I can help on Saturdays.", JSONObject(sent.body.readUtf8()).getString("introduction"))
         assertNull(model.state.found)
@@ -150,7 +166,7 @@ class GroupsTest {
         answer(fixture("group-invitation-expired"), 409)
         answerLists(fixture("group-mine").put("invitations", JSONArray()))
         model.respond(true)
-        val sent = server.takeRequest()
+        val sent = sent()
         assertEquals("/api/groups/invitation-responses", sent.path)
         JSONObject(sent.body.readUtf8()).let {
             assertEquals("t".repeat(43), it.getString("token"))
@@ -164,11 +180,11 @@ class GroupsTest {
         load()
         answerLists()
         model.open(groupId)
-        repeat(2) { server.takeRequest() }
+        repeat(2) { sent() }
         answer(fixture("group-unavailable"), 404)
         answerLists(fixture("group-mine").put("groups", JSONArray()))
         model.leave(groupId)
-        assertEquals("/api/groups/departures", server.takeRequest().path)
+        assertEquals("/api/groups/departures", sent().path)
         assertNull(model.state.openId)
         assertTrue(model.state.data!!.groups.isEmpty())
         assertEquals(GroupsNotice(GroupsArea.GROUPS, "GROUP_NOT_FOUND"), model.state.notice)
@@ -189,20 +205,20 @@ class GroupsTest {
         server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
         model.withdraw(application)
         assertEquals(GroupsNotice(GroupsArea.APPLICATIONS, "OFFLINE"), model.state.notice)
-        val first = server.takeRequest()
+        val first = sent()
         answer(fixture("group-join-withdrawn"))
         answerLists()
         model.withdraw(application)
-        val second = server.takeRequest()
+        val second = sent()
         assertEquals("/api/groups/join-decisions", second.path)
         assertEquals("withdraw", JSONObject(second.body.readUtf8()).getString("action"))
         assertEquals(first.getHeader("Idempotency-Key"), second.getHeader("Idempotency-Key"))
         assertEquals(GroupsNotice(GroupsArea.APPLICATIONS), model.state.notice)
-        repeat(2) { server.takeRequest() }
+        repeat(2) { sent() }
         answer(fixture("group-join-withdrawn"))
         answerLists()
         model.withdraw(application)
-        assertNotEquals(second.getHeader("Idempotency-Key"), server.takeRequest().getHeader("Idempotency-Key"))
+        assertNotEquals(second.getHeader("Idempotency-Key"), sent().getHeader("Idempotency-Key"))
     }
 
     @Test fun offlineKeepsWhatWasShownAndSaysSo() {

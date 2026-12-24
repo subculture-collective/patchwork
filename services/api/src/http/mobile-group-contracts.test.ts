@@ -60,8 +60,13 @@ const requestRow = (request: typeof application) => ({
   conversation_id: request.conversationId,
 });
 
+const owned = fixture("group-admin-mine");
 let blocked = false;
 let membership: Record<string, unknown> | undefined;
+let listed = mine;
+// The member a change is aimed at, and the application a decision is about.
+let target: Record<string, unknown> | undefined;
+let decided = requestRow(application);
 const commands = new Map<
   string,
   { request_hash: string; status_code: number | null; response_body: unknown }
@@ -92,7 +97,16 @@ const query = vi.fn(
     ) {
       if (sql.includes("FOR UPDATE"))
         return { rows: membership ? [{ ...groupRow, ...membership }] : [] };
-      return { rows: [groupRow] };
+      const [shown] = listed.groups;
+      return {
+        rows: [
+          {
+            ...groupRow,
+            owner_did: shown.ownerDid,
+            actor_role: shown.actorRole,
+          },
+        ],
+      };
     } else if (sql.includes("SELECT * FROM group_rooms")) {
       return {
         rows: group.rooms.map((room: Record<string, unknown>) => ({
@@ -108,18 +122,22 @@ const query = vi.fn(
         })),
       };
     } else if (sql.includes("SELECT group_id,member_did,role,status")) {
+      if (sql.includes("FOR UPDATE")) return { rows: target ? [target] : [] };
       return {
-        rows: group.members.map((member: Record<string, unknown>) => ({
-          group_id: group.id,
-          member_did: member.did,
-          role: member.role,
-          status: member.status,
-          joined_at: time,
-          updated_at: time,
-        })),
+        rows: listed.groups[0].members.map(
+          (member: Record<string, unknown>) => ({
+            group_id: group.id,
+            member_did: member.did,
+            role: member.role,
+            status: member.status,
+            joined_at: time,
+            updated_at: time,
+          }),
+        ),
       };
     } else if (sql.includes("g.name AS group_name")) {
-      const invitation = mine.invitations[0];
+      const invitation = listed.invitations[0];
+      if (!invitation) return { rows: [] };
       return {
         rows: [
           {
@@ -131,6 +149,22 @@ const query = vi.fn(
             expires_at: invitation.expiresAt,
           },
         ],
+      };
+    } else if (
+      sql.includes("FROM group_invitations") &&
+      sql.includes("group_id=ANY")
+    ) {
+      return {
+        rows: listed.outgoingInvitations.map(
+          (invitation: Record<string, unknown>) => ({
+            invitation_id: invitation.id,
+            group_id: invitation.groupId,
+            invitee_did: invitation.inviteeDid,
+            invited_by_did: invitation.invitedByDid,
+            requested_role: invitation.role,
+            expires_at: invitation.expiresAt,
+          }),
+        ),
       };
     } else if (sql.includes("FROM group_invitations i JOIN groups g")) {
       return {
@@ -148,7 +182,7 @@ const query = vi.fn(
     } else if (sql.includes("FROM group_join_requests r")) {
       return { rows: joins.requests.map(requestRow) };
     } else if (sql.includes("SELECT * FROM group_join_requests")) {
-      return { rows: [requestRow(application)] };
+      return { rows: [decided] };
     } else if (sql.includes("UPDATE group_join_requests")) {
       return { rows: [{ ...requestRow(application), status: params[1] }] };
     } else if (
@@ -253,6 +287,9 @@ describe("mobile group HTTP contracts", () => {
   beforeEach(() => {
     blocked = false;
     membership = undefined;
+    listed = mine;
+    target = undefined;
+    decided = requestRow(application);
     commands.clear();
     query.mockClear();
   });
@@ -341,4 +378,183 @@ describe("mobile group HTTP contracts", () => {
       ),
     ).toHaveLength(1);
   });
+
+  it("lists an owner's members and unanswered invitations", async () => {
+    listed = owned;
+    expect(await get("/groups")).toEqual([200, owned]);
+  });
+
+  const as = (role: string, status = "active") => ({
+    member_did: actor,
+    role,
+    membership_status: status,
+    ...(role === "owner" ? { owner_did: actor } : {}),
+  });
+  const person = (role: string) => ({
+    group_id: group.id,
+    member_did: "did:plc:carol",
+    role,
+    status: "active",
+  });
+  const invitee = { groupId: group.id, inviteeDid: "did:plc:frank" };
+  const member = { groupId: group.id, memberDid: "did:plc:carol" };
+
+  it("answers a new invitation with its token once", async () => {
+    membership = as("owner");
+    const created = fixture("group-invitation-created");
+    expect(
+      await post("/groups/invitations", { ...invitee, role: "member" }, "i-1"),
+    ).toEqual([
+      201,
+      {
+        invitation: {
+          ...created.invitation,
+          id: expect.any(String),
+          token: expect.stringMatching(/^[\w-]{43}$/),
+          expiresAt: expect.any(String),
+        },
+      },
+    ]);
+  });
+
+  const decision = {
+    groupId: others.groupId,
+    requestId: others.id,
+    action: "approve",
+  };
+  const refusals = fixture("group-admin-refusals");
+  const cases: Record<string, [string, unknown, () => void]> = {
+    memberInvites: [
+      "/groups/invitations",
+      invitee,
+      () => (membership = as("member")),
+    ],
+    moderatorInvitesModerator: [
+      "/groups/invitations",
+      { ...invitee, role: "moderator" },
+      () => (membership = as("moderator")),
+    ],
+    blockedInvitee: [
+      "/groups/invitations",
+      invitee,
+      () => {
+        membership = as("owner");
+        blocked = true;
+      },
+    ],
+    memberRevokes: [
+      "/groups/invitation-revocations",
+      { groupId: group.id, invitationId: mine.invitations[0].id },
+      () => (membership = as("member")),
+    ],
+    invitationGone: [
+      "/groups/invitation-revocations",
+      { groupId: group.id, invitationId: mine.invitations[0].id },
+      () => (membership = as("moderator")),
+    ],
+    memberRemoves: [
+      "/groups/member-removals",
+      member,
+      () => (membership = as("member")),
+    ],
+    moderatorRemovesModerator: [
+      "/groups/member-removals",
+      member,
+      () => {
+        membership = as("moderator");
+        target = person("moderator");
+      },
+    ],
+    moderatorRemovesOwner: [
+      "/groups/member-removals",
+      member,
+      () => {
+        membership = as("moderator");
+        target = person("owner");
+      },
+    ],
+    memberGone: [
+      "/groups/member-removals",
+      member,
+      () => (membership = as("owner")),
+    ],
+    moderatorChangesRole: [
+      "/groups/role-changes",
+      { ...member, role: "moderator" },
+      () => (membership = as("moderator")),
+    ],
+    ownerRoleChanged: [
+      "/groups/role-changes",
+      { ...member, role: "member" },
+      () => {
+        membership = as("owner");
+        target = person("owner");
+      },
+    ],
+    // A role the client claims is not part of any command.
+    clientSuppliedRole: [
+      "/groups/role-changes",
+      { ...member, role: "moderator", actorRole: "owner" },
+      () => (membership = as("member")),
+    ],
+    moderatorTransfers: [
+      "/groups/ownership-transfers",
+      member,
+      () => (membership = as("moderator")),
+    ],
+    ownerLeaves: [
+      "/groups/departures",
+      { groupId: group.id },
+      () => (membership = as("owner")),
+    ],
+    removedModerator: [
+      "/groups/member-removals",
+      member,
+      () => (membership = as("moderator", "removed")),
+    ],
+    // The signed-in member does not moderate the group of their own application.
+    memberDecides: [
+      "/groups/join-decisions",
+      {
+        groupId: application.groupId,
+        requestId: application.id,
+        action: "approve",
+      },
+      () => {},
+    ],
+    blockedApplicant: [
+      "/groups/join-decisions",
+      decision,
+      () => {
+        decided = requestRow(others);
+        blocked = true;
+      },
+    ],
+    staleDecision: [
+      "/groups/join-decisions",
+      decision,
+      () => (decided = requestRow({ ...others, status: "declined" })),
+    ],
+  };
+
+  it("covers every refusal the apps explain", () => {
+    expect(Object.keys(cases).sort()).toEqual(Object.keys(refusals).sort());
+  });
+
+  it.each(Object.keys(cases))(
+    "refuses %s and changes nothing",
+    async (name) => {
+      const [path, body, arrange] = cases[name]!;
+      arrange();
+      const [status, result] = await post(path, body, name);
+      expect({
+        status,
+        code: (result as { error?: { code?: string } }).error?.code,
+      }).toEqual(refusals[name]);
+      // Every change to a group writes an audit row. A revocation that matches nothing writes none.
+      expect(
+        query.mock.calls.filter(([sql]) => sql.includes("group_audit_events")),
+      ).toEqual([]);
+    },
+  );
 });

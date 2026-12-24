@@ -1,0 +1,65 @@
+{
+  "groups": [
+    {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "ownerDid": "did:plc:alice",
+      "name": "Fictional pantry crew",
+      "description": "A fictional group used only in tests.",
+      "purpose": "Share surplus food.",
+      "visibility": "private",
+      "status": "active",
+      "version": 1,
+      "createdAt": "2026-07-10T12:00:00.000Z",
+      "updatedAt": "2026-07-10T12:00:00.000Z",
+      "closedAt": null,
+      "actorRole": "owner",
+      "rooms": [
+        {
+          "id": "55555555-5555-4555-8555-555555555555",
+          "groupId": "22222222-2222-4222-8222-222222222222",
+          "name": "General",
+          "linkedRequestUri": null,
+          "status": "active",
+          "version": 1,
+          "createdAt": "2026-07-10T12:00:00.000Z",
+          "updatedAt": "2026-07-10T12:00:00.000Z",
+          "closedAt": null
+        }
+      ],
+      "members": [
+        {
+          "did": "did:plc:alice",
+          "role": "owner",
+          "status": "active",
+          "joinedAt": "2026-07-10T12:00:00.000Z",
+          "updatedAt": "2026-07-10T12:00:00.000Z"
+        },
+        {
+          "did": "did:plc:bob",
+          "role": "moderator",
+          "status": "active",
+          "joinedAt": "2026-07-10T12:00:00.000Z",
+          "updatedAt": "2026-07-10T12:00:00.000Z"
+        },
+        {
+          "did": "did:plc:carol",
+          "role": "member",
+          "status": "active",
+          "joinedAt": "2026-07-10T12:00:00.000Z",
+          "updatedAt": "2026-07-10T12:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "invitations": [],
+  "outgoingInvitations": [
+    {
+      "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "groupId": "22222222-2222-4222-8222-222222222222",
+      "inviteeDid": "did:plc:erin",
+      "invitedByDid": "did:plc:alice",
+      "role": "member",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    }
+  ]
+}
