@@ -87,10 +87,10 @@ export const unauthorizedWhenSessionExpired = <T>(
     }
 };
 
-export const authenticateOptionalRequest = async (
+/** The session token a request presents, without checking that the session is valid. */
+export const presentedSessionToken = (
     request: { headers: IncomingHttpHeaders },
-    dependencies: AuthenticationDependencies,
-): Promise<AuthenticatedRequest | undefined> => {
+): string | undefined => {
     const bearer = bearerToken(request.headers);
     const cookie = cookieToken(request.headers);
     if (bearer && cookie && bearer !== cookie) {
@@ -100,7 +100,14 @@ export const authenticateOptionalRequest = async (
             'The request contains conflicting authentication credentials.',
         );
     }
-    const sessionToken = bearer ?? cookie;
+    return bearer ?? cookie;
+};
+
+export const authenticateOptionalRequest = async (
+    request: { headers: IncomingHttpHeaders },
+    dependencies: AuthenticationDependencies,
+): Promise<AuthenticatedRequest | undefined> => {
+    const sessionToken = presentedSessionToken(request);
     if (!sessionToken) return undefined;
     const session = await dependencies.resolveSession(sessionToken);
     const role = await dependencies.resolveRole(session.did);

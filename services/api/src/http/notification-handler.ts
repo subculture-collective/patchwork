@@ -3,6 +3,15 @@ import { idempotencyKeyFromRequest } from './idempotent-request.js';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { DurableNotificationService } from '../durable-notification-service.js';
+import {
+    nativeInstallationRegistrationSchema,
+    nativeInstallationRemovalSchema,
+} from '@patchwork/shared';
+import {
+    installationSessionHash,
+    registerInstallation,
+    removeInstallations,
+} from '../native-installations.js';
 import type { AuthenticatedRequest } from './authenticated-request.js';
 import { readJsonBody } from './json-body.js';
 import {
@@ -20,6 +29,7 @@ const authenticatedRoutes = new Map<string, readonly string[]>([
     ['/notifications/email', ['POST', 'DELETE']],
     ['/notifications/email/confirm', ['POST']],
     ['/notifications/push', ['POST', 'DELETE']],
+    ['/notifications/installations', ['POST', 'DELETE']],
 ]);
 const providerFeedbackPath = '/internal/notifications/provider-feedback';
 const notificationIdPattern =
@@ -49,6 +59,20 @@ const requireRecord = (value: unknown): Record<string, unknown> => {
         );
     }
     return value as Record<string, unknown>;
+};
+
+const parseInstallation = <T>(
+    schema: { safeParse(value: unknown): { success: true; data: T } | { success: false } },
+    body: unknown,
+): T => {
+    const parsed = schema.safeParse(body);
+    if (!parsed.success) {
+        // The rejected value may be a device token, so it is not described.
+        throw new PublicHttpError(
+            400, 'INVALID_INSTALLATION', 'The notification installation is invalid.',
+        );
+    }
+    return parsed.data;
 };
 
 const secureTokenEqual = (provided: string, expected: string): boolean => {
@@ -324,9 +348,29 @@ export const createNotificationHandler = (dependencies: {
             const method = request.method ?? 'POST';
             const idempotencyKey = request.headers['idempotency-key'] === undefined
                 ? randomUUID() : idempotencyKeyFromRequest(request);
+            const installations = pathname === '/notifications/installations';
+            const registration = installations && method === 'POST'
+                ? parseInstallation(nativeInstallationRegistrationSchema, body) : undefined;
+            const removal = installations && method === 'DELETE'
+                ? parseInstallation(nativeInstallationRemovalSchema, body) : undefined;
             const result = await dependencies.executor.execute({
-                actorDid, method, pathname, idempotencyKey, body,
+                actorDid, method, pathname, idempotencyKey,
+                // A registration ends with its session, so a later session must not
+                // replay the earlier session's stored success.
+                body: installations
+                    ? { ...body, session: installationSessionHash(authenticated.sessionToken) }
+                    : body,
             }, async client => {
+                if (registration) {
+                    return { statusCode: 201, body: await registerInstallation(
+                        client, actorDid, authenticated.sessionToken, registration,
+                    ) };
+                }
+                if (removal) {
+                    return { statusCode: 200, body: { revoked: await removeInstallations(
+                        client, actorDid, removal.installationId,
+                    ) } };
+                }
                 const service = dependencies.service;
                 if (pathname === '/notifications/email') {
                     const disabled = await service.disableEmail(actorDid, client);

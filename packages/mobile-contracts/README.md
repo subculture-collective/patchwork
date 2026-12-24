@@ -46,7 +46,7 @@ strings. Schema evolution must be checked against actual server responses.
 | Map/directory/profile reads | `/query/map`, `/query/directory`, `/query/volunteers`, public organization/resource detail routes | Later slices add their own current handler examples; feed is not a complete map/resource contract |
 | AT login | `POST /oauth/login`, `GET /oauth/callback`, `/auth/session`, `/auth/refresh`; native `/auth/native/start` and `/auth/native/exchange` | Browser completion uses cookies; native completion uses the verifier-bound #248 handoff and explicit bearer sessions |
 | Authenticated member commands | Existing post/lifecycle, coordination, groups and bounded `/chat/*` handlers | Session-derived authority and command idempotency remain server concerns; this slice does not grant mutation permission |
-| Notifications | `/notifications` and browser subscriptions at `/notifications/push` | Native installation/APNs/FCM registration is future work, not `/push/register` |
+| Notifications | `/notifications` and browser subscriptions at `/notifications/push` | Phones register at `/notifications/installations` (see below), not `/push/register` |
 | Errors | Stable `error.code` and safe `message`; optional `details` and `requestId` vary by handler | Match known codes to localized text; unknown codes use a safe localized fallback |
 
 Route paths are relative to the configured API base, including any deployment
@@ -108,7 +108,7 @@ stored preference. The delivery worker reads language at send time, including
 for intents created before a preference change. #259 tests that boundary with
 English/Spanish and an unrelated device transport locale. Future native APNs/FCM
 workers must use that same preference/rendering boundary; this change does not
-add native delivery providers or installation routes owned by #291/#294/#295.
+add native delivery providers, which #294/#295 own.
 
 `native-error-fallback` defines a portable unknown-code example and the semantic
 resource key `common.requestFailed`, with existing English/Spanish copy. Native
@@ -174,3 +174,46 @@ A block in either direction removes the pair's offers and connections from the l
 The conversation list omits inaccessible threads. A saved message URL or cursor
 returns HTTP 409 after a block, as in `connection-inaccessible.json`. The request ID
 varies per response. Clear the thread, cursor, draft and pending retry on loss of access.
+
+## Phone registration (#291)
+
+`POST /notifications/installations` registers the phone for the signed-in
+account. `DELETE` on the same path removes it. Both need the bearer session and
+current policy consent. Neither needs a CSRF token.
+
+| Fixture | Use |
+| --- | --- |
+| `notification-installation-apns` | iOS request. `environment` is `sandbox` or `production` and must match the build's push entitlement. The token is lowercase hex. |
+| `notification-installation-fcm` | Android request. It has no `environment`. |
+| `notification-installation-registered` | 201 response to either request |
+| `notification-installation-removal`, `notification-installation-removed` | Request to remove one phone and its response. An empty object `{}` removes every phone of the account. |
+| `notification-installation-conflict` | 409 response when another account holds the token |
+
+`deliveryAvailable` is `false` until #294 and #295 add senders. A 201 response
+means the token is stored. Do not tell the member that notifications work
+because of it.
+
+App rules:
+
+- Generate `installationId` as a random UUID (version 4) for this purpose only.
+  Do not derive it from the device. Treat it like a password: whoever has it can
+  move this phone to their account. Do not log it. Keep it out of backups and
+  device transfers, because a second phone with the same ID replaces the first.
+- Unknown fields are refused, so do not send a device model or advertising ID.
+- Register after every sign-in, whenever the system gives a new token, and when
+  the app opens with a valid session. Registration belongs to the session that
+  made it last, and it ends 30 days after the last one.
+- Register only after the member turned on push in their preferences. Otherwise
+  the answer is 409 `PUSH_OPT_IN_REQUIRED`.
+- Send a new `Idempotency-Key` for each registration, and reuse it only to retry
+  the same request. A key from before a sign-out gets 409 `IDEMPOTENCY_KEY_REUSED`.
+- Send `DELETE /auth/session` on sign-out even if the session has expired. The
+  answer is then 401, and the registration still ends. If the phone is offline,
+  keep the token until the request gets through, or the phone stays registered.
+- On `INSTALLATION_OWNERSHIP_CONFLICT`, get a new token from the system and
+  register again. This can happen when the app lost its installation ID while
+  another account was still registered on the phone.
+
+`notification-installations.test.ts` runs the real handler against these
+fixtures. `native-installations.postgres.test.ts` covers rotation, account
+switching, sign-out and deactivation on PostgreSQL. Neither contacts APNs or FCM.
