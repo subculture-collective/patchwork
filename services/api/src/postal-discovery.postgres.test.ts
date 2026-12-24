@@ -144,8 +144,9 @@ describe('ZIP discovery and sourced-resource claims',()=>{
         await service.edit(owner,{...edit,name:'Renamed public library',expectedUpdatedAt:refreshedTimestamp,serviceProfile:profile.profile,serviceProfileRevision:1});
         expect((await pool.query('SELECT profile,revision FROM resource_service_profiles WHERE resource_uri=$1',[resourceUri])).rows[0]).toEqual({profile:profile.profile,revision:2});
         expect((await pool.query('SELECT profile FROM resource_service_profile_history WHERE resource_uri=$1 AND revision=1',[resourceUri])).rows[0].profile).toEqual(profile.profile);
-
-
+        // An edited listing stays in the searches its category, services and address put it in.
+        const found=await queryProjected(pool,new URLSearchParams({searchText:['renamed',sourceBefore.category,...sourceBefore.services??[],sourceBefore.city,sourceBefore.postalCode].join(' ')}),'directory');
+        expect(found.body).toMatchObject({total:1,results:[{uri:resourceUri}]});
         expect((await pool.query('SELECT source_snapshot FROM public_resource_listings WHERE resource_uri=$1',[resourceUri])).rows[0].source_snapshot).toEqual(sourceBefore);
         await service.decide(reviewer,{...decision,action:'revoke'});
         await expect(service.edit(owner,edit)).rejects.toMatchObject({code:'APPROVED_CLAIM_REQUIRED'});
