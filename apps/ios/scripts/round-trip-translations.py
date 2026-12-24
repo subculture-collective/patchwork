@@ -6,23 +6,16 @@ Needs a Mac with Xcode. The checkout itself is not changed.
 from pathlib import Path
 import json
 import shutil
-import subprocess
-import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "scripts"))
-import check_ios_localization as native  # noqa: E402
+from import_translations import XLIFF, import_package, native, xcodebuild
 
-XLIFF = "urn:oasis:names:tc:xliff:document:1.2"
-CHANGES = {"shell.browse": "Descubrir", "discovery.resultCount %lld|==|plural.one": "%1$lld hallazgo"}
-
-
-def xcodebuild(app, *arguments):
-    # The export compiles the app to find its strings.
-    subprocess.run(["xcodebuild", *arguments, "-project", app / "Patchwork.xcodeproj"],
-                   check=True, stdout=subprocess.DEVNULL)
+CHANGES = {
+    "shell.browse": "Descubrir",
+    "discovery.resultCount %lld|==|plural.one": "%1$lld hallazgo",
+    "discovery.resultCount %lld|==|plural.many": "%1$lld de hallazgos",
+}
 
 
 def files(app):
@@ -31,11 +24,9 @@ def files(app):
 
 def imported(app, package):
     before = files(app)
-    xcodebuild(app, "-importLocalizations", "-localizationPath", package)
+    import_package(app, package)
     if files(app) != before:
         raise SystemExit(f"The import added or removed {sorted(map(str, files(app) ^ before))}")
-    for catalog in (app / "Patchwork").glob("*.xcstrings"):
-        catalog.write_text(native.canonical(json.loads(catalog.read_text())))
 
 
 def main():
@@ -64,6 +55,10 @@ def main():
         tree.write(path, encoding="unicode", xml_declaration=True)
         imported(app, package)
         after = native.inspect(app)
+        plural = json.loads((app / "Patchwork/Localizable.xcstrings").read_text())["strings"]["discovery.resultCount %lld"]
+        many = plural["localizations"]["es"]["variations"]["plural"]["many"]["stringUnit"]["value"]
+        if many != CHANGES["discovery.resultCount %lld|==|plural.many"]:
+            raise SystemExit(f"The import kept the old \"many\" plural: {many}")
         changed = {(language, key) for language in after for key in after[language]
                    if after[language][key] != before[language][key]}
         if changed != {("es", key.split("|==|")[0]) for key in CHANGES}:
