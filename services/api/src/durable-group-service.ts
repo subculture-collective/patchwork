@@ -165,19 +165,25 @@ export class DurableGroupService {
 
     async list(actorDid: string, now = new Date()): Promise<Record<string, unknown>> {
         await this.assertAccountActive(this.pool, actorDid);
-        const groups = await this.pool.query<GroupRow & { actor_role: GroupRole }>(
+        const memberOf = await this.pool.query<GroupRow & { actor_role: GroupRole }>(
             `SELECT g.*, m.role AS actor_role
              FROM groups g JOIN group_memberships m USING (group_id)
              WHERE m.member_did=$1 AND m.status='active'
              ORDER BY g.updated_at DESC, g.group_id`,
             [actorDid],
         );
-        for (const group of groups.rows) {
-            await this.assertGroupModeration(this.pool, group.group_id);
-            await this.assertNotBlocked(this.pool, actorDid, group.owner_did);
-            await this.assertLinkedRoomsVisible(this.pool, group.group_id, actorDid);
+        const groups: typeof memberOf.rows = [];
+        for (const group of memberOf.rows) {
+            try {
+                await this.assertGroupModeration(this.pool, group.group_id);
+                await this.assertNotBlocked(this.pool, actorDid, group.owner_did);
+                await this.assertLinkedRoomsVisible(this.pool, group.group_id, actorDid);
+                groups.push(group);
+            } catch (error) {
+                if (!(error instanceof PublicHttpError)) throw error;
+            }
         }
-        const ids = groups.rows.map((row) => row.group_id);
+        const ids = groups.map((row) => row.group_id);
         const rooms = ids.length === 0 ? { rows: [] as RoomRow[] } :
             await this.pool.query<RoomRow>(
                 `SELECT * FROM group_rooms WHERE group_id=ANY($1::uuid[])
@@ -195,7 +201,7 @@ export class DurableGroupService {
              FROM group_invitations i JOIN groups g USING (group_id)
              WHERE i.invitee_did=$1 AND i.status='pending' AND i.expires_at>$2
              ORDER BY i.created_at DESC`, [actorDid, now]);
-        const manageableIds = groups.rows
+        const manageableIds = groups
             .filter((row) => row.actor_role === 'owner' || row.actor_role === 'moderator')
             .map((row) => row.group_id);
         const outgoingInvitations = manageableIds.length === 0 ? { rows: [] as InvitationRow[] } :
@@ -206,7 +212,7 @@ export class DurableGroupService {
                  WHERE group_id=ANY($1::uuid[]) AND status='pending' AND expires_at>$2
                  ORDER BY created_at DESC`, [manageableIds, now]);
         return {
-            groups: groups.rows.map((row) => ({
+            groups: groups.map((row) => ({
                 ...this.renderGroup(row), actorRole: row.actor_role,
                 rooms: rooms.rows.filter((room) => room.group_id === row.group_id).map(this.renderRoom),
                 members: memberships.rows.filter((member) => member.group_id === row.group_id).map(this.renderMember),
