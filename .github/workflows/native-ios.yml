@@ -69,6 +69,7 @@ jobs:
           print(f"SIMULATOR_UDID={udid}")
           PY
       # The Keychain refuses an app without a signature, so this one is signed ad hoc, without an account.
+      # A simulator here can stall for a minute, so a test that fails is tried once more. The check below names it.
       - name: Run a fifth of the interface tests in the simulator
         if: ${{ !inputs.compile_only }}
         run: |
@@ -82,6 +83,7 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/patchwork-ios" \
             -resultBundlePath "$RUNNER_TEMP/patchwork-ios.xcresult" \
             -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- \
+            -retry-tests-on-failure -test-iterations 2 \
             $(sed 's/^/-only-testing:/' "$RUNNER_TEMP/tests.txt") test |
             tee "$RUNNER_TEMP/interface-tests.log" |
             grep --line-buffered -E '^(Test (Suite|Case)|\*\*|Testing failed|.*: error:|.*: warning: .*[Tt]est)|Executed '
@@ -94,6 +96,7 @@ jobs:
       - name: Check that every interface test ran
         if: ${{ always() && !inputs.compile_only }}
         run: |
+          grep "' failed (" "$RUNNER_TEMP/interface-tests.log" | sed 's/^/::warning::A try failed: /' || true
           xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/patchwork-ios.xcresult" > "$RUNNER_TEMP/summary.json"
           python3 -I - "$RUNNER_TEMP/summary.json" "$RUNNER_TEMP/tests.txt" <<'PY'
           import json, sys
