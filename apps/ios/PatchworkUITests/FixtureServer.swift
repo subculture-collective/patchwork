@@ -193,6 +193,9 @@ final class FixtureServer {
             formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
             session = (Self.random(), formatter.string(from: Date().addingTimeInterval(3600)))
             return (200, ["tokenType": "Bearer", "sessionToken": session!.token, "expiresAt": session!.expiresAt])
+        case ("GET", "/status"):
+            if bearer != nil { problems.append("the service status carried a session") }
+            return (200, Self.fixture("service-status-running"))
         case ("GET", "/query/directory"), ("GET", "/query/directory-resource"):
             if bearer != nil { problems.append("a public read carried a session") }
             return (200, Self.fixture("listing-detail"))

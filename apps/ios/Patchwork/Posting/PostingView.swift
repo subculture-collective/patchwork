@@ -4,6 +4,7 @@ import SwiftUI
 struct PostingView: View {
     @State private var composer: PostComposer
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(ServiceMonitor.self) private var service
     @AccessibilityFocusState private var resultFocused: Bool
     @AccessibilityFocusState private var outcomeFocused: Bool
 
@@ -116,6 +117,7 @@ struct PostingView: View {
 
     private var publication: some View {
         Section {
+            if service.paused { Text("safety.postingPaused").accessibilityIdentifier("posting.paused") }
             if composer.published || composer.unconfirmed || composer.refusal != nil {
                 VStack(alignment: .leading, spacing: 8) {
                     if composer.published { Text("posting.published") }
@@ -133,7 +135,7 @@ struct PostingView: View {
                 Text(composer.publishing ? "posting.publishing"
                      : copy(request: "posting.publishRequest", offer: "posting.publishOffer"))
             }
-            .disabled(composer.publishing || composer.offered != nil)
+            .disabled(composer.publishing || composer.offered != nil || service.paused)
             .accessibilityIdentifier("posting.publish")
         } footer: {
             Text("posting.onlineOnly")

@@ -46,6 +46,9 @@ struct ListingDetailView: View {
             ListingFields(listing: profile ?? selection.listing)
             // Only requests and offers have a post type.
             if !selection.listing.postType.isEmpty { RespondEntry(listing: selection.listing) }
+            if selection.kind == .volunteers || !selection.listing.postType.isEmpty {
+                RecordSafety(uri: selection.listing.id, profile: selection.kind == .volunteers)
+            }
             if selection.kind == .organizations {
                 if failed {
                     Text("discovery.detailUnavailable").accessibilityIdentifier("discovery.error")

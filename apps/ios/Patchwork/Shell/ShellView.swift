@@ -17,20 +17,25 @@ struct ShellView: View {
     @State private var accountPath = NavigationPath()
 
     var body: some View {
-        TabView(selection: $page) {
-            HomeView(repository: Self.repository, browse: browse, open: open)
-                .tabItem { Label("home.tab", systemImage: "house") }
-                .tag(Page.home)
-            BrowseView(browser: browser, path: $browsePath, repository: Self.repository, resources: Self.resources)
-                .tabItem { Label("shell.browse", systemImage: "map") }
-                .tag(Page.browse)
-            AccountView(path: $accountPath)
-                .tabItem { Label("account.title", systemImage: "person.crop.circle") }
-                .tag(Page.account)
-            SettingsView(language: $language, languages: languages)
-                .tabItem { Label("shell.settings", systemImage: "gearshape") }
-                .tag(Page.settings)
+        VStack(spacing: 0) {
+            // The Account tab asks for the consent itself.
+            RestrictionNotices(openAccount: page == .account ? nil : { page = .account })
+            TabView(selection: $page) {
+                HomeView(repository: Self.repository, browse: browse, open: open)
+                    .tabItem { Label("home.tab", systemImage: "house") }
+                    .tag(Page.home)
+                BrowseView(browser: browser, path: $browsePath, repository: Self.repository, resources: Self.resources)
+                    .tabItem { Label("shell.browse", systemImage: "map") }
+                    .tag(Page.browse)
+                AccountView(path: $accountPath)
+                    .tabItem { Label("account.title", systemImage: "person.crop.circle") }
+                    .tag(Page.account)
+                SettingsView(language: $language, languages: languages)
+                    .tabItem { Label("shell.settings", systemImage: "gearshape") }
+                    .tag(Page.settings)
+            }
         }
+        .safetyQuestions(.shell)
         .tint(Color("PatchworkAccent"))
         .environment(\.locale, AppLanguage.locale(for: language, available: languages, device: device))
         // What one person opened is not left for the next.

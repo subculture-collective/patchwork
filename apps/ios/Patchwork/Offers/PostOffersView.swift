@@ -85,6 +85,7 @@ private struct ResponderSections: View {
                 form(post)
             }
         }
+        RecordSafety(uri: uri)
     }
 
     private func form(_ post: AidPost) -> some View {

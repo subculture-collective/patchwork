@@ -17,6 +17,10 @@ struct ConnectionView: View {
                 if let connection = data.connection(id) {
                     details(data, connection)
                     actions(connection)
+                    Section {
+                        ReportButton(uri: connection.requestUri)
+                        BlockButton(did: connection.counterpartDid, name: data.name(of: connection.counterpartDid))
+                    }
                 } else {
                     Section { Text("inbox.gone").accessibilityIdentifier("inbox.gone") }
                 }

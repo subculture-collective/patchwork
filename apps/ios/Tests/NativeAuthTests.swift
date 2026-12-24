@@ -155,6 +155,34 @@ final class NativeAuthTests: XCTestCase {
         XCTAssertEqual(relaunched.member?.did, "did:plc:other")
     }
 
+    func testABlockReplacesTheMemberButKeepsTheSessionAndTheQuestion() async throws {
+        let auth = await signedIn()
+        let member = try XCTUnwrap(auth.member), safety = try XCTUnwrap(auth.safety)
+        safety.startBlock("did:plc:fictionalhelper", name: nil)
+        // The fixture server answers "{}", which confirms nothing.
+        await safety.confirmBlock()
+        XCTAssertEqual(auth.state.phase, .ready)
+        XCTAssertFalse(auth.member === member)
+        XCTAssertEqual(auth.member?.did, member.did)
+        XCTAssertTrue(auth.safety === safety)
+        XCTAssertEqual(auth.safety?.progress.unconfirmed, true)
+
+        api.failures["/blocks"] = (503, "MAINTENANCE_MODE_ACTIVE")
+        await safety.confirmBlock()
+        XCTAssertEqual(auth.pauses, 1)
+
+        await auth.signOut()
+        XCTAssertNil(auth.safety)
+        api.token = String(repeating: "t", count: 43)
+        await auth.signIn(handle: "member.example.test")
+        XCTAssertFalse(auth.safety === safety)
+        XCTAssertNil(auth.safety?.block)
+        // A late answer to the last session does not touch the next one.
+        let next = auth.member
+        await safety.confirmBlock()
+        XCTAssertTrue(auth.member === next)
+    }
+
     func testEverySignInHasItsOwnSecrets() async {
         api.answer = nil
         let auth = app()

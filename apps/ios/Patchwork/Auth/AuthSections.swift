@@ -32,6 +32,7 @@ struct AuthSections: View {
                 ProgressView("auth.waiting").accessibilityIdentifier("auth.waiting")
             }
         case .consent:
+            Text("safety.consentHelp").accessibilityIdentifier("auth.consentHelp")
             if let policy = state.policy {
                 // Another account or policy version starts with nothing accepted.
                 ConsentForm(policy: policy).id([state.identity?.did ?? "", policy.policyVersion])

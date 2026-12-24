@@ -315,6 +315,32 @@ new text was not sent. Leaving the screen forgets the key with the text.
 People remove their own messages, for 24 hours after sending, and report the other
 person's. A report names the message and does not carry its text.
 
+## Safety
+
+A post, a volunteer profile and a connection have a button to report the record, and
+one to block the person. Blocking is also in a connection chat and in a group's member
+list (#284). "Safety" in the Account tab says where these are and whether Patchwork is
+paused. The code is in `Core/Safety/` and `Safety/`.
+
+The question says first what a block does, that it lasts a year, and that no one can
+list or undo blocks yet (#577). What is typed in a report stays in memory until the
+server records it or the question closes. The app switcher covers it.
+
+After a block, or a try that got no answer, `NativeAuth` replaces the `Member`. That
+closes every member screen, as a sign-out does, and each reads again when it is opened.
+`SafetyModel` moves to the new `Member`, so the question stays and says how it went. It
+is shown above the tabs. A sheet that contains one of these buttons needs
+`.safetyQuestions(.sheet)`, because the app cannot open a question behind it.
+
+A try without an answer may have arrived. The app says so, locks the words and repeats
+the key. For a block it keeps the key until sign-out, also when the question is closed.
+
+`ServiceMonitor` reads `GET /status` without a session at launch, on return to the app
+and after a change was refused because of a pause. A pause, or an answer it cannot read,
+is shown above every tab until the server says otherwise. During a pause a post can be
+written but not published. New policies are announced above the other tabs, and the
+Account tab asks for them.
+
 ## Drafts of requests and offers
 
 The draft holds the text and choices on the form, never a position or an attachment.

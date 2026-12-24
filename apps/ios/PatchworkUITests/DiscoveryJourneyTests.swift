@@ -230,6 +230,7 @@ final class DiscoveryServer {
                                                                   with: "\"hasNextPage\": true")
             if path.contains("&page=2&") { page = page.replacingOccurrences(of: "\"page\": 1,", with: "\"page\": 2,") }
             return (200, page)
+        case "/status": return (200, fixture("service-status-running"))
         case "/organizations": return (200, fixture("discovery-organizations-page"))
         case "/organizations/profile": return (200, fixture("discovery-organization-profile"))
         case "/query/directory-resource": return (200, fixture("discovery-resources"))

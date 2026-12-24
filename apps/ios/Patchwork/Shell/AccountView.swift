@@ -49,6 +49,9 @@ struct AccountView: View {
                             .accessibilityIdentifier("corrections.visitor")
                     }
                 }
+                Section {
+                    NavigationLink("safety.title") { SafetyView() }.accessibilityIdentifier("safety.open")
+                }
             }
             .navigationTitle(Text("account.title"))
             .navigationDestination(for: MemberPage.self) { page in

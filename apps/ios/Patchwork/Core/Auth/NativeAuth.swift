@@ -47,6 +47,8 @@ final class NativeAuth {
     private(set) var busy = false
     /// The person whose policies are accepted. Kept while their session cannot be checked.
     private(set) var member: Member?
+    /// Goes up when the server refuses this person's change because Patchwork is paused.
+    private(set) var pauses = 0
 
     private let http: PrivateHTTP
     private let api: AuthAPI
@@ -229,7 +231,18 @@ final class NativeAuth {
             return
         }
         member = Member(did: did, api: MemberAPI(http: http, token: { [weak self] in self?.current(token) },
-                                                 refused: { [weak self] in self?.refused(token) }))
+                                                 refused: { [weak self] in self?.refused(token) },
+                                                 paused: { [weak self] in self?.pauses += 1 }),
+                        startOver: { [weak self] in self?.startOver(token) })
+    }
+
+    /// Reports and blocks, while this person's session is ready.
+    var safety: SafetyModel? { state.phase == .ready ? member?.safety : nil }
+
+    /// Closes every screen of the signed-in person and what it held, without ending the session.
+    private func startOver(_ token: String) {
+        guard let member, session?.token == token else { return }
+        self.member = Member(did: member.did, api: member.api, safety: member.safety)
     }
 
     /// `token` while it is still the active session, so work begun by one person never continues as the next.

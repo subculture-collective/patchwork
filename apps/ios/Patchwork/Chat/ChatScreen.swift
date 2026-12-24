@@ -133,6 +133,7 @@ struct ChatScreen: View {
             .font(.title2).accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("chat.title")
         Text("chat.trust").font(.footnote)
+        if let other = model.conversation?.counterpartDid { BlockButton(did: other, name: model.name) }
         if model.older != nil {
             if model.loadingOlder {
                 ProgressView { Text("chat.loading") }

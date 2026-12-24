@@ -49,5 +49,7 @@ private struct RespondSheet: View {
                 }
             }
         }
+        // The app's own questions cannot open above this sheet.
+        .safetyQuestions(.sheet)
     }
 }
