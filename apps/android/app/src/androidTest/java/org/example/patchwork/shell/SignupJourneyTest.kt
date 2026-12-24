@@ -231,6 +231,9 @@ class SignupPrivacyTest {
         val parcel = Parcel.obtain()
         val saved = try { parcel.writeBundle(state); parcel.marshall() } finally { parcel.recycle() }
         assertClean("saved state", saved)
+        // Saving outside a real stop leaves the activity paused for Compose, so start it again as a rotation does.
+        compose.activityRule.scenario.recreate()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("signup.submit").fetchSemanticsNodes().isNotEmpty() }
         compose.show("signup.submit").performClick()
         compose.waitUntil(60_000) { compose.onAllNodesWithTag("signup.message").fetchSemanticsNodes().isNotEmpty() }
         // Browsing still works, and leaving the form drops the passwords.

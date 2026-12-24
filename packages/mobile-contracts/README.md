@@ -152,6 +152,19 @@ route list. These tests cover the server contract only. Native decoding, live
 OAuth, durable retries and device behavior need separate tests. Historical
 `/chat/initiate` and `/push/register` remain excluded.
 
+## Organizations (#466)
+
+The `organization-*`, `identity-resolve` and `identity-handles` fixtures are the
+responses the apps decode on the organizations screen.
+`services/api/src/organization-wire-contracts.postgres.test.ts` binds them to the
+real organization handler and service. Identity lookups use fixed answers.
+`organization-refusals.json` lists the status and code of each refusal. A wrong,
+used or someone else's invitation token are all `INVITATION_NOT_ACCEPTABLE`. A
+private and a missing organization are both `ORGANIZATION_MEMBERSHIP_REQUIRED`.
+The invitation token is returned once: never store or log it.
+
+Run `npm run test:integration -- organization`.
+
 ## Client imports
 
 Web and TypeScript mobile code import wire types and browser-safe values from
