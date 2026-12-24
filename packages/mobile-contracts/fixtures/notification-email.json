@@ -1,0 +1,11 @@
+{
+  "requested": {
+    "expiresAt": "2026-12-20T15:30:00.000Z"
+  },
+  "confirmed": {
+    "confirmed": true
+  },
+  "disabled": {
+    "disabled": true
+  }
+}

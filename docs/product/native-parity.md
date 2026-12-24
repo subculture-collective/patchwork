@@ -79,5 +79,6 @@ check that on real phones before a store release.
 | **Not used by people** | | | | | |
 | Browser sign-in redirects | — | /oauth/login /oauth/callback /oauth/client-metadata.json | web | web | The apps use the native sign-in paths above |
 | Pages for search engines | — | /pages/place /pages/sitemap-places | web | web | Read by crawlers |
+| Files that let the apps open links | — | /pages/assetlinks /pages/apple-app-site-association | web | web | Read by phones; see [App links](../operations/native-app-links.md) |
 | Provider callbacks | — | /internal/notifications/provider-feedback /internal/payments/stripe/webhook /internal/payments/stripe/connect-webhook | web | web | Called by other servers |
 | Health and monitoring | — | /health /health/ready /metrics /contracts | web | web | Called by monitoring and tests |

@@ -50,7 +50,7 @@ The owner first creates a Firebase project, enables the Firebase Cloud Messaging
 
 | Setting | Value in the key file |
 | --- | --- |
-| `NOTIFICATION_FCM_PROJECT_ID` | `project_id`. It must be the project in the Android app's `google-services.json` |
+| `NOTIFICATION_FCM_PROJECT_ID` | `project_id`. It must be the project the Android app is built with (`patchworkFirebaseProjectId`) |
 | `NOTIFICATION_FCM_CLIENT_EMAIL` | `client_email` |
 | `NOTIFICATION_FCM_PRIVATE_KEY` | `private_key`, on one line with `\n` between the lines |
 
