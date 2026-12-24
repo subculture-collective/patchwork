@@ -102,5 +102,21 @@
   "requestNotPublic": {
     "status": 409,
     "code": "MATCH_REQUEST_NOT_DISCOVERABLE"
+  },
+  "notParticipant": {
+    "status": 403,
+    "code": "CONNECTION_FORBIDDEN"
+  },
+  "notActive": {
+    "status": 409,
+    "code": "CONNECTION_NOT_ACTIVE"
+  },
+  "connectionExpired": {
+    "status": 409,
+    "code": "CONNECTION_EXPIRED"
+  },
+  "notYourEntry": {
+    "status": 404,
+    "code": "INBOX_ITEM_NOT_FOUND"
   }
 }
