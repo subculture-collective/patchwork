@@ -74,7 +74,7 @@ Every change names the version on screen, and the app reads the post again after
 each answer. Closing marks the post resolved in Patchwork and then updates the public
 copy, as the web page does. Edits and the keys for these changes are in memory only.
 
-## Request map
+## Maps
 
 Requests and offers in the directory have a List and Map switch (#293). The map
 counts them by state, county and ZIP, and choosing a ZIP filters the list. See
@@ -82,12 +82,15 @@ counts them by state, county and ZIP, and choosing a ZIP filters the list. See
 It uses MapLibre Native with the styles in
 [`packages/mobile-map`](../../packages/mobile-map/README.md). About lists the licenses.
 
-`MapJourneyTest` serves a small archive to the map in byte ranges. That file,
-`src/androidTest/assets/map-test/chicago.pmtiles`, has land, water, borders and
-place names for zoom 0 to 7 around Chicago, cut from a Protomaps build
-(© OpenStreetMap contributors, ODbL). The test looks for the numbers in the drawn
-pixels, so it needs an emulator that draws map text: start it with
-`-gpu swangle_indirect`, as CI does.
+Public resources have the same switch (#307). Their map shows approved public
+addresses and the places at them, and Home links to it.
+
+`MapJourneyTest` and `PlaceMapJourneyTest` serve a small archive to the map in
+byte ranges. That file, `src/androidTest/assets/map-test/chicago.pmtiles`, has land,
+water, borders and place names for zoom 0 to 7 around Chicago, cut from a Protomaps
+build (© OpenStreetMap contributors, ODbL). The tests look for the numbers and
+circles in the drawn pixels, so they need an emulator that draws map text: start it
+with `-gpu swangle_indirect`, as CI does.
 
 ## Inbox
 

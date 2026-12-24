@@ -38,8 +38,8 @@ import org.example.patchwork.shell.ui.displayTime
 
 /** Where the home screen leads. */
 sealed interface HomeLink {
-    /** The directory's results for [query], with [card] already open. */
-    data class Directory(val query: DiscoveryQuery, val card: PublicCard? = null) : HomeLink
+    /** The directory's results for [query], as a list or on the map, with [card] already open. */
+    data class Directory(val query: DiscoveryQuery, val card: PublicCard? = null, val map: Boolean = false) : HomeLink
     data object Ask : HomeLink
     data object Volunteer : HomeLink
     data object Organizations : HomeLink
@@ -58,7 +58,7 @@ fun NativeHome(go: (HomeLink) -> Unit) {
     val owner = checkNotNull(LocalViewModelStoreOwner.current)
     HomePanel(model.state, model::find, model::refresh, { link ->
         // The directory's own view model, which its screen then picks up.
-        if (link is HomeLink.Directory) ViewModelProvider(owner)[DiscoveryViewModel::class.java].show(link.query, link.card)
+        if (link is HomeLink.Directory) ViewModelProvider(owner)[DiscoveryViewModel::class.java].show(link.query, link.card, link.map)
         go(link)
     })
 }
@@ -131,6 +131,8 @@ private fun Nearby(state: HomeState, find: (String) -> Unit, retry: () -> Unit, 
     } else Listings(listings, state.zip, open)
     OutlinedButton(onClick = { open(HomeLink.Directory(nearbyPlaces(state.zip))) },
         modifier = Modifier.fillMaxWidth().testTag("home.directory")) { Text(stringResource(R.string.home_directory)) }
+    OutlinedButton(onClick = { open(HomeLink.Directory(nearbyPlaces(state.zip), map = true)) },
+        modifier = Modifier.fillMaxWidth().testTag("home.map")) { Text(stringResource(R.string.home_map)) }
 }
 
 @Composable
