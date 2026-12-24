@@ -12,7 +12,7 @@ val profileScreens = listOf(
     MemberScreen("volunteer-profile", R.string.volunteer_title) { member ->
         val context = LocalContext.current.applicationContext
         val model: VolunteerProfileModel = viewModel {
-            VolunteerProfileModel(member.api, member.did, { bundledGeography(context) })
+            VolunteerProfileModel(member.api, member.did, { bundledGeography(context.assets) })
         }
         VolunteerProfilePanel(model.state, model::edit, model::searchArea, model::useArea, model::removeArea,
             model::save, model::delete, model::loadCurrent, model::load)

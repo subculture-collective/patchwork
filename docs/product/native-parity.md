@@ -36,7 +36,7 @@ check that on real phones before a store release.
 | Travel planner | /resources /places | /travel/plan | #493 | #494 | |
 | Provider confirms a listing from a link | /confirm-listing | /resource-corrections/links/open /resource-corrections/links/answer | web | web | The provider has no account and no app, and opens the link once |
 | **Requests and offers** | | | | | |
-| Write, edit and close a post | /posting /requests/mine | /at/aid-posts /at/aid-posts/close /at/aid-posts/status/reconcile /account/requests | #265 | #267 | Drafts: #262 and #263 |
+| Write, edit and close a post | /posting /requests/mine | /at/aid-posts /at/aid-posts/close /at/aid-posts/status/reconcile /account/requests | #265 | #267 | Drafts: #262 and #263. Android has drafts; publishing stays open under #267 |
 | Open a request, respond, decide offers and pickups | /requests/view /feed | /query/aid-post /aid/post/lifecycle /aid/post/transition /aid/post/assign /aid/post/accept /aid/post/decline /aid/post/handoff /coordination/offers /coordination/offer-decisions /coordination/pickups | #268 | #270 | |
 | Suggested helpers | /feed /volunteer | /coordination/matches | #268 | #270 | |
 | Volunteer profile | /volunteer | /at/volunteer-profile | #264 | done: VolunteerProfilePanel.kt, ProfileJourneyTest.kt | |

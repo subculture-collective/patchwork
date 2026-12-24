@@ -186,4 +186,47 @@ class NativeAuthTest {
         assertNull(auth.state.did)
         assertEquals(1, api.revocations)
     }
+
+    @Test fun onlySigningOutOrDeactivatingDeletesWhatIsKeptForTheAccount() {
+        signedIn()
+        val events = mutableListOf<String>()
+        val data = object : AccountData {
+            override fun forget() { events += "forget" }
+            override fun keepOnly(did: String) { events += "keep $did" }
+        }
+        fun restored(): NativeAuth {
+            api.error = null
+            store.value = NativeSession("s".repeat(43), api.time.plusSeconds(3600), api.baseUrl)
+            events.clear()
+            return NativeAuth(api, store, redirect, data) { now }.also { it.restore() }
+        }
+        // Signing in keeps only that account's data.
+        restored()
+        assertEquals(listOf("keep ${api.did}"), events)
+        // An ended, refused or unreachable session deletes nothing.
+        for (code in listOf("SESSION_EXPIRED", "UNAUTHORIZED", "FORBIDDEN", "NATIVE_AUTH_FAILED")) {
+            val auth = restored(); events.clear(); api.error = code
+            run(auth) { auth.restore() }
+            assertEquals(code, emptyList<String>(), events)
+        }
+        val expiring = restored(); events.clear(); now = api.time.plusSeconds(3600)
+        expiring.restore()
+        assertEquals(emptyList<String>(), events)
+        now = api.time
+        val leaving = restored(); events.clear()
+        leaving.logout()
+        assertEquals(listOf("forget"), events)
+        val deactivating = restored(); events.clear()
+        deactivating.deactivated()
+        assertEquals(listOf("forget"), events)
+        assertEquals(AuthPhase.SIGNED_OUT, deactivating.state.phase)
+        val refused = restored(); events.clear(); api.error = "ACCOUNT_DEACTIVATED"
+        run(refused) { refused.restore() }
+        assertEquals(listOf("forget"), events)
+        // A sign-in that the server turns down is not the account whose data is kept.
+        store.value = null; events.clear()
+        val other = NativeAuth(api, store, redirect, data) { now }
+        other.begin("member.test"); run(other) { other.complete(callback()) }
+        assertEquals(emptyList<String>(), events)
+    }
 }

@@ -1,7 +1,7 @@
 package org.example.patchwork.shell.discovery
 
 import android.app.Application
-import android.content.Context
+import android.content.res.AssetManager
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -34,15 +34,15 @@ data class DiscoveryState(val query: DiscoveryQuery = DiscoveryQuery(), val resu
         ?: selected?.takeIf { query.kind == DiscoveryKind.RESOURCES }?.let { ListingTarget(it.id, query.dataset, it) }
 }
 
-/** The public ZIP and county data shipped with the app. Reading it blocks. */
-fun bundledGeography(context: Context): PublicGeography {
-    fun asset(name: String) = context.assets.open(name).bufferedReader().use { JSONObject(it.readText()) }
+/** The public geography packaged with the app. Reading it blocks, so call it off the UI thread. */
+internal fun bundledGeography(assets: AssetManager): PublicGeography {
+    fun asset(name: String) = assets.open(name).bufferedReader().use { JSONObject(it.readText()) }
     return PublicGeography(asset("postal-index.json"), asset("county-index.json"), asset("geography-names.json"))
 }
 
 class DiscoveryViewModel(application: Application) : AndroidViewModel(application) {
     private val repository by lazy {
-        PublicDiscoveryRepository(BuildConfig.API_BASE_URL, bundledGeography(application),
+        PublicDiscoveryRepository(BuildConfig.API_BASE_URL, bundledGeography(application.assets),
             PublicDiscoveryCache(File(application.cacheDir, "public-discovery-v1")))
     }
     var state by mutableStateOf(DiscoveryState())

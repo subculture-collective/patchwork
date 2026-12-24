@@ -120,7 +120,18 @@ object PublicDiscoveryDecoder {
 
 data class PublicArea(val latitude: Double, val longitude: Double, val radiusKm: Double, val label: String)
 
+/** A supported ZIP's county. [small] means the ZIP's land area alone may give away where someone is. */
+data class PostalArea(val county: String, val state: String, val small: Boolean)
+
 class PublicGeography(private val postal: JSONObject, private val counties: JSONObject, private val names: JSONObject) {
+    fun postalArea(postalCode: String): PostalArea? {
+        if (!Regex("[0-9]{5}").matches(postalCode)) return null
+        val values = postal.optJSONArray(postalCode) ?: return null
+        // The same threshold as SMALL_POSTAL_AREA_SQUARE_METRES in packages/at-lexicons.
+        return PostalArea(names.getString(values.getString(2)), names.getString(values.getString(3)),
+            values.getDouble(4) < 1_000_000)
+    }
+
     fun selected(postalCode: String, countyId: String): PublicArea? {
         if (postalCode.isEmpty() && countyId.isEmpty()) return null
         require(postalCode.isEmpty() || countyId.isEmpty())
