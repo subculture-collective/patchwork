@@ -313,6 +313,25 @@ class AttachmentsTest {
         assertNull(received)
     }
 
+    /** Someone else's file, opened by a reviewer: a new link each time, and never this person's own list. */
+    @Test fun aReviewerOpensAFileWithoutAList() {
+        val files = AttachmentsViewModel(api, null, { FakeFile().also { opened -> file = opened } }, CoroutineScope(Dispatchers.Unconfined),
+            Dispatchers.Unconfined, VERIFICATION_EVIDENCE, listed = false)
+        val evidence = Attachment(ready, "Fictional letter", 0, FileStatus.READY)
+        repeat(2) {
+            answer(contract("attachment-access"))
+            server.enqueue(MockResponse().setBody("fictional"))
+            files.open(evidence)
+            assertEquals("Fictional letter", files.state.shown!!.name)
+            files.closeFile()
+            assertTrue(file.closed && files.state.shown == null)
+        }
+        refuse("notClean")
+        files.open(evidence)
+        assertEquals(R.string.attachments_not_ready, files.state.notice)
+        assertEquals(List(2) { listOf("POST /access", "GET /content/$ready") }.flatten() + "POST /access", requests().lines())
+    }
+
     @Test fun aFileThePhoneCannotShowIsClosed() {
         val broken = object : OpenFile {
             var closed = false

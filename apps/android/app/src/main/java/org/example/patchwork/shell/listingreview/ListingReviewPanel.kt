@@ -51,10 +51,14 @@ val listingReviewScreen = MemberScreen("listingReview", R.string.review_title, {
 }
 
 @Composable
-fun ListingReviewScreen(member: Member, lock: DeviceLock, clock: () -> Instant = Instant::now) {
+fun ListingReviewScreen(member: Member, lock: DeviceLock, clock: () -> Instant = Instant::now) =
+    ReviewScreen(member, lock, clock, listingParts, R.string.review_intro)
+
+@Composable
+internal fun ReviewScreen(member: Member, lock: DeviceLock, clock: () -> Instant, parts: List<Part>, @StringRes intro: Int) {
     val context = LocalContext.current
-    val model: ListingReviewViewModel = viewModel {
-        ListingReviewViewModel(member.did, ListingReviewApi(member.api), clock = clock)
+    val model: ListingReviewViewModel = viewModel(key = "review ${parts.first()}") {
+        ListingReviewViewModel(member.did, ListingReviewApi(member.api), first = parts.first(), clock = clock)
     }
     val moderates = member.moderates
     LaunchedEffect(model, moderates) { if (moderates) model.start() else model.deny() }
@@ -67,9 +71,9 @@ fun ListingReviewScreen(member: Member, lock: DeviceLock, clock: () -> Instant =
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when {
             !moderates || state.denied -> Message(stringResource(R.string.moderation_denied), "review.denied")
-            state.open != null -> key(state.open.item.id) { ItemPanel(state.open, state, member.did, clock(), model, lock, secure) }
+            state.open != null -> key(state.open.item.id) { ItemPanel(state.open, state, member, clock(), model, lock, secure) }
             state.service != null -> key(state.service.id) { ServicePanel(state.service, state.facts, clock(), model) }
-            else -> ListPanel(state, model)
+            else -> ListPanel(state, model, parts, intro)
         }
     }
 }
@@ -89,9 +93,9 @@ internal fun ListingLink(uri: String, tag: String, name: String = stringResource
 // ---- The lists
 
 @Composable
-private fun ListPanel(state: ReviewState, model: ListingReviewViewModel) {
-    Text(stringResource(R.string.review_intro))
-    ChoiceMenu(state.part, Part.entries, { stringResource(R.string.moderation_filter, stringResource(R.string.review_show), stringResource(it.label)) },
+private fun ListPanel(state: ReviewState, model: ListingReviewViewModel, parts: List<Part>, @StringRes intro: Int) {
+    Text(stringResource(intro))
+    ChoiceMenu(state.part, parts, { stringResource(R.string.moderation_filter, stringResource(R.string.review_show), stringResource(it.label)) },
         true, "review.part", model::show)
     Heading(stringResource(state.part.label))
     if (state.part == Part.SERVICES) {
@@ -108,12 +112,16 @@ private fun ListPanel(state: ReviewState, model: ListingReviewViewModel) {
                 stringResource(if (it) R.string.source_resolved else R.string.source_pending))
         }, true, "review.decided", model::showDecided)
     }
+    state.part.evidenceHelp?.let { Text(stringResource(it)) }
     val rows = state.list
     RowsStatus(rows, when (state.part) {
         Part.CORRECTIONS -> R.string.review_no_corrections
         Part.CLAIMS -> R.string.review_no_claims
         Part.SERVICES -> R.string.review_no_services
         Part.SOURCES -> R.string.source_empty
+        Part.APPLICATIONS -> R.string.evidence_no_applications
+        Part.APPEALS -> R.string.evidence_no_appeals
+        Part.ADDRESSES -> R.string.evidence_no_addresses
     }, model)
     rows.items?.forEachIndexed { index, item ->
         Placed(rows, index) {
@@ -122,6 +130,7 @@ private fun ListPanel(state: ReviewState, model: ListingReviewViewModel) {
                 is ClaimItem -> ClaimBody(item)
                 is ServiceItem -> ServiceBody(item)
                 is SourceItem -> SourceSummary(item)
+                is EvidenceItem -> EvidenceSummary(item)
                 is FactItem -> Unit
             }
             OpenButton(item, index, model)
@@ -184,12 +193,13 @@ private fun OpenButton(item: Item, index: Int, model: ListingReviewViewModel) {
 }
 
 @Composable
-private fun Item.title(): String = when (this) {
+internal fun Item.title(): String = when (this) {
     is CorrectionItem -> stringResource(category.label)
     is ClaimItem -> organization
     is ServiceItem -> if (organization == null) name else "$organization · $name"
     is FactItem -> stringResource(field.label)
     is SourceItem -> name
+    is EvidenceItem -> evidenceTitle(this)
 }
 
 @Composable
@@ -310,10 +320,17 @@ private fun BackToList(@StringRes text: Int, enabled: Boolean, jump: Boolean, mo
 }
 
 @Composable
-private fun ItemPanel(open: OpenItem, state: ReviewState, did: String, now: Instant, model: ListingReviewViewModel, lock: DeviceLock,
+private fun ItemPanel(open: OpenItem, state: ReviewState, member: Member, now: Instant, model: ListingReviewViewModel, lock: DeviceLock,
     secure: Boolean) {
     BackHandler(onBack = model::close)
-    BackToList(if (state.service != null) R.string.review_back_facts else R.string.review_back, true, true, model)
+    val files = if (open.item is ApplicationItem) evidenceFiles(member) else null
+    files?.state?.shown?.let { return EvidenceFile(it, files) }
+    BackToList(when {
+        state.under != null -> R.string.evidence_back
+        state.service != null -> R.string.review_back_facts
+        else -> R.string.review_back
+    }, true, true, model)
+    if (open.recorded) Message(stringResource(R.string.evidence_file_recorded), "review.recorded")
     if (open.loading) Message(stringResource(R.string.moderation_loading), "review.item.loading")
     ItemMessage(open, model, lock)
     open.failure?.let { Message(stringResource(memberFailureText(it)), "review.item.failure") }
@@ -325,12 +342,14 @@ private fun ItemPanel(open: OpenItem, state: ReviewState, did: String, now: Inst
         is ClaimItem -> ClaimBody(item)
         is FactItem -> FactBody(item, now)
         is SourceItem -> SourceBody(item, !open.sending, model::inspect)
+        is ApplicationItem -> ApplicationBody(item, files!!, open.ready && !open.asking && item.applicant != member.did, model::review)
+        is EvidenceItem -> EvidenceBody(item)
         is ServiceItem -> Unit
     }
     OutlinedButton(onClick = model::lookAgain, enabled = !open.loading && !open.sending, modifier = Modifier.testTag("review.look")) {
         Text(stringResource(R.string.review_look_again))
     }
-    if (!open.gone) DecisionForm(open, item, item.choices(did, now), did, now, model, secure)
+    if (!open.gone) DecisionForm(open, item, item.choices(member.did, now), member.did, now, model, secure)
     if (open.asking) ItemQuestion(open, item, model, lock)
 }
 
@@ -342,6 +361,7 @@ private fun ItemMessage(open: OpenItem, model: ListingReviewViewModel, lock: Dev
         ReviewNotice.UNSURE -> R.string.review_unsure
         ReviewNotice.UNANSWERED -> R.string.review_unanswered
         ReviewNotice.NOT_YET -> R.string.review_not_yet
+        ReviewNotice.HELD -> R.string.evidence_held
         ReviewNotice.REFUSED -> R.string.moderation_refused
         ReviewNotice.NO_SCREEN_LOCK -> R.string.review_no_lock
         ReviewNotice.NOT_UNLOCKED -> R.string.moderation_not_unlocked
@@ -360,7 +380,10 @@ private fun refusalText(code: String, item: Item): Int = when (code) {
     "RESOURCE_REVISION_CONFLICT" -> R.string.review_refused_listing_changed
     "DIRECTORY_DECISION_NOT_ALLOWED" -> R.string.review_refused_not_allowed
     "INVALID_CORRECTION", "CORRECTION_EVIDENCE_REQUIRED" -> R.string.corrections_invalid
-    "CORRECTION_NOT_FOUND", "CLAIM_NOT_FOUND", "DIRECTORY_ASSERTION_NOT_FOUND", "REFRESH_CANDIDATE_NOT_FOUND" -> R.string.review_gone
+    "CORRECTION_NOT_FOUND", "CLAIM_NOT_FOUND", "DIRECTORY_ASSERTION_NOT_FOUND", "REFRESH_CANDIDATE_NOT_FOUND",
+    "VERIFICATION_APPLICATION_NOT_FOUND", "VERIFICATION_APPEAL_NOT_FOUND", "EXACT_ADDRESS_REQUEST_NOT_FOUND" -> R.string.review_gone
+    "ATTACHMENT_NOT_FOUND" -> R.string.attachments_gone
+    "CONFIDENTIAL_EXACT_ADDRESS_FORBIDDEN" -> R.string.evidence_confidential
     "REFRESH_RESOURCE_MISSING" -> R.string.source_refused_missing
     "REFRESH_CONTACT_SCOPE_CHANGED" -> R.string.source_refused_scope
     "REFRESH_EVIDENCE_MISMATCH" -> R.string.source_refused_evidence
@@ -375,6 +398,7 @@ private fun refusalText(code: String, item: Item): Int = when (code) {
 private fun independentText(item: Item) = when (item) {
     is CorrectionItem -> R.string.review_independent_correction
     is ClaimItem -> R.string.review_independent_claim
+    is EvidenceItem -> R.string.evidence_independent
     else -> R.string.review_independent_fact
 }
 
@@ -393,8 +417,10 @@ private fun DecisionForm(open: OpenItem, item: Item, choices: List<Choice>, did:
     }
     if (item is CorrectionItem && !item.readable) Text(stringResource(R.string.review_change_unreadable), Modifier.testTag("review.changeUnreadable"))
     if (item is SourceItem) SourceApplyNote(item)
+    if (item is AddressItem && item.confidential) Text(stringResource(R.string.evidence_confidential), Modifier.testTag("review.confidential"))
     if (choices.isEmpty()) {
         Text(stringResource(when {
+            item is EvidenceItem && item.applicant == did -> R.string.evidence_own
             item is ClaimItem && item.ownedBy(did) -> R.string.review_independent_claim
             item is ClaimItem && item.status != ClaimStatus.UNKNOWN -> R.string.review_claim_closed
             item is SourceItem && item.status != SourceStatus.PENDING && item.status != SourceStatus.UNKNOWN -> R.string.source_closed
@@ -417,10 +443,13 @@ private fun DecisionForm(open: OpenItem, item: Item, choices: List<Choice>, did:
         label = { Text(stringResource(when (item) {
             is CorrectionItem -> R.string.review_response
             is SourceItem -> R.string.source_reason
+            is AppealItem -> R.string.evidence_answer
+            is AddressItem -> R.string.evidence_shown_reason
+            is EvidenceItem -> R.string.evidence_reason
             else -> R.string.review_reason
         })) },
-        isError = open.reason.isNotEmpty() && length !in reasonLength,
-        supportingText = { Text(stringResource(R.string.corrections_explanation_limit, reasonLength.first, reasonLength.last)) },
+        isError = open.reason.isNotEmpty() && length !in item.reasonLength,
+        supportingText = { Text(stringResource(R.string.corrections_explanation_limit, item.reasonLength.first, item.reasonLength.last)) },
         modifier = Modifier.fillMaxWidth().testTag("review.reason"))
     Button(onClick = model::ask, enabled = open.ready && choice != null && open.complete, modifier = Modifier.testTag("review.save")) {
         Text(stringResource(R.string.review_save))
@@ -473,7 +502,8 @@ private fun ItemQuestion(open: OpenItem, item: Item, model: ListingReviewViewMod
         Text(stringResource(choice.label), Modifier.testTag("review.question.choice"), style = MaterialTheme.typography.titleMedium)
         Text(item.title(), style = MaterialTheme.typography.titleSmall)
         if (item is FactItem) FactLines(item)
-        Text(stringResource(choice.effect), Modifier.testTag("review.question.effect"))
+        if (item is AddressItem) AddressLines(item)
+        Text(stringResource(choice.effect(item)), Modifier.testTag("review.question.effect"))
         if (choice == CorrectionChoice.APPLY && item is CorrectionItem) open.change.fields(item).forEach { field ->
             val nothing = stringResource(R.string.corrections_removed)
             Text(stringResource(R.string.moderation_change, stringResource(field.reviewLabel),
@@ -492,6 +522,9 @@ private val Part.label get() = when (this) {
     Part.CLAIMS -> R.string.review_claims
     Part.SERVICES -> R.string.review_services
     Part.SOURCES -> R.string.source_title
+    Part.APPLICATIONS -> R.string.evidence_applications
+    Part.APPEALS -> R.string.evidence_appeals
+    Part.ADDRESSES -> R.string.evidence_addresses
 }
 
 @get:StringRes
@@ -578,10 +611,11 @@ private val Choice.label get() = when (this) {
     FactChoice.UNKNOWN -> R.string.moderation_unknown
     SourceChoice.APPLY -> R.string.source_apply
     SourceChoice.DISMISS -> R.string.source_dismiss
+    is EvidenceChoice -> evidenceLabel(this)
 }
 
-@get:StringRes
-private val Choice.effect get() = when (this) {
+@StringRes
+private fun Choice.effect(item: Item) = when (this) {
     CorrectionChoice.ASK -> R.string.review_ask_effect
     CorrectionChoice.APPLY -> R.string.review_apply_effect
     CorrectionChoice.DENY, CorrectionChoice.DUPLICATE -> R.string.review_close_effect
@@ -591,4 +625,5 @@ private val Choice.effect get() = when (this) {
     is FactChoice -> R.string.review_fact_effect
     SourceChoice.APPLY -> R.string.source_apply_effect
     SourceChoice.DISMISS -> R.string.source_dismiss_effect
+    is EvidenceChoice -> evidenceEffect(this, item)
 }

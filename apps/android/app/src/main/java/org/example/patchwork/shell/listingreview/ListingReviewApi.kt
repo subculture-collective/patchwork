@@ -136,9 +136,11 @@ fun Item.choices(did: String, now: Instant): List<Choice> = when (this) {
     is ServiceItem -> emptyList()
     is SourceItem -> if (status != SourceStatus.PENDING || kind == SourceKind.UNKNOWN) emptyList()
         else SourceChoice.entries.filter { it != SourceChoice.APPLY || contact.isNotEmpty() }
+    // The server would take a person's decision about their own case, so this rule is the app's.
+    is EvidenceItem -> if (applicant == did) emptyList() else possible()
 }
 
-val reasonLength = 10..2000
+val Item.reasonLength get() = if (this is EvidenceItem) 1..2000 else 10..2000
 
 /** What an applied correction changes. A provider's changes go together; otherwise it is the one [field]. */
 data class Change(val listing: ListingVersion? = null, val loading: Boolean = false, val failure: String? = null,
@@ -203,6 +205,10 @@ class Decision(val item: Item, val choice: Choice, reason: String, change: Chang
                 // The server compares the listing itself before it applies a change, and takes no reason for that.
                 if (choice == SourceChoice.DISMISS) body.put("expectedUpdatedAt", item.version).put("reason", this.reason)
             }
+            is EvidenceItem -> item.request(choice, this.reason).let { (route, wanted) ->
+                path = "POST" to route
+                body = wanted
+            }
             is ServiceItem -> error("A service is decided one fact at a time")
         }
     }
@@ -253,14 +259,24 @@ class ListingReviewApi(private val api: MemberApi) {
         (page downTo 1).firstNotNullOfOrNull { corrections(it).items.find { item -> item.id == id } }
 
     /** The newest 200 claims. Anyone else is sent only their own, which are not for this screen. */
-    // They come without pages, so the answer can be larger than others.
-    fun claims(): Page<ClaimItem> = api.download("/organizations/resource-claims").let { raw ->
-        decoded {
-            val it = JSONObject(String(raw, Charsets.UTF_8))
-            if (!it.getBoolean("reviewer")) throw MemberFailure("REVIEWER_REQUIRED", 403)
-            Page(it.getJSONArray("claims").rows(::claim))
-        }
+    fun claims(): Page<ClaimItem> = whole("/organizations/resource-claims") {
+        if (!it.getBoolean("reviewer")) throw MemberFailure("REVIEWER_REQUIRED", 403)
+        Page(it.getJSONArray("claims").rows(::claim))
     }
+
+    /** Open applications, and approvals that end soon. */
+    fun applications(): Page<ApplicationItem> = whole("/verification/review") { Page(applicationItems(it)) }
+    fun appeals(): Page<AppealItem> = whole("/verification/review") { Page(it.getJSONArray("appeals").rows(::appealItem)) }
+
+    /** The requests without their addresses, which this app reads only for the one that is open. */
+    fun addresses(): Page<AddressItem> = whole(ADDRESSES) { Page(it.getJSONArray("requests").rows { row -> addressItem(row, false) }) }
+    fun address(id: String): AddressItem? = whole(ADDRESSES) { all ->
+        all.getJSONArray("requests").objects().find { it.getString("id") == id }?.let { addressItem(it, true) }
+    }
+
+    // These come without pages, so the answer can be larger than others.
+    private fun <T> whole(path: String, read: (JSONObject) -> T): T =
+        api.download(path).let { raw -> decoded { read(JSONObject(String(raw, Charsets.UTF_8))) } }
 
     fun services(decided: Boolean, after: String?): Page<ServiceItem> =
         api.get("/admin/source-refresh/directory-evidence/services",
@@ -320,6 +336,13 @@ class ListingReviewApi(private val api: MemberApi) {
                 is ClaimItem -> answer.getString("status")
                 is SourceItem -> if (!answer.getBoolean(if (decision.choice == SourceChoice.APPLY) "applied" else "updated"))
                     throw MemberFailure("INVALID_RESPONSE")
+                is EvidenceItem -> {
+                    val state = decision.item.stateIn(answer)
+                    if (state == (decision.choice as EvidenceChoice).leads) return@decoded
+                    // An approval without the two verifications it needs is recorded as this instead.
+                    if (decision.item is AddressItem && state == AddressStatus.QUARANTINED.wire) throw MemberFailure(ADDRESS_HELD, 200)
+                    throw MemberFailure("INVALID_RESPONSE")
+                }
                 else -> answer.getJSONObject("review")
             }
         }
@@ -396,4 +419,9 @@ class ListingReviewApi(private val api: MemberApi) {
 
     // A parser's message can quote the response, so none of it is kept.
     private fun <T> decoded(read: () -> T): T = try { read() } catch (_: JSONException) { throw MemberFailure("INVALID_RESPONSE") }
+
+    internal companion object {
+        const val ADDRESS_HELD = "EXACT_ADDRESS_HELD"
+        private const val ADDRESSES = "/verification/exact-address/review"
+    }
 }

@@ -47,6 +47,7 @@ interface AttachmentsActions {
 /**
  * The member's private files for one [purpose] and [subject], such as their own post. Cleared, with any
  * request still running, on sign-out. [photos] is where the camera leaves a photo, for screens that offer it.
+ * A reviewer opens files of others, which are never [listed] here.
  */
 class AttachmentsViewModel(
     private val api: AttachmentsApi,
@@ -56,7 +57,8 @@ class AttachmentsViewModel(
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val purpose: String = AID_POST,
     private val limit: Int? = MAX_FILES_PER_POST,
-    private val photos: PhotoInbox? = null
+    private val photos: PhotoInbox? = null,
+    private val listed: Boolean = true
 ) : ViewModel(scope), AttachmentsActions {
     var state by mutableStateOf(AttachmentsState(limit = limit))
         private set
@@ -154,7 +156,7 @@ class AttachmentsViewModel(
         opening = work {
             drop()
             val bytes = try { call { api.read(file.id) } } catch (failure: MemberFailure) {
-                refresh()
+                if (listed) refresh()
                 state = state.copy(notice = attachmentFailureText(failure))
                 return@work
             }

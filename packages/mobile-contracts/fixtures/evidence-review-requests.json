@@ -1,0 +1,66 @@
+{
+  "approve": {
+    "applicationId": "00000000-0000-4000-8000-000000000001",
+    "action": "approve",
+    "reason": "The fictional evidence is complete.",
+    "expectedUpdatedAt": "2026-12-01T12:00:00.000Z"
+  },
+  "deny": {
+    "applicationId": "00000000-0000-4000-8000-000000000001",
+    "action": "deny",
+    "reason": "The fictional evidence is incomplete.",
+    "expectedUpdatedAt": "2026-12-01T12:00:00.000Z"
+  },
+  "renew": {
+    "applicationId": "00000000-0000-4000-8000-000000000001",
+    "action": "renew",
+    "reason": "The fictional evidence is still current.",
+    "expectedUpdatedAt": "2026-12-01T12:00:00.000Z"
+  },
+  "revoke": {
+    "applicationId": "00000000-0000-4000-8000-000000000001",
+    "action": "revoke",
+    "reason": "The fictional authority was withdrawn.",
+    "expectedUpdatedAt": "2026-12-01T12:00:00.000Z"
+  },
+  "uphold": {
+    "appealId": "00000000-0000-4000-8000-000000000001",
+    "decision": "upheld",
+    "resolutionNote": "The fictional record is complete."
+  },
+  "denyAppeal": {
+    "appealId": "00000000-0000-4000-8000-000000000001",
+    "decision": "denied",
+    "resolutionNote": "The fictional record is still incomplete."
+  },
+  "approveAddress": {
+    "requestId": "00000000-0000-4000-8000-000000000001",
+    "decision": "approve",
+    "reason": "The fictional address is a public entrance.",
+    "expectedUpdatedAt": "2026-12-01T12:00:00.000Z"
+  },
+  "rejectAddress": {
+    "requestId": "00000000-0000-4000-8000-000000000001",
+    "decision": "reject",
+    "reason": "The fictional address is not public.",
+    "expectedUpdatedAt": "2026-12-01T12:00:00.000Z"
+  },
+  "quarantineFile": {
+    "attachmentId": "00000006-1111-4111-8111-111111111111",
+    "action": "quarantine",
+    "reason": "The fictional file is not evidence.",
+    "expectedStatus": "clean"
+  },
+  "rescanFile": {
+    "attachmentId": "00000006-1111-4111-8111-111111111111",
+    "action": "release-for-rescan",
+    "reason": "The fictional scan was wrong.",
+    "expectedStatus": "quarantined"
+  },
+  "deleteFile": {
+    "attachmentId": "00000006-1111-4111-8111-111111111111",
+    "action": "delete",
+    "reason": "The fictional file shows someone else.",
+    "expectedStatus": "clean"
+  }
+}
