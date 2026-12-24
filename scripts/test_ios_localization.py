@@ -1,10 +1,14 @@
 import json
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 import unittest
 
 import check_ios_localization as native
+
+sys.path.insert(0, str(native.APP / "scripts"))
+from import_translations import restore_plurals  # noqa: E402
 
 
 class IosLocalizationTest(unittest.TestCase):
@@ -75,6 +79,27 @@ class IosLocalizationTest(unittest.TestCase):
         self.refuses("Spanish many")
         self.mutate(lambda strings: plural(strings, "en").pop("one"))
         self.refuses("plural cases")
+
+    def test_import_puts_back_the_plural_case_that_xcode_drops(self):
+        key = "discovery.resultCount %lld"
+
+        def cases(strings):
+            return strings[key]["localizations"]["es"]["variations"]["plural"]
+
+        xliff = self.app / "es.xliff"
+        for state, restored in (("translated", [f"{key}|==|plural.many"]), ("needs-translation", [])):
+            self.mutate(lambda strings: (cases(strings).pop("many", None), cases(strings).update(one=self.unit("%1$lld ítem"))))
+            # As Xcode exports it: the case that English lacks has no source.
+            xliff.write_text(f"""<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+              <file original="Patchwork/Localizable.xcstrings" source-language="en" target-language="es"><body>
+                <trans-unit id="{key}|==|plural.many"><target state="{state}">%1$lld de resultados</target></trans-unit>
+                <trans-unit id="{key}|==|plural.one"><source>%1$lld result</source><target>%1$lld otro</target></trans-unit>
+              </body></file></xliff>""")
+            self.assertEqual(restore_plurals(self.app, xliff), restored)
+            found = cases(json.loads(self.catalog.read_text())["strings"])
+            self.assertEqual(found.get("many"), self.unit("%1$lld de resultados") if restored else None)
+            self.assertEqual(found["one"], self.unit("%1$lld ítem"), "what Xcode imported stays")
+        self.refuses("Missing Spanish many plural case")
 
     def test_format_argument_mismatch_fails(self):
         for spanish in ["Hola", "Hola %1$lld", "Hola %1$@ %2$@"]:

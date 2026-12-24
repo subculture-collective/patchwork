@@ -1251,6 +1251,8 @@ describe('api client', () => {
 
         expect(result.data.card.title).toBe('Need transport to clinic');
         expect(result.data.card.urgency).toBe(5);
+        // The public record has no field for tags, so the card must not show them.
+        expect(result.data.card.accessibilityTags).toEqual([]);
         expect(result.data.aidPostUri).toContain('/post-new-1');
         expect(result.data.recipientDid).toBe('did:example:resident-1');
 

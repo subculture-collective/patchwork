@@ -1,0 +1,15 @@
+{
+  "correction": {
+    "id": "22222222-2222-4222-8222-222222222222",
+    "resource_uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+    "category": "hours",
+    "explanation": "The fictional kitchen now opens on Saturdays.",
+    "source_url": "https://example.org/fictional-hours",
+    "status": "needs-information",
+    "revision": 2,
+    "response": "Which hours does it keep on Saturdays?",
+    "submitted_at": "2026-12-01T12:00:00.000Z",
+    "updated_at": "2026-12-02T12:00:00.000Z",
+    "provider_answer": null
+  }
+}

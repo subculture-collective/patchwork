@@ -26,6 +26,7 @@ class FixtureAuthApi : NativeAuthApi {
     var revocations = 0
     var checks = 0
     var refreshed = false
+    var token = "s".repeat(43)
     override fun start(handle: String, callback: String, state: String, challenge: String): String {
         appState = state; this.challenge = challenge
         return "https://provider.example.test/authorize"
@@ -36,7 +37,7 @@ class FixtureAuthApi : NativeAuthApi {
             MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray())))
         assertEquals(appState, state)
         error?.let { throw AuthFailure(it) }
-        return NativeSession("s".repeat(43), time.plusSeconds(3600), baseUrl)
+        return NativeSession(token, time.plusSeconds(3600), baseUrl)
     }
     override fun current(token: String, refresh: Boolean): SessionIdentity {
         checks++; refreshed = refresh
@@ -185,5 +186,62 @@ class NativeAuthTest {
         assertEquals("SESSION_STORAGE_UNAVAILABLE", auth.state.code)
         assertNull(auth.state.did)
         assertEquals(1, api.revocations)
+    }
+
+    @Test fun workBegunByOnePersonNeverUsesTheNextPersonsSession() {
+        val auth = signedIn()
+        val first = auth.memberToken()
+        assertEquals("s".repeat(43), first())
+        auth.restore()
+        assertEquals("s".repeat(43), first())
+        auth.logout()
+        assertNull(first())
+        api.token = "t".repeat(43)
+        auth.begin("other.test"); auth.complete(callback())
+        assertNull(first())
+        assertEquals("t".repeat(43), auth.memberToken()())
+    }
+
+    @Test fun onlySigningOutOrDeactivatingDeletesWhatIsKeptForTheAccount() {
+        signedIn()
+        val events = mutableListOf<String>()
+        val data = object : AccountData {
+            override fun forget() { events += "forget" }
+            override fun keepOnly(did: String) { events += "keep $did" }
+        }
+        fun restored(): NativeAuth {
+            api.error = null
+            store.value = NativeSession("s".repeat(43), api.time.plusSeconds(3600), api.baseUrl)
+            events.clear()
+            return NativeAuth(api, store, redirect, data) { now }.also { it.restore() }
+        }
+        // Signing in keeps only that account's data.
+        restored()
+        assertEquals(listOf("keep ${api.did}"), events)
+        // An ended, refused or unreachable session deletes nothing.
+        for (code in listOf("SESSION_EXPIRED", "UNAUTHORIZED", "FORBIDDEN", "NATIVE_AUTH_FAILED")) {
+            val auth = restored(); events.clear(); api.error = code
+            run(auth) { auth.restore() }
+            assertEquals(code, emptyList<String>(), events)
+        }
+        val expiring = restored(); events.clear(); now = api.time.plusSeconds(3600)
+        expiring.restore()
+        assertEquals(emptyList<String>(), events)
+        now = api.time
+        val leaving = restored(); events.clear()
+        leaving.logout()
+        assertEquals(listOf("forget"), events)
+        val deactivating = restored(); events.clear()
+        deactivating.deactivated()
+        assertEquals(listOf("forget"), events)
+        assertEquals(AuthPhase.SIGNED_OUT, deactivating.state.phase)
+        val refused = restored(); events.clear(); api.error = "ACCOUNT_DEACTIVATED"
+        run(refused) { refused.restore() }
+        assertEquals(listOf("forget"), events)
+        // A sign-in that the server turns down is not the account whose data is kept.
+        store.value = null; events.clear()
+        val other = NativeAuth(api, store, redirect, data) { now }
+        other.begin("member.test"); run(other) { other.complete(callback()) }
+        assertEquals(emptyList<String>(), events)
     }
 }

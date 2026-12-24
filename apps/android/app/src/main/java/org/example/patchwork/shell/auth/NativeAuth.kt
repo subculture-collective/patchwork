@@ -17,6 +17,14 @@ interface SessionStore {
     fun clear()
 }
 
+/** What the app keeps on this phone for one account, besides its session. */
+interface AccountData {
+    /** The person signed out or deactivated the account: delete it. */
+    fun forget() {}
+    /** [did] is signed in: delete anything that belongs to someone else. */
+    fun keepOnly(did: String) {}
+}
+
 data class PolicyStatus(val version: String, val documents: List<String>, val required: Boolean)
 data class SessionIdentity(val did: String, val expiresAt: Instant)
 class AuthFailure(val code: String) : Exception(code)
@@ -44,6 +52,7 @@ class NativeAuth(
     private val api: NativeAuthApi,
     private val store: SessionStore,
     private val callback: String,
+    private val data: AccountData = object : AccountData {},
     private val now: () -> Instant = Instant::now
 ) {
     private class Pending(val verifier: String, val state: String, val expiresAt: Instant)
@@ -54,6 +63,15 @@ class NativeAuth(
 
     /** The credential for a member request, from any thread. Never keep or log it. */
     fun token(): String? = session?.takeIf { now().isBefore(it.expiresAt) }?.token
+
+    /**
+     * Reads the credential of the session active now, for that person's requests. It answers null once
+     * someone else is signed in, so work begun by one person never continues as the next.
+     */
+    fun memberToken(): () -> String? {
+        val own = session?.token
+        return { token()?.takeIf { it == own } }
+    }
 
     private fun random(): String = Base64.getUrlEncoder().withoutPadding()
         .encodeToString(ByteArray(32).also { SecureRandom().nextBytes(it) })
@@ -132,6 +150,7 @@ class NativeAuth(
             clear()
             throw AuthFailure("SESSION_EXPIRED")
         }
+        data.keepOnly(identity.did)
         val policy = api.policy(saved.token)
         state = AuthState(if (policy.required) AuthPhase.CONSENT else AuthPhase.READY, identity.did, policy)
     }
@@ -144,8 +163,15 @@ class NativeAuth(
         validate(false)
     }
 
+    /** Call once the server has deactivated the account. */
+    fun deactivated() {
+        data.forget()
+        clear()
+    }
+
     fun logout() {
         val token = session?.token
+        data.forget()
         clear()
         try { if (token != null) api.logout(token) } catch (_: Exception) {
             state = AuthState(code = "LOCAL_LOGOUT_ONLY")
@@ -155,6 +181,8 @@ class NativeAuth(
     fun failed(error: Exception) {
         pending = null
         val code = (error as? AuthFailure)?.code ?: "NATIVE_AUTH_FAILED"
+        // A session that only ended or was refused keeps the account's data for its next sign-in.
+        if (code == "ACCOUNT_DEACTIVATED" && session != null) data.forget()
         if (code in setOf("UNAUTHORIZED", "SESSION_EXPIRED", "ACCOUNT_DEACTIVATED", "FORBIDDEN")) clear()
         state = AuthState(if (session == null) AuthPhase.SIGNED_OUT else AuthPhase.UNAVAILABLE, code = code)
     }

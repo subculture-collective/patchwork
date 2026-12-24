@@ -1,0 +1,47 @@
+{
+  "claims": [
+    {
+      "claim_id": "55555555-5555-4555-8555-555555555551",
+      "resource_uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+      "organization_id": "33333333-3333-4333-8333-333333333333",
+      "applicant_did": "did:plc:fictionalowner",
+      "evidence": "Fictional staff page naming the applicant as coordinator.",
+      "status": "pending",
+      "submitted_at": "2026-11-16T12:00:00.000Z",
+      "decided_at": null,
+      "decided_by_did": null,
+      "decision_reason": null,
+      "organization_name": "Fictional Tool Library",
+      "can_edit": true
+    },
+    {
+      "claim_id": "55555555-5555-4555-8555-555555555552",
+      "resource_uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-shelter",
+      "organization_id": "33333333-3333-4333-8333-333333333333",
+      "applicant_did": "did:plc:fictionalowner",
+      "evidence": "Fictional authorization letter for the fictional shelter.",
+      "status": "denied",
+      "submitted_at": "2026-11-15T12:00:00.000Z",
+      "decided_at": "2026-11-16T12:00:00.000Z",
+      "decided_by_did": "did:plc:fictionalreviewer",
+      "decision_reason": "The fictional letter does not name this location.",
+      "organization_name": "Fictional Tool Library",
+      "can_edit": true
+    },
+    {
+      "claim_id": "55555555-5555-4555-8555-555555555553",
+      "resource_uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-clinic",
+      "organization_id": "33333333-3333-4333-8333-333333333333",
+      "applicant_did": "did:plc:fictionalowner",
+      "evidence": "Fictional directory entry linking the library and the clinic.",
+      "status": "approved",
+      "submitted_at": "2026-11-14T12:00:00.000Z",
+      "decided_at": "2026-11-16T12:00:00.000Z",
+      "decided_by_did": "did:plc:fictionalreviewer",
+      "decision_reason": "The fictional staff page confirms the link.",
+      "organization_name": "Fictional Tool Library",
+      "can_edit": true
+    }
+  ],
+  "reviewer": false
+}

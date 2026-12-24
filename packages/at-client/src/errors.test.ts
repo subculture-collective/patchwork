@@ -1,3 +1,4 @@
+import { XRPCError } from '@atproto/api';
 import { describe, expect, it } from 'vitest';
 import { toAtClientError } from './errors.js';
 
@@ -24,5 +25,16 @@ describe('OAuth error mapping', () => {
                 'callback failed',
             ),
         ).toMatchObject({ code: 'OAUTH_DENIED', retryable: false });
+    });
+});
+
+describe('record error mapping', () => {
+    it.each([
+        ['InvalidSwap', 'Record was at bafy-newer', 'REVISION_CONFLICT'],
+        ['RecordNotFound', 'Could not locate record', 'NOT_FOUND'],
+    ])('reads the XRPC name %s', (name, message, code) => {
+        expect(
+            toAtClientError(new XRPCError(400, name, message), 'write failed'),
+        ).toMatchObject({ code, retryable: false });
     });
 });

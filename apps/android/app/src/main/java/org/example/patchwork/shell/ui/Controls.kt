@@ -14,7 +14,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import java.text.DateFormat
+import java.time.Instant
 import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import org.example.patchwork.shell.R
 
 /** A button that shows the current choice and opens a menu of the others. */
@@ -41,13 +44,28 @@ internal fun CheckRow(label: String, checked: Boolean, tag: String, enabled: Boo
     }
 }
 
+@Composable
+internal fun phoneLocale(): Locale {
+    val context = LocalContext.current
+    return if (Build.VERSION.SDK_INT >= 33) context.getSystemService(LocaleManager::class.java).systemLocales[0]
+        else Resources.getSystem().configuration.locales[0]
+}
+
 /** A server time in the phone's own date format, whatever language the app uses. */
 @Composable
 internal fun displayTime(value: String): String {
-    val context = LocalContext.current
-    val locale = if (Build.VERSION.SDK_INT >= 33) context.getSystemService(LocaleManager::class.java).systemLocales[0]
-        else Resources.getSystem().configuration.locales[0]
+    val locale = phoneLocale()
     return runCatching {
-        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale).format(Date.from(java.time.Instant.parse(value)))
+        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale).format(Date.from(Instant.parse(value)))
+    }.getOrNull() ?: stringResource(R.string.discovery_time_unknown)
+}
+
+/** A server date without the time. [utcDay] keeps the recorded day in every timezone. */
+@Composable
+internal fun displayDate(value: String, utcDay: Boolean = false): String {
+    val locale = phoneLocale()
+    return runCatching {
+        DateFormat.getDateInstance(DateFormat.MEDIUM, locale).apply { if (utcDay) timeZone = TimeZone.getTimeZone("UTC") }
+            .format(Date.from(Instant.parse(value)))
     }.getOrNull() ?: stringResource(R.string.discovery_time_unknown)
 }

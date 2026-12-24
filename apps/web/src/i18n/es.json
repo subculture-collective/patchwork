@@ -578,7 +578,8 @@
         "publicPrecisionSummary": "Público con una precisión de 1 km o menos exacta. Nunca se incluye un lugar de entrega exacto.",
         "changeArea": "Cambiar área aproximada",
         "privacySummary": "Antes de publicar",
-        "publicSummary": "Público y visible en otras aplicaciones compatibles con Bluesky: título, descripción, categoría, urgencia, etiquetas de accesibilidad, franja horaria y el área aproximada.",
+        "publicSummary": "Público y visible en otras aplicaciones compatibles con Bluesky: título, descripción, categoría, urgencia y el área aproximada.",
+        "notPublishedSummary": "Las etiquetas de accesibilidad y las horas no se publican. Si tus vecinos necesitan saberlas, escríbelas en la descripción.",
         "privateSummary": "Privado para participantes autenticados: archivos adjuntos y detalles posteriores de coordinación, sujetos a los controles de acceso descritos aquí.",
         "neverSummary": "Nunca se incluye en esta publicación pública: un lugar exacto de entrega, evidencia privada ni datos de contacto.",
         "timeWindowStart": "Inicio de ventana de tiempo",
@@ -612,7 +613,7 @@
         "offerZipHelp": "Elige el código postal de esta oferta. Tu dirección sigue siendo privada.",
         "publishOffer": "Publicar oferta",
         "offerPublicationPending": "La oferta {{id}} se guardó y ya hay una vista previa en Noticias. Las demás personas la verán cuando termine de publicarse.",
-        "offerPublicSummary": "Público y visible en otras aplicaciones compatibles con Bluesky: título, descripción, categoría, etiquetas de accesibilidad, franja horaria y el área aproximada."
+        "offerPublicSummary": "Público y visible en otras aplicaciones compatibles con Bluesky: título, descripción, categoría y el área aproximada."
     },
     "resources": {
         "nearestFirst": "Primero los más cercanos a la zona seleccionada. Las distancias son aproximadas.",
@@ -815,7 +816,8 @@
         "food-bank": "Banco de Alimentos",
         "clinic": "Clínica",
         "legal-aid": "Ayuda Legal",
-        "hotline": "Línea Directa"
+        "hotline": "Línea Directa",
+        "library": "Biblioteca"
     },
     "urgency": {
         "critical": "Crítica",

@@ -83,12 +83,43 @@ describe('SubmissionSafetyService', () => {
                     to_jsonb(review)::text LIKE '%Shelf-stable%' AS raw_present,
                     retention_until
                FROM moderation_submission_reviews review
-              WHERE idempotency_key = $1`,
-            [input.idempotencyKey],
+              WHERE subject_uri = $1`,
+            [input.subjectUri],
         );
+        expect(stored.rows).toHaveLength(1);
         expect(stored.rows[0]?.content_hash).toMatch(/^[a-f0-9]{64}$/u);
         expect(stored.rows[0]?.raw_present).toBe(false);
         expect(stored.rows[0]?.retention_until).toBeInstanceOf(Date);
+    });
+
+    it('reviews a repeated key again when anything about the submission changed', async () => {
+        const input = submission('changed');
+        await expect(service.review(input)).resolves.toMatchObject({
+            decision: 'accepted',
+        });
+        await expect(service.review({
+            ...input,
+            record: { description: 'missing public fields' },
+        })).resolves.toMatchObject({ decision: 'rejected' });
+        await expect(service.review({
+            ...input,
+            attachmentIds: [randomUUID()],
+        })).resolves.toMatchObject({
+            decision: 'quarantined',
+            userReasonCode: 'ATTACHMENT_REVIEW_REQUIRED',
+        });
+    });
+
+    it('reviews content again when a member returns to an earlier version', async () => {
+        const input = submission('returned');
+        for (const [key, title] of [['one', 'Meals'], ['two', 'Rides'], ['three', 'Meals']] as const) {
+            await expect(service.review({
+                ...input,
+                operation: 'update',
+                record: { ...acceptedRecord, title },
+                idempotencyKey: `returned-${key}`,
+            })).resolves.toMatchObject({ decision: 'accepted' });
+        }
     });
 
     it.each([

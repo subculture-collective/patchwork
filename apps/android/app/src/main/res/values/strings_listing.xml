@@ -1,0 +1,29 @@
+<resources>
+    <!-- One public resource's page: address, visit details, contact, share and print (#464). -->
+    <string name="listing_loading">Loading resources…</string>
+    <string name="listing_failed">This resource could not be loaded.</string>
+    <string name="listing_missing">This listing is not available. It may have closed or been removed.</string>
+    <string name="listing_saved">Showing the saved summary from your results. It does not include an address, and details may have changed.</string>
+    <string name="listing_retry">Retry</string>
+    <string name="listing_demo">This is an example listing. Contact and request actions are unavailable for demo resources.</string>
+    <string name="listing_last_checked">Address last checked %1$s. Confirm it with the provider before you go.</string>
+    <string name="listing_availability_unknown">Availability not confirmed</string>
+    <string name="listing_hours">Published hours</string>
+    <string name="listing_before_visit">Before you visit</string>
+    <string name="listing_confirmed">The provider confirmed these details on %1$s.</string>
+    <string name="listing_contact_hint">Contact this organization directly to confirm hours, eligibility, and availability.</string>
+    <string name="listing_website">Visit website</string>
+    <string name="listing_call">Call %1$s</string>
+    <string name="listing_directions">Get directions</string>
+    <string name="listing_share">Share</string>
+    <string name="listing_print">Print</string>
+    <string name="listing_unopened">No app on this phone could open this. You can use it yourself: %1$s</string>
+    <string name="listing_print_failed">Printing is not available on this phone.</string>
+    <string name="listing_no_contact">No usable contact details have been published for this organization.</string>
+    <string name="listing_approximate">Only an approximate service area is available. Confirm the address with the organization before traveling.</string>
+    <string name="listing_claimed">Claimed listing</string>
+    <string name="listing_unclaimed">Unclaimed public listing</string>
+    <string name="listing_public_source">Public source</string>
+    <string name="listing_disclaimer">Listed from public information. Inclusion does not imply participation in or endorsement of Patchwork. Check the official website for current hours and service requirements.</string>
+    <string name="listing_source">Source: %1$s, checked %2$s.</string>
+</resources>
