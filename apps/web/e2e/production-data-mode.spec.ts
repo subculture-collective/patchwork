@@ -533,6 +533,9 @@ test('authenticated production settings expose durable account controls only', a
     await expect(
         page.getByRole('button', { name: 'Deactivate account' }),
     ).toBeVisible();
+    await expect(
+        page.getByText('Deactivation is not a pause.'),
+    ).toContainText('removes the same data as deleting your account');
     await expect(page.getByText('Privacy and delivery preferences')).toBeVisible();
     await page
         .getByRole('article', { name: 'Privacy and delivery preferences' })

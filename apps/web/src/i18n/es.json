@@ -898,7 +898,7 @@
         "download": "Descargar exportación de datos",
         "preparing": "Preparando exportación…",
         "deactivation": "Desactivación de la cuenta",
-        "deactivationHelp": "Al desactivar la cuenta se cierran todas tus sesiones de Patchwork y tus registros dejan de aparecer en los listados de Patchwork. No se eliminan los registros que guarda tu proveedor de cuenta.",
+        "deactivationHelp": "Desactivar la cuenta no es una pausa. Se cierran todas tus sesiones de Patchwork y se eliminan los mismos datos que al eliminar la cuenta: tus publicaciones, perfil de voluntariado, mensajes, ofertas, elementos guardados y preferencias. Esos datos no se recuperan, aunque soporte vuelva a abrir la cuenta. No se eliminan los registros que guarda tu proveedor de cuenta.",
         "deactivate": "Desactivar cuenta",
         "confirm": "¿Desactivar esta cuenta de Patchwork?",
         "confirmHelp": "Tu sesión se cerrará de inmediato. Para reactivar la cuenta tendrás que pedir una revisión a soporte.",

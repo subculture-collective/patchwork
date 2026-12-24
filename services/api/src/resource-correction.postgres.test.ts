@@ -137,11 +137,14 @@ describe('listing correction workflow', () => {
         expect(
             (
                 await pool.query(
-                    'SELECT contact FROM indexer_directory_resource_projections WHERE uri=$1',
+                    'SELECT contact,searchable_text FROM indexer_directory_resource_projections WHERE uri=$1',
                     [uri],
                 )
-            ).rows[0].contact.phone,
-        ).toBe('222');
+            ).rows[0],
+        ).toMatchObject({
+            contact: { phone: '222' },
+            searchable_text: 'test office other 1 test street',
+        });
         expect(
             (
                 await pool.query(

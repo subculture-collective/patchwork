@@ -88,8 +88,8 @@ export class DurableChatService {
             let authorization: Authorization;
             try { authorization = await this.authorize(this.pool, row, actorDid); }
             catch (error) {
-                if (error instanceof PublicHttpError && (row.kind === 'join-request' ||
-                    (row.kind === 'direct' && error.statusCode < 500))) continue;
+                // A chat this member can no longer open must not hide the others.
+                if (error instanceof PublicHttpError && (row.kind === 'join-request' || error.statusCode < 500)) continue;
                 throw error;
             }
             const state = await this.pool.query<{

@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
 import { PublicHttpError } from './http/error-response.js';
-import { shownListingDetails } from './listing-details.js';
+import { editedListingSearchText, shownListingDetails } from './listing-details.js';
 const receipt = z.string().regex(/^[a-f0-9]{64}$/);
 export const publicUrl = z
     .string()
@@ -360,7 +360,7 @@ export class ResourceCorrectionService {
                 }
 
                 await client.query(
-                    `UPDATE indexer_directory_resource_projections SET name=$2,open_hours=$3,eligibility_notes=$4,contact=$5,searchable_text=lower($2||' '||coalesce($4,'')),record_updated_at=greatest(NOW(),record_updated_at+INTERVAL '1 millisecond') WHERE uri=$1`,
+                    `UPDATE indexer_directory_resource_projections SET name=$2,open_hours=$3,eligibility_notes=$4,contact=$5,searchable_text=${editedListingSearchText},record_updated_at=greatest(NOW(),record_updated_at+INTERVAL '1 millisecond') WHERE uri=$1`,
                     [
                         row.resource_uri,
                         patch.name ?? old.name,
