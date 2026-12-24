@@ -1,0 +1,46 @@
+{
+  "correctionAsked": {
+    "id": "77777777-7777-4777-8777-777777777771",
+    "revision": 1,
+    "action": "needs-information",
+    "response": "Which fictional number is right?"
+  },
+  "correctionApplied": {
+    "id": "77777777-7777-4777-8777-777777777771",
+    "revision": 1,
+    "action": "applied",
+    "response": "The fictional page confirms it.",
+    "expectedUpdatedAt": "2026-11-16T12:00:00.000Z",
+    "sourceUrl": "https://resources.example.test/contact",
+    "patch": {
+      "contact": {
+        "url": "https://resources.example.test/info",
+        "phone": "+1-202-555-0199"
+      }
+    }
+  },
+  "providerAnswerApplied": {
+    "id": "77777777-7777-4777-8777-777777777773",
+    "revision": 1,
+    "action": "applied",
+    "response": "The fictional page confirms it.",
+    "expectedUpdatedAt": "2026-11-16T12:00:00.000Z",
+    "patch": {
+      "openHours": "Wednesdays, 9 to 1 (fictional).",
+      "contact": {
+        "url": "https://resources.example.test/info"
+      }
+    }
+  },
+  "claimApproved": {
+    "claimId": "55555555-5555-4555-8555-555555555561",
+    "action": "approve",
+    "reason": "The fictional page confirms it."
+  },
+  "factAccepted": {
+    "assertionId": "fictional-meals:hours",
+    "decision": "accept",
+    "expectedRevision": 0,
+    "reason": "The fictional page confirms it."
+  }
+}

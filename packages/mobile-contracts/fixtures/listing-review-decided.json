@@ -1,0 +1,50 @@
+{
+  "correction": {
+    "updated": true
+  },
+  "claim": {
+    "claimId": "55555555-5555-4555-8555-555555555561",
+    "status": "approved"
+  },
+  "fact": {
+    "assertion": {
+      "id": "fictional-meals:hours",
+      "subjectType": "service",
+      "subjectId": "fictional-meals",
+      "evidence": {
+        "sourceId": "fictional-publisher",
+        "sourceName": "Fictional kitchen website",
+        "sourceUrl": "https://resources.example.test/meals",
+        "observedAt": "2026-11-20T00:00:00.000Z",
+        "confirmedAt": "2026-11-16T00:00:00.000Z",
+        "expiresAt": "2099-01-01T00:00:00.000Z",
+        "reviewState": "pending",
+        "conflictState": "none",
+        "rawSha256": null,
+        "excerpt": "Hot meals Tuesdays 10 to 2 (fictional)."
+      },
+      "field": "hours",
+      "value": {
+        "timezone": "America/Chicago",
+        "weekly": [
+          {
+            "day": 2,
+            "start": 600,
+            "end": 840
+          }
+        ],
+        "exceptions": []
+      }
+    },
+    "review": {
+      "revision": 1,
+      "decision": "accept",
+      "reviewState": "reviewed",
+      "conflictState": "none",
+      "reviewerDid": "did:plc:fictionalreviewer",
+      "reason": "The fictional page confirms it.",
+      "decidedAt": "2026-12-15T12:00:00.000Z"
+    },
+    "current": true
+  }
+}

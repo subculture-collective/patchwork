@@ -654,3 +654,24 @@ answer to a POST, so send a new `Idempotency-Key` for every read.
 `moderation-wire-contracts.postgres.test.ts` binds these to the real worker,
 gateway and maintenance service. `moderation.mobile-cases.test.ts` binds the
 transitions, and the Android unit tests run the same table.
+
+## Reviewing corrections, claims and service details (#484)
+
+| Fixture | Use |
+| --- | --- |
+| `listing-review-corrections` | `GET /resource-corrections/review?page=1`. The third item came through a link to a provider: `provider_answer.patch` holds what they changed, and a `contact` without `phone` removes the number. |
+| `listing-review-claims` | `GET /organizations/resource-claims` for a reviewer. Everyone else gets `reviewer: false` and only their own claims. |
+| `listing-review-services` | `GET /admin/source-refresh/directory-evidence/services` |
+| `listing-review-evidence` | `POST /admin/source-refresh/directory-evidence` for one service. `review` is the last decision, and its states count instead of those in `assertion.evidence`. |
+| `listing-review-requests` | Bodies of the decisions |
+| `listing-review-decided` | Their answers |
+| `listing-review-refusals` | Refusals of these routes |
+| `listing-review-transitions` | Every state of a fact and why the server refuses each decision. `null` means that it accepts. |
+
+Corrections and facts are decided on a revision, and a repeated request gets 409
+even with the same `Idempotency-Key`. Claims are replayed by key and have no
+revision; the server only checks their status.
+
+`listing-review-wire-contracts.postgres.test.ts` binds these to the real handlers
+and services. `listing-review.mobile-cases.test.ts` binds the transitions, and the
+Android unit tests run the same table.

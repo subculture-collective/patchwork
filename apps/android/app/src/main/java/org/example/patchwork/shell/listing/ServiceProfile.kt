@@ -225,7 +225,7 @@ object ServiceProfileDecoder {
     }
 
     /** Null for hours in a shape this app does not know, such as a new kind of repeat. */
-    private fun hours(json: JSONObject?): Hours? = runCatching {
+    internal fun hours(json: JSONObject?): Hours? = runCatching {
         requireNotNull(json)
         require(json.only("timezone", "weekly", "exceptions"))
         fun minute(row: JSONObject, key: String) = (row.get(key) as Int).also { require(it in 0..1440) }
