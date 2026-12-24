@@ -21,6 +21,10 @@ A moderation review queue now supports:
 - appeal lifecycle states (`pending`, `under-review`, `upheld`, `rejected`)
 - immutable action audit trail records with previous/next state snapshots
 
+Public reads leave out delisted and suspended content. `resolve-appeal-rejected`
+also makes the content visible again. See
+[What a mark does](../operations/moderation-sops.md#what-a-mark-does).
+
 Read paths for moderation state are exposed through moderation-worker endpoints:
 
 - `GET /moderation/queue`

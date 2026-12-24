@@ -1,3 +1,4 @@
+import type { ModerationMark } from '@patchwork/shared/client';
 import type { FeedAidCard } from '../feed-ux';
 
 export interface FeedRecordEnvelope {
@@ -8,4 +9,5 @@ export interface FeedRecordEnvelope {
     cid?: string;
     card: FeedAidCard;
     recordOrigin?: 'synthetic' | 'sourced-public' | 'visitor-created';
+    moderationVisibility?: ModerationMark;
 }

@@ -222,7 +222,9 @@ sessions. Scheduler and metric tests cover immediate/repeated non-overlapping
 execution, clean stop, and preservation of the last-success timestamp after a
 failure. `moderation-retention.postgres.test.ts` independently proves the
 worker-owned seven-day boundary: expired audits and resolved cases disappear,
-while queued and recently resolved cases remain. Store tests prove policy
+while queued and recently resolved cases remain. A case whose content is still
+delisted or suspended is reduced to its mark instead.
+`moderation-marks.postgres.test.ts` covers what each public read then shows. Store tests prove policy
 decisions assign exact deadlines and reopening clears the case deadline.
 
 ## Local full-matrix procedure
