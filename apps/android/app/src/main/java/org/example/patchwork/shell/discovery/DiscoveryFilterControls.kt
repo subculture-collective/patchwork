@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.text.NumberFormat
+import java.util.Locale
 import org.example.patchwork.shell.R
 
 internal val kindLabels = mapOf(DiscoveryKind.REQUESTS to R.string.discovery_requests, DiscoveryKind.OFFERS to R.string.discovery_offers,
@@ -58,12 +59,13 @@ internal fun datasetLabel(dataset: String) = stringResource(when (dataset) {
 })
 
 /** Kilometres in, miles out: the web app shows miles in every language. */
-@Composable
-private fun miles(kilometers: Double): String {
+internal fun miles(kilometers: Double, locale: Locale): String {
     val value = kilometers / 1.609344
-    return NumberFormat.getNumberInstance(LocalConfiguration.current.locales[0])
-        .apply { maximumFractionDigits = if (value >= 10) 0 else 1 }.format(value)
+    return NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = if (value >= 10) 0 else 1 }.format(value)
 }
+
+@Composable
+private fun miles(kilometers: Double) = miles(kilometers, LocalConfiguration.current.locales[0])
 
 @Composable
 internal fun distanceChoiceLabel(kilometers: Int) = stringResource(R.string.discovery_distance_within, miles(kilometers.toDouble()))
