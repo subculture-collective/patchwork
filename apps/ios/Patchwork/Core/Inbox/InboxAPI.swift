@@ -4,7 +4,7 @@ import Foundation
 struct InboxEntry: Decodable, Equatable, Identifiable {
     /// What the entry is about, as far as the app reads it.
     struct About: Decodable, Equatable {
-        let requestUri, offerId: String?
+        let requestUri, offerId, conversationId, kind: String?
     }
 
     let id, type, title, summary, actionUrl, occurredAt: String
@@ -18,6 +18,7 @@ struct InboxEntry: Decodable, Equatable, Identifiable {
 enum InboxPlace: Hashable {
     case post(String), connection(String)
     case groups, organizations
+    case chat(String)
     /// Something the app cannot show yet.
     case website
 }
@@ -55,7 +56,11 @@ struct Inbox: Equatable {
             return .post(uri)
         case "/groups": return .groups
         case "/organizations": return .organizations
-        case "/chat", "/verification": return .website
+        // Only a connection's conversation is in the app.
+        case "/chat":
+            guard entry.metadata.kind == "direct", let id = entry.metadata.conversationId else { return .website }
+            return .chat(id)
+        case "/verification": return .website
         default: return nil
         }
     }
