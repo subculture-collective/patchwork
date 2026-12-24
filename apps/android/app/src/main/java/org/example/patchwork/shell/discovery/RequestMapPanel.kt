@@ -52,7 +52,7 @@ internal fun RequestMap(list: DiscoveryState, load: (DiscoveryQuery) -> Unit, sh
         override fun arrived(move: MapMove) = model.arrived(move)
         override fun chosen(level: MapLevel, id: String) { model.area(level, id)?.let(choose) }
     }
-    RequestMapPanel(state, query.kind, list.position != null || query.savedCenter != null, !list.busy, level, model::zoom, choose,
+    RequestMapPanel(state, query.kind, list.hidesPoint, !list.busy, level, model::zoom, choose,
         { area("", it.id); showList() }, model::retry) { files, description ->
         val drawing = remember(state.view, state.level, state.areas, state.zip, state.focus) { model.drawing() }
         key(state.attempt) {
@@ -79,36 +79,51 @@ internal fun RequestMapPanel(state: RequestMapState, kind: DiscoveryKind, nearby
             }
         }
         val areas = state.listed
-        when {
-            state.unavailable -> Text(stringResource(R.string.map_unavailable), Modifier.testTag("map.unavailable")
-                .semantics { liveRegion = LiveRegionMode.Polite })
-            state.files == null -> Text(stringResource(R.string.map_loading), Modifier.testTag("map.loading"))
-            else -> {
-                map(state.files, mapDescription(state.level, areas, kind))
-                val links = LocalUriHandler.current
-                TextButton(onClick = { runCatching { links.openUri("https://www.openstreetmap.org/copyright") } },
-                    modifier = Modifier.testTag("map.credit")) {
-                    Text(stringResource(R.string.map_credit), style = MaterialTheme.typography.bodySmall,
-                        textDecoration = TextDecoration.Underline)
-                }
-                if (!state.drawn) Text(stringResource(R.string.map_loading), Modifier.testTag("map.loading"))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { zoom(1.0) }, modifier = Modifier.weight(1f).testTag("map.zoomIn")) {
-                        Text(stringResource(R.string.map_zoom_in))
-                    }
-                    OutlinedButton(onClick = { zoom(-1.0) }, modifier = Modifier.weight(1f).testTag("map.zoomOut")) {
-                        Text(stringResource(R.string.map_zoom_out))
-                    }
-                }
-            }
-        }
-        if (state.tilesFailed) Text(stringResource(R.string.map_tiles_failed), Modifier.testTag("map.tilesFailed"))
-        if (state.boundariesFailed) Text(stringResource(R.string.map_boundaries_failed), Modifier.testTag("map.boundariesFailed"))
-        if (state.countsFailed) Text(stringResource(R.string.map_counts_failed), Modifier.testTag("map.countsFailed"))
-        if (state.unavailable || state.tilesFailed || state.boundariesFailed || state.countsFailed) {
-            OutlinedButton(onClick = retry, modifier = Modifier.testTag("map.retry")) { Text(stringResource(R.string.map_retry)) }
+        MapWindow(state, mapDescription(state.level, areas, kind), zoom, map)
+        MapProblems(state, state.countsFailed, retry) {
+            Text(stringResource(R.string.map_counts_failed), Modifier.testTag("map.countsFailed"))
         }
         AreaList(state, areas, kind, enabled, choose, near)
+    }
+}
+
+/** The drawn map with its credit and zoom buttons, or why there is none. */
+@Composable
+internal fun MapWindow(state: RequestMapState, description: String, zoom: (Double) -> Unit, map: @Composable (MapFiles, String) -> Unit) {
+    if (state.unavailable) {
+        Text(stringResource(R.string.map_unavailable), Modifier.testTag("map.unavailable")
+            .semantics { liveRegion = LiveRegionMode.Polite })
+        return
+    }
+    if (state.files != null) {
+        map(state.files, description)
+        val links = LocalUriHandler.current
+        TextButton(onClick = { runCatching { links.openUri("https://www.openstreetmap.org/copyright") } },
+            modifier = Modifier.testTag("map.credit")) {
+            Text(stringResource(R.string.map_credit), style = MaterialTheme.typography.bodySmall,
+                textDecoration = TextDecoration.Underline)
+        }
+    }
+    if (!state.drawn) Text(stringResource(R.string.map_loading), Modifier.testTag("map.loading"))
+    if (state.files == null) return
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = { zoom(1.0) }, modifier = Modifier.weight(1f).testTag("map.zoomIn")) {
+            Text(stringResource(R.string.map_zoom_in))
+        }
+        OutlinedButton(onClick = { zoom(-1.0) }, modifier = Modifier.weight(1f).testTag("map.zoomOut")) {
+            Text(stringResource(R.string.map_zoom_out))
+        }
+    }
+}
+
+/** What could not be read, with one button to try all of it again. [answer] is said when [answerFailed]. */
+@Composable
+internal fun MapProblems(state: RequestMapState, answerFailed: Boolean, retry: () -> Unit, answer: @Composable () -> Unit) {
+    if (state.tilesFailed) Text(stringResource(R.string.map_tiles_failed), Modifier.testTag("map.tilesFailed"))
+    if (state.boundariesFailed) Text(stringResource(R.string.map_boundaries_failed), Modifier.testTag("map.boundariesFailed"))
+    if (answerFailed) answer()
+    if (state.unavailable || state.tilesFailed || state.boundariesFailed || answerFailed) {
+        OutlinedButton(onClick = retry, modifier = Modifier.testTag("map.retry")) { Text(stringResource(R.string.map_retry)) }
     }
 }
 
