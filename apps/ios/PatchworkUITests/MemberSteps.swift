@@ -23,11 +23,15 @@ extension XCUIApplication {
         XCTAssertTrue(element(link).waitForExistence(timeout: 60), debugDescription)
     }
 
+    /// Opens the Account tab signed out. The Keychain outlives a test, so an earlier one can have left its session.
+    func openAccountSignedOut() {
+        openAccount()
+        if !element("auth.start").waitForExistence(timeout: 10) { tap("auth.logout", toSee: "auth.start") }
+    }
+
     /// Signs in on the screen, from whatever the last test left. Signing out first removes that test's draft.
     func signInOnScreen(toSee link: String = "account.posting") {
-        openAccount()
-        // An earlier test that failed can leave a session in the Keychain.
-        if !element("auth.start").waitForExistence(timeout: 10) { tap("auth.logout", toSee: "auth.start") }
+        openAccountSignedOut()
         signIn(toSee: link)
     }
 
