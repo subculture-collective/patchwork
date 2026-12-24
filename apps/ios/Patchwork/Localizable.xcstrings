@@ -18401,6 +18401,1068 @@
         }
       }
     },
+    "stewardship.allPending" : {
+      "comment" : "Every organization the person runs already has a claim waiting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your organizations already have a claim waiting for review."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus organizaciones ya tienen una solicitud pendiente de revisión."
+          }
+        }
+      }
+    },
+    "stewardship.approved" : {
+      "comment" : "A claim a reviewer approved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobada"
+          }
+        }
+      }
+    },
+    "stewardship.assign" : {
+      "comment" : "Heading of the form that gives a listing a steward.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assign resource stewardship"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asignar gestión de recurso"
+          }
+        }
+      }
+    },
+    "stewardship.assignAction" : {
+      "comment" : "Button that assigns the listing to the chosen person.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assign stewardship"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asignar gestión"
+          }
+        }
+      }
+    },
+    "stewardship.assigned" : {
+      "comment" : "A listing was assigned.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resource stewardship assigned."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestión del recurso asignada."
+          }
+        }
+      }
+    },
+    "stewardship.cancel" : {
+      "comment" : "Button that closes a form or a question without changing anything.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        }
+      }
+    },
+    "stewardship.chooseResource" : {
+      "comment" : "No listing is chosen yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a resource"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un recurso"
+          }
+        }
+      }
+    },
+    "stewardship.chooseSteward" : {
+      "comment" : "No steward is chosen yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a steward"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un gestor"
+          }
+        }
+      }
+    },
+    "stewardship.claim" : {
+      "comment" : "Button that opens the claim form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claim this resource"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reclamar este recurso"
+          }
+        }
+      }
+    },
+    "stewardship.claimUnknown" : {
+      "comment" : "The server sent a claim status this app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app does not recognize this listing's claim status, so it cannot be claimed here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta aplicación no reconoce el estado de reclamación de este recurso, así que no se puede reclamar aquí."
+          }
+        }
+      }
+    },
+    "stewardship.claims" : {
+      "comment" : "Heading of the person's claims.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resource claims"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitudes de recursos"
+          }
+        }
+      }
+    },
+    "stewardship.claimsEmpty" : {
+      "comment" : "The person has submitted no claim.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No claims yet. Open a public resource and select “Claim this resource” to begin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay solicitudes. Abre un recurso público y selecciona «Reclamar este recurso» para empezar."
+          }
+        }
+      }
+    },
+    "stewardship.claimsTrack" : {
+      "comment" : "What the list of claims is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claims you submitted for public listings. Approved organizations can manage listing details; public addresses remain subject to location review."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las solicitudes que enviaste para recursos públicos. Las organizaciones aprobadas pueden administrar los datos; las direcciones públicas requieren revisión de ubicación."
+          }
+        }
+      }
+    },
+    "stewardship.confirmText %@" : {
+      "comment" : "What reconfirming states. The argument is the listing's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This publicly states that the details of %1$@ are still right. Check them first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto afirma públicamente que los datos de %1$@ siguen siendo correctos. Compruébalos antes."
+          }
+        }
+      }
+    },
+    "stewardship.confirmTitle" : {
+      "comment" : "Title of the question before reconfirming.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconfirm this resource?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Reconfirmar este recurso?"
+          }
+        }
+      }
+    },
+    "stewardship.current %@" : {
+      "comment" : "A listing that is confirmed. The argument is a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmed. Reconfirm by %1$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmado. Reconfírmalo antes del %1$@."
+          }
+        }
+      }
+    },
+    "stewardship.denied" : {
+      "comment" : "A claim a reviewer declined.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denied"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazada"
+          }
+        }
+      }
+    },
+    "stewardship.due %@" : {
+      "comment" : "A listing whose reconfirmation is overdue. The argument is a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconfirmation is due. It was due on %1$@. Until it is reconfirmed, the organization's public page does not list it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falta reconfirmarlo. El plazo venció el %1$@. Hasta que se reconfirme, la página pública de la organización no lo muestra."
+          }
+        }
+      }
+    },
+    "stewardship.evidence" : {
+      "comment" : "Field for what shows the person's connection to the listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidence of your connection"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidencia de tu relación con el recurso"
+          }
+        }
+      }
+    },
+    "stewardship.evidenceHelp" : {
+      "comment" : "What to write as evidence and who reads it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provide an official staff page, authorization reference or other evidence. Only you and claim reviewers can read this submission. Do not include passwords or identity document numbers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proporciona una página oficial del personal, una referencia de autorización u otra evidencia. Solo tú y las personas revisoras pueden leerla. No incluyas contraseñas ni números de documentos de identidad."
+          }
+        }
+      }
+    },
+    "stewardship.evidenceLimit %lld %lld" : {
+      "comment" : "The length the evidence must have.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required, %1$lld to %2$lld characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obligatorio, de %1$lld a %2$lld caracteres."
+          }
+        }
+      }
+    },
+    "stewardship.expired %@" : {
+      "comment" : "A stewardship that ran out. The argument is a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired. It was due on %1$@ and was not reconfirmed in time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caducado. El plazo venció el %1$@ y no se reconfirmó a tiempo."
+          }
+        }
+      }
+    },
+    "stewardship.gone" : {
+      "comment" : "The stewardship was removed meanwhile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That stewardship is no longer there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa gestión ya no existe."
+          }
+        }
+      }
+    },
+    "stewardship.hasSteward %@" : {
+      "comment" : "A listing that already has a steward. The argument is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (stewarded)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (con gestor)"
+          }
+        }
+      }
+    },
+    "stewardship.join" : {
+      "comment" : "The person runs no organization to claim for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only an organization owner or admin can claim a listing. Create or join your organization before claiming."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo un propietario o administrador de una organización puede reclamar un recurso. Crea o únete a tu organización antes de reclamarlo."
+          }
+        }
+      }
+    },
+    "stewardship.line %@ %@" : {
+      "comment" : "Two facts side by side: an organization and a claim status, or an account and its role.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "stewardship.loadFailed" : {
+      "comment" : "Nothing could be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listings and claims could not be loaded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los recursos ni las solicitudes."
+          }
+        }
+      }
+    },
+    "stewardship.loading" : {
+      "comment" : "Spoken or shown while listings and claims are read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading listings and claims…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando recursos y solicitudes…"
+          }
+        }
+      }
+    },
+    "stewardship.manageHint" : {
+      "comment" : "On a claimed listing, where the organization finds its listings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To see what your organization looks after, open Account, then Listings and claims."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para ver lo que gestiona tu organización, abre Cuenta y luego Recursos y solicitudes."
+          }
+        }
+      }
+    },
+    "stewardship.managerRequired" : {
+      "comment" : "The person's role does not allow claiming.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An organization owner or admin must submit and manage this claim."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un propietario o administrador de la organización debe enviar y gestionar esta solicitud."
+          }
+        }
+      }
+    },
+    "stewardship.membersRequired" : {
+      "comment" : "Why a listing cannot be assigned in this organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You and the person who published the listing must both be active members of this organization."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanto tú como la persona que publicó el recurso deben ser miembros activos de esta organización."
+          }
+        }
+      }
+    },
+    "stewardship.noResources" : {
+      "comment" : "No listing can be assigned.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No directory listings by members of this organization yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay fichas del directorio creadas por miembros de esta organización."
+          }
+        }
+      }
+    },
+    "stewardship.none" : {
+      "comment" : "The organization looks after no listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No resource stewardship is assigned."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay gestión de recursos asignada."
+          }
+        }
+      }
+    },
+    "stewardship.notPublic" : {
+      "comment" : "The listing is not one that can be claimed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This resource is not an imported public listing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recurso no es una ficha pública importada."
+          }
+        }
+      }
+    },
+    "stewardship.organization" : {
+      "comment" : "Picker of the person's organizations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organización"
+          }
+        }
+      }
+    },
+    "stewardship.pending" : {
+      "comment" : "A claim waiting for review.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pending review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendiente de revisión"
+          }
+        }
+      }
+    },
+    "stewardship.pendingRefused" : {
+      "comment" : "The organization already has a claim waiting for this listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your organization already has a claim waiting for review."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu organización ya tiene una solicitud pendiente de revisión."
+          }
+        }
+      }
+    },
+    "stewardship.reason %@" : {
+      "comment" : "Why a reviewer decided. The argument is their words.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review reason: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo de la revisión: %1$@"
+          }
+        }
+      }
+    },
+    "stewardship.reconfirm" : {
+      "comment" : "Button that states a listing's details are still right.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconfirm resource"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconfirmar recurso"
+          }
+        }
+      }
+    },
+    "stewardship.reconfirmForbidden" : {
+      "comment" : "Why someone may not reconfirm a listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the assigned steward or an organization owner or admin may reconfirm this resource."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo el gestor asignado o un propietario o administrador de la organización puede reconfirmar este recurso."
+          }
+        }
+      }
+    },
+    "stewardship.reconfirmed" : {
+      "comment" : "A listing was reconfirmed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resource reconfirmed for 90 days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurso reconfirmado durante 90 días."
+          }
+        }
+      }
+    },
+    "stewardship.refresh" : {
+      "comment" : "Button that reads listings and claims from the server again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar"
+          }
+        }
+      }
+    },
+    "stewardship.representative" : {
+      "comment" : "Who the claim form is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For representatives authorized to manage this resource. A reviewer will check your organization's verification and connection to this location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para representantes autorizados a administrar este recurso. Una persona revisora comprobará la verificación de tu organización y su relación con este lugar."
+          }
+        }
+      }
+    },
+    "stewardship.resource" : {
+      "comment" : "Picker of a listing to assign.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resource"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurso"
+          }
+        }
+      }
+    },
+    "stewardship.retry" : {
+      "comment" : "Button that reads the claim on a listing again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intentar de nuevo"
+          }
+        }
+      }
+    },
+    "stewardship.revoked" : {
+      "comment" : "A claim whose approval was withdrawn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoked"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revocada"
+          }
+        }
+      }
+    },
+    "stewardship.signIn" : {
+      "comment" : "On a listing nobody has claimed, for someone signed out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to claim a listing, then choose your organization."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión para reclamar un recurso y elige tu organización."
+          }
+        }
+      }
+    },
+    "stewardship.statusUnknown" : {
+      "comment" : "A claim or stewardship status this app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status not recognized"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado no reconocido"
+          }
+        }
+      }
+    },
+    "stewardship.steward" : {
+      "comment" : "Picker of the person to look after a listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steward"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestor"
+          }
+        }
+      }
+    },
+    "stewardship.stewardRequired" : {
+      "comment" : "The chosen account cannot look after listings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The assigned account must have a steward role."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cuenta asignada debe tener un rol de gestor."
+          }
+        }
+      }
+    },
+    "stewardship.stewarded" : {
+      "comment" : "Heading of the listings an organization looks after.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stewarded resources"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recursos gestionados"
+          }
+        }
+      }
+    },
+    "stewardship.submit" : {
+      "comment" : "Button that sends the claim.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submit claim for review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar solicitud para revisión"
+          }
+        }
+      }
+    },
+    "stewardship.submitted" : {
+      "comment" : "The claim was received.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claim submitted for review. You can track it under Account, in Listings and claims. Editing access begins after approval."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitud enviada para revisión. Puedes seguirla en Cuenta, en Recursos y solicitudes. Podrás editar después de la aprobación."
+          }
+        }
+      }
+    },
+    "stewardship.taken" : {
+      "comment" : "Another organization already has the listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An organization already looks after this listing, so it cannot be claimed again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una organización ya gestiona este recurso, así que no se puede volver a reclamar."
+          }
+        }
+      }
+    },
+    "stewardship.title" : {
+      "comment" : "Title of the screen with the organization's listings and the person's claims, and the link to it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listings and claims"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recursos y solicitudes"
+          }
+        }
+      }
+    },
+    "stewardship.viewResource" : {
+      "comment" : "Link from a claim to the listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View resource"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver recurso"
+          }
+        }
+      }
+    },
+    "stewardship.withdrawn" : {
+      "comment" : "A stewardship that was taken away.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoked. It has to be assigned again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revocado. Hay que asignarlo de nuevo."
+          }
+        }
+      }
+    },
+    "stewardship.you %@" : {
+      "comment" : "The signed-in person among the stewards. The argument is their role.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You · %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú · %1$@"
+          }
+        }
+      }
+    },
+    "stewardship.yours" : {
+      "comment" : "The signed-in person looks after this listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are the assigned steward."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eres el gestor asignado."
+          }
+        }
+      }
+    },
     "travel.arriveAt" : {
       "comment" : "Label of the date and time to arrive.",
       "extractionState" : "manual",

@@ -45,6 +45,13 @@ Browse tab. The app offers only what the person's current role allows and reads
 the server again after every change or refusal. A new invitation token is shown
 once, can be copied only to this phone's clipboard and is not stored.
 
+A public listing's page claims it for an organization the person runs (#467),
+and shows the person's own claim with the reviewer's reason. The Account tab's
+Listings and claims lists what an organization looks after and when each must be
+reconfirmed, reconfirms them and, for owners and admins, assigns them. The
+evidence in a claim is held only until it is sent: the app does not read it back.
+Editing a listing is on the web.
+
 Browse reads the public API without a session (#260): requests, offers,
 resources, volunteers and organizations, with search, ZIP or county, category,
 status, demo or community data and pages. The ZIP and county points come from

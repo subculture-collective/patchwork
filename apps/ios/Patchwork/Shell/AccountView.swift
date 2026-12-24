@@ -28,6 +28,8 @@ struct AccountView: View {
                             .accessibilityIdentifier("groups.open")
                         NavigationLink("organizations.title") { OrganizationsView(member: member) }
                             .accessibilityIdentifier("organizations.open")
+                        NavigationLink("stewardship.title") { StewardshipView(member: member) }
+                            .accessibilityIdentifier("stewardship.open")
                         NavigationLink("corrections.mine") { MyCorrectionsView() }
                             .accessibilityIdentifier("corrections.mine.open")
                         NavigationLink("profile.title") { VolunteerProfileView(member: member) }
