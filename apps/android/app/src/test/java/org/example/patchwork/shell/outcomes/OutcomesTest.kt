@@ -161,8 +161,6 @@ class OutcomesTest {
             "invalid" to R.string.outcomes_refused_invalid,
             "notParticipant" to R.string.offers_refused_forbidden,
             "missing" to R.string.inbox_gone,
-            "blocked" to R.string.offers_refused_blocked,
-            "otherDeactivated" to R.string.offers_refused_deactivated,
             "alreadyRecorded" to R.string.outcomes_refused_already)) {
             val model = filled()
             val keys = List(2) {

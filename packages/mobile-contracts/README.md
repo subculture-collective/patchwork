@@ -222,6 +222,20 @@ refusal an app explains. Tokens and signatures are fictional.
 These routes take no Idempotency-Key. After a lost answer, read the list. Retry with the
 same upload permission, which works only once.
 
+## Verification (#480)
+
+`verification-mine.json` is a member's own record: applications in several states, a
+denied appeal with its answer, and two exact-address requests.
+`verification-application-submitted.json`, `verification-appeal-submitted.json` and
+`verification-address-requested.json` answer one change each.
+`verification-refusals.json` lists the status and code of each refusal the clients tell
+apart. `services/api/src/verification-wire-contracts.postgres.test.ts` binds them to the
+real handlers and database:
+
+```sh
+node scripts/test-database.mjs verification-wire
+```
+
 ## Group membership (#271)
 
 All need a session. `group-mine` (GET /groups for an ordinary member),
@@ -396,6 +410,11 @@ App rules:
 
 - An outcome is allowed only on a `completed` connection, once for each
   participant. There is no route to change it.
+- A block, whoever made it, does not refuse an outcome, and
+  `GET /coordination/mine` keeps the completed connection. It leaves out blocked
+  connections in any other state, and all offers between the two.
+- Closing or deleting an account removes its connections, so an outcome for one
+  answers `missing`.
 - `GET /outcomes/mine` returns only what the caller recorded. The other
   participant never sees it.
 - A `safety-concern` tag opens a moderator case with the outcome and rating. The
@@ -483,6 +502,21 @@ the session: if it still works, the account is open.
 
 `account-privacy-handler.postgres.test.ts` compares the field names, exclusions and
 refusals with the real handler and service.
+
+## Map files (#573)
+
+`map-files` is the website's `/map-files.json`: the current map archive and the
+folder with the boundary files, both as paths on the website. The website's build
+writes it and nobody needs to sign in. `apps/web/src/config.test.ts` compares the
+fixture with the code that writes it.
+
+- Read it each time a map opens, because the archive's name changes with its content.
+  Do not build the name into the app.
+- Boundary files are `states.json` and, for each state's two-digit FIPS code,
+  `<code>-county.json` and `<code>-zip.json`. A phone may keep them for a day and
+  then has to ask whether they changed.
+- Refuse a path that does not start with a single `/`, so the map cannot be sent to
+  another site.
 
 ## Phone registration (#291)
 

@@ -1,0 +1,50 @@
+{
+  "subjectForbidden": {
+    "status": 403,
+    "code": "VERIFICATION_SUBJECT_FORBIDDEN"
+  },
+  "stewardshipRequired": {
+    "status": 403,
+    "code": "RESOURCE_STEWARDSHIP_REQUIRED"
+  },
+  "fileNotReady": {
+    "status": 400,
+    "code": "VERIFICATION_ATTACHMENT_NOT_CLEAN"
+  },
+  "invalidApplication": {
+    "status": 400,
+    "code": "INVALID_VERIFICATION_APPLICATION"
+  },
+  "applicationOpen": {
+    "status": 409,
+    "code": "VERIFICATION_APPLICATION_OPEN"
+  },
+  "applicationNotFound": {
+    "status": 404,
+    "code": "VERIFICATION_APPLICATION_NOT_FOUND"
+  },
+  "invalidAppeal": {
+    "status": 400,
+    "code": "INVALID_VERIFICATION_APPEAL"
+  },
+  "appealForbidden": {
+    "status": 403,
+    "code": "VERIFICATION_APPEAL_FORBIDDEN"
+  },
+  "appealNotAvailable": {
+    "status": 409,
+    "code": "VERIFICATION_APPEAL_NOT_AVAILABLE"
+  },
+  "appealOpen": {
+    "status": 409,
+    "code": "VERIFICATION_APPEAL_OPEN"
+  },
+  "invalidAddress": {
+    "status": 400,
+    "code": "INVALID_EXACT_PUBLIC_ADDRESS"
+  },
+  "addressOpen": {
+    "status": 409,
+    "code": "EXACT_ADDRESS_REQUEST_OPEN"
+  }
+}

@@ -89,10 +89,6 @@
         "source": "3e635a2310c8e1bda6adacc7bd32a722775d1ec36ce9a4104e672b636dde96ba",
         "translation": "3e635a2310c8e1bda6adacc7bd32a722775d1ec36ce9a4104e672b636dde96ba"
       },
-      "scheduling_list_refused": {
-        "source": "1c1d47e1f066d0ec8e6212cfb1ba2cfa83abf78c25b83b48d3c2dec891b75f8c",
-        "translation": "1c1d47e1f066d0ec8e6212cfb1ba2cfa83abf78c25b83b48d3c2dec891b75f8c"
-      },
       "scheduling_loading": {
         "source": "a402335eba030bfbc82c2473fa4e008a6fd8d8b7e1681486f7434dfc39935908",
         "translation": "a402335eba030bfbc82c2473fa4e008a6fd8d8b7e1681486f7434dfc39935908"
@@ -310,10 +306,6 @@
       "scheduling_in_their_zone": {
         "source": "3e635a2310c8e1bda6adacc7bd32a722775d1ec36ce9a4104e672b636dde96ba",
         "translation": "c3e6756d374d20cc8808eb4f81a4a57551092ab551d141b4c6789823cb8ff35a"
-      },
-      "scheduling_list_refused": {
-        "source": "1c1d47e1f066d0ec8e6212cfb1ba2cfa83abf78c25b83b48d3c2dec891b75f8c",
-        "translation": "e2218fbf28a2bb64594273a166e09dcd47a48b0072cff55409d62e96d378d664"
       },
       "scheduling_loading": {
         "source": "a402335eba030bfbc82c2473fa4e008a6fd8d8b7e1681486f7434dfc39935908",

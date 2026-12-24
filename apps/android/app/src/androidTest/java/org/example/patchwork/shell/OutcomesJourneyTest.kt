@@ -165,7 +165,7 @@ class OutcomesJourneyTest {
     }
 
     @Test fun aRefusalKeepsTheWordsAndAnotherAccountNeverSeesThem() {
-        sendAnswers += { refusal("blocked") }
+        sendAnswers += { refusal("notCompleted") }
         sendAnswers += {
             recorded = true
             refusal("alreadyRecorded")
@@ -176,7 +176,7 @@ class OutcomesJourneyTest {
         choose("outcomes.rating", "5")
         comment().performTextInput("A fictional private note")
         click("outcomes.send")
-        await(hasText(text(R.string.offers_refused_blocked)))
+        await(hasText(text(R.string.outcomes_refused_not_completed)))
         comment().assertTextContains("A fictional private note")
 
         // Someone else signs in on this phone, and then the first person returns.

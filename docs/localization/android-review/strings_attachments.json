@@ -101,6 +101,10 @@
         "source": "9875220488d8a775b423484b7edd3969af2b8f8124e912c7545fda5e16d5ba6f",
         "translation": "9875220488d8a775b423484b7edd3969af2b8f8124e912c7545fda5e16d5ba6f"
       },
+      "attachments_no_camera": {
+        "source": "5a8974fbb5398e527edf8f0a9ba5a2fb1a2b8d5dcba73bcec47196a7ca3943a0",
+        "translation": "5a8974fbb5398e527edf8f0a9ba5a2fb1a2b8d5dcba73bcec47196a7ca3943a0"
+      },
       "attachments_no_picker": {
         "source": "494171feca1ab42ebf89f1fdc263d78eb530ddca4b4bf101070599faa6dc6dbb",
         "translation": "494171feca1ab42ebf89f1fdc263d78eb530ddca4b4bf101070599faa6dc6dbb"
@@ -196,6 +200,10 @@
       "attachments_status_waiting": {
         "source": "5e50b69ed55ed68c70325e6d0dff5179d1220035d7380fc659f91d981e739bd7",
         "translation": "5e50b69ed55ed68c70325e6d0dff5179d1220035d7380fc659f91d981e739bd7"
+      },
+      "attachments_take_photo": {
+        "source": "26e6108390857c793d2ea4413c7862855d3a7c183fd61c3c00695573acccd692",
+        "translation": "26e6108390857c793d2ea4413c7862855d3a7c183fd61c3c00695573acccd692"
       },
       "attachments_title": {
         "source": "fd3fcbb76b95635a4207a50c22050442f287218699f184519df84176cf30e4d3",
@@ -331,6 +339,10 @@
         "source": "9875220488d8a775b423484b7edd3969af2b8f8124e912c7545fda5e16d5ba6f",
         "translation": "d82391cec5ebb65dbacec25c10927f34b3f67d173284da54ee7965b47ee6d0df"
       },
+      "attachments_no_camera": {
+        "source": "5a8974fbb5398e527edf8f0a9ba5a2fb1a2b8d5dcba73bcec47196a7ca3943a0",
+        "translation": "02e800fa3360534302f1a7534321ee42841b39349913fe362053ad2a8e9e3d30"
+      },
       "attachments_no_picker": {
         "source": "494171feca1ab42ebf89f1fdc263d78eb530ddca4b4bf101070599faa6dc6dbb",
         "translation": "e0772950505281426c9b5cd638a364b04cf2dfa2481fcfc56beb941d59ad11bd"
@@ -426,6 +438,10 @@
       "attachments_status_waiting": {
         "source": "5e50b69ed55ed68c70325e6d0dff5179d1220035d7380fc659f91d981e739bd7",
         "translation": "8d842e6aff01d93b3d815c19c00ffac52c85ee4101da072e98f72ca56de5924f"
+      },
+      "attachments_take_photo": {
+        "source": "26e6108390857c793d2ea4413c7862855d3a7c183fd61c3c00695573acccd692",
+        "translation": "56bea0d9f25b8a9b0f6bc773ebcb81326578a17b29ff0616f952a09f062f24b4"
       },
       "attachments_title": {
         "source": "fd3fcbb76b95635a4207a50c22050442f287218699f184519df84176cf30e4d3",
