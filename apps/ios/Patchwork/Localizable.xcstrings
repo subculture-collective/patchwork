@@ -9806,24 +9806,6 @@
         }
       }
     },
-    "inbox.notHere" : {
-      "comment" : "On an active connection: what the app cannot do yet.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exact locations are not in this app yet. Use the Patchwork website."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las ubicaciones exactas todavía no están en esta aplicación. Usa el sitio web de Patchwork."
-          }
-        }
-      }
-    },
     "inbox.onWebsite" : {
       "comment" : "The entry leads somewhere the app does not have.",
       "extractionState" : "manual",
@@ -10612,6 +10594,25 @@
           }
         }
       }
+    },
+    "licenses.webRtc" : {
+      "comment" : "Name of software or data in the app. The same in every language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WebRTC"
+          }
+        }
+      },
+      "shouldTranslate" : false
     },
     "listing.approximate" : {
       "comment" : "When the server sends no address to go to.",
@@ -11833,6 +11834,510 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Obligatorio. Empieza por http:// o https://."
+          }
+        }
+      }
+    },
+    "location.about" : {
+      "comment" : "Said before starting. It must not promise that nobody could ever listen in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection to the other person is encrypted, and Patchwork sets it up. It always goes through a relay server, which passes everything on in encrypted form. Patchwork does not save what is sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conexión con la otra persona está cifrada y la establece Patchwork. Siempre pasa por un servidor de retransmisión, que lo reenvía todo cifrado. Patchwork no guarda lo que se envía."
+          }
+        }
+      }
+    },
+    "location.agreeing" : {
+      "comment" : "Status: the server is being told that this person agrees.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording your fresh consent…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrando tu consentimiento reciente…"
+          }
+        }
+      }
+    },
+    "location.arrived" : {
+      "comment" : "During the connection, after the other person sent a location.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other person sent a location. This version of the app cannot show it, and did not keep it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La otra persona envió una ubicación. Esta versión de la aplicación no puede mostrarla y no la guardó."
+          }
+        }
+      }
+    },
+    "location.connected" : {
+      "comment" : "Status: both sides have proved who they are.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encrypted peer channel active. This app does not send your location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El canal cifrado entre pares está activo. Esta aplicación no envía tu ubicación."
+          }
+        }
+      }
+    },
+    "location.connecting" : {
+      "comment" : "Status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establishing an encrypted peer channel…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estableciendo un canal cifrado entre pares…"
+          }
+        }
+      }
+    },
+    "location.endedExpired" : {
+      "comment" : "Status: the five minutes are over.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The time for the private connection is up, and it was cleared."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se acabó el tiempo de la conexión privada y se limpió."
+          }
+        }
+      }
+    },
+    "location.endedFailed" : {
+      "comment" : "Status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The encrypted connection failed. To try again, both of you must start again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conexión cifrada falló. Para volver a intentarlo, ambas personas deben iniciar de nuevo."
+          }
+        }
+      }
+    },
+    "location.endedInterrupted" : {
+      "comment" : "Status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection to the other person was interrupted. To try again, both of you must start again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se interrumpió la conexión con la otra persona. Para volver a intentarlo, ambas personas deben iniciar de nuevo."
+          }
+        }
+      }
+    },
+    "location.endedInvalid" : {
+      "comment" : "Status: the other side sent something that does not belong, so the app hung up.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The encrypted channel received invalid data and was closed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El canal cifrado recibió datos no válidos y se cerró."
+          }
+        }
+      }
+    },
+    "location.endedLeft" : {
+      "comment" : "Status: the app went to the background or the phone was locked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The private connection ended and was cleared, because this screen was no longer in front. To try again, both of you must start again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conexión privada terminó y se limpió porque esta pantalla dejó de estar al frente. Para volver a intentarlo, ambas personas deben iniciar de nuevo."
+          }
+        }
+      }
+    },
+    "location.endedNobody" : {
+      "comment" : "Status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other person did not start within two minutes. To try again, both of you must start again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La otra persona no inició en un plazo de dos minutos. Para volver a intentarlo, ambas personas deben iniciar de nuevo."
+          }
+        }
+      }
+    },
+    "location.endedNotAllowed" : {
+      "comment" : "Status: the server does not allow it and does not say why.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The private connection ended because the secure session is unavailable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conexión privada terminó porque la sesión segura no está disponible."
+          }
+        }
+      }
+    },
+    "location.endedOffline" : {
+      "comment" : "Status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork could not be reached, so the private connection ended. Check your internet connection. To try again, both of you must start again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo conectar con Patchwork, así que la conexión privada terminó. Revisa tu conexión a internet. Para volver a intentarlo, ambas personas deben iniciar de nuevo."
+          }
+        }
+      }
+    },
+    "location.endedPaused" : {
+      "comment" : "Status: Patchwork is paused for everyone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork is paused, so private connections are not possible now. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork está en pausa, así que ahora no es posible abrir conexiones privadas. Vuelve a intentarlo más tarde."
+          }
+        }
+      }
+    },
+    "location.endedSession" : {
+      "comment" : "Status: the server says that the session is over.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The private connection is over. To try again, both of you must start again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conexión privada terminó. Para volver a intentarlo, ambas personas deben iniciar de nuevo."
+          }
+        }
+      }
+    },
+    "location.endedStopped" : {
+      "comment" : "Status: one of the two people pressed Stop.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The private connection was stopped and cleared."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conexión privada se detuvo y se limpió."
+          }
+        }
+      }
+    },
+    "location.endedTimeLimit" : {
+      "comment" : "Status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No connection after 25 seconds. To try again, both of you must start again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hubo conexión en 25 segundos. Para volver a intentarlo, ambas personas deben iniciar de nuevo."
+          }
+        }
+      }
+    },
+    "location.ends" : {
+      "comment" : "Said before starting. “Stop” is the button location.stop.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It ends when either of you presses Stop. It also ends when you leave this screen, open another app or lock the phone. Nothing starts again by itself."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina cuando una de las dos personas pulsa Detener. También termina si sales de esta pantalla, abres otra aplicación o bloqueas el teléfono. Nada vuelve a iniciarse por sí solo."
+          }
+        }
+      }
+    },
+    "location.notYet" : {
+      "comment" : "Said before starting. This version only opens the connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app cannot send your location yet, and it cannot show one that the other person sends. It only opens the connection."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la aplicación todavía no puede enviar tu ubicación ni mostrar la que envíe la otra persona. Solo abre la conexión."
+          }
+        }
+      }
+    },
+    "location.open" : {
+      "comment" : "Button on an active connection. Opens the screen for the private connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exact-location exchange"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intercambio de ubicación exacta"
+          }
+        }
+      }
+    },
+    "location.start" : {
+      "comment" : "Button. Agrees to one private connection and starts it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start private connection"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar conexión privada"
+          }
+        }
+      }
+    },
+    "location.stop" : {
+      "comment" : "Button. Ends the private connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop and clear"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener y limpiar"
+          }
+        }
+      }
+    },
+    "location.timeLeft %@" : {
+      "comment" : "Minutes and seconds until the wait or the connection ends, such as 4:59.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time left: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiempo restante: %1$@"
+          }
+        }
+      }
+    },
+    "location.times" : {
+      "comment" : "Said before starting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both of you must start within two minutes. The connection then lasts five minutes at most."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ambas personas deben iniciar en un plazo de dos minutos. Después, la conexión dura cinco minutos como máximo."
+          }
+        }
+      }
+    },
+    "location.title" : {
+      "comment" : "Title of the screen that opens a private connection to one person.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private exact-location exchange"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intercambio privado de ubicación exacta"
+          }
+        }
+      }
+    },
+    "location.unavailable" : {
+      "comment" : "Status: there is no relay server, so nothing can connect. The person cannot change that.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharing an exact location is not available in the app at the moment. No connection was made and nothing was shared. You can still write to the other person in your messages."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por el momento no se puede compartir una ubicación exacta en la aplicación. No se estableció ninguna conexión y no se compartió nada. Puedes seguir escribiendo a la otra persona en tus mensajes."
+          }
+        }
+      }
+    },
+    "location.waiting" : {
+      "comment" : "Status: this person agreed and the other has not yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the other participant’s fresh consent…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando el consentimiento reciente de la otra persona…"
+          }
+        }
+      }
+    },
+    "location.with %@" : {
+      "comment" : "The other person: a handle with its @.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con %1$@"
           }
         }
       }

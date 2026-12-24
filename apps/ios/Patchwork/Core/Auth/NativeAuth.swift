@@ -73,7 +73,10 @@ final class NativeAuth {
     private(set) var state = AuthState(phase: .checking)
     private(set) var busy = false
     /// The person whose policies are accepted. Kept while their session cannot be checked.
-    private(set) var member: Member?
+    private(set) var member: Member? {
+        // Does not wait for the screen to close.
+        didSet { if oldValue !== member { oldValue?.location.close() } }
+    }
     /// Goes up when the server refuses this person's change because Patchwork is paused.
     private(set) var pauses = 0
 
@@ -298,8 +301,9 @@ final class NativeAuth {
     }
 
     private func clear() {
-        session = nil
+        // Before the session goes, so that the end of an exact-location exchange can still use it.
         member = nil
+        session = nil
         state = AuthState(phase: .signedOut)
         store.clear()
         data.forEach { $0.sessionEnded() }
@@ -325,7 +329,7 @@ final class NativeAuth {
     /// Closes every screen of the signed-in person and what it held, without ending the session.
     private func startOver(_ token: String) {
         guard let member, session?.token == token else { return }
-        self.member = Member(did: member.did, api: member.api, safety: member.safety)
+        self.member = Member(did: member.did, api: member.api, safety: member.safety, location: member.location)
     }
 
     /// `token` while it is still the active session, so work begun by one person never continues as the next.

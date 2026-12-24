@@ -8,12 +8,16 @@ final class Member {
     let api: MemberAPI
     /// Outlives this object when a block clears the member's screens.
     let safety: SafetyModel
+    /// The one exact-location exchange there can be. It ends when this object is replaced.
+    let location: LocationSharing
 
     /// `startOver` replaces this object with a new one for the same session.
-    init(did: String, api: MemberAPI, safety: SafetyModel? = nil, startOver: @escaping () -> Void = {}) {
+    init(did: String, api: MemberAPI, safety: SafetyModel? = nil, location: LocationSharing? = nil,
+         startOver: @escaping () -> Void = {}) {
         self.did = did
         self.api = api
         self.safety = safety ?? SafetyModel(api: SafetyAPI(api: api), did: did, startOver: startOver)
+        self.location = location ?? LocationSharing()
     }
 }
 
@@ -60,6 +64,12 @@ struct MemberAPI {
             found.merge(answer.handles) { $1 }
         }
         return found
+    }
+
+    /// The same requests with the session there is now, for one that has to leave while the person signs out.
+    @MainActor func withPresentSession() -> MemberAPI {
+        let token = token()
+        return MemberAPI(http: http, token: { token }, refused: {})
     }
 
     private func call<Answer>(_ request: (String) async throws -> Answer) async throws -> Answer {

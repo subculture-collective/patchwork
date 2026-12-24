@@ -9,6 +9,8 @@ struct ConnectionView: View {
     @State var step = ConnectionStep.complete
     @State var asking = false
     @State var writing = false
+    /// What the exact-location screen calls the other person, while it is open.
+    @State var sharing: String?
     /// Kept here, so that picked times and the key of an unanswered change outlive a failed read of the inbox.
     @State var schedule: SchedulingModel?
     @Environment(\.locale) private var locale
@@ -18,7 +20,7 @@ struct ConnectionView: View {
             if let data = model.data {
                 if let connection = data.connection(id) {
                     details(data, connection)
-                    actions(connection)
+                    actions(data, connection)
                     SchedulingSection(member: member, connection: connection, inbox: data, asked: model.restarts,
                                       model: $schedule)
                     Section {
@@ -35,6 +37,7 @@ struct ConnectionView: View {
         .navigationTitle(Text("inbox.connection"))
         // It stays open even if a later read no longer lists the connection as active.
         .navigationDestination(isPresented: $writing) { ChatScreen(member: member, target: .connection(id)) }
+        .navigationDestination(item: $sharing) { LocationView(member: member, connection: id, name: $0) }
         .alert(Text(question), isPresented: confirming) {
             let yes: LocalizedStringKey = step == .complete ? "inbox.complete" : "inbox.cancel"
             Button(yes, role: step == .cancel ? .destructive : nil) {
@@ -83,14 +86,14 @@ struct ConnectionView: View {
         }
     }
 
-    /// What can be done now. The exact location is not in the app, and can add its own section after this one. The
-    /// outcome of a completed connection is in `OutcomeSections`.
-    @ViewBuilder private func actions(_ connection: Agreement) -> some View {
+    /// What can be done now. The outcome of a completed connection is in `OutcomeSections`.
+    @ViewBuilder private func actions(_ data: Inbox, _ connection: Agreement) -> some View {
         Section {
             switch connection.status {
             case "active":
                 Button("chat.open") { writing = true }.accessibilityIdentifier("chat.open")
-                Text("inbox.notHere").accessibilityIdentifier("inbox.notHere")
+                Button("location.open") { sharing = data.name(of: connection.counterpartDid) }
+                    .accessibilityIdentifier("location.open")
                 Button("inbox.complete") { ask(.complete) }
                     .disabled(model.busy)
                     .accessibilityIdentifier("inbox.complete")
