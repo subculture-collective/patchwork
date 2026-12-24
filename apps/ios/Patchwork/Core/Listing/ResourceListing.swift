@@ -27,6 +27,7 @@ struct ResourceListing: Equatable {
     var contactURL = ""
     var address: ListingAddress?
     var source: ListingSource?
+    var services: ServiceProfile?
 
     var isDemo: Bool { origin == "synthetic" }
 
@@ -112,6 +113,7 @@ extension ResourceListing {
             let contact: Contact?
             let publicListing: Source?
             let exactPublicAddress: Address?
+            let serviceProfile, reviewedServiceProfile: PublishedValue?
         }
         let results: [Row]
     }
@@ -136,6 +138,7 @@ extension ResourceListing {
                                            providerConfirmedAt: source.providerConfirmedAt ?? "")
         }
         listing.address = row.exactPublicAddress.flatMap { address($0, listing.source, now) }
+        listing.services = ServiceProfile.read(own: row.serviceProfile, reviewed: row.reviewedServiceProfile)
         return listing
     }
 
