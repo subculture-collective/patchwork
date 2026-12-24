@@ -161,7 +161,7 @@ struct ChatScreen: View {
         if model.kind == .application { Text("chat.application").accessibilityIdentifier("chat.kind") }
         let kept: LocalizedStringKey = model.kind == .application ? "chat.applicationTrust" : "chat.trust"
         Text(kept).font(.footnote)
-        if let other = model.conversation?.counterpartDid { BlockButton(did: other, name: model.name) }
+        if let other = model.conversation?.counterpartDid { BlockButton(did: other, name: model.handle(of: other)) }
         if model.older != nil {
             if model.loadingOlder {
                 ProgressView { Text("chat.loading") }

@@ -266,8 +266,13 @@ together with any of these.
 
 **Not met on Android yet:** WebRTC writes shortened network addresses to the
 phone's own log. The Java interface could still switch that off in WebRTC 144, but
-no longer in 150, nor in Jitsi's 155. #599 has the details and the options. On iOS,
-#285 checks it.
+no longer in 150, nor in Jitsi's 155. #599 has the details and the options.
+
+**On iOS** the app switches the library's own log off before it does anything else
+(#285). Two real connections inside one process on a Mac then wrote nothing to the
+error output and nothing telling to the system log. With the log switched on, the same
+test finds connection details. `apps/ios/README.md` has the command. The Mac build of
+the library is not the iOS build, which has not been checked on a phone or a simulator.
 
 The server stays free of coordinates: this change adds no field that could hold
 one. `node scripts/check-exact-location-absence.mjs` must still pass in #253.
@@ -303,8 +308,8 @@ No person has reviewed this yet. A reviewer should look at:
 - A relay over TCP or TLS. Only UDP was tested.
 - iOS's local-network prompt, switching between Wi-Fi and mobile data, and
   battery use.
-- The iOS framework inside the real app. It ran in a test package. The Android
-  library did run inside the app's debug build.
+- The iOS framework inside the running app. The app builds with it, but it only
+  ran in test packages. The Android library did run inside the app's debug build.
 - That an active connection ends when its relay credentials expire.
 
 ## Consequences

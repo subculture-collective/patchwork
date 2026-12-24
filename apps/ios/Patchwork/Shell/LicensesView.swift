@@ -6,6 +6,7 @@ struct LicensesView: View {
         ("licenses.mapLibre", "maplibre-native"),
         ("licenses.basemaps", "protomaps-basemaps"),
         ("licenses.notoSans", "noto-sans"),
+        ("licenses.webRtc", "webrtc"),
     ]
 
     var body: some View {
@@ -37,7 +38,9 @@ private struct LicenseView: View {
     }
 
     private var paragraphs: [String] {
-        guard let url = Bundle.main.url(forResource: file, withExtension: "txt", subdirectory: "licenses"),
+        // The map's licenses are in a folder that both native apps use. WebRTC's belongs to this app.
+        guard let url = Bundle.main.url(forResource: file, withExtension: "txt", subdirectory: "licenses")
+                ?? Bundle.main.url(forResource: file, withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
         return text.replacingOccurrences(of: "```", with: "").split(separator: #/\n\s*\n/#)
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }

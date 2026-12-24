@@ -78,6 +78,25 @@ private final class FixtureAPI: SignInBrowser {
     }
 }
 
+private struct NoPeers: PeerFactory {
+    func connect(relays: [RelayServer], offers: Bool, report: @escaping @MainActor (PeerEvent) -> Void) -> LocationPeer {
+        fatalError("Nothing connects without a session")
+    }
+}
+
+/// Holds an answer back until the test lets it go.
+@MainActor
+private final class Hold {
+    private var waiting: CheckedContinuation<Void, Never>?
+    private var released = false
+    func wait() async { if !released { await withCheckedContinuation { waiting = $0 } } }
+    func release() {
+        released = true
+        waiting?.resume()
+        waiting = nil
+    }
+}
+
 @MainActor
 final class NativeAuthTests: XCTestCase {
     private var api: FixtureAPI!
@@ -181,6 +200,45 @@ final class NativeAuthTests: XCTestCase {
         let next = auth.member
         await safety.confirmBlock()
         XCTAssertTrue(auth.member === next)
+    }
+
+    /// Nothing waits for the screen to close.
+    func testSignOutAndABlockEndAnExactLocationExchange() async throws {
+        let auth = await signedIn()
+        func start() async throws -> LocationSharing {
+            let member = try XCTUnwrap(auth.member)
+            member.location.start(on: LocationAPI(api: member.api, connection: "fictional"), with: NoPeers())
+            XCTAssertTrue(member.location.state.running)
+            return member.location
+        }
+        // "{}" is no answer to an agreement, so the exchange ends by itself unless it is held here.
+        let api = self.api!, held = Hold()
+        StubServer.answer = { call in
+            if call.path == "/api/location/consent" { await held.wait() }
+            return try api.respond(to: call)
+        }
+        let blocked = try await start()
+        let safety = try XCTUnwrap(auth.safety)
+        safety.startBlock("did:plc:fictionalhelper", name: nil)
+        await safety.confirmBlock()
+        XCTAssertEqual(blocked.state, LocationState())
+        held.release()
+        await blocked.settled()
+        XCTAssertEqual(self.api.paths().filter { $0 == "POST /location/revoke" }.count, 1)
+
+        StubServer.answer = { call in
+            if call.path != "/api/location/consent" { return try api.respond(to: call) }
+            return (200, #"{"connectionId":"fictional","serverTime":"2026-12-24T12:00:00.000Z","session":null,"#
+                + #""consent":{"actorConsented":true,"peerConsented":false,"freshForSeconds":120}}"#)
+        }
+        let left = try await start()
+        while left.state.phase == .agreeing { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertEqual(left.state.phase, .waiting)
+        await auth.signOut()
+        XCTAssertEqual(left.state, LocationState())
+        // The fixture server checks that this still carried the session.
+        await left.settled()
+        XCTAssertEqual(self.api.paths().filter { $0 == "POST /location/revoke" }.count, 2)
     }
 
     func testEverySignInHasItsOwnSecrets() async {

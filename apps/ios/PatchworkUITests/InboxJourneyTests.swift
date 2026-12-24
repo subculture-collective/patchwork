@@ -6,6 +6,7 @@ final class InboxJourneyTests: XCTestCase {
     private var app: XCUIApplication!
     private var completed = false
     private var read = false
+    private var locationRequests: [String] = []
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -46,7 +47,22 @@ final class InboxJourneyTests: XCTestCase {
         XCTAssertEqual(server.violations, [])
     }
 
+    /// No server has a relay today, so this is all that anyone can see of it.
+    func testSaysThatSharingAnExactLocationIsNotAvailable() {
+        app.tap("inbox.connection", toSee: "inbox.summary")
+        app.tap("location.open", toSee: "location.with")
+        XCTAssertTrue(app.element("location.with").label.contains("@helper.example.test"))
+        app.tap("location.start", toSee: "location.status")
+        let status = app.element("location.status")
+        let unavailable = NSPredicate(format: "label BEGINSWITH %@", "Sharing an exact location is not available")
+        wait(for: [expectation(for: unavailable, evaluatedWith: status)], timeout: 10)
+        XCTAssertFalse(app.element("location.start").exists)
+        XCTAssertEqual(locationRequests, ["POST /location/consent"])
+        XCTAssertEqual(server.violations, [])
+    }
+
     private func answer(_ method: String, _ path: String) -> (Int, [String: Any])? {
+        if path.hasPrefix("/location/") { locationRequests.append("\(method) \(path)") }
         switch (method, path) {
         case ("GET", "/coordination/mine"):
             var mine = fixture("inbox-mine")
@@ -67,6 +83,8 @@ final class InboxJourneyTests: XCTestCase {
             return (200, ["handles": ["did:plc:fictionalhelper": "helper.example.test"]])
         case ("GET", "/query/aid-post"):
             return (200, fixture("coordination-post"))
+        case ("POST", "/location/consent"):
+            return (503, ["error": ["code": "LOCATION_RELAY_UNAVAILABLE", "message": "Fictional"]])
         case ("POST", "/inbox/read"):
             read = true
             return (200, fixture("inbox-read"))

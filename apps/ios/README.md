@@ -316,13 +316,56 @@ the foreground. A read that fails or is refused clears what was shown.
 The two people complete or cancel a connection, after a question. The app asks the
 server first whether the connection is still active, and afterwards it says what the
 server shows. When no answer comes back, trying again repeats the idempotency key.
-The exact location is not in the app. It can add its own section to
-`Inbox/ConnectionView.swift`.
+"Exact-location exchange" opens [the screen for it](#exact-location).
 
 A completed connection shows the person's own outcome, or the form for one (#297).
 The form says first who can read it. What is typed stays in memory until the server
 records it or the connection's screen closes. A safety flag shows the crisis lines.
 The code is in `Core/Outcomes/` and `Outcomes/`.
+
+## Exact location
+
+The screen for an active connection leads to "Private exact-location exchange" (#285).
+It opens an encrypted connection to the other person and closes it again. It does not
+read, send or show a position; that is #286. If the other person's app sends one, this app
+checks it, drops it and says so. [ADR-0007](../../docs/architecture/adr/0007-native-webrtc-and-relay.md)
+has the rules and the reasons.
+
+**Nobody can use it yet.** No server has a relay, so the app says that sharing is not
+available. It never connects directly.
+
+| Part | Place |
+| --- | --- |
+| Requests and strict reading of answers | `Core/Location/LocationAPI.swift` |
+| One attempt, from the press to its end | `Core/Location/LocationAttempt.swift` |
+| The one exchange a signed-in person can have | `Core/Location/LocationSharing.swift` |
+| WebRTC | `Location/WebRtcPeer.swift`, the only file that imports it |
+| Screen | `Location/LocationView.swift` |
+
+- Both people press "Start private connection" within two minutes. The connection lasts
+  five minutes at most, and an attempt gives up after 25 seconds without a connection.
+- Stop, the end of the time, leaving the screen, the background, a locked phone, signing
+  out, a block and a refusal from the server each end it. The app then closes the
+  connection, forgets the proofs and tells the server. A lost connection does not come
+  back; both people start again.
+- `Member` holds the exchange, so signing out and a block end it without waiting for the
+  screen. The message to the server uses the session there was at that moment and is sent
+  once. If it gets lost, the server ends the exchange after five minutes at most.
+- Everything is in memory only. The types that hold secrets are `Unprinted`, and
+  `node scripts/check-exact-location-absence.mjs` refuses code in these folders that logs,
+  stores or passes on anything.
+- `WebRTC/Package.swift` pins the exact file and its checksum. To raise the version, change
+  both, and the license text in `Location/webrtc.txt` if it changed.
+
+The package tests use a fake connection and need no WebRTC. To connect two real ends inside
+one Mac process and see whether the library writes anything to a log, run
+(it downloads 46 MB the first time):
+
+```sh
+PATCHWORK_WEBRTC=1 swift test --package-path apps/ios --filter WebRtcPeerTests
+```
+
+CI does not run these.
 
 ## Chat
 
