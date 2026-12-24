@@ -217,6 +217,11 @@ final class CorrectionsKeeper {
         anyone = CorrectionsModel(api: CorrectionsAPI(http: http))
     }
 
+    /// Drops what was kept for anyone but `member`.
+    func keep(_ member: Member?) {
+        if own?.member !== member { own = nil }
+    }
+
     func model(for auth: NativeAuth) -> CorrectionsModel {
         model(member: auth.member, ready: auth.state.phase == .ready)
     }
@@ -224,7 +229,7 @@ final class CorrectionsKeeper {
     /// `member` is who the app holds a session for, and `ready` whether that session was confirmed. A
     /// member who cannot be confirmed for now keeps their reports, but they are not shown.
     func model(member: Member?, ready: Bool) -> CorrectionsModel {
-        if own?.member !== member { own = nil }
+        keep(member)
         guard let member, ready else { return anyone }
         if let own { return own.model }
         let model = CorrectionsModel(api: CorrectionsAPI(http: http, member: member.api))

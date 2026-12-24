@@ -15,6 +15,8 @@ struct PatchworkApp: App {
             ShellView()
                 .environment(auth)
                 .environment(corrections)
+                // A member's reports leave memory as soon as they sign out.
+                .onChange(of: auth.member.map(ObjectIdentifier.init)) { corrections.keep(auth.member) }
                 .task {
                     PostDraftStore.onThisPhone.removeExpired()
                     await auth.restore()
