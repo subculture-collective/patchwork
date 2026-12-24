@@ -1,0 +1,10 @@
+{
+  "report": {
+    "subjectUri": "at://did:plc:fictionalhelper/app.patchwork.aid.post/groceries",
+    "reason": "abuse",
+    "details": "Fictional private details."
+  },
+  "block": {
+    "subjectDid": "did:plc:fictionalhelper"
+  }
+}

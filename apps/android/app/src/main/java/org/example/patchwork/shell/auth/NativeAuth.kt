@@ -40,6 +40,8 @@ interface AccountSession {
     fun check(done: (Boolean) -> Unit) {}
     /** Ends the session so that its owner can sign in again. Their draft waits for them. */
     fun signInAgain() {}
+    /** Clears every member screen, because what they show may no longer be this member's to see. */
+    fun startOver() {}
 }
 
 data class PolicyStatus(val version: String, val documents: List<String>, val required: Boolean)

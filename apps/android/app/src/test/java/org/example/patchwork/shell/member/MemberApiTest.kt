@@ -79,13 +79,39 @@ class MemberApiTest {
         val first = null.then(ready("did:example:one"))
         assertSame(first, first.then(ready("did:example:one")))
         assertSame(first, first.then(AuthState(AuthPhase.UNAVAILABLE, code = "NATIVE_AUTH_FAILED")))
-        assertSame(first, first.then(AuthState(AuthPhase.CONSENT, "did:example:one")))
         assertEquals(0, cleared)
         assertEquals("did:example:two", first.then(ready("did:example:two"))?.did)
         assertEquals(1, cleared)
         assertNull(null.then(ready("did:example:one")).then(AuthState(code = "SESSION_EXPIRED")))
         assertEquals(2, cleared)
         assertNull(null.then(AuthState(AuthPhase.CONSENT, "did:example:one")))
+        // New policies close the screens of someone who was already signed in.
+        assertNull(null.then(ready("did:example:one")).then(AuthState(AuthPhase.CONSENT, "did:example:one")))
+        assertEquals(3, cleared)
+    }
+
+    @Test fun startingOverClearsTheScreensButNotWhatIsKeptUntilSignOut() {
+        val cleared = mutableListOf<String>()
+        fun model(name: String) = object : androidx.lifecycle.ViewModel() { override fun onCleared() { cleared += name } }
+        val first = Member("did:example:one", api())
+        first.viewModelStore.put("screen", model("screen"))
+        first.kept.viewModelStore.put("answer", model("answer"))
+        val again = first.renewed()
+        assertNotSame(first, again)
+        assertEquals("did:example:one", again.did)
+        assertEquals(listOf("screen"), cleared)
+        assertSame(first.kept.viewModelStore, again.kept.viewModelStore)
+        assertNull(again.after(AuthState()) { error("nobody signs in") })
+        assertEquals(listOf("screen", "answer"), cleared)
+    }
+
+    @Test fun aRefusalBecauseOfAPauseIsPassedOnButDoesNotQuestionTheSession() {
+        var pauses = 0
+        answer(503, """{"error":{"code":"MAINTENANCE_MODE_ACTIVE"}}""")
+        val paused = MemberApi(server.url("/api").toString(), { session }, { refusals++ }, { pauses++ })
+        assertEquals("MAINTENANCE_MODE_ACTIVE", failure { paused.send("POST", "/groups", JSONObject(), "key-1") }.code)
+        assertEquals(1, pauses)
+        assertEquals(0, refusals)
     }
 
     @Test fun aDownloadKeepsTheServersBytesAndRefusesLikeEveryOtherRequest() {

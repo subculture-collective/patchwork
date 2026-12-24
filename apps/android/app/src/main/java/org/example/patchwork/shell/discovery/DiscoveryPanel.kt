@@ -36,6 +36,7 @@ import org.example.patchwork.shell.offers.RespondEntry
 import org.example.patchwork.shell.organizations.OrganizationProfile
 import org.example.patchwork.shell.organizations.OrganizationProfileInfo
 import org.example.patchwork.shell.posting.PostingDraft
+import org.example.patchwork.shell.safety.RecordSafety
 import org.example.patchwork.shell.saved.SaveSearch
 import org.example.patchwork.shell.ui.ChoiceMenu
 import org.example.patchwork.shell.ui.CheckRow
@@ -185,6 +186,8 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
         } else {
             PublicCardDetail(state.selected, resource, !state.busy)
             if (state.query.kind.isPosts) RespondEntry(state.selected, respond)
+            if (state.query.kind.isPosts || state.query.kind == DiscoveryKind.VOLUNTEERS)
+                RecordSafety(state.selected.id, profile = !state.query.kind.isPosts)
         }
         if (state.busy) Text(stringResource(R.string.discovery_loading))
         if (state.code != null) Text(stringResource(R.string.discovery_detail_unavailable), Modifier.testTag("discovery.error"))

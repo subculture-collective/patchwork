@@ -73,10 +73,11 @@ final class LocalizationTests: XCTestCase {
 
     private func assertEverythingIsReachable(in app: XCUIApplication) {
         let tabs = app.tabBars.buttons
-        app.reach("browse.about").tap()
+        app.tap("browse.about", toSee: "about.content")
         XCTAssertTrue(app.reach("about.content").exists)
         tabs.element(boundBy: 1).tap()
-        _ = app.reach("account.unavailable")
+        _ = app.reach("auth.handle")
+        _ = app.reach("auth.start")
         tabs.element(boundBy: 2).tap()
         // Pseudolanguages are for tests only, so the choice is the phone's language or a real one.
         // A row is a text or a button, depending on the iOS version, and only rows near the screen exist.
@@ -89,7 +90,7 @@ final class LocalizationTests: XCTestCase {
                 .allElementsBoundByIndex.map(\.identifier))
         }
         XCTAssertEqual(found, Set(choices))
-        app.reach("settings.about").tap()
+        app.tap("settings.about", toSee: "about.content")
         XCTAssertTrue(app.reach("about.content").exists)
         for index in 0..<3 { XCTAssertTrue(tabs.element(boundBy: index).isHittable) }
     }

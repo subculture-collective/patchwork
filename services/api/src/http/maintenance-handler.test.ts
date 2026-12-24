@@ -1,4 +1,5 @@
 import { Client } from 'pg';
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ZodError } from 'zod';
@@ -9,18 +10,19 @@ describe('maintenance HTTP boundary', () => {
     let origin: string;
     let server: ReturnType<typeof createServer>;
     const client = Object.assign(new Client(), { release: vi.fn() });
+    const status = vi.fn(() => ({
+        active: false,
+        reasonCodes: [],
+        publicMessage: 'Patchwork is operating normally.',
+        environmentOverride: false,
+    }));
     const declare = vi.fn().mockResolvedValue({ active: true });
     const resume = vi.fn().mockResolvedValue({ active: false });
     let role: 'user' | 'moderator' = 'moderator';
     let authenticatedAt = new Date().toISOString();
     const handler = createMaintenanceHandler({
         service: {
-            status: () => ({
-                active: false,
-                reasonCodes: [],
-                publicMessage: 'Patchwork is operating normally.',
-                environmentOverride: false,
-            }),
+            status,
             declare,
             refresh: vi.fn(),
             resume,
@@ -77,6 +79,19 @@ describe('maintenance HTTP boundary', () => {
         await expect(response.json()).resolves.toMatchObject({
             maintenance: { active: false },
         });
+    });
+
+    it('answers /status in the shape the mobile app reads', async () => {
+        const read = async (name: string) => JSON.parse(await readFile(new URL(
+            `../../../../packages/mobile-contracts/fixtures/service-status-${name}.json`, import.meta.url,
+        ), 'utf8'));
+        for (const name of ['running', 'paused']) {
+            const expected = await read(name);
+            status.mockReturnValueOnce(expected.maintenance);
+            const response = await fetch(`${origin}/status`);
+            expect(response.status).toBe(200);
+            await expect(response.json()).resolves.toEqual(expected);
+        }
     });
 
     it('derives the moderator actor from the session and rejects invalid commands', async () => {

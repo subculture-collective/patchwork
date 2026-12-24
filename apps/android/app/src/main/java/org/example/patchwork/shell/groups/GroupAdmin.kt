@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.chat.ChatTarget
 import org.example.patchwork.shell.organizations.sensitiveClip
+import org.example.patchwork.shell.safety.BlockButton
 import org.example.patchwork.shell.ui.ChoiceMenu
 import org.example.patchwork.shell.ui.displayTime
 
@@ -65,6 +66,7 @@ internal fun GroupAdmin(group: Group, did: String, state: GroupsState, actions: 
                     Text(stringResource(R.string.groups_remove, name))
                 }
             }
+            BlockButton(person.did, name)
         }
     }
 
