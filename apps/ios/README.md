@@ -8,6 +8,12 @@ The Account tab signs people in; see
 [iOS sign-in](../../docs/operations/ios-native-auth.md). No member change is
 simulated by this shell.
 
+Signed in, the Account tab opens Groups (#269): the person's groups with their
+role, leaving one, accepting or declining an invitation with its token, join
+requests, and applying through a pasted public group link or ID. Nothing on
+that screen is stored, and there is no directory or search. The app has no
+universal links, so a shared link is pasted into the field.
+
 Browse reads the public API without a session (#260): requests, offers,
 resources, volunteers and organizations, with search, ZIP or county, category,
 status, demo or community data and pages. The ZIP and county points come from

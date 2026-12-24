@@ -1,0 +1,190 @@
+import Foundation
+import Observation
+
+/// Where on the screen the outcome of a request belongs.
+enum GroupsArea { case load, groups, invitation, applications, link }
+
+struct GroupsNotice: Equatable {
+    let area: GroupsArea
+    /// Nil means that the change was made.
+    var code: String?
+
+    /// The catalog key that says what happened.
+    var message: String {
+        guard let code else { return "groups.updated" }
+        return switch code {
+        // One sentence for private, missing, closed and blocked groups, so that they cannot be told apart.
+        // A list fails as a whole, so it must not say that "this group" is the problem.
+        case "GROUP_NOT_FOUND", "GROUP_CLOSED", "GROUP_MODERATED", "GROUP_PARTICIPANTS_BLOCKED", "REQUEST_NOT_VISIBLE":
+            area == .load ? "member.failed" : "groups.unavailable"
+        case "OWNERSHIP_TRANSFER_REQUIRED": "groups.ownerCannotLeave"
+        case "GROUP_INVITATION_NOT_FOUND", "INVALID_GROUP_INVITATION": "groups.invitationUnavailable"
+        case "GROUP_INVITATION_EXPIRED": "groups.invitationExpired"
+        case "GROUP_JOIN_CLOSED": "groups.joinClosed"
+        case "GROUP_JOIN_PENDING": "groups.joinPending"
+        case "ALREADY_GROUP_MEMBER": "groups.alreadyMember"
+        case "INVALID_GROUP_JOIN": "groups.joinInvalid"
+        case "INVALID_GROUP_LINK": "groups.linkInvalid"
+        case "ACCOUNT_MODERATED": "groups.accountRestricted"
+        case "OFFLINE": "member.offline"
+        case "MAINTENANCE_MODE_ACTIVE": "member.maintenance"
+        case "SESSION_EXPIRED": "auth.expired"
+        default: "member.failed"
+        }
+    }
+}
+
+struct MyGroups: Equatable {
+    let groups: [MemberGroup]
+    let invitations: [GroupInvitation]
+    let applications: [GroupApplication]
+}
+
+/// What the Groups screen shows one signed-in person. It holds private text, so it lives only as long as
+/// that screen, and nothing in it is saved.
+@MainActor @Observable
+final class GroupsModel {
+    /// Nil until the server has answered.
+    private(set) var data: MyGroups?
+    /// The group behind the shared link.
+    private(set) var found: PublicGroup?
+    private(set) var busy = false
+    private(set) var notice: GroupsNotice?
+    private(set) var link = ""
+    private(set) var introduction = ""
+    /// An invitation token works like a password.
+    var token = ""
+    private var handles: [String: String] = [:]
+    /// One key for each change until one succeeds. The change is in the name, so editing it makes a new key.
+    @ObservationIgnored private var keys: [String: String] = [:]
+    private let api: GroupsAPI
+
+    init(api: GroupsAPI) {
+        self.api = api
+    }
+
+    func name(of did: String) -> String { handles[did] ?? shortDID(did) }
+
+    /// Another link must not keep the last group or what was written to it.
+    func edit(link: String) {
+        guard link != self.link else { return }
+        self.link = link
+        found = nil
+        introduction = ""
+    }
+
+    /// The server refuses control characters, so a line break becomes a space. It counts UTF-16 units.
+    func edit(introduction: String) {
+        var text = "", length = 0
+        for scalar in introduction.unicodeScalars {
+            let kept: Unicode.Scalar = scalar.properties.generalCategory == .control ? " " : scalar
+            length += kept.utf16.count
+            if length > 1000 { break }
+            text.unicodeScalars.append(kept)
+        }
+        self.introduction = text
+    }
+
+    func reload() async {
+        guard begin() else { return }
+        defer { busy = false }
+        await read()
+    }
+
+    func find() async {
+        guard begin() else { return }
+        defer { busy = false }
+        guard let id = sharedGroupID(link) else {
+            found = nil
+            notice = GroupsNotice(area: .link, code: "INVALID_GROUP_LINK")
+            return
+        }
+        do { found = try await api.publicGroup(id) } catch {
+            found = nil
+            fail(.link, error)
+            return
+        }
+        // Membership and pending requests decide whether applying is offered.
+        await read()
+    }
+
+    func respond(accept: Bool) async {
+        let token = self.token.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !token.isEmpty else { return }
+        await change(.invitation, "invitation:\(accept):\(token)", applied: { self.token = "" }) {
+            try await api.respond(token: token, accept: accept, key: $0)
+        }
+    }
+
+    func apply() async {
+        let text = introduction.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let group = found, !text.isEmpty else { return }
+        await change(.link, "apply:\(group.id):\(text)", applied: { self.introduction = "" }) {
+            try await api.apply(groupID: group.id, introduction: text, key: $0)
+        }
+    }
+
+    func withdraw(_ application: GroupApplication) async {
+        await change(.applications, "withdraw:\(application.id)") { try await api.withdraw(application, key: $0) }
+    }
+
+    func leave(_ group: MemberGroup) async {
+        await change(.groups, "leave:\(group.id)") { try await api.leave(groupID: group.id, key: $0) }
+    }
+
+    /// One thing runs at a time.
+    private func begin() -> Bool {
+        guard !busy else { return false }
+        busy = true
+        notice = nil
+        return true
+    }
+
+    private func change(_ area: GroupsArea, _ name: String, applied: () -> Void = {},
+                        _ request: (String) async throws -> Void) async {
+        guard begin() else { return }
+        defer { busy = false }
+        let key = keys[name] ?? UUID().uuidString
+        keys[name] = key
+        do {
+            try await request(key)
+            // Earlier attempts are settled now. Repeating one of them is a new change.
+            keys = [:]
+            applied()
+            notice = GroupsNotice(area: area)
+        } catch {
+            fail(area, error)
+            // Without a connection there is nothing new to read.
+            if notice == nil || notice?.code == "OFFLINE" { return }
+            if area == .link && notice?.code == "GROUP_NOT_FOUND" { found = nil }
+        }
+        // Whatever the server answered, what this person may do can have changed.
+        await read()
+    }
+
+    private func read() async {
+        do {
+            let mine = try await api.memberships()
+            let applications = try await api.applications()
+            data = MyGroups(groups: mine.groups, invitations: mine.invitations, applications: applications)
+            // Names are a convenience: without them the list still works.
+            if let named = try? await api.handles(mine.invitations.map(\.invitedByDid)) {
+                handles.merge(named) { $1 }
+            }
+        } catch is CancellationError {
+            // The screen closed.
+        } catch {
+            let code = (error as? RequestFailure)?.code ?? "REQUEST_FAILED"
+            // Offline keeps what was shown. A refusal may mean that it can no longer be seen.
+            if code != "OFFLINE" { data = nil }
+            // Why a change was refused matters more than the read failing after it.
+            if notice?.code == nil { notice = GroupsNotice(area: .load, code: code) }
+        }
+    }
+
+    /// Says why, unless the screen closed.
+    private func fail(_ area: GroupsArea, _ error: Error) {
+        if error is CancellationError { return }
+        notice = GroupsNotice(area: area, code: (error as? RequestFailure)?.code ?? "REQUEST_FAILED")
+    }
+}

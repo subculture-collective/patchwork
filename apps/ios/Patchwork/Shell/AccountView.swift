@@ -1,40 +1,28 @@
 import SwiftUI
 
-/// The screens that open from the Account tab once someone is signed in.
-private enum MemberPage: Hashable {
-    case posting, myPosts
-}
-
 struct AccountView: View {
     @Environment(NativeAuth.self) private var auth
-    @State private var path: [MemberPage] = []
 
     var body: some View {
-        NavigationStack(path: $path) {
+        // Member screens are open only while this person's session is ready.
+        let member = auth.state.phase == .ready ? auth.member : nil
+        NavigationStack {
             List {
-                AuthSections()
-                if auth.state.phase == .ready {
+                if let member {
                     Section {
-                        NavigationLink("posting.title", value: MemberPage.posting)
+                        NavigationLink("posting.title") { PostingView(member: member) }
                             .accessibilityIdentifier("account.posting")
-                        NavigationLink("posts.title", value: MemberPage.myPosts)
+                        NavigationLink("posts.title") { MyPostsView(member: member) }
                             .accessibilityIdentifier("account.myPosts")
+                        NavigationLink("groups.title") { GroupsView(member: member) }
+                            .accessibilityIdentifier("groups.open")
                     }
                 }
+                AuthSections()
             }
             .navigationTitle(Text("account.title"))
-            .navigationDestination(for: MemberPage.self) { page in
-                if auth.state.phase == .ready, let member = auth.member {
-                    switch page {
-                    case .posting: PostingView(member: member).id(ObjectIdentifier(member))
-                    case .myPosts: MyPostsView(member: member).id(ObjectIdentifier(member))
-                    }
-                }
-            }
         }
-        // Without a confirmed session no member screen stays open. The list says what happened.
-        .onChange(of: auth.state.phase) { _, phase in
-            if phase != .ready { path = [] }
-        }
+        // A sign-out, an ended session or another person closes every member screen and what it held.
+        .id(member.map(ObjectIdentifier.init))
     }
 }

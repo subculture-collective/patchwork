@@ -8,7 +8,7 @@ final class PostingJourneyTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         server = FixtureServer()
-        server.hasConsent = true
+        server.skipConsent()
         try server.start()
     }
 

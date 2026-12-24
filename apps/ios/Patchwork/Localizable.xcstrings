@@ -2768,6 +2768,936 @@
         }
       }
     },
+    "groups.accept" : {
+      "comment" : "Button that accepts an invitation",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept invitation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar invitación"
+          }
+        }
+      }
+    },
+    "groups.accountRestricted" : {
+      "comment" : "The account is under moderation",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account cannot use groups right now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuenta no puede usar grupos en este momento."
+          }
+        }
+      }
+    },
+    "groups.alreadyMember" : {
+      "comment" : "The person is already in the group",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already belong to this group."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya perteneces a este grupo."
+          }
+        }
+      }
+    },
+    "groups.applicationApproved" : {
+      "comment" : "Status of a join request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approved. You are now a member."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobada. Ya eres miembro."
+          }
+        }
+      }
+    },
+    "groups.applicationDeclined" : {
+      "comment" : "Status of a join request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Declined."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazada."
+          }
+        }
+      }
+    },
+    "groups.applicationExpired" : {
+      "comment" : "Status of a join request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vencida."
+          }
+        }
+      }
+    },
+    "groups.applicationPending" : {
+      "comment" : "Status of a join request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Awaiting a moderator’s decision."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando la decisión de un moderador."
+          }
+        }
+      }
+    },
+    "groups.applicationWithdrawn" : {
+      "comment" : "Status of a join request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdrawn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirada."
+          }
+        }
+      }
+    },
+    "groups.applications" : {
+      "comment" : "Heading over the person's requests to join groups",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your join requests"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus solicitudes de ingreso"
+          }
+        }
+      }
+    },
+    "groups.apply" : {
+      "comment" : "Button that sends a join request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask to join"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitar ingreso"
+          }
+        }
+      }
+    },
+    "groups.decline" : {
+      "comment" : "Button that declines an invitation",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decline invitation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazar invitación"
+          }
+        }
+      }
+    },
+    "groups.expires %@" : {
+      "comment" : "When a pending join request expires",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expires %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vence el %1$@"
+          }
+        }
+      }
+    },
+    "groups.find" : {
+      "comment" : "Button that opens the group behind the link",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find group"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar grupo"
+          }
+        }
+      }
+    },
+    "groups.introduction" : {
+      "comment" : "Label of the field for a join request's introduction",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your introduction"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu presentación"
+          }
+        }
+      }
+    },
+    "groups.invitationExpired" : {
+      "comment" : "The invitation is too old",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The invitation has expired."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La invitación ha vencido."
+          }
+        }
+      }
+    },
+    "groups.invitationUnavailable" : {
+      "comment" : "An invitation token was refused",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invitation is unavailable. Check the token, or ask a group moderator for a new one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta invitación no está disponible. Revisa el token o pide uno nuevo a una persona moderadora del grupo."
+          }
+        }
+      }
+    },
+    "groups.invitations" : {
+      "comment" : "Heading over invitations to the person",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pending invitations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitaciones pendientes"
+          }
+        }
+      }
+    },
+    "groups.invitedBy %@ %@ %@" : {
+      "comment" : "Handle or short account ID of the inviter, offered role, and expiry time",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invited by %1$@ as %2$@; expires %3$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitación de %1$@ como %2$@; vence %3$@."
+          }
+        }
+      }
+    },
+    "groups.joinClosed" : {
+      "comment" : "The join request was already decided or withdrawn",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The join request is no longer pending."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La solicitud de ingreso ya no está pendiente."
+          }
+        }
+      }
+    },
+    "groups.joinInvalid" : {
+      "comment" : "The introduction was refused",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write an introduction of 1–1,000 characters without control characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe una presentación de 1 a 1.000 caracteres sin caracteres de control."
+          }
+        }
+      }
+    },
+    "groups.joinLifetime" : {
+      "comment" : "Limits of a join request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use one paragraph, up to 1,000 characters. Requests expire after seven days and are retained for up to 90 days. Keep exact locations and private evidence out of your introduction."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe un párrafo de hasta 1.000 caracteres. Las solicitudes vencen a los siete días y se conservan hasta 90 días. No incluyas ubicaciones exactas ni pruebas privadas."
+          }
+        }
+      }
+    },
+    "groups.joinPending" : {
+      "comment" : "The person has already asked to join",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A join request is already pending."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya hay una solicitud de ingreso pendiente."
+          }
+        }
+      }
+    },
+    "groups.joinPrivacy" : {
+      "comment" : "Who can read a join request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the applicant and current group moderators can see a pending introduction and its conversation. Replies are server-readable. Closing the request ends access to the conversation."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo la persona solicitante y los moderadores actuales pueden ver una presentación pendiente y su conversación. El servidor puede leer las respuestas. Cerrar la solicitud termina el acceso a la conversación."
+          }
+        }
+      }
+    },
+    "groups.leave" : {
+      "comment" : "Button that leaves a group",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave group"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir del grupo"
+          }
+        }
+      }
+    },
+    "groups.leaveTitle" : {
+      "comment" : "Title of the question before leaving a group",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave this group?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Salir de este grupo?"
+          }
+        }
+      }
+    },
+    "groups.leaveWarning" : {
+      "comment" : "What leaving a group does",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You will lose access to its rooms. To come back you need a new invitation or an approved request."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perderás el acceso a sus salas. Para volver necesitas una invitación nueva o una solicitud aprobada."
+          }
+        }
+      }
+    },
+    "groups.link" : {
+      "comment" : "Label of the field for a shared group link",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public group link or ID"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace o ID de un grupo público"
+          }
+        }
+      }
+    },
+    "groups.linkHeading" : {
+      "comment" : "Heading over joining through a shared link",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join with a shared link"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresar con un enlace compartido"
+          }
+        }
+      }
+    },
+    "groups.linkInvalid" : {
+      "comment" : "What was pasted is not a group link",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is not a group link or ID."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no es un enlace ni un ID de grupo."
+          }
+        }
+      }
+    },
+    "groups.loading" : {
+      "comment" : "Spoken while groups are loading or changing",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading groups…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando grupos…"
+          }
+        }
+      }
+    },
+    "groups.memberCount %lld" : {
+      "comment" : "How many members a public group has",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld member"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld members"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld miembros"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld miembro"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld miembros"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "groups.mine" : {
+      "comment" : "Heading over the person's groups",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your groups"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus grupos"
+          }
+        }
+      }
+    },
+    "groups.noApplications" : {
+      "comment" : "There are no join requests",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No join requests to show. Paste a public group’s shared link below to ask to join."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay solicitudes para mostrar. Pega abajo el enlace compartido de un grupo público para solicitar ingreso."
+          }
+        }
+      }
+    },
+    "groups.noInvitations" : {
+      "comment" : "There are no invitations",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pending invitations."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay invitaciones pendientes."
+          }
+        }
+      }
+    },
+    "groups.none" : {
+      "comment" : "The person is in no group",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You do not belong to any groups yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no perteneces a ningún grupo."
+          }
+        }
+      }
+    },
+    "groups.ownerCannotLeave" : {
+      "comment" : "Why the owner has no button to leave",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You own this group, so you cannot leave it yet. Transfer ownership to another member first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este grupo es tuyo, así que todavía no puedes salir de él. Primero transfiere la propiedad a otro miembro."
+          }
+        }
+      }
+    },
+    "groups.refresh" : {
+      "comment" : "Button that reads the groups again",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh groups"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar grupos"
+          }
+        }
+      }
+    },
+    "groups.roleMember" : {
+      "comment" : "Role in a group",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Member"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miembro"
+          }
+        }
+      }
+    },
+    "groups.roleModerator" : {
+      "comment" : "Role in a group",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderator"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderador"
+          }
+        }
+      }
+    },
+    "groups.roleOwner" : {
+      "comment" : "Role in a group",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propietario"
+          }
+        }
+      }
+    },
+    "groups.roleStatus %@ %@" : {
+      "comment" : "The signed-in person's role in a group and the group's status",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Role: %1$@ · Status: %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rol: %1$@ · Estado: %2$@"
+          }
+        }
+      }
+    },
+    "groups.roleUnknown" : {
+      "comment" : "A role this app does not know",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Role unavailable"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rol no disponible"
+          }
+        }
+      }
+    },
+    "groups.statusActive" : {
+      "comment" : "Status of a group",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activo"
+          }
+        }
+      }
+    },
+    "groups.stay" : {
+      "comment" : "Button that does not leave the group",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stay"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedarme"
+          }
+        }
+      }
+    },
+    "groups.title" : {
+      "comment" : "Title of the Groups screen and its link on the Account tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groups"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grupos"
+          }
+        }
+      }
+    },
+    "groups.token" : {
+      "comment" : "Label of the field for an invitation token",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitation token"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token de invitación"
+          }
+        }
+      }
+    },
+    "groups.tokenHelp" : {
+      "comment" : "Where an invitation token comes from",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste a single-use token received directly from a group moderator. Tokens expire after seven days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pega un token de un solo uso recibido directamente de una persona moderadora. Los tokens vencen después de siete días."
+          }
+        }
+      }
+    },
+    "groups.unavailable" : {
+      "comment" : "Private, missing, closed and blocked groups all say this. Do not add a reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This group is unavailable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este grupo no está disponible."
+          }
+        }
+      }
+    },
+    "groups.updated" : {
+      "comment" : "A change to a group, invitation or join request was made",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group updated."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grupo actualizado."
+          }
+        }
+      }
+    },
+    "groups.withdraw" : {
+      "comment" : "Button that withdraws a join request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirar solicitud"
+          }
+        }
+      }
+    },
     "listing.approximate" : {
       "comment" : "When the server sends no address to go to.",
       "extractionState" : "manual",
