@@ -90,7 +90,7 @@ final class MemberAPITests: XCTestCase {
             try await Task.sleep(for: .seconds(5))
             return (200, "{}")
         }
-        let api = api()
+        let api = self.api()
         let screen = Task { let _: Named = try await api.get("/groups") }
         while StubServer.calls.count < 2 { await Task.yield() }
         screen.cancel()

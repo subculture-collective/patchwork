@@ -27,22 +27,25 @@ private final class FixtureAPI: SignInBrowser {
     /// Paths that fail, and how.
     var failures: [String: (Int, String)] = [:]
     var offline = false
+    /// The path whose answer gets lost on the way.
+    var lost: String?
     var authorization = "https://provider.example.test/authorize"
-    /// What the provider's page ends on. Nil means that the person closed it.
+    /// What the provider's page ends on. Nil means that there is none, for the reason in `noAnswer`.
     var answer: ((_ state: String) -> String)? = { "\(callback)?code=\(String(repeating: "c", count: 43))&state=\($0)" }
+    var noAnswer = "SIGN_IN_CANCELLED"
     private(set) var started: [[String: Any]] = []
 
     func paths() -> [String] { StubServer.calls.map { "\($0.method) \($0.path.dropFirst(4))" } }
 
     func open(_ page: URL, callbackScheme: String) async throws -> URL {
         XCTAssertEqual(callbackScheme, "org.example.patchwork.shell.development.oauth")
-        guard let answer else { throw RequestFailure(code: "SIGN_IN_CANCELLED") }
+        guard let answer else { throw RequestFailure(code: noAnswer) }
         return URL(string: answer(started.last?["state"] as? String ?? ""))!
     }
 
     func respond(to call: StubServer.Call) throws -> (Int, String) {
-        if offline { throw URLError(.notConnectedToInternet) }
         let path = String(call.path.dropFirst(4))
+        if offline || path == lost { throw URLError(.networkConnectionLost) }
         if let (status, code) = failures[path] { return (status, #"{"error":{"code":"\#(code)","message":"private canary"}}"#) }
         XCTAssertNil(call.headers["Cookie"])
         let native = path.hasPrefix("/auth/native/")
@@ -126,7 +129,7 @@ final class NativeAuthTests: XCTestCase {
         let consent = try XCTUnwrap(StubServer.calls.first { $0.path == "/api/account/consent" })
         XCTAssertEqual(consent.body["policyVersion"] as? String, "2026-07-28")
         XCTAssertEqual(consent.body["asserted18OrOlder"] as? Bool, true)
-        XCTAssertEqual((consent.body["acceptedDocuments"] as? [String]).map(Set.init), documents)
+        XCTAssertEqual((consent.body["acceptedDocuments"] as? [String]).map { Set($0) }, documents)
         XCTAssertNotNil(consent.headers["Idempotency-Key"])
 
         let relaunched = app()
@@ -160,12 +163,15 @@ final class NativeAuthTests: XCTestCase {
         }
     }
 
-    func testClosingTheProviderPageSignsNobodyIn() async {
+    func testAClosedOrInterruptedProviderPageSignsNobodyIn() async {
         api.answer = nil
         let auth = app()
-        await auth.signIn(handle: "member.example.test")
-        XCTAssertEqual(auth.state, AuthState(phase: .signedOut, code: "SIGN_IN_CANCELLED"))
-        XCTAssertEqual(api.paths(), ["POST /auth/native/start"])
+        for code in ["SIGN_IN_CANCELLED", "SIGN_IN_INTERRUPTED"] {
+            api.noAnswer = code
+            await auth.signIn(handle: "member.example.test")
+            XCTAssertEqual(auth.state, AuthState(phase: .signedOut, code: code))
+        }
+        XCTAssertEqual(api.paths(), ["POST /auth/native/start", "POST /auth/native/start"])
         XCTAssertNil(store.value)
     }
 
@@ -228,12 +234,16 @@ final class NativeAuthTests: XCTestCase {
         XCTAssertEqual(development.state.phase, .consent)
     }
 
-    func testALostExchangeIsNotRepeated() async {
+    func testARefusedOrLostExchangeIsNotRepeated() async {
         api.failures["/auth/native/exchange"] = (400, "NATIVE_HANDOFF_INVALID")
         let auth = app()
         await auth.signIn(handle: "member.example.test")
         XCTAssertEqual(auth.state, AuthState(phase: .signedOut, code: "NATIVE_HANDOFF_INVALID"))
         XCTAssertEqual(api.paths().filter { $0 == "POST /auth/native/exchange" }.count, 1)
+        api.lost = "/auth/native/exchange"
+        await auth.signIn(handle: "member.example.test")
+        XCTAssertEqual(auth.state, AuthState(phase: .signedOut, code: "OFFLINE"))
+        XCTAssertEqual(api.paths().filter { $0 == "POST /auth/native/exchange" }.count, 2)
         XCTAssertNil(store.value)
     }
 

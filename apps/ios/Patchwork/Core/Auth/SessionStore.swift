@@ -10,7 +10,7 @@ struct NativeSession: Codable, Equatable, CustomStringConvertible, CustomDebugSt
 
     var description: String { "NativeSession(redacted)" }
     var debugDescription: String { description }
-    var customMirror: Mirror { Mirror(self, children: []) }
+    var customMirror: Mirror { Mirror(self, children: [:]) }
 }
 
 protocol SessionStore {
@@ -68,10 +68,11 @@ struct KeychainSessionStore: SessionStore {
     }
 
     func write(_ session: NativeSession) throws {
+        let data = try JSONEncoder().encode(session)
         clear()
         let status = keychain.add(item.merging([
             kSecAttrAccessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
-            kSecValueData: try JSONEncoder().encode(session)
+            kSecValueData: data
         ]) { $1 })
         guard status == errSecSuccess else { throw RequestFailure(code: "SESSION_STORAGE_UNAVAILABLE") }
         defaults.set(true, forKey: Self.marker)

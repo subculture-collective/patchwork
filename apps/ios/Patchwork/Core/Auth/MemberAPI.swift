@@ -34,7 +34,7 @@ struct MemberAPI {
 
     private func call<Answer>(_ request: (String) async throws -> Answer) async throws -> Answer {
         do {
-            guard let token = await token() else { throw RequestFailure(code: "SESSION_EXPIRED", status: 401) }
+            guard let token = await self.token() else { throw RequestFailure(code: "SESSION_EXPIRED", status: 401) }
             return try await request(token)
         } catch let failure as RequestFailure {
             if failure.status == 401 || ["ACCOUNT_DEACTIVATED", "CURRENT_POLICY_CONSENT_REQUIRED"].contains(failure.code) {

@@ -142,7 +142,7 @@ final class NativeAuth {
         let page = try await api.start(handle: handle, callback: callback, state: appState, challenge: challenge)
         guard isSafe(page) else { throw RequestFailure(code: "NATIVE_HANDOFF_INVALID") }
         let answer = try await browser.open(page, callbackScheme: callbackScheme)
-        guard now() < started.addingTimeInterval(600), let code = code(in: answer, state: appState) else {
+        guard now() < started.addingTimeInterval(600), let code = singleUseCode(in: answer, state: appState) else {
             throw RequestFailure(code: "NATIVE_HANDOFF_INVALID")
         }
         let obtained = try await api.exchange(code: code, verifier: verifier, callback: callback, state: appState)
@@ -242,7 +242,7 @@ final class NativeAuth {
     }
 
     /// The single-use code, when `answer` is exactly the callback with one matching state and one code.
-    private func code(in answer: URL, state: String) -> String? {
+    private func singleUseCode(in answer: URL, state: String) -> String? {
         let parts = answer.absoluteString.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)
         guard parts.count == 2, parts[0] == callback else { return nil }
         let items = parts[1].split(separator: "&", omittingEmptySubsequences: false)

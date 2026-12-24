@@ -6,7 +6,7 @@ struct AuthSections: View {
 
     var body: some View {
         let state = auth.state
-        if let message = message(for: state) {
+        if let message = self.message(for: state) {
             Text(message).accessibilityIdentifier("auth.message")
         }
         switch state.phase {
