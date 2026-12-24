@@ -42,7 +42,9 @@ native plural API; it is exercised in tests, without inventing live discovery
 results in the shell. Keep translator comments and the shared glossary from
 [the localization handoff](README.md).
 
-The review record stores source and translation hashes, not another copy master.
+`docs/localization/android-review/` has one review record per native file, so a
+feature with its own `strings_<feature>.xml` changes only its own record. A record
+stores source and translation hashes, not another copy master.
 The checker rejects key drift, format/type mismatches, missing plural cases and
 copy changes that have not received a new contextual review. Android lint
 additionally checks compiled resources. Spanish shell copy is inherited from
@@ -64,7 +66,7 @@ The no-change round trip is executable as
 claim that an external translator reviewed or changed the copy.
 
 For changed translations, inspect the returned XML diff, run validation, review
-the affected screens, update provenance/status in `android-review.json`, then
+the affected screens, update provenance/status in the file's record, then
 run `scripts/check_android_localization.py --record-reviewed` to accept their
 fingerprints. Run validation again. Never refresh the record merely to silence
 a failure. The record includes English source hashes so changed English wording

@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "apps/android/app/src/main"
-REVIEW = ROOT / "docs/localization/android-review.json"
+REVIEW = ROOT / "docs/localization/android-review"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 FORMAT = re.compile(r"%(?:([1-9][0-9]*)\$)?([sd])")
 PLURALS = {"zero", "one", "two", "few", "many", "other"}
@@ -97,12 +97,36 @@ def inspect(app=APP):
     return records
 
 
-def validate(app=APP, review=REVIEW):
+def by_file(app=APP):
+    """The records of each strings*.xml, so features that change different files never share a record."""
     records = inspect(app)
-    approved = json.loads(review.read_text())
-    if approved["resources"] != records:
-        raise ValueError("Native copy changed or needs translation review; inspect resources and refresh android-review.json")
+    return {path.stem: {locale: {element.attrib["name"]: entries[element.attrib["name"]]
+                                 for element in ET.parse(path).getroot() if element.attrib["name"] in entries}
+                        for locale, entries in records.items()}
+            for path in sorted((app / "res/values").glob("strings*.xml"))}
+
+
+def validate(app=APP, review=REVIEW):
+    records = by_file(app)
+    approved = {path.stem: json.loads(path.read_text())["resources"] for path in review.glob("*.json")}
+    if approved != records:
+        changed = sorted(name for name in approved.keys() | records.keys() if approved.get(name) != records.get(name))
+        raise ValueError("Native copy changed or needs translation review; inspect resources and refresh "
+                         f"docs/localization/android-review for: {', '.join(changed)}")
     return records
+
+
+def record(app=APP, review=REVIEW):
+    records = by_file(app)
+    review.mkdir(exist_ok=True)
+    for path in review.glob("*.json"):
+        if path.stem not in records:
+            path.unlink()
+    for name, resources in records.items():
+        path = review / f"{name}.json"
+        content = json.loads(path.read_text()) if path.exists() else {}
+        content["resources"] = resources
+        path.write_text(json.dumps(content, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
 
 
 def main():
@@ -110,9 +134,7 @@ def main():
     parser.add_argument("--record-reviewed", action="store_true", help="record current copy after reviewing its native context")
     args = parser.parse_args()
     if args.record_reviewed:
-        previous = json.loads(REVIEW.read_text()) if REVIEW.exists() else {}
-        previous["resources"] = inspect()
-        REVIEW.write_text(json.dumps(previous, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
+        record()
     else:
         validate()
     print("Android native localization resources checked")
