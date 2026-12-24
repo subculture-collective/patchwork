@@ -8,9 +8,7 @@ struct StewardshipView: View {
     /// Moves on when the screen is read again, so that a date that passed reads as due.
     @State private var now = Date()
     @Environment(\.locale) private var locale
-    private let repository = DiscoveryRepository(
-        baseURL: AppConfiguration.current.apiBaseURL,
-        geographyDirectory: Bundle.main.resourceURL ?? Bundle.main.bundleURL)
+    private let repository = DiscoveryRepository.forThisApp()
 
     init(member: Member) {
         _model = State(initialValue: StewardshipModel(member: member))

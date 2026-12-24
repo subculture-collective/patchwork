@@ -68,6 +68,8 @@ struct DiscoveryQuery: Equatable {
     var includeLibraries = false
     /// How far a ZIP or position search reaches. Zero means `defaultDistanceKm`.
     var radiusKm = 0
+    /// The point of an opened saved search that names no ZIP or county, already rounded to about 1 km.
+    var savedCenter: GeoPoint?
     /// For requests and offers. Zero means no choice, for both.
     var urgency = 0
     var maxAgeHours = 0
@@ -143,16 +145,18 @@ struct DiscoveryQuery: Equatable {
     private func area(position: GeoPoint?, _ geography: () throws -> PublicGeography) throws -> [(String, String)] {
         let point = try areaPoint(geography)
         // One area at a time.
-        guard point == nil || position == nil else { throw DiscoveryFailure.invalidQuery }
+        guard [point != nil, position != nil, savedCenter != nil].filter({ $0 }).count <= 1 else {
+            throw DiscoveryFailure.invalidQuery
+        }
         // Requests and offers for a ZIP are matched by the ZIP itself, as on the web.
         if kind.isPosts && !postalCode.isEmpty { return [("postalCode", postalCode)] }
         let chosen = Double(radiusKm > 0 ? radiusKm : Self.defaultDistanceKm)
         let center: (latitude: Double, longitude: Double, radius: Double)
-        if let position {
-            center = (position.latitude, position.longitude, chosen)
+        if let near = position ?? savedCenter {
+            center = (near.latitude, near.longitude, chosen)
         } else if let point {
             // A county reaches at least across itself; a ZIP reaches as far as the person says.
-            center = (point.latitude, point.longitude, county.isEmpty ? chosen : max(25, point.radiusKm))
+            center = (point.latitude, point.longitude, county.isEmpty ? chosen : point.countyRadiusKm)
         } else {
             return []
         }

@@ -29,16 +29,20 @@ final class DiscoveryBrowser {
     let repository: DiscoveryRepository
     private let location: PositionProvider
 
-    init(repository: DiscoveryRepository, location: PositionProvider) {
+    /// `query` is where the screen starts: a new search, or an opened saved one.
+    init(repository: DiscoveryRepository, location: PositionProvider, query: DiscoveryQuery = DiscoveryQuery()) {
         self.repository = repository
         self.location = location
+        draft = query
+        applied = query
     }
 
     var searchWasCut: Bool { draft.search == cutSearch }
 
-    /// The results are near a ZIP, a county or the phone.
+    /// The results are near a ZIP, a county, a saved point or the phone.
     var hasArea: Bool {
-        applied.kind.usesArea && (position != nil || !applied.postalCode.isEmpty || !applied.county.isEmpty)
+        applied.kind.usesArea && (position != nil || !applied.postalCode.isEmpty || !applied.county.isEmpty
+            || applied.savedCenter != nil)
     }
 
     /// Cuts the search text at the server's limit. The field calls this after each change.
@@ -74,8 +78,12 @@ final class DiscoveryBrowser {
         // Spaces alone are not an area.
         draft.postalCode = draft.postalCode.trimmingCharacters(in: .whitespacesAndNewlines)
         draft.county = draft.county.trimmingCharacters(in: .whitespacesAndNewlines)
-        // A distance with no ZIP or position to measure from would show as a filter that does nothing.
-        if !draft.county.isEmpty || (draft.postalCode.isEmpty && position == nil) { draft.radiusKm = 0 }
+        // A saved search's point stays until the person names another area.
+        if !draft.postalCode.isEmpty || !draft.county.isEmpty { draft.savedCenter = nil }
+        // A distance with no ZIP or point to measure from would show as a filter that does nothing.
+        if !draft.county.isEmpty || (draft.postalCode.isEmpty && position == nil && draft.savedCenter == nil) {
+            draft.radiusKm = 0
+        }
         load(draft)
     }
 
@@ -92,6 +100,7 @@ final class DiscoveryBrowser {
                 position = point
                 draft.postalCode = ""
                 draft.county = ""
+                draft.savedCenter = nil
                 draft.page = 1
                 load(draft)
             } catch {
@@ -102,7 +111,7 @@ final class DiscoveryBrowser {
         }
     }
 
-    /// Forgets the ZIP, the county and the phone's position.
+    /// Forgets the ZIP, the county, a saved point and the phone's position.
     func clearArea() { searchArea() }
 
     /// Searches a ZIP or a county chosen on the map, in place of any other area.
@@ -110,10 +119,12 @@ final class DiscoveryBrowser {
         position = nil
         draft.postalCode = zip
         draft.county = county
+        draft.savedCenter = nil
         draft.radiusKm = 0
         var query = applied
         query.postalCode = zip
         query.county = county
+        query.savedCenter = nil
         query.radiusKm = 0
         query.page = 1
         load(query)
@@ -154,8 +165,8 @@ final class DiscoveryBrowser {
         stopLocating()
         loading?.cancel()
         locationProblem = nil
-        // A ZIP or a county replaces the phone's position, which is then forgotten.
-        if !query.postalCode.isEmpty || !query.county.isEmpty { position = nil }
+        // A ZIP, a county or a saved point replaces the phone's position, which is then forgotten.
+        if !query.postalCode.isEmpty || !query.county.isEmpty || query.savedCenter != nil { position = nil }
         applied = query
         phase = .loading
         let position = position

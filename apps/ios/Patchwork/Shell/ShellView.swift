@@ -9,8 +9,7 @@ struct ShellView: View {
     @Environment(NativeAuth.self) private var auth
     private let languages = AppLanguage.available(in: Bundle.main.localizations)
     private static let resources = Bundle.main.resourceURL ?? Bundle.main.bundleURL
-    private static let repository = DiscoveryRepository(baseURL: AppConfiguration.current.apiBaseURL,
-                                                        geographyDirectory: resources)
+    private static let repository = DiscoveryRepository.forThisApp()
 
     @State private var page = AppConfiguration.current.testStartTab.flatMap(Page.init(rawValue:)) ?? .home
     @State private var browser = DiscoveryBrowser(repository: ShellView.repository, location: devicePosition())

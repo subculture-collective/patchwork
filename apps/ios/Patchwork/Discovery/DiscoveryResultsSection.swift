@@ -51,6 +51,8 @@ struct DiscoveryResultsSection: View {
                 Text("filters.nearestFirst").font(.footnote).accessibilityIdentifier("discovery.order")
             }
         }
+        // The web app saves searches for public resources only.
+        if browser.applied.kind == .resources && result.savedBecause == nil { SaveSearch(browser: browser) }
         ForEach(page.listings) { listing in
             NavigationLink(value: ListingSelection(listing: listing, kind: browser.applied.kind,
                                                    dataset: browser.applied.dataset, saved: result.savedBecause != nil,
@@ -86,6 +88,7 @@ struct DiscoveryResultsSection: View {
     private func distance(_ miles: String) -> Text {
         if browser.position != nil { return Text("filters.distanceYou \(miles)") }
         if !browser.applied.county.isEmpty { return Text("filters.distanceCounty \(miles)") }
+        if browser.applied.savedCenter != nil { return Text("saved.distanceArea \(miles)") }
         return Text("filters.distanceZip \(miles) \(browser.applied.postalCode)")
     }
 }

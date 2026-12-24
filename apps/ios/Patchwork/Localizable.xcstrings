@@ -16889,6 +16889,762 @@
         }
       }
     },
+    "saved.alertHelp" : {
+      "comment" : "What a daily alert sends, how often and how",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerts are optional. New search matches and changes to saved resources appear in one daily notification, using your notification preferences. Turn an alert off here to stop future checks."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los avisos son opcionales. Las nuevas coincidencias y los cambios en recursos guardados aparecen en una notificación diaria según tus preferencias. Desactiva aquí un aviso para detener las comprobaciones futuras."
+          }
+        }
+      }
+    },
+    "saved.alerts" : {
+      "comment" : "Switch for one saved item's daily alert",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily change alerts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisos diarios de cambios"
+          }
+        }
+      }
+    },
+    "saved.alertsNamed %@" : {
+      "comment" : "Accessibility label of the alert switch, with the item's name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily change alerts for %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisos diarios de cambios de %1$@"
+          }
+        }
+      }
+    },
+    "saved.approximateArea" : {
+      "comment" : "Part of a saved search's name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approximate area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Área aproximada"
+          }
+        }
+      }
+    },
+    "saved.area" : {
+      "comment" : "Name of the area filter of a saved search",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Área"
+          }
+        }
+      }
+    },
+    "saved.areaActive" : {
+      "comment" : "The results are around a saved point",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching the area kept with this saved search."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando en el área guardada con esta búsqueda."
+          }
+        }
+      }
+    },
+    "saved.cannotOpen" : {
+      "comment" : "A saved search the app cannot run",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app cannot open this search."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la aplicación no puede abrir esta búsqueda."
+          }
+        }
+      }
+    },
+    "saved.confirmed" : {
+      "comment" : "Shown after saving",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved. To return to it, open the Account tab, then Saved items."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado. Para volver a verlo, abre la pestaña Cuenta y después Elementos guardados."
+          }
+        }
+      }
+    },
+    "saved.distanceArea %@" : {
+      "comment" : "Distance of a listing from a saved search's point",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %1$@ mi from the saved area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A unas %1$@ mi del área guardada"
+          }
+        }
+      }
+    },
+    "saved.empty" : {
+      "comment" : "Nothing is saved",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No saved items yet. Save a resource or search to return to it here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay elementos guardados. Guarda un recurso o una búsqueda para volver a verlo aquí."
+          }
+        }
+      }
+    },
+    "saved.filterValue %@ %@" : {
+      "comment" : "A filter and the value the app does not know",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "saved.filtersNotKept" : {
+      "comment" : "Shown before saving a search with filters that are not kept",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The status and data choices are not saved with a search."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El estado y los datos elegidos no se guardan con la búsqueda."
+          }
+        }
+      }
+    },
+    "saved.invalid" : {
+      "comment" : "The server refused the search",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose valid public filters and an approximate location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige filtros públicos válidos y una ubicación aproximada."
+          }
+        }
+      }
+    },
+    "saved.invalidZip" : {
+      "comment" : "The server does not support the ZIP",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a supported five-digit ZIP code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un código postal válido de cinco dígitos."
+          }
+        }
+      }
+    },
+    "saved.itemGone" : {
+      "comment" : "The saved item was removed elsewhere",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This saved item is unavailable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este elemento guardado no está disponible."
+          }
+        }
+      }
+    },
+    "saved.leftOut" : {
+      "comment" : "Heading over the filters of a saved search that the app does not know",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app could not use every filter in this saved search, so the results may differ from the website. Left out:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La aplicación no pudo usar todos los filtros de esta búsqueda guardada, así que los resultados pueden ser distintos de los del sitio web. No se aplica:"
+          }
+        }
+      }
+    },
+    "saved.limit" : {
+      "comment" : "The account holds the most saved items allowed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove a saved item before adding another. You can save up to 200 items."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina un elemento guardado antes de añadir otro. Puedes guardar hasta 200."
+          }
+        }
+      }
+    },
+    "saved.loading" : {
+      "comment" : "Progress on the saved items screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading saved items…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando elementos guardados…"
+          }
+        }
+      }
+    },
+    "saved.noPhone" : {
+      "comment" : "Alerts do not reach the phone as notifications",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app does not send phone notifications yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta aplicación todavía no envía notificaciones al teléfono."
+          }
+        }
+      }
+    },
+    "saved.noResources" : {
+      "comment" : "Empty section",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No saved resources."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay recursos guardados."
+          }
+        }
+      }
+    },
+    "saved.noSearches" : {
+      "comment" : "Empty section",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No saved searches."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay búsquedas guardadas."
+          }
+        }
+      }
+    },
+    "saved.openItem" : {
+      "comment" : "Opens a saved item",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        }
+      }
+    },
+    "saved.openNamed %@" : {
+      "comment" : "Accessibility label of the open button, with the item's name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir %1$@"
+          }
+        }
+      }
+    },
+    "saved.positionNote" : {
+      "comment" : "Shown before saving a search made near the phone",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving this search keeps your approximate location, rounded to about 1 km, with your account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al guardar esta búsqueda se conserva en tu cuenta tu ubicación aproximada, redondeada a 1 km aproximadamente."
+          }
+        }
+      }
+    },
+    "saved.privacy" : {
+      "comment" : "Top of the saved items screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved items are private to your account. Searches keep only public filters and an approximate area."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los elementos guardados son privados. Las búsquedas conservan solo filtros públicos y un área aproximada."
+          }
+        }
+      }
+    },
+    "saved.remove" : {
+      "comment" : "Removes a saved item",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar"
+          }
+        }
+      }
+    },
+    "saved.removeNamed %@" : {
+      "comment" : "Accessibility label of the remove button, with the item's name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar %1$@"
+          }
+        }
+      }
+    },
+    "saved.resourceGone" : {
+      "comment" : "The resource to save is gone",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This resource is no longer available."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recurso ya no está disponible."
+          }
+        }
+      }
+    },
+    "saved.resources" : {
+      "comment" : "Section heading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved resources"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recursos guardados"
+          }
+        }
+      }
+    },
+    "saved.retry" : {
+      "comment" : "Loads the saved items again",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intentar de nuevo"
+          }
+        }
+      }
+    },
+    "saved.rounded" : {
+      "comment" : "A saved distance was rounded to whole kilometres",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The search distance was rounded up slightly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distancia de búsqueda se redondeó un poco hacia arriba."
+          }
+        }
+      }
+    },
+    "saved.saveResource" : {
+      "comment" : "Button on a resource's page",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save resource"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar recurso"
+          }
+        }
+      }
+    },
+    "saved.saveSearch" : {
+      "comment" : "Button above the results for public resources",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save search"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar búsqueda"
+          }
+        }
+      }
+    },
+    "saved.saved" : {
+      "comment" : "The save button once the item is saved",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado"
+          }
+        }
+      }
+    },
+    "saved.search" : {
+      "comment" : "Name of a saved search",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved search"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Búsqueda guardada"
+          }
+        }
+      }
+    },
+    "saved.searches" : {
+      "comment" : "Section heading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved searches"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Búsquedas guardadas"
+          }
+        }
+      }
+    },
+    "saved.signIn" : {
+      "comment" : "Why saving needs an account",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to save listings and searches. Saved items are private to your account, so saving needs one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión para guardar recursos y búsquedas. Los elementos guardados son privados, por eso hace falta una cuenta."
+          }
+        }
+      }
+    },
+    "saved.textTooLong" : {
+      "comment" : "The search words are over the server's search limit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These search words are too long to search for again. Shorten them, search, then save."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas palabras son demasiado largas para volver a buscarlas. Acórtalas, busca y después guarda."
+          }
+        }
+      }
+    },
+    "saved.title" : {
+      "comment" : "Account link and screen title for saved resources and searches",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved items"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elementos guardados"
+          }
+        }
+      }
+    },
+    "saved.unavailable" : {
+      "comment" : "A saved resource that was removed or hidden",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resource no longer listed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El recurso ya no está publicado"
+          }
+        }
+      }
+    },
+    "saved.unknown" : {
+      "comment" : "A kind of saved item the app does not know",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A saved item this version of the app cannot show"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un elemento guardado que esta versión de la aplicación no puede mostrar"
+          }
+        }
+      }
+    },
+    "saved.unknownFilter %@" : {
+      "comment" : "Names an unknown filter as the server names it",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A filter this app does not know: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un filtro que esta aplicación no conoce: %1$@"
+          }
+        }
+      }
+    },
     "services.apply" : {
       "comment" : "Button that opens the provider's application or contact page.",
       "extractionState" : "manual",

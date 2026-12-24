@@ -21,23 +21,33 @@ actor DiscoveryRepository {
         self.cache = cache
     }
 
-    /// Whether the app knows this ZIP. Answered from the bundled list, without a request.
-    func knows(postalCode: String) -> Bool {
-        (try? readGeography().postalPoint(postalCode)) != nil
+    /// The packaged ZIP and county points, read once and only when something needs them.
+    func places() throws -> PublicGeography {
+        if let geography { return geography }
+        let places = try PublicGeography(directory: geographyDirectory)
+        geography = places
+        return places
     }
 
-    /// A search by the phone's `position` is never read from or written to the saved copies: its address
-    /// holds the point. `isPublicPoint` says that the point is the app's own preview area, whose copies are kept.
+    /// Whether the app knows this ZIP. Answered from the bundled list, without a request.
+    func knows(postalCode: String) -> Bool {
+        (try? places().postalPoint(postalCode)) != nil
+    }
+
+    /// A search by the phone's `position`, or around a saved point that may have been one, is never read
+    /// from or written to the saved copies: its address holds the point. `isPublicPoint` says that the
+    /// position is the app's own preview area, whose copies are kept.
     func load(_ query: DiscoveryQuery, position: GeoPoint? = nil,
               isPublicPoint: Bool = false) async throws -> DiscoveryResult {
         let sent = query.kind.usesArea ? position : nil
-        let url = try query.url(base: baseURL, position: sent, geography: { try readGeography() })
-        let key = sent == nil || isPublicPoint ? url : nil
+        let saved = query.kind.usesArea ? query.savedCenter : nil
+        let url = try query.url(base: baseURL, position: sent) { try places() }
+        let key = (sent == nil || isPublicPoint) && saved == nil ? url : nil
         // The server sends no distance for resources, so it is measured from the point searched, as on the web.
         var origin: GeoPoint?
         if query.kind == .resources {
-            let point = try query.areaPoint { try readGeography() }
-            origin = sent ?? point.map { GeoPoint(latitude: $0.latitude, longitude: $0.longitude) }
+            let point = try query.areaPoint { try places() }
+            origin = sent ?? saved ?? point.map { GeoPoint(latitude: $0.latitude, longitude: $0.longitude) }
         }
         do {
             let page = try PublicDiscoveryDecoder.page(await api.get(url), for: query, fetchedAt: cache.now(),
@@ -51,23 +61,15 @@ actor DiscoveryRepository {
         }
     }
 
-    /// Read once, and only for a search that needs it.
-    private func readGeography() throws -> PublicGeography {
-        if let geography { return geography }
-        let places = try PublicGeography(directory: geographyDirectory)
-        geography = places
-        return places
-    }
-
     func mapPlaces(stateBounds: URL) throws -> MapPlaces {
-        try MapPlaces(readGeography(), bounds: MapBox.states(stateBounds))
+        try MapPlaces(places(), bounds: MapBox.states(stateBounds))
     }
 
     /// The counts for the map, with the list's filters and its ZIP or county.
-    func mapAreas(_ query: DiscoveryQuery, in places: MapPlaces) async throws -> MapAreas {
-        let url = try query.url(base: baseURL, map: true, geography: { try readGeography() })
+    func mapAreas(_ query: DiscoveryQuery, in areas: MapPlaces) async throws -> MapAreas {
+        let url = try query.url(base: baseURL, map: true, geography: { try places() })
         // One count for every ZIP and county can take several megabytes.
-        return places.areas(try MapCounts.decode(await api.get(url, limit: 8 * 1024 * 1024)))
+        return areas.areas(try MapCounts.decode(await api.get(url, limit: 8 * 1024 * 1024)))
     }
 
     func organization(id: String) async throws -> PublicListing {

@@ -69,6 +69,10 @@ struct DiscoverySearchSection: View {
             Text("filters.nearYou").font(.footnote)
                 .accessibilityIdentifier("discovery.locationActive")
         }
+        if browser.applied.savedCenter != nil {
+            Text("saved.areaActive").font(.footnote)
+                .accessibilityIdentifier("discovery.savedArea")
+        }
         if browser.hasArea {
             Button("filters.clearArea") { browser.clearArea() }
                 .accessibilityIdentifier("discovery.clearArea")
@@ -106,10 +110,11 @@ struct DiscoverySearchSection: View {
         if kind == .resources {
             Toggle("filters.includeLibraries", isOn: $browser.draft.includeLibraries)
                 .accessibilityIdentifier("discovery.libraries")
-            // Only a ZIP or the phone's position has a distance to choose; a county covers itself.
-            if browser.draft.county.isEmpty && (browser.position != nil || !browser.draft.postalCode.isEmpty) {
+            // Only a ZIP or a point has a distance to choose; a county covers itself.
+            if browser.draft.county.isEmpty
+                && (browser.position != nil || browser.draft.savedCenter != nil || !browser.draft.postalCode.isEmpty) {
                 Picker("filters.distance", selection: distance) {
-                    ForEach(DiscoveryQuery.distanceChoicesKm, id: \.self) {
+                    ForEach(distanceChoices, id: \.self) {
                         Text("filters.within \(DiscoveryCopy.miles(Double($0), locale))").tag($0)
                     }
                 }
@@ -141,6 +146,11 @@ struct DiscoverySearchSection: View {
             ForEach(DiscoveryDataset.allCases, id: \.self) { Text(DiscoveryCopy.dataset($0)).tag($0) }
         }
         .accessibilityIdentifier("discovery.dataset")
+    }
+
+    /// A saved search can hold a distance that is not on the list.
+    private var distanceChoices: [Int] {
+        Set(DiscoveryQuery.distanceChoicesKm + [distance.wrappedValue]).sorted()
     }
 
     /// The default distance is stored as no choice, so that it does not show as a filter.
