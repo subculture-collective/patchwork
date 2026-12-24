@@ -1,5 +1,5 @@
 import { isSmallPostalArea, lookupPostalArea } from '@patchwork/at-lexicons';
-import { loadPostingDraft, savePostingDraft, clearPostingDraft } from '../features/posting-draft';
+import { loadPostingDraft, savePostingDraft, clearPostingDraft, postingTagsMaxLength } from '../features/posting-draft';
 import {
     useEffect,
     useRef,
@@ -368,6 +368,7 @@ export const PostingRoute = ({
                         <Input
                             id='posting-tags'
                             name='accessibilityTags'
+                            maxLength={postingTagsMaxLength}
                             autoComplete='off'
                             value={tagsText}
                             onChange={(event) =>
