@@ -7,7 +7,8 @@ registration. No paid translation platform, live translation API or automatic
 translation of member content is part of this work.
 
 The maintained Android shell integration, validation and translator handoff are
-documented in [Android localization](android.md).
+documented in [Android localization](android.md), and those for iOS in
+[iOS localization](ios.md).
 
 ## Ownership and key conventions
 
@@ -94,8 +95,8 @@ For iOS, add the catalog to the native project, extract all user-facing copy
 through localized APIs and export Xcode localizations as XLIFF/localization
 catalogs. Give translators comments and the shared glossary. Import the returned
 localizations through Xcode, inspect the resource diff and run native tests.
-The actual export/import round trip is an acceptance check for #255 after the
-Xcode project exists. A JSON load/save is not an XLIFF round trip.
+CI runs that export/import round trip with Xcode; see [iOS localization](ios.md).
+A JSON load/save is not an XLIFF round trip.
 [Apple String Catalog workflow](https://developer.apple.com/documentation/xcode/localizing-and-varying-text-with-a-string-catalog).
 
 For Android, provide the default strings/plurals and target-locale XML, keeping
