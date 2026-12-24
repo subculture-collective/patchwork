@@ -1,0 +1,63 @@
+import XCTest
+
+/// Steps of the journeys that need the fixture server's fictional member.
+extension XCUIApplication {
+    func element(_ identifier: String) -> XCUIElement {
+        descendants(matching: .any)[identifier].firstMatch
+    }
+
+    /// By position, because the tab's name depends on the language.
+    func openAccount() {
+        let account = tabBars.buttons.element(boundBy: 1)
+        XCTAssertTrue(account.waitForExistence(timeout: 30))
+        account.tap()
+    }
+
+    /// Starts the app again with the server's member signed in, only in the app's memory. Signing in on the screen
+    /// takes minutes on GitHub's Macs, and `AuthJourneyTests` covers it.
+    func signInAfresh(toSee link: String = "account.posting") {
+        launchArguments += ["-PatchworkSession", FixtureServer.memberSession,
+                            "-PatchworkSessionEnd", String(Int(FixtureServer.memberSessionEnd))]
+        launch()
+        openAccount()
+        XCTAssertTrue(element(link).waitForExistence(timeout: 60), debugDescription)
+    }
+
+    /// Opens the Account tab signed out. The Keychain outlives a test, so an earlier one can have left its session.
+    func openAccountSignedOut() {
+        openAccount()
+        if !element("auth.start").waitForExistence(timeout: 10) { tap("auth.logout", toSee: "auth.start") }
+    }
+
+    /// Signs in on the screen, from whatever the last test left. Signing out first removes that test's draft.
+    func signInOnScreen(toSee link: String = "account.posting") {
+        openAccountSignedOut()
+        signIn(toSee: link)
+    }
+
+    /// Signs in on the Account tab, then waits for a member's link.
+    func signIn(toSee link: String = "account.posting") {
+        type("member.example.test", into: "auth.handle")
+        // A tap can be lost while the keyboard is moving. The button is disabled, or gone, once sign-in starts.
+        let start = element("auth.start")
+        var started = false
+        for _ in 0..<3 where !started {
+            reach("auth.start").tap()
+            let deadline = Date().addingTimeInterval(5)
+            while !started && Date() < deadline { started = (try? start.snapshot())?.isEnabled != true }
+        }
+        XCTAssertTrue(element(link).waitForExistence(timeout: 60), debugDescription)
+    }
+
+    /// A tap can be lost, and typing without the keyboard focus fails.
+    func type(_ text: String, into identifier: String) {
+        let field = reach(identifier)
+        for _ in 0..<3 {
+            field.tap()
+            let focused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
+            if XCTWaiter().wait(for: [focused], timeout: 5) == .completed { break }
+            pull(identifier)
+        }
+        field.typeText(text)
+    }
+}

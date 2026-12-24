@@ -38,6 +38,24 @@
         }
       },
       "shouldTranslate" : false
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "Reason shown when the system asks for the location permission.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork reads your approximate location only when you ask, to search near you. It is not saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork lee tu ubicación aproximada solo cuando la pides, para buscar cerca de ti. No se guarda."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

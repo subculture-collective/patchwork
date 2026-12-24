@@ -8,7 +8,7 @@ Choosing the county publishes version 3.0.0 with only `countryCode` and a suppor
 
 Server validation canonicalizes ZIP coordinates to the ZIP representative point. Legacy version 1 records remain readable, but records without a confirmed ZIP or county have no public discovery coordinates and do not appear in nearby map queries. Existing v1/v2 records are unchanged. The posting form does not ask for GPS or a street address. Exact request addresses remain part of the existing private exchange. Neither ZIP nor county areas guarantee anonymity. Choosing a county now does **not** remove a ZIP already published in an earlier version or withdraw copies from another repository or service.
 
-The Android composer reads the same ZIP lookup, packaged with the app, and offers the county below the same area threshold.
+The Android and iOS composers read the same ZIP lookup, packaged with each app, and offer the county below the same area threshold. The iOS composer only keeps a draft on the phone until #265.
 
 The map shows states below zoom 7, counties at zoom 7–9, and ZIP areas at zoom 10 and above. Clicking a larger boundary advances to the next level. Requests in the same ZIP remain together at street zoom; selecting a ZIP filters the request list. No request offsets or fuzzy circles are used. URLs preserve ZIP identity without per-request coordinates.
 

@@ -30,6 +30,15 @@ protocol SignInBrowser {
     func open(_ page: URL, callbackScheme: String) async throws -> URL
 }
 
+/// What the app keeps on this phone for one account, besides its session.
+@MainActor
+protocol AccountData {
+    /// This account is signed in: delete anything that belongs to someone else.
+    func keepOnly(_ did: String)
+    /// The person signed out, or the account is deactivated: delete it.
+    func forget()
+}
+
 /// Signs one person in and out. Steps run one after another, in the order they were asked for.
 @MainActor
 @Observable
@@ -43,6 +52,7 @@ final class NativeAuth {
     private let api: AuthAPI
     private let store: SessionStore
     private let browser: SignInBrowser
+    private let data: AccountData?
     /// The exact address in the server's `API_NATIVE_CALLBACK_URLS`.
     private let callback: String
     private let callbackScheme: String
@@ -52,11 +62,12 @@ final class NativeAuth {
     @ObservationIgnored private var lastStep: Task<Void, Never>?
 
     init(http: PrivateHTTP, store: SessionStore, browser: SignInBrowser, bundleIdentifier: String,
-         now: @escaping () -> Date = { Date() }) {
+         data: AccountData? = nil, now: @escaping () -> Date = { Date() }) {
         self.http = http
         api = AuthAPI(http: http)
         self.store = store
         self.browser = browser
+        self.data = data
         // Addresses come back with a lower-case scheme.
         callbackScheme = bundleIdentifier.lowercased() + ".oauth"
         callback = callbackScheme + "://callback"
@@ -106,6 +117,7 @@ final class NativeAuth {
         await perform { auth in
             let token = auth.session?.token, unreadable = auth.state.phase == .unavailable
             auth.clear()
+            auth.data?.forget()
             guard let token else {
                 if unreadable { auth.state.code = "LOCAL_LOGOUT_ONLY" }
                 return
@@ -181,6 +193,7 @@ final class NativeAuth {
         guard abs(identity.expiresAt.timeIntervalSince(session.expiresAt)) < 1, now() < identity.expiresAt else {
             throw RequestFailure(code: "SESSION_EXPIRED", status: 401)
         }
+        data?.keepOnly(identity.did)
         let policy = try await api.policy(token: session.token)
         if policy != state.policy { consentKey = UUID().uuidString }
         state = AuthState(phase: policy.consentRequired ? .consent : .ready, identity: identity, policy: policy)
@@ -188,6 +201,9 @@ final class NativeAuth {
 
     private func failed(_ error: Error) {
         let failure = error as? RequestFailure ?? RequestFailure(code: "REQUEST_FAILED")
+        // At sign-in the server says this only after the provider confirmed who it is, so the draft here is
+        // this account's or the last person's. A session that only ended keeps it for the next sign-in.
+        if failure.code == "ACCOUNT_DEACTIVATED" { data?.forget() }
         if session != nil, failure.endsSession {
             clear()
             state.code = failure.code == "ACCOUNT_DEACTIVATED" ? failure.code : "SESSION_EXPIRED"

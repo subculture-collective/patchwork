@@ -1,0 +1,185 @@
+import SwiftUI
+
+/// The signed-in person's groups, invitations and join requests, and the group behind a shared link.
+struct GroupsView: View {
+    @State private var model: GroupsModel
+    @State private var leaving: MemberGroup?
+    @Environment(\.locale) private var locale
+
+    init(member: Member) {
+        _model = State(initialValue: GroupsModel(api: GroupsAPI(api: member.api, did: member.did)))
+    }
+
+    var body: some View {
+        List {
+            Section {
+                notice(.load)
+                Button("groups.refresh") { Task { await model.reload() } }
+                    .disabled(model.busy)
+                    .accessibilityIdentifier("groups.refresh")
+            }
+            groupsSection
+            invitationsSection
+            applicationsSection
+            linkSection
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .screenTitle("groups.title")
+        .coveredInAppSwitcher()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if model.busy { ProgressView().accessibilityLabel(Text("groups.loading")) }
+            }
+        }
+        .task { await model.reload() }
+        .alert(Text("groups.leaveTitle"), isPresented: confirmingLeave, presenting: leaving) { group in
+            Button("groups.leave", role: .destructive) { Task { await model.leave(group) } }
+            Button("groups.stay", role: .cancel) {}
+        } message: { _ in
+            Text("groups.leaveWarning")
+        }
+    }
+
+    private var confirmingLeave: Binding<Bool> {
+        Binding { leaving != nil } set: { shown in
+            if !shown { leaving = nil }
+        }
+    }
+
+    private var groupsSection: some View {
+        Section("groups.mine") {
+            notice(.groups)
+            if let groups = model.data?.groups {
+                if groups.isEmpty { Text("groups.none").accessibilityIdentifier("groups.none") }
+                ForEach(groups) { group in
+                    DisclosureGroup {
+                        if !group.description.isEmpty { Text(group.description) }
+                        Text(group.purpose)
+                        if group.actorRole == "owner" { Text("groups.ownerCannotLeave") }
+                        if group.canLeave {
+                            Button("groups.leave", role: .destructive) { leaving = group }
+                                .disabled(model.busy)
+                        }
+                    } label: {
+                        VStack(alignment: .leading) {
+                            Text(group.name).font(.headline)
+                            Text("groups.roleStatus \(copy(GroupsCopy.role(group.actorRole))) \(copy(GroupsCopy.status(group.status)))")
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("groups.group.\(group.id)")
+                    }
+                }
+            }
+        }
+    }
+
+    private var invitationsSection: some View {
+        Section("groups.invitations") {
+            if let invitations = model.data?.invitations {
+                if invitations.isEmpty { Text("groups.noInvitations") }
+                ForEach(invitations) { invitation in
+                    VStack(alignment: .leading) {
+                        Text(invitation.groupName).font(.headline)
+                        Text("groups.invitedBy \(model.name(of: invitation.invitedByDid)) \(copy(GroupsCopy.role(invitation.role))) \(DiscoveryCopy.time(invitation.expiresAt, locale))")
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("groups.invitation.\(invitation.id)")
+                }
+            }
+            Text("groups.tokenHelp")
+            TextField("groups.token", text: $model.token)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .disabled(model.busy)
+                .accessibilityIdentifier("groups.token")
+            Button("groups.accept") { Task { await model.respond(accept: true) } }
+                .disabled(model.busy || isBlank(model.token))
+                .accessibilityIdentifier("groups.accept")
+            Button("groups.decline") { Task { await model.respond(accept: false) } }
+                .disabled(model.busy || isBlank(model.token))
+                .accessibilityIdentifier("groups.decline")
+            notice(.invitation)
+        }
+    }
+
+    private var applicationsSection: some View {
+        Section("groups.applications") {
+            notice(.applications)
+            if let applications = model.data?.applications {
+                if applications.isEmpty { Text("groups.noApplications") }
+                ForEach(applications) { application in
+                    VStack(alignment: .leading) {
+                        Text(application.groupName).font(.headline)
+                        if let introduction = application.introduction { Text(introduction) }
+                        copy(GroupsCopy.application(application.status))
+                        if application.status == "pending" {
+                            Text("groups.expires \(DiscoveryCopy.time(application.expiresAt, locale))")
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("groups.application.\(application.id)")
+                    if application.status == "pending" {
+                        Button("groups.withdraw") { Task { await model.withdraw(application) } }
+                            .disabled(model.busy)
+                            .accessibilityIdentifier("groups.withdraw.\(application.id)")
+                    }
+                }
+            }
+        }
+    }
+
+    private var linkSection: some View {
+        Section("groups.linkHeading") {
+            TextField("groups.link", text: Binding { model.link } set: { model.edit(link: $0) })
+                .keyboardType(.URL)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .onSubmit { Task { await model.find() } }
+                .disabled(model.busy)
+                .accessibilityIdentifier("groups.link")
+            Button("groups.find") { Task { await model.find() } }
+                .disabled(model.busy || isBlank(model.link))
+                .accessibilityIdentifier("groups.find")
+            notice(.link)
+            if let group = model.found { publicGroup(group) }
+        }
+    }
+
+    @ViewBuilder private func publicGroup(_ group: PublicGroup) -> some View {
+        Text(group.name).font(.title3).accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("groups.found")
+        Text(group.purpose)
+        if !group.description.isEmpty { Text(group.description) }
+        Text("groups.memberCount \(group.memberCount)")
+        // Without knowing what this person already has, applying is not offered.
+        if let data = model.data {
+            if data.groups.contains(where: { $0.id == group.id }) {
+                Text("groups.alreadyMember").accessibilityIdentifier("groups.member")
+            } else if data.applications.contains(where: { $0.groupId == group.id && $0.status == "pending" }) {
+                Text("groups.joinPending").accessibilityIdentifier("groups.pending")
+            } else {
+                Text("groups.joinPrivacy")
+                TextField("groups.introduction", text: Binding { model.introduction } set: { model.edit(introduction: $0) },
+                          axis: .vertical)
+                    .lineLimit(3...)
+                    .disabled(model.busy)
+                    .accessibilityIdentifier("groups.introduction")
+                Text("groups.joinLifetime")
+                Button("groups.apply") { Task { await model.apply() } }
+                    .disabled(model.busy || isBlank(model.introduction))
+                    .accessibilityIdentifier("groups.apply")
+            }
+        }
+    }
+
+    @ViewBuilder private func notice(_ area: GroupsArea) -> some View {
+        if let notice = model.notice, notice.area == area {
+            copy(notice.message).accessibilityIdentifier("groups.notice.\(area)")
+        }
+    }
+
+    private func copy(_ key: String) -> Text { Text(LocalizedStringKey(key)) }
+
+    private func isBlank(_ text: String) -> Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+}

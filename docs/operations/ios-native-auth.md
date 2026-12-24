@@ -40,6 +40,7 @@ page in the sheet. The app then sees only that the person closed it.
 | --- | --- | --- |
 | Session token, its end time and the API address | Keychain, one generic password item | `kSecAttrAccessibleWhenUnlockedThisDeviceOnly`, not synchronized with iCloud |
 | A flag that a session is stored | `UserDefaults` | None. It holds no account data |
+| One draft of a request or offer | A file of its own, see [the app's README](../../apps/ios/README.md#drafts-of-requests-and-offers) | Unreadable while the phone is locked, and not in backups |
 
 Keychain items survive deleting an app, and `UserDefaults` does not. Without the
 flag, the app deletes the item instead of using it, so a reinstalled app starts

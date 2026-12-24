@@ -14,15 +14,46 @@ final class FixtureServer {
 
     private let queue = DispatchQueue(label: "FixtureServer")
     private var listener: NWListener?
+    /// A test that is cut short may not stop its server, and only one can have the port.
+    private static var running: FixtureServer?
     private var login: [String: String] = [:]
     private var session: (token: String, expiresAt: String)?
     private var consented = false
     private var problems: [String] = []
     private var closesPage = true
+    /// Each try at publishing, with the key it carried.
+    private var tries: [(key: String, body: NSDictionary)] = []
+    private var post: [String: Any]?
+    private var losesAnswer = false
+    private var refusesDelete = false
+    private let postURI = "at://did:plc:fixture/app.patchwork.aid.post/one"
+
+    /// Answers a feature's own requests from the signed-in member. Set it before `start`.
+    var feature: ((_ method: String, _ path: String, _ body: [String: Any]) -> (Int, [String: Any])?)?
+
+    /// The session of a member who signed in before the test, for `signInAfresh`.
+    static let memberSession = "fictional-member-session"
+    /// In whole seconds, and after the last test of a run.
+    static let memberSessionEnd = (Date().timeIntervalSince1970 + 4 * 3600).rounded()
+
+    /// Has a signed-in member who has answered the policy questions, for journeys that are about something else.
+    func skipConsent() {
+        queue.sync {
+            consented = true
+            session = (Self.memberSession, Self.time(Date(timeIntervalSince1970: Self.memberSessionEnd)))
+        }
+    }
 
     /// Requests that broke a rule, for example by carrying a cookie.
     var violations: [String] { queue.sync { problems } }
     var hasSession: Bool { queue.sync { session != nil } }
+
+    var publications: [(key: String, body: NSDictionary)] { queue.sync { tries } }
+    var hasPost: Bool { queue.sync { post != nil } }
+
+    /// The next try at publishing gets no usable answer, as when the account provider is unreachable.
+    func loseNextPublishAnswer() { queue.sync { losesAnswer = true } }
+    func refuseNextDelete() { queue.sync { refusesDelete = true } }
 
     /// When false, the provider's page stays open, as when it waits for a password.
     var providerApproves: Bool {
@@ -30,7 +61,18 @@ final class FixtureServer {
         set { queue.sync { closesPage = newValue } }
     }
 
+    /// A shared fixture, read from the checkout: the simulator shares this machine's files. The names in
+    /// `replacing` become the values beside them, for example to make the signed-in account one of its people.
+    static func fixture(_ name: String, replacing: [String: String] = [:]) -> [String: Any] {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../../packages/mobile-contracts/fixtures/\(name).json").standardizedFileURL
+        var text = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+        for (old, new) in replacing { text = text.replacingOccurrences(of: old, with: new) }
+        return (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any] ?? [:]
+    }
+
     func start() throws {
+        Self.running?.stop()
         let parameters = NWParameters.tcp
         parameters.allowLocalEndpointReuse = true
         parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: 4000)
@@ -52,13 +94,23 @@ final class FixtureServer {
         }
         listener.start(queue: queue)
         _ = ready.wait(timeout: .now() + 10)
-        if let failure = queue.sync(execute: { failure }) { throw failure }
+        if let failure = queue.sync(execute: { failure }) {
+            listener.cancel()
+            throw failure
+        }
         self.listener = listener
+        Self.running = self
     }
 
+    /// Returns when the port is free again.
     func stop() {
-        listener?.cancel()
-        listener = nil
+        guard let listener else { return }
+        let ended = DispatchSemaphore(value: 0)
+        listener.stateUpdateHandler = { if case .cancelled = $0 { ended.signal() } }
+        listener.cancel()
+        _ = ended.wait(timeout: .now() + 10)
+        self.listener = nil
+        if Self.running === self { Self.running = nil }
     }
 
     /// Ends the session as the server does when it is revoked elsewhere.
@@ -135,10 +187,11 @@ final class FixtureServer {
                 problems.append("exchange did not match its start")
                 return refusal(400, "NATIVE_HANDOFF_INVALID")
             }
-            let formatter = ISO8601DateFormatter()
-            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            session = (Self.random(), formatter.string(from: Date().addingTimeInterval(3600)))
+            session = (Self.random(), Self.time(Date().addingTimeInterval(3600)))
             return (200, ["tokenType": "Bearer", "sessionToken": session!.token, "expiresAt": session!.expiresAt])
+        case ("GET", "/query/directory"), ("GET", "/query/directory-resource"):
+            if bearer != nil { problems.append("a public read carried a session") }
+            return (200, Self.fixture("listing-detail"))
         default:
             guard let session, bearer == "Bearer \(session.token)" else { return refusal(401, "SESSION_EXPIRED") }
             return memberAnswer(request, expiresAt: session.expiresAt)
@@ -164,12 +217,53 @@ final class FixtureServer {
         case ("GET", "/account/onboarding"):
             return (200, ["policyVersion": "2026-07-28", "requiredDocuments": documents, "consentRequired": !consented])
         default:
+            return feature?(request.method, request.path, request.body) ?? postAnswer(request)
+        }
+    }
+
+    /// The member's one post, which is not yet in the public list.
+    private func postAnswer(_ request: Request) -> (Int, [String: Any]) {
+        let stored: [String: Any] = ["uri": postURI, "cid": "bafy-fixture", "record": post ?? [:]]
+        switch (request.method, request.path) {
+        case ("POST", "/at/aid-posts"):
+            tries.append((request.headers["idempotency-key"] ?? "", request.body as NSDictionary))
+            if losesAnswer {
+                losesAnswer = false
+                return refusal(503, "PDS_UNAVAILABLE")
+            }
+            post = request.body
+            return (200, ["uri": postURI, "cid": "bafy-fixture", "record": request.body])
+        case ("GET", "/account/requests"):
+            let rows: [[String: Any]] = post.map {
+                [["uri": postURI, "title": $0["title"] ?? "", "status": "open", "postType": "request",
+                  "publicationState": "indexing", "publication": "pending"]]
+            } ?? []
+            return (200, ["page": 1, "pageSize": 20, "total": rows.count, "hasNextPage": false, "requests": rows])
+        case ("GET", "/at/aid-posts") where post != nil:
+            return (200, stored)
+        case ("GET", "/aid/post/lifecycle") where post != nil:
+            return (200, ["postUri": postURI, "currentStatus": "open", "validTransitions": ["open", "resolved"],
+                          "publicSyncState": "synced"])
+        case ("DELETE", "/at/aid-posts") where post != nil:
+            if refusesDelete {
+                refusesDelete = false
+                return refusal(403, "UNAUTHORIZED")
+            }
+            post = nil
+            return (200, ["deleted": true])
+        default:
             return refusal(404, "NOT_FOUND")
         }
     }
 
     private func refusal(_ status: Int, _ code: String) -> (Int, [String: Any]) {
         (status, ["error": ["code": code, "message": "Fixture"]])
+    }
+
+    private static func time(_ date: Date) -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.string(from: date)
     }
 
     private static func random() -> String {

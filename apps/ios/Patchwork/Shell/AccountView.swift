@@ -1,10 +1,34 @@
 import SwiftUI
 
 struct AccountView: View {
+    @Environment(NativeAuth.self) private var auth
+
     var body: some View {
+        // Member screens are open only while this person's session is ready.
+        let member = auth.state.phase == .ready ? auth.member : nil
         NavigationStack {
-            List { AuthSections() }
-                .navigationTitle(Text("account.title"))
+            List {
+                if let member {
+                    Section {
+                        NavigationLink("posting.title") { PostingView(member: member) }
+                            .accessibilityIdentifier("account.posting")
+                        NavigationLink("posts.title") { MyPostsView(member: member) }
+                            .accessibilityIdentifier("account.myPosts")
+                        NavigationLink("groups.title") { GroupsView(member: member) }
+                            .accessibilityIdentifier("groups.open")
+                        NavigationLink("organizations.title") { OrganizationsView(member: member) }
+                            .accessibilityIdentifier("organizations.open")
+                        NavigationLink("profile.title") { VolunteerProfileView(member: member) }
+                            .accessibilityIdentifier("profile.open")
+                        NavigationLink("preferences.title") { PreferencesView(member: member) }
+                            .accessibilityIdentifier("preferences.open")
+                    }
+                }
+                AuthSections()
+            }
+            .screenTitle("account.title")
         }
+        // A sign-out, an ended session or another person closes every member screen and what it held.
+        .id(member.map(ObjectIdentifier.init))
     }
 }

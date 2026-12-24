@@ -34,21 +34,19 @@ final class DiscoveryJourneyTests: XCTestCase {
 
     func testZipAndCountySearchesNeedNoLocationPermission() {
         let app = launch()
-        app.reach("discovery.zip").tap()
-        app.typeText("60601\n")
+        app.type("60601\n", into: "discovery.zip")
         XCTAssertTrue(app.reach("discovery.card").exists)
         XCTAssertTrue(server.requested("postalCode=60601"))
 
         // A sixth digit is not a ZIP, and the app says so without asking the server.
-        find("discovery.zip", in: app).tap()
-        app.typeText("1\n")
+        _ = find("discovery.zip", in: app)
+        app.type("1\n", into: "discovery.zip")
         XCTAssertTrue(app.reach("discovery.error").label.hasPrefix("Check the ZIP code"))
         XCTAssertFalse(server.requested("postalCode=606011"))
 
-        find("discovery.zip", in: app).tap()
-        app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6))
-        app.reach("discovery.county").tap()
-        app.typeText("Cook County, Illinois\n")
+        _ = find("discovery.zip", in: app)
+        app.type(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6), into: "discovery.zip")
+        app.type("Cook County, Illinois\n", into: "discovery.county")
         XCTAssertTrue(app.reach("discovery.card").exists)
         XCTAssertTrue(server.requested("radiusKm="))
         XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists)
@@ -59,26 +57,26 @@ final class DiscoveryJourneyTests: XCTestCase {
         XCTAssertTrue(app.reach("discovery.card").exists)
 
         server.mode = .failing
-        find("discovery.apply", in: app).tap()
+        apply(in: app)
         XCTAssertTrue(app.reach("discovery.stale").label.contains("Could not refresh"))
         XCTAssertTrue(app.reach("discovery.fetched").label.contains("Fetched:"))
         XCTAssertTrue(app.reach("discovery.card").exists)
 
         server.mode = .maintenance
-        find("discovery.apply", in: app).tap()
+        apply(in: app)
         XCTAssertTrue(app.reach("discovery.stale").label.contains("under maintenance"))
 
         // A search that was never made has no saved copy.
-        find("discovery.search", in: app).tap()
-        app.typeText("nothing\n")
+        _ = find("discovery.search", in: app)
+        app.type("nothing\n", into: "discovery.search")
         XCTAssertTrue(app.reach("discovery.error").label.contains("Try again later"))
 
         server.mode = .failing
-        find("discovery.apply", in: app).tap()
+        apply(in: app)
         XCTAssertTrue(app.reach("discovery.error").label.contains("could not be loaded"))
 
         server.mode = .answering
-        find("discovery.apply", in: app).tap()
+        apply(in: app)
         XCTAssertTrue(app.reach("discovery.empty").label.hasPrefix("No listings match"))
     }
 
@@ -93,15 +91,15 @@ final class DiscoveryJourneyTests: XCTestCase {
 
         card.tap()
         app.reach("discovery.linked").tap()
-        XCTAssertTrue(app.reach("discovery.phone").label.contains("+1-202-555-0100"))
+        XCTAssertEqual(app.reach("listing.call").label, "Call +1-202-555-0100")
     }
 
     func testSpanishListingAndStates() {
         let app = launch(language: "es", region: "es_US")
         let card = app.reach("discovery.card")
         XCTAssertTrue(card.label.contains("Datos de demostración"), card.label)
-        app.reach("discovery.zip").tap()
-        app.typeText("00000\n")
+        _ = find("discovery.zip", in: app)
+        app.type("00000\n", into: "discovery.zip")
         XCTAssertTrue(app.reach("discovery.error").label.hasPrefix("Revisa el código postal"))
     }
 
@@ -110,17 +108,31 @@ final class DiscoveryJourneyTests: XCTestCase {
                   options: ["-appLanguage", "system", "-PatchworkAPIBaseURL", server.address])
     }
 
+    /// Searches again. On a slow simulator a tap can be lost, so the server has to have been asked.
+    private func apply(in app: XCUIApplication) {
+        let before = server.requestCount
+        for _ in 0..<3 {
+            find("discovery.apply", in: app).tap()
+            let deadline = Date().addingTimeInterval(10)
+            while server.requestCount == before, Date() < deadline { Thread.sleep(forTimeInterval: 0.2) }
+            if server.requestCount > before { return }
+            app.pull("discovery.apply")
+        }
+        XCTFail("Tapping Search asks the server for nothing: \(app.debugDescription)")
+    }
+
     /// Like `reach`, for something that may be above what is on screen.
     private func find(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         let element = app.descendants(matching: .any)[identifier].firstMatch
         // A swipe takes about ten seconds on GitHub's Macs, so none is made without need.
         for _ in 0..<4 where !(element.exists && element.isHittable) { app.swipeDown(velocity: .fast) }
+        app.pull(identifier)
         return app.reach(identifier)
     }
 }
 
 /// A small HTTP server on the loopback address that answers with the shared fixtures.
-private final class DiscoveryServer {
+final class DiscoveryServer {
     enum Mode { case answering, failing, maintenance }
 
     private let listener: NWListener
@@ -128,6 +140,7 @@ private final class DiscoveryServer {
     private let lock = NSLock()
     private var current = Mode.answering
     private var paths: [String] = []
+    private var replaced: [String: (Int, String)] = [:]
 
     var mode: Mode {
         get { lock.withLock { current } }
@@ -148,6 +161,14 @@ private final class DiscoveryServer {
     }
 
     func stop() { listener.cancel() }
+
+    /// Answers this path with something else from now on.
+    func serve(_ path: String, _ body: String, status: Int = 200) {
+        lock.withLock { replaced[path] = (status, body) }
+    }
+
+    var lastRequest: String { lock.withLock { paths.last ?? "" } }
+    var requestCount: Int { lock.withLock { paths.count } }
 
     func requested(_ part: String) -> Bool {
         lock.withLock { paths.contains { $0.contains(part) } }
@@ -187,7 +208,9 @@ private final class DiscoveryServer {
         case .maintenance: return (503, fixture("error-maintenance"))
         case .answering: break
         }
-        switch String(path.prefix { $0 != "?" }) {
+        let route = String(path.prefix { $0 != "?" })
+        if let answer = lock.withLock({ replaced[route] }) { return answer }
+        switch route {
         case "/query/feed":
             if path.contains("searchText=nothing") { return (200, fixture("feed-empty")) }
             var page = fixture("feed-global").replacingOccurrences(of: "\"hasNextPage\": false",
@@ -202,7 +225,7 @@ private final class DiscoveryServer {
     }
 
     /// Read from the checkout: the simulator shares this machine's files.
-    private func fixture(_ name: String) -> String {
+    func fixture(_ name: String) -> String {
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .appendingPathComponent("../../../packages/mobile-contracts/fixtures/\(name).json").standardizedFileURL
         return (try? String(contentsOf: file, encoding: .utf8)) ?? ""

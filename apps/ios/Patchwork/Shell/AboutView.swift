@@ -10,7 +10,7 @@ struct AboutView: View {
             LabeledContent("shell.environment", value: configuration.environment)
             LabeledContent("shell.version", value: configuration.version)
         }
-        .navigationTitle(Text("shell.about"))
+        .screenTitle("shell.about")
         .accessibilityIdentifier("about.content")
     }
 }

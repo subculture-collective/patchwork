@@ -1,0 +1,107 @@
+import XCTest
+
+/// Groups as a signed-in member, against the shared group fixtures served in place of the API.
+final class GroupsJourneyTests: XCTestCase {
+    private var server: FixtureServer!
+    private var groups: GroupFixtures!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        groups = GroupFixtures()
+        server = FixtureServer()
+        server.feature = { [groups] in groups?.answer($0, $1, $2) }
+        server.skipConsent()
+        try server.start()
+    }
+
+    override func tearDown() { server.stop() }
+
+    func testAnApplicationIsSentAndWithdrawn() {
+        let app = openGroups()
+        app.type("https://patchwork.example.test/groups?group=33333333-3333-4333-8333-333333333333\n", into: "groups.link")
+        XCTAssertEqual(app.reach("groups.found").label, "Fictional garden")
+        app.type("I can help on Saturdays.", into: "groups.introduction")
+        app.tap("groups.apply", toSee: "groups.pending")
+
+        let application = "groups.application.77777777-7777-4777-8777-777777777777"
+        XCTAssertTrue(app.reachAbove(application).label.contains("Awaiting a moderator"))
+        // Another applicant's request in the same answer is not shown.
+        XCTAssertFalse(app.descendants(matching: .any)["groups.application.99999999-9999-4999-8999-999999999999"].exists)
+        app.tap("groups.withdraw.77777777-7777-4777-8777-777777777777", toSee: "groups.notice.applications")
+        XCTAssertTrue(app.reachAbove(application).label.contains("Withdrawn."))
+        XCTAssertFalse(app.buttons["groups.withdraw.77777777-7777-4777-8777-777777777777"].exists)
+        XCTAssertEqual(server.violations, [])
+    }
+
+    func testAnInvitationIsAccepted() {
+        let app = openGroups()
+        app.type("fictional-group-invitation-token-000000000000\n", into: "groups.token")
+        app.tap("groups.accept", toSee: "groups.notice.invitation")
+        let joined = app.reachAbove("groups.group.44444444-4444-4444-8444-444444444444")
+        XCTAssertTrue(joined.label.contains("Fictional tool library"), joined.label)
+        XCTAssertFalse(app.descendants(matching: .any)["groups.invitation.66666666-6666-4666-8666-666666666666"].exists)
+        XCTAssertEqual(server.violations, [])
+    }
+
+    func testAGroupThatIsNotAvailableInSpanish() {
+        groups.hidesDetails = true
+        let app = openGroups(language: "es", region: "es_US")
+        app.type("00000000-0000-4000-8000-000000000000\n", into: "groups.link")
+        XCTAssertEqual(app.reach("groups.notice.link").label, "Este grupo no está disponible.")
+        XCTAssertFalse(app.descendants(matching: .any)["groups.found"].exists)
+        XCTAssertEqual(server.violations, [])
+    }
+
+    private func openGroups(language: String = "en", region: String = "en_US") -> XCUIApplication {
+        let app = XCUIApplication.launched(language: language, region: region, options: ["-appLanguage", "system"])
+        app.signInAfresh(toSee: "groups.open")
+        app.tap("groups.open", toSee: "groups.refresh")
+        return app
+    }
+}
+
+/// The fictional groups behind the server. It is only used on the server's own queue.
+private final class GroupFixtures {
+    private var application: [String: Any]?
+    private var accepted = false
+    /// Answers for any group as for one that this person may not see.
+    var hidesDetails = false
+
+    func answer(_ method: String, _ path: String, _ body: [String: Any]) -> (Int, [String: Any])? {
+        switch (method, path) {
+        case ("GET", "/groups"):
+            var mine = fixture("group-mine")
+            if accepted, var group = (mine["groups"] as? [[String: Any]])?.first,
+               let invitation = (mine["invitations"] as? [[String: Any]])?.first {
+                group["id"] = invitation["groupId"]
+                group["name"] = invitation["groupName"]
+                mine["groups"] = [group]
+                mine["invitations"] = [[String: Any]]()
+            }
+            return (200, mine)
+        case ("GET", "/groups/join-requests"):
+            // The second request is someone else's, which a moderator would see.
+            var requests = fixture("group-join-requests")["requests"] as? [[String: Any]] ?? []
+            if let application { requests[0] = application } else { requests.removeFirst() }
+            return (200, ["requests": requests])
+        case ("GET", "/groups/details"):
+            return hidesDetails ? (404, fixture("group-unavailable")) : (200, fixture("group-details"))
+        case ("POST", "/groups/join-requests"):
+            application = (fixture("group-join-requests")["requests"] as? [[String: Any]])?.first
+            return (201, [:])
+        case ("POST", "/groups/join-decisions") where body["action"] as? String == "withdraw":
+            application?["status"] = "withdrawn"
+            return (200, fixture("group-join-withdrawn"))
+        case ("POST", "/groups/invitation-responses") where body["action"] as? String == "accept":
+            accepted = true
+            return (200, [:])
+        default:
+            return nil
+        }
+    }
+
+    /// The server signs in another account.
+    private func fixture(_ name: String) -> [String: Any] {
+        FixtureServer.fixture(name, replacing: ["did:plc:alice": "did:plc:fixture"])
+    }
+}

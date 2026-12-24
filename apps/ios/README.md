@@ -8,13 +8,43 @@ The Account tab signs people in; see
 [iOS sign-in](../../docs/operations/ios-native-auth.md). No member change is
 simulated by this shell.
 
+Signed in, the Account tab opens Groups (#269): the person's groups with their
+role, leaving one, accepting or declining an invitation with its token, join
+requests, and applying through a pasted public group link or ID. Nothing on
+that screen is stored, and there is no directory or search. The app has no
+universal links, so a shared link is pasted into the field.
+
+It also opens Organizations (#465): the person's organizations, creating one,
+joining one with an invitation token, and for owners and admins the member list
+with roles, removal and invitations. Searching and public profiles are on the
+Browse tab. The app offers only what the person's current role allows and reads
+the server again after every change or refusal. A new invitation token is shown
+once, can be copied only to this phone's clipboard and is not stored.
+
 Browse reads the public API without a session (#260): requests, offers,
 resources, volunteers and organizations, with search, ZIP or county, category,
-status, demo or community data and pages. It never asks for the location
-permission. The ZIP and county points come from the files in
-`packages/at-lexicons/src`, which the project bundles. Answers are kept in
-Caches for at most 24 hours (20 lists of up to 256 KB, not backed up) and shown,
-marked as a saved copy, when the server cannot be reached.
+status, demo or community data and pages. The ZIP and county points come from
+the files in `packages/at-lexicons/src`, which the project bundles. Answers are
+kept in Caches for at most 24 hours (20 lists of up to 256 KB, not backed up)
+and shown, marked as a saved copy, when the server cannot be reached.
+
+Filters and area search (#475) follow the web app: service, program, libraries
+and distance for resources, urgency and age for requests and offers, with each
+active filter removable. The server matches everyday words; the app has no word
+list. The app asks for the location permission only when the person presses
+**Use my location**, and takes one approximate reading, rounded to two decimals.
+It stays in memory for that search and its pages. It is not logged, saved or
+used as a cache key, and a list found with it is not kept for offline use. A ZIP
+or county, **Clear area**, another listing type or a day drops it. To test a
+refusal without the system's dialog, start a Debug build with
+`-PatchworkLocationProblem denied` (or `restricted`, `off`, `unavailable`,
+`timedOut`).
+
+A public resource has a page of its own (#463), read from
+`/query/directory-resource` each time it opens and never saved, so an address
+is only what the server sends then. It has call, website and Apple Maps
+directions buttons, share and print. Service details (#469), reports (#471),
+saving (#487) and the trip planner (#493) are not on it yet.
 
 From a clean checkout on the Mac workstation:
 
@@ -28,10 +58,12 @@ xcodebuild -project apps/ios/Patchwork.xcodeproj -scheme Patchwork \
 `Debug` uses loopback development API port 4000 and the reserved test identity
 `org.example.patchwork.shell.development`. `Staging` uses a reserved `.invalid`
 API endpoint and `org.example.patchwork.shell.staging`; override
-`PATCHWORK_API_BASE_URL` for a real staging environment. `Release` has no
-identity/API defaults and fails validation unless an explicit owned
-`PATCHWORK_BUNDLE_ID` and HTTPS `PATCHWORK_API_BASE_URL` are supplied. These
-are Xcode build settings, not secrets. No Apple team or signing credentials
+`PATCHWORK_API_BASE_URL` for a real staging environment. Shared listing links
+use the web app's origin, `PATCHWORK_WEB_ORIGIN`: `http://127.0.0.1:5173` for
+`Debug` and `https://staging.patchwork.invalid` for `Staging`. `Release` has no
+identity, API or web defaults and fails validation unless an explicit owned
+`PATCHWORK_BUNDLE_ID` and HTTPS `PATCHWORK_API_BASE_URL` and
+`PATCHWORK_WEB_ORIGIN` are supplied. These are Xcode build settings, not secrets. No Apple team or signing credentials
 are checked in. Do not use the reserved test identities for store distribution.
 App/build version is 0.1.0 (1), visible with environment in About.
 
@@ -68,7 +100,10 @@ files with the same name in one target do not compile.
    run it again if either file changed on both sides.
 4. Give controls an `accessibilityIdentifier`. In an interface test, start with
    `XCUIApplication.launched()` and use `app.reach("identifier")`, which scrolls
-   to the element first. Open another screen with
+   to the element first. Type with `app.type("text", into: "identifier")`. A test
+   of a member's screen calls `server.skipConsent()` and then
+   `app.signInAfresh(toSee:)`, which starts the app with the fixture server's
+   member signed in. Only Debug builds have that shortcut. Open another screen with
    `app.tap("identifier", toSee: "next")`, because a slow simulator can lose a
    tap. Cover the largest text size as
    `PatchworkUITests/LocalizationTests.swift` does.
@@ -83,6 +118,8 @@ Then compile the app with the command above. CI runs all of this and the
 interface tests for every branch that touches `apps/ios`. Three Macs
 share the interface tests; `scripts/interface_tests.py` deals them out in file
 order, so a new test needs no entry anywhere.
+A test that fails is tried once more, because a simulator there can stall for a minute;
+the run then passes with a warning that names it.
 To compile a pushed branch without waiting for them, run
 `gh workflow run native-ios.yml --ref <branch> -f compile_only=true`. To run the interface
 tests on a Mac, see
@@ -93,9 +130,13 @@ tests on a Mac, see
 `NativeAuth` in `Patchwork/Core/Auth/` holds the session. Views read it with
 `@Environment(NativeAuth.self) private var auth`.
 
-- Open a member screen only while `auth.state.phase == .ready`, and give it
-  `auth.member` and `.id(ObjectIdentifier(member))`. Someone else who signs in is
-  a new `Member`, so nothing the last person loaded or typed can stay on screen.
+- Link a member screen from `Shell/AccountView.swift` and give it that view's
+  `member`. When the session ends, cannot be checked or becomes another person's,
+  that view closes every member screen, so nothing the last person loaded or typed
+  can stay on screen. A sheet opened elsewhere needs `.id(ObjectIdentifier(member))`
+  itself, as in `Posting/AskNeighbors.swift`.
+- Put `.coveredInAppSwitcher()` on a screen that shows private text or a code, so
+  the picture in the app switcher does not show it.
 - Make requests with `member.api`: `get(_:query:)`, and `send(_:_:body:idempotencyKey:)`
   for changes. Keep the key while a person retries the same change, and use a new
   one for a new change.
@@ -104,8 +145,46 @@ tests on a Mac, see
   anything else from the server. `CancellationError` means that the screen closed.
 - Do not handle an ended session or a new policy version. The client makes the app
   check the session, and the Account tab then says what happened.
-- Anything a feature stores for one account must be deleted in `NativeAuth.signOut`
-  and when another account signs in. Nothing is stored yet besides the session.
+- Anything a feature stores for one account must be deleted on sign-out and when
+  another account signs in. `NativeAuth` tells its `AccountData` when. Today that is
+  the draft below, in a `ProtectedFile`.
+
+## Requests and offers
+
+"Write a request or offer" in the Account tab keeps one draft for the signed-in
+account (#262) and publishes it (#265). "My requests and offers" edits, closes and
+deletes published posts. A public resource listing can start a draft from its name,
+category and the searched ZIP ("Ask the community for help").
+
+A post is public. It carries a ZIP or a county, never a position. Accessibility tags
+and the time window stay on the phone. Publishing happens only when the person presses
+the button; nothing is queued or sent later. The draft is deleted only after the server
+confirms the post.
+
+Each try carries an idempotency key that is saved with the draft before anything is
+sent. When no answer comes back, publishing the same content again repeats the key and
+the time, so the server creates one post. Changed content gets a new key, and the
+screen says that the earlier post may already be public.
+
+## Drafts of requests and offers
+
+The draft holds the text and choices on the form, never a position or an attachment.
+
+| Rule | How |
+| --- | --- |
+| Encrypted, unreadable while the phone is locked | iOS "complete" file protection. It needs a passcode on the phone |
+| Not in backups | Its directory, `member-post-draft-v1` in Application Support, is marked as excluded |
+| One account | The owner is inside the record. Only the account that last signed in can read or write it |
+| Seven days after the last change | Deleted at launch, on return to the app, or on the next read. The app must run for this |
+| Sign-out, another account, a refusal with `ACCOUNT_DEACTIVATED` | `NativeAuth` deletes it. Deleting works while the phone is locked |
+| Storage that cannot be read now | The form stays closed and nothing is written, so the draft is neither shown as missing nor replaced |
+
+A session that only ends keeps the draft for the same account. The server reports an
+account that was deactivated elsewhere as an ended session, so that draft stays,
+hidden, until it expires, someone signs in, or a sign-in is refused because the
+account is deactivated. Text is saved 0.8 seconds after a change, on leaving the
+screen and on leaving the app. The screen is covered while the app is not active, so
+the picture in the app switcher does not show the text.
 
 ## Verification on 2026-11-15
 

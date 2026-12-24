@@ -19,7 +19,7 @@ PROSE = re.compile(r"[^\W\d_]{2,},? +[^\W\d_]{2,}")
 # types, and any argument with one of these labels.
 VISIBLE_CALLS = {
     "accessibilityHint", "accessibilityLabel", "accessibilityValue", "alert", "badge", "confirmationDialog",
-    "help", "navigationSubtitle", "navigationTitle",
+    "help", "navigationSubtitle", "navigationTitle", "screenTitle",
 }
 VISIBLE_LABELS = {"description", "label", "message", "named", "prompt", "text", "title", "verbatim"}
 NOT_VIEWS = {
@@ -32,6 +32,8 @@ INTERNAL_CALLS = {
     "notice", "precondition", "preconditionFailure", "warning",
 }
 INTERNAL_LABELS = {"forInfoDictionaryKey", "forKey", "identifier", "systemImage", "systemName"}
+# AT Protocol record types are written like keys and are never copy.
+RECORD_TYPES = "app.patchwork."
 
 
 def canonical(catalog):
@@ -208,7 +210,7 @@ def inspect_swift(app, keys):
     for path in sorted((app / "Patchwork").rglob("*.swift")):
         for text, call, label, first, line in literals(path.read_text()):
             place = f"{path.relative_to(app)}:{line}: {text!r}"
-            if call in INTERNAL_CALLS or label in INTERNAL_LABELS:
+            if call in INTERNAL_CALLS or label in INTERNAL_LABELS or text.startswith(RECORD_TYPES):
                 continue
             if label == "localized" or call == "NSLocalizedString":
                 raise ValueError(f"Uses the phone's language instead of the chosen one: {place}")
