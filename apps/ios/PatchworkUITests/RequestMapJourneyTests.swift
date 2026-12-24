@@ -105,18 +105,7 @@ final class RequestMapJourneyTests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [met], timeout: 30), .completed, what)
     }
 
-    /// Like `reach`, but never drags the map itself, which would move it and not the page.
     private func find(_ identifier: String, in app: XCUIApplication, below: Bool = true) -> XCUIElement {
-        let (element, map) = (any(identifier, in: app), any("map.view", in: app))
-        for _ in 0..<12 where !(element.waitForExistence(timeout: 1) && element.isHittable) {
-            let onMap = { (y: Double) in map.exists && (map.frame.minY...map.frame.maxY).contains(app.frame.height * y) }
-            let starts = below ? [0.85, 0.6, 0.35] : [0.25, 0.5, 0.75]
-            let start = starts.first { !onMap($0) } ?? starts[0]
-            let end = below ? max(0.12, start - 0.4) : min(0.88, start + 0.4)
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
-                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)))
-        }
-        XCTAssertTrue(element.exists && element.isHittable, "Cannot find \(identifier)")
-        return element
+        app.reachPastMap(identifier, below: below)
     }
 }

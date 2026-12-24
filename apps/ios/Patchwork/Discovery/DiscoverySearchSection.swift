@@ -69,6 +69,9 @@ struct DiscoverySearchSection: View {
             Text("filters.nearYou").font(.footnote)
                 .accessibilityIdentifier("discovery.locationActive")
         }
+        if browser.applied.mapCircle != nil {
+            Text("places.areaActive").font(.footnote).accessibilityIdentifier("places.areaActive")
+        }
         if browser.hasArea {
             Button("filters.clearArea") { browser.clearArea() }
                 .accessibilityIdentifier("discovery.clearArea")

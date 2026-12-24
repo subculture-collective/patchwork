@@ -4,12 +4,12 @@ import SwiftUI
 /// The numbers and the links are drawn without waiting for anything.
 struct HomeView: View {
     @State private var model: HomeModel
-    /// Shows a search on the Browse tab, with a listing open on top of it if one is given.
-    let browse: (DiscoveryQuery, ListingSelection?) -> Void
+    /// Shows a search on the Browse tab, with a listing open on top of it if one is given, as a list or on the map.
+    let browse: (DiscoveryQuery, ListingSelection?, Bool) -> Void
     /// Opens a member's screen on the Account tab, which asks for a sign-in first.
     let open: (MemberPage) -> Void
 
-    init(repository: DiscoveryRepository, browse: @escaping (DiscoveryQuery, ListingSelection?) -> Void,
+    init(repository: DiscoveryRepository, browse: @escaping (DiscoveryQuery, ListingSelection?, Bool) -> Void,
          open: @escaping (MemberPage) -> Void) {
         _model = State(initialValue: HomeModel(repository: repository))
         self.browse = browse
@@ -24,13 +24,13 @@ struct HomeView: View {
                     Text("home.heading").font(.title2).accessibilityAddTraits(.isHeader)
                     Button("home.ask") { open(.posting) }
                         .accessibilityIdentifier("home.ask")
-                    Button("home.seeNearby") { browse(HomeModel.requests(model.zip), nil) }
+                    Button("home.seeNearby") { browse(HomeModel.requests(model.zip), nil, false) }
                         .accessibilityIdentifier("home.seeNearby")
                 }
                 NearbySection(model: model, browse: browse)
                 Section("home.start") {
                     way("home.needsTitle", "home.needs", "home.needsAction", id: "home.needs") {
-                        browse(HomeModel.requests(model.zip), nil)
+                        browse(HomeModel.requests(model.zip), nil, false)
                     }
                     way("home.offerTitle", "home.offer", "home.offerAction", id: "home.offer") {
                         open(.volunteering)

@@ -3,7 +3,7 @@ import SwiftUI
 /// What is listed near the chosen ZIP, or near downtown Chicago until one is chosen.
 struct NearbySection: View {
     let model: HomeModel
-    let browse: (DiscoveryQuery, ListingSelection?) -> Void
+    let browse: (DiscoveryQuery, ListingSelection?, Bool) -> Void
     @Environment(\.locale) private var locale
     @State private var zip = ""
 
@@ -40,8 +40,10 @@ struct NearbySection: View {
             case .loaded(let listings):
                 rows(listings)
             }
-            Button("home.directory") { browse(HomeModel.places(model.zip), nil) }
+            Button("home.directory") { browse(HomeModel.places(model.zip), nil, false) }
                 .accessibilityIdentifier("home.directory")
+            Button("home.map") { browse(HomeModel.places(model.zip), nil, true) }
+                .accessibilityIdentifier("home.map")
         } header: {
             let area = model.zip.isEmpty ? Text("home.chicago") : Text("home.zipArea \(model.zip)")
             Text("home.near \(area)").accessibilityIdentifier("home.near")
@@ -128,7 +130,7 @@ struct NearbySection: View {
         Button {
             browse(kind == .resources ? HomeModel.places(model.zip) : HomeModel.requests(model.zip),
                    ListingSelection(listing: listing, kind: kind, dataset: .all,
-                                    saved: listings.savedBecause != nil, searchedZip: model.zip))
+                                    saved: listings.savedBecause != nil, searchedZip: model.zip), false)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
                 Text(listing.title).font(.headline)

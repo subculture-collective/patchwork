@@ -83,6 +83,24 @@ under the map do the same as a tap. What is different here:
   position brings up the note that the map shows every area.
 - **About Patchwork** opens the licenses of the map software and data.
 
+Public resources have the same List and Map switch (#305), and Home links to the
+map. It uses the same map view and network rules, and the Android app's rules for
+[places](../../docs/operations/android-public-discovery.md#places).
+
+- `/query/resource-map` answers with the approved public addresses in the view. The
+  server alone decides which places have one. The app draws only the latest answer
+  and never stores it. A new search, a failed read or leaving the map removes every
+  circle, and coming back reads the places again.
+- Places at one address open as a list of at most 20. Each is read again for its
+  source and checks, and a place the server no longer has is left out.
+- The page says how many places are in view and how many more match.
+- **Search this area** searches the list around the middle of the map, rounded to
+  about 1 km, as far as the corner of the view. The API searches up to 250 km, so
+  the button is off for a wider view. A list found this way is not kept for offline
+  use.
+- Each read sends the edges of the view and the filters. The phone's position is
+  not sent or drawn.
+
 The interface tests start a Debug build with `-PatchworkWebOrigin` and
 `-PatchworkAPIBaseURL`, both on their own loopback server.
 

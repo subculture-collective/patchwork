@@ -6758,6 +6758,24 @@
         }
       }
     },
+    "home.map" : {
+      "comment" : "Button that opens the map of public places for the chosen area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See places on a map"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver lugares en un mapa"
+          }
+        }
+      }
+    },
     "home.near %@" : {
       "comment" : "Heading over nearby listings. The value is the area.",
       "extractionState" : "manual",
@@ -9336,7 +9354,7 @@
       }
     },
     "map.listView" : {
-      "comment" : "Button that shows the requests and offers as a list instead of a map.",
+      "comment" : "Button that shows the requests, offers or places as a list instead of a map.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -9726,7 +9744,7 @@
       }
     },
     "map.view" : {
-      "comment" : "Button that shows the requests and offers on a map instead of a list.",
+      "comment" : "Button that shows the requests, offers or places on a map instead of a list.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -13195,6 +13213,510 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta organización no está disponible para ti."
+          }
+        }
+      }
+    },
+    "places.all" : {
+      "comment" : "Button that moves the map to the whole country.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the whole country"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar todo el país"
+          }
+        }
+      }
+    },
+    "places.areaActive" : {
+      "comment" : "Shown while the list is searched in an area chosen on the map.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching the area you chose on the map."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando en la zona que elegiste en el mapa."
+          }
+        }
+      }
+    },
+    "places.atAddress %lld" : {
+      "comment" : "Heading over the places at one address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld place at this address"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld places at this address"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugares en esta dirección"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugar en esta dirección"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugares en esta dirección"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "places.back" : {
+      "comment" : "Button that closes the list of places at one address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to the places in this view"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a los lugares de esta vista"
+          }
+        }
+      }
+    },
+    "places.description %@" : {
+      "comment" : "What VoiceOver says for the map of public places. The argument is the sentence with their number, or empty while they load.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map of public community resources. %1$@ You can open the same places with the buttons after the map."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapa de recursos comunitarios públicos. %1$@ Puedes abrir los mismos lugares con los botones que siguen al mapa."
+          }
+        }
+      }
+    },
+    "places.distance %@" : {
+      "comment" : "Distance from the middle of the area chosen on the map, in miles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %1$@ mi from the middle of the map area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A unas %1$@ mi del centro de la zona del mapa"
+          }
+        }
+      }
+    },
+    "places.failed" : {
+      "comment" : "Shown when the places on the map could not be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The places on the map could not load. You can still use the list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los lugares del mapa. Todavía puedes usar la lista."
+          }
+        }
+      }
+    },
+    "places.group %lld %@" : {
+      "comment" : "Button that zooms in to several addresses. The name is the nearest county.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld place near %2$@. Zoom in."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld places near %2$@. Zoom in."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugares cerca de %2$@. Acercar."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugar cerca de %2$@. Acercar."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugares cerca de %2$@. Acercar."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "places.loading" : {
+      "comment" : "Shown while the places on the map are read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading places…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando los lugares…"
+          }
+        }
+      }
+    },
+    "places.mapped %lld" : {
+      "comment" : "Heading over the places on the map: how many are in view.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld place in this view."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld places in this view."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugares en esta vista."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugar en esta vista."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugares en esta vista."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "places.memberFailed" : {
+      "comment" : "Shown for a place whose source could not be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The details could not load. Open the listing to try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los detalles. Abre la ficha para intentarlo de nuevo."
+          }
+        }
+      }
+    },
+    "places.more" : {
+      "comment" : "Button that lists the next places in view.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show more places"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar más lugares"
+          }
+        }
+      }
+    },
+    "places.moreAtAddress" : {
+      "comment" : "Shown under the places at one address when there are more than the app can name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More resources share this address. Use the resource list to see all results."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más recursos comparten esta dirección. Consulta todos los resultados en la lista."
+          }
+        }
+      }
+    },
+    "places.others %lld" : {
+      "comment" : "Count of matches that are not on the map now.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld more match is outside this view or has no public address. You can find it in the list."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld more matches are outside this view or have no public address. You can find them in the list."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultados más están fuera de esta vista o no tienen una dirección pública. Puedes encontrarlos en la lista."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultado más está fuera de esta vista o no tiene una dirección pública. Puedes encontrarlo en la lista."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultados más están fuera de esta vista o no tienen una dirección pública. Puedes encontrarlos en la lista."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "places.sameAddress %lld %@" : {
+      "comment" : "Button that opens the list of places at one address. The name is that of the first one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld place at one address: %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld places at one address, such as %2$@"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugares en una misma dirección, como %2$@"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugar en una misma dirección: %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugares en una misma dirección, como %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "places.searchArea" : {
+      "comment" : "Button that searches the list in the area on the map.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search this area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en esta zona"
+          }
+        }
+      }
+    },
+    "places.searchCloser" : {
+      "comment" : "Shown while the map shows more than one search can cover.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom in to search the area on the map."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca el mapa para buscar en la zona que muestra."
+          }
+        }
+      }
+    },
+    "places.tooClose %lld" : {
+      "comment" : "Shown in place of the button when the map cannot zoom in any closer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld place is too close to others to show apart. You can find it in the list."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld places are too close together to show apart. You can find them in the list."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugares están demasiado juntos para mostrarlos por separado. Puedes encontrarlos en la lista."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugar está demasiado cerca de otros para mostrarlo por separado. Puedes encontrarlo en la lista."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugares están demasiado juntos para mostrarlos por separado. Puedes encontrarlos en la lista."
+                }
+              }
+            }
           }
         }
       }

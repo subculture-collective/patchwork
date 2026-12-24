@@ -54,6 +54,23 @@ enum DiscoveryCopy {
         return String(localized: LocalizedStringResource(words, locale: locale))
     }
 
+    /// What VoiceOver announces for the map of places: how many are in view, or at the opened address.
+    @MainActor static func placesHeading(_ map: PlaceMapModel, _ locale: Locale) -> String? {
+        if let address = map.address {
+            return String(localized: LocalizedStringResource("places.atAddress \(address.count)", locale: locale))
+        }
+        return map.found.map { mapped($0, locale) }
+    }
+
+    static func placesDescription(_ found: PlaceMap?, _ locale: Locale) -> String {
+        let count = found.map { mapped($0, locale) } ?? ""
+        return String(localized: LocalizedStringResource("places.description \(count)", locale: locale))
+    }
+
+    private static func mapped(_ found: PlaceMap, _ locale: Locale) -> String {
+        String(localized: LocalizedStringResource("places.mapped \(found.mapped)", locale: locale))
+    }
+
     static func dataset(_ dataset: DiscoveryDataset) -> LocalizedStringKey {
         switch dataset {
         case .all: "discovery.allData"

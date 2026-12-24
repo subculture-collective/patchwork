@@ -659,6 +659,10 @@ describe('PostgresProjectionQueryService', () => {
         const active = await readProjectionPage(pool, params, 'directory');
         expect(active.rows.map(row => row.uri)).toEqual([uri]);
         expect(active.resourceMap).toMatchObject({ total: 1, mapped: 1, cells: [{ count: 1, resourceUri: uri }] });
+        // The database writes the cells, so their shape is compared with what the apps decode here.
+        const fixture = JSON.parse(readFileSync(new URL('../../../packages/mobile-contracts/fixtures/resource-map.json', import.meta.url), 'utf8')) as NonNullable<typeof active.resourceMap>;
+        const shape = (map: typeof fixture) => [map, map.cells[0]!, map.cells[0]!.members[0]!].map(part => Object.keys(part).sort());
+        expect(shape(active.resourceMap!)).toEqual(shape(fixture));
         await pool.query("UPDATE verification_applications SET status='revoked' WHERE subject_type='organization'");
         const revoked = await readProjectionPage(pool, params, 'directory');
         expect(revoked.total).toBe(0);

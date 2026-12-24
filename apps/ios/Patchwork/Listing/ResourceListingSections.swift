@@ -40,7 +40,7 @@ struct ResourceListingSections: View {
         Section {
             if let address = listing.address {
                 Text(address.street).bold().textSelection(.enabled).accessibilityIdentifier("listing.address")
-                if let lastChecked { Text(lastChecked).accessibilityIdentifier("listing.lastChecked") }
+                if let lastChecked = evidence.lastChecked { Text(lastChecked).accessibilityIdentifier("listing.lastChecked") }
             }
             if let availability { Text(availability) }
             if !listing.hours.isEmpty {
@@ -55,7 +55,7 @@ struct ResourceListingSections: View {
 
     /// Follows the services, as on the web.
     @ViewBuilder private var confirmation: some View {
-        if let confirmed { Text(confirmed).bold().accessibilityIdentifier("listing.confirmed") }
+        if let confirmed = evidence.confirmed { Text(confirmed).bold().accessibilityIdentifier("listing.confirmed") }
         Text(line("listing.contactHint"))
     }
 
@@ -106,8 +106,8 @@ struct ResourceListingSections: View {
                 }
                 Text(line("listing.disclaimer"))
             }
-            if let sourceLine { Text(sourceLine).accessibilityIdentifier("listing.source") }
-            if let provenance { Text(provenance) }
+            if let sourceLine = evidence.source { Text(sourceLine).accessibilityIdentifier("listing.source") }
+            if let provenance = evidence.provenance { Text(provenance) }
         }
     }
 
@@ -130,7 +130,7 @@ struct ResourceListingSections: View {
             if let text, !text.isEmpty { blocks.append(ListingPage.Block(heading: heading, text: text)) }
         }
         add(about)
-        add([listing.address?.street, lastChecked].compactMap { $0 }.joined(separator: "\n"))
+        add([listing.address?.street, evidence.lastChecked].compactMap { $0 }.joined(separator: "\n"))
         add(availability)
         add(listing.hours, under: line("listing.hoursTitle"))
         add(listing.visitNotes, under: line("listing.beforeVisit"))
@@ -145,15 +145,15 @@ struct ResourceListingSections: View {
                 add(parts.joined(separator: "\n\n"), under: service.name)
             }
         }
-        add(confirmed)
+        add(evidence.confirmed)
         add(line("listing.contactHint"))
         add(listing.telephone == nil ? nil : listing.phone)
         add(listing.website?.absoluteString)
         add(noContact)
         add(approximate)
-        add(sourceLine)
+        add(evidence.source)
         add(listing.source == nil ? nil : line("listing.disclaimer"))
-        add(provenance)
+        add(evidence.provenance)
         add(shareURL.absoluteString)
         return ListingPage(title: listing.name, blocks: blocks)
     }
@@ -168,27 +168,16 @@ struct ResourceListingSections: View {
         String(localized: LocalizedStringResource(copy, locale: locale))
     }
 
-    private func day(_ time: String, utc: Bool) -> String {
-        ResourceListing.day(time, utc: utc, locale: locale) ?? line("discovery.timeUnknown")
-    }
-
     private var about: String {
         let category = ["", "other"].contains(listing.category)
             ? "" : line(String.LocalizationValue(DiscoveryCopy.category(listing.category)))
         return [category, listing.area].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
-    private var lastChecked: String? {
-        listing.address?.lastChecked.map { line("listing.lastChecked \(day($0, utc: true))") }
-    }
+    private var evidence: ListingEvidence { ListingEvidence(listing: listing, locale: locale) }
 
     private var availability: String? {
         listing.operationalStatus == "unknown" ? line("listing.availabilityUnknown") : nil
-    }
-
-    private var confirmed: String? {
-        guard let time = listing.source?.providerConfirmedAt, !time.isEmpty else { return nil }
-        return line("listing.confirmed \(day(time, utc: false))")
     }
 
     private var noContact: String? {
@@ -205,20 +194,6 @@ struct ResourceListingSections: View {
         case "claimed": line("listing.claimed")
         case "unclaimed": line("listing.unclaimed")
         default: nil
-        }
-    }
-
-    private var sourceLine: String? {
-        listing.source.map { line("listing.source \($0.name) \(day($0.retrievedAt, utc: true))") }
-    }
-
-    /// Where a listing without a public source comes from.
-    private var provenance: String? {
-        guard listing.source == nil else { return nil }
-        return switch listing.origin {
-        case "sourced-public": line("discovery.sourced")
-        case "visitor-created", "member-created": line("discovery.member")
-        default: line("discovery.originUnknown")
         }
     }
 }

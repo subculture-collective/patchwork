@@ -23,6 +23,18 @@ enum MapLevel: String, CaseIterable {
 struct MapBox: Equatable {
     let west, south, east, north: Double
 
+    init(west: Double, south: Double, east: Double, north: Double) {
+        (self.west, self.south, self.east, self.north) = (west, south, east, north)
+    }
+
+    /// A square as wide as the circle. It only sets how far the map zooms.
+    init(around point: PublicGeography.Point, radiusKm: Double) {
+        let high = radiusKm / 111
+        let wide = high / cos(point.latitude * .pi / 180)
+        self.init(west: point.longitude - wide, south: point.latitude - high,
+                  east: point.longitude + wide, north: point.latitude + high)
+    }
+
     func meets(_ other: MapBox) -> Bool {
         south <= other.north && north >= other.south
             && [-360.0, 0, 360].contains { west + $0 <= other.east && east + $0 >= other.west }
@@ -130,14 +142,15 @@ struct MapPlaces {
         guard let id = geography.countyID(name), let label = geography.countyLabel(id),
               let point = geography.countyPoint(id) else { return nil }
         return MapArea(id: id, level: .counties, label: label, latitude: point.latitude, longitude: point.longitude,
-                       box: Self.box(point), stateId: String(id.prefix(2)), countyId: id)
+                       box: MapBox(around: point, radiusKm: point.radiusKm), stateId: String(id.prefix(2)), countyId: id)
     }
 
     private func zip(_ id: String) -> MapArea? {
         guard let point = geography.postalPoint(id), let county = geography.postalArea(id)?.countyId,
               let label = geography.countyLabel(county) else { return nil }
         return MapArea(id: id, level: .zips, label: "\(id), \(label)", latitude: point.latitude,
-                       longitude: point.longitude, box: Self.box(point), stateId: String(county.prefix(2)), countyId: county)
+                       longitude: point.longitude, box: MapBox(around: point, radiusKm: point.radiusKm),
+                       stateId: String(county.prefix(2)), countyId: county)
     }
 
     /// The states whose boundary files `view` needs.
@@ -163,13 +176,5 @@ struct MapPlaces {
         }
         return MapAreas(byLevel: byLevel, total: counts.requestCount, located: counts.locatedRequestCount,
                         truncated: counts.truncated ?? false)
-    }
-
-    /// A square as wide as the published area's circle. It only sets how far the map zooms.
-    private static func box(_ point: PublicGeography.Point) -> MapBox {
-        let high = point.radiusKm / 111
-        let wide = high / cos(point.latitude * .pi / 180)
-        return MapBox(west: point.longitude - wide, south: point.latitude - high,
-                      east: point.longitude + wide, north: point.latitude + high)
     }
 }
