@@ -44,6 +44,12 @@ struct AccountView: View {
                         NavigationLink("privacy.title") { AccountPrivacyView(member: member, auth: auth) }
                             .accessibilityIdentifier("privacy.open")
                     }
+                    if auth.state.identity?.moderates == true {
+                        Section {
+                            NavigationLink("moderation.title") { ModerationView(member: member) }
+                                .accessibilityIdentifier("moderation.open")
+                        }
+                    }
                 }
                 AuthSections(signup: signup)
                 // Signed-in members find this with their reports.

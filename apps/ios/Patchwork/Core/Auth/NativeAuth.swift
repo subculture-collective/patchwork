@@ -6,6 +6,12 @@ struct SessionIdentity: Equatable {
     let did: String
     let handle: String?
     let expiresAt: Date
+    var role: String?
+    /// When this person last proved to the sign-in provider who they are.
+    var signedInAt: Date?
+
+    /// Whether the app shows the moderators' screens. The server checks every action.
+    var moderates: Bool { ["moderator", "admin", "super_admin"].contains(role) }
 }
 
 struct PolicyStatus: Decodable, Equatable {
@@ -144,8 +150,9 @@ final class NativeAuth {
     }
 
     /// Ends the session so that the same person can prove again who they are. Their draft waits for them.
-    func signInAgain() async {
-        await perform { await $0.leave(code: "SIGN_IN_AGAIN") }
+    /// `notice` is the code of what the sign-in then says.
+    func signInAgain(notice: String = "SIGN_IN_AGAIN") async {
+        await perform { await $0.leave(code: notice) }
     }
 
     /// Runs `request`, which asks the server to close the account. The session is marked before the request

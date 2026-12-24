@@ -37,6 +37,12 @@ final class FixtureServer {
     /// The fixture that the public reads answer with. Set it before `start`.
     var listingFixture = "listing-detail"
 
+    /// The signed-in member's role, as the server names it. Set it before `start`.
+    var role = "user"
+
+    /// The fixture that answers `GET /status`. Set it before `start` or inside `feature`.
+    var serviceStatus = "service-status-running"
+
     /// A private file's contents by path, for the signed-in member only. Set it before `start`.
     var download: ((_ path: String) -> String?)?
 
@@ -224,7 +230,7 @@ final class FixtureServer {
             return (200, ["tokenType": "Bearer", "sessionToken": session!.token, "expiresAt": session!.expiresAt])
         case ("GET", "/status"):
             if bearer != nil { problems.append("the service status carried a session") }
-            return (200, Self.fixture("service-status-running"))
+            return (200, Self.fixture(serviceStatus))
         case ("GET", "/query/directory"), ("GET", "/query/directory-resource"):
             if bearer != nil { problems.append("a public read carried a session") }
             return (200, Self.fixture(listingFixture))
@@ -239,7 +245,8 @@ final class FixtureServer {
                          "location-sharing-consent"]
         switch (request.method, request.path) {
         case ("GET", "/auth/session"), ("POST", "/auth/refresh"):
-            return (200, ["session": ["did": "did:plc:fixture", "handle": "member.example.test", "expiresAt": expiresAt]])
+            return (200, ["session": ["did": "did:plc:fixture", "handle": "member.example.test", "expiresAt": expiresAt,
+                                      "authenticatedAt": Self.at(Date()), "role": role]])
         case ("DELETE", "/auth/session"):
             session = nil
             return (200, ["deleted": true])
@@ -296,10 +303,12 @@ final class FixtureServer {
         (status, ["error": ["code": code, "message": "Fixture"]])
     }
 
-    private static func inAnHour() -> String {
+    private static func inAnHour() -> String { at(Date().addingTimeInterval(3600)) }
+
+    private static func at(_ date: Date) -> String {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter.string(from: Date().addingTimeInterval(3600))
+        return formatter.string(from: date)
     }
 
     private static func random() -> String {

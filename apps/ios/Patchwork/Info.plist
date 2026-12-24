@@ -16,6 +16,7 @@
 <key>NSCameraUsageDescription</key><string>Patchwork uses the camera only when you choose to photograph evidence for your verification. The photo is not added to your photo library.</string>
 <key>NSLocationDefaultAccuracyReduced</key><true/>
 <key>NSLocationWhenInUseUsageDescription</key><string>Patchwork reads your approximate location only when you ask, to search near you or plan a trip. It is not saved.</string>
+<key>NSFaceIDUsageDescription</key><string>Patchwork asks for Face ID before a moderator records a decision or pauses the service.</string>
 <key>PatchworkEnvironment</key><string>$(PATCHWORK_ENVIRONMENT)</string>
 <key>PatchworkAPIBaseURL</key><string>$(PATCHWORK_API_BASE_URL)</string>
 <key>PatchworkWebOrigin</key><string>$(PATCHWORK_WEB_ORIGIN)</string>

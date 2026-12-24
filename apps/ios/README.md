@@ -467,6 +467,28 @@ is shown above every tab until the server says otherwise. During a pause a post 
 written but not published. New policies are announced above the other tabs, and the
 Account tab asks for them.
 
+## Moderation
+
+"Moderation" is in the Account tab for moderators and admins, by the role in the server's
+session answer (#473). It holds the queue, one case with its actions and audit trail, and
+the pause. The server checks every action. The code is in `Core/Moderation/` and
+`Moderation/`. Nothing from these screens is stored, and the app switcher covers them.
+
+`Core/Review/` and `Review/` hold what other review screens can use:
+
+- `UnlockGate` asks for the phone's unlock if the last one is more than five minutes old.
+  A phone without a passcode cannot decide.
+- `ReviewQuestion` is the confirmation. It says what the action does.
+- `DecisionNotice` says what became of a decision, also when someone else decided first or
+  the answer was lost. After a lost answer the app reads the case and looks for its own
+  key in the audit trail. It says "recorded" only when the server did.
+
+The pause screen always shows a fresh reading of the server's state. After it,
+`ServiceMonitor` asks again too.
+
+Interface tests start with `-PatchworkUnlock passes`, because they cannot unlock a phone.
+Release builds do not have that option.
+
 ## Drafts of requests and offers
 
 The draft holds the text and choices on the form, never a position or an attachment.

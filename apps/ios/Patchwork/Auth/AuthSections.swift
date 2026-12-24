@@ -65,6 +65,7 @@ struct AuthSections: View {
         case "NATIVE_AUTH_UNAVAILABLE": return "auth.unavailable"
         case "LOCAL_LOGOUT_ONLY": return "auth.localLogout"
         case "SIGN_IN_AGAIN": return "privacy.signInAgain"
+        case "SIGN_IN_AGAIN_SERVICE": return "moderation.signInAgain"
         case "CLOSURE_UNCONFIRMED": return "privacy.unconfirmed"
         case CloseAccount.deactivate.notice: return "privacy.deactivated"
         case CloseAccount.delete.notice: return "privacy.deleted"
