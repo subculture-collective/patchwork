@@ -148,7 +148,7 @@ class SchedulingViewModel(
         } catch (failure: MemberFailure) {
             if (ticket != asked) return
             // What was shown may no longer be this member's to see.
-            state = state.copy(windows = null, loading = false, loadFailure = listFailureText(failure.code))
+            state = state.copy(windows = null, loading = false, loadFailure = memberFailureText(failure.code))
         }
     }
 }
@@ -171,13 +171,6 @@ private fun doneText(command: Command): Int = when (command) {
         Decision.DECLINE -> R.string.scheduling_declined
         Decision.CANCEL -> R.string.scheduling_cancelled
     }
-}
-
-/** The server refuses the whole list when any one of the member's connections may not be shown. */
-@StringRes
-private fun listFailureText(code: String): Int = when (code) {
-    "PARTICIPANTS_BLOCKED", "PARTICIPANT_DEACTIVATED", "COORDINATION_QUARANTINED" -> R.string.scheduling_list_refused
-    else -> memberFailureText(code)
 }
 
 /** Why the server said no. Nothing was changed. */

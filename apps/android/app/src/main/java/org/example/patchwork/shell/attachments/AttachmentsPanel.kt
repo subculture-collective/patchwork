@@ -3,6 +3,7 @@ package org.example.patchwork.shell.attachments
 import android.content.ActivityNotFoundException
 import android.net.Uri
 import android.text.format.Formatter
+import androidx.annotation.StringRes
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -35,11 +36,22 @@ private const val MAX_ZOOM = 4
 /** The private files of the member's own post, with the phone's own pickers. Neither needs a permission. */
 @Composable
 fun PostFiles(member: Member, postUri: String, canAdd: Boolean) {
-    val context = LocalContext.current
-    val app = context.applicationContext
+    val app = LocalContext.current.applicationContext
     val model: AttachmentsViewModel = viewModel(key = "attachments $postUri") {
         AttachmentsViewModel(AttachmentsApi(member.api), postUri, { openFile(app, it) })
     }
+    val pickers = rememberPickers(model)
+    AttachmentsPanel(model.state, model, canAdd, pickers.image, pickers.pdf)
+}
+
+/** Opens the phone's own apps for choosing a file or taking a photo. */
+class Pickers(val image: () -> Unit, val pdf: () -> Unit, val camera: () -> Unit)
+
+/** Loads the files of [model], and closes an open one when the person goes back or leaves the screen. */
+@Composable
+fun rememberPickers(model: AttachmentsViewModel): Pickers {
+    val context = LocalContext.current
+    val app = context.applicationContext
     LaunchedEffect(model) { model.reload() }
     DisposableEffect(model) {
         // Turning the phone keeps a file open. Leaving the screen does not.
@@ -53,17 +65,37 @@ fun PostFiles(member: Member, postUri: String, canAdd: Boolean) {
         model.choosing()
         try { launch() } catch (_: ActivityNotFoundException) { model.cannotChoose() }
     }
-    AttachmentsPanel(model.state, model, canAdd,
-        pickImage = { choose { image.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) } },
-        pickPdf = { choose { pdf.launch(arrayOf(PDF)) } })
+    val camera = rememberLauncherForActivityResult(TakePhoto()) { taken ->
+        // The camera app's access ends here, not when that app does.
+        app.revokeUriPermission(photoFolder(app), TakePhoto.ACCESS)
+        model.photographed(taken)
+    }
+    return Pickers(
+        image = { choose { image.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) } },
+        pdf = { choose { pdf.launch(arrayOf(PDF)) } },
+        camera = {
+            model.photographing()?.let { name ->
+                try { camera.launch(photoFolder(app).buildUpon().appendPath(name).build()) } catch (_: ActivityNotFoundException) {
+                    model.cannotChoose(R.string.attachments_no_camera)
+                }
+            }
+        })
 }
 
+/** What the files are for, in words. */
+class FilesText(@StringRes val title: Int, @StringRes val help: Int, @StringRes val removal: Int, @StringRes val empty: Int,
+    @StringRes val deletion: Int)
+
+private val postText = FilesText(R.string.attachments_title, R.string.attachments_help, R.string.attachments_removed_with_post,
+    R.string.attachments_empty, R.string.attachments_delete_explained)
+
 @Composable
-fun AttachmentsPanel(state: AttachmentsState, actions: AttachmentsActions, canAdd: Boolean, pickImage: () -> Unit, pickPdf: () -> Unit) {
+fun AttachmentsPanel(state: AttachmentsState, actions: AttachmentsActions, canAdd: Boolean, pickImage: () -> Unit, pickPdf: () -> Unit,
+    takePhoto: (() -> Unit)? = null, text: FilesText = postText) {
     val idle = !state.busy
-    Text(stringResource(R.string.attachments_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-    Text(stringResource(R.string.attachments_help), style = MaterialTheme.typography.bodySmall)
-    Text(stringResource(R.string.attachments_removed_with_post), style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(text.title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(text.help), style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(text.removal), style = MaterialTheme.typography.bodySmall)
     state.notice?.let { Announced(it, "attachments.notice") }
     state.shown?.let {
         OpenedFile(it, idle, actions)
@@ -74,13 +106,18 @@ fun AttachmentsPanel(state: AttachmentsState, actions: AttachmentsActions, canAd
     OutlinedButton(onClick = actions::reload, enabled = idle, modifier = Modifier.testTag("attachments.refresh")) {
         Text(stringResource(R.string.attachments_refresh))
     }
-    state.list?.let { FileList(it, idle, actions) }
+    state.list?.let { FileList(it, text, idle, actions) }
 
     state.upload?.let { PendingUpload(it, idle, actions) }
     if (state.checking) Announced(R.string.attachments_checking, "attachments.checking")
     // Until the list has loaded, nobody can say whether there is room for another file.
     if (canAdd && state.list != null && state.upload == null && !state.checking) {
         if (state.full) Text(stringResource(R.string.attachments_full), Modifier.testTag("attachments.full")) else {
+            takePhoto?.let {
+                OutlinedButton(onClick = it, enabled = idle, modifier = Modifier.testTag("attachments.takePhoto")) {
+                    Text(stringResource(R.string.attachments_take_photo))
+                }
+            }
             OutlinedButton(onClick = pickImage, enabled = idle, modifier = Modifier.testTag("attachments.pickImage")) {
                 Text(stringResource(R.string.attachments_choose_image))
             }
@@ -129,9 +166,9 @@ private fun PendingUpload(upload: Upload, idle: Boolean, actions: AttachmentsAct
 }
 
 @Composable
-private fun FileList(files: List<Attachment>, idle: Boolean, actions: AttachmentsActions) {
+private fun FileList(files: List<Attachment>, text: FilesText, idle: Boolean, actions: AttachmentsActions) {
     var deleting by remember { mutableStateOf<Attachment?>(null) }
-    if (files.isEmpty()) Text(stringResource(R.string.attachments_empty), Modifier.testTag("attachments.empty"))
+    if (files.isEmpty()) Text(stringResource(text.empty), Modifier.testTag("attachments.empty"))
     files.forEach { file ->
         OutlinedCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -153,7 +190,7 @@ private fun FileList(files: List<Attachment>, idle: Boolean, actions: Attachment
     deleting?.let { file ->
         AlertDialog(onDismissRequest = { deleting = null },
             title = { Text(stringResource(R.string.attachments_delete_question)) },
-            text = { Column { Text(file.name); Text(stringResource(R.string.attachments_delete_explained)) } },
+            text = { Column { Text(file.name); Text(stringResource(text.deletion)) } },
             confirmButton = {
                 TextButton(onClick = { deleting = null; actions.delete(file) }, modifier = Modifier.testTag("attachments.delete.confirm")) {
                     Text(stringResource(R.string.attachments_delete_confirm))

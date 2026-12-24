@@ -1,0 +1,28 @@
+{
+  "application": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "applicantDid": "did:plc:fictionalsteward",
+    "subjectType": "volunteer",
+    "organizationId": null,
+    "subjectRef": "did:plc:fictionalsteward",
+    "status": "pending",
+    "submittedAt": "2026-12-01T12:00:00.000Z",
+    "decidedAt": null,
+    "expiresAt": null,
+    "revokedAt": null,
+    "updatedAt": "2026-12-01T12:00:00.000Z"
+  },
+  "evidence": [
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "applicationId": "00000000-0000-4000-8000-000000000001",
+      "kind": "identity",
+      "label": "Fictional membership card",
+      "issuer": null,
+      "issuedAt": null,
+      "attachmentId": null,
+      "privateNotes": null,
+      "createdAt": "2026-12-01T12:00:00.000Z"
+    }
+  ]
+}

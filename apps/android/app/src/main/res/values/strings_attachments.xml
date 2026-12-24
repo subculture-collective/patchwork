@@ -7,6 +7,8 @@
     <string name="attachments_choose_image">Choose an image</string>
     <string name="attachments_choose_pdf">Choose a PDF</string>
     <string name="attachments_no_picker">This phone has no app for choosing a file.</string>
+    <string name="attachments_take_photo">Take a photo</string>
+    <string name="attachments_no_camera">This phone has no camera app that can take a photo for Patchwork.</string>
     <string name="attachments_checking">Reading the file…</string>
     <string name="attachments_full">This post has five files. Delete one to add another.</string>
     <string name="attachments_not_sent">Not sent yet.</string>

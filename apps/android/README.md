@@ -172,7 +172,7 @@ screens can use it for theirs.
   and the number of files are checked before anything is sent. The server checks
   the first two again.
 - The upload streams from the picked file. An opened file is held in memory and
-  drawn there: images by `ImageDecoder`, PDF pages by `PdfRenderer`. Nothing is
+  drawn there: images by `ImageDecoder`, PDF pages by `PdfRenderer`. Neither is
   written to the phone, so there is nothing to clean up after a crash. No other
   app gets the file or its address, and the window is protected from screenshots.
 - Every opening asks the server for new access. The session goes only to the
@@ -182,6 +182,36 @@ screens can use it for theirs.
 - As on the web, the original file name goes to the server and image metadata is
   not removed on the phone. The server removes image metadata; it keeps a PDF as
   it is.
+
+Verification also takes photos with the phone's camera app, which needs a file to
+write to. `PhotoInbox` gives it one randomly named file in the app's no-backup folder
+through `PhotoProvider`. That provider is not exported, and the camera app gets
+access to that one address only. When the camera returns, the app withdraws the
+access, reads the photo into memory and deletes the file. It also deletes the folder
+after a cancelled photo, at sign-out and each time the app's process starts, so a
+photo left by a crash is gone at the next start. The app asks for no camera
+permission. A camera app may still keep a copy of its own, which this app cannot
+prevent.
+
+## Verification
+
+`verification/` applies for verification of the member, an organization or a listing.
+It shows status and expiry, takes appeals, and asks for an exact address to be made
+public. Reviewing other people's applications is not part of it.
+
+- Evidence uses `attachments/` with the purpose `verification-evidence`. Only files
+  the server has accepted can be chosen for an application.
+- Status, expiry and reasons are shown as the server sends them. A status or kind
+  this version does not know is shown as unknown. The server gives reasons for
+  appeals and address requests, but not for a decision on an application.
+- The server has no renewal for members. "Apply again to renew" starts a new
+  application for the same subject.
+- An exact address is held in memory only. It goes when it has been sent, when the
+  screen is left (turning the phone does not count), at sign-out and when access is
+  refused. The keyboard is told not to learn it, and the window is protected from
+  screenshots.
+- After a lost answer, a retry reuses the same idempotency key. Every change reloads
+  the list from the server.
 
 ## Listing corrections
 

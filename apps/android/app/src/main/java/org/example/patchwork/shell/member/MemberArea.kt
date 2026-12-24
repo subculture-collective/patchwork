@@ -82,6 +82,7 @@ val memberScreens: List<MemberScreen> = listOf(
     // Listing corrections
     org.example.patchwork.shell.corrections.correctionsScreen,
     // Verification
+    org.example.patchwork.shell.verification.verificationScreen,
     // Giving
     // Notifications
     // Preferences
