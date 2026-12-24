@@ -1,0 +1,285 @@
+{
+    "total": 1,
+    "page": 1,
+    "pageSize": 20,
+    "hasNextPage": false,
+    "results": [
+        {
+            "uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+            "authorDid": "did:plc:patchwork-public-catalog",
+            "cid": "fixture-cid",
+            "createdAt": "2026-11-16T12:00:00.000Z",
+            "updatedAt": "2026-11-16T12:00:00.000Z",
+            "recordOrigin": "sourced-public",
+            "name": "Fictional Community Kitchen",
+            "category": "food-bank",
+            "serviceArea": "Cook County, Illinois",
+            "status": "unverified",
+            "contact": {
+                "url": "https://resources.example.test/info",
+                "phone": "+1-202-555-0100"
+            },
+            "openHours": "Call the public number for hours.",
+            "eligibilityNotes": "Fictional listing for native tests.",
+            "operationalStatus": "unknown",
+            "serviceProfile": {
+                "version": 1,
+                "organizationName": "Fictional Community Kitchen",
+                "services": [
+                    {
+                        "id": "pantry",
+                        "name": "Fictional pantry",
+                        "delivery": {
+                            "value": "hybrid",
+                            "evidence": {
+                                "sourceUrl": "https://resources.example.test/source",
+                                "sourceName": "Fictional source",
+                                "confirmedAt": "2026-11-10T00:00:00.000Z",
+                                "expiresAt": "2026-12-10T00:00:00.000Z",
+                                "reviewStatus": "reviewed"
+                            }
+                        },
+                        "serviceArea": {
+                            "value": "Cook County, Illinois",
+                            "evidence": {
+                                "sourceUrl": "https://resources.example.test/source",
+                                "sourceName": "Fictional source",
+                                "confirmedAt": "2026-11-10T00:00:00.000Z",
+                                "expiresAt": "2026-12-10T00:00:00.000Z",
+                                "reviewStatus": "reviewed"
+                            }
+                        },
+                        "eligibilityNotes": {
+                            "value": "Bring a fictional card.",
+                            "evidence": {
+                                "sourceUrl": "https://resources.example.test/source",
+                                "sourceName": "Fictional source",
+                                "confirmedAt": "2026-05-01T00:00:00.000Z",
+                                "expiresAt": "2026-06-01T00:00:00.000Z",
+                                "reviewStatus": "reviewed"
+                            }
+                        },
+                        "cost": {
+                            "value": "Free",
+                            "evidence": {
+                                "sourceUrl": "https://resources.example.test/source",
+                                "sourceName": "Fictional source",
+                                "confirmedAt": "2026-11-10T00:00:00.000Z",
+                                "expiresAt": "2026-12-10T00:00:00.000Z",
+                                "reviewStatus": "reviewed"
+                            }
+                        },
+                        "languages": {
+                            "value": [
+                                "English",
+                                "Spanish"
+                            ],
+                            "evidence": {
+                                "sourceUrl": "https://resources.example.test/source",
+                                "sourceName": "Fictional source",
+                                "confirmedAt": "2026-11-10T00:00:00.000Z",
+                                "expiresAt": "2026-12-10T00:00:00.000Z",
+                                "reviewStatus": "reviewed"
+                            }
+                        },
+                        "accessibility": {
+                            "value": [
+                                "Step-free entrance",
+                                "Seating, indoors"
+                            ],
+                            "evidence": {
+                                "sourceUrl": "https://resources.example.test/source",
+                                "sourceName": "Fictional source",
+                                "confirmedAt": "2026-11-10T00:00:00.000Z",
+                                "expiresAt": "2026-12-10T00:00:00.000Z",
+                                "reviewStatus": "reviewed"
+                            }
+                        },
+                        "documents": {
+                            "value": [
+                                "Fictional card"
+                            ],
+                            "evidence": {
+                                "sourceUrl": "https://resources.example.test/source",
+                                "sourceName": "Fictional source",
+                                "confirmedAt": "2026-11-10T00:00:00.000Z",
+                                "expiresAt": "2026-12-10T00:00:00.000Z",
+                                "reviewStatus": "reviewed"
+                            }
+                        },
+                        "appointment": {
+                            "value": "recommended",
+                            "evidence": {
+                                "sourceUrl": "https://resources.example.test/source",
+                                "sourceName": "Fictional source",
+                                "confirmedAt": "2026-11-10T00:00:00.000Z",
+                                "expiresAt": "2026-12-10T00:00:00.000Z",
+                                "reviewStatus": "reviewed"
+                            }
+                        },
+                        "applicationUrl": {
+                            "value": "https://resources.example.test/apply",
+                            "evidence": {
+                                "sourceUrl": "https://resources.example.test/source",
+                                "sourceName": "Fictional source",
+                                "confirmedAt": "2026-11-10T00:00:00.000Z",
+                                "expiresAt": "2026-12-10T00:00:00.000Z",
+                                "reviewStatus": "reviewed"
+                            }
+                        },
+                        "hours": {
+                            "value": {
+                                "timezone": "America/Chicago",
+                                "weekly": [
+                                    {
+                                        "day": 1,
+                                        "start": 540,
+                                        "end": 1020
+                                    },
+                                    {
+                                        "day": 4,
+                                        "start": 1320,
+                                        "end": 120
+                                    },
+                                    {
+                                        "day": 6,
+                                        "start": 720,
+                                        "end": 1440
+                                    }
+                                ],
+                                "exceptions": [
+                                    {
+                                        "date": "2026-11-23",
+                                        "intervals": []
+                                    },
+                                    {
+                                        "date": "2026-11-27",
+                                        "intervals": [
+                                            {
+                                                "start": 600,
+                                                "end": 720
+                                            },
+                                            {
+                                                "start": 780,
+                                                "end": 840
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "evidence": {
+                                "sourceUrl": "https://resources.example.test/source",
+                                "sourceName": "Fictional source",
+                                "confirmedAt": "2026-11-10T00:00:00.000Z",
+                                "expiresAt": "2026-12-10T00:00:00.000Z",
+                                "reviewStatus": "reviewed"
+                            }
+                        },
+                        "eligibility": [
+                            {
+                                "question": "ageYears",
+                                "operator": "at-least",
+                                "value": 18,
+                                "description": "Age 18 or older",
+                                "evidence": {
+                                    "sourceUrl": "https://resources.example.test/source",
+                                    "sourceName": "Fictional source",
+                                    "confirmedAt": "2026-11-10T00:00:00.000Z",
+                                    "expiresAt": "2026-12-10T00:00:00.000Z",
+                                    "reviewStatus": "reviewed"
+                                }
+                            },
+                            {
+                                "question": "householdSize",
+                                "operator": "at-most",
+                                "value": 6,
+                                "description": "Households of up to six",
+                                "evidence": {
+                                    "sourceUrl": "https://resources.example.test/source",
+                                    "sourceName": "Fictional source",
+                                    "confirmedAt": "2026-11-10T00:00:00.000Z",
+                                    "expiresAt": "2026-12-10T00:00:00.000Z",
+                                    "reviewStatus": "reviewed"
+                                }
+                            },
+                            {
+                                "question": "annualIncome",
+                                "operator": "at-most",
+                                "value": 30000.5,
+                                "description": "Income limit",
+                                "evidence": {
+                                    "sourceUrl": "https://resources.example.test/source",
+                                    "sourceName": "Fictional source",
+                                    "confirmedAt": "2026-11-10T00:00:00.000Z",
+                                    "expiresAt": "2026-12-10T00:00:00.000Z",
+                                    "reviewStatus": "reviewed"
+                                }
+                            },
+                            {
+                                "question": "state",
+                                "operator": "equals",
+                                "value": "IL",
+                                "description": "Lives in Illinois",
+                                "evidence": {
+                                    "sourceUrl": "https://resources.example.test/source",
+                                    "sourceName": "Fictional source",
+                                    "confirmedAt": "2026-11-10T00:00:00.000Z",
+                                    "expiresAt": "2026-12-10T00:00:00.000Z",
+                                    "reviewStatus": "reviewed"
+                                }
+                            },
+                            {
+                                "question": "veteran",
+                                "operator": "equals",
+                                "value": true,
+                                "description": "Veterans only on Fridays",
+                                "evidence": {
+                                    "sourceUrl": "https://resources.example.test/source",
+                                    "sourceName": "Fictional source",
+                                    "confirmedAt": "2026-05-01T00:00:00.000Z",
+                                    "expiresAt": "2026-06-01T00:00:00.000Z",
+                                    "reviewStatus": "reviewed"
+                                }
+                            },
+                            {
+                                "question": "pregnantOrPostpartum",
+                                "operator": "equals",
+                                "value": false,
+                                "description": "Not for the postpartum programme",
+                                "evidence": {
+                                    "sourceUrl": "https://resources.example.test/source",
+                                    "sourceName": "Fictional source",
+                                    "confirmedAt": "2026-11-10T00:00:00.000Z",
+                                    "expiresAt": "2026-12-10T00:00:00.000Z",
+                                    "reviewStatus": "pending"
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "hot-meals",
+                        "name": "Fictional hot meals",
+                        "cost": {
+                            "value": "Free",
+                            "evidence": {
+                                "sourceUrl": "https://resources.example.test/source",
+                                "sourceName": "Fictional source",
+                                "confirmedAt": "2026-05-01T00:00:00.000Z",
+                                "expiresAt": "2026-06-01T00:00:00.000Z",
+                                "reviewStatus": "reviewed"
+                            }
+                        },
+                        "eligibility": []
+                    }
+                ]
+            },
+            "serviceProfileRevision": 3
+        }
+    ],
+    "projectionFreshness": {
+        "latestCursor": null,
+        "projectedAt": "2026-11-16T12:00:00.000Z",
+        "observedAt": null,
+        "lagSeconds": null
+    }
+}

@@ -224,4 +224,51 @@ describe('native claim and stewardship HTTP contracts', () => {
         await pool.query('DELETE FROM indexer_directory_resource_projections WHERE uri = $1', [listing.uri]);
         await refusedEdit('editGone', 'owner');
     });
+
+    it('saves the service details an app edits, and refuses stale or unknown ones', async () => {
+        const full = fixture('listing-detail-full-services').results[0];
+        const request = fixture('listing-edit-services-request');
+        const put = (body: unknown, key?: string) => call('owner', '/organizations/public-resource', 'PUT', body, key);
+        const refusedEdit = async (name: string, body: unknown) => {
+            const { status, body: answer } = await put(body);
+            expect({ status, code: answer.error?.code }, name).toEqual(editRefusals[name]);
+        };
+        const published = async () => ((await new PostgresProjectionQueryService(pool).queryResource(
+            new URLSearchParams({ uri: listing.uri }))).body as any).results[0];
+        await pool.query(`INSERT INTO indexer_directory_resource_projections (uri, collection, cid, revision,
+            author_did_hash, name, service_area, category, verification_status, contact, open_hours,
+            eligibility_notes, searchable_text, operational_status, record_created_at, record_updated_at,
+            record_origin, source_cursor, source_event_id)
+            VALUES ($1,'app.patchwork.directory.resource','bafy','1',$2,$3,$4,$5,'unverified',$6,$7,$8,$3,'unknown',
+            $9,$9,'sourced-public',1,$1)`,
+        [full.uri, createHash('sha256').update(full.authorDid).digest('hex'), full.name, full.serviceArea,
+            full.category, JSON.stringify(full.contact), full.openHours, full.eligibilityNotes, full.updatedAt]);
+        await pool.query('INSERT INTO resource_service_profiles(resource_uri, revision, profile) VALUES ($1,$2,$3)',
+            [full.uri, full.serviceProfileRevision, JSON.stringify(full.serviceProfile)]);
+        await pool.query(`UPDATE public_resource_listings SET claimed_by_organization_id = $2 WHERE resource_uri = $1`,
+            [full.uri, library.id]);
+        await pool.query(`INSERT INTO verification_applications (application_id, applicant_did, subject_type,
+            organization_id, subject_ref, status, submitted_at, expires_at, updated_at)
+            VALUES ($1,$2,'organization',$3::uuid,$3::uuid::text,'approved',NOW(),NOW()+INTERVAL '1 year',NOW())`,
+        [randomUUID(), did('owner'), library.id]);
+        // What the app reads is what it was built from.
+        expect((await published()).serviceProfile).toEqual(full.serviceProfile);
+
+        await refusedEdit('editServicesChanged', { ...request, serviceProfileRevision: 2 });
+        await refusedEdit('editBadReconfirmation', { ...request, reconfirmServiceIds: ['fictional-removed'] });
+        expect((await published()).serviceProfile).toEqual(full.serviceProfile);
+
+        const before = Date.now();
+        expect(await put(request)).toEqual({ status: 200, body: fixture('listing-edit-saved') });
+        const after = await published();
+        expect(after.serviceProfileRevision).toBe(full.serviceProfileRevision + 1);
+        const saved: string = after.serviceProfile.services[0].cost.evidence.confirmedAt;
+        expect(Date.parse(saved)).toBeGreaterThanOrEqual(before);
+        const expires = new Date(Date.parse(saved) + 30 * 86_400_000).toISOString();
+        expect(after.serviceProfile).toEqual(JSON.parse(JSON.stringify(fixture('listing-edit-services-published'))
+            .replaceAll('"NOW+30d"', `"${expires}"`).replaceAll('"NOW"', `"${saved}"`)));
+
+        // The same form again: the listing has moved on.
+        await refusedEdit('editServicesListingChanged', request);
+    });
 });

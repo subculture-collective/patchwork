@@ -66,7 +66,7 @@ fun ListingEditorPanel(state: ListingEditorState, actions: ListingEditorActions,
         if (state.original != null) {
             ListingField.entries.forEach { Field(it, state.draft[it].orEmpty(), !state.busy, actions) }
             Text(stringResource(R.string.listing_editor_address), Modifier.testTag("listingEditor.address"))
-            // #490 adds the service details here.
+            ServiceEditor(state, state.original, actions)
             if (state.conflict) Conflict(state, state.original, actions)
         }
         // Next to the buttons, where the person is looking when a save is answered.
@@ -132,8 +132,9 @@ private fun Conflict(state: ListingEditorState, original: ListingVersion, action
             }
             return@Column
         }
-        if (published.details == original.details) Text(stringResource(R.string.listing_editor_conflict_other),
-            Modifier.testTag("listingEditor.unchanged"))
+        if (published.details == original.details && published.services == original.services) {
+            Text(stringResource(R.string.listing_editor_conflict_other), Modifier.testTag("listingEditor.unchanged"))
+        }
         val nothing = stringResource(R.string.listing_editor_nothing)
         ListingField.entries.filter { state.draft[it] != published.details[it] }.forEach { field ->
             Column(Modifier.testTag("listingEditor.differs.${field.name.lowercase()}")) {
@@ -143,8 +144,9 @@ private fun Conflict(state: ListingEditorState, original: ListingVersion, action
                 Text(stringResource(R.string.listing_editor_on_form, state.draft[field].orEmpty().ifEmpty { nothing }))
             }
         }
+        ServiceConflict(state, original, published, actions)
         Text(stringResource(R.string.listing_editor_keep_help))
-        Button(onClick = actions::keepChanges, enabled = idle,
+        Button(onClick = actions::keepChanges, enabled = state.canKeep,
             modifier = Modifier.fillMaxWidth().testTag("listingEditor.keep")) {
             Text(stringResource(R.string.listing_editor_keep))
         }
