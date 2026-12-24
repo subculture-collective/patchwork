@@ -1,11 +1,17 @@
 <resources>
     <string name="chat_open">Abrir mensajes</string>
+    <string name="chat_open_room">Abrir mensajes de %1$s</string>
+    <string name="chat_open_application">Abrir conversación privada con %1$s</string>
     <string name="chat_messages">Mensajes</string>
     <string name="chat_with">Mensajes con %1$s</string>
     <string name="chat_trust">Los mensajes se conservan hasta 365 días. Las notificaciones y vistas previas omiten el texto. No compartas contraseñas, datos financieros ni ubicaciones personales exactas.</string>
+    <string name="chat_room">Sala de grupo</string>
+    <string name="chat_room_readers">Todas las personas de este grupo pueden leer estos mensajes, también quienes se unan más adelante.</string>
+    <string name="chat_application">Presentación privada al grupo</string>
+    <string name="chat_application_trust">Los mensajes se conservan hasta 90 días. Las notificaciones y vistas previas omiten el texto. No compartas contraseñas, datos financieros ni ubicaciones personales exactas.</string>
     <string name="chat_readable">El servidor de Patchwork puede leer estos mensajes. No tienen cifrado de extremo a extremo.</string>
     <string name="chat_loading">Cargando mensajes…</string>
-    <string name="chat_unavailable">Esta conversación no está disponible para ti. Puede que el acuerdo haya terminado o que el acceso haya cambiado.</string>
+    <string name="chat_unavailable">Esta conversación no está disponible para ti. Puede que haya terminado o que tu acceso haya cambiado.</string>
     <string name="chat_stale">Patchwork no pudo comprobar si hay mensajes nuevos. Lo que ves puede no estar al día.</string>
     <string name="chat_older">Cargar mensajes anteriores</string>
     <string name="chat_older_failed">No se pudieron cargar los mensajes anteriores. Inténtalo de nuevo.</string>
@@ -18,12 +24,13 @@
     <string name="chat_you">Tú</string>
     <string name="chat_someone">Alguien</string>
     <string name="chat_read">Leído</string>
+    <string name="chat_read_all">Leído por todas las personas</string>
     <string name="chat_delivered">Entregado</string>
     <string name="chat_message_removed">Este mensaje se eliminó.</string>
     <string name="chat_remove">Eliminar</string>
     <string name="chat_remove_for">Eliminar tu mensaje del %1$s</string>
     <string name="chat_remove_question">¿Eliminar este mensaje?</string>
-    <string name="chat_remove_explained">Su texto se eliminará permanentemente para las dos partes. Puedes hacerlo durante las 24 horas siguientes al envío.</string>
+    <string name="chat_remove_explained">Su texto se eliminará permanentemente para todas las personas de esta conversación. Puedes hacerlo durante las 24 horas siguientes al envío.</string>
     <string name="chat_removed">Mensaje eliminado.</string>
     <string name="chat_report">Reportar</string>
     <string name="chat_report_for">Reportar el mensaje de %1$s, %2$s</string>

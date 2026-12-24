@@ -457,6 +457,37 @@ App rules:
 `mobile-member-contracts.test.ts` binds them to the real handler and service over
 SQL doubles.
 
+## Chat in group rooms and about join requests (#283)
+
+The requests are the same as above, with these differences. The member is
+`did:plc:alice`. The group, room and request are the ones in `group-mine` and
+`group-join-requests`.
+
+| Fixture | Use |
+| --- | --- |
+| `chat-room-opened` | `POST /chat/conversations` with `{"kind":"group","roomId":…}` |
+| `chat-group-conversations` | `GET /chat/conversations`: a room and the member's own request to join |
+| `chat-room-messages` | `GET /chat/messages`: authors who closed their account, left, and are still there |
+| `chat-group-refusals` | Status and code for each way access to a room or a request's conversation ends |
+
+App rules:
+
+- The server makes the conversation about a request together with the request. Open
+  it with the `conversationId` from `GET /groups/join-requests`, which is null once
+  the request is decided or has expired.
+- For a conversation about a request, the server answers `GROUP_NOT_FOUND` to
+  everyone who is not the applicant, the owner or a moderator. It means the same as
+  the `CHAT_` codes: clear the messages and the unsent text. Show the same sentence
+  for all of these codes, because this one tells an ordinary member that there is a
+  request.
+- `authorDid` is null when that person closed their account.
+- A room keeps its messages for people who join later. Tell members so.
+- An inbox item of the type `chat` has the conversation's kind in `metadata.kind`.
+  Do not open a kind you do not know.
+
+`group-chat-wire-contracts.postgres.test.ts` binds them to the real handler and
+service over PostgreSQL. It makes every refusal happen.
+
 ## Account export and closure (#303)
 
 `account-export` is the `GET /account/export` answer, `account-closed` the answer

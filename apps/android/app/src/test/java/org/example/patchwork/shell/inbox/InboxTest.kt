@@ -104,11 +104,12 @@ class InboxTest {
             data.place(Entry("id", "future", "", "", url, post, offer, "", false))
         assertEquals(Place.Groups, place("/groups"))
         assertEquals(Place.Organizations, place("/organizations"))
-        // The server says what kind of conversation it is. The app has no group conversations yet.
+        // The server says what kind of conversation it is.
         fun chat(kind: String?, url: String = "/chat?conversation=fictional") =
             data.place(Entry("id", "chat", "", "", url, null, null, "", false, kind))
-        assertEquals(Place.Chat(ChatTarget.Conversation("fictional")), chat("direct"))
-        for (kind in listOf("group", "join-request", "future", null)) assertEquals(Place.Website, chat(kind))
+        for (kind in listOf("direct", "group", "join-request"))
+            assertEquals(Place.Chat(ChatTarget.Conversation("fictional")), chat(kind))
+        for (kind in listOf("future", null)) assertEquals(Place.Website, chat(kind))
         assertEquals(Place.Website, chat("direct", "/chat"))
         assertEquals(Place.Website, place("/verification"))
         assertEquals(Place.Arrangement(connectionId), place("/scheduling?connection=$connectionId"))
