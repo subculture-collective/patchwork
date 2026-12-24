@@ -1,7 +1,8 @@
 # Patchwork native mobile first-release plan
 
 Date: 2026-11-15. Status: planning complete for the interviewed product scope;
-technical feasibility and device qualification remain unverified.
+technical feasibility and device qualification remain unverified. Updated on
+2026-12-23 with [full parity with the web app](#full-parity-with-the-web-app).
 
 GitHub delivery tracking: [native-app roadmap #210](https://github.com/subculture-collective/patchwork/issues/210).
 The roadmap expands the units below into separate platform/feature PR issues
@@ -48,13 +49,13 @@ translation pass deferred until the screens are finished.
 | Offline | Bounded public discovery cache and account-scoped local request/offer drafts; no pending shared-state mutations |
 | Localization | Externalized interface copy, native plurals/formatting, translator handoff, language selection/fallback and checks for translation completeness; start with the existing English/Spanish product baseline |
 
-Donations, organization/resource stewardship and verification administration,
-platform moderation administration, offline map packs, queued offline writes,
-background location tracking, in-app travel itineraries, OS calendar integration,
-widgets and watches are
-outside this first release. Public organization/resource information stays in
-scope. Unsupported administrative actions may open a clearly labeled web
-destination; core member flows must work natively.
+Offline map packs, queued offline writes, background location tracking, OS
+calendar integration, widgets and watches are outside this plan. Donations,
+organization, stewardship and verification tasks, moderation, the travel
+planner and saved items are outside the first private beta and follow it as
+[full parity with the web app](#full-parity-with-the-web-app). Until then,
+those actions may open a clearly labeled web page; core member flows must work
+natively.
 
 The following are recommended defaults rather than additional owner decisions:
 phone-first layouts; English and Spanish; light/dark appearance; accessible
@@ -62,6 +63,48 @@ larger text and screen-reader support; foreground-only live exact exchange.
 Do not claim dedicated iPad/tablet support until separately tested. Resolve
 minimum OS versions against available test hardware and the map/WebRTC
 dependencies in F01; prefer broad reach over optional new OS features.
+
+## Full parity with the web app
+
+On 2026-12-23 the owner asked for both apps to match the web app in full. The
+first private beta keeps the scope above and does not wait for the rest. Store
+packages do wait: [#499](https://github.com/subculture-collective/patchwork/issues/499)
+and [#500](https://github.com/subculture-collective/patchwork/issues/500) check
+each app against the web first.
+
+Parity means that anything a person can do on a Patchwork web page they can
+also do in both apps, with native screens. The
+[parity register](../../product/native-parity.md) lists every web page and API
+path with its status in each app. A test fails when a new page or path is
+missing from it, because the web app gained several features in the five weeks
+after this plan was written and nothing showed that the apps lacked them.
+
+| Epic | Adds to both apps |
+| --- | --- |
+| [H, #457](https://github.com/subculture-collective/patchwork/issues/457) | Current search filters and location search, full listings with service details, crisis lines and nearby help on the first screen, saved items and alerts, listing corrections, travel planner |
+| [I, #458](https://github.com/subculture-collective/patchwork/issues/458) | Organizations and members, listing claims and reconfirmation, listing and service editors, verification applications and evidence |
+| [J, #459](https://github.com/subculture-collective/patchwork/issues/459) | Ways to give, gift history, recognition and organization donation setup |
+| [K, #460](https://github.com/subculture-collective/patchwork/issues/460) | Safety queue, reviews, source changes and admin tools |
+
+Suggested helpers, starting a request from a listing, linking a request to a
+group room, notification email and opening public links were small enough to go
+into existing issues.
+
+Three things stay on the web:
+
+- **Payment.** The apps open Patchwork in the phone's browser. Patchwork is not
+  a registered charity, and on 2026-12-23 Apple's guideline 3.2.2(iv) allowed
+  such apps to collect gifts only outside the app. Google's wording for
+  non-charities was unclear. [#461](https://github.com/subculture-collective/patchwork/issues/461)
+  settles this with the owner before any screen is built.
+- **The page where a provider confirms a listing.** Providers open it once from
+  a link and have no account.
+- **Paths that only servers and crawlers use.**
+
+Epic K comes last and can be dropped. It serves only moderators and admins,
+who can use the web console in a phone browser. The API needs no new sign-in
+work for Epics H to K: its handlers already accept native sessions and decide
+who may do what.
 
 ## Experience and navigation
 
@@ -370,8 +413,9 @@ Assess Apple's login-services guideline against Patchwork's AT identity model
 and managed signup, and document the reasoning for review. Do not presume
 either automatic exemption or mandatory Sign in with Apple. Review current
 UGC/report/block and moderation requirements and any selected SDK disclosures.
-Donations remain outside the first release; adding them later needs its own
-store/payment assessment.
+Donations remain outside the first private beta.
+[#461](https://github.com/subculture-collective/patchwork/issues/461) assesses
+the store rules for them before Epic J.
 
 ## Remaining implementation prerequisites
 

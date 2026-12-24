@@ -3,6 +3,23 @@
 Date: 2026-11-15. Addresses [#244](https://github.com/subculture-collective/patchwork/issues/244)
 in [roadmap #210](https://github.com/subculture-collective/patchwork/issues/210).
 
+## Update, 2026-12-23
+
+- iOS simulators can be used now. An agent running in the Mac workstation's own
+  T3 environment lists booted iOS 27.2 simulators through the shared device
+  tools. The development host still lists only Android emulators, so iOS
+  interface checks must run from the Mac workstation. Opening one also needs
+  `agent-device` 0.22.0 there; 0.21.41 was the newest installed. No simulator
+  was opened in this check.
+- The Mac workstation has about 6.4 GiB free. Make room before building there.
+- Its signing identity belongs to a free personal team. That is enough to try a
+  build on one's own phone, but push notifications, associated domains and
+  TestFlight need the paid Apple Developer Program.
+- Run Android emulators with a memory limit. One set to 3 GB for the guest grew
+  past 6 GB within an hour of interface tests on the development host.
+
+The rest of this page records the state on 2026-11-15.
+
 ## Host choice
 
 The owner confirmed that the Mac workstation is their only Mac and Android can run on any

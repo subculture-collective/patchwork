@@ -1,7 +1,7 @@
 # ADR-0005: Separate native iOS and Android applications
 
-- Status: Accepted architecture direction; implementation not started
-- Date: 2026-11-15
+- Status: Accepted; first Android and iOS foundations merged, nothing released
+- Date: 2026-11-15; decision 4 amended 2026-12-23
 - Decision source: product-owner interview in this workspace
 - Supersedes: [ADR-0002](0002-mobile-architecture.md)
 - Delivery plan: [Native mobile first release](../../superpowers/plans/2026-11-15-native-mobile-apps.md)
@@ -33,7 +33,11 @@ input to review, not a client implementation to translate mechanically.
    design in the first integration milestone.
 4. Deliver member discovery, requests/offers, profiles, safety, notifications,
    inbox/outcomes, scheduling, groups, group chat and live exact-location
-   exchange. Organization administration remains on the web initially.
+   exchange. Organization administration remains on the web for the first
+   private beta. Amended 2026-12-23: the owner asked for full parity, so both
+   apps later add organization, giving and moderation tasks. Payment itself
+   opens in the browser. The [parity register](../../product/native-parity.md)
+   records what each app still lacks, and store releases wait for it.
 5. Offline support covers recently loaded public discovery and local
    request/offer drafts. Sending, accepting, chat and every shared-state
    mutation require a connection. There is no automatic offline outbox.
