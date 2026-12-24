@@ -56,6 +56,13 @@ BEGIN;
 DELETE FROM patchwork_browser_sessions;
 DELETE FROM at_oauth_state;
 DELETE FROM at_oauth_sessions;
+-- A backup can hold a phone that has signed out since. Archives from before
+-- migration 0060 lack the table.
+DO $$ BEGIN
+    IF to_regclass('notification_installations') IS NOT NULL THEN
+        DELETE FROM notification_installations;
+    END IF;
+END $$;
 COMMIT;
 SQL
 

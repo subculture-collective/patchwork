@@ -1184,6 +1184,10 @@ export class DurableNotificationService {
                 AND verification_expires_at <= $1`,
             [now],
         );
+        await this.pool.query(
+            'DELETE FROM notification_installations WHERE expires_at <= $1',
+            [now],
+        );
         return result.rowCount ?? 0;
     }
 

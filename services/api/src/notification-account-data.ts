@@ -69,6 +69,21 @@ export async function exportNotificationData(client: PoolClient, did: string) {
          ORDER BY created_at, subscription_id`,
         [did],
     );
+    // Metadata only: the token and both hashes are delivery and sign-in secrets.
+    const installations = await client.query<{
+        id: string;
+        platform: string;
+        environment: string | null;
+        created_at: Date | string;
+        updated_at: Date | string;
+        expires_at: Date | string;
+    }>(
+        `SELECT id, platform, environment, created_at, updated_at, expires_at
+         FROM notification_installations
+         WHERE owner_did = $1
+         ORDER BY created_at, id`,
+        [did],
+    );
     return {
         inbox: coordinationInbox.rows.map(row => ({
             id: row.item_id,
@@ -121,6 +136,14 @@ export async function exportNotificationData(client: PoolClient, did: string) {
                 revokedAt: iso(row.revoked_at),
                 invalidReasonCode: row.invalid_reason_code,
             })),
+            installations: installations.rows.map(row => ({
+                id: row.id,
+                platform: row.platform,
+                environment: row.environment,
+                createdAt: iso(row.created_at),
+                updatedAt: iso(row.updated_at),
+                expiresAt: iso(row.expires_at),
+            })),
         },
     };
 }
@@ -146,6 +169,11 @@ export async function removeNotificationData(client: PoolClient, did: string) {
          WHERE owner_did = $1`,
         [did],
     );
+    const notificationInstallations = await client.query(
+        `DELETE FROM notification_installations
+         WHERE owner_did = $1`,
+        [did],
+    );
     return {
         coordinationInbox:
             coordinationInbox.rowCount ?? 0,
@@ -155,5 +183,7 @@ export async function removeNotificationData(client: PoolClient, did: string) {
             notificationEmailEndpoints.rowCount ?? 0,
         notificationPushSubscriptions:
             notificationPushSubscriptions.rowCount ?? 0,
+        notificationInstallations:
+            notificationInstallations.rowCount ?? 0,
     };
 }

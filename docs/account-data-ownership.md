@@ -37,6 +37,7 @@ This register describes AccountPrivacyService. “selected” covers selected fi
 | attachment_deletion_jobs | Attachments | excluded | Leave cleanup queue intact | retain | Object removal retries |
 | activity_inbox_items, notification_intents, notification_email_endpoints, notification_push_subscriptions | Notifications | selected | Remove recipient data | delete | Delivery ends |
 | api_job_health | Operations | excluded | No account references | retain | One timing and failure summary per scheduler |
+| notification_installations | Notifications | selected | Remove phones, tokens included | delete | Rows exist only while a phone is registered, 30 days at most without renewal |
 | notification_delivery_attempts | Notifications | excluded | Cascade with intent | delete | Internal retry history |
 | coordination_offers, coordination_connections, coordination_windows, coordination_outcome_feedback | Coordination | selected | Remove own offers and feedback with dependent rows | partial | Other participants own remaining records |
 | coordination_offer_events, coordination_window_events | Coordination | excluded | Cascade with parents or redact offer actor | partial | Shared scheduling history |
@@ -70,6 +71,13 @@ uses the account privacy transaction. It exports inbox items under
 `data.coordination.inbox` and notification history, email status and push
 subscription metadata under `data.notifications`. Push URLs, keys, token
 hashes and delivery attempts stay out of the export.
+
+`data.notifications.installations` lists each registered phone's row ID,
+platform, APNs environment and dates. The device token, the hash of the app's
+installation ID and the session hash stay out. Deleting the account's
+preferences also deletes its phones, so deactivation by an API version from
+before migration 0060 removes them too. Restoring a backup deletes all
+installations, because a backup can hold a phone that has signed out since.
 
 Deleting recipient intents cascades to queued attempts. Account privacy
 records completion in the same transaction. If that write fails, retry the
