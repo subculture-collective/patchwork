@@ -49,5 +49,7 @@ private struct RespondSheet: View {
                 }
             }
         }
+        // A suggested listing opens in this sheet, and only the sheet can put the editor over itself.
+        .listingEditorHost()
     }
 }
