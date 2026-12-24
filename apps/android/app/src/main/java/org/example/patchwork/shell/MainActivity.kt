@@ -54,6 +54,7 @@ import org.example.patchwork.shell.inbox.inboxScreen
 import org.example.patchwork.shell.links.Arrival
 import org.example.patchwork.shell.links.Arrivals
 import org.example.patchwork.shell.links.LinkTarget
+import org.example.patchwork.shell.links.NOTIFICATION_ID
 import org.example.patchwork.shell.member.LocalMemberLinks
 import org.example.patchwork.shell.member.MemberArea
 import org.example.patchwork.shell.member.MemberFailure
@@ -113,6 +114,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun take(intent: Intent, fresh: Boolean) {
+        // An ordinary start brings nothing.
+        if (intent.dataString == null && !intent.hasExtra(NOTIFICATION_ID)) return
         // Only the app's own address can finish a sign-in. A web link never reaches it.
         if (intent.scheme == BuildConfig.APPLICATION_ID + ".oauth") auth.callback(intent.dataString ?: return)
         else if (fresh) arrivals.take(this, intent, auth.member?.did) { pushInstallation(this).recipient() }
