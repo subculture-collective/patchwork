@@ -4,7 +4,7 @@ import Foundation
 struct PublicAPI {
     static let responseLimit = 512 * 1024
 
-    static let anonymous = session(.ephemeral)
+    static let anonymous = makeSession(.ephemeral)
 
     private let session: URLSession
 
@@ -13,7 +13,7 @@ struct PublicAPI {
     }
 
     /// A session that sends and keeps nothing of the person's. Tests give it a configuration that answers itself.
-    static func session(_ configuration: URLSessionConfiguration) -> URLSession {
+    static func makeSession(_ configuration: URLSessionConfiguration) -> URLSession {
         configuration.httpCookieStorage = nil
         configuration.httpShouldSetCookies = false
         configuration.urlCredentialStorage = nil

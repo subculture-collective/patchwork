@@ -26,7 +26,7 @@ private final class StubServer: URLProtocol {
     static func api() -> PublicAPI {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubServer.self]
-        return PublicAPI(session: PublicAPI.session(configuration))
+        return PublicAPI(session: PublicAPI.makeSession(configuration))
     }
 
     override class func canInit(with request: URLRequest) -> Bool { true }
@@ -47,7 +47,7 @@ private final class StubServer: URLProtocol {
         if answer.delay == 0 { return send() }
         // URLProtocol wants its client called on the thread that started it.
         let timer = Timer(timeInterval: answer.delay, repeats: false) { _ in send() }
-        CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .commonModes)
+        RunLoop.current.add(timer, forMode: .common)
     }
 }
 
@@ -189,7 +189,7 @@ final class DiscoveryTests: XCTestCase {
     // MARK: Requests
 
     func testPublicRequestsCarryNoSessionOrCookies() async throws {
-        let configuration = PublicAPI.session(.default).configuration
+        let configuration = PublicAPI.makeSession(.default).configuration
         XCTAssertNil(configuration.httpCookieStorage)
         XCTAssertFalse(configuration.httpShouldSetCookies)
         XCTAssertNil(configuration.urlCredentialStorage)

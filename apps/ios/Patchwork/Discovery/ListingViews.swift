@@ -34,8 +34,9 @@ struct ProvenanceLabels: View {
 struct ListingDetailView: View {
     let selection: ListingSelection
     let repository: DiscoveryRepository
-    @State private var profile: PublicListing?
-    @State private var failed = false
+    // Not private: that would make the memberwise initializer private too.
+    @State var profile: PublicListing?
+    @State var failed = false
 
     var body: some View {
         List {
@@ -69,8 +70,8 @@ struct ListingDetailView: View {
 struct LinkedResourceView: View {
     let link: LinkedResource
     let repository: DiscoveryRepository
-    @State private var listing: PublicListing?
-    @State private var failure: DiscoveryFailure?
+    @State var listing: PublicListing?
+    @State var failure: DiscoveryFailure?
 
     var body: some View {
         List {
