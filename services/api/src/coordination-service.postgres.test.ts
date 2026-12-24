@@ -500,6 +500,31 @@ describe('CoordinationService PostgreSQL boundary', () => {
         expect((await pool.query('SELECT helper_capacity,pickup_configured FROM request_workflows WHERE post_uri=$1',[requestUri])).rows[0]).toEqual({helper_capacity:2,pickup_configured:true});
     });
 
+    it.each([
+        ['helper', helperDid, requesterDid], ['requester', requesterDid, helperDid],
+    ])('takes a safety flag after a block, but not once closing the %s account removed the connection', async (_, leaver, stayer) => {
+        const service = new CoordinationService(pool);
+        const connectionId = await accept(service, await offerFor(service, helperDid));
+        await service.transitionConnection(helperDid, { connectionId, action: 'complete' }, pickupTime);
+        const flag = (actorDid: string) => service.submitFeedback(actorDid,
+            { connectionId, outcome: 'unsuccessful', rating: 1, comment: null, tags: ['safety-concern'] }, pickupTime);
+        const cases = async () => (await pool.query(`SELECT 1 FROM moderation_queue_items q
+            JOIN moderation_notification_events n USING (subject_uri)`)).rowCount;
+        await pool.query(`INSERT INTO user_blocks (command_id, blocker_did, subject_did, retention_until, created_at)
+            VALUES ('flag-block', $1, $2, NOW() + INTERVAL '30 days', NOW())`, [requesterDid, helperDid]);
+        // Blocked by the other person, then blocked by their own choice.
+        await expect(flag(helperDid)).resolves.toMatchObject({ safetyEscalated: true });
+        await expect(flag(requesterDid)).resolves.toMatchObject({ safetyEscalated: true });
+        expect(await cases()).toBe(2);
+
+        await pool.query('DELETE FROM coordination_outcome_feedback');
+        await new AccountPrivacyService(pool).deactivate(leaver, 'flag-deactivation', pickupTime);
+        // Closing an account removes its connections, so the person left behind has nothing to flag.
+        await expect(flag(stayer)).rejects.toMatchObject({ statusCode: 404, code: 'CONNECTION_NOT_FOUND' });
+        await expect(flag(leaver)).rejects.toMatchObject({ statusCode: 404, code: 'CONNECTION_NOT_FOUND' });
+        expect(await cases()).toBe(2);
+    });
+
     it('retains scheduling conflicts, account safety and database admission guards for pickups', async () => {
         const service=new CoordinationService(pool); const second=await extraHelper('scheduling');
         await service.updatePickup(requesterDid,{requestUri,action:'set-capacity',helperCapacity:2},pickupTime);

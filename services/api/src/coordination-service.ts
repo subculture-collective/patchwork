@@ -944,11 +944,19 @@ export class CoordinationService {
                     'Outcome feedback is available after a completed handoff.',
                 );
             }
-            await this.assertAccountsAndBlocks(
-                client,
-                connection.requester_did,
-                connection.helper_did,
+            // Not assertAccountsAndBlocks: a block, or the other person
+            // leaving, must not stop someone saying they felt unsafe.
+            const deactivated = await client.query(
+                'SELECT 1 FROM account_deactivations WHERE did_hash = $1',
+                [hash(actorDid)],
             );
+            if (deactivated.rowCount) {
+                throw new PublicHttpError(
+                    403,
+                    'ACCOUNT_DEACTIVATED',
+                    'This Patchwork account is deactivated.',
+                );
+            }
             await client.query(
                 `INSERT INTO coordination_outcome_feedback (
                     feedback_id, connection_id, request_uri, submitter_did,
