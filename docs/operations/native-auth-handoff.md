@@ -38,6 +38,25 @@ TLS termination remains the deployment's responsibility.
    `DELETE /auth/session` revokes access. Account deletion invalidates it through
    the same session repository and account lock used by browser sessions.
 
+### When the account provider does not answer
+
+This applies to browser and native sessions, in `/auth/refresh` and in every
+write that first restores the provider session (`AtAuthService`,
+`isTemporaryProviderError`).
+
+- **Temporary:** a timeout, a lost connection, `408`, `429` or `5xx` from the
+  provider or the DID directory. The request fails with `503 PDS_UNAVAILABLE`
+  and `retryable: true`. The Patchwork session stays and still ends at its
+  original time. Keep the token and offer "try again".
+- **Everything else** ends the Patchwork session: a rejected refresh token
+  (whatever status it comes with), another `4xx`, an answer that cannot be used,
+  a changed issuer, a host name that does not exist, a certificate failure, a
+  deactivated account and any error that is not recognized. These never answer
+  `PDS_UNAVAILABLE`.
+
+A kept session gives no provider access: writes fail until the provider answers.
+Expiry, sign-out and deactivation are checked before the provider is asked.
+
 Start/exchange accept no existing bearer or browser session credentials. A
 protected request carrying different cookie and bearer values is rejected by
 the existing authentication boundary. Browser writes still require origin and
