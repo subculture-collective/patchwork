@@ -179,7 +179,8 @@ class EvidenceReviewJourneyTest {
         await(hasTestTag("review.look") and isEnabled())
         node("review.close").performScrollTo().assertTextEquals(context.getString(R.string.evidence_back))
         choose("DELETE", "El archivo ficticio es de otra persona.")
-        node("review.question.effect").assertTextEquals(context.getString(R.string.evidence_delete_effect))
+        // A dialog is a window of its own. It has the activity's language, not the one set above.
+        node("review.question.effect").assertTextEquals(app.getString(R.string.evidence_delete_effect))
         node("review.question.confirm").assertIsDisplayed()
         node("review.question.cancel").assertIsDisplayed()
     }
