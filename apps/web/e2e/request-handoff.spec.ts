@@ -21,6 +21,33 @@ test('request context survives the sign-in link and anonymous visitors have no o
     await expect(page.getByRole('button', { name: /^Resolve:/ })).toHaveCount(0);
 });
 
+test('the owner of a hidden request is told, in the list and at its address, and can still manage it', async ({ page }) => {
+    await page.route('**/api/**', async route => {
+        const path = new URL(route.request().url()).pathname;
+        const respond = (body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+        if (path.endsWith('/auth/session')) return respond({ session: { did: 'did:plc:requester', expiresAt: '2099-01-01T00:00:00Z' } });
+        if (path.endsWith('/account/onboarding')) return respond({ policyVersion: '2026-07-28', requiredDocuments: [], consentRequired: false, acceptedAt: '2026-09-05T12:00:00Z' });
+        if (path.endsWith('/account/requests')) return respond({ page: 1, pageSize: 20, total: 1, hasNextPage: false, requests: [{
+            uri, title: 'Groceries this afternoon', status: 'open', sourceCid: 'cid-request', sourceWrittenAt: '2026-09-05T12:00:00Z',
+            publication: 'projected', moderationVisibility: 'suspended',
+        }] });
+        if (path.endsWith('/query/aid-post')) return respond({ total: 1, results: [{
+            uri, cid: 'cid-request', authorDid: 'did:plc:requester', title: 'Groceries this afternoon',
+            summary: 'Help collecting a grocery order.', category: 'food', status: 'open', urgency: 'medium',
+            updatedAt: '2026-09-05T12:00:00Z', recordOrigin: 'visitor-created', moderationVisibility: 'suspended',
+        }] });
+        if (path.includes('/lifecycle')) return respond({ postUri: uri, currentStatus: 'open', validTransitions: ['resolved'], timeline: [], publicSyncState: 'synced' });
+        return respond({ error: { code: 'NOT_FOUND' } }, 404);
+    });
+    const notice = page.getByText('A moderator hid this. Nobody but its owner can open it. You can still manage it.');
+    await page.goto('/requests/mine');
+    await expect(notice).toBeVisible();
+    await page.getByRole('link', { name: 'View request', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Groceries this afternoon' })).toBeVisible();
+    await expect(notice).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Resolve:/ })).toBeVisible();
+});
+
 for (const failure of ['UNAVAILABLE', 'ACTIVE_VOLUNTEER_PROFILE_REQUIRED']) test(`a direct offer preserves its note and recovers from ${failure}`, async ({ page, baseURL }) => {
     let attempts = 0;
     const commands: { key: string | undefined; body: unknown }[] = [];

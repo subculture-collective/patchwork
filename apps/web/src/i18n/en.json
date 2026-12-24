@@ -1639,6 +1639,11 @@
         "refresh": "Refresh",
         "resourceDetail": "Resource detail"
     },
+    "moderationNotice": {
+        "delisted": "A moderator removed this from public lists.",
+        "delistedOwner": "A moderator removed this from public lists. Anyone who has its address can still open it. You can still manage it.",
+        "suspendedOwner": "A moderator hid this. Nobody but its owner can open it. You can still manage it."
+    },
     "requestPage": {
         "needed": "What is needed",
         "area": "Approximate area",

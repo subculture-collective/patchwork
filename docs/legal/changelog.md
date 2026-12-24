@@ -23,6 +23,9 @@ the change.
 - Named Google as the recipient of notification data for the Android app.
 - Replaced guaranteed moderation timing with best-effort targets and retained
   the non-emergency boundary.
+- 2026-12-24: Documented that the mark on removed or hidden content outlives the
+  case, without reasons, reports or audit records, and what delisting and
+  suspension do.
 
 ### v1.0.0 -- [DATE]
 

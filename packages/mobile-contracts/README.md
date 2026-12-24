@@ -643,7 +643,7 @@ directory sends none; `feed-area` covers the `distanceKm` the feed does send.
 | `moderation-decided` | Answer to `POST /moderation/policy/apply` |
 | `moderation-audit` | `POST /moderation/audit` after that decision. `idempotencyKey` is the header the sender used, so an app can find its own decision after a lost answer. |
 | `moderation-conflict` | 409 when `expectedUpdatedAt` is not the case's current `updatedAt`. Nothing was changed. |
-| `moderation-transitions` | Every state a case can be in and where each action leads. `null` means that the server refuses. A state is `[queueStatus, visibility, appealState]`. |
+| `moderation-transitions` | Every state a case can be in and where each action leads. `null` means that the server refuses. A state is `[queueStatus, visibility, appealState]`. Closing an appeal as rejected also makes the content visible. |
 | `moderation-pause-request` | `POST /maintenance/declare` |
 | `maintenance-override` | `GET /maintenance` while an environment setting keeps the pause on |
 | `moderation-refusals` | Refusals of these routes |

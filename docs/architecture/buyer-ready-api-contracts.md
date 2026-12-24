@@ -42,6 +42,14 @@ Discovery records can include the server-issued `recordOrigin` value
 `synthetic`, `sourced-public`, or `visitor-created`. Clients must treat an
 absent value from an older server as `visitor-created`, never as synthetic.
 
+Lists, totals, map cells and pages leave out what a moderator delisted or
+suspended. `GET /query/aid-post` and `GET /query/directory-resource` still
+answer for a delisted item and add `moderationVisibility: "delisted"`. For a
+suspended item they give everyone but its owner the 404 of an address that does
+not exist. The signed-in owner gets the item with
+`moderationVisibility: "suspended"`; `GET /account/requests` carries the same
+field. The field is absent when there is no mark and from older servers.
+
 ## Identity and account
 
 | Family | Routes |

@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Pool } from 'pg';
 import { placePath, placeResourceUri, type ApiQueryDirectoryResponse } from '@patchwork/shared';
 import type { ApiRouteResult } from '../query-service.js';
+import { unmarked } from '../moderation-marks.js';
 
 /**
  * HTML for /places/<id>, so that search engines and link previews can read one listing.
@@ -12,14 +13,15 @@ const shellHead = '<!--# include virtual="/shell/head.html" -->';
 
 /**
  * Listings offered to search engines: the Chicago area only for now, and never a shelter, a
- * library branch, or a place its source no longer confirms. Vivery's terms restrict copying, so
+ * library branch, a place its source no longer confirms, or one a moderator removed from lists. Vivery's terms restrict copying, so
  * its listings are left out too. Every listing still has a page to share and print.
  */
 const searchable = `FROM public_resource_listings l
     JOIN indexer_directory_resource_projections p ON p.uri = l.resource_uri AND p.record_origin = 'sourced-public'
     WHERE l.listed AND NOT l.is_shelter AND l.address_doubt IS NULL AND p.category NOT IN ('shelter', 'library')
         AND COALESCE(l.source_snapshot->>'sourceId', '') NOT LIKE 'vivery-%'
-        AND p.latitude BETWEEN 41.52 AND 42.24 AND p.longitude BETWEEN -88.11 AND -87.15`;
+        AND p.latitude BETWEEN 41.52 AND 42.24 AND p.longitude BETWEEN -88.11 AND -87.15
+        AND ${unmarked('l.resource_uri')}`;
 
 const categoryLabels: Record<string, string> = {
     'food-bank': 'Food bank', clinic: 'Clinic', shelter: 'Shelter', 'legal-aid': 'Legal aid', library: 'Library', hotline: 'Hotline',
@@ -58,7 +60,7 @@ export const renderPlacePage = (place: Place, origin: string, inSearch: boolean)
         + meta('property', 'og:type', 'website') + meta('property', 'og:title', title) + meta('property', 'og:description', description)
         + meta('property', 'og:url', url) + meta('name', 'twitter:title', title) + meta('name', 'twitter:description', description)
         + `<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script></head><body><div id="root"><main>`
-        + `<h1>${escape(place.name)}</h1><p>${escape(category)}</p>${paragraph(address ?? area)}${paragraph(phone)}`
+        + `<h1>${escape(place.name)}</h1>${place.moderationVisibility ? '<p>A moderator removed this listing from public lists.</p>' : ''}<p>${escape(category)}</p>${paragraph(address ?? area)}${paragraph(phone)}`
         + (website ? `<p><a href="${escape(website)}" rel="noopener noreferrer">${escape(website)}</a></p>` : '')
         + paragraph(place.openHours) + paragraph(place.eligibilityNotes)
         + (checked ? paragraph(`Source: ${place.publicListing!.sourceName}, checked ${checked}. Confirm details with the provider before you go.`) : '')

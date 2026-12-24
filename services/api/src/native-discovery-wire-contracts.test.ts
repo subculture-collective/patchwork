@@ -34,6 +34,10 @@ const organization = {
 const linked = { stewardship_id: '22222222-2222-4222-8222-222222222222', resource_uri: resourceUri,
     last_reconfirmed_at: now, reconfirm_due_at: '2026-12-16T12:00:00.000Z' };
 
+/** Answers the look at moderation marks with none, so that `pool` lists only the reads of the listing. */
+const unmarkedPool = (pool: Pool) => ({ query: async (sql: string, values: unknown[]) =>
+    sql.includes('moderation_queue_items m ') ? { rows: [] } : pool.query(sql, values) }) as unknown as Pool;
+
 afterEach(() => vi.useRealTimers());
 describe('native public discovery fixtures', () => {
     it('binds resource provenance to the production directory presenter', async () => {
@@ -74,7 +78,7 @@ describe('native public discovery fixtures', () => {
             .mockResolvedValueOnce({ rows: [{ resource_uri: uri, source_name: 'Fictional source', source_url: sourceUrl,
                 source_retrieved_at: retrieved, claimed_by_organization_id: null, provider_confirmed_at: confirmed }] })
             .mockResolvedValue({ rows: [] });
-        const result = await new PostgresProjectionQueryService({ query } as unknown as Pool).queryResource(new URLSearchParams({ uri }));
+        const result = await new PostgresProjectionQueryService(unmarkedPool({ query } as unknown as Pool)).queryResource(new URLSearchParams({ uri }));
         expect(result).toEqual({ statusCode: 200, body: fixture(name) });
     });
     const listingUri = 'at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen';
@@ -84,7 +88,7 @@ describe('native public discovery fixtures', () => {
     const listingRows = () => vi.fn().mockResolvedValueOnce({ rows: [{ rows: [{ ...resource, uri: listingUri }],
             total: '1', projected_at: now, state: null }] })
         .mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [] });
-    const detail = async (query: ReturnType<typeof vi.fn>) => new PostgresProjectionQueryService({ query } as unknown as Pool)
+    const detail = async (query: ReturnType<typeof vi.fn>) => new PostgresProjectionQueryService(unmarkedPool({ query } as unknown as Pool))
         .queryResource(new URLSearchParams({ uri: listingUri }));
 
     it('binds the structured service details a provider published', async () => {

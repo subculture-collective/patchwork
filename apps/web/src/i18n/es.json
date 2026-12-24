@@ -1639,6 +1639,11 @@
         "refresh": "Actualizar",
         "resourceDetail": "Detalles del recurso"
     },
+    "moderationNotice": {
+        "delisted": "Un moderador retiró esto de las listas públicas.",
+        "delistedOwner": "Un moderador retiró esto de las listas públicas. Quien tenga su dirección todavía puede abrirlo. Puedes seguir gestionándolo.",
+        "suspendedOwner": "Un moderador ocultó esto. Nadie más que su propietario puede abrirlo. Puedes seguir gestionándolo."
+    },
     "requestPage": {
         "needed": "Qué se necesita",
         "area": "Zona aproximada",

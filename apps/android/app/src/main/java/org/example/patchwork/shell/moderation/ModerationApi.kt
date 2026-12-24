@@ -61,7 +61,7 @@ fun CaseState.after(action: CaseAction, newEvidence: Boolean): CaseState? {
         CaseAction.OPEN_APPEAL -> copy(status = CaseStatus.QUEUED, appeal = Appeal.PENDING)
         CaseAction.REVIEW_APPEAL -> copy(status = CaseStatus.QUEUED, appeal = Appeal.UNDER_REVIEW).takeIf { appeal == Appeal.PENDING }
         CaseAction.UPHOLD_APPEAL -> copy(status = CaseStatus.RESOLVED, appeal = Appeal.UPHELD).takeIf { appealing }
-        CaseAction.REJECT_APPEAL -> copy(status = CaseStatus.RESOLVED, appeal = Appeal.REJECTED).takeIf { appealing }
+        CaseAction.REJECT_APPEAL -> CaseState(CaseStatus.RESOLVED, Visibility.VISIBLE, Appeal.REJECTED).takeIf { appealing }
         CaseAction.UNKNOWN -> null
     }.takeIf { known }
 }
@@ -138,7 +138,8 @@ class ModerationApi(private val api: MemberApi) {
         val newEvidence = item.optBoolean("needsTriage")
         val codes = item.optJSONArray("reasonCodes")?.let(::strings).orEmpty()
         return Case(item.getString("subjectUri"), read(item.optString("subjectType")),
-            if (newEvidence || codes.isEmpty()) listOf(item.getString("latestReason")) else codes, newEvidence, state(item),
+            // A kept mark whose case details were deleted has no reason left.
+            if (newEvidence || codes.isEmpty()) listOf(item.getString("latestReason")).filter { it.isNotBlank() } else codes, newEvidence, state(item),
             read(item.optString("priority").ifEmpty { "normal" }),
             (item.optJSONObject("safePreview")?.opt("label") as? String)?.takeIf { it.isNotBlank() },
             read(item.optString("recordOrigin")), item.optInt("reportCount"), item.getString("requestedAt"), item.getString("updatedAt"))
