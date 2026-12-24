@@ -9,6 +9,8 @@ struct ConnectionView: View {
     @State var step = ConnectionStep.complete
     @State var asking = false
     @State var writing = false
+    /// Kept here, so that picked times and the key of an unanswered change outlive a failed read of the inbox.
+    @State var schedule: SchedulingModel?
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -17,6 +19,8 @@ struct ConnectionView: View {
                 if let connection = data.connection(id) {
                     details(data, connection)
                     actions(connection)
+                    SchedulingSection(member: member, connection: connection, inbox: data, asked: model.restarts,
+                                      model: $schedule)
                 } else {
                     Section { Text("inbox.gone").accessibilityIdentifier("inbox.gone") }
                 }
@@ -75,8 +79,8 @@ struct ConnectionView: View {
         }
     }
 
-    /// What can be done now. Meeting times and the exact location are not in the app, and each can add its own
-    /// section after this one. The outcome of a completed connection is in `OutcomeSections`.
+    /// What can be done now. The exact location is not in the app, and can add its own section after this one. The
+    /// outcome of a completed connection is in `OutcomeSections`.
     @ViewBuilder private func actions(_ connection: Agreement) -> some View {
         Section {
             switch connection.status {

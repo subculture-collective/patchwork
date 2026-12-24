@@ -8589,13 +8589,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Meeting times and exact locations are not in this app yet. Use the Patchwork website."
+            "value" : "Exact locations are not in this app yet. Use the Patchwork website."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los horarios de encuentro y las ubicaciones exactas todavía no están en esta aplicación. Usa el sitio web de Patchwork."
+            "value" : "Las ubicaciones exactas todavía no están en esta aplicación. Usa el sitio web de Patchwork."
           }
         }
       }
@@ -11394,13 +11394,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next, write to each other and agree on a time and place. Open your Inbox under Account, then the connection, to send messages. You also complete or cancel the connection there."
+            "value" : "Next, write to each other and agree on a time and place. Open your Inbox under Account, then the connection, to send messages and propose a time. You also complete or cancel the connection there."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ahora escríbanse y acuerden una hora y un lugar. Para enviar mensajes, abre tu Bandeja en Cuenta y entra en la conexión. Allí también puedes completar o cancelar la conexión."
+            "value" : "Ahora escríbanse y acuerden una hora y un lugar. Para enviar mensajes y proponer un horario, abre tu Bandeja en Cuenta y entra en la conexión. Allí también puedes completar o cancelar la conexión."
           }
         }
       }
@@ -19057,6 +19057,978 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un filtro que esta aplicación no conoce: %1$@"
+          }
+        }
+      }
+    },
+    "scheduling.accept" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar"
+          }
+        }
+      }
+    },
+    "scheduling.accepted" : {
+      "comment" : "After a change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The window is confirmed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El intervalo está confirmado."
+          }
+        }
+      }
+    },
+    "scheduling.cancel" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel confirmed window"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar intervalo confirmado"
+          }
+        }
+      }
+    },
+    "scheduling.cancelExplained" : {
+      "comment" : "What cancelling does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This cancels it for both of you. After this, nobody can propose another time for this connection."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se cancela para las dos personas. Después de esto, nadie podrá proponer otro horario para esta conexión."
+          }
+        }
+      }
+    },
+    "scheduling.cancelQuestion" : {
+      "comment" : "Title of the question before cancelling.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel the confirmed window?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cancelar el intervalo confirmado?"
+          }
+        }
+      }
+    },
+    "scheduling.cancelled" : {
+      "comment" : "After a change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The confirmed window is cancelled."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El intervalo confirmado está cancelado."
+          }
+        }
+      }
+    },
+    "scheduling.clear" : {
+      "comment" : "Button: empty the picked times.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear times"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar horas"
+          }
+        }
+      }
+    },
+    "scheduling.closed" : {
+      "comment" : "No other window can follow this one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another time cannot be proposed for this connection."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede proponer otro horario para esta conexión."
+          }
+        }
+      }
+    },
+    "scheduling.counter" : {
+      "comment" : "Button: send another window instead.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propose replacement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proponer reemplazo"
+          }
+        }
+      }
+    },
+    "scheduling.current" : {
+      "comment" : "Heading above the window the server has now.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current window"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervalo actual"
+          }
+        }
+      }
+    },
+    "scheduling.decline" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decline"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazar"
+          }
+        }
+      }
+    },
+    "scheduling.declineExplained" : {
+      "comment" : "What declining does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After this, nobody can propose another time for this connection. To suggest a different time, go back and propose a replacement."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de esto, nadie podrá proponer otro horario para esta conexión. Para sugerir otra hora, vuelve atrás y propón un reemplazo."
+          }
+        }
+      }
+    },
+    "scheduling.declineQuestion" : {
+      "comment" : "Title of the question before declining.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decline this proposal?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Rechazar esta propuesta?"
+          }
+        }
+      }
+    },
+    "scheduling.declined" : {
+      "comment" : "After a change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The proposal is declined."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La propuesta está rechazada."
+          }
+        }
+      }
+    },
+    "scheduling.description" : {
+      "comment" : "What a time window is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once an offer is accepted, propose a time window. Times are saved in UTC along with your time zone, and a schedule never includes an exact location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando se acepte una oferta, propón un horario. Las horas se guardan en UTC junto con tu zona horaria, y una agenda nunca incluye una ubicación exacta."
+          }
+        }
+      }
+    },
+    "scheduling.end" : {
+      "comment" : "Label of the end of the window being written.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin"
+          }
+        }
+      }
+    },
+    "scheduling.endsAt %@" : {
+      "comment" : "The argument is a date, time and offset.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin: %1$@"
+          }
+        }
+      }
+    },
+    "scheduling.entryZone %@" : {
+      "comment" : "The argument is a time zone’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The times you choose are in %1$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las horas que elijas son de %1$@."
+          }
+        }
+      }
+    },
+    "scheduling.first %@" : {
+      "comment" : "Choice of the earlier of two equal clock times. The argument is its offset.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first one (%1$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La primera vez (%1$@)"
+          }
+        }
+      }
+    },
+    "scheduling.heading" : {
+      "comment" : "Heading of the time window part of a connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection scheduling"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programación de la conexión"
+          }
+        }
+      }
+    },
+    "scheduling.inPhoneZone %@" : {
+      "comment" : "Above the times in the phone’s zone. The argument is the zone’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %1$@, this phone’s time zone:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En %1$@, la zona horaria de este teléfono:"
+          }
+        }
+      }
+    },
+    "scheduling.inTheirZone %@" : {
+      "comment" : "Above the times in the zone they were proposed in. The argument is the zone’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As proposed, in %1$@:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como se propuso, en %1$@:"
+          }
+        }
+      }
+    },
+    "scheduling.loading" : {
+      "comment" : "While the time window is read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading schedules…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando agendas…"
+          }
+        }
+      }
+    },
+    "scheduling.none" : {
+      "comment" : "No window yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No window has been proposed for this connection."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha propuesto un intervalo para esta conexión."
+          }
+        }
+      }
+    },
+    "scheduling.problemLong" : {
+      "comment" : "Why the window was not sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A window can last seven days at most."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un intervalo puede durar siete días como máximo."
+          }
+        }
+      }
+    },
+    "scheduling.problemMissing" : {
+      "comment" : "Why the window was not sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose when it starts and when it ends."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige cuándo empieza y cuándo termina."
+          }
+        }
+      }
+    },
+    "scheduling.problemOrder" : {
+      "comment" : "Why the window was not sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The end must be after the start."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El fin debe ser posterior al inicio."
+          }
+        }
+      }
+    },
+    "scheduling.problemPast" : {
+      "comment" : "Why the window was not sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The start must be in the future."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio debe estar en el futuro."
+          }
+        }
+      }
+    },
+    "scheduling.propose" : {
+      "comment" : "Button: send the first window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propose window"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proponer intervalo"
+          }
+        }
+      }
+    },
+    "scheduling.proposeHeading" : {
+      "comment" : "Heading above the form for a time window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propose or change a window"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proponer o cambiar un intervalo"
+          }
+        }
+      }
+    },
+    "scheduling.proposedByThem" : {
+      "comment" : "On a waiting proposal the other person made.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They proposed this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo propuso la otra persona."
+          }
+        }
+      }
+    },
+    "scheduling.proposedByYou" : {
+      "comment" : "On a waiting proposal the member made.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You proposed this. They have not answered yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo propusiste tú. La otra persona aún no ha respondido."
+          }
+        }
+      }
+    },
+    "scheduling.refusedConflict" : {
+      "comment" : "The server’s refusal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not accepted. One of you already has a confirmed window that overlaps this one. Propose a different time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se aceptó. Una de las dos personas ya tiene un intervalo confirmado que se cruza con este. Propón otra hora."
+          }
+        }
+      }
+    },
+    "scheduling.refusedExpired" : {
+      "comment" : "The server’s refusal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was changed. This proposal expired."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se cambió nada. Esta propuesta venció."
+          }
+        }
+      }
+    },
+    "scheduling.refusedInterval" : {
+      "comment" : "The server’s refusal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was saved. A window must start in the future and last seven days at most."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guardó nada. Un intervalo debe empezar en el futuro y durar siete días como máximo."
+          }
+        }
+      }
+    },
+    "scheduling.refusedOffset" : {
+      "comment" : "The server’s refusal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was saved. This phone and Patchwork disagree about the time zone rules for those times. Update the phone, or set it to another time zone, then clear the times and choose them again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guardó nada. Este teléfono y Patchwork no coinciden en las reglas de zona horaria para esas horas. Actualiza el teléfono o ponle otra zona horaria, y luego borra las horas y elígelas de nuevo."
+          }
+        }
+      }
+    },
+    "scheduling.refusedZone" : {
+      "comment" : "The server’s refusal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was saved. Patchwork does not know that time zone. Set the phone to another time zone, then clear the times and choose them again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guardó nada. Patchwork no conoce esa zona horaria. Pon otra zona horaria en el teléfono, y luego borra las horas y elígelas de nuevo."
+          }
+        }
+      }
+    },
+    "scheduling.repeated" : {
+      "comment" : "The picked time happens twice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That time happens twice that day, because the clocks go back. Choose which one you mean."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa hora ocurre dos veces ese día, porque los relojes se atrasan. Elige a cuál te refieres."
+          }
+        }
+      }
+    },
+    "scheduling.retry" : {
+      "comment" : "Button: read the time window again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a intentar"
+          }
+        }
+      }
+    },
+    "scheduling.saving" : {
+      "comment" : "While a change to the time window is sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving schedule…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando horario…"
+          }
+        }
+      }
+    },
+    "scheduling.second %@" : {
+      "comment" : "Choice of the later of two equal clock times. The argument is its offset.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The second one (%1$@)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La segunda vez (%1$@)"
+          }
+        }
+      }
+    },
+    "scheduling.sent" : {
+      "comment" : "After a change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposal sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propuesta enviada."
+          }
+        }
+      }
+    },
+    "scheduling.skipped" : {
+      "comment" : "The picked time is one the clocks jump over.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That time does not happen that day, because the clocks jump forward. Choose another time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa hora no existe ese día, porque los relojes se adelantan. Elige otra hora."
+          }
+        }
+      }
+    },
+    "scheduling.start" : {
+      "comment" : "Label of the start of the window being written.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio"
+          }
+        }
+      }
+    },
+    "scheduling.startsAt %@" : {
+      "comment" : "The argument is a date, time and offset.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio: %1$@"
+          }
+        }
+      }
+    },
+    "scheduling.statusCancelled" : {
+      "comment" : "Status of a time window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelled"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelado"
+          }
+        }
+      }
+    },
+    "scheduling.statusConfirmed" : {
+      "comment" : "Status of a time window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmado"
+          }
+        }
+      }
+    },
+    "scheduling.statusDeclined" : {
+      "comment" : "Status of a time window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Declined"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazado"
+          }
+        }
+      }
+    },
+    "scheduling.statusExpired" : {
+      "comment" : "Status of a time window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vencido"
+          }
+        }
+      }
+    },
+    "scheduling.statusProposed" : {
+      "comment" : "Status of a time window.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propuesto"
+          }
+        }
+      }
+    },
+    "scheduling.timeUnset" : {
+      "comment" : "No time picked yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose date and time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir fecha y hora"
+          }
+        }
+      }
+    },
+    "scheduling.unknown" : {
+      "comment" : "A status this version of the app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app cannot change this window. Update the app or use the website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la aplicación no puede cambiar este intervalo. Actualiza la aplicación o usa el sitio web."
+          }
+        }
+      }
+    },
+    "scheduling.zoneChanged %@" : {
+      "comment" : "The phone moved to another zone. The argument is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone is now set to %1$@. Clear the times to choose them in that zone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono ahora usa %1$@. Borra las horas para elegirlas en esa zona."
+          }
+        }
+      }
+    },
+    "scheduling.zoneUnknown %@" : {
+      "comment" : "The argument is a time zone’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It was proposed in %1$@, a time zone this phone does not know."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se propuso en %1$@, una zona horaria que este teléfono no conoce."
           }
         }
       }

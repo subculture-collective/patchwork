@@ -33,8 +33,7 @@ struct PostOffersView: View {
     }
 }
 
-/// What happens after an acceptance. Messages and meeting times are not in the app yet, so it points to
-/// the website.
+/// What happens after an acceptance: the inbox leads to the messages and the meeting time.
 private struct NextStep: View {
     let agreement: Agreement
 

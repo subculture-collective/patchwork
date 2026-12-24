@@ -131,6 +131,15 @@ written to the saved copies on the phone. A filter saved on the web that the app
 does not know is named when the search is opened. The app sends no phone
 notification for alerts yet (#295).
 
+An active connection in the inbox has its time window (#296), one for each
+connection, with the Android app's rules: propose, accept, decline, replace or
+cancel, and declining and cancelling ask first. Times are picked in the phone's
+zone and sent with their offsets and that zone's name, and a window is shown
+there and, when it differs, in the zone it was proposed in. The pickers work on
+clock readings, so a time the clocks jump over is refused on screen and one that
+happens twice has to be chosen. A change whose answer is lost repeats its key.
+Drafts are in memory only, and there is no place, map or calendar entry.
+
 From a clean checkout on the Mac workstation:
 
 ```sh
@@ -263,8 +272,8 @@ was made only when that read or the server's answer shows it. When no answer com
 back, trying the same change again on that screen repeats its idempotency key. Leaving
 the screen forgets the key, and the note.
 
-An accepted answer points to the inbox, where the connection leads to its messages.
-Meeting times are not in the app. No route asks a suggested volunteer for help (#543).
+An accepted answer points to the inbox, where the connection leads to its messages and
+its meeting time. No route asks a suggested volunteer for help (#543).
 
 ## Inbox
 
@@ -281,8 +290,8 @@ the foreground. A read that fails or is refused clears what was shown.
 The two people complete or cancel a connection, after a question. The app asks the
 server first whether the connection is still active, and afterwards it says what the
 server shows. When no answer comes back, trying again repeats the idempotency key.
-Meeting times and the exact location are not in the app. Each can add its own section
-to `Inbox/ConnectionView.swift`.
+The exact location is not in the app. It can add its own section to
+`Inbox/ConnectionView.swift`.
 
 A completed connection shows the person's own outcome, or the form for one (#297).
 The form says first who can read it. What is typed stays in memory until the server
