@@ -57,7 +57,8 @@ describe('PostgreSQL HTTP idempotency executor', () => {
             pathname, method: put.has(pathname) ? 'PUT' : pathname === '/organizations/members' ? 'DELETE' : 'POST',
         }));
         routes.push({ pathname: '/notifications/email', method: 'DELETE' },
-            { pathname: '/notifications/push', method: 'DELETE' });
+            { pathname: '/notifications/push', method: 'DELETE' },
+            { pathname: '/notifications/installations', method: 'DELETE' });
         for (const route of routes) {
             const command = { ...route, actorDid: 'did:example:inventory', idempotencyKey: 'same-key', body: {} };
             const first = await executor.execute(command, async client => {

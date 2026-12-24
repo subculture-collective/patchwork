@@ -150,8 +150,10 @@ import { readJsonBody } from './http/json-body.js';
 import {
     authenticateOptionalRequest,
     authenticateRequest,
+    presentedSessionToken,
     unauthorizedWhenSessionExpired,
 } from './http/authenticated-request.js';
+import { endInstallationsForSession } from './native-installations.js';
 import { createDiscoveryHandler } from './http/discovery-handler.js';
 import { createPlacePageHandler } from './http/place-page-handler.js';
 import { createGracefulShutdown } from './http/graceful-shutdown.js';
@@ -1483,6 +1485,15 @@ const buildHttpServer = async (
                     return;
                 }
 
+                if (
+                    request.method === 'DELETE' &&
+                    requestUrl.pathname === '/auth/session'
+                ) {
+                    // Before authentication: signing out after the session expired
+                    // still answers 401, but must stop notifications to the phone.
+                    const token = presentedSessionToken(request);
+                    if (token) await endInstallationsForSession(postgresPool!, token);
+                }
                 const authenticated = await authenticateApiRequest!(request);
 
                 if (
@@ -2045,6 +2056,7 @@ const buildHttpServer = async (
         '/notifications/email',
         '/notifications/email/confirm',
         '/notifications/push',
+        '/notifications/installations',
         '/internal/notifications/provider-feedback',
         '/support/tiers',
         '/support/checkout',
