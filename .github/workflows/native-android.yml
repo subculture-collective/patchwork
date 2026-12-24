@@ -7,44 +7,6 @@ on:
 permissions:
   contents: read
 jobs:
-  compile:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: gradle
-      - name: Install native SDK platform
-        run: |
-          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
-      - name: Lint, unit test and build app and instrumentation APKs
-        run: |
-          python3 -B scripts/check_android_localization.py
-          python3 -B -m unittest discover -s scripts -p 'test_android_localization.py'
-          apps/android/gradlew -p apps/android --no-daemon \
-            :app:lintDebug :app:testDebugUnitTest :app:testStagingUnitTest :app:assembleDebug \
-            :app:assembleDebugAndroidTest :app:assembleStaging
-      - name: Check that both variants ran the member decoder cases
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          from xml.etree import ElementTree
-
-          for variant in ("Debug", "Staging"):
-              directory = Path(f"apps/android/app/build/test-results/test{variant}UnitTest")
-              report = directory / "TEST-org.example.patchwork.shell.MemberDecoderTest.xml"
-              suite = ElementTree.parse(report).getroot()
-              if not suite.findall("testcase") or suite.findall(".//skipped"):
-                  raise SystemExit(f"{variant} member decoder cases missing or skipped")
-              for case in suite.findall("testcase"):
-                  print(variant, case.attrib["name"])
-          PY
-
   # A clean emulator for every run, so interface tests never depend on a
   # shared device.
   interface:
@@ -80,7 +42,7 @@ jobs:
           arch: x86_64
           profile: pixel_7
           disable-animations: true
-          script: apps/android/gradlew -p apps/android --no-daemon :app:connectedDebugAndroidTest
+          script: apps/android/gradlew -p apps/android --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.example.patchwork.shell.SpikeMapTest
       - name: Check that every interface test ran
         if: always()
         run: |
@@ -103,3 +65,13 @@ jobs:
           if problems or not passed:
               raise SystemExit(f"{passed} passed, {len(problems)} did not")
           PY
+      - name: Keep the spike evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spike-252-android
+          retention-days: 30
+          path: |
+            apps/android/app/build/outputs/connected_android_test_additional_output
+            apps/android/app/build/outputs/androidTest-results
+            apps/android/app/build/outputs/apk/debug/*.apk

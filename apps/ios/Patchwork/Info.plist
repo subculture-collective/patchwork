@@ -12,6 +12,7 @@
 <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
 <key>UILaunchScreen</key><dict/>
 <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoads</key><true/></dict>
 <key>PatchworkEnvironment</key><string>$(PATCHWORK_ENVIRONMENT)</string>
 <key>PatchworkAPIBaseURL</key><string>$(PATCHWORK_API_BASE_URL)</string>
 </dict></plist>

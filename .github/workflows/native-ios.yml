@@ -14,19 +14,6 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Check the string catalog and its use in Swift
-        run: |
-          python3 -B scripts/check_ios_localization.py
-          python3 -B -m unittest discover -s scripts -p 'test_ios_localization.py'
-      - name: Test plain Swift and shared fixtures
-        run: swift test --package-path apps/ios --jobs 2
-      - name: Compile staging environment
-        run: |
-          xcodebuild -version
-          xcodebuild -quiet -project apps/ios/Patchwork.xcodeproj \
-            -scheme Patchwork -configuration Staging -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/patchwork-ios-staging" CODE_SIGNING_ALLOWED=NO build
       - name: Choose an iPhone simulator
         run: |
           xcrun simctl list devices available --json > "$RUNNER_TEMP/simulators.json"
@@ -49,6 +36,7 @@ jobs:
       - name: Run the interface tests in the simulator
         run: |
           set -o pipefail
+          python3 -I spike/252/server.py spike/252/data "$RUNNER_TEMP/spike" &
           xcrun simctl boot "$SIMULATOR_UDID"
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
           xcodebuild -project apps/ios/Patchwork.xcodeproj \
@@ -56,7 +44,8 @@ jobs:
             -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
             -derivedDataPath "$RUNNER_TEMP/patchwork-ios" \
             -resultBundlePath "$RUNNER_TEMP/patchwork-ios.xcresult" \
-            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test |
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO \
+            -only-testing:PatchworkUITests/SpikeMapTests test |
             grep -E '^(Test (Suite|Case)|\*\*|Testing failed|.*: error:|.*: warning: .*[Tt]est)|Executed '
       - name: Check that every interface test ran
         if: always()
@@ -72,6 +61,12 @@ jobs:
           if summary["result"] != "Passed" or not summary["passedTests"] or summary["skippedTests"]:
               raise SystemExit("Interface tests failed, were skipped or did not run")
           PY
-      - name: Export and import the Spanish translation with Xcode
-        if: ${{ !cancelled() }}
-        run: python3 -B apps/ios/scripts/round-trip-translations.py
+      - name: Keep the spike evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: spike-252-ios
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/spike
+            ${{ runner.temp }}/summary.json

@@ -64,6 +64,9 @@ android {
     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/public-geography"))
     // Interface journeys decode the same server fixtures the unit tests do.
     sourceSets.getByName("androidTest").assets.srcDir(rootProject.file("../../packages/mobile-contracts/fixtures"))
+    // Spike #252: styles and glyphs in the debug app, the archive and boundary files in its test.
+    sourceSets.getByName("debug").assets.srcDir(rootProject.file("../ios/Patchwork/Spike/app"))
+    sourceSets.getByName("androidTest").assets.srcDir(rootProject.file("../../spike/252/data"))
     testOptions.unitTests.all {
         it.systemProperty("patchwork.contracts", rootProject.file("../../packages/mobile-contracts/fixtures").absolutePath)
         it.systemProperty("patchwork.geography", rootProject.file("../../packages/at-lexicons/src").absolutePath)
@@ -104,6 +107,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.3")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    debugImplementation("org.maplibre.gl:android-sdk-opengl:13.8.1")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.ui:ui-tooling-preview")
