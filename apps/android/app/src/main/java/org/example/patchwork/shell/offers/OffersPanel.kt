@@ -166,7 +166,7 @@ private fun OfferText(offer: Offer, mine: Coordination) {
     if (offer.pending) Text(stringResource(R.string.offers_expires, displayTime(offer.expiresAt)))
 }
 
-/** What happens after an acceptance. Messages and meeting times are not in the app yet, so it points to the website. */
+/** What happens after an acceptance. Messages and time windows are with the connection in the inbox. */
 @Composable
 private fun NextStep(agreement: Agreement) {
     Text(stringResource(R.string.offers_connected, shortDid(agreement.counterpart)))
