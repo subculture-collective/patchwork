@@ -502,6 +502,70 @@ final class NativeAuthTests: XCTestCase {
         }
     }
 
+    /// What the account's data on the phone is told, and one last request.
+    @MainActor
+    private final class Recorder: AccountData {
+        var log: [String] = []
+        var last: ((MemberAPI) async -> Void)?
+        func keepOnly(_ did: String) { log.append("keep \(did)") }
+        func forget() { log.append("forget") }
+        func sessionRefused() { log.append("refused") }
+        func farewell() -> ((MemberAPI) async -> Void)? {
+            log.append("farewell")
+            return last
+        }
+    }
+
+    private func recorded(_ patience: Duration = .seconds(5)) async -> (NativeAuth, Recorder) {
+        api.consented = true
+        let recorder = Recorder()
+        let auth = NativeAuth(http: StubServer.http(), store: store, browser: api,
+                              bundleIdentifier: "org.example.patchwork.shell.Development", data: [recorder],
+                              patience: patience, now: { [api] in api!.time })
+        await auth.signIn(handle: "member.example.test")
+        XCTAssertEqual(auth.state.phase, .ready)
+        recorder.log = []
+        StubServer.calls = []
+        return (auth, recorder)
+    }
+
+    func testTheLastRequestsUseTheSessionBeforeItEnds() async {
+        let (auth, recorder) = await recorded()
+        recorder.last = { api in let _: NoAnswer? = try? await api.get("/last") }
+        await auth.signOut()
+        XCTAssertEqual(recorder.log, ["farewell", "forget"])
+        XCTAssertEqual(api.paths(), ["GET /last", "DELETE /auth/session"])
+        XCTAssertEqual(auth.state, AuthState(phase: .signedOut))
+    }
+
+    func testAServerThatDoesNotAnswerDoesNotHoldUpTheSignOut() async {
+        let (auth, recorder) = await recorded(.milliseconds(50))
+        recorder.last = { _ in
+            // The phone is cleared before anything is sent.
+            XCTAssertNil(auth.member)
+            try? await Task.sleep(for: .seconds(60))
+        }
+        let began = ContinuousClock.now
+        await auth.signOut()
+        XCTAssertLessThan(ContinuousClock.now - began, .seconds(5))
+        XCTAssertEqual(api.paths(), ["DELETE /auth/session"])
+        XCTAssertNil(store.value)
+    }
+
+    func testASessionThatRanOutIsNoRefusal() async {
+        for (later, told) in [(TimeInterval(60), ["refused"]), (60 * 60 * 24, [])] {
+            let (auth, recorder) = await recorded()
+            api.failures["/last"] = (401, "SESSION_EXPIRED")
+            api.time.addTimeInterval(later)
+            let _: NoAnswer? = try? await auth.member?.api.get("/last")
+            for _ in 0..<100 where auth.state.phase != .signedOut { try? await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertEqual(auth.state.code, "SESSION_EXPIRED")
+            XCTAssertEqual(recorder.log.filter { $0 == "refused" }, told)
+            XCTAssertFalse(recorder.log.contains("forget"))
+            api.failures = [:]
+        }
+    }
+
     func testRetriedConsentKeepsTheChoicesAndTheKey() async {
         let auth = app()
         await auth.signIn(handle: "member.example.test")

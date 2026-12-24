@@ -141,6 +141,19 @@ final class GroupsTests: XCTestCase {
         XCTAssertEqual(model.notice?.message, "groups.unavailable")
     }
 
+    func testALinkOpensThePersonsOwnGroupOrThePublicPage() async {
+        let mine = model()
+        let own = await mine.show("22222222-2222-4222-8222-222222222222")
+        XCTAssertEqual(own?.name, "Fictional pantry crew")
+        XCTAssertFalse(requests().contains("GET /api/groups/details"))
+        let garden = model()
+        let other = await garden.show(gardenID)
+        XCTAssertNil(other)
+        XCTAssertEqual(garden.found?.name, "Fictional garden")
+        // A link only looks. It joins and sends nothing.
+        XCTAssertTrue(posts().isEmpty)
+    }
+
     func testAnApplicationIsSentAndWithdrawnAsTheServerThenSaysIt() async throws {
         let model = model()
         model.edit(link: gardenID)
