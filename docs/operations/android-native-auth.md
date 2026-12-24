@@ -39,6 +39,9 @@ no plaintext preference, backup copy, cookie jar, HTTP cache or logging
 interceptor. The token's string representation is redacted. This is platform
 protection, not evidence of hardware-backed storage on every supported phone.
 
+The app refuses a session that ends more than an hour away by the phone's own
+clock, plus five minutes for a phone whose clock is behind. iOS uses the same rule.
+
 Restoration refreshes the provider-backed server session and reads current
 versioned policy consent before exposing signed-in actions. HTTP uses explicit
 bearer authorization without browser cookies, redirects or automatic exchange
