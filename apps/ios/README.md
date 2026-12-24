@@ -82,8 +82,8 @@ swift test --package-path apps/ios --jobs 2
 Then compile the app with the command above. CI runs all of this and the
 interface tests for every branch that touches `apps/ios`. Three Macs
 share the interface tests; `scripts/interface_tests.py` deals them out in file
-order, so a new test needs no entry anywhere. Without a Mac at hand, push a
-commit with `[skip ci]` in its message and compile it on GitHub:
+order, so a new test needs no entry anywhere.
+To compile a pushed branch without waiting for them, run
 `gh workflow run native-ios.yml --ref <branch> -f compile_only=true`. To run the interface
 tests on a Mac, see
 [the build notes](../../docs/operations/native-build-environment.md).
