@@ -47,6 +47,17 @@ class AuthHttpApiTest {
         assertTrue(JSONObject(request.body.readUtf8()).getBoolean("asserted18OrOlder"))
     }
 
+    @Test fun aSessionTellsTheRoleAndTheSignInTimeWhenTheServerSendsThem() {
+        response(fixture("native-auth-current.json"))
+        val identity = api.current("s".repeat(43), false)
+        assertEquals("user", identity.role)
+        assertEquals(Instant.parse("2026-11-16T12:00:00Z"), identity.signedInAt)
+        response("{\"session\":{\"did\":\"did:plc:fixture\",\"expiresAt\":\"2026-11-16T13:00:00.000Z\",\"role\":null}}")
+        val older = api.current("s".repeat(43), false)
+        assertNull(older.role)
+        assertNull(older.signedInAt)
+    }
+
     @Test fun namedNativeAuthJourneyAgainstDeterministicHttpFixtures() {
         val now = Instant.parse("2026-11-16T12:00:00Z")
         val store = MemorySessions()
