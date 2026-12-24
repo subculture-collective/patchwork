@@ -15,11 +15,12 @@ class ShellSmokeTest {
         compose.onNodeWithTag("shell.about").performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("about.back").assertIsDisplayed().performClick()
         compose.onNodeWithTag("tab.settings").performClick()
-        compose.onNodeWithTag("shell.about").performClick()
+        compose.onNodeWithTag("shell.about").performScrollTo().performClick()
         compose.onNodeWithTag("about.back").assertIsDisplayed().performClick()
         compose.onNodeWithTag("tab.account").performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("auth.start").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("tab.browse").performClick()
-        compose.onNodeWithTag("shell.about").assertIsDisplayed()
+        // The results above it can fill the screen.
+        compose.onNodeWithTag("shell.about").performScrollTo().assertIsDisplayed()
     }
 }
