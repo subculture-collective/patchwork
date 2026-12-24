@@ -68,7 +68,9 @@ files with the same name in one target do not compile.
    run it again if either file changed on both sides.
 4. Give controls an `accessibilityIdentifier`. In an interface test, start with
    `XCUIApplication.launched()` and use `app.reach("identifier")`, which scrolls
-   to the element first. Cover the largest text size as
+   to the element first. Open another screen with
+   `app.tap("identifier", toSee: "next")`, because a slow simulator can lose a
+   tap. Cover the largest text size as
    `PatchworkUITests/LocalizationTests.swift` does.
 5. Check the work, from the repository root on a Mac:
 
@@ -78,7 +80,9 @@ swift test --package-path apps/ios --jobs 2
 ```
 
 Then compile the app with the command above. CI runs all of this and the
-interface tests for every branch that touches `apps/ios`. To run the interface
+interface tests for every branch that touches `apps/ios`. Three Macs
+share the interface tests; `scripts/interface_tests.py` deals them out in file
+order, so a new test needs no entry anywhere. To run the interface
 tests on a Mac, see
 [the build notes](../../docs/operations/native-build-environment.md).
 

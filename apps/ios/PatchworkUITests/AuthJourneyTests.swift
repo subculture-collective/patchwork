@@ -27,7 +27,7 @@ final class AuthJourneyTests: XCTestCase {
         XCTAssertFalse(app.reach("auth.accept").isEnabled, "Accept is enabled without the age confirmation")
         app.swipeDown(velocity: .fast)
         turnOn("consent.adult", in: app)
-        app.reach("auth.accept").tap()
+        app.tap("auth.accept", toSee: "auth.ready")
         assertSignedIn(app)
 
         // The session comes back from the Keychain.
@@ -44,10 +44,10 @@ final class AuthJourneyTests: XCTestCase {
         assertAppears("auth.unavailable", in: app)
         XCTAssertFalse(element("auth.ready", in: app).exists)
         try server.start()
-        app.reach("auth.refresh").tap()
+        app.tap("auth.refresh", toSee: "auth.ready")
         assertSignedIn(app)
 
-        app.reach("auth.logout").tap()
+        app.tap("auth.logout", toSee: "auth.start")
         assertAppears("auth.start", in: app)
         XCTAssertFalse(element("auth.message", in: app).exists)
         XCTAssertFalse(server.hasSession)
@@ -60,7 +60,7 @@ final class AuthJourneyTests: XCTestCase {
         signIn(app)
         assertSignedIn(app)
         server.revoke()
-        app.reach("auth.refresh").tap()
+        app.tap("auth.refresh", toSee: "auth.message")
         assertAppears("auth.message", label: "Your session has ended. Sign in again.", in: app)
         XCTAssertFalse(element("auth.ready", in: app).exists)
         XCTAssertEqual(server.violations, [])
@@ -73,13 +73,16 @@ final class AuthJourneyTests: XCTestCase {
         // The sheet is drawn by the system, and its button's name depends on the iOS version.
         let closes = NSPredicate(format: "label IN {'Cancel', 'Close', 'Done'}")
         let safari = XCUIApplication(bundleIdentifier: "com.apple.SafariViewService")
-        let sheets = [app, safari].map { $0.buttons.matching(closes).firstMatch }
-        let deadline = Date().addingTimeInterval(30)
+        let buttons = [app, safari].map { $0.buttons.matching(closes).firstMatch }
+        // Either process may list the button, and Safari's copy can have a position that cannot be tapped.
+        let deadline = Date().addingTimeInterval(60)
         var button: XCUIElement?
         while button == nil, Date() < deadline {
-            button = sheets.first { $0.waitForExistence(timeout: 1) }
+            button = buttons.first { $0.waitForExistence(timeout: 1) && $0.isHittable }
         }
-        guard let button else { return XCTFail("No close button: \(app.debugDescription)") }
+        guard let button else {
+            return XCTFail("No close button to tap: \(app.debugDescription) \(safari.debugDescription)")
+        }
         button.tap()
         assertAppears("auth.message", label: "Sign-in cancelled.", in: app)
         XCTAssertTrue(element("auth.start", in: app).exists)
@@ -96,7 +99,7 @@ final class AuthJourneyTests: XCTestCase {
     private func signedOutApp() -> XCUIApplication {
         let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
         openAccount(app)
-        if !element("auth.start", in: app).waitForExistence(timeout: 10) { app.reach("auth.logout").tap() }
+        if !element("auth.start", in: app).waitForExistence(timeout: 10) { app.tap("auth.logout", toSee: "auth.start") }
         assertAppears("auth.start", in: app)
         return app
     }
@@ -105,7 +108,17 @@ final class AuthJourneyTests: XCTestCase {
         let handle = app.textFields["auth.handle"]
         handle.tap()
         handle.typeText("member.example.test")
-        app.reach("auth.start").tap()
+        // A tap can be lost while the keyboard is still moving. The button is disabled, or gone, once the
+        // sign-in has started.
+        let start = element("auth.start", in: app)
+        for _ in 0..<3 {
+            app.reach("auth.start").tap()
+            let deadline = Date().addingTimeInterval(5)
+            while Date() < deadline {
+                guard let button = try? start.snapshot(), button.isEnabled else { return }
+            }
+        }
+        XCTFail("Tapping Sign in does not start the sign-in")
     }
 
     private func assertSignedIn(_ app: XCUIApplication, line: UInt = #line) {
