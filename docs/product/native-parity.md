@@ -62,7 +62,7 @@ check that on real phones before a store release.
 | Private files | /chat /verification | /attachments /attachments/uploads /attachments/uploads/:attachmentId /attachments/:attachmentId /attachments/access /attachments/content/:attachmentId | #280 | #282 | |
 | **Organizations** | | | | | |
 | Create organizations and manage members | /organizations | /organizations /organizations/profile /organizations/mine /organizations/audit /organizations/invitations /organizations/members /organizations/members/role /organization-invitations /organization-invitations/accept | #465 | done: OrganizationsPanel.kt, OrganizationsJourneyTest.kt | The web shows no audit or invitation list and offers no way to leave, so Android has none of these |
-| Claim listings and reconfirm them | /organizations /resources | /organizations/resource-claims /organizations/stewardships /organizations/stewardships/reconfirm /organizations/resources | #467 | #468 | |
+| Claim listings and reconfirm them | /organizations /resources | /organizations/resource-claims /organizations/stewardships /organizations/stewardships/reconfirm /organizations/resources | #467 | done: StewardshipPanel.kt, StewardshipJourneyTest.kt | Android shows a person only the claims they submitted; reviewers decide claims in #484. Editing listing details is #478 and #490 |
 | Edit a listing | /organizations | /organizations/public-resource /at/directory-resources | #477 | #478 | |
 | Edit service details | /organizations | /organizations/public-resource | #489 | #490 | |
 | Apply for verification and appeal | /verification | /verification/mine /verification/applications /verification/appeals /verification/exact-address/requests | #479 | #480 | |
