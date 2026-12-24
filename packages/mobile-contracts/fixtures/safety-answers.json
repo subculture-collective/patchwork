@@ -1,0 +1,14 @@
+{
+  "reported": {
+    "reportId": "1",
+    "created": true
+  },
+  "blocked": {
+    "blockId": "1",
+    "created": true
+  },
+  "blockedAgain": {
+    "blockId": "1",
+    "created": false
+  }
+}

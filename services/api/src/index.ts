@@ -575,6 +575,12 @@ const buildHttpServer = async (
             new ExactLocationSignalService(
                 postgresPool,
                 () => maintenanceModeService?.isActive() ?? true,
+                config.LOCATION_RELAY_SECRET ?
+                    {
+                        urls: config.LOCATION_RELAY_URLS,
+                        secret: config.LOCATION_RELAY_SECRET,
+                    }
+                :   undefined,
             )
         :   undefined;
     const attachmentService =

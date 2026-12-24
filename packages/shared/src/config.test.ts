@@ -132,6 +132,54 @@ describe('config schema', () => {
         } finally { vi.unstubAllEnvs(); }
     });
 
+    it('takes the location relay as a whole and never prints its values', () => {
+        const urls = 'turn:relay.example.org:3478?transport=udp, turns:relay.example.org:443?transport=tcp';
+        const secret = 'fictional-relay-secret-for-tests-only';
+        const load = (relayUrls: string, relaySecret: string) => {
+            vi.stubEnv('LOCATION_RELAY_URLS', relayUrls);
+            vi.stubEnv('LOCATION_RELAY_SECRET', relaySecret);
+            return loadApiConfig();
+        };
+        const refusal = (relayUrls: string, relaySecret: string): string => {
+            try { load(relayUrls, relaySecret); } catch (error) { return (error as Error).message; }
+            throw new Error('The configuration was accepted.');
+        };
+        try {
+            vi.stubEnv('ATPROTO_SERVICE_DID', 'did:web:patchwork-test.example.com');
+            vi.stubEnv('API_DATA_SOURCE', 'fixture');
+            expect(load(' ', '')).toMatchObject({ LOCATION_RELAY_URLS: [] });
+            expect(load(' ', '').LOCATION_RELAY_SECRET).toBeUndefined();
+            expect(load(urls, secret)).toMatchObject({
+                LOCATION_RELAY_URLS: [
+                    'turn:relay.example.org:3478?transport=udp',
+                    'turns:relay.example.org:443?transport=tcp',
+                ],
+                LOCATION_RELAY_SECRET: secret,
+            });
+            expect(load('turn:[2001:db8::1]:3478', secret).LOCATION_RELAY_URLS).toHaveLength(1);
+
+            expect(refusal(urls, '')).toMatch(/requires LOCATION_RELAY_SECRET/);
+            const withoutUrls = refusal('', secret);
+            expect(withoutUrls).toMatch(/requires LOCATION_RELAY_URLS/);
+            expect(withoutUrls).not.toContain(secret);
+            for (const bad of [
+                `${urls},`, 'https://relay.example.org', 'stun:relay.example.org',
+                'turn:?transport=udp', 'turn:member:hidden@relay.example.org', 'turn:relay.example.org:70000',
+                'turn:relay.example.org?transport=tls',
+            ]) {
+                const message = refusal(bad, secret);
+                expect(message).toMatch(/LOCATION_RELAY_URLS must be/);
+                expect(message).not.toContain(bad);
+                expect(message).not.toContain(secret);
+            }
+            for (const bad of ['too-short', `${secret} with spaces`]) {
+                const message = refusal(urls, bad);
+                expect(message).toMatch(/LOCATION_RELAY_SECRET must be/);
+                expect(message).not.toContain(bad);
+            }
+        } finally { vi.unstubAllEnvs(); }
+    });
+
     it('allows live payments only in production with a live key', () => {
         try {
             vi.stubEnv('ATPROTO_SERVICE_DID', 'did:web:patchwork-test.example.com');

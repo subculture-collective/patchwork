@@ -61,7 +61,6 @@
     <string name="groups_already_member">You already belong to this group.</string>
     <string name="groups_join_invalid">Write an introduction of 1–1,000 characters without control characters.</string>
     <string name="groups_link_invalid">That is not a group link or ID.</string>
-    <string name="groups_account_restricted">Your account cannot use groups right now.</string>
     <!-- Managing members, invitations and join requests as an owner or moderator (#275). %1$s is a handle. -->
     <string name="groups_requests">Group join requests</string>
     <string name="groups_no_requests">No join requests to decide.</string>

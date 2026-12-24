@@ -32,6 +32,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import java.util.Locale
 import org.xmlpull.v1.XmlPullParser
 import org.example.patchwork.shell.discovery.NativeDiscoveryPanel
@@ -53,10 +55,18 @@ import org.example.patchwork.shell.posting.postDrafts
 import org.example.patchwork.shell.posting.postingScreen
 import org.example.patchwork.shell.privacy.closesAccount
 import org.example.patchwork.shell.profile.volunteerProfileScreen
+import org.example.patchwork.shell.safety.LocalRestrictions
+import org.example.patchwork.shell.safety.LocalSafety
+import org.example.patchwork.shell.safety.RestrictionNotices
+import org.example.patchwork.shell.safety.Restrictions
+import org.example.patchwork.shell.safety.SafetyHost
+import org.example.patchwork.shell.safety.ServiceViewModel
+import org.example.patchwork.shell.safety.safety
 import org.example.patchwork.shell.saved.LocalSaveMember
 
 class MainActivity : AppCompatActivity() {
     private val auth: AuthViewModel by viewModels()
+    private val service: ServiceViewModel by viewModels { viewModelFactory { initializer { ServiceViewModel() } } }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -67,7 +77,12 @@ class MainActivity : AppCompatActivity() {
             // Who may save listings and searches, wherever the button appears.
             val member = auth.member.takeIf { auth.state.phase == AuthPhase.READY }
             MaterialTheme(colorScheme = colors) {
-                CompositionLocalProvider(LocalSaveMember provides member) { PatchworkShell() }
+                // A refused change may be the first sign of a pause.
+                LaunchedEffect(auth.pauses) { if (auth.pauses > 0) service.check() }
+                CompositionLocalProvider(LocalSaveMember provides member, LocalSafety provides member?.let { safety(it) },
+                    LocalRestrictions provides Restrictions(service.state, auth.state.phase == AuthPhase.CONSENT, service::check)) {
+                    PatchworkShell()
+                }
             }
         }
     }
@@ -86,6 +101,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         auth.revalidateIfSignedIn()
+        service.check()
     }
 }
 
@@ -153,6 +169,9 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
         val scroll = key(tab, about, open?.id, directory) { rememberScrollState() }
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(scroll).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            val restrictions = LocalRestrictions.current
+            // The Account tab already asks for the consent itself.
+            RestrictionNotices(restrictions, { openId = null; about = false; tab = Tab.ACCOUNT }.takeIf { tab != Tab.ACCOUNT || about })
             if (about) {
                 Text(stringResource(R.string.shell_purpose), style = MaterialTheme.typography.headlineSmall)
                 Text(stringResource(R.string.shell_environment, BuildConfig.ENVIRONMENT))
@@ -180,7 +199,10 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
                         val auth: AuthViewModel = viewModel()
                         // A closed account leaves its screen, so the next person does not start there.
                         LaunchedEffect(auth.state.code) { if (closesAccount(auth.state.code)) openId = null }
-                        MemberArea(auth.member, auth.state.phase == AuthPhase.READY, screens, open, openScreen) {
+                        // As on the web, nothing is composed while it cannot be sent. The saved draft stays.
+                        if (restrictions.paused && open?.id == postingScreen.id && auth.state.phase == AuthPhase.READY)
+                            Text(stringResource(R.string.safety_posting_paused), Modifier.testTag("posting.paused"))
+                        else MemberArea(auth.member, auth.state.phase == AuthPhase.READY, screens, open, openScreen) {
                             // After sign-in the composer opens by itself.
                             if (open != null && auth.state.phase == AuthPhase.SIGNED_OUT) {
                                 if (open.id == postingScreen.id) {
@@ -203,6 +225,7 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
         }
     }
     org.example.patchwork.shell.listingeditor.ListingEditorHost()
+    SafetyHost()
 }
 
 @Composable

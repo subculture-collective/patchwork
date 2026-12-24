@@ -103,6 +103,15 @@ export const presentedSessionToken = (
     return bearer ?? cookie;
 };
 
+/**
+ * Whether an authenticated request came from an app. The website sends its session
+ * in a cookie that its scripts cannot read; the apps send theirs as a bearer token.
+ * Ask only after authentication, which has checked the token.
+ */
+export const usesBearerSession = (
+    request: { headers: IncomingHttpHeaders },
+): boolean => bearerToken(request.headers) !== undefined;
+
 export const authenticateOptionalRequest = async (
     request: { headers: IncomingHttpHeaders },
     dependencies: AuthenticationDependencies,

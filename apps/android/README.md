@@ -264,6 +264,26 @@ the web, the approximate position the person searched near, which the screen say
 before they save. A search around a saved point is never cached on the phone. The
 app sends no phone notification for alerts yet (#295).
 
+## Reports, blocks and restricted states
+
+`safety/` holds one report dialog and one block dialog, shown by `SafetyHost` in
+the shell. A screen adds `RecordSafety(uri)`, `ReportButton(uri)` or
+`BlockButton(did, name)`.
+
+- What a member writes in a report stays in memory. It is cleared when they
+  close the report, after it was sent, and at sign-out.
+- A block replaces the `Member`, which clears every member screen. A block
+  without an answer does the same, because it may stand, and its key is kept for
+  the retry. Put a view model in `member.kept` only when it must outlive this.
+- The server cannot list blocks or undo one. The Safety screen says so.
+- `GET /status` tells whether changes are paused. The app asks when it comes to
+  the front and after a change is refused for that reason. A pause ends on screen
+  only when the server says so.
+- When the policies need new consent, the member screens are cleared until the
+  person accepts them.
+- The server tells a member that their account is limited or under review only by
+  refusing an action, and today only in groups.
+
 ## Adding a screen for members
 
 1. Put the feature in its own package, with its copy in

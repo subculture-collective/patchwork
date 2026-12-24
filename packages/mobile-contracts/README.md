@@ -522,6 +522,27 @@ fixture with the code that writes it.
 - Refuse a path that does not start with a single `/`, so the map cannot be sent to
   another site.
 
+## Exact-location session (#253)
+
+| Fixture | Use |
+| --- | --- |
+| `location-session-relay` | `GET /location/session`, and `POST /location/consent` once both agreed, with relay settings |
+| `location-session-direct` | The same without a relay. Only the website gets a session like this. |
+| `location-refusals` | `relayUnavailable`: the answer to an app's `POST /location/consent` when the server has no relay |
+
+App rules (ADR-0007 has the rest):
+
+- `session` is `null` until both people have agreed. After it ends, the proofs are `null`
+  and `iceServers` and `iceTransportPolicy` are missing.
+- Without `iceServers`, or with a policy other than `relay`, do not connect. Show the same
+  state as for `relayUnavailable`. No consent was stored in that case.
+- Pass `iceServers` on as it is. Keep it in memory only, never log it, and drop it with the
+  proofs.
+- Give up 25 seconds after the connection starts, then call `/location/revoke`. The server
+  accepts one answer per session, so starting again needs a new one.
+
+`exact-location-synthetic-caller.test.ts` binds them to the real handler and service.
+
 ## Phone registration (#291)
 
 `POST /notifications/installations` registers the phone for the signed-in

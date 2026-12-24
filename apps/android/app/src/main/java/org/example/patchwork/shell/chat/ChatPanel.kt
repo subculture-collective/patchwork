@@ -31,6 +31,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.groups.shortDid
 import org.example.patchwork.shell.member.Member
+import org.example.patchwork.shell.safety.BlockButton
 import org.example.patchwork.shell.ui.SecureWindow
 import org.example.patchwork.shell.ui.activity
 import org.example.patchwork.shell.ui.displayTime
@@ -83,6 +84,7 @@ fun ChatPanel(state: ChatState, actions: ChatActions) {
     }
     Text(stringResource(if (conversation.kind == ChatKind.JOIN_REQUEST) R.string.chat_application_trust else R.string.chat_trust),
         Modifier.testTag("chat.trust"))
+    conversation.counterpart?.let { BlockButton(it, name(it)) }
     if (state.older != null) OutlinedButton(onClick = actions::older, enabled = !state.busy,
         modifier = Modifier.testTag("chat.older")) { Text(stringResource(R.string.chat_older)) }
     NoticeFor(OLDER, state)

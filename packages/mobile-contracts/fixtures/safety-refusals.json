@@ -1,0 +1,14 @@
+{
+  "blockSelf": {
+    "status": 400,
+    "code": "INVALID_SUBJECT"
+  },
+  "reportSubject": {
+    "status": 400,
+    "code": "INVALID_REPORT"
+  },
+  "signedOut": {
+    "status": 401,
+    "code": "AUTHENTICATION_REQUIRED"
+  }
+}

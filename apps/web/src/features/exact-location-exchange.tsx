@@ -19,6 +19,12 @@ type ExchangePhase =
     | 'stopped'
     | 'failed';
 
+/** A relay that is down or refuses the credentials reports nothing, so waiting must end. */
+const CONNECT_TIME_LIMIT_MS = 25_000;
+/** The API allows 120 reads a minute for one network address, and two people can share one. */
+const POLL_MS = 2_000;
+const CONNECTING_POLL_MS = 1_000;
+
 interface TransientLocation {
     latitude: number;
     longitude: number;
@@ -55,6 +61,7 @@ export const ExactLocationExchange = ({
     const lastSequenceRef = useRef(0);
     const pollingRef = useRef<number | null>(null);
     const expiryRef = useRef<number | null>(null);
+    const connectLimitRef = useRef<number | null>(null);
     const authenticatedRef = useRef(false);
     const configuringRef = useRef(false);
     const pendingCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
@@ -70,6 +77,10 @@ export const ExactLocationExchange = ({
         if (expiryRef.current !== null) {
             window.clearTimeout(expiryRef.current);
             expiryRef.current = null;
+        }
+        if (connectLimitRef.current !== null) {
+            window.clearTimeout(connectLimitRef.current);
+            connectLimitRef.current = null;
         }
     }, []);
 
@@ -170,6 +181,10 @@ export const ExactLocationExchange = ({
                             throw new Error('Peer authentication failed.');
                         }
                         authenticatedRef.current = true;
+                        if (connectLimitRef.current !== null) {
+                            window.clearTimeout(connectLimitRef.current);
+                            connectLimitRef.current = null;
+                        }
                         setPhase('active');
                         setNotice(t('exactLocation.active'));
                         return;
@@ -275,9 +290,19 @@ export const ExactLocationExchange = ({
                     Math.max(0, remaining),
                 );
             }
+            connectLimitRef.current = window.setTimeout(() => {
+                if (attempt !== attemptRef.current) return;
+                fail(t('exactLocation.timedOut'));
+                // The server's session takes one answer only. End it, so that starting
+                // again gets a new one.
+                void revokeExactLocationSessionViaApi(connectionId);
+            }, CONNECT_TIME_LIMIT_MS);
             setPhase('connecting');
             setNotice(t('exactLocation.establishing'));
-            const peer = new RTCPeerConnection({ iceServers: [] });
+            const peer = new RTCPeerConnection({
+                iceServers: session.iceServers ?? [],
+                iceTransportPolicy: session.iceTransportPolicy ?? 'all',
+            });
             peerRef.current = peer;
             peer.onicecandidate = (event) => {
                 const operation = event.candidate
@@ -324,7 +349,7 @@ export const ExactLocationExchange = ({
             }
             configuringRef.current = false;
         },
-        [fail, postSignal, t, wireChannel],
+        [connectionId, fail, postSignal, t, wireChannel],
     );
 
     const poll = useCallback(async () => {
@@ -368,7 +393,9 @@ export const ExactLocationExchange = ({
                 void poll().catch(() =>
                     fail(t('exactLocation.establishFailed'), attempt),
                 ),
-            500,
+            sessionRef.current && !authenticatedRef.current ?
+                CONNECTING_POLL_MS
+            :   POLL_MS,
         );
     }, [configurePeer, connectionId, fail, processSignal, t]);
 
