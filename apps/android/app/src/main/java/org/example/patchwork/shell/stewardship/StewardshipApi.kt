@@ -80,7 +80,11 @@ class StewardshipApi(private val api: MemberApi) {
     fun resources(organizationId: String): List<StewardedResource> {
         val response = api.get("/organizations/resources", mapOf("organizationId" to organizationId))
         return decode {
-            response.rows("resources") { StewardedResource(getString("uri"), getString("name"), !isNull("stewardship")) }
+            response.rows("resources") {
+                // A revoked stewardship means nobody looks after the listing any more.
+                val status = optJSONObject("stewardship")?.getString("status")
+                StewardedResource(getString("uri"), getString("name"), status != null && status != "revoked")
+            }
         }
     }
 

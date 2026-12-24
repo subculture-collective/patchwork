@@ -110,6 +110,10 @@ class StewardshipTest {
         val stewardships = api.stewardships(library)
         assertEquals(listOf("due", "expired", "active"), stewardships.map { it.status })
         assertEquals(listOf(true, true, true, false), api.resources(library).map { it.stewarded })
+        val left = fixture("stewardship-resources")
+        left.getJSONArray("resources").getJSONObject(0).getJSONObject("stewardship").put("status", "revoked")
+        next("GET /organizations/resources", body(left))
+        assertEquals(listOf(false, true, true, false), api.resources(library).map { it.stewarded })
     }
 
     @Test fun aDateOrStatusDecidesWhereAStewardshipStands() {

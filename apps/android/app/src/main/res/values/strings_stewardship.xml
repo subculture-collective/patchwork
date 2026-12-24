@@ -11,7 +11,7 @@
     <string name="stewardship_no_organizations">You do not belong to an organization yet.</string>
     <string name="stewardship_none">No resource stewardship is assigned.</string>
     <string name="stewardship_current">Confirmed. Reconfirm by %1$s.</string>
-    <string name="stewardship_due">Reconfirmation is due. It was due on %1$s. Until then, the organization\'s public page does not list it.</string>
+    <string name="stewardship_due">Reconfirmation is due. It was due on %1$s. Until it is reconfirmed, the organization\'s public page does not list it.</string>
     <string name="stewardship_expired">Expired. It was due on %1$s and was not reconfirmed in time.</string>
     <string name="stewardship_withdrawn">Revoked. It has to be assigned again.</string>
     <string name="stewardship_yours">You are the assigned steward.</string>
