@@ -100,7 +100,9 @@ class CriticalScreensLayoutTest {
         for (tag in contexts.keys) {
             compose.runOnIdle { language = tag }
             for (name in tags) {
-                val bounds = compose.onNodeWithTag(name).performScrollTo().assertIsDisplayed().getUnclippedBoundsInRoot()
+                val control = compose.onNodeWithTag(name).performScrollTo()
+                assertTrue("$tag: $name is not displayed", control.isDisplayed())
+                val bounds = control.getUnclippedBoundsInRoot()
                 assertTrue("$tag: $name leaves the screen", bounds.left >= 0.dp && bounds.right <= 320.dp)
             }
             // What a person types scrolls in its field, so only the app's own text counts.
@@ -216,6 +218,7 @@ class CriticalScreensLayoutTest {
 
     @Test fun notificationChannels() = check("channels.refresh", "channels.phone", "channels.phone.off", "channels.phone.settings",
         "channels.email.address", "channels.email.state", "channels.email.code", "channels.email.confirm", "channels.email.remove") {
-        ChannelsPanel(ChannelsState(Channels(true, false, "member@example.org", false), PhoneStatus.HELD_BACK), nothing(), {}, {})
+        ChannelsPanel(ChannelsState(Channels(true, false, "member@example.org", false), PhoneStatus.HELD_BACK,
+            failure = R.string.member_offline), nothing(), {}, {})
     }
 }

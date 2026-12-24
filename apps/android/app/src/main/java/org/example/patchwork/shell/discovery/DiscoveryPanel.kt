@@ -212,7 +212,7 @@ fun NativeDiscoveryPanel(ask: (PostingDraft) -> Unit, model: DiscoveryViewModel 
 
 private fun Context.activity(): Activity? = this as? Activity ?: (this as? ContextWrapper)?.baseContext?.activity()
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select: (PublicCard) -> Unit,
     back: () -> Unit, resource: (String) -> Unit, near: (DiscoveryQuery) -> Unit = {}, clearArea: () -> Unit = {},
@@ -369,7 +369,8 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // In a plain row, large text leaves no room for the second button.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(enabled = state.query.page > 1, onClick = { load(state.query.copy(page = state.query.page - 1)) },
                 modifier = Modifier.testTag("discovery.previous")) { Text(stringResource(R.string.discovery_previous)) }
             TextButton(enabled = result.value.hasNext, onClick = { load(state.query.copy(page = state.query.page + 1)) },
