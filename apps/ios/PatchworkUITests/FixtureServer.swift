@@ -24,6 +24,9 @@ final class FixtureServer {
     private var post: [String: Any]?
     private var losesAnswer = false
     private var refusesDelete = false
+    private var log: [String] = []
+    private var startIsOff = false
+    private var losesSignup = false
     private let postURI = "at://did:plc:fixture/app.patchwork.aid.post/one"
 
     /// Answers a feature's own requests from the signed-in member. Set it before `start`.
@@ -57,6 +60,21 @@ final class FixtureServer {
         var text = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
         for (old, new) in replacing { text = text.replacingOccurrences(of: old, with: new) }
         return (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any] ?? [:]
+    }
+
+    /// Every API request as it arrived, with its headers and body.
+    var requests: [String] { queue.sync { log } }
+
+    /// Whether a sign-in can start.
+    var nativeSignIn: Bool {
+        get { queue.sync { !startIsOff } }
+        set { queue.sync { startIsOff = !newValue } }
+    }
+
+    /// Creates the account but closes the connection instead of answering.
+    var losesSignupAnswer: Bool {
+        get { queue.sync { losesSignup } }
+        set { queue.sync { losesSignup = newValue } }
     }
 
     func start() throws {
@@ -98,6 +116,8 @@ final class FixtureServer {
             guard let self else { return connection.cancel() }
             let all = received + (data ?? Data())
             if let request = Self.parse(all) {
+                log.append(String(decoding: all, as: UTF8.self))
+                if losesSignup, request.path == "/auth/signup" { return connection.cancel() }
                 let (status, type, extra, body) = answer(request)
                 let head = "HTTP/1.1 \(status) Fixture\r\nContent-Type: \(type)\r\nContent-Length: \(body.utf8.count)\r\n"
                     + "Set-Cookie: patchwork_session=fictional; Path=/\r\nConnection: close\r\n\(extra)\r\n"
@@ -147,6 +167,11 @@ final class FixtureServer {
         if request.headers["cookie"] != nil { problems.append("\(request.path) carried a cookie") }
         let bearer = request.headers["authorization"]
         switch (request.method, request.path) {
+        case ("POST", "/auth/signup"):
+            if bearer != nil { problems.append("signup carried a session") }
+            return (201, ["did": "did:plc:fixture", "handle": request.body["handle"] as? String ?? ""])
+        case ("POST", "/auth/native/start") where startIsOff:
+            return refusal(503, "NATIVE_AUTH_UNAVAILABLE")
         case ("POST", "/auth/native/start"):
             if bearer != nil { problems.append("start carried a session") }
             login = request.body.compactMapValues { $0 as? String }

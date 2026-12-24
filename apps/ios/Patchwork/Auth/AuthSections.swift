@@ -2,6 +2,7 @@ import SwiftUI
 
 /// The Account tab's sign-in, policy and session controls.
 struct AuthSections: View {
+    let signup: Signup
     @Environment(NativeAuth.self) private var auth
 
     var body: some View {
@@ -13,7 +14,19 @@ struct AuthSections: View {
         case .checking:
             ProgressView("auth.loading").accessibilityIdentifier("auth.loading")
         case .signedOut, .signingIn:
-            SignInForm(waiting: state.phase == .signingIn)
+            let waiting = state.phase == .signingIn
+            if signup.step == .sending {
+                // Tapping the tab closes the form's screen, even while it waits for the answer.
+                ProgressView("signup.sending")
+            } else if signup.step == .account, let handle = signup.handle {
+                UnfinishedSignup(signup: signup, handle: handle, waiting: waiting)
+            } else {
+                SignInForm()
+                if !waiting { SignupInvitation(signup: signup) }
+            }
+            if waiting {
+                ProgressView("auth.waiting").accessibilityIdentifier("auth.waiting")
+            }
         case .consent:
             if let policy = state.policy {
                 // Another account or policy version starts with nothing accepted.
@@ -59,7 +72,6 @@ struct AuthSections: View {
 }
 
 private struct SignInForm: View {
-    let waiting: Bool
     @Environment(NativeAuth.self) private var auth
     // Kept in memory only, and gone once someone is signed in.
     @State private var handle = ""
@@ -78,9 +90,6 @@ private struct SignInForm: View {
                 .accessibilityIdentifier("auth.start")
         }
         .disabled(auth.busy)
-        if waiting {
-            ProgressView("auth.waiting").accessibilityIdentifier("auth.waiting")
-        }
     }
 
     private var isEmpty: Bool { handle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
