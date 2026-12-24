@@ -67,12 +67,17 @@ struct ListingDecision: Encodable, Unprinted {
         let expectedRevision: Int
         let reason: String
     }
+    private struct SourceBody: Encodable {
+        let candidateId: String
+        var expectedUpdatedAt, reason: String?
+    }
 
     var route: (method: String, path: String) {
         switch item {
         case .correction: ("POST", "/resource-corrections/review")
         case .claim: ("PUT", "/organizations/resource-claims/decision")
         case .fact: ("POST", "/admin/source-refresh/directory-evidence/decisions")
+        case .source: ("POST", "/admin/source-refresh/candidates/\(choice.rawValue)")
         }
     }
 
@@ -92,6 +97,11 @@ struct ListingDecision: Encodable, Unprinted {
         case .fact(let item):
             try FactBody(assertionId: item.id, decision: choice.rawValue, expectedRevision: item.revision,
                          reason: reason).encode(to: encoder)
+        case .source(let item):
+            // Applying takes neither: the server compares the listing itself.
+            let dismisses = choice == .dismiss
+            try SourceBody(candidateId: item.id, expectedUpdatedAt: dismisses ? item.version : nil,
+                           reason: dismisses ? reason : nil).encode(to: encoder)
         }
     }
 
@@ -129,7 +139,8 @@ struct ListingDecision: Encodable, Unprinted {
             if now.revision != seen.revision + 1 { return .unsure }
             return now.last?.reviewerDid == did && now.last?.decision == choice && now.last?.reason == reason
                 ? .recorded : .notRecorded
-        // A decided correction leaves the list, and no route says who decided it.
+        case (.source(let seen), .source(let now)) where now.version == seen.version: return nil
+        // A decided correction or source change leaves the list, and no route says who decided it.
         default: return .unsure
         }
     }
@@ -146,15 +157,29 @@ struct ReviewPage<Item> {
 /// What listing reviewers read and decide. The server checks the role, and who may decide what, on every request.
 struct ListingReviewAPI {
     /// The item is not as this person saw it. Nothing was applied.
-    static let changed: Set = ["CORRECTION_CHANGED", "CLAIM_STATE_CONFLICT", "DIRECTORY_ASSERTION_CHANGED"]
-    static let missing: Set = ["CORRECTION_NOT_FOUND", "CLAIM_NOT_FOUND", "DIRECTORY_ASSERTION_NOT_FOUND"]
+    static let changed: Set = ["CORRECTION_CHANGED", "CLAIM_STATE_CONFLICT", "DIRECTORY_ASSERTION_CHANGED",
+                               "REFRESH_CANDIDATE_CHANGED", "REFRESH_CANDIDATE_NOT_APPLICABLE"]
+    static let missing: Set = ["CORRECTION_NOT_FOUND", "CLAIM_NOT_FOUND", "DIRECTORY_ASSERTION_NOT_FOUND",
+                               "REFRESH_CANDIDATE_NOT_FOUND"]
     static let independent = "INDEPENDENT_REVIEW_REQUIRED"
     static let listingChanged = "RESOURCE_REVISION_CONFLICT"
     static let notAllowed = "DIRECTORY_DECISION_NOT_ALLOWED"
     static let managerLeft = "ORGANIZATION_MANAGER_REQUIRED"
+    /// A change from a public source no longer fits the listing. It stays in the list and can be dismissed. The values
+    /// are catalog keys.
+    static let outdated = [
+        "REFRESH_RESOURCE_MISSING": "sourceReview.refusedMissing",
+        "REFRESH_CONTACT_SCOPE_CHANGED": "sourceReview.refusedScope",
+        "REFRESH_EVIDENCE_MISMATCH": "sourceReview.refusedEvidence",
+        "REFRESH_OWNERSHIP_CONFLICT": "sourceReview.refusedOwnership",
+        "REFRESH_REVISION_CONFLICT": "sourceReview.refusedListing",
+        "REFRESH_CONTACT_CONFLICT": "sourceReview.refusedListing",
+        "REFRESH_PROFILE_CONFLICT": "sourceReview.refusedProfile",
+        "REFRESH_CORRECTION_CONFLICT": "sourceReview.refusedCorrection",
+    ]
     /// Refusals that the server makes only after it found the item as it was seen, so no earlier try was recorded.
-    static let untouched: Set = [listingChanged, notAllowed, managerLeft, "ORGANIZATION_VERIFICATION_REQUIRED",
-                                 "RESOURCE_ALREADY_CLAIMED"]
+    static let untouched = Set([listingChanged, notAllowed, managerLeft, "ORGANIZATION_VERIFICATION_REQUIRED",
+                                "RESOURCE_ALREADY_CLAIMED"]).union(outdated.keys)
 
     let api: MemberAPI
 
@@ -208,6 +233,34 @@ struct ListingReviewAPI {
         return facts
     }
 
+    /// The changes from public sources, 50 on a page and the oldest first.
+    func sources(resolved: Bool, page: Int) async throws -> ReviewPage<SourceReview> {
+        struct Answer: Decodable { let items: [SourceReview]; let page: Int; let hasNextPage: Bool }
+        let answer: Answer = try await api.get("/admin/source-refresh/candidates", query: [
+            URLQueryItem(name: "status", value: resolved ? "resolved" : "pending"),
+            URLQueryItem(name: "page", value: String(page)),
+        ])
+        return ReviewPage(items: answer.items, page: answer.page, hasNext: answer.hasNextPage)
+    }
+
+    /// Finds `seen` again from the page it was on. Thousands can wait, so it stops where the item would have been.
+    /// Decisions move what waits to earlier pages, and what is resolved to later ones.
+    private func source(_ seen: SourceReview, page: Int) async throws -> SourceReview? {
+        let resolved = seen.status != .pending
+        var page = page
+        while true {
+            let found = try await sources(resolved: resolved, page: page)
+            if let item = found.items.first(where: { $0.id == seen.id }) { return item }
+            if resolved {
+                if !found.hasNext || found.items.last?.comes(after: seen) == true { return nil }
+                page += 1
+            } else {
+                if page <= 1 || found.items.first?.comes(after: seen) == false { return nil }
+                page -= 1
+            }
+        }
+    }
+
     /// Reads one item again. Nil when it left its list. A decision can only move a correction to an earlier
     /// page than `page`. A claim comes with its evidence.
     func read(_ item: ReviewItem, page: Int) async throws -> ReviewItem? {
@@ -219,6 +272,7 @@ struct ListingReviewAPI {
             return nil
         case .claim: return try await everyClaim().first { $0.claim.id == item.id }.map(ReviewItem.claim)
         case .fact(let fact): return try await facts(of: fact.serviceID).first { $0.id == fact.id }.map(ReviewItem.fact)
+        case .source(let seen): return try await source(seen, page: page).map(ReviewItem.source)
         }
     }
 
@@ -226,6 +280,15 @@ struct ListingReviewAPI {
 
     func decide(_ decision: ListingDecision) async throws {
         let (method, path) = decision.route
+        if case .source = decision.item {
+            struct Answer: Decodable { let applied, updated: Bool? }
+            let answer: Answer = try await api.send(method, path, body: decision, idempotencyKey: decision.key)
+            // An answer that does not say so proves nothing.
+            guard (decision.choice == .dismiss ? answer.updated : answer.applied) == true else {
+                throw RequestFailure(code: "INVALID_RESPONSE", status: 200)
+            }
+            return
+        }
         let _: NoAnswer = try await api.send(method, path, body: decision, idempotencyKey: decision.key)
     }
 }
@@ -237,7 +300,7 @@ extension RequestFailure {
         case ListingReviewAPI.independent:
             switch item {
             case .claim: "listingReview.independentClaim"
-            case .fact: "listingReview.independentFact"
+            case .fact, .source: "listingReview.independentFact"
             default: "listingReview.independentCorrection"
             }
         case ListingReviewAPI.listingChanged: "listingReview.listingChanged"
@@ -246,7 +309,7 @@ extension RequestFailure {
         case "ORGANIZATION_VERIFICATION_REQUIRED": "listingReview.unverified"
         case "RESOURCE_ALREADY_CLAIMED": "listingReview.taken"
         case _ where ListingReviewAPI.missing.contains(code): "listingReview.gone"
-        default: reviewWords
+        default: ListingReviewAPI.outdated[code] ?? reviewWords
         }
     }
 }

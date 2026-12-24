@@ -1,15 +1,24 @@
 import SwiftUI
 
-/// One correction, claim or fact: what is known, what it rests on, and one decision about it.
+/// One correction, claim, fact or source change: what is known, what it rests on, and one decision about it.
 struct ReviewItemView: View {
     @State private var model: ReviewItemModel
+    /// The service of the source change whose facts are open.
+    @State private var inspecting: ServiceReview?
+    private let title: LocalizedStringKey
     private let service: ServiceReview?
-    private let gate: UnlockGate
-    private let did: String
+    private let review: ListingReviewModel
     @Environment(\.locale) private var locale
 
     init(_ item: ReviewItem, page: Int, service: ServiceReview?, review: ListingReviewModel) {
-        (self.service, gate, did) = (service, review.gate, review.did)
+        (self.service, self.review) = (service, review)
+        // The title stays when the item leaves its list.
+        title = switch item {
+        case .correction: "listingReview.correction"
+        case .claim: "listingReview.claim"
+        case .fact: "listingReview.fact"
+        case .source: "sourceReview.title"
+        }
         _model = State(initialValue: ReviewItemModel(item, page: page, did: review.did, api: review.api,
                                                      gate: review.gate) { [weak review] in review?.deny() })
     }
@@ -32,19 +41,22 @@ struct ReviewItemView: View {
                 case .correction(let item): CorrectionDetails(item: item)
                 case .claim(let item): ClaimDetails(item: item)
                 case .fact(let item): FactDetails(item: item)
+                case .source(let item):
+                    SourceDetails(item: item, canLeave: model.work != .sending) { inspecting = $0 }
                 case nil:
                     // After this person's own decision that is what was meant to happen.
                     if model.notice != .recorded {
                         Text("listingReview.gone").accessibilityIdentifier("listingReview.gone")
                     }
                 }
-                if let item = model.item { Decide(model: model, item: item, did: did, gate: gate) }
+                if let item = model.item { Decide(model: model, item: item, did: review.did, gate: review.gate) }
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(Text(title))
             .navigationBarTitleDisplayMode(.inline)
             // Leaving now would lose what the answer says.
             .navigationBarBackButtonHidden(model.work == .sending)
+            .navigationDestination(item: $inspecting) { ReviewFacts(service: $0, review: review) }
             .coveredInAppSwitcher()
             .task { await model.appear() }
             .onDisappear { model.disappear() }
@@ -57,14 +69,6 @@ struct ReviewItemView: View {
             .onChange(of: model.notice) { _, notice in show(notice?.words, place) }
             .onChange(of: model.waiting) { _, waiting in show(waiting, place) }
             .onChange(of: model.failure?.code) { announce(model.failure?.reviewWords, locale) }
-        }
-    }
-
-    private var title: LocalizedStringKey {
-        switch model.item {
-        case .claim: "listingReview.claim"
-        case .fact: "listingReview.fact"
-        default: "listingReview.correction"
         }
     }
 
@@ -206,14 +210,16 @@ private struct Decide: View {
                 .disabled(!model.writable)
                 .accessibilityIdentifier("listingReview.choice")
                 if model.choice == .apply, case .correction(let item) = item { ApplyFields(model: model, item: item) }
-                VStack(alignment: .leading) {
-                    // Held in memory only.
-                    PostTextField(title: reasonTitle, text: Binding { model.reason } set: { model.edit($0) },
-                                  axis: .vertical)
-                        .disabled(!model.writable)
-                        .accessibilityIdentifier("listingReview.reason")
-                    Text("corrections.explanationLimit \(CorrectionText.shortest) \(CorrectionText.longest)")
-                        .font(.footnote).foregroundStyle(.secondary)
+                if model.choice == .applyContact { Text("sourceReview.noReason") } else {
+                    VStack(alignment: .leading) {
+                        // Held in memory only.
+                        PostTextField(title: reasonTitle, text: Binding { model.reason } set: { model.edit($0) },
+                                      axis: .vertical)
+                            .disabled(!model.writable)
+                            .accessibilityIdentifier("listingReview.reason")
+                        Text("corrections.explanationLimit \(CorrectionText.shortest) \(CorrectionText.longest)")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
                 Button("listingReview.save") { Task { await model.ask() } }
                     .disabled(!model.canDecide)
@@ -223,7 +229,11 @@ private struct Decide: View {
     }
 
     private var reasonTitle: LocalizedStringKey {
-        if case .correction = item { "listingReview.response" } else { "listingReview.reason" }
+        switch item {
+        case .correction: "listingReview.response"
+        case .source: "sourceReview.reason"
+        default: "listingReview.reason"
+        }
     }
 
     /// The catalog key that says why something, or everything, cannot be decided here.
@@ -239,6 +249,11 @@ private struct Decide: View {
             case .conflictOpen: return "listingReview.acceptAfterConflict"
             case .notConfirmed, .notCurrent: return "listingReview.acceptBlocked"
             default: break
+            }
+        case .source(let item):
+            if item.status != .pending, item.status != .unknown { return "sourceReview.closed" }
+            if !model.choices.isEmpty, item.contact.isEmpty {
+                return item.kind == .contact ? "sourceReview.applyHidden" : "sourceReview.applyNone"
             }
         }
         return model.choices.isEmpty ? "listingReview.useWebsite" : nil
@@ -328,7 +343,11 @@ private struct DecisionQuestion: View {
                 if decision.choice == .apply, case .correction(let item) = decision.item {
                     Section { changes(decision.change, item) }
                 }
-                Section { Fact("moderation.reasonGiven", verbatim: decision.reason) }
+                if decision.choice == .applyContact, case .source(let item) = decision.item {
+                    Section { SourceEffect(item: item) }
+                } else {
+                    Section { Fact("moderation.reasonGiven", verbatim: decision.reason) }
+                }
             }
         }
     }
@@ -353,6 +372,9 @@ private struct DecisionQuestion: View {
             FactLines(value: item.value, field: item.field)
             Text("services.source \(item.sourceName)")
             FactTime(name: "listingReview.expires", time: item.expiresAt)
+        case .source(let item):
+            Text(verbatim: item.name).font(.headline)
+            Fact("moderation.subject", verbatim: item.listing)
         }
     }
 

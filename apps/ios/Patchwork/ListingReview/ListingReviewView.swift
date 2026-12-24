@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Corrections, claims and copied service details that wait for a reviewer. Each has its own list.
+/// Corrections, claims, copied service details and changes from public sources that wait for a reviewer. Each has its
+/// own list.
 struct ListingReviewView: View {
     @State private var model: ListingReviewModel
     @Environment(NativeAuth.self) private var auth
@@ -24,6 +25,8 @@ struct ListingReviewView: View {
                         .accessibilityIdentifier("listingReview.claims")
                     Button("listingReview.services") { model.part = .services }
                         .accessibilityIdentifier("listingReview.services")
+                    Button("sourceReview.title") { model.part = .sources }
+                        .accessibilityIdentifier("listingReview.sources")
                 }
             }
         }
@@ -38,6 +41,7 @@ struct ListingReviewView: View {
                 ReviewItems(title: "listingReview.claims", empty: "listingReview.noClaims", list: model.claims,
                             review: model) { EmptyView() }
             case .services: ReviewServices(model: model)
+            case .sources: ReviewSources(model: model)
             }
         }
         .coveredInAppSwitcher()
@@ -70,12 +74,14 @@ private struct ReviewListStatus<Item: Hashable>: View {
     }
 }
 
-/// A list of corrections or claims, or of one service's facts.
-private struct ReviewItems<Top: View>: View {
+/// A list of corrections, claims or source changes, or of one service's facts.
+struct ReviewItems<Top: View>: View {
     let title, empty: LocalizedStringKey
     let list: ReviewList<ReviewItem>
     let review: ListingReviewModel
     var service: ServiceReview?
+    var earlier: LocalizedStringKey = "corrections.previous"
+    var later: LocalizedStringKey = "corrections.next"
     @ViewBuilder let top: Top
     // Not private: that would make the memberwise initializer private too.
     @State var open: ReviewItem? = nil
@@ -92,12 +98,12 @@ private struct ReviewItems<Top: View>: View {
                             .accessibilityIdentifier("listingReview.item.\(index)")
                     }
                     if list.page > 1 {
-                        Button("corrections.previous") { turn(-1, place) }
+                        Button(earlier) { turn(-1, place) }
                             .disabled(list.loading)
                             .accessibilityIdentifier("listingReview.previous")
                     }
                     if list.hasNext {
-                        Button("corrections.next") { turn(1, place) }
+                        Button(later) { turn(1, place) }
                             .disabled(list.loading)
                             .accessibilityIdentifier("listingReview.next")
                     }
@@ -110,7 +116,7 @@ private struct ReviewItems<Top: View>: View {
             ReviewItemView(item, page: list.page, service: service, review: review)
         }
         .coveredInAppSwitcher()
-        .task { if list.items == nil { await list.load() } }
+        .task(id: ObjectIdentifier(list)) { if list.items == nil { await list.load() } }
         .onChange(of: open) { _, item in
             // What was decided there belongs in the list.
             if item == nil { Task { await list.load() } }
@@ -149,6 +155,7 @@ private struct ReviewItemRow: View {
                 if item.conflict == .open { Text("listingReview.openConflict").bold() }
                 Fact("listingReview.review", words: item.status.words)
                 Text("services.source \(item.sourceName)")
+            case .source(let item): SourceSummary(item: item)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -209,14 +216,14 @@ private struct ReviewServiceRow: View {
             } else {
                 Text("listingReview.unlisted")
             }
-            TimeFact(name: "listingReview.firstExpiry", time: service.expiresAt)
+            if let expiry = service.expiresAt { TimeFact(name: "listingReview.firstExpiry", time: expiry) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 /// Everything that was recorded about one service. Each fact is decided on its own.
-private struct ReviewFacts: View {
+struct ReviewFacts: View {
     let service: ServiceReview
     let review: ListingReviewModel
     @State private var list: ReviewList<ReviewItem>

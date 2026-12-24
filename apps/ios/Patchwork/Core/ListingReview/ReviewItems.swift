@@ -5,6 +5,7 @@ enum ReviewChoice: String, ModerationWord {
     case ask = "needs-information", apply = "applied", decline = "denied", duplicate
     case approve, deny, revoke
     case accept, reject, flag = "flag-conflict", resolve = "resolve-conflict"
+    case applyContact = "apply-contact", dismiss
     case unknown
 
     var words: String {
@@ -20,6 +21,8 @@ enum ReviewChoice: String, ModerationWord {
         case .reject: "listingReview.reject"
         case .flag: "listingReview.flag"
         case .resolve: "listingReview.resolve"
+        case .applyContact: "sourceReview.apply"
+        case .dismiss: "sourceReview.dismiss"
         case .unknown: "moderation.unknown"
         }
     }
@@ -104,7 +107,9 @@ struct ClaimReview: Decodable, Hashable, Unprinted {
 struct ServiceReview: Decodable, Hashable, Identifiable {
     struct Listing: Decodable, Hashable { let resourceUri: String; let name: String? }
 
-    let id, name, expiresAt: String
+    let id, name: String
+    /// Nil for a service that was reached through its listing.
+    let expiresAt: String?
     let organizationName: String?
     /// The public listing that shows the service. Nil when there is none.
     let listing: Listing?
@@ -254,13 +259,14 @@ struct FactReview: Decodable, Hashable, Unprinted {
 
 /// Something a reviewer decides. The words in it are other people's: never keep or log them.
 enum ReviewItem: Hashable, Unprinted {
-    case correction(CorrectionReview), claim(ClaimReview), fact(FactReview)
+    case correction(CorrectionReview), claim(ClaimReview), fact(FactReview), source(SourceReview)
 
     var id: String {
         switch self {
         case .correction(let item): item.report.id
         case .claim(let item): item.claim.id
         case .fact(let item): item.id
+        case .source(let item): item.id
         }
     }
 
@@ -286,6 +292,9 @@ enum ReviewItem: Hashable, Unprinted {
         case .fact(let item):
             guard item.value != nil, item.status != .unknown, item.conflict != .unknown else { return [] }
             return [.accept, .reject, .flag, .resolve].filter { item.refusal(of: $0, at: now) == nil }
+        case .source(let item):
+            guard item.status == .pending, item.kind != .unknown else { return [] }
+            return item.contact.isEmpty ? [.dismiss] : [.applyContact, .dismiss]
         }
     }
 
@@ -309,6 +318,8 @@ enum ReviewItem: Hashable, Unprinted {
         case .reject: return ["listingReview.rejectEffect"]
         case .flag: return ["listingReview.flagEffect"]
         case .resolve: return ["listingReview.resolveEffect"]
+        case .applyContact: return ["sourceReview.applyEffect"]
+        case .dismiss: return ["sourceReview.dismissEffect"]
         case .unknown: return []
         }
     }

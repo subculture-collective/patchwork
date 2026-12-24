@@ -1,0 +1,251 @@
+{
+  "items": [
+    {
+      "services": [],
+      "candidateId": "88888888-8888-4888-8888-888888888881",
+      "runId": "99999999-9999-4999-8999-999999999991",
+      "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+      "disposition": "contact-automation-candidate",
+      "changedFields": [
+        "phone",
+        "website"
+      ],
+      "reasons": [],
+      "before": {
+        "id": "fictional-community-kitchen",
+        "name": "Fictional Community Kitchen",
+        "category": "food-bank",
+        "services": [
+          "food"
+        ],
+        "sourceId": "fictional-source",
+        "countyId": "17031",
+        "coordinateBasis": "publisher-address",
+        "streetAddress": "100 Example Street",
+        "city": "Example City",
+        "state": "IL",
+        "postalCode": "60601",
+        "latitude": 41,
+        "longitude": -87,
+        "phone": "202-555-0100",
+        "website": "https://resources.example.test/info",
+        "usualHours": "Tuesdays, 10 to 2 (fictional).",
+        "claimStatus": "unclaimed",
+        "publicAccess": "Open to everyone (fictional)."
+      },
+      "after": {
+        "id": "fictional-community-kitchen",
+        "name": "Fictional Community Kitchen",
+        "category": "food-bank",
+        "services": [
+          "food"
+        ],
+        "sourceId": "fictional-source",
+        "countyId": "17031",
+        "coordinateBasis": "publisher-address",
+        "streetAddress": "100 Example Street",
+        "city": "Example City",
+        "state": "IL",
+        "postalCode": "60601",
+        "latitude": 41,
+        "longitude": -87,
+        "phone": "202-555-0199",
+        "website": "https://resources.example.test/visit",
+        "usualHours": "Tuesdays, 10 to 2 (fictional).",
+        "claimStatus": "unclaimed",
+        "publicAccess": "Open to everyone (fictional)."
+      },
+      "evidence": {
+        "name": "Fictional public directory",
+        "url": "https://resources.example.test/source",
+        "apiUrl": "https://resources.example.test/api",
+        "retrievedAt": "2026-12-01",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "status": "pending",
+      "decisionDetails": null,
+      "sourceId": "fictional-source",
+      "rawSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "normalizedSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "retrievedAt": "2026-12-01T08:00:00.000Z",
+      "createdAt": "2026-12-01T08:00:00.000Z",
+      "updatedAt": "2026-12-01T08:00:00.000Z",
+      "appliedAt": null
+    },
+    {
+      "services": [
+        {
+          "id": "legacy:at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-library:service:phone",
+          "name": "Fictional phone help"
+        }
+      ],
+      "candidateId": "88888888-8888-4888-8888-888888888882",
+      "runId": "99999999-9999-4999-8999-999999999991",
+      "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-library",
+      "disposition": "review",
+      "changedFields": [
+        "coordinateBasis",
+        "phone",
+        "usualHours"
+      ],
+      "reasons": [
+        "provider-or-reviewed-profile",
+        "non-contact-change",
+        "contact-removed"
+      ],
+      "before": {
+        "id": "fictional-library",
+        "name": "Fictional Library",
+        "category": "library",
+        "services": [
+          "community"
+        ],
+        "sourceId": "fictional-source",
+        "countyId": "17031",
+        "coordinateBasis": "publisher-address",
+        "streetAddress": "200 Example Street",
+        "city": "Example City",
+        "state": "IL",
+        "postalCode": "60601",
+        "latitude": 41,
+        "longitude": -87,
+        "phone": "202-555-0100",
+        "website": "https://resources.example.test/info",
+        "usualHours": "Tuesdays, 10 to 2 (fictional).",
+        "claimStatus": "unclaimed",
+        "publicAccess": "Open to everyone (fictional)."
+      },
+      "after": {
+        "id": "fictional-library",
+        "name": "Fictional Library",
+        "category": "library",
+        "services": [
+          "community"
+        ],
+        "sourceId": "fictional-source",
+        "countyId": "17031",
+        "coordinateBasis": "census-address-range",
+        "streetAddress": "200 Example Street",
+        "city": "Example City",
+        "state": "IL",
+        "postalCode": "60601",
+        "latitude": 41,
+        "longitude": -87,
+        "website": "https://resources.example.test/info",
+        "usualHours": "Closed until further notice (fictional).",
+        "claimStatus": "unclaimed",
+        "publicAccess": "Open to everyone (fictional)."
+      },
+      "evidence": {
+        "name": "Fictional public directory",
+        "url": "https://resources.example.test/source",
+        "apiUrl": "https://resources.example.test/api",
+        "retrievedAt": "2026-12-01",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "status": "pending",
+      "decisionDetails": null,
+      "sourceId": "fictional-source",
+      "rawSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "normalizedSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "retrievedAt": "2026-12-01T08:00:00.000Z",
+      "createdAt": "2026-12-01T08:00:00.000Z",
+      "updatedAt": "2026-12-01T08:00:00.000Z",
+      "appliedAt": null
+    },
+    {
+      "services": [],
+      "candidateId": "88888888-8888-4888-8888-888888888883",
+      "runId": "99999999-9999-4999-8999-999999999991",
+      "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-clinic",
+      "disposition": "new-listing-review",
+      "changedFields": [
+        "id",
+        "name",
+        "category",
+        "services",
+        "sourceId",
+        "countyId",
+        "coordinateBasis",
+        "streetAddress",
+        "city",
+        "state",
+        "postalCode",
+        "latitude",
+        "longitude",
+        "phone",
+        "website",
+        "usualHours",
+        "claimStatus",
+        "publicAccess"
+      ],
+      "reasons": [
+        "new-listing"
+      ],
+      "before": null,
+      "after": {
+        "id": "fictional-clinic",
+        "name": "Fictional Clinic",
+        "category": "clinic",
+        "services": [
+          "health"
+        ],
+        "sourceId": "fictional-source",
+        "countyId": "17031",
+        "coordinateBasis": "publisher-address",
+        "streetAddress": "300 Example Street",
+        "city": "Example City",
+        "state": "IL",
+        "postalCode": "60601",
+        "latitude": 41,
+        "longitude": -87,
+        "phone": "202-555-0100",
+        "website": "https://resources.example.test/info",
+        "usualHours": "Tuesdays, 10 to 2 (fictional).",
+        "claimStatus": "unclaimed",
+        "publicAccess": "Open to everyone (fictional)."
+      },
+      "evidence": {
+        "name": "Fictional public directory",
+        "url": "https://resources.example.test/source",
+        "apiUrl": "https://resources.example.test/api",
+        "retrievedAt": "2026-12-01",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "status": "pending",
+      "decisionDetails": null,
+      "sourceId": "fictional-source",
+      "rawSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "normalizedSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "retrievedAt": "2026-12-01T08:00:00.000Z",
+      "createdAt": "2026-12-01T08:00:00.000Z",
+      "updatedAt": "2026-12-01T08:00:00.000Z",
+      "appliedAt": null
+    },
+    {
+      "services": [],
+      "candidateId": "88888888-8888-4888-8888-888888888884",
+      "runId": "99999999-9999-4999-8999-999999999991",
+      "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-shelter",
+      "disposition": "missing-review",
+      "changedFields": [],
+      "reasons": [
+        "absent-from-candidate-feed"
+      ],
+      "before": null,
+      "after": null,
+      "evidence": null,
+      "status": "pending",
+      "decisionDetails": null,
+      "sourceId": "fictional-source",
+      "rawSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "normalizedSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "retrievedAt": "2026-12-01T08:00:00.000Z",
+      "createdAt": "2026-12-01T08:00:00.000Z",
+      "updatedAt": "2026-12-01T08:00:00.000Z",
+      "appliedAt": null
+    }
+  ],
+  "page": 1,
+  "hasNextPage": false
+}
