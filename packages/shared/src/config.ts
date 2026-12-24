@@ -119,6 +119,11 @@ const apiSchema = baseSchema.merge(atprotoSchema).extend({
     NOTIFICATION_FCM_PROJECT_ID: optionalSecretField,
     NOTIFICATION_FCM_CLIENT_EMAIL: optionalSecretField,
     NOTIFICATION_FCM_PRIVATE_KEY: optionalPemField,
+    NOTIFICATION_APNS_KEY_ID: optionalSecretField,
+    NOTIFICATION_APNS_TEAM_ID: optionalSecretField,
+    NOTIFICATION_APNS_PRIVATE_KEY: optionalPemField,
+    NOTIFICATION_APNS_TOPIC: optionalSecretField,
+    NOTIFICATION_APNS_ENVIRONMENT: optionalSecretField,
     NOTIFICATION_PROVIDER_WEBHOOK_TOKEN: optionalSecretField,
     API_DATA_SOURCE: z.enum(['fixture', 'postgres']).default('fixture'),
     API_DATABASE_URL: optionalUrlField,
@@ -335,6 +340,7 @@ const apiSchemaWithRefinements = apiSchema.superRefine((value, context) => {
         ['NOTIFICATION_EMAIL_PROVIDER_URL', 'NOTIFICATION_EMAIL_PROVIDER_TOKEN', 'NOTIFICATION_EMAIL_FROM', 'NOTIFICATION_PROVIDER_WEBHOOK_TOKEN'],
         ['NOTIFICATION_VAPID_SUBJECT', 'NOTIFICATION_VAPID_PUBLIC_KEY', 'NOTIFICATION_VAPID_PRIVATE_KEY'],
         ['NOTIFICATION_FCM_PROJECT_ID', 'NOTIFICATION_FCM_CLIENT_EMAIL', 'NOTIFICATION_FCM_PRIVATE_KEY'],
+        ['NOTIFICATION_APNS_KEY_ID', 'NOTIFICATION_APNS_TEAM_ID', 'NOTIFICATION_APNS_PRIVATE_KEY', 'NOTIFICATION_APNS_TOPIC', 'NOTIFICATION_APNS_ENVIRONMENT'],
     ] as const;
     for (const fields of notificationChannels) {
         const configured = fields.filter(field => Boolean(value[field]));
@@ -350,6 +356,11 @@ const apiSchemaWithRefinements = apiSchema.superRefine((value, context) => {
         ['NOTIFICATION_FCM_PROJECT_ID', /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/u, 'a Firebase project ID'],
         ['NOTIFICATION_FCM_CLIENT_EMAIL', /^[a-z0-9.-]+@[a-z0-9.-]+\.gserviceaccount\.com$/u, 'a Google service account address'],
         ['NOTIFICATION_FCM_PRIVATE_KEY', PEM_PRIVATE_KEY, 'a PEM private key'],
+        ['NOTIFICATION_APNS_KEY_ID', /^[A-Z0-9]{10}$/u, 'the 10-character key ID'],
+        ['NOTIFICATION_APNS_TEAM_ID', /^[A-Z0-9]{10}$/u, 'the 10-character team ID'],
+        ['NOTIFICATION_APNS_PRIVATE_KEY', PEM_PRIVATE_KEY, 'a PEM private key'],
+        ['NOTIFICATION_APNS_TOPIC', /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/u, "the app's bundle ID"],
+        ['NOTIFICATION_APNS_ENVIRONMENT', /^(sandbox|production)$/u, 'sandbox or production'],
     ] as const;
     for (const [field, pattern, expected] of phoneSettings) {
         if (value[field] && !pattern.test(value[field])) {

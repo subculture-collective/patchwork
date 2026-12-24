@@ -122,9 +122,10 @@ their own independent use.
 Private attachments are sent to configured object-storage, malware-scanning,
 and supported file-transformation services. If you opt in, email and browser
 push providers receive the minimum delivery payload. For the Android app the
-provider is Google (Firebase Cloud Messaging). It receives your phone's push
-token, a notification ID, the kind of notification and a general text, and it
-can read them. External notification
+provider is Google (Firebase Cloud Messaging), and for the iPhone app it is
+Apple (Apple Push Notification service). It receives your phone's push token, a
+notification ID, the kind of notification and a general text, and it can read
+them. External notification
 payloads exclude exact location, private evidence, private contact details,
 and attachment bodies.
 

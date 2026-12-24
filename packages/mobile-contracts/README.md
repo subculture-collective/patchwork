@@ -587,8 +587,8 @@ current policy consent. Neither needs a CSRF token.
 | `notification-installation-conflict` | 409 response when another account holds the token |
 
 `deliveryAvailable` is `true` only if this server can send to the phone's own
-platform. Android needs FCM credentials on the server; iOS has no sender yet
-(#294). A 201 response means the token is stored. Do not tell the member that notifications work
+platform and, on iOS, to its `environment`. The server needs FCM credentials for
+Android and an APNs key for iOS. A 201 response means the token is stored. Do not tell the member that notifications work
 because of it. `GET /notifications/channels` lists the account's phones under
 `phones`, each with its own `deliveryAvailable`.
 

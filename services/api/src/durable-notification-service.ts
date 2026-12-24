@@ -378,16 +378,20 @@ export interface DeliveryProviderResult {
     skipped?: boolean;
     /** The provider asked for at least this long before a retry of this message. */
     retryAfterSeconds?: number;
+    /** With invalidTarget: keep a phone that registered again after this time. */
+    invalidSince?: Date;
     /** Nothing else can be sent on this channel for this long. */
     pauseSeconds?: number;
 }
 
 /** Outbox channels for phones, as the view eligible_notification_targets names them. */
-export type PhoneChannel = 'fcm';
+export type PhoneChannel = 'fcm' | 'apns-sandbox' | 'apns-production';
 
 export interface PhoneMessage {
     /** The phone's token if it may still receive this message. Call it right before sending. */
     currentToken(): Promise<string | undefined>;
+    /** The same for every attempt to reach one phone with one notification. */
+    deliveryId: string;
     notificationId: string;
     type: NotificationType;
     title: string;
@@ -1166,6 +1170,7 @@ export class DurableNotificationService {
                     AND t.target_id = $3 AND t.target_version = $4`,
                 [delivery.notification_id, delivery.channel, delivery.target_id, delivery.target_version],
             )).rows[0]?.token,
+            deliveryId: delivery.delivery_id,
             notificationId: delivery.notification_id,
             type: delivery.notification_type,
             ...phoneNotificationCopy(delivery.notification_type, delivery.language, delivery.title),
@@ -1216,12 +1221,13 @@ export class DurableNotificationService {
                  USING finished f
                  WHERE $8 AND f.channel NOT IN ('email', 'push') AND i.id = f.target_id
                    AND i.target_version = f.target_version
+                   AND ($9::timestamptz IS NULL OR i.updated_at <= $9)
              )
              SELECT 1 FROM finished`,
             [delivery.delivery_id, delivery.attempt_count, DELIVERY_LOCK_TIMEOUT_MS,
                 status, result.accepted ? result.providerMessageId ?? null : null, error,
                 Math.max(result.retryAfterSeconds ?? 0, Math.min(3600, 30 * 2 ** (delivery.attempt_count - 1))),
-                invalidate],
+                invalidate, result.invalidSince ?? null],
         );
         return completed.rowCount === 1;
     }

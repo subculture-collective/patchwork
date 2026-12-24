@@ -20,7 +20,7 @@ the change.
   location, and separately approved public-resource addresses.
 - Documented private attachment processing and in-app, email, and browser-push
   notification channels.
-- Named Google as the recipient of notification data for the Android app.
+- Named Google and Apple as recipients of notification data for the phone apps.
 - Replaced guaranteed moderation timing with best-effort targets and retained
   the non-emergency boundary.
 

@@ -132,31 +132,39 @@ describe('config schema', () => {
         } finally { vi.unstubAllEnvs(); }
     });
 
-    it('takes the FCM service account as a whole and never prints its values', () => {
-        const values = {
+    it.each([
+        ['FCM', {
             NOTIFICATION_FCM_PROJECT_ID: 'fictional-project',
             NOTIFICATION_FCM_CLIENT_EMAIL: 'sender@fictional-project.iam.gserviceaccount.com',
             NOTIFICATION_FCM_PRIVATE_KEY: '-----BEGIN PRIVATE KEY-----\\nZmljdGlvbmFs\\n-----END PRIVATE KEY-----\\n',
-        };
-        const load = (changed: Partial<typeof values> = {}) => {
+        }],
+        ['APNs', {
+            NOTIFICATION_APNS_KEY_ID: 'FICTKEY001',
+            NOTIFICATION_APNS_TEAM_ID: 'FICTTEAM01',
+            NOTIFICATION_APNS_PRIVATE_KEY: '-----BEGIN PRIVATE KEY-----\\nZmljdGlvbmFs\\n-----END PRIVATE KEY-----\\n',
+            NOTIFICATION_APNS_TOPIC: 'org.example.patchwork',
+            NOTIFICATION_APNS_ENVIRONMENT: 'sandbox',
+        }],
+    ])('takes the %s settings as a whole and never prints their values', (sender, values: Record<string, string>) => {
+        const load = (changed: Record<string, string> = {}) => {
             for (const [key, value] of Object.entries({ ...values, ...changed })) vi.stubEnv(key, value);
-            return loadApiConfig();
+            return loadApiConfig() as unknown as Record<string, unknown>;
         };
+        const key = `NOTIFICATION_${sender.toUpperCase()}_PRIVATE_KEY`;
         try {
             vi.stubEnv('ATPROTO_SERVICE_DID', 'did:web:patchwork-test.example.com');
             vi.stubEnv('API_DATA_SOURCE', 'postgres');
             vi.stubEnv('API_DATABASE_URL', 'postgresql://patchwork:fictional@db.example.test/patchwork');
             // Provider key files write the line breaks as \\n.
-            expect(load().NOTIFICATION_FCM_PRIVATE_KEY)
-                .toBe('-----BEGIN PRIVATE KEY-----\nZmljdGlvbmFs\n-----END PRIVATE KEY-----');
-            const off = load({ NOTIFICATION_FCM_PROJECT_ID: '', NOTIFICATION_FCM_CLIENT_EMAIL: '', NOTIFICATION_FCM_PRIVATE_KEY: '' });
-            expect(off.NOTIFICATION_FCM_PRIVATE_KEY).toBeUndefined();
-            for (const key of Object.keys(values)) {
+            expect(load()[key]).toBe('-----BEGIN PRIVATE KEY-----\nZmljdGlvbmFs\n-----END PRIVATE KEY-----');
+            const off = load(Object.fromEntries(Object.keys(values).map(name => [name, ''])));
+            expect(off[key]).toBeUndefined();
+            for (const name of Object.keys(values)) {
                 for (const bad of ['', 'canary value/../elsewhere']) {
                     let message = '';
-                    try { load({ [key]: bad }); } catch (error) { message = (error as Error).message; }
-                    expect(message).toContain(key);
-                    expect(message).not.toMatch(/canary|ZmljdGlvbmFs|sender@/u);
+                    try { load({ [name]: bad }); } catch (error) { message = (error as Error).message; }
+                    expect(message).toContain(name);
+                    expect(message).not.toMatch(/canary|ZmljdGlvbmFs|sender@|FICT|org\.example/u);
                 }
             }
         } finally { vi.unstubAllEnvs(); }
