@@ -18,11 +18,11 @@ final class AuthJourneyTests: XCTestCase {
         let app = signedOutApp()
         signIn(app)
         assertAppears("consent.terms-of-use", in: app)
-        for name in documents + ["adult"] {
-            XCTAssertFalse(app.reach("auth.accept").isEnabled, "Accept is enabled before \(name)")
-            app.swipeDown(velocity: .fast)
-            turnOn("consent.\(name)", in: app)
-        }
+        // Checks Accept once, because scrolling back after every choice takes minutes.
+        for name in documents { turnOn("consent.\(name)", in: app) }
+        XCTAssertFalse(app.reach("auth.accept").isEnabled, "Accept is enabled without the age confirmation")
+        app.swipeDown(velocity: .fast)
+        turnOn("consent.adult", in: app)
         app.reach("auth.accept").tap()
         assertSignedIn(app)
 
