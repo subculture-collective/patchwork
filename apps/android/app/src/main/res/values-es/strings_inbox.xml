@@ -21,7 +21,6 @@
     <string name="inbox_accepted_on">Aceptada %1$s</string>
     <string name="inbox_completed_on">Completada %1$s</string>
     <string name="inbox_not_here">Los mensajes, las horas de encuentro y compartir una ubicación exacta todavía no están en esta aplicación. Usa el sitio web de Patchwork.</string>
-    <string name="inbox_outcome_elsewhere">Registrar cómo fue todavía no está en esta aplicación. Usa el sitio web de Patchwork.</string>
     <string name="inbox_unknown">Esta versión de la aplicación no puede cambiar esta conexión. Actualiza la aplicación o usa el sitio web.</string>
     <string name="inbox_gone">Esta conexión no está disponible para ti.</string>
     <string name="inbox_complete">Completar entrega</string>

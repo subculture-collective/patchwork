@@ -24,6 +24,7 @@ import org.example.patchwork.shell.member.MemberScreen
 import org.example.patchwork.shell.member.memberScreens
 import org.example.patchwork.shell.offers.OffersApi
 import org.example.patchwork.shell.offers.offersScreen
+import org.example.patchwork.shell.outcomes.OutcomeSection
 import org.example.patchwork.shell.posting.myPostsScreen
 import org.example.patchwork.shell.ui.CheckRow
 import org.example.patchwork.shell.ui.displayTime
@@ -159,7 +160,7 @@ private fun Arrangement(connection: Connection, state: InboxState, data: Inbox, 
                 Text(stringResource(R.string.inbox_cancel))
             }
         }
-        "completed" -> Text(stringResource(R.string.inbox_outcome_elsewhere), Modifier.testTag("inbox.outcome"))
+        "completed" -> OutcomeSection(connection.id, data)
         "cancelled", "expired" -> {}
         else -> Text(stringResource(R.string.inbox_unknown), Modifier.testTag("inbox.unknown"))
     }
