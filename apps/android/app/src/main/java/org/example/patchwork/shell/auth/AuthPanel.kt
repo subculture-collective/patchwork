@@ -24,13 +24,15 @@ import org.example.patchwork.shell.R
 import org.example.patchwork.shell.member.Member
 import org.example.patchwork.shell.member.MemberApi
 import org.example.patchwork.shell.member.after
+import org.example.patchwork.shell.posting.postDrafts
 import org.example.patchwork.shell.signup.SignupArea
 import org.example.patchwork.shell.signup.SignupViewModel
 import org.example.patchwork.shell.ui.CheckRow
 
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
+    private val drafts = postDrafts(application)
     private val engine = NativeAuth(AuthHttpApi(BuildConfig.API_BASE_URL), ProtectedSessionStore(application),
-        BuildConfig.APPLICATION_ID + ".oauth://callback")
+        BuildConfig.APPLICATION_ID + ".oauth://callback", drafts)
     private val mutex = Mutex()
     var state by mutableStateOf(AuthState())
         private set
@@ -39,7 +41,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     var member by mutableStateOf<Member?>(null)
         private set
 
-    init { action { engine.restore() } }
+    init { action { drafts.removeExpired(); engine.restore() } }
 
     private fun action(effect: () -> Unit) {
         viewModelScope.launch {
@@ -78,6 +80,8 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     fun accept(adult: Boolean, documents: Boolean) = action { engine.accept(adult, documents) }
     fun refresh() = action { engine.restore(true) }
     fun logout() = action { engine.logout() }
+    /** For the account deactivation screen, after the server confirms. */
+    fun deactivated() = action { engine.deactivated() }
     fun revalidateIfSignedIn() {
         if (!busy && state.phase in setOf(AuthPhase.READY, AuthPhase.CONSENT)) refresh()
     }
