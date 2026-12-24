@@ -236,6 +236,8 @@ def inspect(app=APP):
     # iOS reads the app name and the reasons for permission requests from this second catalog.
     info = plistlib.loads((app / "Patchwork/Info.plist").read_bytes())
     names = {key for key in info if key.endswith("UsageDescription") or key in {"CFBundleDisplayName", "CFBundleName"}}
+    # The reasons for the exact location are in a dictionary, and iOS looks each up by its own key.
+    names |= info.get("NSLocationTemporaryUsageDescriptionDictionary", {}).keys()
     found = inspect_catalog(app / "Patchwork/InfoPlist.xcstrings", locales)
     if found["en"].keys() != names:
         raise ValueError(f"Info.plist and InfoPlist.xcstrings differ: {sorted(names ^ found['en'].keys())}")

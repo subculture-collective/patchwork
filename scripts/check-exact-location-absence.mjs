@@ -183,9 +183,16 @@ const iosForbidden = {
     save: /\b(AppStorage|SceneStorage|NSUserActivity|userActivity|restorationIdentifier)\b/,
     'pass on':
         /\b(UIPasteboard|openURL|ShareLink|UIActivityViewController|NotificationCenter|UN\w*Notification\w*|textSelection|Link|AppIntent)\b|\.open\(\s*URL/,
-    // This version opens the channel only. #286 adds the position.
-    'read a position for': /\b(CoreLocation\w*|CLLocation\w*|MKUserLocation|LocationButton)\b/,
+    // No map and no search, in this app or another.
+    'look up': /\b(MapKit|MK[A-Z]\w*|MapLibre|MLN\w*|CLGeocoder|URLComponents|Map|Marker)\b/,
+    // Only a position taken after the person's press may be sent.
+    'mix old positions into': /\b(requestLocation\b|startMonitoring\w*)|\bmanager\??\.location\b/,
 };
+// What would let the app follow the person after they have left the screen.
+const iosBackground =
+    /\b(allowsBackgroundLocationUpdates|showsBackgroundLocationIndicator|requestAlwaysAuthorization|CLBackgroundActivitySession|CLServiceSession|startMonitoring\w*|ActivityKit|UIBackgroundModes|NSLocationAlways\w*)\b/;
+const iosPositions = join(iosRoot, 'Core/Location/PhonePositions.swift');
+const iosCoarse = join(iosRoot, 'Discovery/DeviceLocation.swift');
 const iosFiles = collect(iosRoot).filter(path => path.endsWith('.swift'));
 const iosLocationFiles = iosFiles.filter(path =>
     iosLocation.some(folder => path.startsWith(`${folder}/`)),
@@ -217,7 +224,22 @@ for (const path of iosFiles) {
         findings.push(`${path} uses WebRTC outside its adapter`);
     }
     if (
-        /\b(Location(Sharing|Attempt|API|Server|Session|View|Signal)|WebRtcPeers?|member\??\.location)\b/.test(
+        /\b(CLLocationManager|CLLocationUpdate|requestTemporaryFullAccuracy\w*)\b/.test(
+            source,
+        ) &&
+        path !== iosPositions &&
+        path !== iosCoarse
+    ) {
+        findings.push(`${path} asks for the phone's position`);
+    }
+    const background = iosBackground.exec(source);
+    if (background) {
+        findings.push(
+            `${path} could read the position in the background: ${background[0]}`,
+        );
+    }
+    if (
+        /\b(Location(Sharing|Attempt|API|Server|Session|View|Signal)|SharedLocation|PhonePositions|PositionSharing|WebRtcPeers?|member\??\.location)\b/.test(
             source,
         ) &&
         !iosLocationFiles.includes(path) &&
@@ -225,6 +247,40 @@ for (const path of iosFiles) {
     ) {
         findings.push(`${path} uses the exact-location exchange`);
     }
+}
+// Search and travel ask for the approximate position only.
+if (
+    /\b(requestTemporaryFullAccuracy\w*|kCLLocationAccuracy(?!Reduced\b)\w*)/.test(
+        withoutComments(read(iosCoarse)),
+    )
+) {
+    findings.push(`${iosCoarse} asks for the exact position`);
+}
+const iosPlist = read(join(iosRoot, 'Info.plist'));
+const plistMatch = iosBackground.exec(iosPlist);
+if (plistMatch) {
+    findings.push(
+        `the iOS app could read the position in the background: ${plistMatch[0]}`,
+    );
+}
+if (!/<key>NSLocationDefaultAccuracyReduced<\/key>\s*<true\/>/.test(iosPlist)) {
+    findings.push('the iOS app asks for the exact position by default');
+}
+// The screen may open this app's page in Settings, through a button that takes
+// nothing, as on Android.
+const iosSettings = join(iosRoot, 'Shell/AppSettingsButton.swift');
+const iosSettingsSource = withoutComments(read(iosSettings));
+if (
+    (iosSettingsSource.match(/\bopenURL\(/g) ?? []).length !== 1 ||
+    (iosSettingsSource.match(/\bURL\(/g) ?? []).length !== 1 ||
+    !iosSettingsSource.includes(
+        'if let settings = URL(string: UIApplication.openSettingsURLString) { openURL(settings) }',
+    ) ||
+    (iosSettingsSource.match(/\b(var|let)\b/g) ?? []).length !== 3
+) {
+    findings.push(
+        `${iosSettings} may only open this app's page in Settings, and take nothing`,
+    );
 }
 const iosPeer = withoutComments(read(iosAdapter));
 const iosPolicies = [...iosPeer.matchAll(/iceTransportPolicy\s*=\s*\.(\w+)/g)];

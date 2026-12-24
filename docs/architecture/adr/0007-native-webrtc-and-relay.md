@@ -6,7 +6,7 @@
   [#251](https://github.com/subculture-collective/patchwork/issues/251)
 - Builds on: [ADR-0005](0005-separate-native-mobile-apps.md)
 - Implemented by: [#253](https://github.com/subculture-collective/patchwork/issues/253)
-  (server and web), #285 (iOS), #288 (Android), #290 (real phones)
+  (server and web), #285 and #286 (iOS), #288 (Android), #290 (real phones)
 
 ## Decision
 

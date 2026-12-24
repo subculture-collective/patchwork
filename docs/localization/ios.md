@@ -45,7 +45,8 @@ Keys follow [the shared conventions](README.md#ownership-and-key-conventions).
 - Permission reasons: put the `…UsageDescription` key in `Info.plist` and its
   text, in both languages, in `Patchwork/InfoPlist.xcstrings`, where iOS looks
   for it. That file also holds the app's name. The app asks for one permission,
-  location while in use (#475).
+  location while in use (#475). The text for the exact location (#286) is under
+  `NSLocationTemporaryUsageDescriptionDictionary`, and its own key goes in the catalog.
 
 ## Checks
 
