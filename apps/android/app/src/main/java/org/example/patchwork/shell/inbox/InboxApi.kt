@@ -1,6 +1,7 @@
 package org.example.patchwork.shell.inbox
 
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import org.example.patchwork.shell.chat.ChatTarget
 import org.example.patchwork.shell.member.MemberApi
 import org.example.patchwork.shell.member.MemberFailure
 import org.example.patchwork.shell.organizations.OrganizationsApi
@@ -12,7 +13,7 @@ const val ENTRY_LIMIT = 100
 
 /** One line of activity. The title and summary are the server's, in the language saved for the account. */
 class Entry(val id: String, val type: String, val title: String, val summary: String, val actionUrl: String,
-    val requestUri: String?, val offerId: String?, val occurredAt: String, val unread: Boolean) {
+    val requestUri: String?, val offerId: String?, val occurredAt: String, val unread: Boolean, val kind: String? = null) {
     // It is private, and this may reach a log.
     override fun toString() = "Entry(redacted)"
 }
@@ -32,6 +33,7 @@ class Connections(val all: List<Connection>, val offerPosts: Map<String, String>
 sealed interface Place {
     data class Post(val uri: String) : Place
     data class Arrangement(val id: String) : Place
+    data class Chat(val target: ChatTarget) : Place
     data object Offers : Place
     data object Posts : Place
     data object Groups : Place
@@ -58,7 +60,10 @@ class Inbox(val entries: List<Entry>, val unread: Int, private val connections: 
                     ?.takeIf(aidPost::matches)?.let { Place.Post(it) }
             "/groups" -> Place.Groups
             "/organizations" -> Place.Organizations
-            "/chat", "/verification" -> Place.Website
+            // The app has no group conversations yet.
+            "/chat" -> url.queryParameter("conversation")?.takeIf { entry.kind == "direct" }
+                ?.let { Place.Chat(ChatTarget.Conversation(it)) } ?: Place.Website
+            "/verification" -> Place.Website
             else -> null
         }
     }
@@ -109,7 +114,8 @@ class InboxApi(private val api: MemberApi, private val did: String) {
         val about = row.getJSONObject("metadata")
         return Entry(row.getString("id"), row.getString("type"), row.getString("title"), row.getString("summary"),
             row.getString("actionUrl"), about.optString("requestUri").ifEmpty { null },
-            about.optString("offerId").ifEmpty { null }, row.getString("occurredAt"), row.isNull("readAt"))
+            about.optString("offerId").ifEmpty { null }, row.getString("occurredAt"), row.isNull("readAt"),
+            about.optString("kind").ifEmpty { null })
     }
 
     /** Only a connection that names this member and the other one is shown. */

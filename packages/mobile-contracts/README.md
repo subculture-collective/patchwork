@@ -343,6 +343,39 @@ App rules:
 
 The same PostgreSQL test as above binds them.
 
+## Chat with an accepted connection (#277)
+
+All need a session. The member is `did:plc:alice`. The IDs match across these files,
+and the connection is the one in `inbox-mine`.
+
+| Fixture | Use |
+| --- | --- |
+| `chat-opened` | `POST /chat/conversations` with `{"kind":"direct","connectionId":…}` |
+| `chat-conversations` | `GET /chat/conversations` afterwards |
+| `chat-messages` | `GET /chat/messages`: one read, one removed and one new message |
+| `chat-sent` | `POST /chat/messages` |
+| `chat-read` | `POST /chat/read` |
+| `chat-removed` | `POST /chat/messages/redactions` for the member's own message |
+| `chat-reported` | `POST /chat/reports` |
+| `chat-refusals` | Status and code of each refusal an app explains |
+
+App rules:
+
+- `lastReadSequence` in the answer to opening a conversation is always 0. Read it
+  from the list.
+- `POST /chat/read` marks every message up to the one it names. Name one only when
+  all unread messages before it were shown.
+- Use the Idempotency-Key as `clientMessageId` and keep both until the server gives
+  a clear answer. `IDEMPOTENCY_KEY_REUSED` means that an earlier version of the
+  text arrived.
+- The first six refusals mean that the member has no access any more. Clear the
+  messages and the unsent text, and do not say which side caused it.
+- `body` is null once a message was removed. The server can read messages, so do
+  not call the chat end-to-end encrypted.
+
+`mobile-member-contracts.test.ts` binds them to the real handler and service over
+SQL doubles.
+
 ## Account export and closure (#303)
 
 `account-export` is the `GET /account/export` answer, `account-closed` the answer

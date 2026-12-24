@@ -18,6 +18,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.chat.ChatScreen
+import org.example.patchwork.shell.chat.ChatTarget
+import org.example.patchwork.shell.chat.chatModel
 import org.example.patchwork.shell.groups.shortDid
 import org.example.patchwork.shell.member.LocalMemberLinks
 import org.example.patchwork.shell.member.MemberScreen
@@ -30,6 +33,11 @@ import org.example.patchwork.shell.ui.displayTime
 
 val inboxScreen = MemberScreen("inbox", R.string.inbox_title) { member ->
     val links = LocalMemberLinks.current
+    val chat = chatModel(member)
+    if (chat.state.target != null) {
+        ChatScreen(chat)
+        return@MemberScreen
+    }
     val model: InboxViewModel = viewModel {
         InboxViewModel(InboxApi(member.api, member.did), OffersApi(member.api, member.did))
     }
@@ -44,6 +52,7 @@ val inboxScreen = MemberScreen("inbox", R.string.inbox_title) { member ->
         when (place) {
             is Place.Post -> links.openPost(place.uri)
             is Place.Arrangement -> model.open(place.id)
+            is Place.Chat -> chat.open(place.target)
             Place.Offers -> links.open(offersScreen)
             Place.Posts -> links.open(myPostsScreen)
             Place.Groups -> screen("groups")
@@ -151,6 +160,7 @@ private fun Arrangement(connection: Connection, state: InboxState, data: Inbox, 
     Link(R.string.inbox_open_post, "inbox.post") { go(Place.Post(connection.uri)) }
     when (connection.status) {
         "active" -> {
+            Link(R.string.chat_open, "inbox.chat") { go(Place.Chat(ChatTarget.Connection(connection.id))) }
             Text(stringResource(R.string.inbox_not_here), Modifier.testTag("inbox.notHere"))
             Button(onClick = { confirming = Step.COMPLETE }, enabled = idle, modifier = Modifier.testTag("inbox.complete")) {
                 Text(stringResource(R.string.inbox_complete))
@@ -196,6 +206,7 @@ private fun EntryCard(entry: Entry, place: Place?, idle: Boolean, actions: Inbox
                     val open = stringResource(when (place) {
                         is Place.Arrangement -> R.string.inbox_open_connection
                         is Place.Post -> R.string.inbox_open_post
+                        is Place.Chat -> R.string.chat_open
                         Place.Groups -> R.string.inbox_open_groups
                         else -> R.string.inbox_open_organizations
                     })
