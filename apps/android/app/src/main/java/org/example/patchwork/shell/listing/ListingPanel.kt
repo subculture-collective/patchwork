@@ -23,10 +23,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import java.time.Instant
 import org.example.patchwork.shell.BuildConfig
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.posting.PostingDraft
+import org.example.patchwork.shell.posting.request
 import org.example.patchwork.shell.ui.displayDate
 
 @Composable
-fun ListingScreen(target: ListingTarget, model: ListingViewModel = viewModel()) {
+fun ListingScreen(target: ListingTarget, ask: (PostingDraft) -> Unit, model: ListingViewModel = viewModel()) {
     val context = LocalContext.current
     val phone = remember(context) { PhoneApps(context) }
     DisposableEffect(target) {
@@ -34,7 +36,7 @@ fun ListingScreen(target: ListingTarget, model: ListingViewModel = viewModel()) 
         onDispose { model.close() }
     }
     model.state?.takeIf { it.target == target }?.let {
-        ListingPanel(it, BuildConfig.WEB_ORIGIN, { model.open(target) }, phone::perform)
+        ListingPanel(it, BuildConfig.WEB_ORIGIN, { model.open(target) }, phone::perform, ask)
     }
 }
 
@@ -42,13 +44,16 @@ private val categoryLabels = mapOf(
     "food-bank" to R.string.category_food_bank, "clinic" to R.string.category_clinic, "shelter" to R.string.category_shelter,
     "legal-aid" to R.string.category_legal_aid, "hotline" to R.string.category_hotline, "library" to R.string.category_library)
 
-/** [act] returns false when the phone cannot do it, and the listing then shows the text to copy. */
+/**
+ * [act] returns false when the phone cannot do it, and the listing then shows the text to copy.
+ * [ask] opens the composer with a request about this listing. It publishes nothing.
+ */
 @Composable
 fun ListingPanel(state: ListingState, webOrigin: String, retry: () -> Unit, act: (ListingAction) -> Boolean,
-    clock: () -> Instant = Instant::now) {
+    ask: (PostingDraft) -> Unit, clock: () -> Instant = Instant::now) {
     val loaded = state.listing
     if (loaded != null) {
-        ListingContent(loaded, webOrigin, saved = false, act, clock)
+        ListingContent(loaded, webOrigin, saved = false, state.target.searchedZip, act, ask, clock)
         return
     }
     val summary = state.target.summary
@@ -59,7 +64,7 @@ fun ListingPanel(state: ListingState, webOrigin: String, retry: () -> Unit, act:
             Modifier.testTag("listing.error"))
         if (summary != null) Text(stringResource(R.string.listing_saved), Modifier.testTag("listing.saved"))
         OutlinedButton(onClick = retry, modifier = Modifier.testTag("listing.retry")) { Text(stringResource(R.string.listing_retry)) }
-        summary?.let { ListingContent(it.savedListing(), webOrigin, saved = true, act, clock) }
+        summary?.let { ListingContent(it.savedListing(), webOrigin, saved = true, state.target.searchedZip, act, ask, clock) }
         return
     }
     summary?.let { Heading(it.title) }
@@ -80,8 +85,8 @@ private fun Section(title: String, text: String) {
 
 /** The same order as the web listing page. [saved] is the list's summary, which has no address. */
 @Composable
-private fun ListingContent(listing: Listing, webOrigin: String, saved: Boolean, act: (ListingAction) -> Boolean,
-    clock: () -> Instant) {
+private fun ListingContent(listing: Listing, webOrigin: String, saved: Boolean, searchedZip: String,
+    act: (ListingAction) -> Boolean, ask: (PostingDraft) -> Unit, clock: () -> Instant) {
     var unopened by remember(listing) { mutableStateOf<String?>(null) }
     var printFailed by remember(listing) { mutableStateOf(false) }
     fun open(link: String, text: String) { unopened = text.takeUnless { act(ListingAction.Open(link)) } }
@@ -184,6 +189,9 @@ private fun ListingContent(listing: Listing, webOrigin: String, saved: Boolean, 
         OutlinedButton(onClick = { printFailed = !act(ListingAction.Print(page)) },
             modifier = Modifier.fillMaxWidth().testTag("listing.print")) { Text(stringResource(R.string.listing_print)) }
     }
+    val request = listing.request(stringResource(R.string.posting_listing_title, listing.name), searchedZip)
+    OutlinedButton(onClick = { ask(request) },
+        modifier = Modifier.fillMaxWidth().testTag("listing.ask")) { Text(stringResource(R.string.posting_ask_community)) }
     unopened?.let { Text(stringResource(R.string.listing_unopened, it), Modifier.testTag("listing.unopened")) }
     if (printFailed) Text(stringResource(R.string.listing_print_failed), Modifier.testTag("listing.printFailed"))
     noContact?.let { Text(it, Modifier.testTag("listing.noContact")) }

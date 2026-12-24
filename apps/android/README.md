@@ -47,14 +47,30 @@ included. Development permits loopback cleartext; staging/release disable it.
 App/build identity is 0.1.0 (1), visible with environment in About. The source
 namespace remains separate from a future owned distribution application ID.
 
-## Request and offer drafts
+## Requests and offers
 
 "Write a request or offer" in the Account tab keeps one draft for the signed-in
-account. It cannot publish yet (#267). The draft is encrypted under its own
-Keystore key, in the no-backup folder, and holds only the text and choices on the
-form. It is deleted seven days after its last change, on sign-out, on
-deactivation and when a different account signs in. A session that ends or is
-refused keeps it for the same account.
+account. The draft is encrypted under its own Keystore key, in the no-backup
+folder, and holds the text and choices on the form, plus the publishing key below.
+It is deleted once the server confirms the post, seven days after its last change,
+on sign-out, on deactivation and when a different account signs in. A session that
+ends or is refused keeps it for the same account.
+
+Only the publish button sends a post. Before sending, the app saves an idempotency
+key, the time and a digest of the post in the draft's file. If no answer comes back,
+the app says that the post may already be public, also after a restart. Publishing
+the same text again repeats the same request, so it cannot post twice. Publishing
+changed text uses a new key. The key goes away with the draft, or when the server
+refuses the post.
+
+"Ask the community for help" on a listing opens the same form, filled in. That text
+stays in memory until its writer is signed in, and only then becomes the draft. It
+never replaces a draft without asking.
+
+"My requests and offers" lists the member's posts and edits, closes and deletes them.
+Every change names the version on screen, and the app reads the post again after
+each answer. Closing marks the post resolved in Patchwork and then updates the public
+copy, as the web page does. Edits and the keys for these changes are in memory only.
 
 A deactivation screen must call `AuthViewModel.deactivated()` once the server
 confirms. A deactivation made elsewhere reaches this app as a refused session, so

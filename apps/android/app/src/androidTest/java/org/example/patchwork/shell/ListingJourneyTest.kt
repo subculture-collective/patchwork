@@ -13,6 +13,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.time.Instant
 import org.example.patchwork.shell.discovery.*
 import org.example.patchwork.shell.listing.*
+import org.example.patchwork.shell.posting.AidCategory
+import org.example.patchwork.shell.posting.PostingDraft
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Rule
@@ -32,11 +34,12 @@ class ListingJourneyTest {
     }
     private fun state(name: String) = ListingState(ListingTarget(uri, "all", card), listing(name))
 
-    private fun show(state: () -> ListingState, retry: () -> Unit = {}, act: (ListingAction) -> Boolean = { true }) {
+    private fun show(state: () -> ListingState, retry: () -> Unit = {}, ask: (PostingDraft) -> Unit = {},
+        act: (ListingAction) -> Boolean = { true }) {
         compose.setContent {
             MaterialTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    ListingPanel(state(), "https://web.example.test", retry, act)
+                    ListingPanel(state(), "https://web.example.test", retry, act, ask)
                 }
             }
         }
@@ -65,6 +68,20 @@ class ListingJourneyTest {
             assertTrue(page.contains("https://web.example.test/places/fictional-community-kitchen"))
         }
         compose.onNodeWithTag("listing.unopened").assertDoesNotExist()
+    }
+
+    @Test fun askingTheCommunityHandsOverARequestToFinish() {
+        val asked = mutableListOf<PostingDraft>()
+        var state by mutableStateOf(state("listing-detail"))
+        show({ state }, ask = { asked += it })
+        press("listing.ask")
+        compose.runOnIdle { state = state.copy(target = state.target.copy(searchedZip = "60601")) }
+        press("listing.ask")
+        compose.runOnIdle {
+            val request = PostingDraft(title = "I need help accessing Fictional Community Kitchen.", postalCode = "60000",
+                category = AidCategory.FOOD)
+            assertEquals(listOf(request, request.copy(postalCode = "60601")), asked)
+        }
     }
 
     @Test fun expiredAddressIsDatedAndAWithheldOneHasNoDirections() {
