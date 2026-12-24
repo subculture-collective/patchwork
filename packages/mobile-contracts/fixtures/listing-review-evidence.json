@@ -1,0 +1,180 @@
+{
+  "evaluatedAt": "2026-12-15T12:00:00.000Z",
+  "items": [
+    {
+      "assertion": {
+        "id": "fictional-meals:appointment",
+        "subjectType": "service",
+        "subjectId": "fictional-meals",
+        "evidence": {
+          "sourceId": "fictional-publisher",
+          "sourceName": "Fictional kitchen website",
+          "sourceUrl": "https://resources.example.test/meals",
+          "observedAt": "2026-11-20T00:00:00.000Z",
+          "confirmedAt": "2026-11-16T00:00:00.000Z",
+          "expiresAt": "2099-01-01T00:00:00.000Z",
+          "reviewState": "pending",
+          "conflictState": "none",
+          "rawSha256": null,
+          "excerpt": "No appointment needed (fictional)."
+        },
+        "field": "appointment",
+        "value": "walk-in"
+      },
+      "review": null,
+      "current": false
+    },
+    {
+      "assertion": {
+        "id": "fictional-meals:cost",
+        "subjectType": "service",
+        "subjectId": "fictional-meals",
+        "evidence": {
+          "sourceId": "fictional-publisher",
+          "sourceName": "Fictional kitchen website",
+          "sourceUrl": "https://resources.example.test/meals",
+          "observedAt": "2026-11-20T00:00:00.000Z",
+          "confirmedAt": "2026-11-16T00:00:00.000Z",
+          "expiresAt": "2099-01-01T00:00:00.000Z",
+          "reviewState": "pending",
+          "conflictState": "none",
+          "rawSha256": null,
+          "excerpt": "Meals are free (fictional)."
+        },
+        "field": "cost",
+        "value": "Free"
+      },
+      "review": {
+        "revision": 1,
+        "decision": "accept",
+        "reviewState": "reviewed",
+        "conflictState": "none",
+        "reviewerDid": "did:plc:fictionalotherreviewer",
+        "reason": "Matches the fictional page.",
+        "decidedAt": "2026-12-01T12:00:00.000Z"
+      },
+      "current": true
+    },
+    {
+      "assertion": {
+        "id": "fictional-meals:documents",
+        "subjectType": "service",
+        "subjectId": "fictional-meals",
+        "evidence": {
+          "sourceId": "fictional-publisher",
+          "sourceName": "Fictional kitchen website",
+          "sourceUrl": "https://resources.example.test/meals",
+          "observedAt": "2026-11-20T00:00:00.000Z",
+          "confirmedAt": null,
+          "expiresAt": null,
+          "reviewState": "pending",
+          "conflictState": "none",
+          "rawSha256": null
+        },
+        "field": "documents",
+        "value": [
+          "Photo ID"
+        ]
+      },
+      "review": null,
+      "current": false
+    },
+    {
+      "assertion": {
+        "id": "fictional-meals:eligibility",
+        "subjectType": "service",
+        "subjectId": "fictional-meals",
+        "evidence": {
+          "sourceId": "fictional-publisher",
+          "sourceName": "Fictional kitchen website",
+          "sourceUrl": "https://resources.example.test/meals",
+          "observedAt": "2026-11-20T00:00:00.000Z",
+          "confirmedAt": "2026-11-16T00:00:00.000Z",
+          "expiresAt": "2099-01-01T00:00:00.000Z",
+          "reviewState": "pending",
+          "conflictState": "none",
+          "rawSha256": null,
+          "excerpt": "Adults 18+ (fictional)."
+        },
+        "field": "eligibility",
+        "value": [
+          {
+            "question": "ageYears",
+            "operator": "at-least",
+            "value": 18,
+            "description": "Ages 18 and over",
+            "evidence": {
+              "sourceName": "Fictional kitchen website",
+              "sourceUrl": "https://resources.example.test/meals",
+              "confirmedAt": "2026-11-16T00:00:00.000Z",
+              "expiresAt": "2099-01-01T00:00:00.000Z",
+              "reviewStatus": "pending"
+            }
+          }
+        ]
+      },
+      "review": null,
+      "current": false
+    },
+    {
+      "assertion": {
+        "id": "fictional-meals:hours",
+        "subjectType": "service",
+        "subjectId": "fictional-meals",
+        "evidence": {
+          "sourceId": "fictional-publisher",
+          "sourceName": "Fictional kitchen website",
+          "sourceUrl": "https://resources.example.test/meals",
+          "observedAt": "2026-11-20T00:00:00.000Z",
+          "confirmedAt": "2026-11-16T00:00:00.000Z",
+          "expiresAt": "2099-01-01T00:00:00.000Z",
+          "reviewState": "pending",
+          "conflictState": "none",
+          "rawSha256": null,
+          "excerpt": "Hot meals Tuesdays 10 to 2 (fictional)."
+        },
+        "field": "hours",
+        "value": {
+          "timezone": "America/Chicago",
+          "weekly": [
+            {
+              "day": 2,
+              "start": 600,
+              "end": 840
+            }
+          ],
+          "exceptions": []
+        }
+      },
+      "review": null,
+      "current": false
+    },
+    {
+      "assertion": {
+        "id": "fictional-meals:languages",
+        "subjectType": "service",
+        "subjectId": "fictional-meals",
+        "evidence": {
+          "sourceId": "fictional-publisher",
+          "sourceName": "Fictional kitchen website",
+          "sourceUrl": "https://resources.example.test/meals",
+          "observedAt": "2026-11-20T00:00:00.000Z",
+          "confirmedAt": "2026-11-16T00:00:00.000Z",
+          "expiresAt": "2099-01-01T00:00:00.000Z",
+          "reviewState": "pending",
+          "conflictState": "open",
+          "rawSha256": null,
+          "excerpt": "We speak English and Spanish (fictional)."
+        },
+        "field": "languages",
+        "value": [
+          "English",
+          "Spanish"
+        ]
+      },
+      "review": null,
+      "current": false
+    }
+  ],
+  "nextCursor": null
+}

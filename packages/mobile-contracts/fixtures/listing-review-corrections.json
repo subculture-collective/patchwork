@@ -1,0 +1,69 @@
+{
+  "items": [
+    {
+      "id": "77777777-7777-4777-8777-777777777771",
+      "resource_uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+      "category": "contact",
+      "explanation": "The fictional phone number has changed.",
+      "source_url": "https://resources.example.test/contact",
+      "status": "pending",
+      "revision": 1,
+      "response": null,
+      "submitted_at": "2026-12-01T12:00:00.000Z",
+      "updated_at": "2026-12-01T12:00:00.000Z",
+      "provider_answer": null,
+      "total": 3,
+      "provider_link": null
+    },
+    {
+      "id": "77777777-7777-4777-8777-777777777772",
+      "resource_uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+      "category": "hours",
+      "explanation": "The fictional kitchen now opens on Saturdays.",
+      "source_url": null,
+      "status": "needs-information",
+      "revision": 2,
+      "response": "Which hours does it keep on Saturdays?",
+      "submitted_at": "2026-12-02T12:00:00.000Z",
+      "updated_at": "2026-12-03T12:00:00.000Z",
+      "provider_answer": null,
+      "total": 3,
+      "provider_link": null
+    },
+    {
+      "id": "77777777-7777-4777-8777-777777777773",
+      "resource_uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+      "category": "other",
+      "explanation": "",
+      "source_url": null,
+      "status": "pending",
+      "revision": 1,
+      "response": null,
+      "submitted_at": "2026-12-03T12:00:00.000Z",
+      "updated_at": "2026-12-03T12:00:00.000Z",
+      "provider_answer": {
+        "patch": {
+          "openHours": "Wednesdays, 9 to 1 (fictional).",
+          "contact": {
+            "url": "https://resources.example.test/info"
+          }
+        },
+        "details": {
+          "name": "Fictional Community Kitchen",
+          "openHours": "Wednesdays, 9 to 1 (fictional).",
+          "eligibilityNotes": "Bring a bag. Fictional listing for native tests.",
+          "url": "https://resources.example.test/info",
+          "phone": null,
+          "streetAddress": "100 Example Street"
+        }
+      },
+      "total": 3,
+      "provider_link": {
+        "recipient": "kitchen@resources.example.test",
+        "recipientUrl": "https://resources.example.test/contact"
+      }
+    }
+  ],
+  "page": 1,
+  "hasNextPage": false
+}

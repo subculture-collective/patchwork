@@ -326,6 +326,30 @@ session's `role` is `moderator`, `admin` or `super_admin`. The server decides: a
   the last unlock, which goes when the person signs out. The windows are left out
   of screenshots.
 
+## Listing review
+
+`listingreview/` lets moderators and admins decide listing corrections,
+organizations' claims to listings, and facts copied from provider websites. It
+has the same access rule, unlock and memory rules as `moderation/`.
+
+- Opening an item reads it again. A correction and a fact have a revision, and a
+  claim has its status. If that changed, the screen says so and clears the
+  decision, but keeps the written reason. It never sends the old decision by
+  itself.
+- An applied correction names the version of the listing that the reviewer
+  loaded. If the listing changed, it must be loaded again.
+- `FactItem.refusal` repeats `directoryReviewTransition`; both run the table in
+  `listing-review-transitions.json`. There is no control that accepts several
+  facts, because each one has to be compared with its source.
+- The server refuses people who belong to the organization concerned, and the
+  screen shows that reason. It does not know who collected a fact, so the screen
+  asks collectors to leave the decision to another reviewer.
+- After a lost answer the same `Decision` can go out again with its key. Only
+  claims are replayed by key. For the others the app reads the item again and
+  looks for its own decision. A closed correction leaves the list, so the app
+  then says that it cannot tell.
+- A state, field or value this version does not know gets no decision.
+
 ## Adding a screen for members
 
 1. Put the feature in its own package, with its copy in
