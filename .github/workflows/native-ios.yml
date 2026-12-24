@@ -27,8 +27,6 @@ jobs:
             -scheme Patchwork -configuration Staging -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/patchwork-ios-staging" CODE_SIGNING_ALLOWED=NO build
-      - name: Export and import the Spanish translation with Xcode
-        run: python3 -B apps/ios/scripts/round-trip-translations.py
       - name: Choose an iPhone simulator
         run: |
           xcrun simctl list devices available --json > "$RUNNER_TEMP/simulators.json"
@@ -74,3 +72,6 @@ jobs:
           if summary["result"] != "Passed" or not summary["passedTests"] or summary["skippedTests"]:
               raise SystemExit("Interface tests failed, were skipped or did not run")
           PY
+      - name: Export and import the Spanish translation with Xcode
+        if: ${{ !cancelled() }}
+        run: python3 -B apps/ios/scripts/round-trip-translations.py

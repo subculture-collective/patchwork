@@ -228,22 +228,18 @@ def inspect_swift(app, keys):
 
 def inspect(app=APP):
     locales = languages(app)
-    if (app / "Patchwork/Localizable.xcstrings").read_text() != canonical(
-            json.loads((app / "Patchwork/Localizable.xcstrings").read_text())):
-        raise ValueError("Catalog keys are not sorted; run with --record-reviewed")
+    for path in (app / "Patchwork").glob("*.xcstrings"):
+        if path.read_text() != canonical(json.loads(path.read_text())):
+            raise ValueError(f"{path.name} is not sorted; run with --record-reviewed")
     records = inspect_catalog(app / "Patchwork/Localizable.xcstrings", locales)
     inspect_swift(app, set(records["en"]))
-    # iOS reads the reason for a permission request from this second catalog.
+    # iOS reads the app name and the reasons for permission requests from this second catalog.
     info = plistlib.loads((app / "Patchwork/Info.plist").read_bytes())
-    purposes = {key for key in info if key.endswith("UsageDescription")}
-    path = app / "Patchwork/InfoPlist.xcstrings"
-    if purposes or path.exists():
-        found = inspect_catalog(path, locales) if path.exists() else {locale: {} for locale in locales}
-        if missing := purposes - found["en"].keys():
-            raise ValueError(f"Permission reasons missing from InfoPlist.xcstrings: {sorted(missing)}")
-        for locale in locales:
-            records[locale] |= found[locale]
-    return records
+    names = {key for key in info if key.endswith("UsageDescription") or key in {"CFBundleDisplayName", "CFBundleName"}}
+    found = inspect_catalog(app / "Patchwork/InfoPlist.xcstrings", locales)
+    if found["en"].keys() != names:
+        raise ValueError(f"Info.plist and InfoPlist.xcstrings differ: {sorted(names ^ found['en'].keys())}")
+    return {locale: records[locale] | found[locale] for locale in locales}
 
 
 def validate(app=APP, review=REVIEW):

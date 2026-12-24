@@ -122,9 +122,8 @@ class IosLocalizationTest(unittest.TestCase):
         info.write_text(info.read_text().replace(
             "<key>LSRequiresIPhoneOS</key>",
             "<key>NSCameraUsageDescription</key><string>Fixture</string><key>LSRequiresIPhoneOS</key>"))
-        self.refuses("Permission reasons missing.*NSCamera")
+        self.refuses("InfoPlist.xcstrings differ.*NSCamera")
         path = self.app / "Patchwork/InfoPlist.xcstrings"
-        path.write_text('{"sourceLanguage": "en", "strings": {}, "version": "1.0"}')
         self.mutate(lambda strings: strings.update(NSCameraUsageDescription=self.entry("Photos", "Fotos")), path)
         self.assertIn("NSCameraUsageDescription", native.inspect(self.app)["es"])
 

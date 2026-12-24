@@ -2,6 +2,14 @@
   "provenance": "shell.* from #249; discovery.resultCount from the #254 web seed; settings.* and account.title match the Android app; account.signInUnavailable is iOS copy for #255, to be replaced by #257. The implementing agent reviewed the Spanish; an independent linguistic review is part of #308.",
   "resources": {
     "en": {
+      "CFBundleDisplayName": {
+        "source": "45d30de0090cdd78c592d8c6d3a15a27e52cf4cdac00e333afbbe9e1385c235a",
+        "translation": "45d30de0090cdd78c592d8c6d3a15a27e52cf4cdac00e333afbbe9e1385c235a"
+      },
+      "CFBundleName": {
+        "source": "45d30de0090cdd78c592d8c6d3a15a27e52cf4cdac00e333afbbe9e1385c235a",
+        "translation": "45d30de0090cdd78c592d8c6d3a15a27e52cf4cdac00e333afbbe9e1385c235a"
+      },
       "account.signInUnavailable": {
         "source": "da93cb832a53ce44eb2e95f20d85a3731c841e6e3ffb6ac9cfcd606d5af1240a",
         "translation": "da93cb832a53ce44eb2e95f20d85a3731c841e6e3ffb6ac9cfcd606d5af1240a"
@@ -56,6 +64,14 @@
       }
     },
     "es": {
+      "CFBundleDisplayName": {
+        "source": "45d30de0090cdd78c592d8c6d3a15a27e52cf4cdac00e333afbbe9e1385c235a",
+        "translation": "45d30de0090cdd78c592d8c6d3a15a27e52cf4cdac00e333afbbe9e1385c235a"
+      },
+      "CFBundleName": {
+        "source": "45d30de0090cdd78c592d8c6d3a15a27e52cf4cdac00e333afbbe9e1385c235a",
+        "translation": "45d30de0090cdd78c592d8c6d3a15a27e52cf4cdac00e333afbbe9e1385c235a"
+      },
       "account.signInUnavailable": {
         "source": "da93cb832a53ce44eb2e95f20d85a3731c841e6e3ffb6ac9cfcd606d5af1240a",
         "translation": "30cc7bdc92e06fa61b44fcd37846dfc40ccec8e9cf431cd112ccf197be26c39d"

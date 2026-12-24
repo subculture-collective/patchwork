@@ -25,10 +25,17 @@ def xcodebuild(app, *arguments):
                    check=True, stdout=subprocess.DEVNULL)
 
 
+def files(app):
+    return {path.relative_to(app) for path in (app / "Patchwork").rglob("*") if path.is_file()}
+
+
 def imported(app, package):
+    before = files(app)
     xcodebuild(app, "-importLocalizations", "-localizationPath", package)
-    catalog = app / "Patchwork/Localizable.xcstrings"
-    catalog.write_text(native.canonical(json.loads(catalog.read_text())))
+    if files(app) != before:
+        raise SystemExit(f"The import added or removed {sorted(map(str, files(app) ^ before))}")
+    for catalog in (app / "Patchwork").glob("*.xcstrings"):
+        catalog.write_text(native.canonical(json.loads(catalog.read_text())))
 
 
 def main():
@@ -43,10 +50,8 @@ def main():
         units = {unit.get("id"): unit for unit in tree.iter(f"{{{XLIFF}}}trans-unit")}
         keys = {unit.split("|==|")[0] for unit in units}
         print("Exported", sorted(units))
-        expected = {key for key, entry in json.loads((app / "Patchwork/Localizable.xcstrings").read_text())["strings"].items()
-                    if entry.get("shouldTranslate") is not False}
-        if not expected <= keys or "app.title" in keys:
-            raise SystemExit("The export does not hold exactly the translatable copy")
+        if keys != native.inspect(app)["es"].keys():
+            raise SystemExit("The export and the catalogs hold different keys")
 
         imported(app, package)
         before = native.validate(app)

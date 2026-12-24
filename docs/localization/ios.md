@@ -1,8 +1,8 @@
 # iOS localization
 
 Implements [#255](https://github.com/subculture-collective/patchwork/issues/255).
-All copy is in one catalog, `apps/ios/Patchwork/Localizable.xcstrings`. It is
-compiled into the app, so both languages work offline.
+All copy in the screens is in one catalog, `apps/ios/Patchwork/Localizable.xcstrings`.
+It is compiled into the app, so both languages work offline.
 
 ## Language choice
 
@@ -39,11 +39,13 @@ Keys follow [the shared conventions](README.md#ownership-and-key-conventions).
   `String(localized: "…")` uses the phone's language instead of the chosen one,
   and the check refuses it.
 - Copy that stays the same in every language, such as the product name, is in the
-  catalog with "Don't translate" (`shouldTranslate: false`). Build values in About
+  catalog with "Don't translate" (`shouldTranslate: false`). Xcode still exports
+  it, so the check refuses an import that changes it. Build values in About
   and text written by members or public sources are shown as they are.
 - Permission reasons: the app asks for no permission yet. The feature that adds
   one puts the `…UsageDescription` key in `Info.plist` and its text, in both
-  languages, in a new `Patchwork/InfoPlist.xcstrings`, where iOS looks for it.
+  languages, in `Patchwork/InfoPlist.xcstrings`, where iOS looks for it. That file
+  also holds the app's name.
 
 ## Checks
 
@@ -88,8 +90,8 @@ the sorted layout.
 
 `apps/ios/scripts/round-trip-translations.py` does this in a temporary copy of the
 app, and CI runs it for every branch that touches `apps/ios`. It checks that the
-export holds the translatable copy without the product name, that an unchanged
-import matches the review record, and that changing one text and one plural case
+export holds every key in the catalogs, that an unchanged import matches the
+review record and adds no files, and that changing one text and one plural case
 changes only those two keys. It does not show that a translator reviewed anything.
 
 ## Interface tests
