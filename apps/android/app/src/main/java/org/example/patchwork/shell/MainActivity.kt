@@ -16,6 +16,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
@@ -23,16 +25,22 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import java.util.Locale
 import org.xmlpull.v1.XmlPullParser
 import org.example.patchwork.shell.discovery.NativeDiscoveryPanel
+import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthViewModel
 import org.example.patchwork.shell.auth.NativeAuthPanel
+import org.example.patchwork.shell.member.MemberArea
+import org.example.patchwork.shell.member.MemberScreen
+import org.example.patchwork.shell.member.memberScreens
 
 class MainActivity : AppCompatActivity() {
     private val auth: AuthViewModel by viewModels()
@@ -64,29 +72,44 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
+private enum class Tab(val label: Int, val icon: ImageVector) {
+    BROWSE(R.string.shell_browse, Icons.Default.Home),
+    ACCOUNT(R.string.auth_title, Icons.Default.AccountCircle),
+    SETTINGS(R.string.shell_settings, Icons.Default.Settings)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PatchworkShell(discoveryContent: @Composable () -> Unit = { NativeDiscoveryPanel() }) {
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+fun PatchworkShell(screens: List<MemberScreen> = memberScreens, discoveryContent: @Composable () -> Unit = { NativeDiscoveryPanel() }) {
+    var tab by rememberSaveable { mutableStateOf(Tab.BROWSE) }
     var about by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = about) { about = false }
+    var openId by rememberSaveable { mutableStateOf<String?>(null) }
+    val open = screens.find { it.id == openId }.takeIf { tab == Tab.ACCOUNT && !about }
+    BackHandler(enabled = about || open != null) { if (about) about = false else openId = null }
     Scaffold(
         topBar = { TopAppBar(title = {
-            Text(stringResource(if (about) R.string.shell_about else if (selectedTab == 0) R.string.app_title else R.string.shell_settings))
+            Text(stringResource(if (about) R.string.shell_about else open?.title ?: if (tab == Tab.BROWSE) R.string.app_title else tab.label))
+        }, navigationIcon = {
+            if (open != null) IconButton(onClick = { openId = null }, modifier = Modifier.testTag("member.back")) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.shell_back))
+            }
         }) },
         bottomBar = {
             NavigationBar {
-                listOf(R.string.shell_browse, R.string.shell_settings).forEachIndexed { index, label ->
-                    NavigationBarItem(selected = selectedTab == index,
-                        onClick = { selectedTab = index; about = false },
-                        icon = { Icon(if (index == 0) Icons.Default.Home else Icons.Default.Settings, contentDescription = null) },
-                        label = { Text(stringResource(label)) },
-                        modifier = Modifier.testTag(if (index == 0) "tab.browse" else "tab.settings"))
+                Tab.entries.forEach { entry ->
+                    // Choosing the open tab again returns to its first screen.
+                    NavigationBarItem(selected = tab == entry,
+                        onClick = { if (tab == entry) openId = null; tab = entry; about = false },
+                        icon = { Icon(entry.icon, contentDescription = null) },
+                        label = { Text(stringResource(entry.label)) },
+                        modifier = Modifier.testTag("tab.${entry.name.lowercase()}"))
                 }
             }
         }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(24.dp),
+        // Each screen starts at its top instead of where the last one was scrolled to.
+        val scroll = key(tab, about, open?.id) { rememberScrollState() }
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(scroll).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (about) {
                 Text(stringResource(R.string.shell_purpose), style = MaterialTheme.typography.headlineSmall)
@@ -96,12 +119,17 @@ fun PatchworkShell(discoveryContent: @Composable () -> Unit = { NativeDiscoveryP
                     Text(stringResource(R.string.shell_back))
                 }
             } else {
-                if (selectedTab == 0) discoveryContent()
-                else {
-                    LanguagePicker()
-                    NativeAuthPanel()
+                when (tab) {
+                    Tab.BROWSE -> discoveryContent()
+                    Tab.ACCOUNT -> {
+                        val auth: AuthViewModel = viewModel()
+                        MemberArea(auth.member, auth.state.phase == AuthPhase.READY, screens, open, { openId = it.id }) {
+                            NativeAuthPanel(auth)
+                        }
+                    }
+                    Tab.SETTINGS -> LanguagePicker()
                 }
-                Button(onClick = { about = true }, modifier = Modifier.testTag("shell.about")) {
+                if (open == null) Button(onClick = { about = true }, modifier = Modifier.testTag("shell.about")) {
                     Text(stringResource(R.string.shell_about))
                 }
             }

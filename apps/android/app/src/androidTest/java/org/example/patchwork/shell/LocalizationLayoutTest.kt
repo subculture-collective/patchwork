@@ -63,6 +63,7 @@ class LocalizationLayoutTest {
         compose.onNodeWithTag("about.back").performScrollTo().assertIsDisplayed()
         // Navigation remains reachable with an expanded/RTL label at 200% font size.
         compose.onNodeWithTag("tab.browse").assertIsDisplayed()
+        compose.onNodeWithTag("tab.account").assertIsDisplayed()
     }
 
     @Test fun expansionPseudolocaleWithLargeText() = render("en-XA")
