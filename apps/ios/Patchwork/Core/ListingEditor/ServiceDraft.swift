@@ -452,14 +452,16 @@ struct ServicesDraft: Equatable {
         return .object(json)
     }
 
-    func problems(over published: PublishedValue?, decimalSeparator: String = ".") -> [ServiceProblem] {
+    /// `published` is the draft the form started from.
+    func problems(over published: ServicesDraft?, decimalSeparator: String = ".") -> [ServiceProblem] {
         var found: [ServiceProblem] = []
-        if organization != (ServicesDraft(published: published)?.organization ?? ""),
+        if organization != (published?.organization ?? ""),
            ListingField.trimmed(organization).utf16.count > ServiceLimit.organization {
             found.append(ServiceProblem(service: nil, field: "organization",
                                         issue: .tooLong(ServiceLimit.organization)))
         }
-        return found + services.flatMap { $0.problems(decimalSeparator: decimalSeparator) }
+        let changed = services.filter { !(published?.services.contains($0) ?? false) }
+        return found + changed.flatMap { $0.problems(decimalSeparator: decimalSeparator) }
     }
 
     /// The profile the server will store for `next`, worked out as confirmProviderProfile in services/api does: a

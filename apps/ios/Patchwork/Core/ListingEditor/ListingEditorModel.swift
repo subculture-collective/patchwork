@@ -43,7 +43,7 @@ final class ListingEditorModel: Identifiable {
     /// What the server would refuse in the service details.
     var problems: [ServiceProblem] {
         guard servicesChanged, let services, let original else { return [] }
-        return services.problems(over: original.services.profile, decimalSeparator: decimalSeparator)
+        return services.problems(over: original.services.draft, decimalSeparator: decimalSeparator)
     }
 
     var canSave: Bool {

@@ -44,13 +44,22 @@ typealias ListingDetails = [ListingField: String]
 /// A listing's service details as published.
 struct PublishedServices: Equatable {
     /// The provider's own profile, which a save replaces.
-    var profile: PublishedValue?
+    let profile: PublishedValue?
     /// The copy a reviewer made from the provider's website, shown until the provider has its own.
-    var reviewed: PublishedValue?
-    var revision = 0
-    var sourceURL: String?
+    let reviewed: PublishedValue?
+    let revision: Int
+    let sourceURL: String?
     /// The form's starting point. Nil when this app cannot edit the profile without losing some of it.
-    var draft: ServicesDraft? { ServicesDraft(published: profile) }
+    let draft: ServicesDraft?
+
+    init(profile: PublishedValue? = nil, reviewed: PublishedValue? = nil, revision: Int = 0,
+         sourceURL: String? = nil) {
+        self.profile = profile
+        self.reviewed = reviewed
+        self.revision = revision
+        self.sourceURL = sourceURL
+        draft = ServicesDraft(published: profile)
+    }
 }
 
 /// A listing as published at `updatedAt`, which a save has to quote.

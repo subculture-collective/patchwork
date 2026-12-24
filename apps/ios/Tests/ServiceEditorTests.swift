@@ -159,7 +159,8 @@ final class ServiceEditorTests: XCTestCase {
             service.values[.application] = "resources.example.test"
             service.hours?.zone = "Mars/Olympus"
             service.hours?.weekly[0].start = "25:00"
-            service.hours?.weekly[1].end = service.hours?.weekly[1].start ?? ""
+            let opening = service.hours?.weekly[1].start ?? ""
+            service.hours?.weekly[1].end = opening
             service.hours?.dates[0].date = "2026-02-30"
             service.hours?.dates[1].intervals[0] = IntervalDraft(id: 0, start: "14:00", end: "13:00")
             service.rules[0].draft?.value = "old"
