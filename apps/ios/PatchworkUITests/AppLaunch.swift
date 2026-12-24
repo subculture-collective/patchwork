@@ -15,9 +15,16 @@ extension XCUIApplication {
     /// The element with this accessibility identifier, scrolled to where it can be tapped.
     func reach(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let element = descendants(matching: .any)[identifier].firstMatch
-        for _ in 0..<12 where !(element.waitForExistence(timeout: 1) && element.isHittable) { swipeUp(velocity: .slow) }
+        for _ in 0..<12 where !(element.waitForExistence(timeout: 1) && takesTaps(element)) { swipeUp(velocity: .slow) }
         XCTAssertTrue(element.exists && element.isHittable, "Cannot reach \(identifier): \(debugDescription)", file: file, line: line)
         return element
+    }
+
+    /// iOS keeps the strip along the bottom of the screen for itself, and a tap there is lost.
+    private func takesTaps(_ element: XCUIElement) -> Bool {
+        guard element.isHittable else { return false }
+        let row = element.frame
+        return row.minY + min(row.height / 2, 22) < frame.maxY - 34
     }
 
     /// Taps this row until the next screen shows. On a slow simulator a tap can be lost.
@@ -26,6 +33,11 @@ extension XCUIApplication {
         for _ in 0..<3 {
             reach(identifier, file: file, line: line).tap()
             if screen.waitForExistence(timeout: 10) { return }
+            // A button that has done its work can be gone, and what it says can be above what is on screen.
+            if !element(identifier).exists {
+                for _ in 0..<3 where !screen.exists { swipeDown(velocity: .slow) }
+                if screen.exists { return }
+            }
             pull(identifier)
         }
         XCTFail("Tapping \(identifier) does not open \(next)", file: file, line: line)

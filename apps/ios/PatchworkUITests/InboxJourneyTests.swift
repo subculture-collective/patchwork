@@ -40,8 +40,9 @@ final class InboxJourneyTests: XCTestCase {
     func testMarksAnEntryReadAndClearsTheScreenWhenTheSessionEnds() {
         app.reach("inbox.entry.read").tap()
         XCTAssertEqual(app.reach("inbox.notice").label, "Marked as read.")
+        let refresh = app.reachAbove("inbox.refresh")
         server.revoke()
-        app.reachAbove("inbox.refresh").tap()
+        refresh.tap()
         XCTAssertTrue(app.element("auth.start").waitForExistence(timeout: 30))
         XCTAssertFalse(app.element("inbox.entry").exists)
         XCTAssertEqual(server.violations, [])
