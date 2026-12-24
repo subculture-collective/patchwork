@@ -1,4 +1,5 @@
 import java.net.URI
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 plugins {
     id("com.android.application")
@@ -76,6 +77,14 @@ android {
         val services = rootProject.file("../../packages/shared/src/resource-services.ts")
         it.inputs.file(services)
         it.systemProperty("patchwork.services", services.absolutePath)
+        // What the release build packages; a test fails when the About screen has no license for one of them.
+        val libraries = provider {
+            configurations.getByName("releaseRuntimeClasspath").incoming.resolutionResult.allComponents
+                .mapNotNull { component -> component.id as? ModuleComponentIdentifier }
+                .map { id -> "${id.group}:${id.module}:${id.version}" }.sorted().joinToString(",")
+        }
+        it.inputs.property("patchwork.libraries", libraries)
+        it.jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-Dpatchwork.libraries=${libraries.get()}") })
     }
 }
 
