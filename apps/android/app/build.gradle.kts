@@ -62,11 +62,16 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/public-geography"))
+    // Map styles, their fonts and licenses, shared with the iOS app.
+    sourceSets.getByName("main").assets.srcDir(rootProject.file("../../packages/mobile-map/assets"))
     // Interface journeys decode the same server fixtures the unit tests do.
     sourceSets.getByName("androidTest").assets.srcDir(rootProject.file("../../packages/mobile-contracts/fixtures"))
     testOptions.unitTests.all {
         it.systemProperty("patchwork.contracts", rootProject.file("../../packages/mobile-contracts/fixtures").absolutePath)
         it.systemProperty("patchwork.geography", rootProject.file("../../packages/at-lexicons/src").absolutePath)
+        val map = rootProject.file("../../packages/mobile-map/assets/map")
+        it.inputs.dir(map)
+        it.systemProperty("patchwork.map", map.absolutePath)
         // The service and program lists the app copies; a test fails when they differ.
         val services = rootProject.file("../../packages/shared/src/resource-services.ts")
         it.inputs.file(services)
@@ -104,6 +109,8 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.3")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // The OpenGL ES build: the default one needs Vulkan. See docs/architecture/adr/0006-native-map-rendering.md.
+    implementation("org.maplibre.gl:android-sdk-opengl:13.8.1")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.ui:ui-tooling-preview")

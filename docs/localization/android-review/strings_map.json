@@ -1,0 +1,280 @@
+{
+  "resources": {
+    "en": {
+      "map_boundaries_failed": {
+        "source": "ef9fee1266909b241ddbaac4d727d10785583e192edd3b696974ef5009ccc2dd",
+        "translation": "ef9fee1266909b241ddbaac4d727d10785583e192edd3b696974ef5009ccc2dd"
+      },
+      "map_by_county": {
+        "source": "deb8ea8e57fef223ba8980e063d02039648f3fb6318adc68e9ad43faa7cdf2c4",
+        "translation": "deb8ea8e57fef223ba8980e063d02039648f3fb6318adc68e9ad43faa7cdf2c4"
+      },
+      "map_by_state": {
+        "source": "d901f5ea66f70f067f391481b399f9ba209c90e4ef66fea5099ccd7b99d7dd92",
+        "translation": "d901f5ea66f70f067f391481b399f9ba209c90e4ef66fea5099ccd7b99d7dd92"
+      },
+      "map_by_zip": {
+        "source": "75d55a7127a4ab21033d0124f35f501b87f3b0ff2b280438d6d824ccc548329a",
+        "translation": "75d55a7127a4ab21033d0124f35f501b87f3b0ff2b280438d6d824ccc548329a"
+      },
+      "map_counties": {
+        "source": "3ea9a207b60200d73628efc46e38e553b22a1b550e9c5f00ef11928f25d3ede1",
+        "translation": "3ea9a207b60200d73628efc46e38e553b22a1b550e9c5f00ef11928f25d3ede1"
+      },
+      "map_counties_in": {
+        "source": "44ce62bb6793fc596286e389e76aea76c6ed484b99c36feeb3dbed547859de1f",
+        "translation": "44ce62bb6793fc596286e389e76aea76c6ed484b99c36feeb3dbed547859de1f"
+      },
+      "map_counts_failed": {
+        "source": "f07601182217f56b38f3cdeada192164edbf0dedf1ee35a4fb031c3f43b13120",
+        "translation": "f07601182217f56b38f3cdeada192164edbf0dedf1ee35a4fb031c3f43b13120"
+      },
+      "map_counts_loading": {
+        "source": "35e94bffd8d8c839906ad5ded2989e1e561c43ac1468e3fd0f4f3aaeff40b8c2",
+        "translation": "35e94bffd8d8c839906ad5ded2989e1e561c43ac1468e3fd0f4f3aaeff40b8c2"
+      },
+      "map_county_only": {
+        "source": "04ea0d33921915a08167fe4abbf86a94330497b9a826d36f2dfe3c2621560b5c",
+        "translation": "04ea0d33921915a08167fe4abbf86a94330497b9a826d36f2dfe3c2621560b5c"
+      },
+      "map_credit": {
+        "source": "51aae1387242441787a34174243170d4c985d6fd3dd87c13991fced23ca33be4",
+        "translation": "51aae1387242441787a34174243170d4c985d6fd3dd87c13991fced23ca33be4"
+      },
+      "map_description": {
+        "source": "0af4e921b859e3961b0cb5d4ea2f51904e725918d8a60c6f9c9e08420846c4af",
+        "translation": "0af4e921b859e3961b0cb5d4ea2f51904e725918d8a60c6f9c9e08420846c4af"
+      },
+      "map_description_empty": {
+        "source": "faf18df4e5d9cac54329d59a568c6aeee24608ea2ce11def1faae8f7f699bd11",
+        "translation": "faf18df4e5d9cac54329d59a568c6aeee24608ea2ce11def1faae8f7f699bd11"
+      },
+      "map_levels": {
+        "source": "fe83ae2f131a44af996a23cd18f6f9813db46afbe944692e9bf3d8ebe64ecd75",
+        "translation": "fe83ae2f131a44af996a23cd18f6f9813db46afbe944692e9bf3d8ebe64ecd75"
+      },
+      "map_list_view": {
+        "source": "7fef939d8b14420488312cec105f764f143d1769da5eadc1085d3b9ac6e386d1",
+        "translation": "7fef939d8b14420488312cec105f764f143d1769da5eadc1085d3b9ac6e386d1"
+      },
+      "map_loading": {
+        "source": "88c40a55cfcf4a761d4aaa532969355e4c997776487f45370e3f75f3f6fe52fc",
+        "translation": "88c40a55cfcf4a761d4aaa532969355e4c997776487f45370e3f75f3f6fe52fc"
+      },
+      "map_more": {
+        "source": "eb6c456819b215b73cb5bd51bac1fcbbba850c1172ae2a41dea1703e6a9e4568",
+        "translation": "eb6c456819b215b73cb5bd51bac1fcbbba850c1172ae2a41dea1703e6a9e4568"
+      },
+      "map_near_county": {
+        "source": "5059a58c597898d04b1baed69da0d82e781b3671bc27833f44b945c6e7eb2111",
+        "translation": "5059a58c597898d04b1baed69da0d82e781b3671bc27833f44b945c6e7eb2111"
+      },
+      "map_no_areas": {
+        "source": "df8d44229573d61f0c5f439c4a97321a11247fcbd7b40bfb4a4198126187fa08",
+        "translation": "df8d44229573d61f0c5f439c4a97321a11247fcbd7b40bfb4a4198126187fa08"
+      },
+      "map_not_nearby": {
+        "source": "88842575b1ec0b181cb71e35bf9d87a6c38962d7cecb54c34244393af6eb2439",
+        "translation": "88842575b1ec0b181cb71e35bf9d87a6c38962d7cecb54c34244393af6eb2439"
+      },
+      "map_offers": {
+        "source": "313ff837eaf98dcbbb2d1d51af20d328c9f3abf00f1bf839a69710ffeee1cad1",
+        "translation": "313ff837eaf98dcbbb2d1d51af20d328c9f3abf00f1bf839a69710ffeee1cad1"
+      },
+      "map_posts": {
+        "source": "25de8707b1b957ba911d74338d63930f8deaf52531c2ab781873e20ff722386d",
+        "translation": "25de8707b1b957ba911d74338d63930f8deaf52531c2ab781873e20ff722386d"
+      },
+      "map_requests": {
+        "source": "0bd019410afa295b01ea663337f3aa6dcf65c8b4767a5d9cc07cd697f69e6224",
+        "translation": "0bd019410afa295b01ea663337f3aa6dcf65c8b4767a5d9cc07cd697f69e6224"
+      },
+      "map_retry": {
+        "source": "56dd13d9b22f6532ebc76621b3fe098a4d0c51257a269e471e2909c22f15808f",
+        "translation": "56dd13d9b22f6532ebc76621b3fe098a4d0c51257a269e471e2909c22f15808f"
+      },
+      "map_states": {
+        "source": "77bbac1da992b78379a793c9e1afcc06ed516b8c6cc5b65d791720f67b7ccd21",
+        "translation": "77bbac1da992b78379a793c9e1afcc06ed516b8c6cc5b65d791720f67b7ccd21"
+      },
+      "map_tiles_failed": {
+        "source": "dd2de0a7e3ce25b1ffa4109e20929eb3e08682c7e8bc434e87d719f0984f4824",
+        "translation": "dd2de0a7e3ce25b1ffa4109e20929eb3e08682c7e8bc434e87d719f0984f4824"
+      },
+      "map_total": {
+        "source": "25bed2394d1799b9454610d5afee41ecb0ce990e4219e6dab51668e3253eea35",
+        "translation": "25bed2394d1799b9454610d5afee41ecb0ce990e4219e6dab51668e3253eea35"
+      },
+      "map_truncated": {
+        "source": "f72bbc231b8f9cae2cb7d3c74ad157490a24b7b43523fb87601e29820d848b19",
+        "translation": "f72bbc231b8f9cae2cb7d3c74ad157490a24b7b43523fb87601e29820d848b19"
+      },
+      "map_unavailable": {
+        "source": "4bc074c51943dadf2e21382c96e4388e5b3b8ed27604e551f2713ec7a6d12c76",
+        "translation": "4bc074c51943dadf2e21382c96e4388e5b3b8ed27604e551f2713ec7a6d12c76"
+      },
+      "map_view": {
+        "source": "66f397878076b6fa98cfeacf063171f6a3300a5f7a442ea246465cc58aa05596",
+        "translation": "66f397878076b6fa98cfeacf063171f6a3300a5f7a442ea246465cc58aa05596"
+      },
+      "map_without_area": {
+        "source": "398c64abc6abb55751dae6b5a306c9f3f5ffa2880c65a6c30566db3979cad8d9",
+        "translation": "398c64abc6abb55751dae6b5a306c9f3f5ffa2880c65a6c30566db3979cad8d9"
+      },
+      "map_zips": {
+        "source": "2e0a6e5c7305fde0fc209276a40aa1ea1497371f2720f87e3b824530d51aed27",
+        "translation": "2e0a6e5c7305fde0fc209276a40aa1ea1497371f2720f87e3b824530d51aed27"
+      },
+      "map_zips_in": {
+        "source": "d436a5b329c4ebc1d256868b186abe43abb08c8b6197f7963aaa0d36f490a6dc",
+        "translation": "d436a5b329c4ebc1d256868b186abe43abb08c8b6197f7963aaa0d36f490a6dc"
+      },
+      "map_zoom_in": {
+        "source": "7e096a76125d7dfd670be5dc587505f6f7282b038a67539c6b0c709137eed9ef",
+        "translation": "7e096a76125d7dfd670be5dc587505f6f7282b038a67539c6b0c709137eed9ef"
+      },
+      "map_zoom_out": {
+        "source": "b22c9660f3782aabf923d7fb9267246a872752d7e66bf5e05facef00af405db4",
+        "translation": "b22c9660f3782aabf923d7fb9267246a872752d7e66bf5e05facef00af405db4"
+      }
+    },
+    "es": {
+      "map_boundaries_failed": {
+        "source": "ef9fee1266909b241ddbaac4d727d10785583e192edd3b696974ef5009ccc2dd",
+        "translation": "6a1e4bd7c69271878a780934820857d9f205f21beb2bb0b8c27825b35b24fa6c"
+      },
+      "map_by_county": {
+        "source": "deb8ea8e57fef223ba8980e063d02039648f3fb6318adc68e9ad43faa7cdf2c4",
+        "translation": "60541140c7a7391bbe591cdf53b0e23e96a2d8c0a558fe34e99ca8246f72ff49"
+      },
+      "map_by_state": {
+        "source": "d901f5ea66f70f067f391481b399f9ba209c90e4ef66fea5099ccd7b99d7dd92",
+        "translation": "6654639ffd86cbc8483975f342a6d075e316180530ebc2afb2ee57255249bb49"
+      },
+      "map_by_zip": {
+        "source": "75d55a7127a4ab21033d0124f35f501b87f3b0ff2b280438d6d824ccc548329a",
+        "translation": "5c99e9bc1b64bfd03f80c07daef2a5228a08feb9669dd33f023622dbd6ce1fb9"
+      },
+      "map_counties": {
+        "source": "3ea9a207b60200d73628efc46e38e553b22a1b550e9c5f00ef11928f25d3ede1",
+        "translation": "e65d8d1003f47cbc3b976af85a98953a0c5089720e724ce756ab2c56972c52ba"
+      },
+      "map_counties_in": {
+        "source": "44ce62bb6793fc596286e389e76aea76c6ed484b99c36feeb3dbed547859de1f",
+        "translation": "697952a68355216519b006dab4f5330b6aa262bda375e3de4f2f57b257b477cc"
+      },
+      "map_counts_failed": {
+        "source": "f07601182217f56b38f3cdeada192164edbf0dedf1ee35a4fb031c3f43b13120",
+        "translation": "9189530851b23898ebf40ee497eba4b2dc98ee54efe2113d807274d9f7f41d8d"
+      },
+      "map_counts_loading": {
+        "source": "35e94bffd8d8c839906ad5ded2989e1e561c43ac1468e3fd0f4f3aaeff40b8c2",
+        "translation": "dd65c4bae082c3fd0cc5dbf4dff32e5c98b1c6886a033ed5fdd557e69371a0da"
+      },
+      "map_county_only": {
+        "source": "04ea0d33921915a08167fe4abbf86a94330497b9a826d36f2dfe3c2621560b5c",
+        "translation": "b38fb5b380e9ea90400e7dfdd739d7a12ccfd54a85c10ceed0d33fae1645b510"
+      },
+      "map_credit": {
+        "source": "51aae1387242441787a34174243170d4c985d6fd3dd87c13991fced23ca33be4",
+        "translation": "9f879580f4586f3f3c932edba94ee1857660c736b47c004cecfa26378a663061"
+      },
+      "map_description": {
+        "source": "0af4e921b859e3961b0cb5d4ea2f51904e725918d8a60c6f9c9e08420846c4af",
+        "translation": "4dbc12823ab8c687ff558a13259f8018c28a8b80ea3ab35239e7f0fe8fdc43fa"
+      },
+      "map_description_empty": {
+        "source": "faf18df4e5d9cac54329d59a568c6aeee24608ea2ce11def1faae8f7f699bd11",
+        "translation": "08dfe0661027b06fc44525ed8d410b40b551f043121c2502a4deaf479f89ee8a"
+      },
+      "map_levels": {
+        "source": "fe83ae2f131a44af996a23cd18f6f9813db46afbe944692e9bf3d8ebe64ecd75",
+        "translation": "f9bbb0b7791516ce53019e8577df76e8244fc00a203ba851445516a0cee1bbc8"
+      },
+      "map_list_view": {
+        "source": "7fef939d8b14420488312cec105f764f143d1769da5eadc1085d3b9ac6e386d1",
+        "translation": "709b48bd0311431b679d2ef94f8d2e0d3626e24f8115b417ede6cc7fe376dcab"
+      },
+      "map_loading": {
+        "source": "88c40a55cfcf4a761d4aaa532969355e4c997776487f45370e3f75f3f6fe52fc",
+        "translation": "b93cdd1caf0246987d6adb92464657dcbfea1df23da2e84e0746c467516c4d4f"
+      },
+      "map_more": {
+        "source": "eb6c456819b215b73cb5bd51bac1fcbbba850c1172ae2a41dea1703e6a9e4568",
+        "translation": "6d0e9897eb48caf5d3a0b2f9ea7e1cc6d961345d18e97b0f6cd47c698f2d2a3a"
+      },
+      "map_near_county": {
+        "source": "5059a58c597898d04b1baed69da0d82e781b3671bc27833f44b945c6e7eb2111",
+        "translation": "31a3cf295a3d62b6f0d598719a0b6fa3a69dcc9ff48efb9b66a97086ab6cbabc"
+      },
+      "map_no_areas": {
+        "source": "df8d44229573d61f0c5f439c4a97321a11247fcbd7b40bfb4a4198126187fa08",
+        "translation": "36d440a5fc0d9abc9181a49044a977457b4abdfa942c577e7058b48016ea33ae"
+      },
+      "map_not_nearby": {
+        "source": "88842575b1ec0b181cb71e35bf9d87a6c38962d7cecb54c34244393af6eb2439",
+        "translation": "96e7863386f1a04e945d94be02881400b5e0f42d6ca85573993ecf5bf4a2c76b"
+      },
+      "map_offers": {
+        "source": "313ff837eaf98dcbbb2d1d51af20d328c9f3abf00f1bf839a69710ffeee1cad1",
+        "translation": "03ed658ae25d88196037f7636dcf7b55974eb84f4fe36ea2b5315a50e56c59dc"
+      },
+      "map_posts": {
+        "source": "25de8707b1b957ba911d74338d63930f8deaf52531c2ab781873e20ff722386d",
+        "translation": "b011891f5a0f0cb10f282bdd37da9fc818b148c67118849cf0c0619444c5b974"
+      },
+      "map_requests": {
+        "source": "0bd019410afa295b01ea663337f3aa6dcf65c8b4767a5d9cc07cd697f69e6224",
+        "translation": "221e4339edcce8aa8a6af9d824d485ab68f2181aaa39ab970d7bc330e830ebc9"
+      },
+      "map_retry": {
+        "source": "56dd13d9b22f6532ebc76621b3fe098a4d0c51257a269e471e2909c22f15808f",
+        "translation": "c326a13f1c7f64da150f3630a3da98102e1871c9514c02674bb4e9227b94f15b"
+      },
+      "map_states": {
+        "source": "77bbac1da992b78379a793c9e1afcc06ed516b8c6cc5b65d791720f67b7ccd21",
+        "translation": "ae16ca11b269431223aec4a953421f0dfdc8894bbe08aaeff9d82d9764834889"
+      },
+      "map_tiles_failed": {
+        "source": "dd2de0a7e3ce25b1ffa4109e20929eb3e08682c7e8bc434e87d719f0984f4824",
+        "translation": "95bae84a52d03fe96292e2ea305f03615d27768abe6370da107142fc62456bd3"
+      },
+      "map_total": {
+        "source": "25bed2394d1799b9454610d5afee41ecb0ce990e4219e6dab51668e3253eea35",
+        "translation": "2d18b6c63865f52f6f706dc4f5310b7da8b7205d310c04818da16e4987d00163"
+      },
+      "map_truncated": {
+        "source": "f72bbc231b8f9cae2cb7d3c74ad157490a24b7b43523fb87601e29820d848b19",
+        "translation": "3df2af8bf8aa08179107d29cfec9758ee12288e921f4f9ddcd03b7e544ffba98"
+      },
+      "map_unavailable": {
+        "source": "4bc074c51943dadf2e21382c96e4388e5b3b8ed27604e551f2713ec7a6d12c76",
+        "translation": "2638e14fe469c2517c4f453c83b01278340ca7a57c4a76e73710be29054d0f06"
+      },
+      "map_view": {
+        "source": "66f397878076b6fa98cfeacf063171f6a3300a5f7a442ea246465cc58aa05596",
+        "translation": "579037deeb8181e6e0ad4a0b2be248b0b188678f3dd4565bf94f16ed1f7c2f2a"
+      },
+      "map_without_area": {
+        "source": "398c64abc6abb55751dae6b5a306c9f3f5ffa2880c65a6c30566db3979cad8d9",
+        "translation": "70059366b6caa6c3ae02a9a33efe4a1ae22b3651fb6d2a9abff1d8f8e1cc68b0"
+      },
+      "map_zips": {
+        "source": "2e0a6e5c7305fde0fc209276a40aa1ea1497371f2720f87e3b824530d51aed27",
+        "translation": "ffa6f61b5ca72a5bbf1d8bf56dd386020d9fb6290ec0fd218ca143b739ac5261"
+      },
+      "map_zips_in": {
+        "source": "d436a5b329c4ebc1d256868b186abe43abb08c8b6197f7963aaa0d36f490a6dc",
+        "translation": "186b151da35526cbd72494111924a7dca15b2e6a48c6363e1eddb9ee0ccd65bd"
+      },
+      "map_zoom_in": {
+        "source": "7e096a76125d7dfd670be5dc587505f6f7282b038a67539c6b0c709137eed9ef",
+        "translation": "79f5dc3dfb28fee6459bd554ee276f49f3c4acc34d436cddf3e8208c9c91a5fd"
+      },
+      "map_zoom_out": {
+        "source": "b22c9660f3782aabf923d7fb9267246a872752d7e66bf5e05facef00af405db4",
+        "translation": "e1b3d036a849148e3794304bfa89de88c1618cad76471ca1a609336e38919bc1"
+      }
+    }
+  }
+}

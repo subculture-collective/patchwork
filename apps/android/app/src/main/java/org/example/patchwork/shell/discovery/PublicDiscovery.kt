@@ -170,16 +170,22 @@ class PublicGeography(private val postal: JSONObject, private val counties: JSON
 
     fun countyIds(): Sequence<String> = counties.keys().asSequence()
 
+    /** The name of a state or county. */
+    fun name(id: String): String = names.optString(id)
+
+    /** The county someone chose by its ID, or by its name and state. */
+    fun countyKey(countyId: String): String = if (Regex("[0-9]{5}").matches(countyId)) countyId else {
+        counties.keys().asSequence().filter { key ->
+            (names.getString(key) + ", " + names.getString(counties.getJSONArray(key).getString(2)))
+                .equals(countyId, ignoreCase = true)
+        }.singleOrNull() ?: throw IllegalArgumentException("Choose a supported county and state")
+    }
+
     fun selected(postalCode: String, countyId: String): PublicArea? {
         if (postalCode.isEmpty() && countyId.isEmpty()) return null
         require(postalCode.isEmpty() || countyId.isEmpty())
         val county = countyId.isNotEmpty()
-        val id = if (!county) postalCode else if (Regex("[0-9]{5}").matches(countyId)) countyId else {
-            counties.keys().asSequence().filter { key ->
-                (names.getString(key) + ", " + names.getString(counties.getJSONArray(key).getString(2)))
-                    .equals(countyId, ignoreCase = true)
-            }.singleOrNull() ?: throw IllegalArgumentException("Choose a supported county and state")
-        }
+        val id = if (county) countyKey(countyId) else postalCode
         require(Regex("[0-9]{5}").matches(id))
         val values = (if (county) counties else postal).getJSONArray(id)
         val area = values.getDouble(if (county) 3 else 4)

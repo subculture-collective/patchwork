@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The map of requests and offers (#293). Wording follows the web map where the web has it. -->
+    <string name="map_view">Map</string>
+    <string name="map_list_view">List</string>
+    <string name="map_levels">Map detail levels</string>
+    <string name="map_states">States</string>
+    <string name="map_counties">Counties</string>
+    <string name="map_zips">ZIP areas</string>
+    <string name="map_by_state">By state</string>
+    <string name="map_by_county">By county</string>
+    <string name="map_by_zip">By ZIP area</string>
+    <string name="map_counties_in">Counties in %1$s</string>
+    <string name="map_zips_in">ZIP areas in %1$s</string>
+    <plurals name="map_requests">
+        <item quantity="one">%2$s: %1$d request</item>
+        <item quantity="other">%2$s: %1$d requests</item>
+    </plurals>
+    <plurals name="map_offers">
+        <item quantity="one">%2$s: %1$d offer</item>
+        <item quantity="other">%2$s: %1$d offers</item>
+    </plurals>
+    <plurals name="map_posts">
+        <item quantity="one">%2$s: %1$d request or offer</item>
+        <item quantity="other">%2$s: %1$d requests and offers</item>
+    </plurals>
+    <plurals name="map_total">
+        <item quantity="one">%1$d match across the map. Choose a ZIP to narrow the list.</item>
+        <item quantity="other">%1$d matches across the map. Choose a ZIP to narrow the list.</item>
+    </plurals>
+    <plurals name="map_without_area">
+        <item quantity="one">%1$d match has no published area. You can find it in the list.</item>
+        <item quantity="other">%1$d matches have no published area. You can find them in the list.</item>
+    </plurals>
+    <plurals name="map_county_only">
+        <item quantity="one">%1$d match names a county and no ZIP. Choose “Counties” to see it.</item>
+        <item quantity="other">%1$d matches name a county and no ZIP. Choose “Counties” to see them.</item>
+    </plurals>
+    <string name="map_no_areas">No matches in this area.</string>
+    <string name="map_more">Show more areas</string>
+    <string name="map_near_county">Search around %1$s</string>
+    <string name="map_not_nearby">The map shows every area. It does not use your location or a saved search’s location.</string>
+    <string name="map_description">Map. Showing %1$s. The most are in %2$s. You can choose the same areas with the buttons after the map.</string>
+    <string name="map_description_empty">Map. Showing %1$s. No matches in this area.</string>
+    <string name="map_zoom_in">Zoom in</string>
+    <string name="map_zoom_out">Zoom out</string>
+    <string name="map_credit">© OpenStreetMap contributors · Protomaps · Boundaries: US Census Bureau, 2020</string>
+    <string name="map_loading">Loading the map…</string>
+    <string name="map_counts_loading">Loading counts…</string>
+    <string name="map_unavailable">The map could not load. You can still choose an area below or use the list.</string>
+    <string name="map_tiles_failed">Part of the base map could not load. You can still choose an area below or use the list.</string>
+    <string name="map_boundaries_failed">Geographic boundaries could not load. You can still use the list.</string>
+    <string name="map_counts_failed">The counts could not load. You can still use the list.</string>
+    <string name="map_truncated">There are more areas than the map can show. Add filters to see the rest.</string>
+    <string name="map_retry">Try again</string>
+</resources>
