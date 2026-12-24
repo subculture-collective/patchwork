@@ -1,37 +1,30 @@
 // !$*UTF8*$!
-{ archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
-000000000000000000000001 = { isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 2720; TargetAttributes = { 00000000000000000000000A = { CreatedOnToolsVersion = 27.2; }; 00000000000000000000000B = { CreatedOnToolsVersion = 27.2; TestTargetID = 00000000000000000000000A; }; }; }; buildConfigurationList = 000000000000000000000028; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en, es, Base); mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (00000000000000000000000A, 00000000000000000000000B); };
+{ archiveVersion = 1; classes = {}; objectVersion = 77; objects = {
+000000000000000000000001 = { isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 2720; TargetAttributes = { 00000000000000000000000A = { CreatedOnToolsVersion = 27.2; }; 00000000000000000000000B = { CreatedOnToolsVersion = 27.2; TestTargetID = 00000000000000000000000A; }; }; }; buildConfigurationList = 000000000000000000000028; preferredProjectObjectVersion = 77; developmentRegion = en; knownRegions = (en, es, Base); mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (00000000000000000000000A, 00000000000000000000000B); };
 000000000000000000000002 = { isa = PBXGroup; children = (000000000000000000000004, 000000000000000000000005, 000000000000000000000006, 000000000000000000000003); sourceTree = "<group>"; };
 000000000000000000000003 = { isa = PBXGroup; name = Products; children = (000000000000000000000014, 000000000000000000000015); sourceTree = "<group>"; };
-000000000000000000000004 = { isa = PBXGroup; path = Patchwork; children = (000000000000000000000016, 000000000000000000000017, 000000000000000000000018, 000000000000000000000019, 000000000000000000000051, 000000000000000000000053); sourceTree = "<group>"; };
-000000000000000000000005 = { isa = PBXGroup; path = PatchworkUITests; children = (00000000000000000000001A); sourceTree = "<group>"; };
+000000000000000000000004 = { isa = PBXFileSystemSynchronizedRootGroup; exceptions = (000000000000000000000060, 000000000000000000000061); explicitFileTypes = {}; explicitFolders = (); path = Patchwork; sourceTree = "<group>"; };
+/* Info.plist is a build setting, not a resource of the app. */
+000000000000000000000060 = { isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = (Info.plist); target = 00000000000000000000000A; };
+/* The interface tests read the app's catalog, so they also contain it. */
+000000000000000000000061 = { isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = (Localizable.xcstrings); target = 00000000000000000000000B; };
+000000000000000000000005 = { isa = PBXFileSystemSynchronizedRootGroup; exceptions = (); explicitFileTypes = {}; explicitFolders = (); path = PatchworkUITests; sourceTree = "<group>"; };
 000000000000000000000006 = { isa = PBXGroup; path = Configuration; children = (00000000000000000000001B, 00000000000000000000001C, 00000000000000000000001D); sourceTree = "<group>"; };
 000000000000000000000014 = { isa = PBXFileReference; explicitFileType = wrapper.application; path = Patchwork.app; sourceTree = BUILT_PRODUCTS_DIR; };
 000000000000000000000015 = { isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = PatchworkUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-000000000000000000000053 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transport/Readback.swift; sourceTree = "<group>"; };
-000000000000000000000054 = { isa = PBXBuildFile; fileRef = 000000000000000000000053; };
-000000000000000000000016 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatchworkApp.swift; sourceTree = "<group>"; };
-000000000000000000000017 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfiguration.swift; sourceTree = "<group>"; };
-000000000000000000000018 = { isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
-000000000000000000000019 = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-00000000000000000000001A = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellSmokeTests.swift; sourceTree = "<group>"; };
 00000000000000000000001B = { isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 00000000000000000000001C = { isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Staging.xcconfig; sourceTree = "<group>"; };
 00000000000000000000001D = { isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
-00000000000000000000001E = { isa = PBXBuildFile; fileRef = 000000000000000000000016; };
-00000000000000000000001F = { isa = PBXBuildFile; fileRef = 000000000000000000000017; };
-000000000000000000000020 = { isa = PBXBuildFile; fileRef = 000000000000000000000018; };
-000000000000000000000021 = { isa = PBXBuildFile; fileRef = 00000000000000000000001A; };
-00000000000000000000000C = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000001E, 00000000000000000000001F, 000000000000000000000054); runOnlyForDeploymentPostprocessing = 0; };
-00000000000000000000000D = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000020, 000000000000000000000052); runOnlyForDeploymentPostprocessing = 0; };
+00000000000000000000000C = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+00000000000000000000000D = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 00000000000000000000000E = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-00000000000000000000000F = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000021); runOnlyForDeploymentPostprocessing = 0; };
+00000000000000000000000F = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 000000000000000000000010 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 000000000000000000000011 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 000000000000000000000012 = { isa = PBXContainerItemProxy; containerPortal = 000000000000000000000001; proxyType = 1; remoteGlobalIDString = 00000000000000000000000A; remoteInfo = Patchwork; };
 000000000000000000000013 = { isa = PBXTargetDependency; target = 00000000000000000000000A; targetProxy = 000000000000000000000012; };
-00000000000000000000000A = { isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000029; buildPhases = (000000000000000000000050, 00000000000000000000000C, 00000000000000000000000E, 00000000000000000000000D); buildRules = (); dependencies = (); name = Patchwork; productName = Patchwork; productReference = 000000000000000000000014; productType = "com.apple.product-type.application"; };
-00000000000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = 00000000000000000000002A; buildPhases = (00000000000000000000000F, 000000000000000000000011, 000000000000000000000010); buildRules = (); dependencies = (000000000000000000000013); name = PatchworkUITests; productName = PatchworkUITests; productReference = 000000000000000000000015; productType = "com.apple.product-type.bundle.ui-testing"; };
+00000000000000000000000A = { isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000029; buildPhases = (000000000000000000000050, 00000000000000000000000C, 00000000000000000000000E, 00000000000000000000000D); buildRules = (); fileSystemSynchronizedGroups = (000000000000000000000004); dependencies = (); name = Patchwork; productName = Patchwork; productReference = 000000000000000000000014; productType = "com.apple.product-type.application"; };
+00000000000000000000000B = { isa = PBXNativeTarget; buildConfigurationList = 00000000000000000000002A; buildPhases = (00000000000000000000000F, 000000000000000000000011, 000000000000000000000010); buildRules = (); fileSystemSynchronizedGroups = (000000000000000000000005); dependencies = (000000000000000000000013); name = PatchworkUITests; productName = PatchworkUITests; productReference = 000000000000000000000015; productType = "com.apple.product-type.bundle.ui-testing"; };
 000000000000000000000028 = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000032, 000000000000000000000033, 000000000000000000000034); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 000000000000000000000032 = { isa = XCBuildConfiguration; buildSettings = { CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; ENABLE_USER_SCRIPT_SANDBOXING = YES; }; name = Debug; };
 000000000000000000000033 = { isa = XCBuildConfiguration; buildSettings = { CLANG_ENABLE_MODULES = YES; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; ENABLE_USER_SCRIPT_SANDBOXING = YES; }; name = Staging; };
@@ -45,6 +38,4 @@
 000000000000000000000047 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = "org.example.patchwork.shell.uitests"; GENERATE_INFOPLIST_FILE = YES; TEST_TARGET_NAME = Patchwork; TARGETED_DEVICE_FAMILY = 1; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Staging; };
 000000000000000000000048 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = "org.example.patchwork.shell.uitests"; GENERATE_INFOPLIST_FILE = YES; TEST_TARGET_NAME = Patchwork; TARGETED_DEVICE_FAMILY = 1; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Release; };
 000000000000000000000050 = { isa = PBXShellScriptBuildPhase; buildActionMask = 2147483647; files = (); inputPaths = ("$(SRCROOT)/scripts/validate-build.sh"); outputPaths = (); runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/sh; shellScript = "\"$SRCROOT/scripts/validate-build.sh\""; alwaysOutOfDate = 1; };
-000000000000000000000051 = { isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-000000000000000000000052 = { isa = PBXBuildFile; fileRef = 000000000000000000000051; };
 }; rootObject = 000000000000000000000001; }
