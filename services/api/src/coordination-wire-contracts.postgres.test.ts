@@ -309,6 +309,11 @@ describe('native offer and pickup HTTP contracts', () => {
             ['the helper blocked', () => block('helper', 'owner')], ['the owner deactivated', () => deactivate('owner')]] as const) {
             await pool.query('DELETE FROM coordination_outcome_feedback WHERE submitter_did = $1', [did('helper')]);
             await leave();
+            // Both still see the completed connection, where the apps show the outcome form.
+            for (const actor of ['helper', 'owner']) {
+                expect((await call(actor, '/coordination/mine')).body.connections, name)
+                    .toContainEqual(expect.objectContaining({ id: outcome.connectionId, status: 'completed' }));
+            }
             const before = await toldOwner();
             const flagged = await record('helper');
             expect(flagged, name).toMatchObject({ status: 201, body: { safetyEscalated: true } });
@@ -319,6 +324,12 @@ describe('native offer and pickup HTTP contracts', () => {
         // The owner's case from above, and one for each of the helper's three.
         expect((await pool.query(`SELECT 1 FROM moderation_queue_items q
             JOIN moderation_notification_events n USING (subject_uri)`)).rowCount).toBe(4);
+        // An active connection still goes away for both.
+        await block('second', 'owner');
+        for (const actor of ['second', 'owner']) {
+            expect((await call(actor, '/coordination/mine')).body.connections.map((connection: any) => connection.id)).not.toContain(second);
+        }
+        await pool.query('DELETE FROM user_blocks');
         await deactivate('helper');
         await no('ownDeactivated', record('helper'));
         await pool.query('DELETE FROM account_deactivations');
