@@ -52,6 +52,13 @@ class PublicDiscoveryTest {
         assertTrue(organization.verifiedAt.isNotEmpty())
     }
 
+    @Test fun anOrganizationNeverShowsContactDetailsOrEvidenceAResponseCarries() {
+        val body = JSONObject(fixture("discovery-organization-profile"))
+        body.getJSONObject("organization").put("contact", JSONObject().put("phone", "PRIVATE_PHONE_CANARY")
+            .put("url", "PRIVATE_URL_CANARY")).put("verificationEvidence", "PRIVATE_EVIDENCE_CANARY")
+        assertFalse(PublicDiscoveryDecoder.organization(body).json().toString().contains("CANARY"))
+    }
+
     @Test fun cacheAllowlistDropsPrivateAndCoordinateFieldsFromAdditiveServerResponses() {
         val body = JSONObject(fixture("feed-global"))
         body.getJSONArray("results").getJSONObject(0).put("chatBody", "PRIVATE_CHAT_CANARY")

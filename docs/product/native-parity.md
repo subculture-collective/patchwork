@@ -61,7 +61,7 @@ check that on real phones before a store release.
 | Report, block and restricted states | /feed /settings | /reports /blocks /status /maintenance | #284 | #287 | |
 | Private files | /chat /verification | /attachments /attachments/uploads /attachments/uploads/:attachmentId /attachments/:attachmentId /attachments/access /attachments/content/:attachmentId | #280 | #282 | |
 | **Organizations** | | | | | |
-| Create organizations and manage members | /organizations | /organizations /organizations/profile /organizations/mine /organizations/audit /organizations/invitations /organizations/members /organizations/members/role /organization-invitations /organization-invitations/accept | #465 | #466 | |
+| Create organizations and manage members | /organizations | /organizations /organizations/profile /organizations/mine /organizations/audit /organizations/invitations /organizations/members /organizations/members/role /organization-invitations /organization-invitations/accept | #465 | done: OrganizationsPanel.kt, OrganizationsJourneyTest.kt | The web shows no audit or invitation list and offers no way to leave, so Android has none of these |
 | Claim listings and reconfirm them | /organizations /resources | /organizations/resource-claims /organizations/stewardships /organizations/stewardships/reconfirm /organizations/resources | #467 | #468 | |
 | Edit a listing | /organizations | /organizations/public-resource /at/directory-resources | #477 | #478 | |
 | Edit service details | /organizations | /organizations/public-resource | #489 | #490 | |

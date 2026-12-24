@@ -1,0 +1,48 @@
+{
+  "organizations": [
+    {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "slug": "fictional-seed-bank",
+      "name": "Fictional Seed Bank",
+      "description": "Another fictional organization.",
+      "origin": "sourced-public",
+      "provenance": {
+        "sourceUrl": "https://resources.example.test/seed-bank",
+        "retrievedAt": "2026-11-16T12:00:00.000Z",
+        "lastVerifiedAt": "2026-11-16T12:00:00.000Z"
+      },
+      "nonEndorsementLabel": "A public listing does not imply participation or endorsement.",
+      "createdAt": "2026-11-16T12:00:00.000Z",
+      "updatedAt": "2026-11-16T12:00:00.000Z",
+      "membership": {
+        "organizationId": "44444444-4444-4444-8444-444444444444",
+        "memberDid": "did:plc:fictionalowner",
+        "role": "member",
+        "status": "active",
+        "invitedByDid": "did:plc:fictionaladmin",
+        "joinedAt": "2026-11-16T12:00:00.000Z",
+        "updatedAt": "2026-11-16T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "slug": "fictional-tool-library",
+      "name": "Fictional Tool Library",
+      "description": "Fictional organization for native tests.",
+      "origin": "visitor-created",
+      "provenance": null,
+      "nonEndorsementLabel": "A public listing does not imply participation or endorsement.",
+      "createdAt": "2026-11-16T12:00:00.000Z",
+      "updatedAt": "2026-11-16T12:00:00.000Z",
+      "membership": {
+        "organizationId": "33333333-3333-4333-8333-333333333333",
+        "memberDid": "did:plc:fictionalowner",
+        "role": "owner",
+        "status": "active",
+        "invitedByDid": "did:plc:fictionalowner",
+        "joinedAt": "2026-11-16T12:00:00.000Z",
+        "updatedAt": "2026-11-16T12:00:00.000Z"
+      }
+    }
+  ]
+}
