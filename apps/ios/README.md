@@ -51,8 +51,15 @@ refusal without the system's dialog, start a Debug build with
 A public resource has a page of its own (#463), read from
 `/query/directory-resource` each time it opens and never saved, so an address
 is only what the server sends then. It has call, website and Apple Maps
-directions buttons, share and print. Saving (#487) and the trip planner (#493)
-are not on it yet.
+directions buttons, share and print. Saving (#487) is not on it yet.
+
+A listing with a published address plans the trip there (#493), by transit or on
+foot, in Chicago time, as on the web and Android. The position is read as for a
+search near you, only when the person presses the button. It is sent in that one
+anonymous request and is not kept: the screen holds the chosen options and the
+trips found. The app switcher covers the trips. A listing outside the planner's
+area offers only directions, and its position is not asked for. To stand in a
+position, start a Debug build with `-PatchworkPosition 41.88,-87.63`.
 
 Anyone can report a mistake in a listing from its page (#471) and follow the
 report with its receipt, on the listing or from the Account tab. A signed-in

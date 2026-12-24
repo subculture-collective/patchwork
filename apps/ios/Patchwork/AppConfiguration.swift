@@ -14,6 +14,14 @@ struct AppConfiguration {
             : nil
     }
 
+    /// And the phone's position here, as `latitude,longitude`, for a journey that needs one.
+    var testPosition: GeoPoint? {
+        guard environment == "development", let value = UserDefaults.standard.string(forKey: "PatchworkPosition")
+        else { return nil }
+        let parts = value.split(separator: ",").compactMap { Double($0) }
+        return parts.count == 2 ? GeoPoint.coarse(latitude: parts[0], longitude: parts[1]) : nil
+    }
+
     static var current: AppConfiguration {
         let bundle = Bundle.main
         guard let environment = bundle.object(forInfoDictionaryKey: "PatchworkEnvironment") as? String,

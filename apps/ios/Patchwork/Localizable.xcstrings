@@ -14755,6 +14755,744 @@
           }
         }
       }
+    },
+    "travel.arriveAt" : {
+      "comment" : "Label of the date and time to arrive.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrive at"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegar a las"
+          }
+        }
+      }
+    },
+    "travel.arriveBy" : {
+      "comment" : "Switch that makes the chosen time the arrival time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan to arrive by this time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planificar para llegar a esta hora"
+          }
+        }
+      }
+    },
+    "travel.busy" : {
+      "comment" : "The server is planning too many trips at once.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel planning is busy. Try again shortly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La planificación de viajes está ocupada. Inténtalo de nuevo en breve."
+          }
+        }
+      }
+    },
+    "travel.departAt" : {
+      "comment" : "Label of the date and time to leave.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depart at"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir a las"
+          }
+        }
+      }
+    },
+    "travel.directions" : {
+      "comment" : "Button that opens the listing's address in a map app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get directions in a map app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo llegar con una aplicación de mapas"
+          }
+        }
+      }
+    },
+    "travel.failed" : {
+      "comment" : "Any other failure.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel planning did not work. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo planificar el viaje. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "travel.fromTo %@ %@" : {
+      "comment" : "Where one part of a trip starts and ends.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ → %2$@"
+          }
+        }
+      }
+    },
+    "travel.invalid" : {
+      "comment" : "The server refused the trip details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the travel details and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa los datos del viaje e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "travel.locating" : {
+      "comment" : "The plan button while the phone finds its position.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting your location…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obteniendo tu ubicación…"
+          }
+        }
+      }
+    },
+    "travel.locationDenied" : {
+      "comment" : "The person did not allow location access, so no trip was planned.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You did not allow Patchwork to use your location, so no trip was planned. You can allow it in Settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No permitiste que Patchwork use tu ubicación, así que no se planificó ningún viaje. Puedes permitirlo en Ajustes."
+          }
+        }
+      }
+    },
+    "travel.locationOff" : {
+      "comment" : "Location Services are off for the whole phone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location is turned off on this phone. Turn it on and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación está desactivada en este teléfono. Actívala e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "travel.locationRestricted" : {
+      "comment" : "The phone does not let the person allow location access.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone does not allow Patchwork to use your location, for example because of parental controls, so no trip was planned."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono no permite que Patchwork use tu ubicación, por ejemplo por controles parentales, así que no se planificó ningún viaje."
+          }
+        }
+      }
+    },
+    "travel.locationUnavailable" : {
+      "comment" : "The phone gave no position.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your phone could not provide a location. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu teléfono no pudo proporcionar una ubicación. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "travel.minutes %lld" : {
+      "comment" : "Length of one part of a trip, in minutes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld min"
+          }
+        }
+      }
+    },
+    "travel.mode" : {
+      "comment" : "Label of the choice between transit and walking.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel mode"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de viaje"
+          }
+        }
+      }
+    },
+    "travel.modeBus" : {
+      "comment" : "Way of travel for one part of a trip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autobús"
+          }
+        }
+      }
+    },
+    "travel.modeFerry" : {
+      "comment" : "Way of travel for one part of a trip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ferry"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transbordador"
+          }
+        }
+      }
+    },
+    "travel.modeOther" : {
+      "comment" : "A way of travel the app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other transport"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro transporte"
+          }
+        }
+      }
+    },
+    "travel.modeRail" : {
+      "comment" : "Way of travel for one part of a trip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Train"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tren"
+          }
+        }
+      }
+    },
+    "travel.modeSubway" : {
+      "comment" : "Way of travel for one part of a trip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subway"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metro"
+          }
+        }
+      }
+    },
+    "travel.modeTram" : {
+      "comment" : "Way of travel for one part of a trip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tram"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tranvía"
+          }
+        }
+      }
+    },
+    "travel.modeWalk" : {
+      "comment" : "Way of travel for one part of a trip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pie"
+          }
+        }
+      }
+    },
+    "travel.noAnswer" : {
+      "comment" : "The route planner failed for this trip, for a reason the app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The route planner could not plan this trip. Try another time or travel mode."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El planificador de rutas no pudo planificar este viaje. Prueba otra hora u otro modo de viaje."
+          }
+        }
+      }
+    },
+    "travel.noDestination" : {
+      "comment" : "The server has no current public address for this place.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This place has no current public address to plan a trip to."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este lugar no tiene una dirección pública vigente para planificar un viaje."
+          }
+        }
+      }
+    },
+    "travel.noTrips" : {
+      "comment" : "The server found no trip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching trips were found for that time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontraron viajes para esa hora."
+          }
+        }
+      }
+    },
+    "travel.offline" : {
+      "comment" : "The request did not reach the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not reach Patchwork. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo conectar con Patchwork. Revisa tu conexión e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "travel.option %lld" : {
+      "comment" : "Heading of one trip. The argument is its number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option %1$lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opción %1$lld"
+          }
+        }
+      }
+    },
+    "travel.options" : {
+      "comment" : "Heading above the trips found.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel options"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones de viaje"
+          }
+        }
+      }
+    },
+    "travel.outsideArea" : {
+      "comment" : "The position or the place is outside the area trips are planned in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trip planning covers only the Chicago area."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La planificación de viajes cubre solo la zona de Chicago."
+          }
+        }
+      }
+    },
+    "travel.planning" : {
+      "comment" : "The plan button while the server plans.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planning trip…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planificando viaje…"
+          }
+        }
+      }
+    },
+    "travel.privacy" : {
+      "comment" : "Under the trip planner heading. Says what happens with the location.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your approximate location (about 1 km) is requested only after you choose to plan. It is used for this trip request and is not saved by Patchwork. Trips start from that point, so check the first walk."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ubicación aproximada (alrededor de 1 km) se solicita solo cuando eliges planificar. Se usa para esta solicitud de viaje y Patchwork no la guarda. Los viajes empiezan en ese punto, así que revisa el primer tramo a pie."
+          }
+        }
+      }
+    },
+    "travel.rateLimited" : {
+      "comment" : "Too many requests.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many requests. Wait a minute and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "travel.summary %@ %@ %lld" : {
+      "comment" : "Start time, end time and length in minutes of one trip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@–%2$@ · %3$lld min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@–%2$@ · %3$lld min"
+          }
+        }
+      }
+    },
+    "travel.timeout" : {
+      "comment" : "The route planner did not answer in time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel planning took too long. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La planificación del viaje tardó demasiado. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "travel.title" : {
+      "comment" : "Heading of the trip planner on a listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan a trip"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planificar un viaje"
+          }
+        }
+      }
+    },
+    "travel.transit" : {
+      "comment" : "Travel mode choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transit and walking"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transporte público y a pie"
+          }
+        }
+      }
+    },
+    "travel.unavailable" : {
+      "comment" : "The route planner is not available.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travel planning is temporarily unavailable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La planificación de viajes no está disponible temporalmente."
+          }
+        }
+      }
+    },
+    "travel.useLocation" : {
+      "comment" : "Button that reads the location and plans a trip.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use my location and plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar mi ubicación y planificar"
+          }
+        }
+      }
+    },
+    "travel.walk" : {
+      "comment" : "Travel mode choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walking only"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo a pie"
+          }
+        }
+      }
+    },
+    "travel.wheelchair" : {
+      "comment" : "Switch for wheelchair-accessible trips.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wheelchair-accessible trip"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viaje accesible en silla de ruedas"
+          }
+        }
+      }
+    },
+    "travel.zone" : {
+      "comment" : "Which time zone the planner uses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dates and times are Chicago time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fechas y horas son de Chicago."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

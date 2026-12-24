@@ -20,6 +20,9 @@ struct ResourceListingView: View {
     /// The eligibility answers. They live as long as this screen and go nowhere else.
     @State var check = EligibilityCheck()
     @State var reporting = false
+    /// The chosen trip options and the trips found. The starting point is in neither.
+    @State var planner = TripPlanner(api: ResourceListingView.travel, position: devicePosition())
+    private static let travel = TravelAPI(http: PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL))
     /// Moves on each minute, so that "open now" stays true while the screen is open.
     @State var now = Date()
 
@@ -29,6 +32,9 @@ struct ResourceListingView: View {
             case .loaded(let listing):
                 ResourceListingSections(listing: listing, now: now, check: $check)
                 AskNeighbors(listing: listing, searchedZip: searchedZip)
+                if let address = listing.address, let directions = listing.directions {
+                    TripPlannerSections(planner: planner, uri: listing.uri, address: address, directions: directions)
+                }
                 // A demonstration listing takes no reports, as on the web.
                 if !listing.isDemo { ListingReport(uri: listing.uri, open: $reporting) }
             // A listing the server says is gone shows nothing that was saved about it.
@@ -55,10 +61,12 @@ struct ResourceListingView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle(Text("discovery.resources"))
-        .coveredInAppSwitcher(check.shown || reporting)
+        .coveredInAppSwitcher(check.shown || reporting || planner.showsPosition)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: attempt) { await read() }
         .task { await keepTime() }
+        // A position that arrives after the screen was left is not sent.
+        .onDisappear { planner.cancel() }
         // As on the web, someone else who signs in does not see what was answered.
         .onChange(of: auth.state.identity?.did) { check = EligibilityCheck() }
     }
