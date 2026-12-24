@@ -1,6 +1,7 @@
 package org.example.patchwork.shell.inbox
 
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import org.example.patchwork.shell.chat.ChatKind
 import org.example.patchwork.shell.chat.ChatTarget
 import org.example.patchwork.shell.member.MemberApi
 import org.example.patchwork.shell.member.MemberFailure
@@ -60,8 +61,7 @@ class Inbox(val entries: List<Entry>, val unread: Int, private val connections: 
                     ?.takeIf(aidPost::matches)?.let { Place.Post(it) }
             "/groups" -> Place.Groups
             "/organizations" -> Place.Organizations
-            // The app has no group conversations yet.
-            "/chat" -> url.queryParameter("conversation")?.takeIf { entry.kind == "direct" }
+            "/chat" -> url.queryParameter("conversation")?.takeIf { ChatKind.of(entry.kind) != null }
                 ?.let { Place.Chat(ChatTarget.Conversation(it)) } ?: Place.Website
             "/verification" -> Place.Website
             else -> null

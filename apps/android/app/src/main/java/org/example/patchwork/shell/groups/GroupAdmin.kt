@@ -19,6 +19,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.chat.ChatTarget
 import org.example.patchwork.shell.organizations.sensitiveClip
 import org.example.patchwork.shell.ui.ChoiceMenu
 import org.example.patchwork.shell.ui.displayTime
@@ -34,11 +35,11 @@ private data class Ask(val kind: String, val id: String)
  * The server checks every change again. Outcomes stay on screen after the controls for them are gone.
  */
 @Composable
-internal fun GroupAdmin(group: Group, did: String, state: GroupsState, actions: GroupsActions) {
+internal fun GroupAdmin(group: Group, did: String, state: GroupsState, actions: GroupsActions, chat: (ChatTarget) -> Unit) {
     var asking by remember(group.id) { mutableStateOf<Ask?>(null) }
     val outgoing = state.data?.outgoing.orEmpty().filter { it.groupId == group.id }
     Notice(state, GroupsArea.REQUESTS)
-    if (group.canModerate) JoinRequests(group, state, actions)
+    if (group.canModerate) JoinRequests(group, state, actions, chat)
 
     Heading(R.string.groups_members)
     Notice(state, GroupsArea.MEMBERS)
@@ -126,7 +127,7 @@ internal fun Confirmation(kind: String, title: String, @StringRes warning: Int, 
 }
 
 @Composable
-private fun JoinRequests(group: Group, state: GroupsState, actions: GroupsActions) {
+private fun JoinRequests(group: Group, state: GroupsState, actions: GroupsActions, chat: (ChatTarget) -> Unit) {
     val requests = state.data?.requests.orEmpty().filter { it.groupId == group.id }
     Heading(R.string.groups_requests)
     if (requests.isEmpty()) {
@@ -141,6 +142,7 @@ private fun JoinRequests(group: Group, state: GroupsState, actions: GroupsAction
                 Text(name, style = MaterialTheme.typography.titleMedium)
                 request.introduction?.let { Text(it) }
                 Text(stringResource(R.string.groups_expires, displayTime(request.expiresAt)))
+                OpenRequestChat(request.id, request.conversationId, name, state.busy, chat)
                 Button(onClick = { actions.decide(request, true) }, enabled = !state.busy,
                     modifier = Modifier.testTag("groups.approve.${request.id}")) {
                     Text(stringResource(R.string.groups_approve, name))

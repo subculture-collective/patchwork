@@ -47,10 +47,12 @@ const val OLDER = "older"
 
 /**
  * [messages] is missing until the server has sent it and after access was lost. [older] is the server's
- * cursor. [arrived] counts what the other person sent while the conversation was open.
+ * cursor. [arrived] counts what others sent while the conversation was open. [handles] has the verified
+ * handles of the people in it by account.
  */
 data class ChatState(
-    val target: ChatTarget? = null, val conversation: Conversation? = null, val handle: String? = null,
+    val target: ChatTarget? = null, val conversation: Conversation? = null,
+    val handles: Map<String, String> = emptyMap(),
     val messages: List<Message>? = null, val older: Long? = null, val arrived: Int = 0,
     val outgoing: Outgoing = Outgoing(), val move: Move? = null,
     val loading: Boolean = false, val busy: Boolean = false, val stale: Boolean = false, val paused: Boolean = false,
@@ -89,6 +91,8 @@ class ChatViewModel(
     // The server applies a key once, so a retry of the same change repeats its key.
     private val keys = mutableMapOf<String, String>()
     private val seen = mutableSetOf<String>()
+    // Accounts whose handle the server has already been asked for.
+    private val named = mutableSetOf<String>()
     private var readThrough = 0L
     private var front = false
     private var watching: Job? = null
@@ -112,6 +116,7 @@ class ChatViewModel(
         rest()
         asked++
         seen.clear()
+        named.clear()
         readThrough = 0
         sentHere = false
     }
@@ -155,20 +160,33 @@ class ChatViewModel(
             var conversation = state.conversation
             if (conversation == null) {
                 val opened = withContext(io) { api.open(target, UUID.randomUUID().toString()) }
-                // The name is a convenience.
-                val handle = withContext(io) { try { api.handle(opened.counterpart) } catch (_: MemberFailure) { null } }
                 if (ticket != asked) return
                 readThrough = opened.readThrough
                 conversation = opened
-                state = state.copy(conversation = opened, handle = handle,
-                    outgoing = drafts[opened.id]?.outgoing ?: Outgoing())
+                state = state.copy(conversation = opened, outgoing = drafts[opened.id]?.outgoing ?: Outgoing())
+                // The title of a direct conversation is the other person's name.
+                name(opened)
+                if (ticket != asked) return
             }
             val size = (state.messages?.size ?: 0).coerceIn(PAGE_SIZE, CHAT_REFRESH_SIZE)
             val page = withContext(io) { api.messages(conversation.id, size) }
-            if (ticket == asked) show(page)
+            if (ticket != asked) return
+            show(page)
+            name(conversation, page.messages)
         } catch (failure: MemberFailure) {
             if (ticket == asked) unreadable(failure)
         }
+    }
+
+    /** Finds the handles of the other person and of who wrote [messages]. Without them the screen shows a short account ID. */
+    private suspend fun name(conversation: Conversation, messages: List<Message> = emptyList()) {
+        val authors = messages.filter { !it.own }.mapNotNull { it.author }
+        val unnamed = (listOfNotNull(conversation.counterpart) + authors).distinct() - named
+        if (unnamed.isEmpty()) return
+        val found = try { withContext(io) { api.handles(unnamed) } } catch (_: MemberFailure) { return }
+        if (state.conversation !== conversation) return
+        named += unnamed
+        state = state.copy(handles = state.handles + found)
     }
 
     private fun show(page: Page) {
@@ -204,10 +222,7 @@ class ChatViewModel(
     private fun lose(failure: MemberFailure) {
         val target = state.target
         val open = state.conversation?.id
-        drafts.values.removeAll {
-            it.conversation.id == open || target == ChatTarget.Conversation(it.conversation.id) ||
-                target == ChatTarget.Connection(it.conversation.connectionId)
-        }
+        drafts.values.removeAll { it.conversation.id == open || it.conversation.isAt(target) }
         forget()
         val known = memberFailureText(failure.code)
         state = ChatState(target, failure = if (known == R.string.member_failed) R.string.chat_unavailable else known)
@@ -216,7 +231,9 @@ class ChatViewModel(
     /** After a change to [conversation] failed: whether that was because it is closed to this member. */
     private fun lost(conversation: Conversation, failure: MemberFailure): Boolean {
         val gone = failure.status in setOf(401, 403) ||
-            failure.status in setOf(404, 409) && failure.code.startsWith("CHAT_") && failure.code !in aboutOneMessage
+            failure.status in setOf(404, 409) && failure.code !in aboutOneMessage &&
+                // The second is what the server says about a conversation on a request to join.
+                (failure.code.startsWith("CHAT_") || failure.code == "GROUP_NOT_FOUND")
         if (gone) {
             drafts.remove(conversation.id)
             if (state.conversation?.id == conversation.id) lose(failure)
@@ -243,6 +260,7 @@ class ChatViewModel(
                 else state.copy(messages = page.messages + shown, older = page.next, busy = false,
                     move = shown.firstOrNull()?.let { Move(it.id) })
             markSeen()
+            name(conversation, page.messages)
         }
     }
 

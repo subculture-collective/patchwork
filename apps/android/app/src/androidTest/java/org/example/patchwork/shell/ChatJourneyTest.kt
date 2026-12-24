@@ -271,12 +271,12 @@ class ChatJourneyTest {
         node("chat.text").assertDoesNotExist()
     }
 
-    private val open = Conversation("conversation-1", "connection-1", other, 1)
+    private val open = Conversation("conversation-1", ChatKind.DIRECT, "connection-1", other, other, 1)
     private val rows = listOf(
         Message("m1", 1, me, true, "Una nota ficticia bastante larga para que ocupe varias líneas.", "read", "2026-12-01T12:00:00.000Z"),
         Message("m2", 2, other, false, null, null, "2026-12-01T12:01:00.000Z"),
         Message("m3", 3, other, false, "Voy en camino.", null, "2026-12-01T12:02:00.000Z"))
-    private val shown = ChatState(ChatTarget.Conversation("conversation-1"), open, "helper.example.test", rows)
+    private val shown = ChatState(ChatTarget.Conversation("conversation-1"), open, mapOf(other to "helper.example.test"), rows)
     private var state by mutableStateOf(ChatState())
     private val done = CopyOnWriteArrayList<String>()
     private val actions = object : ChatActions {

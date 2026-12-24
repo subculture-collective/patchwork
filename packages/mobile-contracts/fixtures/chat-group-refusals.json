@@ -1,0 +1,74 @@
+{
+  "room": {
+    "removed": {
+      "status": 404,
+      "code": "CHAT_CONVERSATION_NOT_FOUND"
+    },
+    "left": {
+      "status": 404,
+      "code": "CHAT_CONVERSATION_NOT_FOUND"
+    },
+    "roomClosed": {
+      "status": 409,
+      "code": "CHAT_ROOM_CLOSED"
+    },
+    "groupClosed": {
+      "status": 409,
+      "code": "CHAT_ROOM_CLOSED"
+    },
+    "blocked": {
+      "status": 409,
+      "code": "CHAT_PARTICIPANTS_BLOCKED"
+    },
+    "memberUnderReview": {
+      "status": 409,
+      "code": "CHAT_PARTICIPANT_MODERATED"
+    },
+    "groupUnderReview": {
+      "status": 409,
+      "code": "CHAT_GROUP_MODERATED"
+    }
+  },
+  "joinRequest": {
+    "ordinaryMember": {
+      "status": 404,
+      "code": "GROUP_NOT_FOUND"
+    },
+    "approved": {
+      "status": 409,
+      "code": "CHAT_CONVERSATION_CLOSED"
+    },
+    "declined": {
+      "status": 409,
+      "code": "CHAT_CONVERSATION_CLOSED"
+    },
+    "withdrawn": {
+      "status": 409,
+      "code": "CHAT_CONVERSATION_CLOSED"
+    },
+    "expired": {
+      "status": 409,
+      "code": "CHAT_CONVERSATION_CLOSED"
+    },
+    "roleLost": {
+      "status": 404,
+      "code": "GROUP_NOT_FOUND"
+    },
+    "moderatorRemoved": {
+      "status": 404,
+      "code": "GROUP_NOT_FOUND"
+    },
+    "groupClosed": {
+      "status": 404,
+      "code": "GROUP_NOT_FOUND"
+    },
+    "blocked": {
+      "status": 404,
+      "code": "GROUP_NOT_FOUND"
+    },
+    "accountClosed": {
+      "status": 404,
+      "code": "GROUP_NOT_FOUND"
+    }
+  }
+}

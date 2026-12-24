@@ -1,11 +1,18 @@
 <resources>
     <string name="chat_open">Open messages</string>
+    <string name="chat_open_room">Open messages in %1$s</string>
+    <!-- The group someone asked to join or, for its moderators, the applicant. -->
+    <string name="chat_open_application">Open private conversation with %1$s</string>
     <string name="chat_messages">Messages</string>
     <string name="chat_with">Messages with %1$s</string>
     <string name="chat_trust">Messages are kept for up to 365 days. Notifications and previews leave out message text. Do not share passwords, financial details, or exact personal locations.</string>
+    <string name="chat_room">Group room</string>
+    <string name="chat_room_readers">Everyone in this group can read these messages, including people who join later.</string>
+    <string name="chat_application">Private group introduction</string>
+    <string name="chat_application_trust">Messages are kept for up to 90 days. Notifications and previews leave out message text. Do not share passwords, financial details, or exact personal locations.</string>
     <string name="chat_readable">Patchwork’s server can read these messages. They are not end-to-end encrypted.</string>
     <string name="chat_loading">Loading messages…</string>
-    <string name="chat_unavailable">This conversation is not available to you. The arrangement may have ended, or access may have changed.</string>
+    <string name="chat_unavailable">This conversation is not available to you. It may have ended, or your access may have changed.</string>
     <string name="chat_stale">Patchwork could not check for new messages. What you see may be out of date.</string>
     <string name="chat_older">Load older messages</string>
     <string name="chat_older_failed">Older messages could not be loaded. Try again.</string>
@@ -17,12 +24,14 @@
     <string name="chat_you">You</string>
     <string name="chat_someone">Someone</string>
     <string name="chat_read">Read</string>
+    <!-- In a conversation of several people. -->
+    <string name="chat_read_all">Read by everyone</string>
     <string name="chat_delivered">Delivered</string>
     <string name="chat_message_removed">This message was removed.</string>
     <string name="chat_remove">Remove</string>
     <string name="chat_remove_for">Remove your message from %1$s</string>
     <string name="chat_remove_question">Remove this message?</string>
-    <string name="chat_remove_explained">Its text will be permanently removed for both of you. You can do this for 24 hours after sending.</string>
+    <string name="chat_remove_explained">Its text will be permanently removed for everyone in this conversation. You can do this for 24 hours after sending.</string>
     <string name="chat_removed">Message removed.</string>
     <string name="chat_report">Report</string>
     <string name="chat_report_for">Report the message from %1$s, %2$s</string>

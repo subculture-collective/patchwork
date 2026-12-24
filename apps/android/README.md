@@ -91,15 +91,27 @@ idempotency key.
 
 ## Chat
 
-An active connection and an inbox item about one of its messages open the
-conversation. Group and join-request conversations are not in the app yet;
-`ChatTarget` is where another way to choose a conversation goes.
+There are three kinds of conversation, on one screen:
+
+| Kind | Opened from | Who can read it |
+| --- | --- | --- |
+| Accepted connection | the connection in the inbox | the two people |
+| Group room | the room in "Groups" | every member, including people who join later |
+| Request to join a group | the applicant's own request, or the group's list of requests | the applicant, the owner and the moderators |
+
+An inbox item about a message opens all three. `ChatTarget` says which conversation
+to open, and `ChatKind` lists the kinds the app knows. It opens no other kind.
+
+A shared conversation names the author of each message. "Read by everyone" appears
+when everyone the message was delivered to has read it. The conversation about a
+request ends when the request is approved, declined or withdrawn, or expires.
 
 Messages are in memory only while their screen is up. The window is protected from
 screenshots and the recent-apps preview for that time. The server checks access on
-every request. When it refuses one because the connection ended, someone blocked the
-other, or an account was closed or is under review, the messages and the unsent text
-go at once and the screen says only that the conversation is not available. When the
+every request. When it refuses one, the messages and the unsent text go at once and
+the screen says only that the conversation is not available. The reason can be an
+ended connection, a decided request, a closed room or group, a lost role or
+membership, a block, or an account that was closed or is under review. When the
 server cannot be reached, the messages stay and the screen says that they may be out
 of date.
 

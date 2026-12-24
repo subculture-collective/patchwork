@@ -77,6 +77,8 @@ class GroupsTest {
         assertEquals("Fictional garden", data.applications.single().groupName)
         // It stays apart from this member's own, with the introduction kept out of anything printed.
         assertEquals("did:plc:dana", data.requests.single().requesterDid)
+        assertEquals("88888888-8888-4888-8888-888888888888", data.applications.single().conversationId)
+        assertEquals("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", data.requests.single().conversationId)
         assertFalse(data.toString().contains("Another fictional applicant"))
         assertEquals("@bob.example.test", model.state.accountName("did:plc:bob"))
         assertEquals("did:plc:carol", model.state.accountName("did:plc:carol"))
