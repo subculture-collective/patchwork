@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { OAuthAdapter } from '@patchwork/at-client';
@@ -287,12 +287,28 @@ describe('native notification installations', () => {
         expect((await pool.query('SELECT 1 FROM notification_delivery_attempts')).rowCount).toBe(0);
     });
 
-    it('serves registration and a late sign-out from the assembled API', async () => {
+    it.each([
+        ['without a phone sender', false, false],
+        ['with FCM set up', true, false],
+        ['with APNs set up', false, true],
+    ])('serves registration and a late sign-out from the assembled API %s', async (_name, fcmOn, apnsOn) => {
         for (const [name, value] of Object.entries({
             NODE_ENV: 'development', API_DATA_SOURCE: 'postgres', API_DATABASE_URL: process.env.TEST_DATABASE_URL!,
             ATPROTO_SERVICE_DID: 'did:example:patchwork-test', API_PUBLIC_ORIGIN: 'http://127.0.0.1:4000',
             ATPROTO_OAUTH_CLIENT_ID: 'http://localhost', ATPROTO_OAUTH_REDIRECT_URI: 'http://127.0.0.1:4000/oauth/callback',
             ATPROTO_SESSION_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
+            ...(fcmOn ? {
+                NOTIFICATION_FCM_PROJECT_ID: 'fictional-project',
+                NOTIFICATION_FCM_CLIENT_EMAIL: 'sender@fictional-project.iam.gserviceaccount.com',
+                NOTIFICATION_FCM_PRIVATE_KEY: generateKeyPairSync('rsa', { modulusLength: 2048 })
+                    .privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
+            } : {}),
+            ...(apnsOn ? {
+                NOTIFICATION_APNS_KEY_ID: 'FICTKEY001', NOTIFICATION_APNS_TEAM_ID: 'FICTTEAM01',
+                NOTIFICATION_APNS_TOPIC: 'org.example.patchwork', NOTIFICATION_APNS_ENVIRONMENT: 'production',
+                NOTIFICATION_APNS_PRIVATE_KEY: generateKeyPairSync('ec', { namedCurve: 'P-256' })
+                    .privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(),
+            } : {}),
         })) vi.stubEnv(name, value);
         // The API refuses to start without a running indexer, which this test does not need.
         const freshness = vi.spyOn(PostgresProjectionQueryService.prototype, 'getFreshness')
@@ -307,8 +323,16 @@ describe('native notification installations', () => {
             const headers = { authorization: `Bearer ${await signIn(alice)}`, 'content-type': 'application/json' };
             const fcm = readFileSync(new URL(
                 '../../../packages/mobile-contracts/fixtures/notification-installation-fcm.json', import.meta.url), 'utf8');
-            expect((await fetch(`${base}${path}`, { method: 'POST', headers, body: fcm })).status).toBe(201);
-            expect(await rows()).toHaveLength(1);
+            const registered = await fetch(`${base}${path}`, { method: 'POST', headers, body: fcm });
+            expect(registered.status).toBe(201);
+            expect(await registered.json()).toMatchObject({ deliveryAvailable: fcmOn });
+            const apns = await fetch(`${base}${path}`, { method: 'POST', headers, body: JSON.stringify(phone()) });
+            expect(await apns.json()).toMatchObject({ deliveryAvailable: apnsOn });
+            const sandbox = await fetch(`${base}${path}`, {
+                method: 'POST', headers, body: JSON.stringify({ ...phone(), environment: 'sandbox' }),
+            });
+            expect(await sandbox.json()).toMatchObject({ deliveryAvailable: false });
+            expect(await rows()).toHaveLength(3);
             await expireSessions();
             expect((await fetch(`${base}/auth/session`, { method: 'DELETE', headers })).status).toBe(401);
             expect(await rows()).toEqual([]);

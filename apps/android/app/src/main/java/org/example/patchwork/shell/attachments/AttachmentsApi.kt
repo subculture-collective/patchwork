@@ -32,6 +32,17 @@ enum class FileStatus(@StringRes val label: Int) {
     val uploaded get() = this != NOT_UPLOADED && this != EXPIRED
 }
 
+/** The state of a file that was uploaded, from the server's word for it. */
+internal fun fileStatus(sent: String) = when (sent) {
+    "uploaded" -> FileStatus.WAITING
+    "scanning" -> FileStatus.SCANNING
+    "retry" -> FileStatus.RETRY
+    "clean" -> FileStatus.READY
+    "quarantined" -> FileStatus.QUARANTINED
+    "deletion-pending", "deleted" -> FileStatus.REMOVING
+    else -> FileStatus.UNKNOWN
+}
+
 class Attachment(val id: String, val name: String, val size: Long, val status: FileStatus) {
     override fun toString() = "Attachment(redacted)"
 }
@@ -94,16 +105,9 @@ class AttachmentsApi(private val api: MemberApi, private val now: () -> Instant 
     private fun change(method: String, path: String, body: JSONObject) = api.send(method, path, body, UUID.randomUUID().toString())
 
     private fun attachment(json: JSONObject): Attachment {
-        val status = when (json.getString("status")) {
-            "authorized" -> if (now().isBefore(Instant.parse(json.getString("uploadExpiresAt")))) FileStatus.NOT_UPLOADED else FileStatus.EXPIRED
-            "uploaded" -> FileStatus.WAITING
-            "scanning" -> FileStatus.SCANNING
-            "retry" -> FileStatus.RETRY
-            "clean" -> FileStatus.READY
-            "quarantined" -> FileStatus.QUARANTINED
-            "deletion-pending", "deleted" -> FileStatus.REMOVING
-            else -> FileStatus.UNKNOWN
-        }
+        val sent = json.getString("status")
+        val status = if (sent != "authorized") fileStatus(sent)
+            else if (now().isBefore(Instant.parse(json.getString("uploadExpiresAt")))) FileStatus.NOT_UPLOADED else FileStatus.EXPIRED
         // The ID becomes part of an address.
         return Attachment(json.getString("id").also { require(ids.matches(it)) }, json.getString("filename"), json.getLong("byteSize"), status)
     }

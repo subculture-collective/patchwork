@@ -1,0 +1,210 @@
+import Network
+import XCTest
+
+/// The discovery journey against the shared API fixtures, served on this machine in place of the API.
+final class DiscoveryJourneyTests: XCTestCase {
+    private var server: DiscoveryServer!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        server = try DiscoveryServer()
+    }
+
+    override func tearDown() {
+        server.stop()
+    }
+
+    func testBrowsePageAndOpenAListing() {
+        let app = launch()
+        let card = app.reach("discovery.card")
+        XCTAssertTrue(card.label.contains("Share spare groceries"), card.label)
+        XCTAssertTrue(card.label.contains("Demo data"), card.label)
+        XCTAssertTrue(app.reach("discovery.next").exists)
+
+        app.reach("discovery.next").tap()
+        let second = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Page 2'"), object: find("discovery.page", in: app))
+        wait(for: [second], timeout: 10)
+        XCTAssertTrue(server.requested("page=2"))
+        XCTAssertTrue(app.reach("discovery.previous").exists)
+
+        find("discovery.card", in: app).tap()
+        XCTAssertEqual(app.reach("discovery.detailTitle").label, "Share spare groceries")
+        XCTAssertTrue(app.reach("discovery.provenance").label.contains("Demo data"))
+    }
+
+    func testZipAndCountySearchesNeedNoLocationPermission() {
+        let app = launch()
+        app.reach("discovery.zip").tap()
+        app.typeText("60601\n")
+        XCTAssertTrue(app.reach("discovery.card").exists)
+        XCTAssertTrue(server.requested("postalCode=60601"))
+
+        // A sixth digit is not a ZIP, and the app says so without asking the server.
+        find("discovery.zip", in: app).tap()
+        app.typeText("1\n")
+        XCTAssertTrue(app.reach("discovery.error").label.hasPrefix("Check the ZIP code"))
+        XCTAssertFalse(server.requested("postalCode=606011"))
+
+        find("discovery.zip", in: app).tap()
+        app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6))
+        app.reach("discovery.county").tap()
+        app.typeText("Cook County, Illinois\n")
+        XCTAssertTrue(app.reach("discovery.card").exists)
+        XCTAssertTrue(server.requested("radiusKm="))
+        XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists)
+    }
+
+    func testEmptyErrorMaintenanceAndSavedCopies() {
+        let app = launch()
+        XCTAssertTrue(app.reach("discovery.card").exists)
+
+        server.mode = .failing
+        find("discovery.apply", in: app).tap()
+        XCTAssertTrue(app.reach("discovery.stale").label.contains("Could not refresh"))
+        XCTAssertTrue(app.reach("discovery.fetched").label.contains("Fetched:"))
+        XCTAssertTrue(app.reach("discovery.card").exists)
+
+        server.mode = .maintenance
+        find("discovery.apply", in: app).tap()
+        XCTAssertTrue(app.reach("discovery.stale").label.contains("under maintenance"))
+
+        // A search that was never made has no saved copy.
+        find("discovery.search", in: app).tap()
+        app.typeText("nothing\n")
+        XCTAssertTrue(app.reach("discovery.error").label.contains("Try again later"))
+
+        server.mode = .failing
+        find("discovery.apply", in: app).tap()
+        XCTAssertTrue(app.reach("discovery.error").label.contains("could not be loaded"))
+
+        server.mode = .answering
+        find("discovery.apply", in: app).tap()
+        XCTAssertTrue(app.reach("discovery.empty").label.hasPrefix("No listings match"))
+    }
+
+    func testOrganizationProfileAndLinkedResource() {
+        let app = launch()
+        app.reach("discovery.kind").tap()
+        app.buttons["Organizations"].tap()
+        let card = app.reach("discovery.card")
+        XCTAssertTrue(card.label.contains("Fictional Community Kitchen"), card.label)
+        XCTAssertTrue(card.label.contains("Sourced public information"), card.label)
+        XCTAssertTrue(card.label.contains("does not mean"), card.label)
+
+        card.tap()
+        app.reach("discovery.linked").tap()
+        XCTAssertTrue(app.reach("discovery.phone").label.contains("+1-202-555-0100"))
+    }
+
+    func testSpanishListingAndStates() {
+        let app = launch(language: "es", region: "es_US")
+        let card = app.reach("discovery.card")
+        XCTAssertTrue(card.label.contains("Datos de demostración"), card.label)
+        app.reach("discovery.zip").tap()
+        app.typeText("00000\n")
+        XCTAssertTrue(app.reach("discovery.error").label.hasPrefix("Revisa el código postal"))
+    }
+
+    private func launch(language: String = "en", region: String = "en_US") -> XCUIApplication {
+        .launched(language: language, region: region,
+                  options: ["-appLanguage", "system", "-PatchworkAPIBaseURL", server.address])
+    }
+
+    /// Like `reach`, for something that may be above what is on screen.
+    private func find(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        let element = app.descendants(matching: .any)[identifier].firstMatch
+        // A swipe takes about ten seconds on GitHub's Macs, so none is made without need.
+        for _ in 0..<4 where !(element.exists && element.isHittable) { app.swipeDown(velocity: .fast) }
+        return app.reach(identifier)
+    }
+}
+
+/// A small HTTP server on the loopback address that answers with the shared fixtures.
+private final class DiscoveryServer {
+    enum Mode { case answering, failing, maintenance }
+
+    private let listener: NWListener
+    private let queue = DispatchQueue(label: "discovery-fixtures")
+    private let lock = NSLock()
+    private var current = Mode.answering
+    private var paths: [String] = []
+
+    var mode: Mode {
+        get { lock.withLock { current } }
+        set { lock.withLock { current = newValue } }
+    }
+
+    var address: String { "http://127.0.0.1:\(listener.port?.rawValue ?? 0)" }
+
+    init() throws {
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+        listener = try NWListener(using: parameters)
+        let ready = DispatchSemaphore(value: 0)
+        listener.stateUpdateHandler = { if case .ready = $0 { ready.signal() } }
+        listener.newConnectionHandler = { [weak self] in self?.accept($0) }
+        listener.start(queue: queue)
+        guard ready.wait(timeout: .now() + 10) == .success else { throw URLError(.cannotConnectToHost) }
+    }
+
+    func stop() { listener.cancel() }
+
+    func requested(_ part: String) -> Bool {
+        lock.withLock { paths.contains { $0.contains(part) } }
+    }
+
+    private func accept(_ connection: NWConnection) {
+        connection.start(queue: queue)
+        read(connection, Data())
+    }
+
+    private func read(_ connection: NWConnection, _ received: Data) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [weak self] data, _, complete, error in
+            let request = received + (data ?? Data())
+            let text = String(decoding: request, as: UTF8.self)
+            if text.contains("\r\n\r\n") {
+                self?.answer(connection, path: text.split(separator: " ").dropFirst().first.map(String.init) ?? "")
+            } else if error == nil && !complete {
+                self?.read(connection, request)
+            } else {
+                connection.cancel()
+            }
+        }
+    }
+
+    private func answer(_ connection: NWConnection, path: String) {
+        lock.withLock { paths.append(path) }
+        let (status, body) = response(to: path)
+        var reply = Data(("HTTP/1.1 \(status) Fixture\r\nContent-Type: application/json\r\n"
+            + "Content-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n").utf8)
+        reply.append(Data(body.utf8))
+        connection.send(content: reply, isComplete: true, completion: .contentProcessed { _ in connection.cancel() })
+    }
+
+    private func response(to path: String) -> (Int, String) {
+        switch mode {
+        case .failing: return (500, fixture("error-internal"))
+        case .maintenance: return (503, fixture("error-maintenance"))
+        case .answering: break
+        }
+        switch String(path.prefix { $0 != "?" }) {
+        case "/query/feed":
+            if path.contains("searchText=nothing") { return (200, fixture("feed-empty")) }
+            var page = fixture("feed-global").replacingOccurrences(of: "\"hasNextPage\": false",
+                                                                  with: "\"hasNextPage\": true")
+            if path.contains("&page=2&") { page = page.replacingOccurrences(of: "\"page\": 1,", with: "\"page\": 2,") }
+            return (200, page)
+        case "/organizations": return (200, fixture("discovery-organizations-page"))
+        case "/organizations/profile": return (200, fixture("discovery-organization-profile"))
+        case "/query/directory-resource": return (200, fixture("discovery-resources"))
+        default: return (404, fixture("error-internal"))
+        }
+    }
+
+    /// Read from the checkout: the simulator shares this machine's files.
+    private func fixture(_ name: String) -> String {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../../packages/mobile-contracts/fixtures/\(name).json").standardizedFileURL
+        return (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+    }
+}

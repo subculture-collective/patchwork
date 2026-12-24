@@ -67,8 +67,9 @@ and county is rejected.
 
 ## The phone's position
 
-The app declares `ACCESS_COARSE_LOCATION` only, and Android asks for it after the
-person presses "Use my location". It reads the platform `LocationManager` once
+Search asks for `ACCESS_COARSE_LOCATION` only, after the person presses "Use my
+location". The app also declares `ACCESS_FINE_LOCATION`, which only exact-location
+sharing asks for (see `apps/android/README.md`). Search reads the platform `LocationManager` once
 (a fix up to five minutes old, or a new one within 15 seconds), rounds it to two
 decimals and holds it in the view model only. A search by position skips the
 cache for reading and writing, because the request address contains the
@@ -118,6 +119,31 @@ any of it.
   byte ranges counts as a failure, because the whole archive would be downloaded.
 
 The archive is not available offline.
+
+### Places
+
+Public resources have the same List and Map switch (#307), and Home links to the
+map. `/query/resource-map` answers with the approved public addresses in the view.
+The server alone decides which places have one.
+
+- **What it draws.** A circle for each address in the server's latest answer. Several
+  addresses close together are one circle with their number, and choosing it zooms
+  in. Places without an approved address are in the list only.
+- **When an approval ends.** The circle goes with the next read. The map reads again
+  after each move, and when it comes back to the screen. A new search, a failed read
+  or leaving the map removes all circles. The answer is never stored.
+- **Places at one address.** They open as a list of at most 20. The app reads each of
+  them again for its source and checks, and leaves out those the server no longer has.
+- **What is not shown.** The page says how many places are in the view and how many
+  more match. Every circle is also a button under the map.
+- **Search this area.** It searches the list around the middle of the map, rounded to
+  about 1 km, as far as the corner of the view. The API searches up to 250 km, so the
+  button is off for a wider view.
+- **What the server learns.** Each read sends the edges of the view and the filters.
+  A ZIP or county search sends that area's published reference point, as the list does.
+  The phone's position and a saved search's point are not sent or drawn.
+- **When it fails.** Without a base map, the buttons and the list still work. If the
+  places cannot be read, the page says so and offers to try again.
 
 ## Bounded offline behavior
 

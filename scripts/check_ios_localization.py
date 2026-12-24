@@ -14,8 +14,6 @@ FORMAT = re.compile(r"%(?:([1-9][0-9]*)\$)?(lld|lf|@)")
 PLURALS = {"zero", "one", "two", "few", "many", "other"}
 KEY = re.compile(r"[a-z][A-Za-z0-9]*(?:\.[a-z][A-Za-z0-9]*)+(?: \0)*")
 PROSE = re.compile(r"[^\W\d_]{2,},? +[^\W\d_]{2,}")
-# In the catalog before the screen that shows it; the interface tests use it for plurals (#260).
-UNUSED = {"discovery.resultCount %lld"}
 
 # Where a Swift literal is copy: the first argument of a view or of these modifiers and
 # types, and any argument with one of these labels.
@@ -222,7 +220,7 @@ def inspect_swift(app, keys):
                 raise ValueError(f"Key is not in the catalog: {place}")
             elif PROSE.search(text) or (visible and re.match(r"[^/]*[^\W\d_]", text)):
                 raise ValueError(f"Hard-coded visible/accessibility copy: {place}")
-    if stale := keys - used - UNUSED:
+    if stale := keys - used:
         raise ValueError(f"Stale keys that no Swift file uses: {sorted(stale)}")
 
 

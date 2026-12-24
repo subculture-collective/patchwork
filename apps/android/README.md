@@ -74,7 +74,7 @@ Every change names the version on screen, and the app reads the post again after
 each answer. Closing marks the post resolved in Patchwork and then updates the public
 copy, as the web page does. Edits and the keys for these changes are in memory only.
 
-## Request map
+## Maps
 
 Requests and offers in the directory have a List and Map switch (#293). The map
 counts them by state, county and ZIP, and choosing a ZIP filters the list. See
@@ -82,12 +82,15 @@ counts them by state, county and ZIP, and choosing a ZIP filters the list. See
 It uses MapLibre Native with the styles in
 [`packages/mobile-map`](../../packages/mobile-map/README.md). About lists the licenses.
 
-`MapJourneyTest` serves a small archive to the map in byte ranges. That file,
-`src/androidTest/assets/map-test/chicago.pmtiles`, has land, water, borders and
-place names for zoom 0 to 7 around Chicago, cut from a Protomaps build
-(© OpenStreetMap contributors, ODbL). The test looks for the numbers in the drawn
-pixels, so it needs an emulator that draws map text: start it with
-`-gpu swangle_indirect`, as CI does.
+Public resources have the same switch (#307). Their map shows approved public
+addresses and the places at them, and Home links to it.
+
+`MapJourneyTest` and `PlaceMapJourneyTest` serve a small archive to the map in
+byte ranges. That file, `src/androidTest/assets/map-test/chicago.pmtiles`, has land,
+water, borders and place names for zoom 0 to 7 around Chicago, cut from a Protomaps
+build (© OpenStreetMap contributors, ODbL). The tests look for the numbers and
+circles in the drawn pixels, so they need an emulator that draws map text: start it
+with `-gpu swangle_indirect`, as CI does.
 
 ## Inbox
 
@@ -156,6 +159,63 @@ was proposed in. There is no place, map or calendar entry.
 
 A change whose answer is lost repeats its idempotency key when pressed again, and
 a later read says whether it arrived. Drafts are in memory only.
+
+## Exact-location sharing
+
+`location/` opens and ends the connection for sharing an exact location, by
+[ADR-0007](../../docs/architecture/adr/0007-native-webrtc-and-relay.md), and sends the
+phone's position over it. It is reached from an active connection in the inbox.
+
+It is not usable yet. No environment has a relay, so the server refuses every start
+and the screen says that sharing is not available.
+
+| File | What it does |
+| --- | --- |
+| `LocationAttempt.kt` | The rules for one attempt, without WebRTC or Android |
+| `PositionSharing.kt` | The rules for sending the person's own position, with their limits |
+| `PhonePositions.kt` | The phone's position, from Android's own `LocationManager` |
+| `LocationApi.kt` | The four calls to the server |
+| `WebRtcPeer.kt` | The only file that knows the WebRTC library |
+| `LocationPanel.kt`, `LocationViewModel.kt` | The screen |
+
+- Each press on the start button is one agreement and one attempt. An attempt that has
+  ended stays ended, so an answer that arrives late can do nothing.
+- A connection is made only when the server names a relay and says to use nothing
+  else. The app sends no network address except the relay's.
+- Leaving the screen, the background and the lock screen end the sharing. Turning the
+  phone does not, and it starts nothing.
+- Time runs from the server's times and a clock that nobody can set.
+- Everything is in memory. The classes that hold secrets are not data classes, because
+  those print their fields. `node scripts/check-exact-location-absence.mjs` fails when
+  this package gets a way to store or log something, or when another one uses it.
+- The library writes shortened network addresses to the phone's log, and the app cannot stop that
+  ([#599](https://github.com/subculture-collective/patchwork/issues/599)). Full addresses, session
+  descriptions and messages must not appear there; `LocationJourneyTest` checks it.
+
+Sending the person's own position:
+
+- It starts with its own press on the confirmed connection, and only that press asks for
+  the precise permission. Search and travel ask for the approximate one. There is no
+  background permission, service or notification.
+- With the approximate permission or none, nothing is sent and the screen says why. The
+  permission is checked again for every position and every second.
+- A position is sent when it was taken after the press, is at most 10 seconds old by the
+  phone's monotonic clock, and is accurate to 50 metres or better. The other person is not
+  told the accuracy, because the message has no field for it.
+- At most one position every 10 seconds goes out, and at most 30 on one connection. After
+  60 seconds without a good one, the phone stops looking. The connection stays open.
+- Whether the connection may still carry a position is checked when it is sent. Whatever
+  ends the attempt first takes the listener away from the phone.
+- The app does not keep the person's own position, only when the last one was sent and how
+  accurate it was. The other person's is marked as old after a minute.
+- The button that opens the phone's settings calls `ui/AppSettings.kt`, which takes no
+  argument, so this package still has no `Intent`. Going to the settings ends the sharing.
+
+`LocationAttemptTest` and `PositionSharingTest` cover the rules with a clock and a
+position set by hand. `LocationJourneyTest` covers the screen, and connects two real peers
+inside one process without a relay. `PhonePositionsTest` checks on the emulator's location
+service that the listener is really taken away.
+No test uses a relay, two phones or two networks.
 
 ## Account export and closure
 
@@ -325,6 +385,92 @@ session's `role` is `moderator`, `admin` or `super_admin`. The server decides: a
 - Everything stays in memory and goes when the screen closes, except the time of
   the last unlock, which goes when the person signs out. The windows are left out
   of screenshots.
+
+## Listing review
+
+`listingreview/` lets moderators and admins decide listing corrections,
+organizations' claims to listings, and facts copied from provider websites. It
+has the same access rule, unlock and memory rules as `moderation/`.
+
+- Opening an item reads it again. A correction and a fact have a revision, and a
+  claim has its status. If that changed, the screen says so and clears the
+  decision, but keeps the written reason. It never sends the old decision by
+  itself.
+- An applied correction names the version of the listing that the reviewer
+  loaded. If the listing changed, it must be loaded again.
+- `FactItem.refusal` repeats `directoryReviewTransition`; both run the table in
+  `listing-review-transitions.json`. There is no control that accepts several
+  facts, because each one has to be compared with its source.
+- The server refuses people who belong to the organization concerned, and the
+  screen shows that reason. It does not know who collected a fact, so the screen
+  asks collectors to leave the decision to another reviewer.
+- After a lost answer the same `Decision` can go out again with its key. Only
+  claims are replayed by key. For the others the app reads the item again and
+  looks for its own decision. A closed correction leaves the list, so the app
+  then says that it cannot tell.
+- A state, field or value this version does not know gets no decision.
+
+`SourceReview.kt` and `SourceReviewPanel.kt` add the changes from public sources
+to the same screen.
+
+- The list is read one page at a time, because thousands can wait. Reading an
+  item again goes through the pages where it can be and stops where it would be.
+- "Now" is the listing's source data at the last comparison, not what is
+  published. The screen says so and links to the listing.
+- `SourceItem.contact` holds what applying would change. Apply is offered only
+  for the server's contact-only kind, and only when the app can show every value
+  that would change.
+- The server compares the listing and the source once more before it applies a
+  change. When it refuses, the app reads the item again, keeps the reason and
+  clears the choice.
+- Neither decision is replayed by key. After a lost answer, a change that left
+  the list was decided by this person or by someone else, and the app says that
+  it cannot tell.
+- Linked services open in the service details list. Closing it returns to the
+  change's place in the list.
+
+## Verification review
+
+`EvidenceReview.kt` and `EvidenceReviewPanel.kt` in `listingreview/` let the same
+people decide applications for verification, appeals, evidence files and exact
+addresses. It is a second screen on the same view model, so the unlock, the
+confirmation and the handling of lost answers are those of the listing review.
+
+- An exact address is decoded only for the open request (`ListingReviewApi.address`).
+  The list, `toString()` and error texts never have it, and it is not on the map.
+- A file opens only when it is `clean`. Each opening asks for a new link, and
+  `attachments/` draws the file from memory. Nothing is written to the phone, so
+  nothing is left to delete at the next start.
+- Decisions about applications and addresses name the case's `updatedAt`, and
+  decisions about files name the file's status. The server refuses them when that
+  changed. An older API refuses these fields, so deploy the API before the app.
+- The server answers an approval of an address with `quarantined` when a needed
+  verification is missing. The app says that the address was not approved.
+- The app offers no decision about the reviewer's own case. The server has no
+  such rule.
+- File decisions are not replayed by key. After a lost answer the app may only be
+  able to say that it cannot tell.
+
+## Pinned libraries
+
+Gradle checks the SHA-256 of the WebRTC library against
+`gradle/verification-metadata.xml` before it uses it. That library handles exact
+locations and comes from a small publisher. Every other library is trusted there, so
+adding or updating one needs nothing.
+
+When the build stops with "Dependency verification failed" for `io.github.webrtc-sdk`,
+the version or the file has changed. To accept a new version:
+
+1. Check that somebody has decided on the update, and update ADR-0007 with it.
+2. Download the new `.aar`, `.module` and `.pom` from Maven Central and run
+   `sha256sum` on them.
+3. Replace the version and the three checksums in the file.
+
+If the version did not change, do not copy the new checksum. The file is then not the
+one that was reviewed. Find out why first.
+
+To pin another library, exclude its group in the `trust` line as well, and add its
+files the same way.
 
 ## Adding a screen for members
 

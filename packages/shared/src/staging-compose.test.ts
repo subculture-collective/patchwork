@@ -208,6 +208,17 @@ describe.each(['docker-compose.yml', 'docker-compose.staging.yml'])(
                     NOTIFICATION_PROVIDER_WEBHOOK_TOKEN:
                         expect.any(String),
                 });
+                // Phone senders are optional: a deployment without them still starts.
+                expect(services['patchwork-api']?.environment).toMatchObject({
+                    NOTIFICATION_FCM_PROJECT_ID: '',
+                    NOTIFICATION_FCM_CLIENT_EMAIL: '',
+                    NOTIFICATION_FCM_PRIVATE_KEY: '',
+                    NOTIFICATION_APNS_KEY_ID: '',
+                    NOTIFICATION_APNS_TEAM_ID: '',
+                    NOTIFICATION_APNS_PRIVATE_KEY: '',
+                    NOTIFICATION_APNS_TOPIC: '',
+                    NOTIFICATION_APNS_ENVIRONMENT: '',
+                });
                 for (const runtime of [
                     'patchwork-api',
                     'patchwork-spool',

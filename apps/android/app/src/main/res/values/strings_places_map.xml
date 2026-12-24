@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The map of public places (#307). Wording follows the web map where the web has it. -->
+    <string name="places_description">Map of public community resources. %1$s You can open the same places with the buttons after the map.</string>
+    <plurals name="places_mapped">
+        <item quantity="one">%1$d place in this view.</item>
+        <item quantity="other">%1$d places in this view.</item>
+    </plurals>
+    <plurals name="places_others">
+        <item quantity="one">%1$d more match is outside this view or has no public address. You can find it in the list.</item>
+        <item quantity="other">%1$d more matches are outside this view or have no public address. You can find them in the list.</item>
+    </plurals>
+    <plurals name="places_same_address">
+        <item quantity="one">%1$d place at one address: %2$s</item>
+        <item quantity="other">%1$d places at one address, such as %2$s</item>
+    </plurals>
+    <plurals name="places_group">
+        <item quantity="one">%1$d place near %2$s. Zoom in.</item>
+        <item quantity="other">%1$d places near %2$s. Zoom in.</item>
+    </plurals>
+    <plurals name="places_too_close">
+        <item quantity="one">%1$d place is too close to others to show apart. You can find it in the list.</item>
+        <item quantity="other">%1$d places are too close together to show apart. You can find them in the list.</item>
+    </plurals>
+    <plurals name="places_at_address">
+        <item quantity="one">%1$d place at this address</item>
+        <item quantity="other">%1$d places at this address</item>
+    </plurals>
+    <string name="places_more_at_address">More resources share this address. Use the resource list to see all results.</string>
+    <string name="places_member_failed">The details could not load. Open the listing to try again.</string>
+    <string name="places_back">Back to the places in this view</string>
+    <string name="places_more">Show more places</string>
+    <string name="places_all">Show the whole country</string>
+    <string name="places_search_area">Search this area</string>
+    <string name="places_search_closer">Zoom in to search the area on the map.</string>
+    <string name="places_loading">Loading places…</string>
+    <string name="places_failed">The places on the map could not load. You can still use the list.</string>
+    <string name="places_area_active">Searching the area you chose on the map.</string>
+    <string name="places_distance">About %1$s mi from the middle of the map area</string>
+</resources>

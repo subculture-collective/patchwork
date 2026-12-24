@@ -84,6 +84,10 @@ repository record schemas; do not publish response/ranking fields into an AT pos
   actions; never coerce an unknown status to open or completed.
 - `error-invalid-query`, `error-auth`, `error-internal`: current safe envelopes
   with/without a request ID. Diagnostic exception text is not a public message.
+- `error-maintenance`: the 503 that a paused write gets while the service is in
+  maintenance; `http/api-lifecycle.test.ts` compares the running server's answer
+  to it. Public reads are not paused, but a reader still treats this code as
+  maintenance wherever it arrives.
 
 Swift tests should bundle these files, decode through `Codable` DTOs and assert
 optionals, nullable freshness, empty pages and an explicit unknown-state case.
@@ -531,6 +535,22 @@ and how many are in each published ZIP or county. It takes the filters of
   `requestCount` and not in `locatedRequestCount`.
 - `truncated` means that there are more areas than the answer holds.
 
+## Map of places (#307)
+
+`resource-map` is the `GET /query/resource-map` answer: the approved public
+addresses in the asked view, with the filters of `/query/directory`.
+`mobile-wire-contracts.test.ts` compares it with the real handler, and
+`query-service.postgres.test.ts` compares its fields with the real query.
+
+- `mapZoom`, `west`, `east`, `south` and `north` are required. `west` may be greater
+  than `east`, across the date line.
+- `total` counts all matches. `mapped` counts those with an approved address in the
+  view. The others have no point here, and an app must not make one up.
+- The server never leaves out a cell. It makes the cells larger instead.
+- A cell is one place, several places at one address, or several addresses. The last
+  kind has no `members`. The first two name at most 20, so `count` can be higher.
+- Approvals end. Draw only the newest answer, and do not store it.
+
 ## Exact-location session (#253)
 
 | Fixture | Use |
@@ -566,9 +586,11 @@ current policy consent. Neither needs a CSRF token.
 | `notification-installation-removal`, `notification-installation-removed` | Request to remove one phone and its response. An empty object `{}` removes every phone of the account. |
 | `notification-installation-conflict` | 409 response when another account holds the token |
 
-`deliveryAvailable` is `false` until #294 and #295 add senders. A 201 response
-means the token is stored. Do not tell the member that notifications work
-because of it.
+`deliveryAvailable` is `true` only if this server can send to the phone's own
+platform and, on iOS, to its `environment`. The server needs FCM credentials for
+Android and an APNs key for iOS. A 201 response means the token is stored. Do not tell the member that notifications work
+because of it. `GET /notifications/channels` lists the account's phones under
+`phones`, each with its own `deliveryAvailable`.
 
 App rules:
 
@@ -634,3 +656,59 @@ answer to a POST, so send a new `Idempotency-Key` for every read.
 `moderation-wire-contracts.postgres.test.ts` binds these to the real worker,
 gateway and maintenance service. `moderation.mobile-cases.test.ts` binds the
 transitions, and the Android unit tests run the same table.
+
+## Reviewing corrections, claims and service details (#484)
+
+| Fixture | Use |
+| --- | --- |
+| `listing-review-corrections` | `GET /resource-corrections/review?page=1`. The third item came through a link to a provider: `provider_answer.patch` holds what they changed, and a `contact` without `phone` removes the number. |
+| `listing-review-claims` | `GET /organizations/resource-claims` for a reviewer. Everyone else gets `reviewer: false` and only their own claims. |
+| `listing-review-services` | `GET /admin/source-refresh/directory-evidence/services` |
+| `listing-review-evidence` | `POST /admin/source-refresh/directory-evidence` for one service. `review` is the last decision, and its states count instead of those in `assertion.evidence`. |
+| `listing-review-requests` | Bodies of the decisions |
+| `listing-review-decided` | Their answers |
+| `listing-review-refusals` | Refusals of these routes |
+| `listing-review-transitions` | Every state of a fact and why the server refuses each decision. `null` means that it accepts. |
+
+Corrections and facts are decided on a revision, and a repeated request gets 409
+even with the same `Idempotency-Key`. Claims are replayed by key and have no
+revision; the server only checks their status.
+
+`listing-review-wire-contracts.postgres.test.ts` binds these to the real handlers
+and services. `listing-review.mobile-cases.test.ts` binds the transitions, and the
+Android unit tests run the same table.
+
+## Reviewing changes from public sources (#496)
+
+| Fixture | Use |
+| --- | --- |
+| `source-review-pending` | `GET /admin/source-refresh/candidates?status=pending&page=1`, one item of each kind. A new listing has no `before`; a listing missing from the source has no `before`, `after` or `evidence`. |
+| `source-review-resolved` | The same with `status=resolved`: a dismissed change with its reason, and one replaced by a newer reading |
+| `source-review-requests` | Bodies of the two decisions |
+| `source-review-decided` | Their answers |
+| `source-review-refusals` | Refusals of these routes |
+
+Dismissing names the `updatedAt` that was seen. Applying names only the change,
+because the server compares the listing and the source itself. Neither is
+replayed by `Idempotency-Key`.
+
+`source-review-wire-contracts.postgres.test.ts` binds these to the real handlers
+and service.
+
+## Reviewing verification evidence and exact addresses (#492)
+
+| Fixture | Use |
+| --- | --- |
+| `evidence-review-queue` | `GET /verification/review`: open applications, approvals that end within 30 days, their evidence with the state of each file, and open appeals |
+| `evidence-review-addresses` | `GET /verification/exact-address/review`: requests that wait or are quarantined, with the address |
+| `evidence-review-requests` | Bodies of the decisions, including `POST /attachments/review` |
+| `evidence-review-decided` | Their answers. `addressHeld` answers an approval while the organization or the listing has no active verification: status 200, but the address was quarantined and not approved. |
+| `evidence-review-refusals` | Refusals of these routes |
+
+`expectedUpdatedAt` and `expectedStatus` are optional. With them the server
+refuses a decision about a case that changed after it was read. Decisions under
+`/verification` are replayed by `Idempotency-Key`; `/attachments/review` is not.
+The exact address must not reach a list, a log or saved state.
+
+`evidence-review-wire-contracts.postgres.test.ts` binds these to the real handlers
+and services.

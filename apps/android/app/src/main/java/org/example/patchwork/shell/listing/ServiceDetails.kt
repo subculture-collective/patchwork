@@ -72,6 +72,25 @@ private fun confirmed(evidence: Evidence, now: Instant): String? {
         displayDate(date.toString()))
 }
 
+/** The weekly hours and the days with other hours, one line each. */
+@Composable
+internal fun hoursLines(hours: Hours): List<String> {
+    val lines = mutableListOf<String>()
+    hours.weekly.forEach { (day, interval) ->
+        val line = stringResource(R.string.services_field, stringResource(dayLabels[day]),
+            "${timeOfDay(interval.start)}–${timeOfDay(interval.end)}")
+        lines += if (interval.end < interval.start) "$line · ${stringResource(R.string.services_next_day)}" else line
+    }
+    val dates = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(phoneLocale())
+    hours.exceptions.forEach { (date, intervals) ->
+        val day = dates.format(date)
+        lines += if (intervals.isEmpty()) stringResource(R.string.services_closed_on, day)
+            else stringResource(R.string.services_special_hours, day,
+                intervals.joinToString { "${timeOfDay(it.start)}–${timeOfDay(it.end)}" })
+    }
+    return lines
+}
+
 @Composable
 internal fun serviceSections(profile: ServiceProfile, now: Instant): List<ServiceSection> =
     profile.services.map { service ->
@@ -97,17 +116,7 @@ internal fun serviceSections(profile: ServiceProfile, now: Instant): List<Servic
                 val hours = fact.value
                 lines += marked(stringResource(R.string.services_hours,
                     hours?.zoneName ?: stringResource(R.string.services_unknown)), fact.evidence, now)
-                hours?.weekly?.forEach { (day, interval) ->
-                    val line = stringResource(R.string.services_field, stringResource(dayLabels[day]),
-                        "${timeOfDay(interval.start)}–${timeOfDay(interval.end)}")
-                    lines += if (interval.end < interval.start) "$line · ${stringResource(R.string.services_next_day)}" else line
-                }
-                hours?.exceptions?.forEach { (date, intervals) ->
-                    val day = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).format(date)
-                    lines += if (intervals.isEmpty()) stringResource(R.string.services_closed_on, day)
-                        else stringResource(R.string.services_special_hours, day,
-                            intervals.joinToString { "${timeOfDay(it.start)}–${timeOfDay(it.end)}" })
-                }
+                if (hours != null) lines += hoursLines(hours)
                 add(ServicePart(lines.joinToString("\n"), confirmed(fact.evidence, now), fact.evidence))
             }
             FactKey.entries.forEach { key ->

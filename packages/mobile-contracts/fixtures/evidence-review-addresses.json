@@ -1,0 +1,38 @@
+{
+  "requests": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "organizationId": "33333333-3333-4333-8333-333333333333",
+      "resourceUri": "at://did:plc:fictionalsteward/app.patchwork.directory.resource/fictional-pantry",
+      "applicantDid": "did:plc:fictionalsteward",
+      "streetAddress": "6 Fictional Way",
+      "latitude": 41.5,
+      "longitude": -87.5,
+      "confidentialFacility": false,
+      "status": "pending",
+      "requestedAt": "2026-12-01T12:00:00.000Z",
+      "decidedAt": null,
+      "decidedByDid": null,
+      "decisionReason": null,
+      "approvalExpiresAt": null,
+      "updatedAt": "2026-12-01T12:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "organizationId": "33333333-3333-4333-8333-333333333333",
+      "resourceUri": "at://did:plc:fictionalsteward/app.patchwork.directory.resource/fictional-shelter",
+      "applicantDid": "did:plc:fictionalsteward",
+      "streetAddress": "7 Fictional Way",
+      "latitude": 41.5,
+      "longitude": -87.5,
+      "confidentialFacility": true,
+      "status": "quarantined",
+      "requestedAt": "2026-12-01T12:00:00.000Z",
+      "decidedAt": null,
+      "decidedByDid": null,
+      "decisionReason": "Confidential facilities cannot publish exact addresses.",
+      "approvalExpiresAt": null,
+      "updatedAt": "2026-12-01T12:00:00.000Z"
+    }
+  ]
+}

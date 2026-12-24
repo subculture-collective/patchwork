@@ -69,16 +69,16 @@ fun ModerationScreen(member: Member, lock: DeviceLock) {
 }
 
 @Composable
-private fun Heading(text: String, modifier: Modifier = Modifier) =
+internal fun Heading(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
 
 @Composable
-private fun Subheading(@StringRes text: Int) =
+internal fun Subheading(@StringRes text: Int) =
     Text(stringResource(text), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
 
 /** Read out when it appears. */
 @Composable
-private fun Message(text: String, tag: String) =
+internal fun Message(text: String, tag: String) =
     Text(text, Modifier.testTag(tag).semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleSmall)
 
 @Composable
@@ -164,7 +164,7 @@ private fun CaseFacts(case: Case) {
 private fun Fact(@StringRes name: Int, @StringRes value: Int) = Fact(name, stringResource(value))
 
 @Composable
-private fun Fact(@StringRes name: Int, value: String) =
+internal fun Fact(@StringRes name: Int, value: String) =
     Text(stringResource(R.string.moderation_fact, stringResource(name), value))
 
 // ---- One case
@@ -280,7 +280,7 @@ private fun CaseQuestion(open: OpenCase, case: Case, action: CaseAction, model: 
 
 /** One question in a window that is left out of screenshots. */
 @Composable
-private fun Question(@StringRes title: Int, tag: String, @StringRes yes: Int, sending: Boolean, cancel: () -> Unit,
+internal fun Question(@StringRes title: Int, tag: String, @StringRes yes: Int, sending: Boolean, cancel: () -> Unit,
     confirm: () -> Unit, content: @Composable ColumnScope.() -> Unit) = AlertDialog(onDismissRequest = cancel,
     properties = DialogProperties(dismissOnClickOutside = false, securePolicy = SecureFlagPolicy.SecureOn),
     title = { Text(stringResource(title)) },

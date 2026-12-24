@@ -1,0 +1,79 @@
+{
+  "application": {
+    "application": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "applicantDid": "did:plc:fictionalmember",
+      "subjectType": "volunteer",
+      "organizationId": null,
+      "subjectRef": "did:plc:fictionalmember",
+      "status": "approved",
+      "submittedAt": "2026-12-01T12:00:00.000Z",
+      "decidedAt": "2026-12-01T12:00:00.000Z",
+      "expiresAt": "2027-12-01T12:00:00.000Z",
+      "revokedAt": null,
+      "updatedAt": "2026-12-01T12:00:00.000Z"
+    },
+    "evidence": [
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "applicationId": "00000000-0000-4000-8000-000000000001",
+        "kind": "identity",
+        "label": "Fictional membership card",
+        "issuer": null,
+        "issuedAt": null,
+        "attachmentId": null,
+        "privateNotes": null,
+        "createdAt": "2026-12-01T12:00:00.000Z"
+      }
+    ]
+  },
+  "appeal": {
+    "appeal": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "applicationId": "00000000-0000-4000-8000-000000000002",
+      "status": "upheld",
+      "resolvedAt": "2026-12-01T12:00:00.000Z",
+      "resolutionNote": "The fictional record is complete."
+    }
+  },
+  "address": {
+    "request": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "organizationId": "33333333-3333-4333-8333-333333333333",
+      "resourceUri": "at://did:plc:fictionalsteward/app.patchwork.directory.resource/fictional-pantry",
+      "applicantDid": "did:plc:fictionalsteward",
+      "streetAddress": "6 Fictional Way",
+      "latitude": 41.5,
+      "longitude": -87.5,
+      "confidentialFacility": false,
+      "status": "approved",
+      "requestedAt": "2026-12-01T12:00:00.000Z",
+      "decidedAt": "2026-12-01T12:00:00.000Z",
+      "decidedByDid": "did:plc:fictionalreviewer",
+      "decisionReason": "The fictional address is a public entrance.",
+      "approvalExpiresAt": "2027-12-01T12:00:00.000Z",
+      "updatedAt": "2026-12-01T12:00:00.000Z"
+    }
+  },
+  "addressHeld": {
+    "request": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "status": "quarantined",
+      "reason": "Active organization and resource verification are required."
+    }
+  },
+  "files": {
+    "quarantine": {
+      "attachmentId": "00000006-1111-4111-8111-111111111111",
+      "status": "quarantined"
+    },
+    "rescan": {
+      "attachmentId": "00000006-1111-4111-8111-111111111111",
+      "status": "retry"
+    },
+    "delete": {
+      "attachmentId": "00000006-1111-4111-8111-111111111111",
+      "status": "deletion-pending"
+    }
+  }
+}

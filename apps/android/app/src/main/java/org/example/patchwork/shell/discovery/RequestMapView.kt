@@ -2,6 +2,8 @@ package org.example.patchwork.shell.discovery
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.PointF
+import android.graphics.RectF
 import android.view.MotionEvent
 import android.widget.FrameLayout
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -18,6 +20,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.gson.JsonObject
 import java.net.URI
+import kotlin.math.hypot
 import kotlinx.coroutines.delay
 import okhttp3.HttpUrl
 import org.json.JSONObject
@@ -32,6 +35,7 @@ import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.module.http.HttpRequestUtil
 import org.maplibre.android.style.expressions.Expression.*
+import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.PropertyFactory.*
@@ -49,7 +53,8 @@ interface RequestMapEvents {
     fun read(file: HttpUrl, read: Boolean)
     fun moved(camera: MapCamera, view: MapBox)
     fun arrived(move: MapMove)
-    fun chosen(level: MapLevel, id: String)
+    fun chosen(level: MapLevel, id: String) {}
+    fun pinChosen(id: String) {}
 }
 
 /**
@@ -59,12 +64,13 @@ interface RequestMapEvents {
  */
 @Composable
 internal fun RequestMapView(files: MapFiles, camera: MapCamera?, move: MapMove?, drawing: MapDrawing?, drawn: Boolean,
-    description: String, limitMillis: Long, events: RequestMapEvents, modifier: Modifier = Modifier) {
+    description: String, limitMillis: Long, events: RequestMapEvents, modifier: Modifier = Modifier,
+    maxZoom: Double = RequestMapViewModel.MAX_ZOOM) {
     val context = LocalContext.current
     val dark = isSystemInDarkTheme()
     val language = if (LocalConfiguration.current.locales[0].language == "es") "es" else "en"
     val current by rememberUpdatedState(events)
-    val holder = remember { runCatching { MapHolder(context, files, camera, dark, language) { current } }.getOrNull() }
+    val holder = remember { runCatching { MapHolder(context, files, camera, maxZoom, dark, language) { current } }.getOrNull() }
     if (holder == null) {
         // The phone cannot load the SDK's native code.
         LaunchedEffect(Unit) { events.unavailable() }
@@ -94,7 +100,7 @@ private class MapFrame(context: Context) : FrameLayout(context) {
 
 /** One map view, from its creation until it leaves the screen. */
 @SuppressLint("ViewConstructor")
-private class MapHolder(context: Context, private val files: MapFiles, camera: MapCamera?, dark: Boolean, language: String,
+private class MapHolder(context: Context, private val files: MapFiles, camera: MapCamera?, maxZoom: Double, dark: Boolean, language: String,
     private val events: () -> RequestMapEvents) : LifecycleEventObserver {
     val view = MapFrame(context)
     private val map: MapView
@@ -121,7 +127,7 @@ private class MapHolder(context: Context, private val files: MapFiles, camera: M
             // The credit beside the map is always readable, and the SDK's is behind a button.
             .attributionEnabled(false).logoEnabled(false).compassEnabled(false)
             .rotateGesturesEnabled(false).tiltGesturesEnabled(false)
-            .minZoomPreference(RequestMapViewModel.MIN_ZOOM).maxZoomPreference(RequestMapViewModel.MAX_ZOOM)
+            .minZoomPreference(RequestMapViewModel.MIN_ZOOM).maxZoomPreference(maxZoom)
         camera?.let { options.camera(CameraPosition.Builder().target(LatLng(it.latitude, it.longitude)).zoom(it.zoom).build()) }
         map = MapView(context, options)
         // The frame's own description is the one TalkBack reads.
@@ -166,6 +172,7 @@ private class MapHolder(context: Context, private val files: MapFiles, camera: M
 
     private fun choose(loaded: MapLibreMap, point: LatLng): Boolean {
         val finger = loaded.projection.toScreenLocation(point)
+        if (shown?.pins != null) return choosePin(loaded, finger)
         // The number first, then the smallest area under the finger.
         val layers = listOf("counts") + listOf("-zip", "-county", "states").flatMap { end -> added.filter { it.endsWith(end) } }.map { "$it-fill" }
         layers.forEach { layer ->
@@ -182,11 +189,24 @@ private class MapHolder(context: Context, private val files: MapFiles, camera: M
         return false
     }
 
+    /** The pin nearest to the finger, within the 48 dp a touch target needs. */
+    private fun choosePin(loaded: MapLibreMap, finger: PointF): Boolean {
+        val reach = 24 * view.resources.displayMetrics.density
+        val near = RectF(finger.x - reach, finger.y - reach, finger.x + reach, finger.y + reach)
+        val pin = loaded.queryRenderedFeatures(near, "pins").minByOrNull {
+            val at = it.geometry() as Point
+            loaded.projection.toScreenLocation(LatLng(at.latitude(), at.longitude())).let { pin -> hypot(pin.x - finger.x, pin.y - finger.y) }
+        } ?: return false
+        tell { pinChosen(pin.getStringProperty("id")) }
+        return true
+    }
+
     fun draw(drawing: MapDrawing?) {
         nextDrawing = drawing
         val style = style ?: return
         if (drawing == null || drawing == shown || closed) return
         shown = drawing
+        drawing.pins?.let { return drawPins(style, it) }
         val wanted = setOf("states") + drawing.counties.map { "$it-county" } + drawing.zips.map { "$it-zip" }
         // A state's files leave the memory with the state.
         (added - wanted).forEach { file ->
@@ -219,6 +239,23 @@ private class MapHolder(context: Context, private val files: MapFiles, camera: M
                 symbolSortKey(subtract(get("count"))), textPadding(4f),
                 textColor(colors.getString("text")), textHaloColor(colors.getString("halo")), textHaloWidth(2f)))
         }
+    }
+
+    private fun drawPins(style: Style, pins: List<MapPin>) {
+        val features = FeatureCollection.fromFeatures(pins.map { pin ->
+            Feature.fromGeometry(Point.fromLngLat(pin.longitude, pin.latitude), JsonObject().apply {
+                addProperty("id", pin.id); addProperty("count", pin.count)
+            })
+        })
+        style.getSourceAs<GeoJsonSource>("pins")?.let { it.setGeoJson(features); return }
+        style.addSource(GeoJsonSource("pins", features))
+        val several = gt(get("count"), literal(1))
+        style.addLayer(CircleLayer("pins", "pins").withProperties(
+            circleRadius(switchCase(several, literal(16f), literal(8f))), circleColor(colors.getString("area")),
+            circleStrokeColor(colors.getString("halo")), circleStrokeWidth(2f)))
+        style.addLayer(SymbolLayer("pin-counts", "pins").withFilter(several).withProperties(
+            textField(toString(get("count"))), textFont(arrayOf("Noto Sans Medium")), textSize(14f),
+            textColor(colors.getString("halo")), textAllowOverlap(true), textIgnorePlacement(true)))
     }
 
     private fun addBoundary(style: Style, file: String) {

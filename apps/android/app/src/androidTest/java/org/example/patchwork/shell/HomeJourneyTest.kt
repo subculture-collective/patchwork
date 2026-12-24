@@ -89,12 +89,14 @@ class HomeJourneyTest {
         tap("home.place")
         tap("home.request")
         tap("home.directory")
-        val (place, request, directory) = opened.map { it as HomeLink.Directory }
+        tap("home.map")
+        val (place, request, directory, map) = opened.map { it as HomeLink.Directory }
         assertEquals(nearbyPlaces("60601"), place.query)
         assertEquals("Fictional Community Kitchen", place.card?.title)
         assertEquals(nearbyRequests("60601"), request.query)
         assertEquals("Share spare groceries", request.card?.title)
         assertEquals(HomeLink.Directory(nearbyPlaces("60601")), directory)
+        assertEquals(HomeLink.Directory(nearbyPlaces("60601"), map = true), map)
 
         down = true
         compose.runOnUiThread { model.refresh() }

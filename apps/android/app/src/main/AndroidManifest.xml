@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Approximate only, asked for when the person presses "Use my location". -->
+    <!-- WebRTC watches for network changes and stops the whole app without this. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Search asks for this one only, when the person presses "Use my location". -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <!-- The map SDK asks for these. The map does not show or use the phone's position. -->
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
+    <!-- Only location/ asks for this, when the person presses "Send my exact location" on a confirmed connection.
+         The map SDK also names it, but no map shows or uses the phone's position. Never add the background permission. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- The map SDK asks for this. The map works without it. -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" tools:node="remove" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <!-- The phone's own unlock before a moderation decision. -->

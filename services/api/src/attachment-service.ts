@@ -52,6 +52,8 @@ const reviewSchema = z
         attachmentId: z.string().uuid(),
         action: z.enum(['quarantine', 'release-for-rescan', 'delete']),
         reason: z.string().trim().min(1).max(2_000),
+        /** The status as the reviewer saw it. Without it, the action applies to whatever is there. */
+        expectedStatus: z.string().max(40).optional(),
     })
     .strict();
 
@@ -507,6 +509,16 @@ export class AttachmentService {
                 client,
                 command.attachmentId,
             );
+            if (
+                command.expectedStatus !== undefined &&
+                command.expectedStatus !== row.status
+            ) {
+                throw new PublicHttpError(
+                    409,
+                    'ATTACHMENT_CHANGED',
+                    'The attachment changed after it was read. Nothing was recorded.',
+                );
+            }
             await client.query(
                 `INSERT INTO attachment_moderator_actions (
                     action_id, attachment_id, moderator_did,
