@@ -12,7 +12,7 @@ struct SignupView: View {
     var body: some View {
         Form {
             Group {
-                Section { Text("signup.ownership") }
+                Section { Text("signup.ownership").accessibilityIdentifier("signup.ownership") }
                 account
                 password
                 invitation

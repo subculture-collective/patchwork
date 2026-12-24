@@ -61,7 +61,6 @@ final class MapHolder: NSObject, @preconcurrency MLNMapViewDelegate {
     private var isReady = false
     private var isClosed = false
     private var nextMove: MapMove?
-    private var next: MapOverlay?
     private var shown: MapOverlay?
     private var added: Set<String> = []
 
@@ -94,6 +93,8 @@ final class MapHolder: NSObject, @preconcurrency MLNMapViewDelegate {
         let map = MLNMapView(frame: .zero, styleJSON: style.replacingOccurrences(
             of: "pmtiles://ARCHIVE", with: "pmtiles://\(files.archive.absoluteString)"))
         map.delegate = self
+        // The SDK reads the style while it makes the map, so before it has a delegate to tell.
+        self.style = map.style
         map.automaticallyAdjustsContentInset = false
         // The credit beside the map is always readable, and the SDK's is behind a button.
         map.attributionButton.isHidden = true
@@ -195,7 +196,6 @@ final class MapHolder: NSObject, @preconcurrency MLNMapViewDelegate {
     }
 
     func draw(_ overlay: MapOverlay?) {
-        next = overlay
         guard let style, let overlay, overlay != shown, !isClosed else { return }
         shown = overlay
         switch overlay {
@@ -320,11 +320,6 @@ final class MapHolder: NSObject, @preconcurrency MLNMapViewDelegate {
     func close() {
         isClosed = true
         map?.delegate = nil
-    }
-
-    func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
-        self.style = style
-        draw(next)
     }
 
     func mapView(_ mapView: MLNMapView, regionDidChangeAnimated animated: Bool) { report() }

@@ -38,9 +38,15 @@ final class PlaceMapJourneyTests: XCTestCase {
         XCTAssertTrue(app.reachPastMap("places.others").label.hasPrefix("1 more match"))
         XCTAssertEqual(app.reachPastMap("places.at.\(Self.kitchen)").label, "Fictional Community Kitchen")
         let title = app.element("listing.title")
+        // The pin is in the middle of the whole map, of which the bar can hide the upper half.
+        let middle = app.reachPastMap("map.view", below: false).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        for _ in 0..<5 where middle.screenPoint.y < app.navigationBars.firstMatch.frame.maxY {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)))
+        }
         // The pin appears a moment after the base map.
         for _ in 0..<5 where !title.exists {
-            app.reachPastMap("map.view", below: false).tap()
+            middle.tap()
             _ = title.waitForExistence(timeout: 3)
         }
         XCTAssertEqual(title.label, "Fictional Community Kitchen")

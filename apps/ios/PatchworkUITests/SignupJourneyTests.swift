@@ -94,7 +94,8 @@ final class SignupJourneyTests: XCTestCase {
     func testSpanishWithTheLargestText() {
         let app = signedOutApp(language: "es", region: "es_MX", options: [
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
-        app.tap("signup.open", toSee: "signup.handle")
+        // The first field is screens further down.
+        app.tap("signup.open", toSee: "signup.ownership")
         for identifier in ["signup.handle", "signup.email", "signup.password", "signup.repeat", "signup.invite",
                            "signup.read.terms", "signup.policies", "signup.adult"] { _ = app.reach(identifier) }
         XCTAssertEqual(app.reach("signup.submit").label, "Crear cuenta")

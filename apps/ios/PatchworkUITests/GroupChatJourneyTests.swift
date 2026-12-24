@@ -13,13 +13,13 @@ final class GroupChatJourneyTests: XCTestCase {
         try server.start()
         app = XCUIApplication.launched(options: ["-appLanguage", "system"])
         app.signInAfresh()
-        app.tap("groups.open", toSee: "groups.refresh")
     }
 
     override func tearDown() { server.stop() }
 
     func testAMemberReadsARoomUntilItCloses() {
         let group = "22222222-2222-4222-8222-222222222222"
+        app.tap("groups.open", toSee: "groups.refresh")
         app.tap("groups.group.\(group)", toSee: "groups.members.\(group)")
         app.tap("groups.members.\(group)", toSee: "groups.admin.refresh")
         app.tap("groups.chat.55555555-5555-4555-8555-555555555555", toSee: "chat.title")
@@ -35,6 +35,7 @@ final class GroupChatJourneyTests: XCTestCase {
 
     func testAnApplicantWritesAboutTheirRequestUntilItIsDecided() {
         fixtures.applying()
+        app.tap("groups.open", toSee: "groups.refresh")
         app.tap("groups.requestChat.77777777-7777-4777-8777-777777777777", toSee: "chat.title")
         XCTAssertEqual(app.element("chat.title").label, "Fictional garden")
         XCTAssertTrue(app.reach("chat.readers").label.hasPrefix("Only the applicant and current group moderators"))

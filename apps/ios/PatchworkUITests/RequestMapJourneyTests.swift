@@ -32,7 +32,7 @@ final class RequestMapJourneyTests: XCTestCase {
         app.reach("discovery.map").tap()
         let map = find("map.view", in: app)
         waitFor("a drawn map with counts") { map.label.contains("Illinois: 17 requests") && !self.any("map.loading", in: app).exists }
-        XCTAssertTrue(server.requested(Self.states))
+        waitFor("the outlines of the states") { self.server.requested(Self.states) }
         XCTAssertFalse(server.requested("-county.json"), "nothing smaller than the states is read before someone looks closer")
         XCTAssertTrue(find("map.credit", in: app).label.contains("OpenStreetMap"))
 
