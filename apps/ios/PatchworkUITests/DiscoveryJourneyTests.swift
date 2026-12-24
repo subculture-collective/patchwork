@@ -22,7 +22,8 @@ final class DiscoveryJourneyTests: XCTestCase {
         XCTAssertTrue(app.reach("discovery.next").exists)
 
         app.reach("discovery.next").tap()
-        XCTAssertEqual(find("discovery.page", in: app).label, "Page 2")
+        let second = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Page 2'"), object: find("discovery.page", in: app))
+        wait(for: [second], timeout: 10)
         XCTAssertTrue(server.requested("page=2"))
         XCTAssertTrue(app.reach("discovery.previous").exists)
 
@@ -111,7 +112,9 @@ final class DiscoveryJourneyTests: XCTestCase {
 
     /// Like `reach`, for something that may be above what is on screen.
     private func find(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
-        for _ in 0..<4 { app.swipeDown(velocity: .fast) }
+        let element = app.descendants(matching: .any)[identifier].firstMatch
+        // A swipe takes about ten seconds on GitHub's Macs, so none is made without need.
+        for _ in 0..<4 where !(element.exists && element.isHittable) { app.swipeDown(velocity: .fast) }
         return app.reach(identifier)
     }
 }
