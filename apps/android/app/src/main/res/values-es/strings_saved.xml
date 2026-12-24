@@ -29,7 +29,7 @@
     <string name="saved_remove_named">Eliminar %1$s</string>
     <string name="saved_back">Volver a los elementos guardados</string>
     <string name="saved_incomplete">La aplicación no pudo usar todos los filtros de esta búsqueda guardada, así que los resultados pueden ser distintos de los del sitio web.</string>
-    <string name="saved_distance_rounded">La distancia de búsqueda se redondeó hacia arriba a un kilómetro entero.</string>
+    <string name="saved_distance_rounded">La distancia de búsqueda se redondeó un poco hacia arriba.</string>
     <string name="saved_area_active">Buscando en el área guardada con esta búsqueda.</string>
     <string name="saved_distance_area">A unas %1$s mi del área guardada</string>
     <string name="saved_limit">Elimina un elemento guardado antes de añadir otro. Puedes guardar hasta 200.</string>

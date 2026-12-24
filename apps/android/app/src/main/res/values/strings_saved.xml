@@ -30,7 +30,7 @@
     <string name="saved_remove_named">Remove %1$s</string>
     <string name="saved_back">Back to saved items</string>
     <string name="saved_incomplete">This app could not use every filter in this saved search, so the results may differ from the website.</string>
-    <string name="saved_distance_rounded">The search distance was rounded up to a whole kilometre.</string>
+    <string name="saved_distance_rounded">The search distance was rounded up slightly.</string>
     <string name="saved_area_active">Searching the area kept with this saved search.</string>
     <string name="saved_distance_area">About %1$s mi from the saved area</string>
     <string name="saved_limit">Remove a saved item before adding another. You can save up to 200 items.</string>
