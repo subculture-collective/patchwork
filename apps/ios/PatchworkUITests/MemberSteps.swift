@@ -13,8 +13,17 @@ extension XCUIApplication {
         account.tap()
     }
 
-    /// Signs in from whatever the last test left. Signing out first removes that test's draft.
+    /// Starts the app again with the server's member signed in, only in the app's memory. Signing in on the screen
+    /// takes minutes on GitHub's Macs, and `AuthJourneyTests` covers it.
     func signInAfresh(toSee link: String = "account.posting") {
+        launchArguments += ["-PatchworkSession", FixtureServer.memberSession]
+        launch()
+        openAccount()
+        XCTAssertTrue(element(link).waitForExistence(timeout: 60), debugDescription)
+    }
+
+    /// Signs in on the screen, from whatever the last test left. Signing out first removes that test's draft.
+    func signInOnScreen(toSee link: String = "account.posting") {
         openAccount()
         // An earlier test that failed can leave a session in the Keychain.
         if !element("auth.start").waitForExistence(timeout: 10) { tap("auth.logout", toSee: "auth.start") }

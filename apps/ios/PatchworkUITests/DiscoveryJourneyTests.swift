@@ -34,21 +34,19 @@ final class DiscoveryJourneyTests: XCTestCase {
 
     func testZipAndCountySearchesNeedNoLocationPermission() {
         let app = launch()
-        app.reach("discovery.zip").tap()
-        app.typeText("60601\n")
+        app.type("60601\n", into: "discovery.zip")
         XCTAssertTrue(app.reach("discovery.card").exists)
         XCTAssertTrue(server.requested("postalCode=60601"))
 
         // A sixth digit is not a ZIP, and the app says so without asking the server.
-        find("discovery.zip", in: app).tap()
-        app.typeText("1\n")
+        _ = find("discovery.zip", in: app)
+        app.type("1\n", into: "discovery.zip")
         XCTAssertTrue(app.reach("discovery.error").label.hasPrefix("Check the ZIP code"))
         XCTAssertFalse(server.requested("postalCode=606011"))
 
-        find("discovery.zip", in: app).tap()
-        app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6))
-        app.reach("discovery.county").tap()
-        app.typeText("Cook County, Illinois\n")
+        _ = find("discovery.zip", in: app)
+        app.type(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6), into: "discovery.zip")
+        app.type("Cook County, Illinois\n", into: "discovery.county")
         XCTAssertTrue(app.reach("discovery.card").exists)
         XCTAssertTrue(server.requested("radiusKm="))
         XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists)
@@ -69,8 +67,8 @@ final class DiscoveryJourneyTests: XCTestCase {
         XCTAssertTrue(app.reach("discovery.stale").label.contains("under maintenance"))
 
         // A search that was never made has no saved copy.
-        find("discovery.search", in: app).tap()
-        app.typeText("nothing\n")
+        _ = find("discovery.search", in: app)
+        app.type("nothing\n", into: "discovery.search")
         XCTAssertTrue(app.reach("discovery.error").label.contains("Try again later"))
 
         server.mode = .failing
@@ -100,8 +98,8 @@ final class DiscoveryJourneyTests: XCTestCase {
         let app = launch(language: "es", region: "es_US")
         let card = app.reach("discovery.card")
         XCTAssertTrue(card.label.contains("Datos de demostración"), card.label)
-        find("discovery.zip", in: app).tap()
-        app.typeText("00000\n")
+        _ = find("discovery.zip", in: app)
+        app.type("00000\n", into: "discovery.zip")
         XCTAssertTrue(app.reach("discovery.error").label.hasPrefix("Revisa el código postal"))
     }
 

@@ -14,6 +14,8 @@ final class FixtureServer {
 
     private let queue = DispatchQueue(label: "FixtureServer")
     private var listener: NWListener?
+    /// A test that is cut short may not stop its server, and only one can have the port.
+    private static var running: FixtureServer?
     private var login: [String: String] = [:]
     private var session: (token: String, expiresAt: String)?
     private var consented = false
@@ -29,8 +31,16 @@ final class FixtureServer {
     /// Answers a feature's own requests from the signed-in member. Set it before `start`.
     var feature: ((_ method: String, _ path: String, _ body: [String: Any]) -> (Int, [String: Any])?)?
 
-    /// Signs in without the policy questions, for journeys that are about something else.
-    func skipConsent() { queue.sync { consented = true } }
+    /// The session of a member who signed in before the test, for `signInAfresh`.
+    static let memberSession = "fictional-member-session"
+
+    /// Has a signed-in member who has answered the policy questions, for journeys that are about something else.
+    func skipConsent() {
+        queue.sync {
+            consented = true
+            session = (Self.memberSession, Self.inAnHour())
+        }
+    }
 
     /// Requests that broke a rule, for example by carrying a cookie.
     var violations: [String] { queue.sync { problems } }
@@ -60,6 +70,7 @@ final class FixtureServer {
     }
 
     func start() throws {
+        Self.running?.stop()
         let parameters = NWParameters.tcp
         parameters.allowLocalEndpointReuse = true
         parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: 4000)
@@ -81,13 +92,23 @@ final class FixtureServer {
         }
         listener.start(queue: queue)
         _ = ready.wait(timeout: .now() + 10)
-        if let failure = queue.sync(execute: { failure }) { throw failure }
+        if let failure = queue.sync(execute: { failure }) {
+            listener.cancel()
+            throw failure
+        }
         self.listener = listener
+        Self.running = self
     }
 
+    /// Returns when the port is free again.
     func stop() {
-        listener?.cancel()
-        listener = nil
+        guard let listener else { return }
+        let ended = DispatchSemaphore(value: 0)
+        listener.stateUpdateHandler = { if case .cancelled = $0 { ended.signal() } }
+        listener.cancel()
+        _ = ended.wait(timeout: .now() + 10)
+        self.listener = nil
+        if Self.running === self { Self.running = nil }
     }
 
     /// Ends the session as the server does when it is revoked elsewhere.
@@ -164,9 +185,7 @@ final class FixtureServer {
                 problems.append("exchange did not match its start")
                 return refusal(400, "NATIVE_HANDOFF_INVALID")
             }
-            let formatter = ISO8601DateFormatter()
-            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-            session = (Self.random(), formatter.string(from: Date().addingTimeInterval(3600)))
+            session = (Self.random(), Self.inAnHour())
             return (200, ["tokenType": "Bearer", "sessionToken": session!.token, "expiresAt": session!.expiresAt])
         case ("GET", "/query/directory"), ("GET", "/query/directory-resource"):
             if bearer != nil { problems.append("a public read carried a session") }
@@ -237,6 +256,12 @@ final class FixtureServer {
 
     private func refusal(_ status: Int, _ code: String) -> (Int, [String: Any]) {
         (status, ["error": ["code": code, "message": "Fixture"]])
+    }
+
+    private static func inAnHour() -> String {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter.string(from: Date().addingTimeInterval(3600))
     }
 
     private static func random() -> String {

@@ -16,23 +16,17 @@ final class ProfileJourneyTests: XCTestCase {
     }
 
     override func tearDown() {
-        // The stored language and the Keychain outlive the app, and the other tests expect neither.
+        // The stored language outlives the app, and the other tests do not expect it.
         let app = XCUIApplication.launched()
         openTab(2, app)
         app.reach("language.system").tap()
-        openTab(1, app)
-        if app.descendants(matching: .any)["auth.logout"].firstMatch.waitForExistence(timeout: 10) {
-            app.tap("auth.logout", toSee: "auth.start")
-        }
         server.stop()
     }
 
     func testAVolunteerProfileIsSavedThroughAConflict() {
         let app = signedIn(options: ["-appLanguage", "system"])
         app.tap("profile.open", toSee: "profile.name")
-        let name = app.reach("profile.name")
-        name.tap()
-        name.typeText(" Jr\n")
+        app.type(" Jr\n", into: "profile.name")
 
         // Another device changed the bio first.
         app.tap("profile.save", toSee: "profile.conflict")
