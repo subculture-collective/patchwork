@@ -479,7 +479,7 @@ the pause. The server checks every action. The code is in `Core/Moderation/` and
 - `UnlockGate` asks for the phone's unlock if the last one is more than five minutes old.
   A phone without a passcode cannot decide.
 - `ReviewQuestion` is the confirmation. It says what the action does.
-- `DecisionNotice` says what became of a decision, also when someone else decided first or
+- `DecisionNotice`, shown by `ReviewOutcome`, says what became of a decision, also when someone else decided first or
   the answer was lost. After a lost answer the app reads the case and looks for its own
   key in the audit trail. It says "recorded" only when the server did.
 
@@ -488,6 +488,26 @@ The pause screen always shows a fresh reading of the server's state. After it,
 
 Interface tests start with `-PatchworkUnlock passes`, because they cannot unlock a phone.
 Release builds do not have that option.
+
+## Listing review
+
+"Listing review" is the second row for the same roles (#483). It holds corrections, claims
+to a listing, and service details that were copied from providers' websites. The code is in
+`Core/ListingReview/` and `ListingReview/`, and uses the parts above.
+
+`ReviewItemModel` holds one open item and decides one thing at a time. Before it asks for a
+confirmation it reads the item again, because the server does not notice every change: it
+compares the revision of a correction and of a fact, but only the status of a claim. An item
+that changed must be read before it can be decided. After a decision nothing opens by itself,
+and the list keeps its place.
+
+A claim's evidence is private. The list drops it, the open claim keeps it in memory, and it
+goes when that screen closes. `Unprinted` types and an empty `customMirror` keep all of this
+out of logs.
+
+After a lost answer the app reads the item and compares it with the decision. A correction
+that left the list may have been decided by someone else, and no route says by whom. The app
+then says that it cannot tell.
 
 ## Drafts of requests and offers
 

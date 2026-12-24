@@ -10,6 +10,8 @@ protocol RecordedDecision {
 /// What became of this person's decision. Only after `recorded` was anything of theirs applied.
 enum DecisionNotice: Equatable {
     case recorded, changed, decidedByOther, newReport, notRecorded, refused, noPasscode, notUnlocked
+    /// It is not as it was, and nothing says whether this person's decision was applied.
+    case unsure
 
     /// The catalog key that says it.
     var words: String {
@@ -22,6 +24,7 @@ enum DecisionNotice: Equatable {
         case .refused: "moderation.refused"
         case .noPasscode: "moderation.noPasscode"
         case .notUnlocked: "moderation.notUnlocked"
+        case .unsure: "moderation.unsure"
         }
     }
 
@@ -37,11 +40,16 @@ enum DecisionNotice: Equatable {
 }
 
 extension RequestFailure {
-    /// The server may have done it all the same.
-    var unclear: Bool { !(400..<500 ~= status) || code.hasPrefix("IDEMPOTENCY") }
+    /// The server may have done it all the same. While Patchwork is paused, it does nothing.
+    var unclear: Bool {
+        code != "MAINTENANCE_MODE_ACTIVE" && (!(400..<500 ~= status) || code.hasPrefix("IDEMPOTENCY"))
+    }
 
-    /// This person's role does not reach that far, or not any more.
-    var deniesRole: Bool { status == 403 && code != "CURRENT_POLICY_CONSENT_REQUIRED" }
+    /// This person's role does not reach that far, or not any more. Some decisions are refused for another reason.
+    var deniesRole: Bool {
+        status == 403 && !["CURRENT_POLICY_CONSENT_REQUIRED", ListingReviewAPI.independent, ListingReviewAPI.managerLeft]
+            .contains(code)
+    }
 
     /// The catalog key that says why a reviewer's request failed.
     var reviewWords: String {

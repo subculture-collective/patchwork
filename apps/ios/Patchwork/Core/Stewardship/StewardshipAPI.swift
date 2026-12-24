@@ -2,7 +2,7 @@ import Foundation
 
 /// A claim on a public listing. The evidence is not read back: it is for the reviewers, so the app
 /// keeps none of it.
-struct ResourceClaim: Decodable, Equatable, Identifiable {
+struct ResourceClaim: Decodable, Hashable, Identifiable {
     let id, resourceURI, organizationID, organizationName, applicant, status: String
     /// Why a reviewer decided as they did.
     let reason: String?

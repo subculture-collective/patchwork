@@ -11837,6 +11837,1824 @@
         }
       }
     },
+    "listingReview.accept" : {
+      "comment" : "Name of a reviewer’s decision and the button that confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept as reviewed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar como revisada"
+          }
+        }
+      }
+    },
+    "listingReview.acceptAfterConflict" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolve the open conflict before accepting."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resuelve el conflicto abierto antes de aceptar."
+          }
+        }
+      }
+    },
+    "listingReview.acceptBlocked" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t be accepted: the source’s confirmation is missing or not current."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede aceptar: falta la confirmación de la fuente o no está vigente."
+          }
+        }
+      }
+    },
+    "listingReview.acceptEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This detail appears on the public listing with its source and the date it was confirmed, unless the provider has published its own details. Once it expires, it stays there marked “Needs confirmation”. Rejecting it later removes it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este detalle aparece en la ficha pública con su fuente y la fecha en que se confirmó, salvo que el proveedor haya publicado sus propios detalles. Cuando venza, seguirá ahí con la marca «Necesita confirmación». Si se rechaza después, se retira."
+          }
+        }
+      }
+    },
+    "listingReview.acceptUnlistedEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No public listing shows this service yet, so nothing appears in public now. Your review is recorded for this source."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay ninguna ficha pública que muestre este servicio, así que ahora no aparece nada en público. Tu revisión queda registrada para esta fuente."
+          }
+        }
+      }
+    },
+    "listingReview.afterwards %@" : {
+      "comment" : "What the public listing will say. The value is the new text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After this decision: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de esta decisión: %1$@"
+          }
+        }
+      }
+    },
+    "listingReview.applicant" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applicant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitante"
+          }
+        }
+      }
+    },
+    "listingReview.application" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Application link"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace de solicitud"
+          }
+        }
+      }
+    },
+    "listingReview.applyClosureEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The listing stays public. Applying this correction does not take it down."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ficha sigue siendo pública. Aplicar esta corrección no la retira."
+          }
+        }
+      }
+    },
+    "listingReview.applyConfirmsEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the listing then matches everything the provider sent, it is shown as confirmed by the provider."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si la ficha coincide entonces con todo lo que envió el proveedor, aparece como confirmada por el proveedor."
+          }
+        }
+      }
+    },
+    "listingReview.applyEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This changes the public listing at once and closes the correction. Only another correction or an edit can change it back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto cambia el recurso público de inmediato y cierra la corrección. Solo otra corrección o una edición puede deshacerlo."
+          }
+        }
+      }
+    },
+    "listingReview.applyHoursEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the provider has published service details, their hours are marked “Needs confirmation” until the provider confirms them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si el proveedor publicó detalles del servicio, su horario queda marcado con «Necesita confirmación» hasta que el proveedor lo confirme."
+          }
+        }
+      }
+    },
+    "listingReview.applyRequirementsEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the provider has published service details, their eligibility rules are marked “Needs confirmation” until the provider confirms them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si el proveedor publicó detalles del servicio, sus reglas para recibirlo quedan marcadas con «Necesita confirmación» hasta que el proveedor las confirme."
+          }
+        }
+      }
+    },
+    "listingReview.approve" : {
+      "comment" : "Name of a reviewer’s decision and the button that confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve ownership"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar titularidad"
+          }
+        }
+      }
+    },
+    "listingReview.approveEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This gives the organization control over this public listing. While the organization is verified, its owners and admins can change the name, hours, requirements, contact and service details at once, without a review. No other organization can claim the listing. The applicant can read your reason."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto le da a la organización el control de esta ficha pública. Mientras la organización esté verificada, sus titulares y administradores pueden cambiar de inmediato el nombre, el horario, los requisitos, el contacto y los detalles del servicio, sin revisión. Ninguna otra organización puede reclamar la ficha. Quien presentó la solicitud puede leer tu motivo."
+          }
+        }
+      }
+    },
+    "listingReview.askEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The correction stays in the list. The person who sent it can read your response and answer it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La corrección sigue en la lista. Quien la envió puede leer tu respuesta y contestarla."
+          }
+        }
+      }
+    },
+    "listingReview.changeUnreadable" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider also changed something this version of the app cannot show. Apply this correction on the website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proveedor también cambió algo que esta versión de la app no puede mostrar. Aplica esta corrección en el sitio web."
+          }
+        }
+      }
+    },
+    "listingReview.choose" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige"
+          }
+        }
+      }
+    },
+    "listingReview.claim" : {
+      "comment" : "Title of the screen with one organization’s claim to a listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claim"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitud"
+          }
+        }
+      }
+    },
+    "listingReview.claimClosed" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This claim has been decided. There is nothing left to do here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta solicitud ya está decidida. No queda nada por hacer aquí."
+          }
+        }
+      }
+    },
+    "listingReview.claimReason" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason for the decision"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo de la decisión"
+          }
+        }
+      }
+    },
+    "listingReview.claims" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resource claims"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitudes de recursos"
+          }
+        }
+      }
+    },
+    "listingReview.closeEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This closes the correction and leaves the listing as it is. The person who sent it can read your response. You cannot reopen it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto cierra la corrección y deja el recurso como está. Quien la envió puede leer tu respuesta. No puedes reabrirla."
+          }
+        }
+      }
+    },
+    "listingReview.confirmed" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmación"
+          }
+        }
+      }
+    },
+    "listingReview.conflict" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conflict"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conflicto"
+          }
+        }
+      }
+    },
+    "listingReview.conflictNone" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno"
+          }
+        }
+      }
+    },
+    "listingReview.conflictOpen" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abierto"
+          }
+        }
+      }
+    },
+    "listingReview.conflictResolved" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resuelto"
+          }
+        }
+      }
+    },
+    "listingReview.contactPage" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where that contact is published"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dónde se publica ese contacto"
+          }
+        }
+      }
+    },
+    "listingReview.correction" : {
+      "comment" : "Title of the screen with one correction.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correction"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrección"
+          }
+        }
+      }
+    },
+    "listingReview.corrections" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listing correction review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisión de correcciones de recursos"
+          }
+        }
+      }
+    },
+    "listingReview.current" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vigente"
+          }
+        }
+      }
+    },
+    "listingReview.decide" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record a decision"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar una decisión"
+          }
+        }
+      }
+    },
+    "listingReview.decided" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All decided"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo decidido"
+          }
+        }
+      }
+    },
+    "listingReview.decision" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decision"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decisión"
+          }
+        }
+      }
+    },
+    "listingReview.deny" : {
+      "comment" : "Name of a reviewer’s decision and the button that confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deny claim"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazar solicitud"
+          }
+        }
+      }
+    },
+    "listingReview.denyEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This closes the claim and leaves the listing as it is. The organization can send a new claim. The applicant can read your reason."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto cierra la solicitud y deja la ficha como está. La organización puede enviar otra. Quien la presentó puede leer tu motivo."
+          }
+        }
+      }
+    },
+    "listingReview.earlierResponse" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earlier response from a reviewer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuesta anterior de una persona revisora"
+          }
+        }
+      }
+    },
+    "listingReview.eligibility" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eligibility"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requisitos para recibir el servicio"
+          }
+        }
+      }
+    },
+    "listingReview.evidence" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidence of the connection"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidencia de la relación"
+          }
+        }
+      }
+    },
+    "listingReview.expires" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expires"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vencimiento"
+          }
+        }
+      }
+    },
+    "listingReview.fact" : {
+      "comment" : "Title of the screen with one fact that was copied from a website.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service detail"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalle del servicio"
+          }
+        }
+      }
+    },
+    "listingReview.facts" : {
+      "comment" : "Title of the screen with one service’s facts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service details"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalles del servicio"
+          }
+        }
+      }
+    },
+    "listingReview.factsHelp" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare all sources before deciding. Accepted facts appear on the public listing unless the provider has published its own details."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compara todas las fuentes antes de decidir. Los datos aceptados aparecen en la ficha pública, salvo que el proveedor haya publicado sus propios detalles."
+          }
+        }
+      }
+    },
+    "listingReview.field" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Field to correct"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Campo que corregir"
+          }
+        }
+      }
+    },
+    "listingReview.firstExpiry" : {
+      "comment" : "Label of a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First evidence expires"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primer vencimiento de la evidencia"
+          }
+        }
+      }
+    },
+    "listingReview.flag" : {
+      "comment" : "Name of a reviewer’s decision and the button that confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flag a conflict"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar un conflicto"
+          }
+        }
+      }
+    },
+    "listingReview.flagEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This marks the detail as in conflict. If it was accepted, it stays on the public listing marked “Needs confirmation”. If not, it cannot be accepted until the conflict is resolved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto marca el detalle como en conflicto. Si estaba aceptado, sigue en la ficha pública con la marca «Necesita confirmación». Si no, no se puede aceptar hasta que se resuelva el conflicto."
+          }
+        }
+      }
+    },
+    "listingReview.fromLink %@" : {
+      "comment" : "The value is the provider’s published email address or phone number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent through the link made for %1$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviado con el enlace creado para %1$@."
+          }
+        }
+      }
+    },
+    "listingReview.gone" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is no longer in the list. It may have been decided already."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto ya no está en la lista. Puede que ya se haya decidido."
+          }
+        }
+      }
+    },
+    "listingReview.independentClaim" : {
+      "comment" : "Why Patchwork refused a reviewer’s decision, or would refuse it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reviewer outside the claiming organization must decide this claim."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debe decidir una persona revisora ajena a la organización que presentó la solicitud."
+          }
+        }
+      }
+    },
+    "listingReview.independentCorrection" : {
+      "comment" : "Why Patchwork refused a reviewer’s decision, or would refuse it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another reviewer must decide this. You sent this correction yourself, or you belong to the organization that claimed this listing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debe decidir otra persona revisora. Tú enviaste esta corrección o perteneces a la organización que reclamó este recurso."
+          }
+        }
+      }
+    },
+    "listingReview.independentFact" : {
+      "comment" : "Why Patchwork refused a reviewer’s decision, or would refuse it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reviewer outside the organization that claimed this listing must decide."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debe decidir una persona revisora ajena a la organización que reclamó esta ficha."
+          }
+        }
+      }
+    },
+    "listingReview.intro" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decide corrections to public listings, organizations' claims to listings, and facts copied from provider websites. Patchwork checks every decision and refuses one that another reviewer has to make."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decide sobre correcciones de recursos públicos, solicitudes de organizaciones y datos copiados de los sitios web de proveedores. Patchwork comprueba cada decisión y rechaza la que deba tomar otra persona revisora."
+          }
+        }
+      }
+    },
+    "listingReview.lastDecision %@" : {
+      "comment" : "The value is a decision, such as Reject.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last decision: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última decisión: %1$@"
+          }
+        }
+      }
+    },
+    "listingReview.listing" : {
+      "comment" : "Label of the name of the public listing that shows a service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ficha"
+          }
+        }
+      }
+    },
+    "listingReview.listingChanged" : {
+      "comment" : "Why Patchwork refused a reviewer’s decision, or would refuse it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The listing changed. Load it again before you apply this correction."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El recurso cambió. Vuelve a cargarlo antes de aplicar esta corrección."
+          }
+        }
+      }
+    },
+    "listingReview.loadListing" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load current listing before applying"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargar el recurso actual antes de aplicar"
+          }
+        }
+      }
+    },
+    "listingReview.lookAgain" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read this again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a leer esto"
+          }
+        }
+      }
+    },
+    "listingReview.managerLeft" : {
+      "comment" : "Why Patchwork refused a reviewer’s decision, or would refuse it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The applicant is no longer an owner or admin of this organization, so the claim cannot be approved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quien presentó la solicitud ya no es titular ni administra esta organización, así que no se puede aprobar."
+          }
+        }
+      }
+    },
+    "listingReview.missing %@" : {
+      "comment" : "The value is a list of fields, such as Cost and Languages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No evidence for: %1$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin evidencia de: %1$@."
+          }
+        }
+      }
+    },
+    "listingReview.more" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load more"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargar más"
+          }
+        }
+      }
+    },
+    "listingReview.noClaims" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No claims to show."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay solicitudes para mostrar."
+          }
+        }
+      }
+    },
+    "listingReview.noDate" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not given"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No consta"
+          }
+        }
+      }
+    },
+    "listingReview.noFacts" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No stored evidence for this service."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay evidencia guardada para este servicio."
+          }
+        }
+      }
+    },
+    "listingReview.noServices" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No services to show."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay servicios para mostrar."
+          }
+        }
+      }
+    },
+    "listingReview.notAllowed" : {
+      "comment" : "Why Patchwork refused a reviewer’s decision, or would refuse it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That decision no longer applies."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa decisión ya no corresponde."
+          }
+        }
+      }
+    },
+    "listingReview.notCurrent" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not current"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No vigente"
+          }
+        }
+      }
+    },
+    "listingReview.nothingListed" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is listed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se indica nada"
+          }
+        }
+      }
+    },
+    "listingReview.observed" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observación"
+          }
+        }
+      }
+    },
+    "listingReview.openConflict" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open conflict"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conflicto abierto"
+          }
+        }
+      }
+    },
+    "listingReview.ownEvidence" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you collected this evidence yourself, leave it to another reviewer. Patchwork does not know who collected it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tú recopilaste esta evidencia, deja que decida otra persona revisora. Patchwork no sabe quién la recopiló."
+          }
+        }
+      }
+    },
+    "listingReview.pending" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pending"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendiente"
+          }
+        }
+      }
+    },
+    "listingReview.quote %@" : {
+      "comment" : "A quotation from the source.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@»"
+          }
+        }
+      }
+    },
+    "listingReview.reason" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review reason"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo de la revisión"
+          }
+        }
+      }
+    },
+    "listingReview.refresh" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load the list again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargar la lista de nuevo"
+          }
+        }
+      }
+    },
+    "listingReview.reject" : {
+      "comment" : "Name of a reviewer’s decision and the button that confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reject"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazar"
+          }
+        }
+      }
+    },
+    "listingReview.rejectEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This detail is not shown on the public listing. If it is there now, it is removed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este detalle no se muestra en la ficha pública. Si está ahí ahora, se retira."
+          }
+        }
+      }
+    },
+    "listingReview.rejected" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejected"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazado"
+          }
+        }
+      }
+    },
+    "listingReview.resolve" : {
+      "comment" : "Name of a reviewer’s decision and the button that confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolve the conflict"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolver el conflicto"
+          }
+        }
+      }
+    },
+    "listingReview.resolveEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This ends the conflict. If the detail was accepted, the conflict no longer marks it on the public listing. If not, it still has to be accepted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto cierra el conflicto. Si el detalle estaba aceptado, el conflicto deja de marcarlo en la ficha pública. Si no, todavía hay que aceptarlo."
+          }
+        }
+      }
+    },
+    "listingReview.response" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Response visible to the person who submitted this correction"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuesta visible para quien envió esta corrección"
+          }
+        }
+      }
+    },
+    "listingReview.review" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisión"
+          }
+        }
+      }
+    },
+    "listingReview.reviewed" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reviewed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisado"
+          }
+        }
+      }
+    },
+    "listingReview.revoke" : {
+      "comment" : "Name of a reviewer’s decision and the button that confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke ownership"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revocar titularidad"
+          }
+        }
+      }
+    },
+    "listingReview.revokeEffect" : {
+      "comment" : "Says what a decision does, before a reviewer confirms it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The organization can no longer edit this listing, and it can be claimed again. What the organization published stays. The applicant can read your reason."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La organización ya no podrá editar esta ficha, que se podrá reclamar de nuevo. Lo que publicó la organización se queda. Quien presentó la solicitud puede leer tu motivo."
+          }
+        }
+      }
+    },
+    "listingReview.save" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save decision"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar decisión"
+          }
+        }
+      }
+    },
+    "listingReview.sent" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviado"
+          }
+        }
+      }
+    },
+    "listingReview.services" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service details to review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalles de servicios por revisar"
+          }
+        }
+      }
+    },
+    "listingReview.servicesHelp" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facts recorded from provider websites, such as hours and what to bring. Open a service and compare each fact with the quoted source before you accept or reject it. Accepted facts appear on the public listing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos tomados de los sitios web de los proveedores, como horarios y qué llevar. Abre un servicio y compara cada dato con la fuente citada antes de aceptarlo o rechazarlo. Los datos aceptados aparecen en la ficha pública."
+          }
+        }
+      }
+    },
+    "listingReview.show" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar"
+          }
+        }
+      }
+    },
+    "listingReview.sourceOptional" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional: this correction came through the provider’s own link."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional: esta corrección llegó por el enlace del propio proveedor."
+          }
+        }
+      }
+    },
+    "listingReview.status" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado"
+          }
+        }
+      }
+    },
+    "listingReview.taken" : {
+      "comment" : "Why Patchwork refused a reviewer’s decision, or would refuse it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another claim already controls this listing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra solicitud ya controla este recurso."
+          }
+        }
+      }
+    },
+    "listingReview.title" : {
+      "comment" : "Title of the screen for reviewing public listings and the row that opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listing review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisión de recursos"
+          }
+        }
+      }
+    },
+    "listingReview.undecided" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs a decision"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita una decisión"
+          }
+        }
+      }
+    },
+    "listingReview.unlisted" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No public listing shows this service yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay ninguna ficha pública que muestre este servicio."
+          }
+        }
+      }
+    },
+    "listingReview.unreadable" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app cannot show this value."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la app no puede mostrar este valor."
+          }
+        }
+      }
+    },
+    "listingReview.unverified" : {
+      "comment" : "Why Patchwork refused a reviewer’s decision, or would refuse it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verify the organization before approving its claim."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica la organización antes de aprobar su solicitud."
+          }
+        }
+      }
+    },
+    "listingReview.useWebsite" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app cannot show everything about this, so it offers no decision. Use the website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la app no puede mostrar todo sobre esto, así que no ofrece ninguna decisión. Usa el sitio web."
+          }
+        }
+      }
+    },
+    "listingReview.verifiedSource" : {
+      "comment" : "Reviewers’ screens for corrections, claims and service details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verified public source link"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace a la fuente pública verificada"
+          }
+        }
+      }
+    },
     "map.boundariesFailed" : {
       "comment" : "The outlines of states, counties or ZIP areas did not load.",
       "extractionState" : "manual",
@@ -12996,13 +14814,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What is shown below is from the last time the case was loaded. Look at the case again before you decide."
+            "value" : "What is shown below is from the last time it was loaded. Load it again before you decide."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo que se muestra abajo es de la última vez que se cargó el caso. Vuelve a mirar el caso antes de decidir."
+            "value" : "Lo que se muestra abajo es de la última vez que se cargó. Vuelve a cargarlo antes de decidir."
           }
         }
       }
@@ -13032,13 +14850,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your decision was not recorded and nothing was changed, because the case changed after you opened it."
+            "value" : "Your decision was not recorded and nothing was changed, because this changed after you opened it. Look at it, then decide again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu decisión no quedó registrada y no se cambió nada, porque el caso cambió después de que lo abriste."
+            "value" : "Tu decisión no quedó registrada y no se cambió nada, porque esto cambió después de que lo abriste. Míralo y luego decide de nuevo."
           }
         }
       }
@@ -13422,13 +15240,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This iPhone has no passcode, so you can read cases here but not decide them or pause Patchwork. Set a passcode in the iPhone’s Settings, then come back."
+            "value" : "This iPhone has no passcode, so you can read here but not decide anything or pause Patchwork. Set a passcode in the iPhone’s Settings, then come back."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este iPhone no tiene código de acceso, así que aquí puedes leer casos, pero no decidirlos ni pausar Patchwork. Configura un código en Ajustes del iPhone y vuelve."
+            "value" : "Este iPhone no tiene código de acceso, así que aquí puedes leer, pero no decidir nada ni pausar Patchwork. Configura un código en Ajustes del iPhone y vuelve."
           }
         }
       }
@@ -14178,13 +15996,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The cases below are from the last time the queue was loaded."
+            "value" : "The list below is from the last time it was loaded."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los casos de abajo son de la última vez que se cargó la cola."
+            "value" : "La lista de abajo es de la última vez que se cargó."
           }
         }
       }
@@ -14862,13 +16680,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No answer came, so your decision may or may not have been recorded. You can send the same decision again: it counts only once. Or look at the case again."
+            "value" : "No answer came, so your decision may or may not have been recorded. You can send the same decision again: it counts only once. Or load this again to find out."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No llegó respuesta, así que tu decisión puede haber quedado registrada o no. Puedes enviar la misma decisión otra vez: cuenta una sola vez. O vuelve a mirar el caso."
+            "value" : "No llegó respuesta, así que tu decisión puede haber quedado registrada o no. Puedes enviar la misma decisión otra vez: cuenta una sola vez. O vuelve a cargar esto para saberlo."
           }
         }
       }
@@ -14880,13 +16698,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patchwork had a problem, so your decision may or may not have been recorded. Look at the case again to find out."
+            "value" : "Patchwork had a problem, so your decision may or may not have been recorded. Load this again to find out."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patchwork tuvo un problema, así que tu decisión puede haber quedado registrada o no. Vuelve a mirar el caso para saberlo."
+            "value" : "Patchwork tuvo un problema, así que tu decisión puede haber quedado registrada o no. Vuelve a cargar esto para saberlo."
           }
         }
       }
@@ -14959,6 +16777,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Contenido enviado"
+          }
+        }
+      }
+    },
+    "moderation.unsure" : {
+      "comment" : "What became of a moderator’s decision.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This has changed since you sent your decision. The app cannot tell whether yours was recorded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto ha cambiado desde que enviaste tu decisión. La app no puede saber si la tuya se registró."
           }
         }
       }

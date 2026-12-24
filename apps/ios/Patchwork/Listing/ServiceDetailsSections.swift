@@ -128,24 +128,30 @@ struct ServiceWording {
 
     private func hours(_ fact: HoursFact) -> String {
         let zoneName = fact.value?.zoneName ?? line("services.unknown")
-        var lines = [marked(line("services.hours \(zoneName)"), fact.evidence)]
+        let title = marked(line("services.hours \(zoneName)"), fact.evidence)
+        return ([title] + (fact.value.map(openingTimes) ?? [])).joined(separator: "\n")
+    }
+
+    /// The weekly hours, then the dates that differ, one to a line.
+    func openingTimes(_ hours: ServiceHours) -> [String] {
+        var lines: [String] = []
         let days: [String.LocalizationValue] = ["services.day0", "services.day1", "services.day2", "services.day3",
                                                 "services.day4", "services.day5", "services.day6"]
         func times(_ interval: ServiceInterval) -> String {
             "\(ServiceTime.clock(interval.start))–\(ServiceTime.clock(interval.end))"
         }
-        for weekly in fact.value?.weekly ?? [] {
+        for weekly in hours.weekly {
             let text = field(line(days[weekly.day]), times(weekly.interval))
             let overnight = weekly.interval.end < weekly.interval.start
             lines.append(overnight ? "\(text) · \(line("services.nextDay"))" : text)
         }
-        for (date, intervals) in (fact.value?.exceptions ?? [:]).sorted(by: { $0.key < $1.key }) {
+        for (date, intervals) in hours.exceptions.sorted(by: { $0.key < $1.key }) {
             let day = ServiceTime.day(date, locale: locale)
             lines.append(intervals.isEmpty
                 ? line("services.closedOn \(day)")
                 : line("services.specialHours \(day) \(intervals.map(times).joined(separator: ", "))"))
         }
-        return lines.joined(separator: "\n")
+        return lines
     }
 
     func label(_ key: ServiceFactKey) -> String {

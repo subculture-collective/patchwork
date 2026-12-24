@@ -128,7 +128,7 @@ struct ListingEditorView: View {
         let problem = field.problem(value)
         let long = field == .hours || field == .requirements
         return VStack(alignment: .leading, spacing: 4) {
-            PostTextField(title: label(field), text: text, axis: long ? .vertical : .horizontal)
+            PostTextField(title: field.label, text: text, axis: long ? .vertical : .horizontal)
                 .keyboardType(field == .website ? .URL : field == .phone ? .phonePad : .default)
                 .textInputAutocapitalization(field == .website ? .never : .sentences)
                 .autocorrectionDisabled(field == .website || field == .phone)
@@ -136,16 +136,6 @@ struct ListingEditorView: View {
             help(field, problem)
                 .font(.footnote)
                 .foregroundStyle(problem == nil ? Color.secondary : .red)
-        }
-    }
-
-    private func label(_ field: ListingField) -> LocalizedStringKey {
-        switch field {
-        case .name: "listingEditor.name"
-        case .hours: "listingEditor.hours"
-        case .requirements: "listingEditor.requirements"
-        case .website: "listingEditor.website"
-        case .phone: "listingEditor.phone"
         }
     }
 
@@ -177,7 +167,7 @@ struct ListingEditorView: View {
                 }
                 ForEach(ListingField.allCases.filter { model.draft[$0] != published.details[$0] }) { field in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(label(field)).font(.subheadline.bold())
+                        Text(field.label).font(.subheadline.bold())
                         Text("listingEditor.publishedNow \(shown(published.details[field]))")
                         Text("listingEditor.onForm \(shown(model.draft[field]))")
                     }
@@ -246,5 +236,17 @@ struct ListingEditorView: View {
     private func shown(_ value: String?) -> Text {
         guard let value, !value.isEmpty else { return Text("listingEditor.nothing") }
         return Text(verbatim: value)
+    }
+}
+
+extension ListingField {
+    var label: LocalizedStringKey {
+        switch self {
+        case .name: "listingEditor.name"
+        case .hours: "listingEditor.hours"
+        case .requirements: "listingEditor.requirements"
+        case .website: "listingEditor.website"
+        case .phone: "listingEditor.phone"
+        }
     }
 }

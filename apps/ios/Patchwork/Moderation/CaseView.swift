@@ -20,7 +20,12 @@ struct CaseView: View {
                         .accessibilityIdentifier("moderation.look")
                         .id("top")
                 }
-                Outcome(model: model, unlock: unlock)
+                ReviewOutcome(reading: model.work == .reading, sending: model.work == .sending, notice: model.notice,
+                              refusal: model.refusal?.reviewWords, waiting: model.waiting, failure: model.failure,
+                              sendAgain: model.resend ? { Task { await model.sendAgain(unlock: unlock) } } : nil,
+                              canSendAgain: model.canSendAgain) {
+                    if let other = model.other { Entry(entry: other) }
+                }
                 if let item = model.item {
                     CaseDetails(item: item)
                 } else {
@@ -55,41 +60,6 @@ struct CaseView: View {
     }
 
     private var unlock: String { reviewWords("moderation.unlockReason", locale) }
-}
-
-/// What became of the decision, before anything else.
-private struct Outcome: View {
-    let model: CaseModel
-    let unlock: String
-
-    var body: some View {
-        if model.work != nil || model.notice != nil || model.waiting != nil || model.failure != nil {
-            Section {
-                switch model.work {
-                case .reading: ProgressView { Text("moderation.loading") }
-                case .sending: ProgressView { Text("moderation.sending") }
-                case .unlocking, nil: EmptyView()
-                }
-                if let notice = model.notice {
-                    Text(LocalizedStringKey(notice.words)).bold().accessibilityIdentifier("moderation.notice")
-                }
-                if let other = model.other { Entry(entry: other) }
-                if let refusal = model.refusal { Text(LocalizedStringKey(refusal.reviewWords)) }
-                if let waiting = model.waiting {
-                    Text(LocalizedStringKey(waiting)).bold().accessibilityIdentifier("moderation.unanswered")
-                    if model.resend {
-                        Button("moderation.sendAgain") { Task { await model.sendAgain(unlock: unlock) } }
-                            .disabled(!model.canSendAgain)
-                            .accessibilityIdentifier("moderation.sendAgain")
-                    }
-                }
-                if let failure = model.failure {
-                    Text(LocalizedStringKey(failure.reviewWords)).accessibilityIdentifier("moderation.failure")
-                    Text("moderation.caseOld")
-                }
-            }
-        }
-    }
 }
 
 private struct CaseDetails: View {
