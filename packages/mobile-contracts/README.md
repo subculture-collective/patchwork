@@ -675,3 +675,38 @@ revision; the server only checks their status.
 `listing-review-wire-contracts.postgres.test.ts` binds these to the real handlers
 and services. `listing-review.mobile-cases.test.ts` binds the transitions, and the
 Android unit tests run the same table.
+
+## Reviewing changes from public sources (#496)
+
+| Fixture | Use |
+| --- | --- |
+| `source-review-pending` | `GET /admin/source-refresh/candidates?status=pending&page=1`, one item of each kind. A new listing has no `before`; a listing missing from the source has no `before`, `after` or `evidence`. |
+| `source-review-resolved` | The same with `status=resolved`: a dismissed change with its reason, and one replaced by a newer reading |
+| `source-review-requests` | Bodies of the two decisions |
+| `source-review-decided` | Their answers |
+| `source-review-refusals` | Refusals of these routes |
+
+Dismissing names the `updatedAt` that was seen. Applying names only the change,
+because the server compares the listing and the source itself. Neither is
+replayed by `Idempotency-Key`.
+
+`source-review-wire-contracts.postgres.test.ts` binds these to the real handlers
+and service.
+
+## Reviewing verification evidence and exact addresses (#492)
+
+| Fixture | Use |
+| --- | --- |
+| `evidence-review-queue` | `GET /verification/review`: open applications, approvals that end within 30 days, their evidence with the state of each file, and open appeals |
+| `evidence-review-addresses` | `GET /verification/exact-address/review`: requests that wait or are quarantined, with the address |
+| `evidence-review-requests` | Bodies of the decisions, including `POST /attachments/review` |
+| `evidence-review-decided` | Their answers. `addressHeld` answers an approval while the organization or the listing has no active verification: status 200, but the address was quarantined and not approved. |
+| `evidence-review-refusals` | Refusals of these routes |
+
+`expectedUpdatedAt` and `expectedStatus` are optional. With them the server
+refuses a decision about a case that changed after it was read. Decisions under
+`/verification` are replayed by `Idempotency-Key`; `/attachments/review` is not.
+The exact address must not reach a list, a log or saved state.
+
+`evidence-review-wire-contracts.postgres.test.ts` binds these to the real handlers
+and services.

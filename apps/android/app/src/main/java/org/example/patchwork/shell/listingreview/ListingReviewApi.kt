@@ -76,7 +76,8 @@ data class ClaimItem(override val id: String, val listing: String, val organizat
     override fun toString() = "ClaimItem(redacted)"
 }
 
-data class ServiceItem(override val id: String, val name: String, val organization: String?, val expiresAt: String,
+/** [expiresAt] is null when the service was reached from a change of its listing, which does not say it. */
+data class ServiceItem(override val id: String, val name: String, val organization: String?, val expiresAt: String?,
     val listing: String?, val listingName: String?) : Item {
     override val version get() = id
 }
@@ -133,9 +134,13 @@ fun Item.choices(did: String, now: Instant): List<Choice> = when (this) {
     is FactItem -> if (value == null || status == ReviewStatus.UNKNOWN || conflict == Conflict.UNKNOWN) emptyList()
         else FactChoice.entries.filter { refusal(it, now) == null }
     is ServiceItem -> emptyList()
+    is SourceItem -> if (status != SourceStatus.PENDING || kind == SourceKind.UNKNOWN) emptyList()
+        else SourceChoice.entries.filter { it != SourceChoice.APPLY || contact.isNotEmpty() }
+    // The server would take a person's decision about their own case, so this rule is the app's.
+    is EvidenceItem -> if (applicant == did) emptyList() else possible()
 }
 
-val reasonLength = 10..2000
+val Item.reasonLength get() = if (this is EvidenceItem) 1..2000 else 10..2000
 
 /** What an applied correction changes. A provider's changes go together; otherwise it is the one [field]. */
 data class Change(val listing: ListingVersion? = null, val loading: Boolean = false, val failure: String? = null,
@@ -194,6 +199,16 @@ class Decision(val item: Item, val choice: Choice, reason: String, change: Chang
                 body = JSONObject().put("assertionId", item.id).put("decision", choice.wire)
                     .put("expectedRevision", item.version).put("reason", this.reason)
             }
+            is SourceItem -> {
+                path = "POST" to "/admin/source-refresh/candidates/${choice.wire}"
+                body = JSONObject().put("candidateId", item.id)
+                // The server compares the listing itself before it applies a change, and takes no reason for that.
+                if (choice == SourceChoice.DISMISS) body.put("expectedUpdatedAt", item.version).put("reason", this.reason)
+            }
+            is EvidenceItem -> item.request(choice, this.reason).let { (route, wanted) ->
+                path = "POST" to route
+                body = wanted
+            }
             is ServiceItem -> error("A service is decided one fact at a time")
         }
     }
@@ -206,7 +221,7 @@ enum class Outcome { RECORDED, NOT_RECORDED, UNSURE }
 
 /** Compares this decision by [did] with the item as it is [now]. Null while the item is as it was. */
 fun Decision.outcome(now: Item?, did: String): Outcome? = when {
-    // A decided correction leaves the list, and no route says who decided it.
+    // A decided correction or source change leaves the list, and no route says who decided it.
     now == null -> Outcome.UNSURE
     now.version == item.version -> null
     item is CorrectionItem && now is CorrectionItem -> when {
@@ -244,14 +259,24 @@ class ListingReviewApi(private val api: MemberApi) {
         (page downTo 1).firstNotNullOfOrNull { corrections(it).items.find { item -> item.id == id } }
 
     /** The newest 200 claims. Anyone else is sent only their own, which are not for this screen. */
-    // They come without pages, so the answer can be larger than others.
-    fun claims(): Page<ClaimItem> = api.download("/organizations/resource-claims").let { raw ->
-        decoded {
-            val it = JSONObject(String(raw, Charsets.UTF_8))
-            if (!it.getBoolean("reviewer")) throw MemberFailure("REVIEWER_REQUIRED", 403)
-            Page(it.getJSONArray("claims").rows(::claim))
-        }
+    fun claims(): Page<ClaimItem> = whole("/organizations/resource-claims") {
+        if (!it.getBoolean("reviewer")) throw MemberFailure("REVIEWER_REQUIRED", 403)
+        Page(it.getJSONArray("claims").rows(::claim))
     }
+
+    /** Open applications, and approvals that end soon. */
+    fun applications(): Page<ApplicationItem> = whole("/verification/review") { Page(applicationItems(it)) }
+    fun appeals(): Page<AppealItem> = whole("/verification/review") { Page(it.getJSONArray("appeals").rows(::appealItem)) }
+
+    /** The requests without their addresses, which this app reads only for the one that is open. */
+    fun addresses(): Page<AddressItem> = whole(ADDRESSES) { Page(it.getJSONArray("requests").rows { row -> addressItem(row, false) }) }
+    fun address(id: String): AddressItem? = whole(ADDRESSES) { all ->
+        all.getJSONArray("requests").objects().find { it.getString("id") == id }?.let { addressItem(it, true) }
+    }
+
+    // These come without pages, so the answer can be larger than others.
+    private fun <T> whole(path: String, read: (JSONObject) -> T): T =
+        api.download(path).let { raw -> decoded { read(JSONObject(String(raw, Charsets.UTF_8))) } }
 
     fun services(decided: Boolean, after: String?): Page<ServiceItem> =
         api.get("/admin/source-refresh/directory-evidence/services",
@@ -277,6 +302,28 @@ class ListingReviewApi(private val api: MemberApi) {
         return Page(facts)
     }
 
+    /** One page of the changes found in public sources, the oldest first. There can be thousands. */
+    fun sources(decided: Boolean, page: Int): Page<SourceItem> = api.get("/admin/source-refresh/candidates",
+        mapOf("status" to if (decided) "resolved" else "pending", "page" to "$page")).let {
+        decoded { Page(it.getJSONArray("items").rows(::sourceItem), it.getInt("page"), it.getBoolean("hasNextPage")) }
+    }
+
+    /**
+     * Reads [seen] again. Decisions move what is pending to an earlier page than [page], and what is decided to a later
+     * one. The list is in order, so this stops where the item would be. Null when it left the list.
+     */
+    fun source(seen: SourceItem, decided: Boolean, page: Int): SourceItem? {
+        var at = page
+        while (true) {
+            val answer = sources(decided, at)
+            answer.items.find { it.id == seen.id }?.let { return it }
+            val passed = if (decided) !answer.hasNext || answer.items.lastOrNull()?.comesAfter(seen) == true
+                else at == 1 || answer.items.firstOrNull()?.comesAfter(seen) == false
+            if (passed) return null
+            at += if (decided) 1 else -1
+        }
+    }
+
     /** The listing as published now, which an applied correction has to name. */
     fun listing(uri: String): ListingVersion = listings.read(uri)
 
@@ -287,6 +334,15 @@ class ListingReviewApi(private val api: MemberApi) {
             when (decision.item) {
                 is CorrectionItem -> if (!answer.getBoolean("updated")) throw MemberFailure("INVALID_RESPONSE")
                 is ClaimItem -> answer.getString("status")
+                is SourceItem -> if (!answer.getBoolean(if (decision.choice == SourceChoice.APPLY) "applied" else "updated"))
+                    throw MemberFailure("INVALID_RESPONSE")
+                is EvidenceItem -> {
+                    val state = decision.item.stateIn(answer)
+                    if (state == (decision.choice as EvidenceChoice).leads) return@decoded
+                    // An approval without the two verifications it needs is recorded as this instead.
+                    if (decision.item is AddressItem && state == AddressStatus.QUARANTINED.wire) throw MemberFailure(ADDRESS_HELD, 200)
+                    throw MemberFailure("INVALID_RESPONSE")
+                }
                 else -> answer.getJSONObject("review")
             }
         }
@@ -363,4 +419,9 @@ class ListingReviewApi(private val api: MemberApi) {
 
     // A parser's message can quote the response, so none of it is kept.
     private fun <T> decoded(read: () -> T): T = try { read() } catch (_: JSONException) { throw MemberFailure("INVALID_RESPONSE") }
+
+    internal companion object {
+        const val ADDRESS_HELD = "EXACT_ADDRESS_HELD"
+        private const val ADDRESSES = "/verification/exact-address/review"
+    }
 }

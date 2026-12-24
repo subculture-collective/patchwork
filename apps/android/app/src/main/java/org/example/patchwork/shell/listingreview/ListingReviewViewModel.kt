@@ -21,20 +21,31 @@ import org.example.patchwork.shell.moderation.UnlockProblem
 import org.example.patchwork.shell.moderation.code
 import org.example.patchwork.shell.moderation.unclear
 
-enum class Part { CORRECTIONS, CLAIMS, SERVICES }
+enum class Part { CORRECTIONS, CLAIMS, SERVICES, SOURCES, APPLICATIONS, APPEALS, ADDRESSES }
+/** The lists of each of the two screens. */
+val listingParts = listOf(Part.CORRECTIONS, Part.CLAIMS, Part.SERVICES, Part.SOURCES)
+val evidenceParts = listOf(Part.APPLICATIONS, Part.APPEALS, Part.ADDRESSES)
 
 /**
  * After CHANGED nothing of this person was recorded. After UNSURE the app cannot find out.
+ * HELD means that an address was set aside instead of approved.
  * NOT_YET means that the item is as it was after a lost answer, so the decision can be made again.
  */
-enum class ReviewNotice { CHANGED, UNSURE, UNANSWERED, NOT_YET, REFUSED, NO_SCREEN_LOCK, NOT_UNLOCKED }
+enum class ReviewNotice { CHANGED, UNSURE, UNANSWERED, NOT_YET, HELD, REFUSED, NO_SCREEN_LOCK, NOT_UNLOCKED }
 
 /** The server found that the item is not as this person saw it. */
-private val changedCodes = setOf("CORRECTION_CHANGED", "CLAIM_STATE_CONFLICT", "DIRECTORY_ASSERTION_CHANGED")
+private val changedCodes = setOf("CORRECTION_CHANGED", "CLAIM_STATE_CONFLICT", "DIRECTORY_ASSERTION_CHANGED",
+    "REFRESH_CANDIDATE_CHANGED", "REFRESH_CANDIDATE_NOT_APPLICABLE", "VERIFICATION_APPLICATION_CHANGED",
+    "VERIFICATION_DECISION_CONFLICT", "VERIFICATION_RENEWAL_CONFLICT", "EXACT_ADDRESS_REQUEST_CHANGED", "ATTACHMENT_CHANGED")
+/** The change is still waiting, but the listing or the source is not as it was when they were compared. */
+private val outdatedCodes = setOf("REFRESH_RESOURCE_MISSING", "REFRESH_CONTACT_SCOPE_CHANGED", "REFRESH_EVIDENCE_MISMATCH",
+    "REFRESH_OWNERSHIP_CONFLICT", "REFRESH_REVISION_CONFLICT", "REFRESH_PROFILE_CONFLICT", "REFRESH_CORRECTION_CONFLICT",
+    "REFRESH_CONTACT_CONFLICT")
 /** Refusals the server makes only after it found the item as it was seen, so no earlier attempt was recorded. */
 private val untouchedCodes = setOf("RESOURCE_REVISION_CONFLICT", "DIRECTORY_DECISION_NOT_ALLOWED", "ORGANIZATION_MANAGER_REQUIRED",
-    "ORGANIZATION_VERIFICATION_REQUIRED", "RESOURCE_ALREADY_CLAIMED")
-private val missingCodes = setOf("CORRECTION_NOT_FOUND", "CLAIM_NOT_FOUND", "DIRECTORY_ASSERTION_NOT_FOUND")
+    "ORGANIZATION_VERIFICATION_REQUIRED", "RESOURCE_ALREADY_CLAIMED", "CONFIDENTIAL_EXACT_ADDRESS_FORBIDDEN") + outdatedCodes
+private val missingCodes = setOf("CORRECTION_NOT_FOUND", "CLAIM_NOT_FOUND", "DIRECTORY_ASSERTION_NOT_FOUND", "REFRESH_CANDIDATE_NOT_FOUND",
+    "VERIFICATION_APPLICATION_NOT_FOUND", "VERIFICATION_APPEAL_NOT_FOUND", "EXACT_ADDRESS_REQUEST_NOT_FOUND", "ATTACHMENT_NOT_FOUND")
 /** Every other 403 means that this person may not be here. */
 private val refusedDecisions = setOf("INDEPENDENT_REVIEW_REQUIRED", "ORGANIZATION_MANAGER_REQUIRED")
 
@@ -45,20 +56,24 @@ data class Rows(val loading: Boolean = false, val items: List<Item>? = null, val
 /**
  * The open item. [gone] means that it left the list. While [unanswered] is set no other decision can be made.
  * [doubt] stays after that, because the lost decision may still arrive at the server.
+ * [recorded] says that a decision about a file of this application is in.
  */
 data class OpenItem(val item: Item, val gone: Boolean = false, val loading: Boolean = false, val failure: String? = null,
     val choice: Choice? = null, val reason: String = "", val change: Change = Change(), val asking: Boolean = false,
-    val sending: Boolean = false, val unanswered: Decision? = null, val doubt: Boolean = false, val notice: ReviewNotice? = null, val refusal: String? = null) {
+    val sending: Boolean = false, val unanswered: Decision? = null, val doubt: Boolean = false, val notice: ReviewNotice? = null, val refusal: String? = null,
+    val recorded: Boolean = false) {
     override fun toString() = "OpenItem(redacted)"
 
     /** True when [item] is what the server said last. */
     val ready get() = !gone && !loading && failure == null && !sending && unanswered == null
-    val complete get() = choice != null && reason.trimmed().length in reasonLength &&
+    val complete get() = choice != null && (choice == SourceChoice.APPLY || reason.trimmed().length in item.reasonLength) &&
         (choice != CorrectionChoice.APPLY || change.complete(item as CorrectionItem))
 }
 
+/** [under] is the application that waits, with what was typed, while one of its files is [open]. */
 data class ReviewState(val denied: Boolean = false, val part: Part = Part.CORRECTIONS, val decided: Boolean = false,
-    val list: Rows = Rows(), val service: ServiceItem? = null, val facts: Rows = Rows(), val open: OpenItem? = null) {
+    val list: Rows = Rows(), val service: ServiceItem? = null, val facts: Rows = Rows(), val open: OpenItem? = null,
+    val under: OpenItem? = null) {
     override fun toString() = "ReviewState(redacted)"
 
     /** The list on the screen, or the one behind the open item. */
@@ -68,8 +83,8 @@ data class ReviewState(val denied: Boolean = false, val part: Part = Part.CORREC
 /** Everything here stays in memory, for the member who is signed in and only while the screen is open. */
 class ListingReviewViewModel(private val did: String, private val api: ListingReviewApi, scope: CoroutineScope = MainScope(),
     private val io: CoroutineDispatcher = Dispatchers.IO, private val gate: UnlockGate = UnlockGate(),
-    private val clock: () -> Instant = Instant::now) : ViewModel(scope) {
-    var state by mutableStateOf(ReviewState())
+    private val first: Part = Part.CORRECTIONS, private val clock: () -> Instant = Instant::now) : ViewModel(scope) {
+    var state by mutableStateOf(ReviewState(part = first))
         private set
 
     // An answer counts only for the screen that asked for it.
@@ -81,7 +96,8 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
     fun show(part: Part) { state = ReviewState(part = part); load() }
     fun showDecided(decided: Boolean) { state = ReviewState(part = state.part, decided = decided); load() }
     fun refresh() { rows { copy(place = null, recorded = false) }; load() }
-    fun turn(page: Int) { rows { copy(place = null, recorded = false) }; load(page = page) }
+    /** Another page, from its first row. */
+    fun turn(page: Int) { rows { copy(place = 0, recorded = false) }; load(page = page) }
     fun more() { load(after = state.rows.cursor ?: return) }
 
     /** Reads the list again as far as it was read before, or what follows [after]. */
@@ -98,6 +114,12 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
                         part == Part.CLAIMS -> api.claims()
                         // The last page can have been emptied by the decisions made on it.
                         part == Part.CORRECTIONS -> api.corrections(page).let { if (it.items.isEmpty() && page > 1) api.corrections(page - 1) else it }
+                        part == Part.SOURCES -> api.sources(decided, page).let {
+                            if (it.items.isEmpty() && page > 1) api.sources(decided, page - 1) else it
+                        }
+                        part == Part.APPLICATIONS -> api.applications()
+                        part == Part.APPEALS -> api.appeals()
+                        part == Part.ADDRESSES -> api.addresses()
                         else -> services(decided, if (after == null) emptyList() else before, after, if (after == null) before.size else before.size + 1)
                     }
                 }
@@ -134,12 +156,34 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
         look()
     }
 
+    /** The facts about a service of the open listing. Closing them leads back to the list the listing was opened from. */
+    fun inspect(service: ServiceItem) {
+        if (state.open?.sending == true) return
+        gate.cancel()
+        looking++
+        state = state.copy(open = null, service = service, facts = Rows())
+        load()
+    }
+
+    /** One file of the open application. Closing it leads back there. */
+    fun review(file: FileItem) {
+        val open = state.open ?: return
+        if (!open.ready || open.asking || state.under != null) return
+        gate.cancel()
+        state = state.copy(open = OpenItem(file), under = open.copy(notice = null, refusal = null, recorded = false))
+        look()
+    }
+
     private fun started(item: Item) = Change(values = (item as? CorrectionItem)?.changes.orEmpty())
 
     /** Back to the list, read again because the item may have changed. */
     fun close() {
         gate.cancel()
         when {
+            state.under != null -> {
+                state = state.copy(open = state.under, under = null)
+                return look()
+            }
             state.open != null -> { looking++; state = state.copy(open = null) }
             state.service != null -> state = state.copy(service = null, facts = Rows())
             else -> return
@@ -171,7 +215,7 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
 
     private fun OpenItem.possible() = ready && complete && choice in item.choices(did, clock())
 
-    fun ask() = change { if (possible()) copy(asking = true, notice = null, refusal = null) else this }
+    fun ask() = change { if (possible()) copy(asking = true, notice = null, refusal = null, recorded = false) else this }
 
     fun cancel() {
         if (state.open?.sending == true) return
@@ -207,6 +251,10 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
             if (refusesAccess(failure)) return@launch deny()
             if (failure == null) return@launch finish()
             val code = failure.code()
+            if (code == ListingReviewApi.ADDRESS_HELD) {
+                change { copy(sending = false, unanswered = null, doubt = false, choice = null, notice = ReviewNotice.HELD) }
+                return@launch look(changed = ReviewNotice.HELD)
+            }
             change { copy(sending = false, asking = false) }
             when {
                 code in changedCodes && again -> look(decision)
@@ -218,7 +266,8 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
                     change { copy(unanswered = null, notice = ReviewNotice.REFUSED, refusal = code) }
                     // What the decision was about has to be read again before the next one.
                     if (code == "RESOURCE_REVISION_CONFLICT") change { copy(change = change.copy(listing = null)) }
-                    if (code == "DIRECTORY_DECISION_NOT_ALLOWED" || code in missingCodes) look()
+                    if (code in outdatedCodes) change { copy(choice = null) }
+                    if (code == "DIRECTORY_DECISION_NOT_ALLOWED" || code in missingCodes || code in outdatedCodes) look()
                 }
             }
         }
@@ -226,7 +275,7 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
 
     /** The decision is recorded: back to the list, at the same place. */
     private fun finish() {
-        rows { copy(recorded = true) }
+        if (state.under != null) state = state.copy(under = state.under?.copy(recorded = true)) else rows { copy(recorded = true) }
         close()
     }
 
@@ -236,11 +285,12 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
         if (!open.sending) look(open.unanswered)
     }
 
-    private fun look(lost: Decision? = null) {
+    private fun look(lost: Decision? = null, changed: ReviewNotice = ReviewNotice.CHANGED) {
         gate.cancel()
         val own = ++looking
         val seen = state.open?.item ?: return
         val (service, page) = state.service to state.list.page
+        val decided = state.decided
         change { copy(loading = true, asking = false, failure = null, change = change.copy(loading = false)) }
         viewModelScope.launch {
             val answer = runCatching {
@@ -248,6 +298,12 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
                     when (seen) {
                         is CorrectionItem -> api.correction(seen.id, page)
                         is ClaimItem -> api.claims().items.find { it.id == seen.id }
+                        is SourceItem -> api.source(seen, decided, page)
+                        is ApplicationItem -> api.applications().items.find { it.id == seen.id }
+                        is AppealItem -> api.appeals().items.find { it.id == seen.id }
+                        is AddressItem -> api.address(seen.id)
+                        is FileItem -> api.applications().items.find { it.id == seen.application }
+                            ?.evidence?.firstNotNullOfOrNull { evidence -> evidence.file?.takeIf { it.id == seen.id } }
                         else -> api.evidence(service!!.id).items.find { it.id == seen.id }
                     }
                 }
@@ -259,14 +315,14 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
                 val outcome = lost?.outcome(found, did)
                 if (outcome == Outcome.RECORDED) return@launch finish()
                 change {
-                    val now = copy(item = found ?: item, gone = found == null, loading = false)
+                    val now = copy(item = found ?: (item as? AddressItem)?.copy(address = null) ?: item, gone = found == null, loading = false)
                     when {
                         found != null && found.version == seen.version ->
                             if (lost == null) now else now.copy(unanswered = null, doubt = true, notice = ReviewNotice.NOT_YET)
                         // It is no longer in the list. That alone does not say anything about a decision.
                         found == null && lost == null -> now.copy(choice = null)
                         else -> now.copy(unanswered = null, doubt = false, choice = null, refusal = null, change = started(found ?: item),
-                            notice = if (outcome == Outcome.UNSURE || doubt) ReviewNotice.UNSURE else ReviewNotice.CHANGED)
+                            notice = if (outcome == Outcome.UNSURE || doubt) ReviewNotice.UNSURE else changed)
                     }
                 }
             }
@@ -285,7 +341,7 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
     /** The server says this person may not be here, so nothing it showed them stays. */
     fun deny() {
         leave()
-        state = ReviewState(denied = true)
+        state = ReviewState(denied = true, part = first)
     }
 
     /** The screen closed. What it showed and what was typed go; answers still on their way do nothing. */
@@ -293,7 +349,7 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
         gate.cancel()
         listing++
         looking++
-        state = ReviewState()
+        state = ReviewState(part = first)
     }
 
     override fun onCleared() = leave()

@@ -410,6 +410,47 @@ has the same access rule, unlock and memory rules as `moderation/`.
   then says that it cannot tell.
 - A state, field or value this version does not know gets no decision.
 
+`SourceReview.kt` and `SourceReviewPanel.kt` add the changes from public sources
+to the same screen.
+
+- The list is read one page at a time, because thousands can wait. Reading an
+  item again goes through the pages where it can be and stops where it would be.
+- "Now" is the listing's source data at the last comparison, not what is
+  published. The screen says so and links to the listing.
+- `SourceItem.contact` holds what applying would change. Apply is offered only
+  for the server's contact-only kind, and only when the app can show every value
+  that would change.
+- The server compares the listing and the source once more before it applies a
+  change. When it refuses, the app reads the item again, keeps the reason and
+  clears the choice.
+- Neither decision is replayed by key. After a lost answer, a change that left
+  the list was decided by this person or by someone else, and the app says that
+  it cannot tell.
+- Linked services open in the service details list. Closing it returns to the
+  change's place in the list.
+
+## Verification review
+
+`EvidenceReview.kt` and `EvidenceReviewPanel.kt` in `listingreview/` let the same
+people decide applications for verification, appeals, evidence files and exact
+addresses. It is a second screen on the same view model, so the unlock, the
+confirmation and the handling of lost answers are those of the listing review.
+
+- An exact address is decoded only for the open request (`ListingReviewApi.address`).
+  The list, `toString()` and error texts never have it, and it is not on the map.
+- A file opens only when it is `clean`. Each opening asks for a new link, and
+  `attachments/` draws the file from memory. Nothing is written to the phone, so
+  nothing is left to delete at the next start.
+- Decisions about applications and addresses name the case's `updatedAt`, and
+  decisions about files name the file's status. The server refuses them when that
+  changed. An older API refuses these fields, so deploy the API before the app.
+- The server answers an approval of an address with `quarantined` when a needed
+  verification is missing. The app says that the address was not approved.
+- The app offers no decision about the reviewer's own case. The server has no
+  such rule.
+- File decisions are not replayed by key. After a lost answer the app may only be
+  able to say that it cannot tell.
+
 ## Pinned libraries
 
 Gradle checks the SHA-256 of the WebRTC library against
