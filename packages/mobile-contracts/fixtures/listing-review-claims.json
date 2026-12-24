@@ -1,0 +1,47 @@
+{
+  "claims": [
+    {
+      "claim_id": "55555555-5555-4555-8555-555555555561",
+      "resource_uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+      "organization_id": "33333333-3333-4333-8333-333333333341",
+      "applicant_did": "did:plc:fictionalapplicant",
+      "evidence": "Fictional staff page naming the applicant as coordinator.",
+      "status": "pending",
+      "submitted_at": "2026-12-08T12:00:00.000Z",
+      "decided_at": null,
+      "decided_by_did": null,
+      "decision_reason": null,
+      "organization_name": "Fictional Kitchen Collective",
+      "can_edit": false
+    },
+    {
+      "claim_id": "55555555-5555-4555-8555-555555555562",
+      "resource_uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-clinic",
+      "organization_id": "33333333-3333-4333-8333-333333333342",
+      "applicant_did": "did:plc:fictionalcolleague",
+      "evidence": "Fictional directory entry linking the library and the clinic.",
+      "status": "pending",
+      "submitted_at": "2026-12-07T12:00:00.000Z",
+      "decided_at": null,
+      "decided_by_did": null,
+      "decision_reason": null,
+      "organization_name": "Fictional Tool Library",
+      "can_edit": true
+    },
+    {
+      "claim_id": "55555555-5555-4555-8555-555555555563",
+      "resource_uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-shelter",
+      "organization_id": "33333333-3333-4333-8333-333333333341",
+      "applicant_did": "did:plc:fictionalapplicant",
+      "evidence": "Fictional authorization letter for the fictional shelter.",
+      "status": "approved",
+      "submitted_at": "2026-12-06T12:00:00.000Z",
+      "decided_at": "2026-12-10T12:00:00.000Z",
+      "decided_by_did": "did:plc:fictionalotherreviewer",
+      "decision_reason": "The fictional letter names this location.",
+      "organization_name": "Fictional Kitchen Collective",
+      "can_edit": false
+    }
+  ],
+  "reviewer": true
+}

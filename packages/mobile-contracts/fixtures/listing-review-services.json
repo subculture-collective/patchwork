@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "fictional-meals",
+      "name": "Fictional hot meals",
+      "organizationName": "Fictional Kitchen Publisher",
+      "expiresAt": "2099-01-01T00:00:00.000Z",
+      "listing": {
+        "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+        "name": "Fictional Community Kitchen"
+      }
+    },
+    {
+      "id": "fictional-warmline",
+      "name": "Fictional warmline",
+      "organizationName": null,
+      "expiresAt": "2099-01-01T00:00:00.000Z",
+      "listing": null
+    }
+  ],
+  "nextCursor": null
+}
