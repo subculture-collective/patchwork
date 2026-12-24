@@ -170,7 +170,9 @@ final class DiscoveryServer {
         connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [weak self] data, _, complete, error in
             let request = received + (data ?? Data())
             let text = String(decoding: request, as: UTF8.self)
-            if text.contains("\r\n\r\n") {
+            // The whole body too: closing on unread bytes can lose the answer.
+            let declared = text.firstMatch(of: #/(?i)content-length: ([0-9]+)/#).flatMap { Int($0.1) } ?? 0
+            if let end = request.range(of: Data("\r\n\r\n".utf8)), request.count - end.upperBound >= declared {
                 self?.answer(connection, path: text.split(separator: " ").dropFirst().first.map(String.init) ?? "")
             } else if error == nil && !complete {
                 self?.read(connection, request)

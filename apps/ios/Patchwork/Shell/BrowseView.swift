@@ -3,7 +3,7 @@ import SwiftUI
 struct BrowseView: View {
     @State private var browser = DiscoveryBrowser(repository: DiscoveryRepository(
         baseURL: AppConfiguration.current.apiBaseURL,
-        geographyDirectory: Bundle.main.resourceURL ?? Bundle.main.bundleURL), location: BrowseView.location())
+        geographyDirectory: Bundle.main.resourceURL ?? Bundle.main.bundleURL), location: devicePosition())
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.locale) private var locale
 
@@ -44,10 +44,5 @@ struct BrowseView: View {
             let words = String.LocalizationValue(DiscoveryCopy.problem(problem))
             AccessibilityNotification.Announcement(String(localized: LocalizedStringResource(words, locale: locale))).post()
         }
-    }
-
-    @MainActor private static func location() -> PositionProvider {
-        if let problem = AppConfiguration.current.testLocationProblem { return RefusedPosition(problem: problem) }
-        return DeviceLocation()
     }
 }

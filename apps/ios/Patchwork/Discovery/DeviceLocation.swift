@@ -77,8 +77,21 @@ final class DeviceLocation: NSObject, PositionProvider, CLLocationManagerDelegat
     }
 }
 
-/// Interface tests stand this in for the phone, so that none depends on the permission dialog.
+/// Interface tests stand these in for the phone, so that none depends on the permission dialog.
 struct RefusedPosition: PositionProvider {
     let problem: LocationProblem
     func position() async throws -> GeoPoint { throw problem }
+}
+
+struct FixedPosition: PositionProvider {
+    let point: GeoPoint
+    func position() async throws -> GeoPoint { point }
+}
+
+/// The phone's position, or what an interface test stands in for it.
+@MainActor func devicePosition() -> PositionProvider {
+    let configuration = AppConfiguration.current
+    if let problem = configuration.testLocationProblem { return RefusedPosition(problem: problem) }
+    if let point = configuration.testPosition { return FixedPosition(point: point) }
+    return DeviceLocation()
 }
