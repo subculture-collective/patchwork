@@ -1832,6 +1832,816 @@
         }
       }
     },
+    "posting.beforePublishing" : {
+      "comment" : "Heading above what a published post shows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before you publish"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de publicar"
+          }
+        }
+      }
+    },
+    "posting.category" : {
+      "comment" : "Label of the category choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categoría"
+          }
+        }
+      }
+    },
+    "posting.check" : {
+      "comment" : "Button that lists what the draft still needs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check what is missing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisar qué falta"
+          }
+        }
+      }
+    },
+    "posting.delete" : {
+      "comment" : "Button that deletes the draft from the phone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete draft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar borrador"
+          }
+        }
+      }
+    },
+    "posting.deleteFailed" : {
+      "comment" : "The phone refused to delete the draft.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your draft could not be deleted. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo borrar tu borrador. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "posting.end" : {
+      "comment" : "Label of the end time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time window end"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin de ventana de tiempo"
+          }
+        }
+      }
+    },
+    "posting.fieldDescription" : {
+      "comment" : "Label of the description field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descripción"
+          }
+        }
+      }
+    },
+    "posting.fieldTitle" : {
+      "comment" : "Label of the title field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Título"
+          }
+        }
+      }
+    },
+    "posting.fix" : {
+      "comment" : "Above the list of what the draft still needs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please fix these before publishing:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrige esto antes de publicar:"
+          }
+        }
+      }
+    },
+    "posting.issueDescription" : {
+      "comment" : "Problem with the description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description must be between 1 and 5000 characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La descripción debe tener entre 1 y 5000 caracteres."
+          }
+        }
+      }
+    },
+    "posting.issueLocation" : {
+      "comment" : "The ZIP is missing or too short.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a five-digit ZIP code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe un código postal de cinco dígitos."
+          }
+        }
+      }
+    },
+    "posting.issueTime" : {
+      "comment" : "The start is not before the end.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time window start must be earlier than end."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio de la ventana de tiempo debe ser anterior al fin."
+          }
+        }
+      }
+    },
+    "posting.issueTitle" : {
+      "comment" : "Problem with the title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title must be between 1 and 140 characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El título debe tener entre 1 y 140 caracteres."
+          }
+        }
+      }
+    },
+    "posting.issueZip" : {
+      "comment" : "The app has no area for this ZIP.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This ZIP does not have a supported geographic area. Choose the ZIP where help is needed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código postal no tiene una zona geográfica admitida. Elige el código postal donde se necesita ayuda."
+          }
+        }
+      }
+    },
+    "posting.kept" : {
+      "comment" : "Below the button that deletes the draft.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The draft is deleted seven days after your last change, and when you sign out, someone else signs in, or this app learns that your account is deactivated. If your sign-in only expires, it is kept for when you sign in again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El borrador se borra siete días después de tu último cambio, y cuando cierras sesión, otra persona inicia sesión o esta aplicación recibe aviso de que tu cuenta está desactivada. Si tu sesión solo caduca, se conserva para cuando vuelvas a iniciar sesión."
+          }
+        }
+      }
+    },
+    "posting.loading" : {
+      "comment" : "Shown while the saved draft is read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading your draft…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando tu borrador…"
+          }
+        }
+      }
+    },
+    "posting.neverPublic" : {
+      "comment" : "What a published post never shows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Never included in this public post: an exact handoff location, private evidence, or contact details."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nunca se incluye en esta publicación pública: un lugar exacto de entrega, evidencia privada ni datos de contacto."
+          }
+        }
+      }
+    },
+    "posting.notPublished" : {
+      "comment" : "First line of the form. Publishing comes in a later version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing here is published. This version of the app cannot publish yet, so what you write stays on this phone as a draft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada de esto está publicado. Esta versión de la aplicación aún no puede publicar, así que lo que escribes se queda en este teléfono como borrador."
+          }
+        }
+      }
+    },
+    "posting.notSent" : {
+      "comment" : "Below the tags and times.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility tags and times stay in your draft and are not published. If neighbors need to know them, write them in the description."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las etiquetas de accesibilidad y las horas se quedan en tu borrador y no se publican. Si tus vecinos necesitan saberlas, escríbelas en la descripción."
+          }
+        }
+      }
+    },
+    "posting.nothingMissing" : {
+      "comment" : "Result of the check when the draft is complete.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is missing. This is still only a draft on this phone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No falta nada. Esto sigue siendo solo un borrador en este teléfono."
+          }
+        }
+      }
+    },
+    "posting.offerAbout" : {
+      "comment" : "Below the choice, for an offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offer an item or a one-off favor, like a spare crib or a ride on Sunday. Once an offer is published, neighbors see it and a broad area, and ask for it. You choose who gets it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ofrece un objeto o un favor puntual, como una cuna que ya no usas o un viaje el domingo. Cuando una oferta se publica, tus vecinos la ven junto con una zona amplia, y la piden. Tú eliges quién la recibe."
+          }
+        }
+      }
+    },
+    "posting.offerPublic" : {
+      "comment" : "What a published offer shows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public, and visible to other Bluesky-compatible apps: title, description, category and the approximate area."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Público y visible en otras aplicaciones compatibles con Bluesky: título, descripción, categoría y el área aproximada."
+          }
+        }
+      }
+    },
+    "posting.offerZip" : {
+      "comment" : "Label of the ZIP field for an offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP code where you can hand it over"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código postal donde puedes entregarlo"
+          }
+        }
+      }
+    },
+    "posting.offerZipHelp" : {
+      "comment" : "Below the ZIP field for an offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the ZIP area for this offer. Your street address stays private."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige el código postal de esta oferta. Tu dirección sigue siendo privada."
+          }
+        }
+      }
+    },
+    "posting.previousPublication" : {
+      "comment" : "Below the choice to show the county.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choosing a county now does not remove a ZIP already published in an earlier record. Neither area guarantees anonymity."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir un condado ahora no elimina un código postal publicado en un registro anterior. Ninguna zona garantiza el anonimato."
+          }
+        }
+      }
+    },
+    "posting.requestAbout" : {
+      "comment" : "Below the choice, for a request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say what you need and when. Once a request is published, neighbors see it and a broad area; private details stay private until you choose to share them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di qué necesitas y cuándo. Cuando una solicitud se publica, los vecinos la ven junto con una zona amplia; los detalles privados siguen privados hasta que decidas compartirlos."
+          }
+        }
+      }
+    },
+    "posting.requestPublic" : {
+      "comment" : "What a published request shows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public, and visible to other Bluesky-compatible apps: title, description, category, urgency and the approximate area."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Público y visible en otras aplicaciones compatibles con Bluesky: título, descripción, categoría, urgencia y el área aproximada."
+          }
+        }
+      }
+    },
+    "posting.requestZip" : {
+      "comment" : "Label of the ZIP field for a request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP code where help is needed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código postal donde se necesita ayuda"
+          }
+        }
+      }
+    },
+    "posting.requestZipHelp" : {
+      "comment" : "Below the ZIP field for a request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the ZIP area for this request. Your street address stays private."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige la zona postal de esta solicitud. Tu dirección permanece privada."
+          }
+        }
+      }
+    },
+    "posting.restored" : {
+      "comment" : "Shown when the form starts with a saved draft.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is the draft you saved earlier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este es el borrador que guardaste antes."
+          }
+        }
+      }
+    },
+    "posting.retry" : {
+      "comment" : "Button that reads the saved draft again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intentar de nuevo"
+          }
+        }
+      }
+    },
+    "posting.saveFailed" : {
+      "comment" : "The phone could not store the draft.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your draft could not be saved on this phone. You can keep writing, but it may be lost when you leave."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar tu borrador en este teléfono. Puedes seguir escribiendo, pero podría perderse al salir."
+          }
+        }
+      }
+    },
+    "posting.showCounty %@ %@" : {
+      "comment" : "Switch that shows the county instead of the ZIP. The arguments are the county and its state.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show my county instead: %1$@, %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar mi condado en su lugar: %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "posting.smallZip" : {
+      "comment" : "Warning below a ZIP with little land area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This ZIP covers a small land area. Publishing it may reveal more about where you are."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código postal abarca una superficie pequeña. Publicarlo puede revelar más sobre dónde estás."
+          }
+        }
+      }
+    },
+    "posting.start" : {
+      "comment" : "Label of the start time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time window start"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio de ventana de tiempo"
+          }
+        }
+      }
+    },
+    "posting.tags" : {
+      "comment" : "Label of the field for accessibility tags.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility tags (comma-separated)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiquetas de accesibilidad (separadas por comas)"
+          }
+        }
+      }
+    },
+    "posting.timeClear" : {
+      "comment" : "Button that removes a chosen time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove this time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar esta hora"
+          }
+        }
+      }
+    },
+    "posting.timeUnset" : {
+      "comment" : "Button text while no time is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose date and time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir fecha y hora"
+          }
+        }
+      }
+    },
+    "posting.title" : {
+      "comment" : "Row in the Account tab and title of the screen for writing a request or an offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write a request or offer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribir una solicitud u oferta"
+          }
+        }
+      }
+    },
+    "posting.type" : {
+      "comment" : "Label above the choice between a request and an offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What are you posting?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué vas a publicar?"
+          }
+        }
+      }
+    },
+    "posting.typeOffer" : {
+      "comment" : "Choice: the post offers something.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I can give something"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedo dar algo"
+          }
+        }
+      }
+    },
+    "posting.typeRequest" : {
+      "comment" : "Choice: the post asks for help.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I need help"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesito ayuda"
+          }
+        }
+      }
+    },
+    "posting.unreadable" : {
+      "comment" : "Shown instead of the form when protected storage cannot be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone cannot open its saved draft now. The draft has not been changed. Unlock the phone and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono no puede abrir ahora su borrador guardado. El borrador no ha cambiado. Desbloquea el teléfono e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "posting.urgency" : {
+      "comment" : "Label of the urgency choice, 1 to 5.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urgency"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urgencia"
+          }
+        }
+      }
+    },
+    "posting.urgencyHint" : {
+      "comment" : "Below the urgency choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 means it can wait a few days; 5 means today."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 significa que puede esperar unos días; 5 significa hoy."
+          }
+        }
+      }
+    },
     "settings.language" : {
       "comment" : "Heading of the interface language choice.",
       "extractionState" : "manual",

@@ -82,6 +82,8 @@ private final class FixtureAPI: SignInBrowser {
 final class NativeAuthTests: XCTestCase {
     private var api: FixtureAPI!
     private var store: MemorySessions!
+    private var draftFile: MemoryBytes!
+    private var drafts: PostDraftStore!
     private let documents: Set = ["terms-of-use", "privacy-notice", "community-guidelines",
                                   "synthetic-data-disclosure", "location-sharing-consent"]
 
@@ -89,13 +91,15 @@ final class NativeAuthTests: XCTestCase {
         let api = FixtureAPI()
         self.api = api
         store = MemorySessions()
+        draftFile = MemoryBytes()
+        drafts = PostDraftStore(file: draftFile, now: { api.time })
         StubServer.calls = []
         StubServer.answer = { call in try api.respond(to: call) }
     }
 
     private func app(_ base: String = "https://api.example.test/api") -> NativeAuth {
         NativeAuth(http: StubServer.http(base), store: store, browser: api,
-                   bundleIdentifier: "org.example.patchwork.shell.Development", now: { [api] in api!.time })
+                   bundleIdentifier: "org.example.patchwork.shell.Development", data: drafts, now: { [api] in api!.time })
     }
 
     /// Signed in, with the policies accepted.
@@ -351,6 +355,56 @@ final class NativeAuthTests: XCTestCase {
         api.failures["/auth/session"] = (401, "SESSION_EXPIRED")
         await other.signOut()
         XCTAssertEqual(other.state, AuthState(phase: .signedOut))
+    }
+
+    func testADraftStaysOnlyForThePersonWhoWroteIt() async {
+        var draft = PostingDraft()
+        draft.title = "Fictional canary"
+        /// Signs in as the fixture account and writes the draft.
+        func written() async -> NativeAuth {
+            api.failures = [:]
+            api.did = "did:plc:fixture"
+            let auth = await signedIn()
+            XCTAssertTrue(drafts.save(draft, for: api.did))
+            return auth
+        }
+
+        // A session that only ended keeps it for the same person, also when the policies cannot be read.
+        let ended = await written()
+        api.failures["/auth/session"] = (401, "SESSION_EXPIRED")
+        await ended.recheck()
+        XCTAssertEqual(ended.state.phase, .signedOut)
+        api.failures = ["/account/onboarding": (503, "MAINTENANCE_MODE_ACTIVE")]
+        await ended.signIn(handle: "member.example.test")
+        XCTAssertEqual(ended.state.phase, .unavailable)
+        XCTAssertEqual(drafts.load("did:plc:fixture"), .found(draft))
+
+        let left = await written()
+        api.failures["/auth/session"] = (503, "PDS_UNAVAILABLE")
+        await left.signOut()
+        XCTAssertNil(draftFile.content)
+
+        // Someone else is known from the session check, before the policies are read or accepted.
+        let other = await written()
+        api.failures["/auth/session"] = (401, "SESSION_EXPIRED")
+        await other.recheck()
+        api.failures = ["/account/onboarding": (503, "MAINTENANCE_MODE_ACTIVE")]
+        api.did = "did:plc:other"
+        await other.signIn(handle: "other.example.test")
+        XCTAssertNil(draftFile.content)
+
+        for path in ["/auth/session", "/auth/native/exchange"] {
+            let closed = await written()
+            if path == "/auth/native/exchange" {
+                api.failures["/auth/session"] = (401, "SESSION_EXPIRED")
+                await closed.recheck()
+                XCTAssertNotNil(draftFile.content)
+            }
+            api.failures = [path: (403, "ACCOUNT_DEACTIVATED")]
+            if path == "/auth/session" { await closed.recheck() } else { await closed.signIn(handle: "member.example.test") }
+            XCTAssertEqual(closed.state, AuthState(phase: .signedOut, code: "ACCOUNT_DEACTIVATED"))
+            XCTAssertNil(draftFile.content, path)
+        }
     }
 
     func testRetriedConsentKeepsTheChoicesAndTheKey() async {

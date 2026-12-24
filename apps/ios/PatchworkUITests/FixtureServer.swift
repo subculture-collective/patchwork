@@ -30,6 +30,12 @@ final class FixtureServer {
         set { queue.sync { closesPage = newValue } }
     }
 
+    /// When true, the policies are accepted before the first sign-in.
+    var hasConsent: Bool {
+        get { queue.sync { consented } }
+        set { queue.sync { consented = newValue } }
+    }
+
     func start() throws {
         let parameters = NWParameters.tcp
         parameters.allowLocalEndpointReuse = true

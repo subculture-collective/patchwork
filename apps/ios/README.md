@@ -104,8 +104,33 @@ tests on a Mac, see
   anything else from the server. `CancellationError` means that the screen closed.
 - Do not handle an ended session or a new policy version. The client makes the app
   check the session, and the Account tab then says what happened.
-- Anything a feature stores for one account must be deleted in `NativeAuth.signOut`
-  and when another account signs in. Nothing is stored yet besides the session.
+- Anything a feature stores for one account must be deleted on sign-out and when
+  another account signs in. `NativeAuth` tells its `AccountData` when. Today that is
+  the draft below, in a `ProtectedFile`.
+- Add the screen to `MemberPage` in `Shell/AccountView.swift`. It closes when the
+  session ends or cannot be checked.
+
+## Drafts of requests and offers
+
+"Write a request or offer" in the Account tab keeps one draft for the signed-in
+account (#262). It cannot publish yet (#265), and says so. The draft holds the text
+and choices on the form, never a position or an attachment.
+
+| Rule | How |
+| --- | --- |
+| Encrypted, unreadable while the phone is locked | iOS "complete" file protection. It needs a passcode on the phone |
+| Not in backups | Its directory, `member-post-draft-v1` in Application Support, is marked as excluded |
+| One account | The owner is inside the record. Only the account that last signed in can read or write it |
+| Seven days after the last change | Deleted at launch, on return to the app, or on the next read. The app must run for this |
+| Sign-out, another account, a refusal with `ACCOUNT_DEACTIVATED` | `NativeAuth` deletes it. Deleting works while the phone is locked |
+| Storage that cannot be read now | The form stays closed and nothing is written, so the draft is neither shown as missing nor replaced |
+
+A session that only ends keeps the draft for the same account. The server reports an
+account that was deactivated elsewhere as an ended session, so that draft stays,
+hidden, until it expires, someone signs in, or a sign-in is refused because the
+account is deactivated. Text is saved 0.8 seconds after a change, on leaving the
+screen and on leaving the app. The screen is covered while the app is not active, so
+the picture in the app switcher does not show the text.
 
 ## Verification on 2026-11-15
 
