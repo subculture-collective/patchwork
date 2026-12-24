@@ -127,7 +127,7 @@ struct MyPostsView: View {
                 .disabled(model.busy)
                 .accessibilityIdentifier("posts.offers")
             NavigationLink("attachments.title") {
-                PostFilesView(member: member, uri: open.row.uri, canAdd: open.canAddFiles)
+                PrivateFilesView(member: member, purpose: .post(open.row.uri), canAdd: open.canAddFiles)
             }
             .disabled(model.busy)
             .accessibilityIdentifier("posts.files")

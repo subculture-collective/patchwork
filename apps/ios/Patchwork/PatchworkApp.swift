@@ -24,6 +24,8 @@ struct PatchworkApp: App {
                     AccountExportFile.onThisPhone.remove()
                     PostDraftStore.onThisPhone.removeExpired()
                     PickerCopies.delete()
+                    // A photo that was in memory when the app stopped is gone, and the person is told.
+                    CameraNote.onThisPhone.launched()
                     await auth.restore()
                 }
                 .task { await service.check() }

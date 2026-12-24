@@ -397,15 +397,17 @@ everything of this person and says that the closure was not confirmed.
 
 ## Private files
 
-A post's screen in "My requests and offers" leads to its private attachments (#280):
-images and PDFs that the server scans before anyone can open them. The code is in
+A post's screen in "My requests and offers" leads to its private attachments (#280),
+and the verification form to evidence files (#479): images and PDFs that the server
+scans before anyone can open them. Both use one screen and one upload queue, in
 `Core/Attachments/` and `Attachments/`, and the rules are the Android app's.
 
 | Rule | How |
 | --- | --- |
-| Choosing | The system's photo picker and file importer, so there is no permission and no camera |
+| Choosing | The system's photo picker and file importer, so there is no permission. Evidence can also be photographed |
 | Checked before anything is sent | Kind by the first bytes, never the name; 10 MB; 40 million pixels; no encrypted PDF |
 | Where it was taken | Removed from JPEG, PNG, WebP and GIF before sending, with other notes; the pixels are not re-encoded. A PDF is sent as it is |
+| Camera | Only for evidence, and asked for only when **Take a photo** is chosen. The photo is redrawn in memory, at most 4,096 pixels a side, and is not added to the photo library |
 | Five files a post | Only the apps have this limit. The server limits the account to 25 files and 50 MB |
 | Opening | Only a ready file, with a new short-lived address each time, read from this app's own server |
 | On the phone | Nothing is written: chosen, sent and opened files stay in memory and go with the screen. The temporary directory is emptied of what a system picker may leave, after a choice, on leaving the screen and at launch |
@@ -417,6 +419,25 @@ files screen and the open file are covered in the app switcher.
 
 Interface tests name a file with `-PatchworkChosenFile`, which **Choose a PDF or
 image file** then takes in a development build instead of opening the importer.
+
+## Verification
+
+"Verification" on the Account tab (#479) applies for yourself, an organization or one
+of its listings, shows each application's status and expiry, renews, appeals, and asks
+for an exact address to be shown. The code is in `Core/Verification/` and
+`Verification/`.
+
+| Rule | How |
+| --- | --- |
+| Who is offered what | An organization needs its owner or admin. A listing needs an active stewardship: an owner or admin for any of them, a steward for their own. The server decides every request |
+| Evidence | A file can be chosen only when the server says it passed the scan |
+| Reasons | The server does not say why an application was decided. The answer to an appeal and the review reason of an address request are shown |
+| A lost answer | Sending the same thing again carries the same key. A refused request is never shown as sent |
+| The exact address | Warned about before sending, held in memory only, cleared when sent or when the screen is left, and never read back from the server's answer |
+| A photo lost to the system | The camera writes down only that it was open. If the app starts again with that note, the screen says the photo was not kept |
+
+A simulator has no camera. Interface tests name a refusal with
+`-PatchworkCameraProblem denied`, which a development build shows in its place.
 
 ## Safety
 

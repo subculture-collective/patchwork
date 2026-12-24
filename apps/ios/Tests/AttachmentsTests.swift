@@ -147,7 +147,7 @@ final class PickedFileTests: XCTestCase {
 }
 
 @MainActor
-final class PostFilesTests: XCTestCase {
+final class PrivateFilesTests: XCTestCase {
     /// What the fake server does besides answering with the shared fixtures.
     private var listed: [[String: Any]] = []
     private var refuse: [String: (Int, String)] = [:]
@@ -190,22 +190,22 @@ final class PostFilesTests: XCTestCase {
     }
 
     /// The screen of a post with one file that is ready.
-    private func files() async -> PostFiles {
+    private func files() async -> PrivateFiles {
         listed = listed.filter { $0["id"] as? String == ready }
-        let model = PostFiles(api: AttachmentsAPI(api: MemberAPI(http: StubServer.http(), token: { "session" }, refused: {})),
-                              subject: postURI, canAdd: true)
+        let model = PrivateFiles(api: AttachmentsAPI(api: MemberAPI(http: StubServer.http(), token: { "session" }, refused: {})),
+                              purpose: .post(postURI))
         model.reload()
         await model.working?.value
         return model
     }
 
-    private func choose(_ model: PostFiles) async {
+    private func choose(_ model: PrivateFiles) async {
         let file = PickedFile(name: "fictional-flyer.png", kind: .png, content: Data([1, 2, 3]))
         model.choose { file }
         await model.working?.value
     }
 
-    private func finish(_ model: PostFiles, _ step: () -> Void) async {
+    private func finish(_ model: PrivateFiles, _ step: () -> Void) async {
         step()
         await model.working?.value
     }
@@ -339,8 +339,8 @@ final class PostFilesTests: XCTestCase {
     func testNothingIsSentOnceTheSessionEnded() async {
         listed = []
         var token: String? = "session"
-        let model = PostFiles(api: AttachmentsAPI(api: MemberAPI(http: StubServer.http(), token: { token }, refused: {})),
-                              subject: postURI, canAdd: true)
+        let model = PrivateFiles(api: AttachmentsAPI(api: MemberAPI(http: StubServer.http(), token: { token }, refused: {})),
+                              purpose: .post(postURI))
         model.reload()
         await model.working?.value
         await choose(model)

@@ -41,7 +41,10 @@ enum StewardshipStanding: Equatable { case current, due, expired, revoked, unkno
 
 /// A directory listing by a member of an organization, which can be given a steward.
 struct StewardedResource: Decodable, Equatable, Identifiable {
-    struct Assignment: Decodable, Equatable { let status: String }
+    struct Assignment: Decodable, Equatable {
+        let status: String
+        let stewardDid: String?
+    }
 
     let uri, name: String
     let stewardship: Assignment?

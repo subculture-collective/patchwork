@@ -1,25 +1,37 @@
 import PhotosUI
 import SwiftUI
+import UIKit
 import UniformTypeIdentifiers
 
-/// The private files of one of the member's posts: what is there, adding one, opening and deleting.
-/// The pickers are the system's own, so the app asks for no access to photos or files.
-struct PostFilesView: View {
-    @State private var model: PostFiles
+/// The member's private files for one purpose: what is there, adding one, opening and deleting. The
+/// pickers are the system's own, so the app asks for no access to photos or files. Evidence can also
+/// be photographed, and only then does the app ask for the camera.
+struct PrivateFilesView: View {
+    @State private var model: PrivateFiles
     @State private var photo: PhotosPickerItem?
     @State private var choosingFile = false
     @State private var deleting: Attachment?
+    @State private var takingPhoto = false
+    @State private var cameraProblem: CameraProblem?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
 
-    init(member: Member, uri: String, canAdd: Bool) {
-        _model = State(initialValue: PostFiles(api: AttachmentsAPI(api: member.api), subject: uri, canAdd: canAdd))
+    init(member: Member, purpose: FilePurpose, canAdd: Bool = true) {
+        _model = State(initialValue: PrivateFiles(api: AttachmentsAPI(api: member.api), purpose: purpose, canAdd: canAdd))
     }
+
+    private var evidence: Bool { model.purpose == .evidence }
 
     var body: some View {
         List {
             Section {
-                Text("attachments.help")
-                Text("attachments.removedWithPost").font(.footnote)
+                if evidence {
+                    Text("verification.filesHelp")
+                    Text("verification.filesRemoval").font(.footnote)
+                } else {
+                    Text("attachments.help")
+                    Text("attachments.removedWithPost").font(.footnote)
+                }
                 if let notice = model.notice {
                     Text(FileCopy.notice(notice)).accessibilityIdentifier("attachments.notice")
                 }
@@ -40,14 +52,18 @@ struct PostFilesView: View {
                 adding
             }
             if let list = model.list {
-                if list.isEmpty { Section { Text("attachments.empty").accessibilityIdentifier("attachments.empty") } }
+                if list.isEmpty {
+                    let empty: LocalizedStringKey = evidence ? "verification.filesEmpty" : "attachments.empty"
+                    Section { Text(empty).accessibilityIdentifier("attachments.empty") }
+                }
                 ForEach(list) { row($0) }
             }
         }
-        .navigationTitle(Text("attachments.title"))
+        .navigationTitle(Text(evidence ? "verification.files" : "attachments.title"))
         .navigationBarTitleDisplayMode(.inline)
         .coveredInAppSwitcher()
-        .task { model.reload() }
+        // Once: coming back from the camera keeps what it said.
+        .task { if model.list == nil { model.reload() } }
         .onDisappear { PickerCopies.delete() }
         .onChange(of: photo) { _, item in
             guard let item else { return }
@@ -62,6 +78,15 @@ struct PostFilesView: View {
             if let url = try? result.get() { choose(url) }
         }
         .sheet(item: Binding { model.shown } set: { model.shown = $0 }) { OpenFileView(file: $0) }
+        .fullScreenCover(isPresented: $takingPhoto) {
+            CameraPicker { image in
+                if let image { model.choose { try CameraPhoto.file(from: image) } }
+                takingPhoto = false
+            }
+            .ignoresSafeArea()
+            // The picture that was just taken stays out of the app switcher.
+            .coveredInAppSwitcher()
+        }
         // The alert names the file, so it does not stay for the app switcher's picture.
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { deleting = nil }
@@ -71,7 +96,11 @@ struct PostFilesView: View {
             Button("attachments.deleteConfirm", role: .destructive) { model.delete(file) }
             Button("attachments.deleteCancel", role: .cancel) {}
         } message: { file in
-            Text("attachments.deleteExplained \(file.filename)")
+            if evidence {
+                Text("verification.deleteExplained \(file.filename)")
+            } else {
+                Text("attachments.deleteExplained \(file.filename)")
+            }
         }
     }
 
@@ -92,6 +121,7 @@ struct PostFilesView: View {
                     }
                 }
                 .accessibilityIdentifier("attachments.chooseFile")
+                if evidence { camera }
             }
         } footer: {
             Text("attachments.privacy")
@@ -99,7 +129,27 @@ struct PostFilesView: View {
         .disabled(model.busy)
     }
 
-    private func chosen(_ choice: PostFiles.Choice) -> some View {
+    @ViewBuilder private var camera: some View {
+        Button("attachments.takePhoto") {
+            Task {
+                if let test = AppConfiguration.current.testCameraProblem {
+                    cameraProblem = test
+                } else {
+                    cameraProblem = await CameraPicker.problem()
+                }
+                takingPhoto = cameraProblem == nil
+            }
+        }
+        .accessibilityIdentifier("attachments.takePhoto")
+        if let cameraProblem {
+            Text(FileCopy.camera(cameraProblem)).accessibilityIdentifier("attachments.cameraProblem")
+            if cameraProblem == .denied, let settings = URL(string: UIApplication.openSettingsURLString) {
+                Button("attachments.openSettings") { openURL(settings) }
+            }
+        }
+    }
+
+    private func chosen(_ choice: PrivateFiles.Choice) -> some View {
         let send: LocalizedStringKey = choice.step == .unconfirmed ? "attachments.sendAgain" : "attachments.send"
         return Section {
             VStack(alignment: .leading) {
@@ -171,7 +221,7 @@ enum FileCopy {
         }
     }
 
-    static func notice(_ notice: PostFiles.Notice) -> LocalizedStringKey {
+    static func notice(_ notice: PrivateFiles.Notice) -> LocalizedStringKey {
         switch notice {
         case .uploaded: "attachments.uploaded"
         case .deleted: "attachments.deleted"
@@ -191,6 +241,14 @@ enum FileCopy {
         case .tooManyPixels: "attachments.tooManyPixels"
         case .lockedPDF: "attachments.lockedPDF"
         case .unreadable: "attachments.unreadable"
+        }
+    }
+
+    static func camera(_ problem: CameraProblem) -> LocalizedStringKey {
+        switch problem {
+        case .denied: "attachments.cameraDenied"
+        case .restricted: "attachments.cameraRestricted"
+        case .missing: "attachments.cameraMissing"
         }
     }
 

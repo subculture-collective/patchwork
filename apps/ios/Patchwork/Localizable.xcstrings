@@ -74,6 +74,60 @@
         }
       }
     },
+    "attachments.cameraDenied" : {
+      "comment" : "Camera, on the evidence files screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork may not use the camera. Turn on Camera for Patchwork in Settings, or choose an image or file instead."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no tiene permiso para usar la cámara. Activa Cámara para Patchwork en Ajustes, o elige una imagen o un archivo."
+          }
+        }
+      }
+    },
+    "attachments.cameraMissing" : {
+      "comment" : "Camera, on the evidence files screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device has no camera that can be used. Choose an image or file instead."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no tiene una cámara disponible. Elige una imagen o un archivo."
+          }
+        }
+      }
+    },
+    "attachments.cameraRestricted" : {
+      "comment" : "Camera, on the evidence files screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone does not allow the camera to be used. Choose an image or file instead."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono no permite usar la cámara. Elige una imagen o un archivo."
+          }
+        }
+      }
+    },
     "attachments.cannotShow" : {
       "comment" : "The opened file is of no known kind.",
       "extractionState" : "manual",
@@ -506,6 +560,24 @@
         }
       }
     },
+    "attachments.openSettings" : {
+      "comment" : "Camera, on the evidence files screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
+          }
+        }
+      }
+    },
     "attachments.postClosed" : {
       "comment" : "The post takes no files.",
       "extractionState" : "manual",
@@ -844,6 +916,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subido. En espera del análisis de seguridad."
+          }
+        }
+      }
+    },
+    "attachments.takePhoto" : {
+      "comment" : "Camera, on the evidence files screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a photo"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomar una foto"
           }
         }
       }
@@ -29929,6 +30019,1536 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Las fechas y horas son de Chicago."
+          }
+        }
+      }
+    },
+    "verification.address" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request an exact public-resource address"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitar una dirección exacta de recurso público"
+          }
+        }
+      }
+    },
+    "verification.addressExpires %@" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown publicly until %1$@ at the latest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se muestra públicamente hasta %1$@ como máximo"
+          }
+        }
+      }
+    },
+    "verification.addressHelp" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active organization and resource verification are required. Confidential facilities are always quarantined."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se requiere verificación activa de la organización y del recurso. Las instalaciones confidenciales siempre se ponen en cuarentena."
+          }
+        }
+      }
+    },
+    "verification.addressInvalid" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not accept this address. Check the address, latitude and longitude."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no aceptó esta dirección. Revisa la dirección, la latitud y la longitud."
+          }
+        }
+      }
+    },
+    "verification.addressNeedsSteward" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asking for an exact address needs a steward, admin or owner role in an organization."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para pedir una dirección exacta necesitas ser responsable, administrador o propietario de una organización."
+          }
+        }
+      }
+    },
+    "verification.addressOpen" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This resource already has an open or approved address request."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recurso ya tiene una solicitud de dirección abierta o aprobada."
+          }
+        }
+      }
+    },
+    "verification.addressPublic" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If a moderator approves the request, anyone can see this address. The app does not keep it: it is cleared when it is sent or when you leave this screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si moderación aprueba la solicitud, cualquier persona podrá ver esta dirección. La aplicación no la guarda: se borra al enviarla o al salir de esta pantalla."
+          }
+        }
+      }
+    },
+    "verification.addressQuarantined" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidential address quarantined and kept out of public discovery."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección confidencial se puso en cuarentena y se mantuvo fuera del descubrimiento público."
+          }
+        }
+      }
+    },
+    "verification.addressReceived" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork received the request. See its status below."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork recibió la solicitud. Consulta su estado abajo."
+          }
+        }
+      }
+    },
+    "verification.addressRequests" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My address requests"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis solicitudes de dirección"
+          }
+        }
+      }
+    },
+    "verification.addressSubmit" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request separate approval"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitar aprobación separada"
+          }
+        }
+      }
+    },
+    "verification.addressSubmitted" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exact address submitted for separate moderator approval."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirección exacta enviada para aprobación separada de moderación."
+          }
+        }
+      }
+    },
+    "verification.appealAnswer %@" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The reviewer answered your appeal: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respuesta de moderación a tu apelación: %1$@"
+          }
+        }
+      }
+    },
+    "verification.appealOpen" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already have an open appeal of this decision."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya tienes una apelación abierta de esta decisión."
+          }
+        }
+      }
+    },
+    "verification.appealReason" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appeal reason"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo de la apelación"
+          }
+        }
+      }
+    },
+    "verification.appealStart" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appeal this decision"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apelar esta decisión"
+          }
+        }
+      }
+    },
+    "verification.appealStatus %@" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appeal: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apelación: %1$@"
+          }
+        }
+      }
+    },
+    "verification.appealSubmit" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submit appeal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar apelación"
+          }
+        }
+      }
+    },
+    "verification.appealSubmitted" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appeal submitted for moderator review."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apelación enviada para revisión de moderación."
+          }
+        }
+      }
+    },
+    "verification.appealUnavailable" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This decision cannot be appealed now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta decisión no se puede apelar ahora."
+          }
+        }
+      }
+    },
+    "verification.applicationOpen" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already have an application waiting for a decision on this subject."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya tienes una solicitud sobre este sujeto pendiente de decisión."
+          }
+        }
+      }
+    },
+    "verification.applications" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My status and annual renewal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi estado y renovación anual"
+          }
+        }
+      }
+    },
+    "verification.apply" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply for verification"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitar verificación"
+          }
+        }
+      }
+    },
+    "verification.cancel" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        }
+      }
+    },
+    "verification.chooseListing" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a resource"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un recurso"
+          }
+        }
+      }
+    },
+    "verification.chooseOrganization" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an organization"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una organización"
+          }
+        }
+      }
+    },
+    "verification.confidential" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is a confidential facility"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta es una instalación confidencial"
+          }
+        }
+      }
+    },
+    "verification.deleteExplained %@" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\nThis cannot be undone. If the file is part of an application, reviewers can no longer open it. The application stays."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\nEsto no se puede deshacer. Si el archivo forma parte de una solicitud, las personas que revisan ya no podrán abrirlo. La solicitud se conserva."
+          }
+        }
+      }
+    },
+    "verification.description" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidence stays private. Public verification expires annually, and exact resource addresses require a separate moderator approval."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La evidencia permanece privada. La verificación pública vence anualmente y las direcciones exactas de recursos requieren una aprobación separada de moderación."
+          }
+        }
+      }
+    },
+    "verification.expiredOn %@" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The approval ended %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La aprobación terminó: %1$@"
+          }
+        }
+      }
+    },
+    "verification.expires %@" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annual approval expires %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La aprobación anual vence %1$@"
+          }
+        }
+      }
+    },
+    "verification.file" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidence file (optional)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo de evidencia (opcional)"
+          }
+        }
+      }
+    },
+    "verification.fileGone" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file you chose for the application is no longer available. Choose another one if you need it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo que elegiste para la solicitud ya no está disponible. Elige otro si lo necesitas."
+          }
+        }
+      }
+    },
+    "verification.fileNotReady" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The chosen file is not ready. Refresh and choose one that is ready to open."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo elegido no está listo. Actualiza y elige uno que esté listo para abrir."
+          }
+        }
+      }
+    },
+    "verification.files" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidence files"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos de evidencia"
+          }
+        }
+      }
+    },
+    "verification.filesEmpty" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No evidence files uploaded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se cargaron archivos de evidencia."
+          }
+        }
+      }
+    },
+    "verification.filesHelp" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Images or PDFs, 10 MB each. Upload first, wait for the safety scan, then choose the file in your application. Only you and reviewers can open these files."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imágenes o archivos PDF de hasta 10 MB cada uno. Primero carga el archivo, espera el análisis de seguridad y luego elígelo en tu solicitud. Solo tú y las personas que revisan pueden abrir estos archivos."
+          }
+        }
+      }
+    },
+    "verification.filesPending" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A file that is still being checked cannot be chosen: only a file that passed the safety scan can go with an application. Refresh to look again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un archivo que todavía se está revisando no se puede elegir: solo un archivo que superó el análisis de seguridad puede acompañar una solicitud. Actualiza para volver a comprobarlo."
+          }
+        }
+      }
+    },
+    "verification.filesRemoval" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork removes a file when an application that includes it is denied, revoked or expires."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork elimina un archivo cuando una solicitud que lo incluye se deniega, se revoca o vence."
+          }
+        }
+      }
+    },
+    "verification.filesUnread" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your evidence files could not be read, so none can be chosen now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer tus archivos de evidencia, así que ahora no se puede elegir ninguno."
+          }
+        }
+      }
+    },
+    "verification.invalid" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not accept what was entered. Check it and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no aceptó los datos introducidos. Revísalos y vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "verification.issuer" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Issuer (optional)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emisor (opcional)"
+          }
+        }
+      }
+    },
+    "verification.label" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidence label (required)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etiqueta de evidencia (obligatoria)"
+          }
+        }
+      }
+    },
+    "verification.latitude" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latitude"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latitud"
+          }
+        }
+      }
+    },
+    "verification.latitudeHelp" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Degrees as a decimal number, from -90 to 90."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grados en número decimal, de -90 a 90."
+          }
+        }
+      }
+    },
+    "verification.listing" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resource"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurso"
+          }
+        }
+      }
+    },
+    "verification.loading" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading private verification status…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando estado privado de verificación…"
+          }
+        }
+      }
+    },
+    "verification.longitude" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longitude"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longitud"
+          }
+        }
+      }
+    },
+    "verification.longitudeHelp" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Degrees as a decimal number, from -180 to 180."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grados en número decimal, de -180 a 180."
+          }
+        }
+      }
+    },
+    "verification.needsRole" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applying for an organization needs an owner or admin role in it. Applying for a resource needs a steward, admin or owner role."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para solicitar por una organización necesitas ser propietario o administrador de ella. Para un recurso necesitas ser responsable, administrador o propietario."
+          }
+        }
+      }
+    },
+    "verification.noFile" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No file"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin archivo"
+          }
+        }
+      }
+    },
+    "verification.noListings" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No resources with an active stewardship you can act on. An admin can assign one under Listings and claims."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay recursos con una responsabilidad activa sobre los que puedas actuar. Un administrador puede asignar uno en Recursos y solicitudes."
+          }
+        }
+      }
+    },
+    "verification.noReason" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork does not tell applicants why an application was decided this way."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no informa a quien solicita por qué se decidió así una solicitud."
+          }
+        }
+      }
+    },
+    "verification.none" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No verification applications yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay solicitudes de verificación."
+          }
+        }
+      }
+    },
+    "verification.notes" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private reviewer notes (optional)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas privadas para la revisión (opcionales)"
+          }
+        }
+      }
+    },
+    "verification.organization" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organización"
+          }
+        }
+      }
+    },
+    "verification.organizationChoice" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organización"
+          }
+        }
+      }
+    },
+    "verification.photoLost" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork was closed while the camera was open, so the photo was not kept. Take it again under Evidence files."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork se cerró mientras la cámara estaba abierta, así que la foto no se guardó. Tómala de nuevo en Archivos de evidencia."
+          }
+        }
+      }
+    },
+    "verification.refresh" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh status"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar estado"
+          }
+        }
+      }
+    },
+    "verification.renew" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply again to renew"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a solicitar para renovar"
+          }
+        }
+      }
+    },
+    "verification.renewing" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The application form below is set for this renewal. Add current evidence and submit it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El formulario de solicitud de abajo está listo para esta renovación. Añade evidencia actual y envíalo."
+          }
+        }
+      }
+    },
+    "verification.resource" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization resource"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurso de organización"
+          }
+        }
+      }
+    },
+    "verification.reviewReason %@" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review reason: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo de la revisión: %1$@"
+          }
+        }
+      }
+    },
+    "verification.sent %@" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviada: %1$@"
+          }
+        }
+      }
+    },
+    "verification.statusApproved" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobado"
+          }
+        }
+      }
+    },
+    "verification.statusDenied" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denied"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denegado"
+          }
+        }
+      }
+    },
+    "verification.statusExpired" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vencido"
+          }
+        }
+      }
+    },
+    "verification.statusPending" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pending"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendiente"
+          }
+        }
+      }
+    },
+    "verification.statusQuarantined" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quarantined and not public"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cuarentena y no es pública"
+          }
+        }
+      }
+    },
+    "verification.statusRejected" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejected"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazada"
+          }
+        }
+      }
+    },
+    "verification.statusRevoked" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoked"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revocado"
+          }
+        }
+      }
+    },
+    "verification.statusUnderReview" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En revisión"
+          }
+        }
+      }
+    },
+    "verification.statusUnknown" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status not recognized"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado no reconocido"
+          }
+        }
+      }
+    },
+    "verification.statusUpheld" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upheld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptada"
+          }
+        }
+      }
+    },
+    "verification.stewardshipRequired" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need an active stewardship of this resource."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesitas una responsabilidad activa sobre este recurso."
+          }
+        }
+      }
+    },
+    "verification.street" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Street address"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirección postal"
+          }
+        }
+      }
+    },
+    "verification.subject" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subject"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sujeto"
+          }
+        }
+      }
+    },
+    "verification.subjectForbidden" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your role does not allow applying for this organization."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu función no te permite solicitar verificación para esta organización."
+          }
+        }
+      }
+    },
+    "verification.subjectUnknown" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown kind of application"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de solicitud desconocido"
+          }
+        }
+      }
+    },
+    "verification.submit" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submit private application"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar solicitud privada"
+          }
+        }
+      }
+    },
+    "verification.submitted" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verification application submitted privately."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitud de verificación enviada de forma privada."
+          }
+        }
+      }
+    },
+    "verification.title" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verification"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificación"
+          }
+        }
+      }
+    },
+    "verification.tooLong %lld" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At most %1$lld characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como máximo %1$lld caracteres."
+          }
+        }
+      }
+    },
+    "verification.volunteer" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My volunteer identity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi identidad de voluntariado"
+          }
+        }
+      }
+    },
+    "verification.waiting" : {
+      "comment" : "Verification screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reviewer has not decided yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderación aún no ha decidido."
           }
         }
       }

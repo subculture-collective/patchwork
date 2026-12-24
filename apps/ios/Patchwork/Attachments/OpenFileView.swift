@@ -4,7 +4,7 @@ import SwiftUI
 
 /// An image or a PDF drawn from memory. Nothing is written, and there is no button that exports it.
 struct OpenFileView: View {
-    let file: PostFiles.Shown
+    let file: PrivateFiles.Shown
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
