@@ -27,13 +27,16 @@ struct RequestMapView: UIViewRepresentable {
     static func dismantleUIView(_ view: UIView, coordinator: MapHolder) { coordinator.close() }
 }
 
-/// Tells when it has a size.
+/// Tells when it has a new size.
 private final class MapFrame: UIView {
     var laidOut: () -> Void = {}
+    private var size = CGSize.zero
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        if !bounds.isEmpty { laidOut() }
+        guard !bounds.isEmpty, bounds.size != size else { return }
+        size = bounds.size
+        laidOut()
     }
 }
 
