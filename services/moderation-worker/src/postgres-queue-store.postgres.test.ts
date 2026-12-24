@@ -129,7 +129,6 @@ describe('PostgresModerationQueueStore', () => {
         await store.fail({
             subjectUri: queued.subjectUri,
             workerId: 'worker-a',
-            now: '2026-07-11T23:01:05.000Z',
             failureCode: 'POLICY_PROVIDER_UNAVAILABLE',
             nextAttemptAt: '2026-07-11T23:02:00.000Z',
             terminal: false,
@@ -147,11 +146,12 @@ describe('PostgresModerationQueueStore', () => {
             leaseMs: 30_000,
         });
         expect(retried?.subjectUri).toBe(queued.subjectUri);
+        // Leases and failures are not changes that a moderator must see first.
+        expect(retried?.updatedAt).toBe(queued.updatedAt);
 
         await store.fail({
             subjectUri: queued.subjectUri,
             workerId: 'worker-b',
-            now: '2026-07-11T23:02:05.000Z',
             failureCode: 'MAX_ATTEMPTS_EXCEEDED',
             terminal: true,
         });

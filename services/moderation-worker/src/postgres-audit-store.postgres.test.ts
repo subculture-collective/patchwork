@@ -130,4 +130,94 @@ describe('PostgresModerationAuditStore', () => {
         ]);
         await expect(audit.getAuditTrail(queued.subjectUri)).resolves.toHaveLength(1);
     });
+
+    describe('when the moderator says which version of the case they saw', () => {
+        const decide = (key: string, more: object = {}) => ({
+            subjectUri: queued.subjectUri,
+            actorDid: 'did:plc:moderator',
+            action: 'delist' as const,
+            reason: 'Confirmed spam',
+            occurredAt: '2026-07-11T23:13:00.000Z',
+            idempotencyKey: key,
+            expectedUpdatedAt: queued.updatedAt,
+            ...more,
+        });
+
+        it('refuses a second decision and writes nothing', async () => {
+            await queue.enqueue(queued);
+            await audit.applyPolicyAction(decide('first'));
+            const before = await queue.get(queued.subjectUri);
+
+            await expect(
+                audit.applyPolicyAction(
+                    decide('second', {
+                        actorDid: 'did:plc:other-moderator',
+                        action: 'restore-visibility',
+                        occurredAt: '2026-07-11T23:14:00.000Z',
+                    }),
+                ),
+            ).rejects.toMatchObject({
+                code: 'MODERATION_CASE_CHANGED',
+                item: { visibility: 'delisted', updatedAt: '2026-07-11T23:13:00.000Z' },
+            });
+            await expect(queue.get(queued.subjectUri)).resolves.toEqual(before);
+            await expect(audit.getAuditTrail(queued.subjectUri)).resolves.toHaveLength(1);
+        });
+
+        it('lets only one of two simultaneous decisions through', async () => {
+            await queue.enqueue(queued);
+            const outcomes = await Promise.allSettled([
+                audit.applyPolicyAction(decide('left')),
+                audit.applyPolicyAction(
+                    decide('right', { occurredAt: '2026-07-11T23:13:00.001Z' }),
+                ),
+            ]);
+            expect(outcomes.map(outcome => outcome.status).sort()).toEqual([
+                'fulfilled',
+                'rejected',
+            ]);
+            await expect(audit.getAuditTrail(queued.subjectUri)).resolves.toHaveLength(1);
+        });
+
+        it('answers a repeated request with its first result, not a conflict', async () => {
+            await queue.enqueue(queued);
+            await audit.applyPolicyAction(decide('repeated'));
+            await expect(audit.applyPolicyAction(decide('repeated'))).resolves.toMatchObject({
+                applied: false,
+                item: { visibility: 'delisted' },
+            });
+        });
+
+        it('treats a new report as a change', async () => {
+            await queue.enqueue(queued);
+            await queue.recordReport({
+                subjectUri: queued.subjectUri,
+                reportId: 'conflict-report',
+                reason: 'user-report:harassment',
+                requestedAt: '2026-07-11T23:12:30.000Z',
+            });
+            await expect(audit.applyPolicyAction(decide('stale'))).rejects.toMatchObject({
+                item: { reportCount: 2, latestReason: 'user-report:harassment' },
+            });
+        });
+
+        it('ignores worker leases and the microseconds that clients never see', async () => {
+            await queue.enqueue(queued);
+            await pool.query(
+                `UPDATE moderation_queue_items SET updated_at = '2026-07-11T23:10:00.123987Z'
+                 WHERE subject_uri = $1`,
+                [queued.subjectUri],
+            );
+            await queue.claim({
+                workerId: 'worker-a',
+                now: '2026-07-11T23:12:00.000Z',
+                leaseMs: 30_000,
+            });
+            const seen = await queue.get(queued.subjectUri);
+            expect(seen?.updatedAt).toBe('2026-07-11T23:10:00.123Z');
+            await expect(
+                audit.applyPolicyAction(decide('leased', { expectedUpdatedAt: seen?.updatedAt })),
+            ).resolves.toMatchObject({ applied: true });
+        });
+    });
 });

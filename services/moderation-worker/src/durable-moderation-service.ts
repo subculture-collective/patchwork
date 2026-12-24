@@ -23,6 +23,7 @@ export class DurableModerationWorkerService {
         input: ApplyModerationPolicyActionInput & {
             occurredAt: string;
             idempotencyKey: string;
+            expectedUpdatedAt?: string;
         },
     ): Promise<ModerationQueueItem> {
         const outcome = await this.audit.applyPolicyAction({
@@ -32,6 +33,7 @@ export class DurableModerationWorkerService {
             reason: input.reason,
             occurredAt: input.occurredAt,
             idempotencyKey: input.idempotencyKey,
+            expectedUpdatedAt: input.expectedUpdatedAt,
         });
         return outcome.item;
     }
