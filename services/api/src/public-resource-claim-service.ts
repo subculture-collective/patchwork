@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
 import { PublicHttpError } from './http/error-response.js';
+import { editedListingSearchText } from './listing-details.js';
 
 const claimSchema = z.object({ resourceUri: z.string().max(500), organizationId: z.string().uuid(), evidence: z.string().trim().min(20).max(2000) }).strict();
 const decisionSchema = z.object({ claimId: z.string().uuid(), action: z.enum(['approve','deny','revoke']), reason: z.string().trim().min(10).max(2000) }).strict();
@@ -98,7 +99,7 @@ export class PublicResourceClaimService {
                     ON CONFLICT(resource_uri) DO UPDATE SET profile=EXCLUDED.profile,revision=resource_service_profiles.revision+1,updated_at=NOW()`,[parsed.resourceUri,JSON.stringify(profile)]);
             }
             const updated = await client.query(`UPDATE indexer_directory_resource_projections SET name=$2,open_hours=$3,eligibility_notes=$4,contact=$5,
-                searchable_text=lower($2||' '||$4),record_updated_at=greatest(NOW(),record_updated_at+INTERVAL '1 millisecond') WHERE uri=$1`,[parsed.resourceUri,parsed.name,parsed.openHours,parsed.eligibilityNotes,JSON.stringify(parsed.contact)]);
+                searchable_text=${editedListingSearchText},record_updated_at=greatest(NOW(),record_updated_at+INTERVAL '1 millisecond') WHERE uri=$1`,[parsed.resourceUri,parsed.name,parsed.openHours,parsed.eligibilityNotes,JSON.stringify(parsed.contact)]);
             if (!updated.rowCount) fail(404,'PUBLIC_LISTING_NOT_FOUND','The resource listing is no longer available.');
             await client.query("INSERT INTO public_resource_audit_events(resource_uri,actor_did,action,details) VALUES($1,$2,'listing-edited',$3)",[parsed.resourceUri,actorDid,JSON.stringify(parsed)]);
             return { updated:true };
