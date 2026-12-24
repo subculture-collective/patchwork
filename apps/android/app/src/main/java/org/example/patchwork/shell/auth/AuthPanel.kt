@@ -24,6 +24,8 @@ import org.example.patchwork.shell.R
 import org.example.patchwork.shell.member.Member
 import org.example.patchwork.shell.member.MemberApi
 import org.example.patchwork.shell.member.after
+import org.example.patchwork.shell.notifications.NotificationsApi
+import org.example.patchwork.shell.notifications.pushInstallation
 import org.example.patchwork.shell.posting.postDrafts
 import org.example.patchwork.shell.privacy.CloseAccount
 import org.example.patchwork.shell.signup.SignupArea
@@ -32,8 +34,9 @@ import org.example.patchwork.shell.ui.CheckRow
 
 class AuthViewModel(application: Application) : AndroidViewModel(application), AccountSession {
     private val drafts = postDrafts(application)
+    private val phone = pushInstallation(application)
     private val engine = NativeAuth(AuthHttpApi(BuildConfig.API_BASE_URL), ProtectedSessionStore(application),
-        BuildConfig.APPLICATION_ID + ".oauth://callback", drafts)
+        BuildConfig.APPLICATION_ID + ".oauth://callback", accountData(drafts, phone))
     private val mutex = Mutex()
     var state by mutableStateOf(AuthState())
         private set
@@ -46,7 +49,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application), A
     var pauses by mutableIntStateOf(0)
         private set
 
-    init { action { drafts.removeExpired(); engine.restore() } }
+    init { action { drafts.removeExpired(); phone.start(); engine.restore() } }
 
     private fun action(after: () -> Unit = {}, effect: () -> Unit) {
         viewModelScope.launch {
@@ -87,7 +90,13 @@ class AuthViewModel(application: Application) : AndroidViewModel(application), A
     fun cancel() = action { engine.cancel() }
     fun accept(adult: Boolean, documents: Boolean) = action { engine.accept(adult, documents) }
     fun refresh() = action { engine.restore(true) }
-    fun logout() = action { engine.logout() }
+    fun logout() = action {
+        // While the session still works, and with requests of its own: a refusal must not start another check of it.
+        phone.signOut(member?.did, NotificationsApi(MemberApi(BuildConfig.API_BASE_URL, engine.memberToken(), {})))
+        engine.logout()
+    }
+    /** Nobody is signed in, and the person does not want the last account's notifications on this phone. */
+    fun stopNotifications() = action { phone.forget() }
     override fun close(notice: String, request: () -> Closure, done: (Closure) -> Unit) {
         var answer = Closure.UNANSWERED
         action({ done(answer) }) { answer = engine.close(notice, request) }

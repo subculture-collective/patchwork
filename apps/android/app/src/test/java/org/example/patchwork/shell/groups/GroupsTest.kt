@@ -255,4 +255,27 @@ class GroupsTest {
         assertNull(running.state.data)
         assertEquals(listOf("/api/groups"), paths())
     }
+
+    @Test fun aLinkOpensTheMembersOwnGroupOrOffersToApply() {
+        repeat(2) { answerLists() }
+        model.show(groupId)
+        assertEquals(groupId, model.state.openId)
+        assertFalse(model.state.linked)
+        val other = details.getJSONObject("group").getString("id")
+        val without = fixture("group-mine").apply { put("groups", JSONArray()) }
+        model.open(null)
+        answerLists(without); answer(details)
+        model.show(other)
+        assertNull(model.state.openId)
+        assertTrue(model.state.linked)
+        assertEquals(other, model.state.found!!.id)
+        // Nothing was applied for, and what was written for this group survives another link.
+        model.editIntroduction("Fictional introduction")
+        answerLists(without)
+        model.show("7d1f3c52-0000-4000-8000-00000000abcd")
+        assertEquals("Fictional introduction", model.state.introduction)
+        assertEquals(other, model.state.found!!.id)
+        assertEquals("INTRODUCTION_UNSENT", model.state.notice!!.code)
+        repeat(9) { assertEquals("GET", sent().method) }
+    }
 }

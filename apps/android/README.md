@@ -336,8 +336,91 @@ Account tab lists both, opens them, removes them and turns daily alerts on or of
 The lists are read from the server and held in memory for the signed-in member only.
 A saved search keeps a ZIP, or a point rounded to about 1 km: a county's, or, as on
 the web, the approximate position the person searched near, which the screen says
-before they save. A search around a saved point is never cached on the phone. The
-app sends no phone notification for alerts yet (#295).
+before they save. A search around a saved point is never cached on the phone. Alerts
+arrive as notifications, described below.
+
+## Notifications and links
+
+"Notifications" in the Account tab lists the member's notifications, with filters
+for unread, read and archived ones, and marks and archives them. The number on the tab is the
+unread count. From there "Email and phone notifications" adds, confirms and removes
+an email address and turns notifications on for this phone.
+
+### Where a path leads
+
+`links/AppLinks.kt` is the only place that turns a path into a screen. It knows a
+closed list. `packages/mobile-contracts/fixtures/app-links.json` has the same list
+for both apps, and `AppLinksTest` runs every line of it.
+
+- A link from outside opens a listing, a request or a group on the address in
+  `patchworkWebOrigin`. It only opens the screen. Every other page of the website
+  goes on to the browser.
+- A tapped notification tells the app only its ID. The app looks it up in the
+  signed-in member's own list and takes the screen from there. If it is not there,
+  or was for another account, the app shows the list and says so.
+- A target this version does not know is offered in the browser, on the app's own
+  web address.
+- Someone who is signed out signs in first and then lands on the target. A group
+  link or notification for one member never opens for another.
+- If another screen is open, the app asks before leaving it, because something
+  typed there may be lost.
+
+Android opens these links in the app only after it has checked the domain. See
+[App links](../../docs/operations/native-app-links.md). No domain is set up yet.
+
+### Notifications on the phone
+
+They come through Firebase Cloud Messaging, and there is **no Firebase project yet**.
+A build gets one from four properties, all or none:
+
+| Property | Value in the Firebase console |
+| --- | --- |
+| `patchworkFirebaseProjectId` | Project ID, the same as `NOTIFICATION_FCM_PROJECT_ID` on the server |
+| `patchworkFirebaseApplicationId` | App ID, `1:…:android:…` |
+| `patchworkFirebaseApiKey` | API key. Limit it to this app and to the Firebase Installations and FCM Registration APIs |
+| `patchworkFirebaseSenderId` | Project number |
+
+They are public in every APK, not secrets. The app has no `google-services.json` and
+does not use its plugin. A build without the values says that it cannot show phone
+notifications and never starts Firebase.
+
+`notifications/PushInstallation.kt` keeps which member turned notifications on, in an
+encrypted file outside backups. Its rules:
+
+- Only the member's own press starts it. Android asks for permission then, not before.
+- Signing out, closing the account or signing in with another account ends it. The
+  app first switches off the receiver that Google's messages come in through. That
+  needs no connection. Then it forgets the member and deletes the token. If the token
+  cannot be deleted now, the app tries again at each start.
+- At sign-out the app also asks the server to remove the phone, for at most five
+  seconds. Sign-out goes on without an answer. The server removes the phone with the
+  session too.
+- When the server refuses a session, nothing arrives until the same member signs in
+  again. When a session just runs out after its hour, notifications go on, as the
+  server intends. The sign-in form says so and has a button to stop them.
+- The app registers again at each start and when it gets a new token.
+- "On" means registered. The app repeats what the server says about sending
+  (`deliveryAvailable`) and never promises that a notification arrives.
+
+While the app is open it shows its own general sentence instead of the message's text.
+
+What `com.google.firebase:firebase-messaging` 26.0.3 adds:
+
+- about 3.4 MB in the debug APK, before any shrinking;
+- the permissions to receive messages (`com.google.android.c2dm.permission.RECEIVE`) and
+  to keep the phone awake while one is handled (`WAKE_LOCK`). `POST_NOTIFICATIONS` is
+  the app's own;
+- data for Google, only after the member turned notifications on: an ID for this copy
+  of the app, a push token, the app's name and version, the Android version, phone model
+  and brand, where the app was installed from, and the versions of the Firebase
+  libraries. Google also sees the general text of each message. The app deletes the ID and
+  token when notifications are turned off;
+- parts of Google Play services that are not open source. About lists their terms.
+
+Analytics, automatic start and the export of delivery figures are off in the manifest.
+
+The tests use a stand-in for the phone and never contact Google. What only a real phone
+can show is listed in [the steps for the beta](../../docs/notification-delivery.md#checking-android-phones-in-the-beta).
 
 ## Reports, blocks and restricted states
 

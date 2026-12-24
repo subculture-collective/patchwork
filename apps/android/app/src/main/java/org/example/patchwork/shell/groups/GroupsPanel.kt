@@ -24,6 +24,8 @@ import org.example.patchwork.shell.R
 import org.example.patchwork.shell.chat.ChatScreen
 import org.example.patchwork.shell.chat.ChatTarget
 import org.example.patchwork.shell.chat.chatModel
+import org.example.patchwork.shell.links.LinkTarget
+import org.example.patchwork.shell.member.LocalMemberLinks
 import org.example.patchwork.shell.member.Member
 import org.example.patchwork.shell.member.memberFailureText
 import org.example.patchwork.shell.ui.displayTime
@@ -34,12 +36,20 @@ fun GroupsScreen(member: Member) {
     val chat = chatModel(member)
     val activity = LocalContext.current as? Activity
     DisposableEffect(model) { onDispose { if (activity?.isChangingConfigurations != true) model.forgetTokens() } }
-    if (chat.state.target != null) {
+    val links = LocalMemberLinks.current
+    val linked = links.target as? LinkTarget.Group
+    if (chat.state.target != null && linked == null) {
         ChatScreen(chat)
         return
     }
     // Also after a conversation, because it may have ended.
-    LaunchedEffect(Unit) { model.reload() }
+    LaunchedEffect(Unit) { if (linked == null) model.reload() }
+    LaunchedEffect(linked, model.state.busy) {
+        if (linked == null || model.state.busy) return@LaunchedEffect
+        chat.close()
+        model.show(linked.id)
+        links.arrived()
+    }
     BackHandler(enabled = model.state.openId != null) { model.open(null) }
     GroupsPanel(model.state, member.did, model, chat::open)
 }
@@ -62,6 +72,7 @@ fun GroupsPanel(state: GroupsState, did: String, actions: GroupsActions, chat: (
     // A group that could not be read again still says what happened, and its token is only shown once.
     groupDetailAreas.forEach { Notice(state, it) }
     state.issued?.let { IssuedToken(state, it) }
+    if (state.linked) SharedLink(state, actions)
     OutlinedButton(onClick = actions::reload, enabled = !state.busy, modifier = Modifier.testTag("groups.refresh")) {
         Text(stringResource(R.string.groups_refresh))
     }
@@ -84,7 +95,7 @@ fun GroupsPanel(state: GroupsState, did: String, actions: GroupsActions, chat: (
     NewGroup(state, actions)
     Invitations(state, actions)
     Applications(state, actions, chat)
-    SharedLink(state, actions)
+    if (!state.linked) SharedLink(state, actions)
 }
 
 @Composable
@@ -235,6 +246,7 @@ private fun failureText(area: GroupsArea, code: String): Int =
     "ALREADY_GROUP_MEMBER" -> R.string.groups_already_member
     "INVALID_GROUP_JOIN" -> R.string.groups_join_invalid
     "INVALID_GROUP_LINK" -> R.string.groups_link_invalid
+    "INTRODUCTION_UNSENT" -> R.string.links_introduction_unsent
     else -> memberFailureText(code)
 }
 

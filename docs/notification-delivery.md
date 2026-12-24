@@ -72,6 +72,23 @@ To turn it off, empty all three values and restart. Queued messages for Android 
 | `fcm-http-429`, `fcm-http-5xx`, `fcm-oauth-http-5xx` | Temporary | Retry, no sooner than `Retry-After` |
 | `fcm-timeout`, `fcm-network`, `fcm-oauth-timeout`, `fcm-oauth-network` | No answer | Retry |
 
+### Checking Android phones in the beta
+
+Nobody has tried this yet: it needs a Firebase project, a signed build and a real phone with Google Play services (#310). Use two test accounts, A and B. Send notifications to A from a third one.
+
+1. **Before asking.** Install the build and sign in as A. Android must not ask about notifications. Under Notifications, "Email and phone notifications" says that they are off on this phone.
+2. **Say no.** Press "Turn on notifications on this phone" and refuse. The screen says so. Refuse again, then press once more: the screen leads to the phone settings.
+3. **Say yes.** Allow it. The screen says that the phone is registered.
+4. **App open.** Send A a message. The phone shows "You have a new notification", and the number on the Account tab goes up.
+5. **App in the background.** Press Home and send another. The phone shows a general sentence, also on the lock screen. Tap it: the chat opens.
+6. **App stopped.** Swipe the app away, send another and tap it: the chat opens. Then use "Force stop" in the phone settings and send one. Android holds it back until the app is opened again.
+7. **Later in the settings.** Turn notifications off in the phone settings and come back. The screen says that the settings hold them back.
+8. **Sign out.** Sign out as A and send A a message. Nothing arrives. Repeat with the phone offline while signing out, then connect it.
+9. **Another account.** Turn notifications on as A, let the session run out, and sign in as B. A's messages no longer arrive. A notification of A that was still showing is gone.
+10. **After an hour.** As A, wait until the session has run out. A message still arrives. Tap it: the app asks A to sign in and then opens the chat.
+11. **Android 10 to 12.** These versions do not ask. Pressing the button turns notifications on at once.
+12. **No Google Play services.** On such a phone the screen says that they are missing.
+
 ### Turning APNs on and off
 
 The owner needs a paid Apple developer account. There they turn on push notifications for the app's bundle ID and create an APNs key, limited to that bundle ID if possible. Apple lets you download the key file once. Then set all five values in the environment of every API process:

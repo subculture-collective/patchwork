@@ -10,7 +10,7 @@
     <string name="saved_filters_left_out">The status and data choices are not saved with a search.</string>
     <string name="saved_privacy">Saved items are private to your account. Searches keep only public filters and an approximate area.</string>
     <string name="saved_alert_help">Alerts are optional. New search matches and changes to saved resources appear in one daily notification, using your notification preferences. Turn an alert off here to stop future checks.</string>
-    <string name="saved_no_phone">This app does not send phone notifications yet.</string>
+    <string name="saved_alert_where">You find it under Notifications in the Account tab.</string>
     <string name="saved_loading">Loading saved items…</string>
     <string name="saved_retry">Retry</string>
     <string name="saved_empty">No saved items yet. Save a resource or search to return to it here.</string>

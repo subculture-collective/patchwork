@@ -207,4 +207,16 @@ class PublicDiscoveryTest {
         assertEquals("INVALID_RESPONSE", cached.code)
         assertEquals(live.value, cached.value)
     }
+
+    @Test fun aLinkedRequestIsReadAloneAndMustBeTheOneAskedFor() {
+        val uri = "at://did:example:mobile-fixture/app.patchwork.aid.post/demo"
+        val repository = repository(PublicDiscoveryCache(temporary.newFolder()) { now })
+        response("feed-global")
+        assertEquals("Share spare groceries", repository.post(uri).title)
+        assertEquals("/api/query/aid-post?uri=" + java.net.URLEncoder.encode(uri, "UTF-8"), server.takeRequest().path)
+        response("feed-global")
+        assertThrows(DiscoveryFailure::class.java) { repository.post("$uri-other") }
+        server.enqueue(MockResponse().setResponseCode(404).setBody("""{"error":{"code":"NOT_FOUND"}}"""))
+        assertEquals("NOT_FOUND", assertThrows(DiscoveryFailure::class.java) { repository.post(uri) }.code)
+    }
 }

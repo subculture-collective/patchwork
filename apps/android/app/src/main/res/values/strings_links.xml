@@ -1,0 +1,10 @@
+<resources>
+    <string name="links_leave_title">Leave this screen?</string>
+    <string name="links_leave_text">A link or notification wants to open another screen. Something you typed here and did not send may be lost.</string>
+    <string name="links_leave_open">Open it</string>
+    <string name="links_leave_stay">Stay here</string>
+    <string name="links_post_gone">This request or offer is not available. It may be closed or no longer public.</string>
+    <string name="links_post_failed">Could not load this request or offer. Check your connection and try again.</string>
+    <string name="links_try_again">Try again</string>
+    <string name="links_introduction_unsent">You have an introduction for another group that you did not send. Send or delete it, then open the link again.</string>
+</resources>
