@@ -13,6 +13,7 @@ class LocationAttemptTest {
     private val clock = HandClock()
     private val server = HandServer()
     private val peers = HandPeers()
+    private val positions = HandPositions(clock)
     private val scope = handScope()
     private val used = mutableSetOf<String>()
     private val states = mutableListOf<LocationState>()
@@ -20,7 +21,7 @@ class LocationAttemptTest {
     private val peer get() = peers.made.last()
 
     private fun attempt(earlier: LocationAttempt? = null, on: HandServer = server) =
-        LocationAttempt(on, peers, clock, scope, used) { states += it }.also { it.begin(earlier) }
+        LocationAttempt(on, peers, positions, clock, scope, used) { states += it }.also { it.begin(earlier) }
     /** Up to the point where both sides know the channel. */
     private fun connecting(offers: Boolean = true, life: Long = SESSION_MILLIS): LocationAttempt {
         server.answer = answered(session(offers, life = life))
@@ -36,6 +37,9 @@ class LocationAttemptTest {
         assertEquals(why, state.ending)
         assertNull(state.received)
         assertNull(state.secondsLeft)
+        assertNull(state.own.sent)
+        assertEquals(Sharing.OFF, state.own.sharing)
+        assertTrue("the phone's listener after $why", positions.listeners.all { it.removed == 1 })
         assertTrue(peers.made.all { it.closed == 1 })
         assertEquals("revokes after $why", revokes, server.revokes)
         // Nothing goes on, whatever still arrives.
@@ -48,6 +52,7 @@ class LocationAttemptTest {
             it.events.said(proof())
             it.events.found(candidate())
             it.events.failed()
+            positions.find()
             assertEquals(said, it.said.size)
         }
         clock.advance(SESSION_MILLIS * 2)
@@ -89,16 +94,22 @@ class LocationAttemptTest {
         clock.advance(CONNECTING_POLL_MILLIS)
         assertEquals(1, peer.accepted.size)
 
-        attempt.send(SharedLocation(1.25, -31.5, "2026-12-24T12:00:00Z"))
+        assertFalse(attempt.share())
         assertTrue(peer.said.isEmpty())
         peer.events.opened()
         assertEquals(OWN_PROOF, JSONObject(peer.said.single()).getString("proof"))
         assertEquals(Phase.CONNECTING, state.phase)
-        attempt.send(SharedLocation(1.25, -31.5, "2026-12-24T12:00:00Z"))
-        assertEquals(1, peer.said.size)
+        assertFalse(attempt.share())
+        assertTrue(positions.listeners.isEmpty())
         peer.events.said(proof())
         assertEquals(Phase.CONFIRMED, state.phase)
-        attempt.send(SharedLocation(1.25, -31.5, "2026-12-24T12:00:00Z"))
+        // Agreeing to the connection does not send anything either.
+        clock.advance(1)
+        positions.find()
+        assertEquals(1, peer.said.size)
+        assertFalse(attempt.share())
+        clock.advance(1)
+        positions.find()
         assertEquals("location", JSONObject(peer.said.last()).getString("kind"))
         peer.events.said(location())
         assertEquals(1.25, state.received!!.latitude, 0.0)
@@ -368,7 +379,11 @@ class LocationAttemptTest {
                     peer.events.found(candidate())
                     peer.events.opened()
                     peer.events.said(proof())
-                    attempt.send(SharedLocation(1.25, -31.5, "2026-12-24T12:00:00Z"))
+                    attempt.share()
+                    clock.advance(1)
+                    positions.find()
+                    assertEquals(2, peer.said.size)
+                    peer.events.said(location(OWN_LATITUDE, OWN_LONGITUDE))
                     peer.events.said("""{"kind":"canary"}""")
                 }
             } finally {
@@ -378,9 +393,12 @@ class LocationAttemptTest {
         }
         ended(Ending.INVALID_DATA)
         assertEquals("", written.toString())
-        val shown = states.joinToString { "${it.phase} ${it.secondsLeft} ${it.ending} ${it.received} $it" }
+        val shown = states.joinToString {
+            "${it.phase} ${it.secondsLeft} ${it.ending} ${it.received} ${it.receivedAge} $it ${it.own} ${it.own.sent} " +
+                "${it.own.sharing} ${it.own.trouble} ${it.own.sent?.capturedAt} ${it.own.sent?.accuracyMeters}"
+        }
         val held = listOf(session(), relay(), relay().servers[0], description(true), candidate(), answered(session()),
-            SharedLocation(1.25, -31.5, "canary")).joinToString()
+            SharedLocation(OWN_LATITUDE, OWN_LONGITUDE, "canary"), Position(OWN_LATITUDE, OWN_LONGITUDE, 1f, 1, 1)).joinToString()
         for (canary in canaries) {
             assertFalse(canary in shown)
             // An object that ends up in a text by accident gives nothing away.

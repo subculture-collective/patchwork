@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,13 +25,14 @@ interface LocationActions {
     fun start()
     fun stop()
     fun close()
-    /** Sends a location that is nobody's, to try the connection. */
-    fun sendMadeUp()
+    /** Stops sending this person's own location and keeps the connection. */
+    fun stopSharing()
 }
 
 /** The one screen for sharing an exact location. It keeps everything in memory and starts nothing by itself. */
-class LocationViewModel(private val peers: PeerFactory, private val clock: LocationClock = PhoneClock,
-    private val scope: CoroutineScope = Lasting.scope, private val server: (connection: String) -> LocationServer
+class LocationViewModel(private val peers: PeerFactory, private val positions: PositionSource,
+    private val clock: LocationClock = PhoneClock, private val scope: CoroutineScope = Lasting.scope,
+    private val server: (connection: String) -> LocationServer
 ) : ViewModel(), LocationActions {
     var target by mutableStateOf<LocationTarget?>(null)
         private set
@@ -51,7 +51,7 @@ class LocationViewModel(private val peers: PeerFactory, private val clock: Locat
         val target = target ?: return
         if (state.running) return
         val earlier = attempt
-        attempt = LocationAttempt(server(target.connection), peers, clock, scope, used) { state = it }
+        attempt = LocationAttempt(server(target.connection), peers, positions, clock, scope, used) { state = it }
             .also { it.begin(earlier) }
     }
 
@@ -66,7 +66,11 @@ class LocationViewModel(private val peers: PeerFactory, private val clock: Locat
         target = null
     }
 
-    override fun sendMadeUp() { attempt?.send(SharedLocation(1.25, -31.5, Instant.now().toString())) }
+    /** The person wants to send their own location. Says whether the phone must first ask for the permission. */
+    fun share() = attempt?.share() == true
+    /** The person has answered the phone's question. An attempt that did not ask takes no notice. */
+    fun answered() { attempt?.answered() }
+    override fun stopSharing() { attempt?.stopSharing() }
 
     private fun end(why: Ending) { attempt?.end(why) }
 

@@ -57,13 +57,13 @@ final class DiscoveryJourneyTests: XCTestCase {
         XCTAssertTrue(app.reach("discovery.card").exists)
 
         server.mode = .failing
-        find("discovery.apply", in: app).tap()
+        apply(in: app)
         XCTAssertTrue(app.reach("discovery.stale").label.contains("Could not refresh"))
         XCTAssertTrue(app.reach("discovery.fetched").label.contains("Fetched:"))
         XCTAssertTrue(app.reach("discovery.card").exists)
 
         server.mode = .maintenance
-        find("discovery.apply", in: app).tap()
+        apply(in: app)
         XCTAssertTrue(app.reach("discovery.stale").label.contains("under maintenance"))
 
         // A search that was never made has no saved copy.
@@ -72,11 +72,11 @@ final class DiscoveryJourneyTests: XCTestCase {
         XCTAssertTrue(app.reach("discovery.error").label.contains("Try again later"))
 
         server.mode = .failing
-        find("discovery.apply", in: app).tap()
+        apply(in: app)
         XCTAssertTrue(app.reach("discovery.error").label.contains("could not be loaded"))
 
         server.mode = .answering
-        find("discovery.apply", in: app).tap()
+        apply(in: app)
         XCTAssertTrue(app.reach("discovery.empty").label.hasPrefix("No listings match"))
     }
 
@@ -106,6 +106,18 @@ final class DiscoveryJourneyTests: XCTestCase {
     private func launch(language: String = "en", region: String = "en_US") -> XCUIApplication {
         .launched(language: language, region: region,
                   options: ["-appLanguage", "system", "-PatchworkAPIBaseURL", server.address])
+    }
+
+    /// Searches again. On a slow simulator a tap can be lost, so the server has to have been asked.
+    private func apply(in app: XCUIApplication) {
+        let before = server.requestCount
+        for _ in 0..<3 {
+            find("discovery.apply", in: app).tap()
+            let deadline = Date().addingTimeInterval(10)
+            while server.requestCount == before, Date() < deadline { Thread.sleep(forTimeInterval: 0.2) }
+            if server.requestCount > before { return }
+        }
+        XCTFail("Tapping Search asks the server for nothing: \(app.debugDescription)")
     }
 
     /// Like `reach`, for something that may be above what is on screen.
@@ -165,6 +177,7 @@ final class DiscoveryServer {
     }
 
     var lastRequest: String { lock.withLock { paths.last ?? "" } }
+    var requestCount: Int { lock.withLock { paths.count } }
 
     func requested(_ part: String) -> Bool {
         lock.withLock { paths.contains { $0.contains(part) } }
