@@ -16,7 +16,8 @@ extension XCUIApplication {
     /// Starts the app again with the server's member signed in, only in the app's memory. Signing in on the screen
     /// takes minutes on GitHub's Macs, and `AuthJourneyTests` covers it.
     func signInAfresh(toSee link: String = "account.posting") {
-        launchArguments += ["-PatchworkSession", FixtureServer.memberSession]
+        launchArguments += ["-PatchworkSession", FixtureServer.memberSession,
+                            "-PatchworkSessionEnd", String(Int(FixtureServer.memberSessionEnd))]
         launch()
         openAccount()
         XCTAssertTrue(element(link).waitForExistence(timeout: 60), debugDescription)

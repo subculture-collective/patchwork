@@ -33,7 +33,9 @@ struct PatchworkApp: App {
     private static var sessions: SessionStore {
         #if DEBUG
         if let token = UserDefaults.standard.string(forKey: "PatchworkSession") {
-            return SessionInMemory(NativeSession(token: token, expiresAt: .now + 3600,
+            // The app refuses a session that the server says ends at another time.
+            let end = Date(timeIntervalSince1970: UserDefaults.standard.double(forKey: "PatchworkSessionEnd"))
+            return SessionInMemory(NativeSession(token: token, expiresAt: end,
                                                  apiBase: AppConfiguration.current.apiBaseURL.absoluteString))
         }
         #endif

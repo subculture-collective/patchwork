@@ -83,8 +83,7 @@ struct PostingView: View {
 
     private var privateFields: some View {
         Section {
-            PostTextField(title: "posting.tags", text: $composer.draft.tagsText)
-                .accessibilityIdentifier("posting.tags")
+            PostTextField(title: "posting.tags", identifier: "posting.tags", text: $composer.draft.tagsText)
             TimeField(title: "posting.start", identifier: "posting.start", value: $composer.draft.startAt, suggested: Date())
             TimeField(title: "posting.end", identifier: "posting.end", value: $composer.draft.endAt,
                       suggested: (LocalTime.date(composer.draft.startAt, in: .current) ?? Date()).addingTimeInterval(3600))
@@ -161,10 +160,10 @@ struct PostFields: View {
 
     var body: some View {
         Section {
-            PostTextField(title: draft.kind == .offer ? "posting.offerZip" : "posting.requestZip", text: $draft.postalCode)
+            PostTextField(title: draft.kind == .offer ? "posting.offerZip" : "posting.requestZip", identifier: "posting.zip",
+                          text: $draft.postalCode)
                 .keyboardType(.numbersAndPunctuation)
                 .autocorrectionDisabled()
-                .accessibilityIdentifier("posting.zip")
             if let area, area.isSmall {
                 Text("posting.smallZip").accessibilityIdentifier("posting.smallZip")
                 Toggle("posting.showCounty \(area.county) \(area.state)", isOn: $draft.countyInstead)
@@ -175,10 +174,9 @@ struct PostFields: View {
             Text(draft.kind == .offer ? "posting.offerZipHelp" : "posting.requestZipHelp")
         }
         Section {
-            PostTextField(title: "posting.fieldTitle", text: $draft.title)
-                .accessibilityIdentifier("posting.fieldTitle")
-            PostTextField(title: "posting.fieldDescription", text: $draft.details, axis: .vertical)
-                .accessibilityIdentifier("posting.fieldDescription")
+            PostTextField(title: "posting.fieldTitle", identifier: "posting.fieldTitle", text: $draft.title)
+            PostTextField(title: "posting.fieldDescription", identifier: "posting.fieldDescription", text: $draft.details,
+                          axis: .vertical)
             Picker("posting.category", selection: $draft.category) {
                 ForEach(AidCategory.allCases, id: \.self) {
                     Text(LocalizedStringKey(DiscoveryCopy.category($0.rawValue))).tag($0)
@@ -227,6 +225,8 @@ private struct AppSwitcherCover: ViewModifier {
 /// The label stays visible after something is typed, and wraps at large text sizes.
 private struct PostTextField: View {
     let title: LocalizedStringKey
+    /// Belongs to the field alone. On the whole view it would also name the label, which cannot be tapped.
+    let identifier: String
     @Binding var text: String
     var axis: Axis = .horizontal
 
@@ -235,6 +235,7 @@ private struct PostTextField: View {
             Text(title).font(.subheadline).foregroundStyle(.secondary).accessibilityHidden(true)
             TextField(title, text: $text, prompt: Text(verbatim: ""), axis: axis)
                 .lineLimit(axis == .vertical ? 4...12 : 1...1)
+                .accessibilityIdentifier(identifier)
         }
     }
 }
