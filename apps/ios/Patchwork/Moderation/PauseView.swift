@@ -153,9 +153,9 @@ private struct PauseForm: View {
                 }
             }
             Section {
-                PostTextField(title: "moderation.pauseMessage", text: Binding { message } set: { model.edit($0) },
+                PostTextField(title: "moderation.pauseMessage", identifier: "pause.message",
+                              text: Binding { message } set: { model.edit($0) },
                               axis: .vertical)
-                    .accessibilityIdentifier("pause.message")
             } footer: {
                 Text("moderation.pauseMessageHelp \(PauseModel.written(message).utf16.count) \(ModerationAPI.messageLimit)")
             }

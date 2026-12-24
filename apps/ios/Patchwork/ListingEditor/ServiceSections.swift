@@ -54,9 +54,8 @@ struct ServiceSections: View {
             model.editServices { $0.organization = value }
         }
         VStack(alignment: .leading, spacing: 4) {
-            PostTextField(title: "serviceEditor.organization", text: text)
+            PostTextField(title: "serviceEditor.organization", identifier: "serviceEditor.organization", text: text)
                 .focused(organizationFocus)
-                .accessibilityIdentifier("serviceEditor.organization")
             if let problem = model.problems.first(where: { $0.service == nil }) {
                 Text(words.message(problem.issue)).font(.footnote).foregroundStyle(.red)
             }

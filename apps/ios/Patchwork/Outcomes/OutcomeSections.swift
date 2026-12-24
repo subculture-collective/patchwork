@@ -73,8 +73,8 @@ struct OutcomeSections: View {
                 ForEach(1...5, id: \.self) { Text("outcomes.ofFive \($0)").tag(Int?.some($0)) }
             }
             .accessibilityIdentifier("outcomes.rating")
-            PostTextField(title: "outcomes.comment", text: $model.draft.comment, axis: .vertical)
-                .accessibilityIdentifier("outcomes.comment")
+            PostTextField(title: "outcomes.comment", identifier: "outcomes.comment",
+                          text: $model.draft.comment, axis: .vertical)
             Text("outcomes.commentLimit \(OutcomeModel.maxComment)").font(.footnote)
                 .foregroundStyle(.secondary)
             Toggle("outcomes.safety", isOn: $model.draft.unsafe)

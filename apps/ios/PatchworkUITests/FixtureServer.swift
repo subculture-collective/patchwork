@@ -48,12 +48,14 @@ final class FixtureServer {
 
     /// The session of a member who signed in before the test, for `signInAfresh`.
     static let memberSession = "fictional-member-session"
+    /// In whole seconds, and after the last test of a run.
+    static let memberSessionEnd = (Date().timeIntervalSince1970 + 4 * 3600).rounded()
 
     /// Has a signed-in member who has answered the policy questions, for journeys that are about something else.
     func skipConsent() {
         queue.sync {
             consented = true
-            session = (Self.memberSession, Self.inAnHour())
+            session = (Self.memberSession, Self.time(Date(timeIntervalSince1970: Self.memberSessionEnd)))
         }
     }
 
@@ -226,7 +228,7 @@ final class FixtureServer {
                 problems.append("exchange did not match its start")
                 return refusal(400, "NATIVE_HANDOFF_INVALID")
             }
-            session = (Self.random(), Self.inAnHour())
+            session = (Self.random(), Self.time(Date().addingTimeInterval(3600)))
             return (200, ["tokenType": "Bearer", "sessionToken": session!.token, "expiresAt": session!.expiresAt])
         case ("GET", "/status"):
             if bearer != nil { problems.append("the service status carried a session") }
@@ -246,7 +248,7 @@ final class FixtureServer {
         switch (request.method, request.path) {
         case ("GET", "/auth/session"), ("POST", "/auth/refresh"):
             return (200, ["session": ["did": "did:plc:fixture", "handle": "member.example.test", "expiresAt": expiresAt,
-                                      "authenticatedAt": Self.at(Date()), "role": role]])
+                                      "authenticatedAt": Self.time(Date()), "role": role]])
         case ("DELETE", "/auth/session"):
             session = nil
             return (200, ["deleted": true])
@@ -303,9 +305,7 @@ final class FixtureServer {
         (status, ["error": ["code": code, "message": "Fixture"]])
     }
 
-    private static func inAnHour() -> String { at(Date().addingTimeInterval(3600)) }
-
-    private static func at(_ date: Date) -> String {
+    private static func time(_ date: Date) -> String {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return formatter.string(from: date)

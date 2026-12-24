@@ -84,10 +84,10 @@ private struct ReportForm: View {
                 }
                 Section {
                     // Held in memory only: what is written here is private.
-                    PostTextField(title: "safety.details", text: Binding { report.details } set: {
+                    PostTextField(title: "safety.details", identifier: "safety.details",
+                                  text: Binding { report.details } set: {
                         model.edit(reason: report.reason, details: $0)
                     }, axis: .vertical)
-                        .accessibilityIdentifier("safety.details")
                 } footer: {
                     VStack(alignment: .leading) {
                         Text("safety.detailsHelp \(report.text.utf16.count) \(SafetyAPI.detailsLimit)")

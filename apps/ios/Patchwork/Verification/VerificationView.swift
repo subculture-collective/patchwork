@@ -133,8 +133,8 @@ struct VerificationView: View {
     }
 
     @ViewBuilder private var appealForm: some View {
-        PostTextField(title: "verification.appealReason", text: $model.appealReason, axis: .vertical)
-            .accessibilityIdentifier("verification.appealReason")
+        PostTextField(title: "verification.appealReason", identifier: "verification.appealReason",
+                      text: $model.appealReason, axis: .vertical)
         limit(model.appealReason, VerificationModel.textLimit)
         Button("verification.appealSubmit") { Task { await model.sendAppeal() } }
             .disabled(!model.canSendAppeal)
@@ -161,15 +161,13 @@ struct VerificationView: View {
                 scopePickers(subject: model.draft.subject, organization: $model.draft.organizationID,
                              listing: $model.draft.resourceURI, identifier: "verification")
             }
-            PostTextField(title: "verification.label", text: $model.draft.label)
-                .accessibilityIdentifier("verification.label")
+            PostTextField(title: "verification.label", identifier: "verification.label", text: $model.draft.label)
             limit(model.draft.label, VerificationModel.labelLimit)
-            PostTextField(title: "verification.issuer", text: $model.draft.issuer)
-                .accessibilityIdentifier("verification.issuer")
+            PostTextField(title: "verification.issuer", identifier: "verification.issuer", text: $model.draft.issuer)
             limit(model.draft.issuer, VerificationModel.issuerLimit)
             evidence
-            PostTextField(title: "verification.notes", text: $model.draft.notes, axis: .vertical)
-                .accessibilityIdentifier("verification.notes")
+            PostTextField(title: "verification.notes", identifier: "verification.notes",
+                          text: $model.draft.notes, axis: .vertical)
             limit(model.draft.notes, VerificationModel.textLimit)
             Button("verification.submit") { Task { await model.apply() } }
                 .disabled(!model.canApply)
@@ -244,16 +242,16 @@ struct VerificationView: View {
 
     @ViewBuilder private var addressFields: some View {
         Group {
-            PostTextField(title: "verification.street", text: $model.address.street)
-                .accessibilityIdentifier("verification.address.street")
+            PostTextField(title: "verification.street", identifier: "verification.address.street",
+                          text: $model.address.street)
             limit(model.address.street, VerificationModel.streetLimit)
-            PostTextField(title: "verification.latitude", text: $model.address.latitude)
+            PostTextField(title: "verification.latitude", identifier: "verification.address.latitude",
+                          text: $model.address.latitude)
                 .keyboardType(.numbersAndPunctuation)
-                .accessibilityIdentifier("verification.address.latitude")
             Text("verification.latitudeHelp").font(.footnote)
-            PostTextField(title: "verification.longitude", text: $model.address.longitude)
+            PostTextField(title: "verification.longitude", identifier: "verification.address.longitude",
+                          text: $model.address.longitude)
                 .keyboardType(.numbersAndPunctuation)
-                .accessibilityIdentifier("verification.address.longitude")
             Text("verification.longitudeHelp").font(.footnote)
         }
         // The keyboard does not learn or suggest what is typed here.

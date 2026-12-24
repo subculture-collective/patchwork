@@ -231,10 +231,10 @@ struct ChatScreen: View {
         VStack(alignment: .leading, spacing: 8) {
             if let readers { Text(readers).accessibilityIdentifier("chat.readers") }
             Text("chat.readable").accessibilityIdentifier("chat.readable")
-            PostTextField(title: "chat.message", text: Binding { model.draft } set: { model.draft = $0 }, axis: .vertical)
+            PostTextField(title: "chat.message", identifier: "chat.message",
+                          text: Binding { model.draft } set: { model.draft = $0 }, axis: .vertical)
                 .textFieldStyle(.roundedBorder)
                 .disabled(model.sending)
-                .accessibilityIdentifier("chat.message")
             Text("chat.characters \(model.text.utf16.count)")
                 .font(.footnote)
                 .foregroundStyle(model.text.utf16.count > ChatModel.messageLimit ? Color.red : Color.secondary)
