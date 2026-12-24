@@ -1,0 +1,66 @@
+{
+  "notAReviewer": {
+    "status": 403,
+    "code": "FORBIDDEN"
+  },
+  "applicationChanged": {
+    "status": 409,
+    "code": "VERIFICATION_APPLICATION_CHANGED"
+  },
+  "decisionConflict": {
+    "status": 409,
+    "code": "VERIFICATION_DECISION_CONFLICT"
+  },
+  "renewalConflict": {
+    "status": 409,
+    "code": "VERIFICATION_RENEWAL_CONFLICT"
+  },
+  "applicationNotFound": {
+    "status": 404,
+    "code": "VERIFICATION_APPLICATION_NOT_FOUND"
+  },
+  "invalidDecision": {
+    "status": 400,
+    "code": "INVALID_VERIFICATION_DECISION"
+  },
+  "appealNotFound": {
+    "status": 404,
+    "code": "VERIFICATION_APPEAL_NOT_FOUND"
+  },
+  "invalidAppealDecision": {
+    "status": 400,
+    "code": "INVALID_APPEAL_DECISION"
+  },
+  "addressChanged": {
+    "status": 409,
+    "code": "EXACT_ADDRESS_REQUEST_CHANGED"
+  },
+  "addressNotFound": {
+    "status": 404,
+    "code": "EXACT_ADDRESS_REQUEST_NOT_FOUND"
+  },
+  "confidential": {
+    "status": 409,
+    "code": "CONFIDENTIAL_EXACT_ADDRESS_FORBIDDEN"
+  },
+  "invalidAddressDecision": {
+    "status": 400,
+    "code": "INVALID_EXACT_ADDRESS_DECISION"
+  },
+  "fileChanged": {
+    "status": 409,
+    "code": "ATTACHMENT_CHANGED"
+  },
+  "fileNotFound": {
+    "status": 404,
+    "code": "ATTACHMENT_NOT_FOUND"
+  },
+  "fileNotClean": {
+    "status": 409,
+    "code": "ATTACHMENT_NOT_CLEAN"
+  },
+  "invalidFileReview": {
+    "status": 400,
+    "code": "INVALID_ATTACHMENT_REVIEW"
+  }
+}
