@@ -1,0 +1,28 @@
+{
+  "coveredArea": {
+    "latitude": [40.5, 43],
+    "longitude": [-89.5, -86.5]
+  },
+  "departAt": {
+    "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+    "origin": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "dateTime": "2026-11-17T21:05:00Z",
+    "arriveBy": false,
+    "mode": "transit",
+    "wheelchair": false
+  },
+  "arriveBy": {
+    "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+    "origin": {
+      "latitude": 41.88,
+      "longitude": -87.63
+    },
+    "dateTime": "2026-11-18T15:30:00Z",
+    "arriveBy": true,
+    "mode": "walk",
+    "wheelchair": true
+  }
+}
