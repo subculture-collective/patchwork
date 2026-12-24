@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "OWNERSHIP_TRANSFER_REQUIRED",
+    "message": "Transfer ownership before leaving.",
+    "requestId": "group-owner-departure"
+  }
+}

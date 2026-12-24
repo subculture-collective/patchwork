@@ -1,0 +1,22 @@
+{
+  "invalid": {
+    "status": 400,
+    "code": "INVALID_CORRECTION"
+  },
+  "listing": {
+    "status": 404,
+    "code": "RESOURCE_NOT_FOUND"
+  },
+  "receipt": {
+    "status": 404,
+    "code": "RECEIPT_NOT_FOUND"
+  },
+  "conflict": {
+    "status": 409,
+    "code": "SUBMISSION_CONFLICT"
+  },
+  "changed": {
+    "status": 409,
+    "code": "CORRECTION_CHANGED"
+  }
+}

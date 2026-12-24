@@ -1,0 +1,102 @@
+[
+  {
+    "code": "CSRF_ORIGIN_INVALID",
+    "status": 403,
+    "accountMayExist": false
+  },
+  {
+    "code": "RATE_LIMITED",
+    "status": 429,
+    "accountMayExist": false
+  },
+  {
+    "code": "UNSUPPORTED_MEDIA_TYPE",
+    "status": 415,
+    "accountMayExist": false
+  },
+  {
+    "code": "REQUEST_BODY_TOO_LARGE",
+    "status": 413,
+    "accountMayExist": false
+  },
+  {
+    "code": "MALFORMED_JSON",
+    "status": 400,
+    "accountMayExist": false
+  },
+  {
+    "code": "INVALID_REQUEST",
+    "status": 400,
+    "accountMayExist": false
+  },
+  {
+    "code": "INVALID_SIGNUP_INPUT",
+    "status": 400,
+    "accountMayExist": false
+  },
+  {
+    "code": "INVALID_POLICY_CONSENT",
+    "status": 400,
+    "accountMayExist": false
+  },
+  {
+    "code": "INVALID_HANDLE",
+    "status": 400,
+    "accountMayExist": false
+  },
+  {
+    "code": "RESERVED_HANDLE",
+    "status": 400,
+    "accountMayExist": false
+  },
+  {
+    "code": "HANDLE_ALREADY_EXISTS",
+    "status": 400,
+    "accountMayExist": false
+  },
+  {
+    "code": "INVALID_PASSWORD",
+    "status": 400,
+    "accountMayExist": false
+  },
+  {
+    "code": "INVALID_INVITE_CODE",
+    "status": 400,
+    "accountMayExist": false
+  },
+  {
+    "code": "INVALID_SIGNUP_INVITATION",
+    "status": 400,
+    "accountMayExist": false
+  },
+  {
+    "code": "SIGNUP_INVITATIONS_UNAVAILABLE",
+    "status": 503,
+    "accountMayExist": false
+  },
+  {
+    "code": "PDS_INVITE_ISSUANCE_UNAVAILABLE",
+    "status": 503,
+    "accountMayExist": false
+  },
+  {
+    "code": "PDS_RATE_LIMITED",
+    "status": 503,
+    "accountMayExist": false
+  },
+  {
+    "code": "PDS_SIGNUP_FAILED",
+    "status": 400,
+    "accountMayExist": false
+  },
+  {
+    "code": "PDS_UNAVAILABLE",
+    "status": 503,
+    "accountMayExist": true
+  },
+  {
+    "code": "INTERNAL_ERROR",
+    "status": 500,
+    "accountMayExist": true
+  }
+]

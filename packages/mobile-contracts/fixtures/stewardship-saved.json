@@ -1,0 +1,13 @@
+{
+  "stewardship": {
+    "id": "66666666-6666-4666-8666-666666666663",
+    "organizationId": "33333333-3333-4333-8333-333333333333",
+    "resourceUri": "at://did:plc:fictionalsteward/app.patchwork.directory.resource/fictional-pantry",
+    "stewardDid": "did:plc:fictionalsteward",
+    "status": "active",
+    "lastReconfirmedAt": "2026-11-20T12:00:00.000Z",
+    "reconfirmDueAt": "2027-02-18T12:00:00.000Z",
+    "createdAt": "2026-11-16T12:00:00.000Z",
+    "updatedAt": "2026-11-20T12:00:00.000Z"
+  }
+}

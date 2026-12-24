@@ -1,0 +1,53 @@
+{
+  "total": 1,
+  "page": 1,
+  "pageSize": 20,
+  "hasNextPage": false,
+  "results": [
+    {
+      "uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+      "authorDid": "did:plc:patchwork-public-catalog",
+      "cid": "fixture-cid",
+      "createdAt": "2026-11-16T12:00:00.000Z",
+      "updatedAt": "2026-11-16T12:00:00.000Z",
+      "recordOrigin": "sourced-public",
+      "name": "Fictional Community Kitchen",
+      "category": "food-bank",
+      "serviceArea": "Cook County, Illinois",
+      "status": "unverified",
+      "contact": {
+        "url": "https://resources.example.test/info",
+        "phone": "+1-202-555-0100"
+      },
+      "openHours": "Call the public number for hours.",
+      "eligibilityNotes": "Fictional listing for native tests.",
+      "operationalStatus": "unknown",
+      "reviewedServiceProfile": {
+        "version": 1,
+        "services": [
+          {
+            "id": "pantry",
+            "name": "Fictional pantry",
+            "cost": {
+              "value": "Free",
+              "evidence": {
+                "sourceUrl": "https://resources.example.test/source",
+                "sourceName": "Fictional source",
+                "confirmedAt": "2026-11-10T00:00:00.000Z",
+                "expiresAt": "2026-12-10T00:00:00.000Z",
+                "reviewStatus": "reviewed"
+              }
+            },
+            "eligibility": []
+          }
+        ]
+      }
+    }
+  ],
+  "projectionFreshness": {
+    "latestCursor": null,
+    "projectedAt": "2026-11-16T12:00:00.000Z",
+    "observedAt": null,
+    "lagSeconds": null
+  }
+}

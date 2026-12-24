@@ -167,6 +167,7 @@ import {
 import { securityHeaders } from './http/security-headers.js';
 import {
     assertCsrfProtection,
+    assertSignupOrigin,
     serializeCsrfCookie,
 } from './http/csrf.js';
 import {
@@ -1303,13 +1304,7 @@ const buildHttpServer = async (
         if (request.method === 'POST' && requestUrl.pathname === '/auth/signup') {
             void (async () => {
                 try {
-                    if (request.headers.origin !== config.API_PUBLIC_ORIGIN) {
-                        throw new PublicHttpError(
-                            403,
-                            'CSRF_ORIGIN_INVALID',
-                            'The request origin is not allowed.',
-                        );
-                    }
+                    assertSignupOrigin(request.headers, config.API_PUBLIC_ORIGIN);
                     const body = await readJsonBody(request);
                     if (typeof body !== 'object' || body === null) {
                         throw new PublicHttpError(

@@ -1,0 +1,118 @@
+{
+  "memberInvites": {
+    "status": 403,
+    "code": "GROUP_MODERATOR_REQUIRED"
+  },
+  "moderatorInvitesModerator": {
+    "status": 403,
+    "code": "GROUP_ROLE_FORBIDDEN"
+  },
+  "blockedInvitee": {
+    "status": 409,
+    "code": "GROUP_PARTICIPANTS_BLOCKED"
+  },
+  "memberRevokes": {
+    "status": 403,
+    "code": "GROUP_MODERATOR_REQUIRED"
+  },
+  "invitationGone": {
+    "status": 404,
+    "code": "GROUP_INVITATION_NOT_FOUND"
+  },
+  "memberRemoves": {
+    "status": 403,
+    "code": "GROUP_MODERATOR_REQUIRED"
+  },
+  "moderatorRemovesModerator": {
+    "status": 403,
+    "code": "GROUP_ROLE_FORBIDDEN"
+  },
+  "moderatorRemovesOwner": {
+    "status": 403,
+    "code": "GROUP_ROLE_FORBIDDEN"
+  },
+  "memberGone": {
+    "status": 404,
+    "code": "GROUP_MEMBER_NOT_FOUND"
+  },
+  "moderatorChangesRole": {
+    "status": 403,
+    "code": "GROUP_OWNER_REQUIRED"
+  },
+  "ownerRoleChanged": {
+    "status": 400,
+    "code": "INVALID_GROUP_ROLE"
+  },
+  "clientSuppliedRole": {
+    "status": 400,
+    "code": "INVALID_GROUP_ROLE"
+  },
+  "moderatorTransfers": {
+    "status": 403,
+    "code": "GROUP_OWNER_REQUIRED"
+  },
+  "ownerLeaves": {
+    "status": 409,
+    "code": "OWNERSHIP_TRANSFER_REQUIRED"
+  },
+  "removedModerator": {
+    "status": 404,
+    "code": "GROUP_NOT_FOUND"
+  },
+  "memberDecides": {
+    "status": 404,
+    "code": "GROUP_NOT_FOUND"
+  },
+  "blockedApplicant": {
+    "status": 404,
+    "code": "GROUP_NOT_FOUND"
+  },
+  "staleDecision": {
+    "status": 409,
+    "code": "GROUP_JOIN_CLOSED"
+  },
+  "memberCreatesRoom": {
+    "status": 403,
+    "code": "GROUP_MODERATOR_REQUIRED"
+  },
+  "memberClosesRoom": {
+    "status": 403,
+    "code": "GROUP_MODERATOR_REQUIRED"
+  },
+  "moderatorClosesGroup": {
+    "status": 403,
+    "code": "GROUP_OWNER_REQUIRED"
+  },
+  "removedModeratorClosesRoom": {
+    "status": 404,
+    "code": "GROUP_NOT_FOUND"
+  },
+  "roomInClosedGroup": {
+    "status": 409,
+    "code": "GROUP_CLOSED"
+  },
+  "closedGroupClosedAgain": {
+    "status": 409,
+    "code": "GROUP_CLOSED"
+  },
+  "roomAlreadyClosed": {
+    "status": 404,
+    "code": "GROUP_ROOM_NOT_FOUND"
+  },
+  "invalidGroup": {
+    "status": 400,
+    "code": "INVALID_GROUP"
+  },
+  "invalidRoom": {
+    "status": 400,
+    "code": "INVALID_GROUP_ROOM"
+  },
+  "groupLinkedToHiddenRequest": {
+    "status": 404,
+    "code": "REQUEST_NOT_VISIBLE"
+  },
+  "memberNotAuthorizedForRequest": {
+    "status": 404,
+    "code": "REQUEST_NOT_VISIBLE"
+  }
+}

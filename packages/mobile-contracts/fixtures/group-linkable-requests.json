@@ -1,0 +1,16 @@
+{
+  "requests": [
+    {
+      "uri": "at://did:plc:alice/app.patchwork.aid.post/fictional-groceries",
+      "title": "Fictional grocery run",
+      "status": "open",
+      "role": "requester"
+    },
+    {
+      "uri": "at://did:plc:bob/app.patchwork.aid.post/fictional-ride",
+      "title": null,
+      "status": "assigned",
+      "role": "helper"
+    }
+  ]
+}
