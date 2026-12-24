@@ -34,6 +34,7 @@ import org.example.patchwork.shell.listing.ListingTarget
 import org.example.patchwork.shell.organizations.OrganizationProfile
 import org.example.patchwork.shell.organizations.OrganizationProfileInfo
 import org.example.patchwork.shell.posting.PostingDraft
+import org.example.patchwork.shell.saved.SaveSearch
 import org.example.patchwork.shell.ui.ChoiceMenu
 import org.example.patchwork.shell.ui.CheckRow
 import org.example.patchwork.shell.ui.displayTime
@@ -55,7 +56,8 @@ internal fun bundledGeography(assets: AssetManager): PublicGeography {
     return PublicGeography(asset("postal-index.json"), asset("county-index.json"), asset("geography-names.json"))
 }
 
-class DiscoveryViewModel(application: Application) : AndroidViewModel(application) {
+class DiscoveryViewModel @JvmOverloads constructor(application: Application,
+    initial: DiscoveryQuery = defaultQuery(DiscoveryKind.REQUESTS)) : AndroidViewModel(application) {
     private val repository by lazy {
         PublicDiscoveryRepository(BuildConfig.API_BASE_URL, bundledGeography(application.assets),
             PublicDiscoveryCache(File(application.cacheDir, "public-discovery-v1")))
@@ -64,12 +66,14 @@ class DiscoveryViewModel(application: Application) : AndroidViewModel(applicatio
         private set
     private var generation = 0
     private var locating: Job? = null
-    init { load(defaultQuery(DiscoveryKind.REQUESTS)) }
+    init { load(initial) }
 
-    /** A ZIP or county replaces the phone's position, which is then forgotten. */
+    /** A ZIP, a county or a saved search's area replaces the phone's position, which is then forgotten. */
     fun load(query: DiscoveryQuery) {
         stopLocating()
-        val position = state.position.takeIf { query.postalCode.isEmpty() && query.countyId.isEmpty() }
+        val position = state.position.takeIf {
+            query.postalCode.isEmpty() && query.countyId.isEmpty() && query.savedCenter == null
+        }
         val ticket = ++generation
         state = DiscoveryState(query, busy = true, position = position)
         viewModelScope.launch {
@@ -88,7 +92,7 @@ class DiscoveryViewModel(application: Application) : AndroidViewModel(applicatio
         locating = viewModelScope.launch {
             try {
                 state = state.copy(position = approximatePosition(getApplication()))
-                load(query.copy(postalCode = "", countyId = "", page = 1))
+                load(query.copy(postalCode = "", countyId = "", savedCenter = null, page = 1))
             } catch (failure: LocationFailure) {
                 state = state.copy(locating = false, problem = failure.problem)
             }
@@ -97,7 +101,7 @@ class DiscoveryViewModel(application: Application) : AndroidViewModel(applicatio
     fun refused(problem: LocationProblem) { state = state.copy(problem = problem) }
     fun clearArea() {
         state = state.copy(position = null)
-        load(state.query.copy(postalCode = "", countyId = "", radiusKm = 0, page = 1))
+        load(state.query.copy(postalCode = "", countyId = "", savedCenter = null, radiusKm = 0, page = 1))
     }
     private fun stopLocating() {
         locating?.cancel()
@@ -144,7 +148,8 @@ fun NativeDiscoveryPanel(ask: (PostingDraft) -> Unit, model: DiscoveryViewModel 
         if (context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) model.locate(query)
         else { asked = query; permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
     }
-    DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource, near, model::clearArea) { ListingScreen(it, ask) }
+    DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource, near, model::clearArea,
+        { SaveSearch(model.state) }) { ListingScreen(it, ask) }
 }
 
 private fun Context.activity(): Activity? = this as? Activity ?: (this as? ContextWrapper)?.baseContext?.activity()
@@ -152,6 +157,7 @@ private fun Context.activity(): Activity? = this as? Activity ?: (this as? Conte
 @Composable
 fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select: (PublicCard) -> Unit,
     back: () -> Unit, resource: (String) -> Unit, near: (DiscoveryQuery) -> Unit = {}, clearArea: () -> Unit = {},
+    saveSearch: @Composable () -> Unit = {},
     listing: @Composable (ListingTarget) -> Unit = {}) {
     if (state.selected != null) {
         TextButton(onClick = back, modifier = Modifier.testTag("discovery.back")) { Text(stringResource(R.string.discovery_back)) }
@@ -188,11 +194,13 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
         var urgency by rememberSaveable(applied.urgency) { mutableIntStateOf(applied.urgency) }
         var age by rememberSaveable(applied.maxAgeHours) { mutableIntStateOf(applied.maxAgeHours) }
         val entered = {
+            // A saved search's area stays until the person names another one.
+            val saved = applied.savedCenter.takeIf { postal.isBlank() && county.isBlank() }
             DiscoveryQuery(applied.kind, search.trim(), postal.trim(), county.trim(), category, dataset, status = status,
                 service = service, program = program, includeLibraries = libraries,
                 // A distance with no ZIP or position to measure from would show as a filter that does nothing.
-                radiusKm = if (state.position != null || postal.isNotBlank()) radius else 0,
-                urgency = urgency, maxAgeHours = age)
+                radiusKm = if (state.position != null || saved != null || postal.isNotBlank()) radius else 0,
+                urgency = urgency, maxAgeHours = age, savedCenter = saved)
         }
         val resources = applied.kind == DiscoveryKind.RESOURCES
         OutlinedTextField(search, { search = it.take(120) }, enabled = !state.busy, singleLine = true,
@@ -216,7 +224,7 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
             if (resources) {
                 CheckRow(stringResource(R.string.discovery_include_libraries), libraries, "discovery.libraries", !state.busy) { libraries = it }
                 // A county has its own size; a ZIP or a position reaches as far as the person says.
-                if (state.position != null || applied.postalCode.isNotEmpty()) ChoiceMenu(
+                if (state.position != null || applied.savedCenter != null || applied.postalCode.isNotEmpty()) ChoiceMenu(
                     if (radius == 0) DEFAULT_DISTANCE_KM else radius, distanceChoicesKm, { distanceChoiceLabel(it) },
                     !state.busy, "discovery.radius") { radius = if (it == DEFAULT_DISTANCE_KM) 0 else it }
             }
@@ -255,6 +263,8 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
         val time = displayTime(result.value.fetchedAt.toString())
         Text(stringResource(R.string.discovery_fetched, time))
         if (result.value.projectedAt.isNotEmpty()) Text(stringResource(R.string.discovery_projected, displayTime(result.value.projectedAt)))
+        // The web app saves searches for public resources only.
+        if (state.query.kind == DiscoveryKind.RESOURCES && state.code == null) saveSearch()
         if (result.value.cards.isEmpty()) Text(stringResource(R.string.discovery_empty), Modifier.testTag("discovery.empty"))
         result.value.cards.forEach { card ->
             OutlinedCard(onClick = { select(card) }, modifier = Modifier.fillMaxWidth().testTag("discovery.card")) {

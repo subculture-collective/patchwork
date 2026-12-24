@@ -75,6 +75,7 @@ internal fun ResultDistance(kilometers: Double, state: DiscoveryState) {
     Text(when {
         state.position != null -> stringResource(R.string.discovery_distance_you, distance)
         state.query.postalCode.isNotEmpty() -> stringResource(R.string.discovery_distance_zip, distance, state.query.postalCode)
+        state.query.savedCenter != null -> stringResource(R.string.saved_distance_area, distance)
         else -> stringResource(R.string.discovery_distance_county, distance)
     }, Modifier.testTag("discovery.distance"))
 }
@@ -116,7 +117,8 @@ internal fun ActiveFilters(query: DiscoveryQuery, enabled: Boolean, load: (Disco
 /** The button for the phone's position, and what came of it. */
 @Composable
 internal fun PositionControls(state: DiscoveryState, near: () -> Unit, clearArea: () -> Unit) {
-    val located = state.position != null || state.query.postalCode.isNotEmpty() || state.query.countyId.isNotEmpty()
+    val located = state.position != null || state.query.postalCode.isNotEmpty() || state.query.countyId.isNotEmpty() ||
+        state.query.savedCenter != null
     OutlinedButton(onClick = near, enabled = !state.busy && !state.locating, modifier = Modifier.testTag("discovery.near")) {
         Text(stringResource(if (state.position == null) R.string.discovery_use_location else R.string.discovery_update_location))
     }
@@ -124,6 +126,7 @@ internal fun PositionControls(state: DiscoveryState, near: () -> Unit, clearArea
     if (state.locating) Text(stringResource(R.string.discovery_locating), status.testTag("discovery.locating"))
     state.problem?.let { Text(stringResource(problemLabels.getValue(it)), status.testTag("discovery.location.problem")) }
     if (state.position != null) Text(stringResource(R.string.discovery_near_you), status.testTag("discovery.location.active"))
+    if (state.query.savedCenter != null) Text(stringResource(R.string.saved_area_active), status.testTag("discovery.area.saved"))
     if (located) {
         // The server orders resources by distance; it ranks requests by distance and age together.
         if (state.query.kind == DiscoveryKind.RESOURCES) Text(stringResource(R.string.discovery_nearest_first))

@@ -45,6 +45,8 @@ import org.example.patchwork.shell.member.memberScreens
 import org.example.patchwork.shell.posting.PostingDraft
 import org.example.patchwork.shell.posting.postDrafts
 import org.example.patchwork.shell.posting.postingScreen
+import org.example.patchwork.shell.saved.LocalAskCommunity
+import org.example.patchwork.shell.saved.LocalSaveMember
 
 class MainActivity : AppCompatActivity() {
     private val auth: AuthViewModel by viewModels()
@@ -55,7 +57,11 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val colors = if (isSystemInDarkTheme()) darkColorScheme(primary = Color(0xffbed2b1))
                 else lightColorScheme(primary = Color(0xff45593b))
-            MaterialTheme(colorScheme = colors) { PatchworkShell() }
+            // Who may save listings and searches, wherever the button appears.
+            val member = auth.member.takeIf { auth.state.phase == AuthPhase.READY }
+            MaterialTheme(colorScheme = colors) {
+                CompositionLocalProvider(LocalSaveMember provides member) { PatchworkShell() }
+            }
         }
     }
 
@@ -92,6 +98,11 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
     val drafts = postDrafts(LocalContext.current)
     val open = screens.find { it.id == openId }.takeIf { tab == Tab.ACCOUNT && !about }
     BackHandler(enabled = about || open != null) { if (about) about = false else openId = null }
+    val ask = { draft: PostingDraft ->
+        drafts.start(draft)
+        openId = postingScreen.id
+        tab = Tab.ACCOUNT
+    }
     Scaffold(
         topBar = { TopAppBar(title = {
             Text(stringResource(if (about) R.string.shell_about else open?.title ?: if (tab == Tab.BROWSE) R.string.app_title else tab.label))
@@ -126,12 +137,8 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
                 }
             } else {
                 when (tab) {
-                    Tab.BROWSE -> discoveryContent { draft ->
-                        drafts.start(draft)
-                        openId = postingScreen.id
-                        tab = Tab.ACCOUNT
-                    }
-                    Tab.ACCOUNT -> {
+                    Tab.BROWSE -> discoveryContent(ask)
+                    Tab.ACCOUNT -> CompositionLocalProvider(LocalAskCommunity provides ask) {
                         val auth: AuthViewModel = viewModel()
                         MemberArea(auth.member, auth.state.phase == AuthPhase.READY, screens, open, { openId = it.id }) {
                             // After sign-in the composer opens by itself.

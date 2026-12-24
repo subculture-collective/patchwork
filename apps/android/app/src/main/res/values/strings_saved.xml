@@ -1,0 +1,41 @@
+<resources>
+    <!-- Saved listings, searches and daily alerts (#488). Shared sentences match the web catalog. -->
+    <string name="saved_title">Saved items</string>
+    <string name="saved_save_resource">Save resource</string>
+    <string name="saved_save_search">Save search</string>
+    <string name="saved_saved">Saved</string>
+    <string name="saved_confirmed">Saved. To return to it, open the Account tab, then Saved items.</string>
+    <string name="saved_sign_in">Sign in on the Account tab to save listings and searches. Saved items are private to your account, so saving needs one.</string>
+    <string name="saved_position_note">Saving this search keeps your approximate location, rounded to about 1 km, with your account.</string>
+    <string name="saved_filters_left_out">The status and data choices are not saved with a search.</string>
+    <string name="saved_privacy">Saved items are private to your account. Searches keep only public filters and an approximate area.</string>
+    <string name="saved_alert_help">Alerts are optional. New search matches and changes to saved resources appear in one daily notification, using your notification preferences. Turn an alert off here to stop future checks.</string>
+    <string name="saved_no_phone">This app does not send phone notifications yet.</string>
+    <string name="saved_loading">Loading saved items…</string>
+    <string name="saved_retry">Retry</string>
+    <string name="saved_empty">No saved items yet. Save a resource or search to return to it here.</string>
+    <string name="saved_resources">Saved resources</string>
+    <string name="saved_searches">Saved searches</string>
+    <string name="saved_no_resources">No saved resources.</string>
+    <string name="saved_no_searches">No saved searches.</string>
+    <string name="saved_search">Saved search</string>
+    <string name="saved_approximate_area">Approximate area</string>
+    <string name="saved_unavailable">Resource no longer listed</string>
+    <string name="saved_unknown">A saved item this version of the app cannot show</string>
+    <string name="saved_cannot_open">This version of the app cannot open this search.</string>
+    <string name="saved_open">Open</string>
+    <string name="saved_open_named">Open %1$s</string>
+    <string name="saved_alerts">Daily change alerts</string>
+    <string name="saved_remove">Remove</string>
+    <string name="saved_remove_named">Remove %1$s</string>
+    <string name="saved_back">Back to saved items</string>
+    <string name="saved_incomplete">This app could not use every filter in this saved search, so the results may differ from the website.</string>
+    <string name="saved_distance_rounded">The search distance was rounded up to a whole kilometre.</string>
+    <string name="saved_area_active">Searching the area kept with this saved search.</string>
+    <string name="saved_distance_area">About %1$s mi from the saved area</string>
+    <string name="saved_limit">Remove a saved item before adding another. You can save up to 200 items.</string>
+    <string name="saved_resource_gone">This resource is no longer available.</string>
+    <string name="saved_item_gone">This saved item is unavailable.</string>
+    <string name="saved_invalid_zip">Choose a supported five-digit ZIP code.</string>
+    <string name="saved_invalid">Choose valid public filters and an approximate location.</string>
+</resources>

@@ -57,6 +57,7 @@ val memberScreens: List<MemberScreen> = listOf(
     // Volunteer profile
     org.example.patchwork.shell.profile.volunteerProfileScreen,
     // Saved listings and searches
+    MemberScreen("saved", R.string.saved_title) { org.example.patchwork.shell.saved.SavedScreen(it) },
     // Listing corrections
     org.example.patchwork.shell.corrections.correctionsScreen,
     // Verification

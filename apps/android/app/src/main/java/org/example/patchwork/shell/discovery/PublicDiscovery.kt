@@ -14,13 +14,20 @@ enum class DiscoveryKind(val path: String, val postType: String? = null) {
     val usesArea get() = isPosts || this == RESOURCES
 }
 
+/** The point a saved search looks around, already rounded to about 1 km. */
+data class SavedCenter(val latitude: Double, val longitude: Double) {
+    override fun toString() = "SavedCenter"
+}
+
 data class DiscoveryQuery(
     val kind: DiscoveryKind = DiscoveryKind.REQUESTS,
     val search: String = "", val postalCode: String = "", val countyId: String = "",
     val category: String = "", val dataset: String = "all", val page: Int = 1, val status: String = "",
     val service: String = "", val program: String = "", val includeLibraries: Boolean = false,
     /** Zero means no choice, for these three. */
-    val radiusKm: Int = 0, val urgency: Int = 0, val maxAgeHours: Int = 0
+    val radiusKm: Int = 0, val urgency: Int = 0, val maxAgeHours: Int = 0,
+    /** The area of an opened saved search that names no ZIP or county. */
+    val savedCenter: SavedCenter? = null
 )
 
 data class PublicCard(
@@ -144,6 +151,9 @@ object PublicDiscoveryDecoder {
 
 data class PublicArea(val latitude: Double, val longitude: Double, val radiusKm: Double, val label: String)
 
+/** A county search reaches at least this far. */
+internal fun countyRadiusKm(county: PublicArea) = maxOf(25.0, county.radiusKm)
+
 /** A supported ZIP's county. [small] means the ZIP's land area alone may give away where someone is. */
 data class PostalArea(val county: String, val state: String, val small: Boolean, val countyId: String)
 
@@ -155,6 +165,8 @@ class PublicGeography(private val postal: JSONObject, private val counties: JSON
         return PostalArea(names.getString(values.getString(2)), names.getString(values.getString(3)),
             values.getDouble(4) < 1_000_000, values.getString(2))
     }
+
+    fun countyIds(): Sequence<String> = counties.keys().asSequence()
 
     fun selected(postalCode: String, countyId: String): PublicArea? {
         if (postalCode.isEmpty() && countyId.isEmpty()) return null
