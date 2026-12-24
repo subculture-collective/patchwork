@@ -193,7 +193,7 @@ test('moderators can quarantine, appeal, audit, and shut down submissions withou
     ).toBeVisible();
     await expect(
         page.getByText(
-            'All new submissions and exact-location exchange',
+            'Publishing, chat, offers, groups, new organizations, verification, uploads and exact location',
             { exact: true },
         ),
     ).toBeVisible();
@@ -212,16 +212,22 @@ test('moderators can quarantine, appeal, audit, and shut down submissions withou
 
     await page.getByRole('button', { name: 'Open appeal' }).click();
     await page.getByRole('button', { name: 'Start appeal review' }).click();
-    await page.getByRole('button', { name: 'Uphold appeal' }).click();
-    await expect(page.getByText('Action recorded: Resolve appeal as upheld.')).toBeVisible();
+    await page.getByRole('button', { name: 'Keep the decision' }).click();
+    await expect(page.getByText('Action recorded: Keep the decision.')).toBeVisible();
+    await expect(page.getByText(/^Keep the decision by /)).toBeVisible();
+    await expect(
+        page.getByRole('definition').filter({
+            hasText: 'Closed, the decision stands (upheld)',
+        }),
+    ).toBeVisible();
 
     const shutdown = page.getByRole('button', {
-        name: 'Shut down new submissions',
+        name: 'Pause for everyone',
     });
     await expect(shutdown).toBeDisabled();
     await page
         .getByRole('checkbox', {
-            name: /intend to apply this platform-wide shutdown/,
+            name: /intend to pause Patchwork for everyone/,
         })
         .check();
     await expect(shutdown).toBeEnabled();
@@ -239,6 +245,124 @@ test('moderators can quarantine, appeal, audit, and shut down submissions withou
     expect(commandBodies.length).toBeGreaterThan(0);
     expect(JSON.stringify(commandBodies)).not.toContain('actorDid');
     expect(JSON.stringify(commandBodies)).not.toContain('resident@example.org');
+});
+
+test('a decision on a case that someone else changed is not applied', async ({
+    page,
+    baseURL,
+}) => {
+    if (!baseURL) throw new Error('Playwright baseURL is required.');
+    await page.context().addCookies([{
+        name: 'patchwork_csrf',
+        value: 'moderation-csrf',
+        url: baseURL,
+    }]);
+    const changedAt = '2026-07-28T12:05:00.000Z';
+    let item = { ...baseItem };
+    let queueReads = 0;
+    const decisions: Array<Record<string, unknown>> = [];
+
+    await page.route('**/api/**', async route => {
+        const request = route.request();
+        const path = new URL(request.url()).pathname.replace(/^\/api/, '');
+        const fulfill = (body: unknown, status = 200) =>
+            route.fulfill({
+                status,
+                contentType: 'application/json',
+                body: JSON.stringify(body),
+            });
+        if (path === '/auth/session') {
+            await fulfill({
+                session: {
+                    did: moderatorDid,
+                    expiresAt: '2099-01-01T00:00:00.000Z',
+                },
+            });
+            return;
+        }
+        if (path === '/account/onboarding') {
+            await fulfill({
+                policyVersion: '2026-07-28',
+                requiredDocuments: [],
+                consentRequired: false,
+                acceptedAt: now,
+            });
+            return;
+        }
+        if (path === '/status' || path === '/maintenance') {
+            await fulfill({
+                maintenance: {
+                    active: false,
+                    reasonCodes: [],
+                    publicMessage: 'Patchwork is operating normally.',
+                    environmentOverride: false,
+                },
+            });
+            return;
+        }
+        if (path === '/moderation/queue') {
+            queueReads += 1;
+            await fulfill({ total: 1, results: [item] });
+            return;
+        }
+        if (path === '/moderation/audit') {
+            await fulfill({ total: 0, results: [] });
+            return;
+        }
+        if (path === '/moderation/policy/apply') {
+            const body = request.postDataJSON() as Record<string, unknown>;
+            decisions.push(body);
+            if (decisions.length === 1) {
+                // Another moderator delisted the case after this one opened it.
+                item = {
+                    ...item,
+                    visibility: 'delisted',
+                    queueStatus: 'resolved',
+                    updatedAt: changedAt,
+                };
+                await fulfill({
+                    error: {
+                        code: 'MODERATION_CASE_CHANGED',
+                        message: 'The case changed after you opened it. Nothing was changed.',
+                    },
+                    item,
+                }, 409);
+                return;
+            }
+            item = { ...item, visibility: 'suspended' };
+            await fulfill({ item });
+            return;
+        }
+        await fulfill(
+            { error: { code: 'NOT_FOUND', message: 'Not found.' } },
+            404,
+        );
+    });
+
+    await page.goto('/moderation');
+    await page.getByRole('button', { name: /Meal delivery high · aid-post/ }).click();
+    const reason = page.getByRole('textbox', { name: 'Required audit reason' });
+    await reason.fill('Shows a home address');
+    const mark = page.getByRole('definition').filter({ hasText: /^(None|Delisted|Suspended)$/ });
+    await expect(mark).toHaveText('None');
+    const readsBefore = queueReads;
+
+    await page.getByRole('button', { name: 'Quarantine now' }).click();
+    const conflict = page.getByRole('alert').filter({
+        hasText: 'Someone else changed this case',
+    });
+    await expect(conflict).toBeVisible();
+    await expect(mark).toHaveText('Delisted');
+    await expect(reason).toHaveValue('Shows a home address');
+    await expect(page.getByText(/Action recorded/)).toHaveCount(0);
+    expect(decisions).toHaveLength(1);
+    expect(decisions[0]?.['expectedUpdatedAt']).toBe(now);
+    expect(queueReads).toBe(readsBefore);
+
+    await page.getByRole('button', { name: 'Quarantine now' }).click();
+    await expect(page.getByText('Action recorded: Suspend visibility.')).toBeVisible();
+    await expect(conflict).toHaveCount(0);
+    expect(decisions[1]?.['expectedUpdatedAt']).toBe(changedAt);
 });
 
 test('non-moderators receive an access-denied console', async ({ page }) => {
