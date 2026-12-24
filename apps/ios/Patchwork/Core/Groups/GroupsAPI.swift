@@ -4,11 +4,15 @@ import Foundation
 struct MemberGroup: Decodable, Equatable, Identifiable {
     let id, name, description, purpose, status, actorRole: String
     var members: [GroupMember] = []
+    /// The rooms the server answered with, open and closed.
+    var rooms: [GroupRoom] = []
 
     // These repeat what the server allows for the role it gave, to decide which buttons are drawn. A role this
     // app does not know allows nothing, and the server checks every change again.
     var canLeave: Bool { status == "active" && (actorRole == "member" || actorRole == "moderator") }
     var canModerate: Bool { status == "active" && (actorRole == "owner" || actorRole == "moderator") }
+    /// Closing the group is the owner's alone.
+    var canClose: Bool { status == "active" && actorRole == "owner" }
 
     var invitableRoles: [String] {
         guard canModerate else { return [] }
@@ -23,6 +27,50 @@ struct MemberGroup: Decodable, Equatable, Identifiable {
     func canManage(_ person: GroupMember) -> Bool {
         status == "active" && actorRole == "owner" && (person.role == "member" || person.role == "moderator")
     }
+}
+
+struct GroupRoom: Decodable, Equatable, Identifiable {
+    let id, name, status: String
+    /// The request the room is about, if any.
+    let linkedRequestUri: String?
+}
+
+/// A request the server says this person may link to a group or room.
+struct LinkableRequest: Decodable, Equatable, Identifiable {
+    let uri: String
+    let title: String?
+    let role: String
+    var id: String { uri }
+}
+
+enum LinkableRequests: Equatable {
+    case loading, failed
+    case listed([LinkableRequest])
+
+    /// Whether this link can be chosen. No link always can.
+    func offers(_ uri: String) -> Bool {
+        if case .listed(let requests) = self, requests.contains(where: { $0.uri == uri }) { return true }
+        return uri.isEmpty
+    }
+}
+
+/// What is being written for a new group. The limits are the server's.
+struct GroupForm: Equatable {
+    var name = "" { didSet { name = name.limited(to: 80) } }
+    var description = "" { didSet { description = description.limited(to: 1000) } }
+    var purpose = "" { didSet { purpose = purpose.limited(to: 300) } }
+    var visibility = "private"
+    /// Empty, or the URI of one of the listed requests.
+    var link = ""
+
+    var complete: Bool { !name.webTrimmed.isEmpty && !purpose.webTrimmed.isEmpty }
+}
+
+struct RoomForm: Equatable {
+    var name = "" { didSet { name = name.limited(to: 80) } }
+    var link = ""
+
+    var complete: Bool { !name.webTrimmed.isEmpty }
 }
 
 struct GroupMember: Decodable, Equatable, Identifiable {
@@ -121,7 +169,48 @@ struct GroupsAPI {
         return answer.invitation.token
     }
 
+    /// The list for a link picker. A failed refresh keeps the last one.
+    func linkable(after last: LinkableRequests) async -> LinkableRequests {
+        struct Answer: Decodable { let requests: [LinkableRequest] }
+        do {
+            let answer: Answer = try await api.get("/groups/linkable-requests")
+            return .listed(answer.requests)
+        } catch {
+            if case .listed = last { return last }
+            return .failed
+        }
+    }
+
     // The screen reads the server again after a change, so the answers to these are not used.
+
+    func create(_ form: GroupForm, key: String) async throws {
+        struct Body: Encodable {
+            let name, description, purpose, visibility: String
+            let linkedRequestUri: String?
+        }
+        try await change("/groups", Body(name: form.name.webTrimmed, description: form.description.webTrimmed,
+            purpose: form.purpose.webTrimmed, visibility: form.visibility,
+            linkedRequestUri: form.link.isEmpty ? nil : form.link), key)
+    }
+
+    func createRoom(groupID: String, _ form: RoomForm, key: String) async throws {
+        struct Body: Encodable {
+            let groupId, name: String
+            let linkedRequestUri: String?
+        }
+        try await change("/groups/rooms", Body(groupId: groupID, name: form.name.webTrimmed,
+            linkedRequestUri: form.link.isEmpty ? nil : form.link), key)
+    }
+
+    func closeRoom(groupID: String, roomID: String, key: String) async throws {
+        struct Body: Encodable { let groupId, roomId: String }
+        try await change("/groups/room-closures", Body(groupId: groupID, roomId: roomID), key)
+    }
+
+    func close(groupID: String, key: String) async throws {
+        struct Body: Encodable { let groupId: String }
+        try await change("/groups/closures", Body(groupId: groupID), key)
+    }
 
     func revoke(_ invitation: SentInvitation, key: String) async throws {
         struct Body: Encodable { let groupId, invitationId: String }

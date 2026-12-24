@@ -2,8 +2,14 @@ import SwiftUI
 
 /// The signed-in person's groups, invitations and join requests, and the group behind a shared link.
 struct GroupsView: View {
+    /// A change that is asked about first.
+    private enum Ask {
+        case leave(MemberGroup)
+        case close(MemberGroup)
+    }
+
     @State private var model: GroupsModel
-    @State private var leaving: MemberGroup?
+    @State private var asking: Ask?
     @Environment(\.locale) private var locale
     private let member: Member
 
@@ -21,6 +27,7 @@ struct GroupsView: View {
                     .accessibilityIdentifier("groups.refresh")
             }
             groupsSection
+            newGroupSection
             invitationsSection
             applicationsSection
             linkSection
@@ -34,23 +41,41 @@ struct GroupsView: View {
             }
         }
         .task { await model.reload() }
-        .alert(Text("groups.leaveTitle"), isPresented: confirmingLeave, presenting: leaving) { group in
-            Button("groups.leave", role: .destructive) { Task { await model.leave(group) } }
-            Button("groups.stay", role: .cancel) {}
-        } message: { _ in
-            Text("groups.leaveWarning")
+        .alert(question, isPresented: confirming, presenting: asking) { ask in
+            switch ask {
+            case .leave(let group):
+                Button("groups.leave", role: .destructive) { Task { await model.leave(group) } }
+                Button("groups.stay", role: .cancel) {}
+            case .close(let group):
+                Button("groups.close", role: .destructive) { Task { await model.close(group) } }
+                Button("groups.cancel", role: .cancel) {}
+            }
+        } message: { ask in
+            switch ask {
+            case .leave: Text("groups.leaveWarning")
+            case .close: Text("groups.closeWarning")
+            }
         }
     }
 
-    private var confirmingLeave: Binding<Bool> {
-        Binding { leaving != nil } set: { shown in
-            if !shown { leaving = nil }
+    private var confirming: Binding<Bool> {
+        Binding { asking != nil } set: { shown in
+            if !shown { asking = nil }
+        }
+    }
+
+    private var question: Text {
+        switch asking {
+        case .leave?: Text("groups.leaveTitle")
+        case .close(let group)?: Text("groups.closeTitle \(group.name)")
+        case nil: Text(verbatim: "")
         }
     }
 
     private var groupsSection: some View {
         Section("groups.mine") {
             notice(.groups)
+            notice(.closeGroup)
             if let groups = model.data?.groups {
                 if groups.isEmpty { Text("groups.none").accessibilityIdentifier("groups.none") }
                 ForEach(groups) { group in
@@ -58,13 +83,18 @@ struct GroupsView: View {
                         if !group.description.isEmpty { Text(group.description) }
                         Text(group.purpose)
                         if group.status == "active" {
-                            NavigationLink("groups.members") { GroupAdminView(member: member, group: group) }
+                            NavigationLink("groups.roomsAndMembers") { GroupAdminView(member: member, group: group) }
                                 .accessibilityIdentifier("groups.members.\(group.id)")
                         }
                         if group.actorRole == "owner" { Text("groups.ownerCannotLeave") }
                         if group.canLeave {
-                            Button("groups.leave", role: .destructive) { leaving = group }
+                            Button("groups.leave", role: .destructive) { asking = .leave(group) }
                                 .disabled(model.busy)
+                        }
+                        if group.canClose {
+                            Button("groups.close", role: .destructive) { asking = .close(group) }
+                                .disabled(model.busy)
+                                .accessibilityIdentifier("groups.close.\(group.id)")
                         }
                     } label: {
                         VStack(alignment: .leading) {
@@ -77,6 +107,52 @@ struct GroupsView: View {
                 }
             }
         }
+    }
+
+    private var newGroupSection: some View {
+        Section {
+            if let form = model.newGroup {
+                Text("groups.trust")
+                TextField("groups.name", text: field(\.name))
+                    .disabled(model.busy)
+                    .accessibilityIdentifier("groups.name")
+                Text("groups.nameLimit").font(.footnote)
+                TextField("groups.description", text: field(\.description), axis: .vertical)
+                    .lineLimit(2...)
+                    .disabled(model.busy)
+                    .accessibilityIdentifier("groups.description")
+                Text("groups.descriptionLimit").font(.footnote)
+                TextField("groups.purpose", text: field(\.purpose), axis: .vertical)
+                    .lineLimit(2...)
+                    .disabled(model.busy)
+                    .accessibilityIdentifier("groups.purpose")
+                Text("groups.purposeLimit").font(.footnote)
+                Picker("groups.visibility", selection: field(\.visibility)) {
+                    Text("groups.visibilityPrivate").tag("private")
+                    Text("groups.visibilityPublic").tag("public")
+                }
+                .disabled(model.busy)
+                .accessibilityIdentifier("groups.visibility")
+                LinkedRequestPicker(requests: model.linkable, link: field(\.link),
+                                    retry: { await model.loadLinkable() })
+                    .disabled(model.busy)
+                Button("groups.create") { Task { await model.createGroup() } }
+                    .disabled(model.busy || !form.complete)
+                    .accessibilityIdentifier("groups.create")
+                Button("groups.cancel") { model.newGroup = nil }
+                    .disabled(model.busy)
+                    .accessibilityIdentifier("groups.new.cancel")
+            } else {
+                Button("groups.create") { Task { await model.startGroup() } }
+                    .disabled(model.busy)
+                    .accessibilityIdentifier("groups.new")
+            }
+            notice(.newGroup)
+        }
+    }
+
+    private func field(_ path: WritableKeyPath<GroupForm, String>) -> Binding<String> {
+        Binding { model.newGroup?[keyPath: path] ?? "" } set: { model.newGroup?[keyPath: path] = $0 }
     }
 
     private var invitationsSection: some View {

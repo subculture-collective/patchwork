@@ -2,7 +2,10 @@ import Foundation
 import Observation
 
 /// Where on the screen the outcome of a request belongs.
-enum GroupsArea { case load, groups, invitation, applications, link, requests, members, invite, sent }
+enum GroupsArea {
+    case load, groups, newGroup, closeGroup, invitation, applications, link, requests, members, invite, sent,
+         newRoom, closeRoom
+}
 
 struct GroupsNotice: Equatable {
     let area: GroupsArea
@@ -11,8 +14,8 @@ struct GroupsNotice: Equatable {
 
     /// The catalog key that says what happened.
     var message: String {
-        guard let code else { return "groups.updated" }
-        if let sentence = administration(code) { return sentence }
+        guard let code else { return area == .newGroup ? "groups.created" : "groups.updated" }
+        if let sentence = administration(code) ?? lifecycle(code) { return sentence }
         return switch code {
         // One sentence for private, missing, closed and blocked groups, so that they cannot be told apart.
         // A list fails as a whole, so it must not say that "this group" is the problem.
@@ -31,6 +34,22 @@ struct GroupsNotice: Equatable {
         case "MAINTENANCE_MODE_ACTIVE": "member.maintenance"
         case "SESSION_EXPIRED": "auth.expired"
         default: "member.failed"
+        }
+    }
+
+    /// The refusals of creating and closing groups and rooms. Nil leaves the sentence to the rest.
+    private func lifecycle(_ code: String) -> String? {
+        // A change may have been made although no answer arrived.
+        let unanswered = ["OFFLINE", "REQUEST_FAILED", "INVALID_RESPONSE"].contains(code)
+        if unanswered && (area == .closeRoom || area == .closeGroup) { return "groups.closeUnconfirmed" }
+        return switch (code, area) {
+        case ("INVALID_GROUP", .newGroup): "groups.invalid"
+        case ("INVALID_GROUP_ROOM", .newRoom): "groups.roomInvalid"
+        // Only a linked request can get either one while creating.
+        case ("REQUEST_NOT_VISIBLE", .newGroup), ("GROUP_PARTICIPANTS_BLOCKED", .newGroup): "groups.linkRefused"
+        case ("REQUEST_NOT_VISIBLE", .newRoom), ("GROUP_PARTICIPANTS_BLOCKED", .newRoom): "groups.roomLinkRefused"
+        case ("GROUP_ROOM_NOT_FOUND", .closeRoom): "groups.roomGone"
+        default: nil
         }
     }
 
@@ -76,6 +95,9 @@ final class GroupsModel {
     private(set) var introduction = ""
     /// An invitation token works like a password.
     var token = ""
+    /// The group being written, or nil when none is.
+    var newGroup: GroupForm?
+    private(set) var linkable = LinkableRequests.loading
     private var handles: [String: String] = [:]
     /// One key for each change until one succeeds. The change is in the name, so editing it makes a new key.
     @ObservationIgnored private var keys: [String: String] = [:]
@@ -152,6 +174,31 @@ final class GroupsModel {
 
     func leave(_ group: MemberGroup) async {
         await change(.groups, "leave:\(group.id)") { try await api.leave(groupID: group.id, key: $0) }
+    }
+
+    func startGroup() async {
+        newGroup = GroupForm()
+        await loadLinkable()
+    }
+
+    func loadLinkable() async {
+        if linkable == .failed { linkable = .loading }
+        linkable = await api.linkable(after: linkable)
+        // A request that can no longer be linked is not left chosen.
+        if let link = newGroup?.link, !linkable.offers(link) { newGroup?.link = "" }
+    }
+
+    func createGroup() async {
+        guard let form = newGroup, form.complete else { return }
+        let name = "create:\([form.name, form.description, form.purpose, form.visibility, form.link])"
+        await change(.newGroup, name, applied: { newGroup = nil }) { try await api.create(form, key: $0) }
+        // What can be linked is no longer what was listed.
+        if notice?.message == "groups.linkRefused" { await loadLinkable() }
+    }
+
+    func close(_ group: MemberGroup) async {
+        guard data?.groups.contains(where: { $0.id == group.id && $0.canClose }) == true else { return }
+        await change(.closeGroup, "close:\(group.id)") { try await api.close(groupID: group.id, key: $0) }
     }
 
     /// One thing runs at a time.

@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// One group's people, and what waits for an owner or moderator to decide.
+/// One group's rooms and people, and what waits for an owner or moderator to decide.
 struct GroupAdministration: Equatable {
     let group: MemberGroup
     /// Other people's requests to join. What they wrote is private.
@@ -15,7 +15,7 @@ struct IssuedInvitation: Equatable {
     let token: String
 }
 
-/// What one group's member screen shows one signed-in person. It holds private text and a token, so it lives
+/// What one group's screen shows one signed-in person. It holds private text and a token, so it lives
 /// only as long as that screen, and nothing in it is saved.
 @MainActor @Observable
 final class GroupAdminModel {
@@ -31,6 +31,9 @@ final class GroupAdminModel {
     private(set) var issued: IssuedInvitation?
     /// The role to invite with.
     var role = "member"
+    /// The room being written, or nil when none is.
+    var newRoom: RoomForm?
+    private(set) var linkable = LinkableRequests.loading
     private var handles: [String: String] = [:]
     /// One key for each change until one succeeds. The change is in the name, so editing it makes a new key.
     @ObservationIgnored private var keys: [String: String] = [:]
@@ -138,6 +141,36 @@ final class GroupAdminModel {
         }
     }
 
+    func startRoom() async {
+        newRoom = RoomForm()
+        await loadLinkable()
+    }
+
+    func loadLinkable() async {
+        if linkable == .failed { linkable = .loading }
+        linkable = await api.linkable(after: linkable)
+        // A request that can no longer be linked is not left chosen.
+        if let link = newRoom?.link, !linkable.offers(link) { newRoom?.link = "" }
+    }
+
+    func createRoom() async {
+        guard let group = data?.group, group.canModerate, let form = newRoom, form.complete else { return }
+        let name = "room:\(group.id):\([form.name, form.link])"
+        await change(.newRoom, name, applied: { newRoom = nil }) {
+            try await api.createRoom(groupID: group.id, form, key: $0)
+        }
+        // What can be linked is no longer what was listed.
+        if notice?.message == "groups.roomLinkRefused" { await loadLinkable() }
+    }
+
+    func closeRoom(_ room: GroupRoom) async {
+        guard let group = data?.group, group.canModerate,
+              group.rooms.contains(where: { $0.id == room.id && $0.status == "active" }) else { return }
+        await change(.closeRoom, "closeRoom:\(group.id):\(room.id)") {
+            try await api.closeRoom(groupID: group.id, roomID: room.id, key: $0)
+        }
+    }
+
     /// One thing runs at a time.
     private func begin() -> Bool {
         guard !busy else { return false }
@@ -184,6 +217,7 @@ final class GroupAdminModel {
             let requests = group.canModerate ? try await api.requests(toDecideIn: groupID) : []
             let sent = group.canModerate ? mine.outgoingInvitations.filter { $0.groupId == groupID } : []
             data = GroupAdministration(group: group, requests: requests, sent: sent)
+            if !group.canModerate { newRoom = nil }
             // Names are a convenience: without them the lists still work.
             let people = group.members.map(\.did) + sent.map(\.inviteeDid) + requests.map(\.requesterDid)
             if let named = try? await api.handles(people) { handles.merge(named) { $1 } }
@@ -201,6 +235,7 @@ final class GroupAdminModel {
     /// An issued token stays unless the group is gone: it cannot be asked for again.
     private func close() {
         data = nil
+        newRoom = nil
         edit(invitee: "")
     }
 }
