@@ -55,7 +55,7 @@ class PostsJourneyTest {
 
     private var state by mutableStateOf(MyPostsState())
     private fun show() = compose.setContent {
-        MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) { MyPostsPanel(state, actions) } }
+        MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) { MyPostsPanel(state, actions) { done += "review $it" } } }
     }
     private fun tag(name: String) = compose.onNodeWithTag("posts.$name")
     private fun press(name: String) = tag(name).performScrollTo().performClick()
@@ -83,6 +83,9 @@ class PostsJourneyTest {
     @Test fun editCloseAndDeleteEachTakeTheirOwnPress() {
         state = opened
         show()
+        press("review")
+        assertEquals(listOf("review ${row.uri}"), done)
+        done.clear()
         press("edit")
         press("close")
         press("delete")

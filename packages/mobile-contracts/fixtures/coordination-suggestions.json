@@ -1,0 +1,46 @@
+{
+  "requestUri": "at://did:plc:fictionalowner/app.patchwork.aid.post/groceries",
+  "generatedAt": "2026-12-01T12:00:00.000Z",
+  "policy": {
+    "opaqueReputationScoreUsed": false,
+    "automaticAssignment": false,
+    "deterministicTieBreak": "stable-candidate-identifier"
+  },
+  "candidates": [
+    {
+      "candidateRef": "volunteer-e2ae9b013e8d6d05af29",
+      "kind": "volunteer",
+      "label": "Volunteer candidate 1",
+      "score": 0.884728,
+      "approximateDistanceKm": 1.3861119601427168,
+      "availability": "within-24h",
+      "verification": "not-active",
+      "explanations": [
+        "Supports food.",
+        "Availability is within-24h.",
+        "Approximate distance is 1.4 km.",
+        "Matches requested languages: es.",
+        "Matches accessibility needs: wheelchair-accessible.",
+        "Volunteer verification is not active."
+      ],
+      "assignment": "manual-only",
+      "rank": 1
+    },
+    {
+      "candidateRef": "at://did:plc:fictionalpantry/app.patchwork.directory.resource/pantry",
+      "kind": "resource",
+      "label": "Fictional Pantry",
+      "score": 0.8,
+      "approximateDistanceKm": null,
+      "availability": "open",
+      "verification": "active",
+      "explanations": [
+        "Resource category matches food.",
+        "Approximate distance is unavailable.",
+        "Resource verification and stewardship are active."
+      ],
+      "assignment": "manual-only",
+      "rank": 2
+    }
+  ]
+}
