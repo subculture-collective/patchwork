@@ -59,7 +59,7 @@ internal fun datasetLabel(dataset: String) = stringResource(when (dataset) {
 
 /** Kilometres in, miles out: the web app shows miles in every language. */
 @Composable
-private fun miles(kilometers: Double): String {
+internal fun miles(kilometers: Double): String {
     val value = kilometers / 1.609344
     return NumberFormat.getNumberInstance(LocalConfiguration.current.locales[0])
         .apply { maximumFractionDigits = if (value >= 10) 0 else 1 }.format(value)

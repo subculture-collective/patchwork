@@ -38,9 +38,12 @@ import org.example.patchwork.shell.discovery.NativeDiscoveryPanel
 import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthViewModel
 import org.example.patchwork.shell.auth.NativeAuthPanel
+import org.example.patchwork.shell.member.LocalMemberLinks
 import org.example.patchwork.shell.member.MemberArea
+import org.example.patchwork.shell.member.MemberLinks
 import org.example.patchwork.shell.member.MemberScreen
 import org.example.patchwork.shell.member.memberScreens
+import org.example.patchwork.shell.offers.offersScreen
 import org.example.patchwork.shell.posting.PostingDraft
 import org.example.patchwork.shell.posting.postDrafts
 import org.example.patchwork.shell.posting.postingScreen
@@ -88,7 +91,23 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
     var tab by rememberSaveable { mutableStateOf(Tab.BROWSE) }
     var about by rememberSaveable { mutableStateOf(false) }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
+    // A post someone chose to answer. It is kept while they sign in.
+    var answerTo by rememberSaveable { mutableStateOf<String?>(null) }
     val drafts = postDrafts(LocalContext.current)
+    val ask = { draft: PostingDraft ->
+        drafts.start(draft)
+        openId = postingScreen.id
+        tab = Tab.ACCOUNT
+    }
+    val openScreen = { screen: MemberScreen ->
+        answerTo = null
+        openId = screen.id
+    }
+    val links = MemberLinks(answerTo, { answerTo = null }, { uri ->
+        answerTo = uri
+        openId = offersScreen.id
+        tab = Tab.ACCOUNT
+    }, openScreen, ask)
     val open = screens.find { it.id == openId }.takeIf { tab == Tab.ACCOUNT && !about }
     BackHandler(enabled = about || open != null) { if (about) about = false else openId = null }
     Scaffold(
@@ -124,24 +143,23 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
                     Text(stringResource(R.string.shell_back))
                 }
             } else {
-                when (tab) {
-                    Tab.BROWSE -> discoveryContent { draft ->
-                        drafts.start(draft)
-                        openId = postingScreen.id
-                        tab = Tab.ACCOUNT
-                    }
+                CompositionLocalProvider(LocalMemberLinks provides links) { when (tab) {
+                    Tab.BROWSE -> discoveryContent(ask)
                     Tab.ACCOUNT -> {
                         val auth: AuthViewModel = viewModel()
-                        MemberArea(auth.member, auth.state.phase == AuthPhase.READY, screens, open, { openId = it.id }) {
+                        MemberArea(auth.member, auth.state.phase == AuthPhase.READY, screens, open, openScreen) {
                             // After sign-in the composer opens by itself.
                             if (open?.id == postingScreen.id && auth.state.phase == AuthPhase.SIGNED_OUT) {
                                 Text(stringResource(R.string.posting_sign_in), Modifier.testTag("posting.signIn"))
+                            }
+                            if (open?.id == offersScreen.id && answerTo != null && auth.state.phase == AuthPhase.SIGNED_OUT) {
+                                Text(stringResource(R.string.offers_sign_in), Modifier.testTag("offers.signIn"))
                             }
                             NativeAuthPanel(auth)
                         }
                     }
                     Tab.SETTINGS -> LanguagePicker()
-                }
+                } }
                 if (open == null) Button(onClick = { about = true }, modifier = Modifier.testTag("shell.about")) {
                     Text(stringResource(R.string.shell_about))
                 }

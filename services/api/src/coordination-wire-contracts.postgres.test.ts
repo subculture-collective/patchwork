@@ -1,0 +1,241 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
+import { createServer, type Server } from 'node:http';
+import { Pool } from 'pg';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { CoordinationService } from './coordination-service.js';
+import { authenticateOptionalRequest, authenticateRequest } from './http/authenticated-request.js';
+import { createCoordinationHandler } from './http/coordination-handler.js';
+import { createDiscoveryHandler } from './http/discovery-handler.js';
+import { createIdempotentMutation } from './http/idempotent-mutation.js';
+import { PostgresIdempotencyExecutor } from './http/idempotency-store.js';
+import { PostgresProjectionQueryService } from './query-service.js';
+
+const fixtureUrl = (name: string) => new URL(`../../../packages/mobile-contracts/fixtures/${name}.json`, import.meta.url);
+const fixture = (name: string) => JSON.parse(readFileSync(fixtureUrl(name), 'utf8'));
+const hash = (value: string) => createHash('sha256').update(value).digest('hex');
+const did = (name: string) => `did:plc:fictional${name}`;
+const request = `at://${did('owner')}/app.patchwork.aid.post/groceries`;
+const offered = `at://${did('owner')}/app.patchwork.aid.post/blankets`;
+const resource = `at://${did('pantry')}/app.patchwork.directory.resource/pantry`;
+const time = '2026-12-01T12:00:00.000Z';
+
+/** Fixed times and IDs, so a response can be compared with a fixture. An ID keeps its number within a body. */
+const scrub = (body: unknown): unknown => {
+    const ids: string[] = [];
+    return JSON.parse(JSON.stringify(body), (key, value) => {
+        if (key === 'expiresAt') return '2026-12-08T12:00:00.000Z';
+        if (/At$/.test(key) && typeof value === 'string') return time;
+        if (typeof value !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value)) return value;
+        if (!ids.includes(value)) ids.push(value);
+        return `00000000-0000-4000-8000-${String(ids.indexOf(value) + 1).padStart(12, '0')}`;
+    });
+};
+const matches = (name: string, body: unknown) => {
+    expect(scrub(body), name).toEqual(fixture(name));
+};
+
+describe('native offer and pickup HTTP contracts', () => {
+    const pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL, max: 5 });
+    // Each token names the fictional account it signs in.
+    const session = { resolveSession: async (token: string) => ({ did: did(token) }), resolveRole: async () => 'user' as const };
+    const coordination = createCoordinationHandler({ service: new CoordinationService(pool),
+        authenticate: incoming => authenticateRequest(incoming, session),
+        executeIdempotent: createIdempotentMutation(new PostgresIdempotencyExecutor(pool)) });
+    const discovery = createDiscoveryHandler({ service: new PostgresProjectionQueryService(pool),
+        authenticateOptional: incoming => authenticateOptionalRequest(incoming, session) });
+    let server: Server;
+    let origin: string;
+
+    const call = async (actor: string, path: string, body?: unknown, key: string = randomUUID()) => {
+        const response = await fetch(origin + path, { method: body ? 'POST' : 'GET', headers: { authorization: `Bearer ${actor}`,
+            'content-type': 'application/json', 'idempotency-key': key }, ...(body ? { body: JSON.stringify(body) } : {}) });
+        return { status: response.status, body: await response.json() as Record<string, any> };
+    };
+    const refused = async (name: string, result: ReturnType<typeof call>) => {
+        const { status, body } = await result;
+        expect({ status, code: body.error?.code }, name).toEqual(fixture('coordination-refusals')[name]);
+    };
+    const respond = (actor: string, requestUri = request, key?: string) => call(actor, '/coordination/offers',
+        { requestUri, note: 'I can bring groceries on Tuesday.' }, key);
+    const respondId = async (actor: string, requestUri = request) => (await respond(actor, requestUri)).body.offer.id as string;
+    const decide = (actor: string, offerId: string, decision: string, key?: string) =>
+        call(actor, '/coordination/offer-decisions', { offerId, decision }, key);
+    const capacity = (helperCapacity: number, actor = 'owner', requestUri = request) =>
+        call(actor, '/coordination/pickups', { action: 'set-capacity', requestUri, helperCapacity });
+    const close = () => call('owner', '/coordination/pickups', { action: 'close', requestUri: request });
+    const suggest = (actor = 'owner', requestUri = request) => call(actor, '/coordination/matches',
+        { requestUri, requiredLanguages: ['es'], accessibilityNeeds: ['wheelchair-accessible'] });
+    const post = (actor: string) => call(actor, `/query/aid-post?uri=${encodeURIComponent(request)}`);
+
+    beforeAll(async () => {
+        server = createServer((incoming, response) => {
+            const url = new URL(incoming.url!, 'http://localhost');
+            if (!coordination(incoming, response, url) && !discovery(incoming, response, url)) response.writeHead(404).end();
+        });
+        server.listen(0, '127.0.0.1'); await once(server, 'listening');
+        const address = server.address(); if (!address || typeof address === 'string') throw new Error('address');
+        origin = `http://127.0.0.1:${address.port}`;
+    });
+    const clear = () => pool.query(`TRUNCATE activity_inbox_items, coordination_offer_events, coordination_connections,
+        coordination_offers, verification_applications, organization_resource_stewardships, organizations,
+        volunteer_private_profiles, indexer_volunteer_profile_projections, indexer_aid_post_projections,
+        indexer_directory_resource_projections, request_assignment_events, request_transition_events, request_workflows,
+        user_blocks, account_deactivations, moderation_queue_items, http_idempotency_commands RESTART IDENTITY CASCADE`);
+    beforeEach(async () => {
+        await clear();
+        for (const [uri, type, title] of [[request, 'request', 'Groceries needed'], [offered, 'offer', 'Warm blankets to share']]) {
+            await pool.query(`INSERT INTO request_workflows (post_uri, requester_did, current_status, create_command_id, created_at,
+                updated_at, post_type) VALUES ($1, $2, 'open', $1, $3, $3, $4)`, [uri, did('owner'), time, type]);
+            await pool.query(`INSERT INTO indexer_aid_post_projections (uri, collection, cid, revision, author_did_hash, title,
+                description, category, urgency, status, searchable_text, latitude, longitude, precision_km, record_created_at,
+                record_updated_at, source_cursor, source_event_id, projected_at, post_type)
+                VALUES ($1, 'app.patchwork.aid.post', 'fictional-cid', 'rev-1', $2, $3, 'Fictional text for native contract tests.',
+                'food', 'high', 'open', 'fictional', 41.9, -87.65, 2, $4, $4, 1, $1, $4, $5)`,
+            [uri, hash(did('owner')), title, time, type]);
+        }
+        for (const name of ['helper', 'second', 'third']) {
+            await pool.query(`INSERT INTO indexer_volunteer_profile_projections (uri, collection, cid, revision, author_did_hash,
+                display_name, capabilities, availability, contact_preference, skills, languages, service_area_label,
+                no_permanent_address, latitude, longitude, precision_km, searchable_text, record_created_at, record_updated_at,
+                source_cursor, source_event_id, projected_at) VALUES ($1, 'app.patchwork.volunteer.profile', 'fictional-cid', 'rev-1',
+                $2, 'Private name', '["food-delivery"]', 'within-24h', 'chat-only', '["wheelchair-accessible"]', $4, 'North side',
+                FALSE, 41.91, -87.66, 2, 'fictional', $3, $3, 1, $1, $3)`,
+            [`at://${did(name)}/app.patchwork.volunteer.profile/main`, hash(did(name)), time,
+                JSON.stringify(name === 'helper' ? ['en', 'es'] : ['en'])]);
+        }
+        await pool.query(`INSERT INTO volunteer_private_profiles (did, availability_windows, matching_preferences, created_at, updated_at)
+            VALUES ($1, '[]', '{"preferredCategories":["food"],"maxDistanceKm":25}', $2, $2)`, [did('helper'), time]);
+    });
+    afterAll(async () => {
+        await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+        await clear();
+        await pool.end();
+    });
+
+    it('answers a post once, even when the first answer was lost', async () => {
+        const detail = await post('helper');
+        expect(detail.status).toBe(200);
+        matches('coordination-post', detail.body);
+        const key = randomUUID();
+        const sent = await respond('helper', request, key);
+        expect(sent.status).toBe(201);
+        matches('coordination-offer-sent', sent.body);
+        expect(await respond('helper', request, key)).toEqual(sent);
+        await refused('alreadyAnswered', respond('helper'));
+        matches('coordination-responder', (await call('helper', '/coordination/mine')).body);
+        const withdrawn = await decide('helper', sent.body.offer.id, 'cancel');
+        expect(withdrawn).toMatchObject({ status: 200, body: { offer: { status: 'cancelled' }, connection: null } });
+        // The owner still had it on screen.
+        await refused('noLongerWaiting', decide('owner', sent.body.offer.id, 'accept'));
+    });
+
+    it('says why someone may not answer', async () => {
+        await refused('ownRequest', respond('owner'));
+        await refused('ownOffer', respond('owner', offered));
+        await refused('noVolunteerProfile', respond('neighbor'));
+        // Asking for something offered needs no profile.
+        expect((await respond('neighbor', offered)).status).toBe(201);
+        await refused('missingPost', respond('helper', request + '-missing'));
+        await pool.query(`INSERT INTO moderation_queue_items (subject_uri, queue_id, subject_type, latest_reason, visibility)
+            VALUES ($1, $1, 'aid-post', 'fictional', 'suspended')`, [request]);
+        await refused('underReview', respond('helper'));
+        await pool.query('DELETE FROM moderation_queue_items');
+        await pool.query(`INSERT INTO account_deactivations (did_hash, command_id, result, requested_at, retention_until)
+            VALUES ($1, 'fictional', '{}', NOW(), NOW() + INTERVAL '30 days')`, [hash(did('owner'))]);
+        await refused('otherDeactivated', respond('helper'));
+        await pool.query('DELETE FROM account_deactivations');
+        await pool.query("UPDATE indexer_aid_post_projections SET record_origin = 'synthetic', seed_version = 'fictional-v1' WHERE uri = $1", [request]);
+        await refused('examplePost', respond('helper'));
+        await pool.query("UPDATE indexer_aid_post_projections SET record_origin = 'visitor-created', seed_version = NULL WHERE uri = $1", [request]);
+        await pool.query("UPDATE request_workflows SET current_status = 'resolved' WHERE post_uri = $1", [request]);
+        await refused('closedPost', respond('helper'));
+        expect((await pool.query('SELECT 1 FROM coordination_offers WHERE request_uri = $1', [request])).rowCount).toBe(0);
+    });
+
+    it('takes a block into account for the post, the list, an answer and a decision', async () => {
+        const waiting = await respondId('helper');
+        await pool.query(`INSERT INTO user_blocks (command_id, blocker_did, subject_did, retention_until, created_at)
+            VALUES ('fictional', $1, $2, NOW() + INTERVAL '30 days', NOW())`, [did('owner'), did('helper')]);
+        await refused('hiddenPost', post('helper'));
+        expect((await call('owner', '/coordination/mine')).body.offers).toEqual([]);
+        await refused('blocked', decide('owner', waiting, 'accept'));
+        await refused('blocked', respond('helper', offered));
+    });
+
+    it('fills a pickup once, keeps the rest waiting and refuses the last place to the loser of a race', async () => {
+        const saved = await capacity(2);
+        expect(saved.status).toBe(200);
+        matches('coordination-pickup-saved', saved.body);
+        const [first, second, third] = [await respondId('helper'), await respondId('second'), await respondId('third')];
+        const key = randomUUID();
+        const accepted = await decide('owner', first, 'accept', key);
+        expect(accepted.status).toBe(200);
+        matches('coordination-offer-accepted', accepted.body);
+        // A lost answer comes back with its key, and the same decision under a new key makes no second arrangement.
+        expect(await decide('owner', first, 'accept', key)).toEqual(accepted);
+        expect((await decide('owner', first, 'accept')).body).toEqual(accepted.body);
+        matches('coordination-owner', (await call('owner', '/coordination/mine')).body);
+        await refused('tooFewPlaces', capacity(0));
+        await refused('activeHelpers', close());
+        const race = await Promise.all([decide('owner', second, 'accept'), decide('owner', third, 'accept')]);
+        expect(race.map(({ status }) => status).sort()).toEqual([200, 409]);
+        await refused('pickupFull', Promise.resolve(race.find(({ status }) => status === 409)!));
+        await refused('belowCommitments', capacity(1));
+        expect((await pool.query("SELECT 1 FROM coordination_connections WHERE status = 'active'")).rowCount).toBe(2);
+        const loser = race[0].status === 409 ? second : third;
+        expect((await call('owner', '/coordination/mine')).body.offers.find((offer: any) => offer.id === loser).status).toBe('pending');
+        await capacity(3);
+        await refused('alreadyHelping', decide('owner', await respondId('helper'), 'accept'));
+    });
+
+    it('closes the other offers when a request takes one helper', async () => {
+        const [first, second] = [await respondId('helper'), await respondId('second')];
+        await refused('notYours', decide('third', first, 'accept'));
+        await refused('notConfigured', close());
+        const race = await Promise.all([decide('owner', first, 'accept'), decide('owner', second, 'accept')]);
+        expect(race.map(({ status }) => status).sort()).toEqual([200, 409]);
+        await refused('noLongerWaiting', Promise.resolve(race.find(({ status }) => status === 409)!));
+        await refused('closedPost', respond('third'));
+        await refused('requestClosedToSuggestions', suggest());
+    });
+
+    it('stores an expired offer as expired under the key that found it', async () => {
+        const waiting = await respondId('helper');
+        await pool.query("UPDATE coordination_offers SET offered_at = NOW() - INTERVAL '8 days', expires_at = NOW() - INTERVAL '1 day'");
+        const key = randomUUID();
+        await refused('expired', decide('owner', waiting, 'accept', key));
+        await refused('expired', decide('owner', waiting, 'accept', key));
+        await refused('noLongerWaiting', decide('owner', waiting, 'accept'));
+    });
+
+    it('explains suggestions without names, scores of people or assignment', async () => {
+        const organization = randomUUID();
+        await pool.query(`INSERT INTO organizations (organization_id, slug, name, description, origin, non_endorsement_label,
+            created_by_did, created_at, updated_at) VALUES ($1, 'fictional', 'Fictional Pantry', '', 'visitor-created', '', $2, $3, $3)`, [organization, did('pantry'), time]);
+        await pool.query(`INSERT INTO indexer_directory_resource_projections (uri, collection, author_did_hash, name, service_area,
+            category, verification_status, contact, searchable_text, operational_status, record_created_at, record_updated_at,
+            source_cursor, source_event_id, record_origin) VALUES ($1, 'app.patchwork.directory.resource', $2, 'Fictional Pantry',
+            'North side', 'food-bank', 'unverified', '{"url":"https://pantry.example.test"}', 'fictional', 'open', NOW(), NOW(), 1, $1, 'visitor-created')`,
+        [resource, hash(did('pantry'))]);
+        await pool.query(`INSERT INTO organization_resource_stewardships (stewardship_id, organization_id, resource_uri, steward_did,
+            status, last_reconfirmed_at, reconfirm_due_at, created_at, updated_at)
+            VALUES ($1, $2, $3, $4, 'active', NOW(), NOW() + INTERVAL '90 days', NOW(), NOW())`,
+        [randomUUID(), organization, resource, did('pantry')]);
+        await pool.query(`INSERT INTO verification_applications (application_id, applicant_did, subject_type, organization_id,
+            subject_ref, status, submitted_at, decided_at, expires_at, updated_at)
+            VALUES ($1, $2, 'resource', $3, $4, 'approved', NOW(), NOW(), NOW() + INTERVAL '1 year', NOW())`,
+        [randomUUID(), did('pantry'), organization, resource]);
+        const suggested = await suggest();
+        expect(suggested.status).toBe(200);
+        expect(JSON.stringify(suggested.body)).not.toMatch(/fictionalhelper|Private name/);
+        matches('coordination-suggestions', suggested.body);
+        await refused('suggestionsNotYours', suggest('helper'));
+        await refused('suggestionsForOffers', suggest('owner', offered));
+        await refused('placesForOffers', capacity(2, 'owner', offered));
+        await refused('placesNotYours', capacity(2, 'helper'));
+        await pool.query("UPDATE indexer_aid_post_projections SET status = 'in-progress' WHERE uri = $1", [request]);
+        await refused('requestNotPublic', suggest());
+    });
+});

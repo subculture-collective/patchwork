@@ -260,6 +260,37 @@ member edited and send back the fields the app does not show. No route returns
 a member's own profile without its URI; find it in `/query/volunteers` by
 `authorDid`.
 
+## Offers, asks and pickups (#270)
+
+All need a session. The answers are for two fictional accounts: an owner with a
+request for groceries, and a helper.
+
+| Fixture | Use |
+| --- | --- |
+| `coordination-post` | `GET /query/aid-post` for the request |
+| `coordination-owner`, `coordination-responder` | `GET /coordination/mine` for each side. The owner's pickup has two places and one is taken. |
+| `coordination-offer-sent`, `coordination-offer-accepted` | `POST /coordination/offers` and an accepting `POST /coordination/offer-decisions` |
+| `coordination-pickup-saved` | `POST /coordination/pickups` with `set-capacity` |
+| `coordination-suggestions` | `POST /coordination/matches` |
+| `coordination-refusals` | Status and code of each refusal an app explains |
+
+App rules:
+
+- Read `/coordination/mine` again after every change, refused or not, and show
+  what it says. A repeated Idempotency-Key brings back the first answer, which
+  may no longer be true.
+- If the answer to a change got lost, retry with the same key and body. After a
+  refusal, use a new key.
+- An offer to a pickup without a free place is stored and waits. The server
+  refuses to accept it (`PICKUP_FULL`). Only the owner sees the places.
+- The counterpart's identity is in `connections`, and only after acceptance.
+- A suggested volunteer is anonymous, and no route sends them a request. Say so.
+  A suggested resource has the address of its public listing. Do not show `score`.
+
+`services/api/src/coordination-wire-contracts.postgres.test.ts` binds them to the
+real handlers and services on PostgreSQL. Run
+`node scripts/test-database.mjs coordination-wire`.
+
 ## Phone registration (#291)
 
 `POST /notifications/installations` registers the phone for the signed-in
