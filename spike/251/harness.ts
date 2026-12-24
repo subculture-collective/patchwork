@@ -111,6 +111,7 @@ const browserFor = (kind: Scenario['browser']) => {
         browser =
             kind === 'firefox' ?
                 firefox.launch({
+                    executablePath: process.env.SPIKE_FIREFOX,
                     firefoxUserPrefs: { 'media.peerconnection.ice.obfuscate_host_addresses': false },
                 })
             :   chromium.launch({
@@ -131,13 +132,24 @@ const openWeb = async (id: string, scenario: Scenario) => {
         locale: 'en-US',
     });
     const page = (scenario.page = await scenario.context.newPage());
+    page.on('console', (message: any) => message.text().startsWith('SPIKE') && console.log(scenario.name, message.text()));
     await page.addInitScript(() => {
+        const add = RTCPeerConnection.prototype.addIceCandidate;
+        RTCPeerConnection.prototype.addIceCandidate = function (this: RTCPeerConnection, ...args: any[]) {
+            return (add as any).apply(this, args).catch((error: Error) => {
+                console.log(`SPIKE addIceCandidate ${error.name}: ${error.message}`);
+                throw error;
+            });
+        } as any;
         const Original = window.RTCPeerConnection;
         (window as any).peers = [];
         window.RTCPeerConnection = class extends Original {
             constructor(configuration?: RTCConfiguration) {
                 super(configuration);
                 (window as any).peers.push(this);
+                console.log(`SPIKE new peer ${(window as any).peers.length}`);
+                this.addEventListener('connectionstatechange', () => console.log(`SPIKE state ${this.connectionState}`));
+                this.addEventListener('icecandidateerror', (event: any) => console.log(`SPIKE candidate error ${event.errorCode}`));
             }
         } as typeof RTCPeerConnection;
     });
