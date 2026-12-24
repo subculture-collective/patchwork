@@ -1,11 +1,19 @@
 package org.example.patchwork.shell.discovery
 
+import android.Manifest
+import android.app.Activity
 import android.app.Application
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -15,19 +23,23 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.example.patchwork.shell.BuildConfig
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.listing.ListingScreen
 import org.example.patchwork.shell.listing.ListingTarget
+import org.example.patchwork.shell.ui.CheckRow
 import org.example.patchwork.shell.ui.ChoiceMenu
 import org.example.patchwork.shell.ui.displayTime
 import org.json.JSONObject
 
 data class DiscoveryState(val query: DiscoveryQuery = DiscoveryQuery(), val result: DiscoveryResult? = null,
     val selected: PublicCard? = null, val code: String? = null, val busy: Boolean = false, val detailFresh: Boolean = false,
-    val linked: String? = null) {
+    val linked: String? = null,
+    /** The phone's position while the person is searching by it. Memory only: it is never saved or restored. */
+    val position: GeoPoint? = null, val locating: Boolean = false, val problem: LocationProblem? = null) {
     /** The public resource on screen: one picked from the list, or one an organization links to. */
     val listing: ListingTarget? get() = linked?.let { ListingTarget(it, query.dataset) }
         ?: selected?.takeIf { query.kind == DiscoveryKind.RESOURCES }?.let { ListingTarget(it.id, query.dataset, it) }
@@ -43,28 +55,57 @@ class DiscoveryViewModel(application: Application) : AndroidViewModel(applicatio
     var state by mutableStateOf(DiscoveryState())
         private set
     private var generation = 0
-    init { load(DiscoveryQuery()) }
+    private var locating: Job? = null
+    init { load(defaultQuery(DiscoveryKind.REQUESTS)) }
 
+    /** A ZIP or county replaces the phone's position, which is then forgotten. */
     fun load(query: DiscoveryQuery) {
+        stopLocating()
+        val position = state.position.takeIf { query.postalCode.isEmpty() && query.countyId.isEmpty() }
         val ticket = ++generation
-        state = DiscoveryState(query, busy = true)
+        state = DiscoveryState(query, busy = true, position = position)
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) { runCatching { repository.load(query) } }
+            val result = withContext(Dispatchers.IO) { runCatching { repository.load(query, position) } }
             if (ticket != generation) return@launch
-            state = result.fold({ DiscoveryState(query, result = it) }, {
-                DiscoveryState(query, code = (it as? DiscoveryFailure)?.code ?: "REQUEST_FAILED")
+            state = result.fold({ DiscoveryState(query, result = it, position = position) }, {
+                DiscoveryState(query, code = (it as? DiscoveryFailure)?.code ?: "REQUEST_FAILED", position = position)
             })
         }
     }
 
+    /** Finds the phone, then runs [query] around it. Call only once location permission is granted. */
+    fun locate(query: DiscoveryQuery) {
+        stopLocating()
+        state = state.copy(locating = true, problem = null)
+        locating = viewModelScope.launch {
+            try {
+                state = state.copy(position = approximatePosition(getApplication()))
+                load(query.copy(postalCode = "", countyId = "", page = 1))
+            } catch (failure: LocationFailure) {
+                state = state.copy(locating = false, problem = failure.problem)
+            }
+        }
+    }
+    fun refused(problem: LocationProblem) { state = state.copy(problem = problem) }
+    fun clearArea() {
+        state = state.copy(position = null)
+        load(state.query.copy(postalCode = "", countyId = "", radiusKm = 0, page = 1))
+    }
+    private fun stopLocating() {
+        locating?.cancel()
+        locating = null
+        state = state.copy(locating = false)
+    }
+
     fun select(card: PublicCard) {
+        stopLocating()
         val ticket = ++generation
         val organization = state.query.kind == DiscoveryKind.ORGANIZATIONS
         state = state.copy(selected = card, code = null, busy = organization, detailFresh = false)
         if (!organization) return
         detail(ticket) { repository.organization(card.id) }
     }
-    fun resource(uri: String) { state = state.copy(linked = uri) }
+    fun resource(uri: String) { stopLocating(); state = state.copy(linked = uri) }
     private fun detail(ticket: Int, fetch: () -> PublicCard) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { fetch() } }
@@ -80,31 +121,30 @@ class DiscoveryViewModel(application: Application) : AndroidViewModel(applicatio
     }
 }
 
-private val kindLabels = mapOf(DiscoveryKind.REQUESTS to R.string.discovery_requests, DiscoveryKind.OFFERS to R.string.discovery_offers,
-    DiscoveryKind.RESOURCES to R.string.discovery_resources, DiscoveryKind.VOLUNTEERS to R.string.discovery_volunteers,
-    DiscoveryKind.ORGANIZATIONS to R.string.discovery_organizations)
-private val categoryLabels = mapOf(
-    "" to R.string.discovery_all_categories, "food" to R.string.category_food,
-    "shelter" to R.string.category_shelter, "medical" to R.string.category_medical,
-    "transport" to R.string.category_transport, "childcare" to R.string.category_childcare, "other" to R.string.category_other,
-    "food-bank" to R.string.category_food_bank, "clinic" to R.string.category_clinic,
-    "legal-aid" to R.string.category_legal_aid, "hotline" to R.string.category_hotline, "library" to R.string.category_library)
-private val statusLabels = mapOf(
-    "open" to R.string.status_open, "in-progress" to R.string.status_in_progress, "resolved" to R.string.status_resolved,
-    "closed" to R.string.status_closed, "unverified" to R.string.status_unverified,
-    "community-verified" to R.string.status_community_verified, "partner-verified" to R.string.status_partner_verified,
-    "immediate" to R.string.status_immediate, "within-24h" to R.string.status_within_day,
-    "scheduled" to R.string.status_scheduled, "unavailable" to R.string.status_unavailable)
-
 @Composable
 fun NativeDiscoveryPanel(model: DiscoveryViewModel = viewModel()) {
     androidx.activity.compose.BackHandler(enabled = model.state.selected != null) { model.back() }
-    DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource) { ListingScreen(it) }
+    val context = LocalContext.current
+    var asked by remember { mutableStateOf<DiscoveryQuery?>(null) }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) model.locate(asked ?: model.state.query)
+        else model.refused(if (context.activity()?.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION) == true)
+            LocationProblem.DENIED else LocationProblem.BLOCKED)
+    }
+    // Android asks only here, after the person presses the button.
+    val near = { query: DiscoveryQuery ->
+        if (context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) model.locate(query)
+        else { asked = query; permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
+    }
+    DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource, near, model::clearArea) { ListingScreen(it) }
 }
+
+private fun Context.activity(): Activity? = this as? Activity ?: (this as? ContextWrapper)?.baseContext?.activity()
 
 @Composable
 fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select: (PublicCard) -> Unit,
-    back: () -> Unit, resource: (String) -> Unit, listing: @Composable (ListingTarget) -> Unit = {}) {
+    back: () -> Unit, resource: (String) -> Unit, near: (DiscoveryQuery) -> Unit = {}, clearArea: () -> Unit = {},
+    listing: @Composable (ListingTarget) -> Unit = {}) {
     if (state.selected != null) {
         TextButton(onClick = back, modifier = Modifier.testTag("discovery.back")) { Text(stringResource(R.string.discovery_back)) }
         state.listing?.let {
@@ -118,30 +158,66 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
         return
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        KindMenu(state.query.kind, state.busy) { load(DiscoveryQuery(kind = it)) }
+        KindMenu(state.query.kind, state.busy) { load(defaultQuery(it)) }
     }
+    ActiveFilters(state.query, !state.busy, load)
     key(state.query.kind) {
-        var search by rememberSaveable { mutableStateOf(state.query.search) }
-        var postal by rememberSaveable { mutableStateOf(state.query.postalCode) }
-        var county by rememberSaveable { mutableStateOf(state.query.countyId) }
-        var category by rememberSaveable { mutableStateOf(state.query.category) }
-        var dataset by rememberSaveable { mutableStateOf(state.query.dataset) }
-        var status by rememberSaveable { mutableStateOf(state.query.status) }
-        OutlinedTextField(search, { search = it }, enabled = !state.busy, singleLine = true,
+        val applied = state.query
+        // Each field starts again when the value behind the results changes, such as when its filter is removed.
+        var search by rememberSaveable(applied.search) { mutableStateOf(applied.search) }
+        var postal by rememberSaveable(applied.postalCode, state.position != null) { mutableStateOf(applied.postalCode) }
+        var county by rememberSaveable(applied.countyId, state.position != null) { mutableStateOf(applied.countyId) }
+        var category by rememberSaveable(applied.category) { mutableStateOf(applied.category) }
+        var dataset by rememberSaveable(applied.dataset) { mutableStateOf(applied.dataset) }
+        var status by rememberSaveable(applied.status) { mutableStateOf(applied.status) }
+        var service by rememberSaveable(applied.service) { mutableStateOf(applied.service) }
+        var program by rememberSaveable(applied.program) { mutableStateOf(applied.program) }
+        var libraries by rememberSaveable(applied.includeLibraries) { mutableStateOf(applied.includeLibraries) }
+        var radius by rememberSaveable(applied.radiusKm) { mutableIntStateOf(applied.radiusKm) }
+        var urgency by rememberSaveable(applied.urgency) { mutableIntStateOf(applied.urgency) }
+        var age by rememberSaveable(applied.maxAgeHours) { mutableIntStateOf(applied.maxAgeHours) }
+        val entered = {
+            DiscoveryQuery(applied.kind, search.trim(), postal.trim(), county.trim(), category, dataset, status = status,
+                service = service, program = program, includeLibraries = libraries,
+                // A distance with no ZIP or position to measure from would show as a filter that does nothing.
+                radiusKm = if (state.position != null || postal.isNotBlank()) radius else 0,
+                urgency = urgency, maxAgeHours = age)
+        }
+        val resources = applied.kind == DiscoveryKind.RESOURCES
+        OutlinedTextField(search, { search = it.take(120) }, enabled = !state.busy, singleLine = true,
             label = { Text(stringResource(R.string.discovery_search)) }, modifier = Modifier.fillMaxWidth().testTag("discovery.search"))
-        if (state.query.kind in setOf(DiscoveryKind.REQUESTS, DiscoveryKind.OFFERS, DiscoveryKind.RESOURCES)) {
+        if (applied.kind.usesArea) {
             Text(stringResource(R.string.discovery_area_help))
             OutlinedTextField(postal, { postal = it }, enabled = !state.busy, singleLine = true,
                 label = { Text(stringResource(R.string.discovery_zip)) }, modifier = Modifier.fillMaxWidth().testTag("discovery.zip"))
             OutlinedTextField(county, { county = it }, enabled = !state.busy, singleLine = true,
                 label = { Text(stringResource(R.string.discovery_county)) }, modifier = Modifier.fillMaxWidth().testTag("discovery.county"))
-            val categories = if (state.query.kind == DiscoveryKind.RESOURCES)
-                listOf("", "food-bank", "shelter", "clinic", "legal-aid", "hotline", "library", "other")
-                else listOf("", "food", "shelter", "medical", "transport", "childcare", "other")
-            ChoiceMenu(category, categories, { stringResource(categoryLabels.getValue(it)) }, !state.busy, "discovery.category") { category = it }
+            PositionControls(state, { near(entered()) }, clearArea)
+            if (resources) {
+                ChoiceMenu(service, listOf("") + resourceServices, { stringResource(serviceLabels.getValue(it)) },
+                    !state.busy, "discovery.service") { service = it }
+                ChoiceMenu(program, listOf("") + resourcePrograms, { stringResource(programLabels.getValue(it)) },
+                    !state.busy, "discovery.program") { program = it }
+                if (program.isNotEmpty()) Text(stringResource(R.string.discovery_program_help))
+            }
+            ChoiceMenu(category, listOf("") + if (resources) directoryCategories else aidCategories,
+                { stringResource(categoryLabels.getValue(it)) }, !state.busy, "discovery.category") { category = it }
+            if (resources) {
+                CheckRow(stringResource(R.string.discovery_include_libraries), libraries, "discovery.libraries", !state.busy) { libraries = it }
+                // A county has its own size; a ZIP or a position reaches as far as the person says.
+                if (state.position != null || applied.postalCode.isNotEmpty()) ChoiceMenu(
+                    if (radius == 0) DEFAULT_DISTANCE_KM else radius, distanceChoicesKm, { distanceChoiceLabel(it) },
+                    !state.busy, "discovery.radius") { radius = if (it == DEFAULT_DISTANCE_KM) 0 else it }
+            }
+            if (applied.kind.isPosts) {
+                ChoiceMenu(urgency, (0..5).toList(), {
+                    if (it == 0) stringResource(R.string.discovery_any_urgency) else stringResource(R.string.discovery_urgency_at_least, it)
+                }, !state.busy, "discovery.urgency") { urgency = it }
+                ChoiceMenu(age, ageLabels.keys.toList(), { stringResource(ageLabels.getValue(it)) }, !state.busy, "discovery.age") { age = it }
+            }
         }
-        if (state.query.kind != DiscoveryKind.ORGANIZATIONS) {
-            val statuses = when (state.query.kind) {
+        if (applied.kind != DiscoveryKind.ORGANIZATIONS) {
+            val statuses = when (applied.kind) {
                 DiscoveryKind.RESOURCES -> listOf("", "unverified", "community-verified", "partner-verified")
                 DiscoveryKind.VOLUNTEERS -> listOf("", "immediate", "within-24h", "scheduled", "unavailable")
                 else -> listOf("", "open", "in-progress", "resolved", "closed")
@@ -149,12 +225,10 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
             ChoiceMenu(status, statuses, { stringResource(if (it.isEmpty()) R.string.discovery_all_statuses else statusLabels.getValue(it)) },
                 !state.busy, "discovery.status") { status = it }
         }
-        ChoiceMenu(dataset, listOf("all", "community", "demo"), {
-            stringResource(when (it) { "community" -> R.string.discovery_community; "demo" -> R.string.discovery_demo_only; else -> R.string.discovery_all_data })
-        }, !state.busy, "discovery.dataset") { dataset = it }
-        Button(enabled = !state.busy, onClick = {
-            load(DiscoveryQuery(state.query.kind, search.trim(), postal.trim(), county.trim(), category, dataset, status = status))
-        }, modifier = Modifier.testTag("discovery.apply")) { Text(stringResource(R.string.discovery_find)) }
+        ChoiceMenu(dataset, listOf("all", "community", "demo"), { datasetLabel(it) }, !state.busy, "discovery.dataset") { dataset = it }
+        Button(enabled = !state.busy, onClick = { load(entered()) }, modifier = Modifier.testTag("discovery.apply")) {
+            Text(stringResource(R.string.discovery_find))
+        }
     }
     if (state.busy) {
         Text(stringResource(R.string.discovery_loading), Modifier.testTag("discovery.loading"))
@@ -176,6 +250,8 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(card.title, style = MaterialTheme.typography.titleMedium)
                     Provenance(card)
+                    if (state.query.kind == DiscoveryKind.POSTS) Text(stringResource(postTypeLabel(card.postType)))
+                    card.distanceKm?.let { ResultDistance(it, state) }
                     if (card.summary.isNotEmpty()) Text(card.summary, maxLines = 3)
                     Text(stringResource(R.string.discovery_details))
                 }
@@ -189,6 +265,10 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
         }
         Text(stringResource(R.string.discovery_page, result.value.page, result.value.total))
     }
+}
+
+private fun postTypeLabel(postType: String) = when (postType) {
+    "request" -> R.string.discovery_requests; "offer" -> R.string.discovery_offers; else -> R.string.discovery_type_unknown
 }
 
 @Composable
@@ -212,9 +292,7 @@ private fun Provenance(card: PublicCard) {
 private fun PublicCardDetail(card: PublicCard, resource: (String) -> Unit, enabled: Boolean) {
     Text(card.title, style = MaterialTheme.typography.headlineSmall)
     Provenance(card)
-    if (card.postType.isNotEmpty()) Text(stringResource(when (card.postType) {
-        "request" -> R.string.discovery_requests; "offer" -> R.string.discovery_offers; else -> R.string.discovery_type_unknown
-    }))
+    if (card.postType.isNotEmpty()) Text(stringResource(postTypeLabel(card.postType)))
     if (card.status.isNotEmpty()) Text(stringResource(statusLabels[card.status] ?: R.string.status_unknown))
     if (card.category.isNotEmpty()) Text(stringResource(categoryLabels[card.category] ?: R.string.category_unknown))
     if (card.summary.isNotEmpty()) Text(card.summary)
