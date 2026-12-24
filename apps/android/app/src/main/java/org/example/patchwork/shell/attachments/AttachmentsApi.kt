@@ -14,6 +14,8 @@ import org.json.JSONObject
 
 /** The purpose the server knows for files that belong to a request or offer. */
 const val AID_POST = "aid-post"
+/** The purpose of files that support an application for verification. They have no subject. */
+const val VERIFICATION_EVIDENCE = "verification-evidence"
 private const val FILE_UNREADABLE = "FILE_UNREADABLE"
 // The server saves images again, and that copy can be larger than the upload.
 private const val MAX_DOWNLOAD_BYTES = 32 * 1024 * 1024L

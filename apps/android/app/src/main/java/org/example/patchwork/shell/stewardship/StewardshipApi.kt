@@ -20,7 +20,8 @@ data class Stewardship(val id: String, val organizationId: String, val resourceU
     val status: String, val dueAt: String)
 
 /** A listing published by a member of the organization, which can be given a steward. */
-data class StewardedResource(val uri: String, val name: String, val stewarded: Boolean)
+data class StewardedResource(val uri: String, val name: String, val stewarded: Boolean, val stewardshipStatus: String = "",
+    val stewardDid: String = "")
 
 /** Where a stewardship stands. A status this app does not know is [UNKNOWN] and allows nothing. */
 enum class Standing { CURRENT, DUE, EXPIRED, REVOKED, UNKNOWN }
@@ -82,8 +83,10 @@ class StewardshipApi(private val api: MemberApi) {
         return decode {
             response.rows("resources") {
                 // A revoked stewardship means nobody looks after the listing any more.
-                val status = optJSONObject("stewardship")?.getString("status")
-                StewardedResource(getString("uri"), getString("name"), status != null && status != "revoked")
+                val stewardship = optJSONObject("stewardship")
+                val status = stewardship?.getString("status").orEmpty()
+                StewardedResource(getString("uri"), getString("name"), status.isNotEmpty() && status != "revoked", status,
+                    stewardship?.getString("stewardDid").orEmpty())
             }
         }
     }
