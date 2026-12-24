@@ -51,7 +51,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El acceso a este archivo caducó antes de leerlo. Vuelve a abrirlo."
+            "value" : "El acceso a este archivo venció antes de leerlo. Vuelve a abrirlo."
           }
         }
       }
@@ -63,13 +63,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can add private images or PDFs after you publish."
+            "value" : "You can add images or PDFs after you publish."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puedes añadir imágenes o PDF privados después de publicar."
+            "value" : "Puedes añadir imágenes o PDF después de publicar."
           }
         }
       }
@@ -459,13 +459,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Up to five images or PDFs, 10 MB each. Files remain private, are scanned and transformed, and are available only to authenticated people."
+            "value" : "Up to five images or PDFs, 10 MB each. Patchwork scans each file and keeps a cleaned copy. The public post does not show the files, but they are not secret: other people who are signed in may be able to open them."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hasta cinco imágenes o PDF de 10 MB cada uno. Los archivos permanecen privados, se analizan y transforman, y solo están disponibles para personas autenticadas."
+            "value" : "Hasta cinco imágenes o PDF de 10 MB cada uno. Patchwork analiza cada archivo y guarda una copia limpia. La publicación no muestra los archivos, pero no son secretos: otras personas con sesión iniciada podrían abrirlos."
           }
         }
       }
@@ -771,7 +771,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Caducado: la subida no terminó a tiempo. Vuelve a elegir el archivo."
+            "value" : "Vencido: la subida no terminó a tiempo. Vuelve a elegir el archivo."
           }
         }
       }
@@ -945,13 +945,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Private attachments"
+            "value" : "Attachments (optional)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Archivos adjuntos privados"
+            "value" : "Archivos adjuntos (opcionales)"
           }
         }
       }
@@ -1257,7 +1257,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se cerró la sesión en este dispositivo. No se pudo confirmar la revocación en el servidor; la sesión anterior caduca en una hora como máximo."
+            "value" : "Se cerró la sesión en este dispositivo. No se pudo confirmar la revocación en el servidor; la sesión anterior vence en una hora como máximo."
           }
         }
       }
@@ -1791,7 +1791,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld de 2.000 caracteres"
+            "value" : "%1$lld de 2000 caracteres"
           }
         }
       }
@@ -2079,7 +2079,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se envió. Un mensaje necesita entre 1 y 2.000 caracteres."
+            "value" : "No se envió. Un mensaje necesita entre 1 y 2000 caracteres."
           }
         }
       }
@@ -2925,7 +2925,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consultar un informe sobre un recurso"
+            "value" : "Consultar una corrección de un recurso"
           }
         }
       }
@@ -3519,7 +3519,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este comprobante no está disponible o ha caducado."
+            "value" : "Este comprobante no está disponible o ha vencido."
           }
         }
       }
@@ -4035,13 +4035,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demo data"
+            "value" : "Fictional demo listing"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datos de demostración"
+            "value" : "Ejemplo de demostración ficticio"
           }
         }
       }
@@ -4089,13 +4089,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No listings match. Try fewer filters."
+            "value" : "No listings match. Try fewer filters or another area."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay publicaciones que coincidan. Prueba con menos filtros."
+            "value" : "No hay publicaciones que coincidan. Prueba con menos filtros o con otra área."
           }
         }
       }
@@ -4323,13 +4323,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Being listed does not mean this organization takes part in Patchwork or endorses it."
+            "value" : "Being listed does not mean that this organization takes part in Patchwork, that Patchwork endorses it, or that help is available now."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aparecer en la lista no significa que esta organización participe en Patchwork ni que lo respalde."
+            "value" : "Aparecer en la lista no significa que esta organización participe en Patchwork, que Patchwork la respalde ni que haya ayuda disponible ahora."
           }
         }
       }
@@ -4551,13 +4551,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Retrieved: %1$@"
+            "value" : "Source retrieved: %1$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obtenido: %1$@"
+            "value" : "Fuente consultada: %1$@"
           }
         }
       }
@@ -4593,7 +4593,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zona de servicio: %1$@"
+            "value" : "Área de servicio: %1$@"
           }
         }
       }
@@ -4629,7 +4629,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Información pública de una fuente"
+            "value" : "Información de una fuente pública"
           }
         }
       }
@@ -4665,7 +4665,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hora no disponible"
+            "value" : "Fecha no disponible"
           }
         }
       }
@@ -4731,13 +4731,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verified: %1$@"
+            "value" : "Last source check: %1$@"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verificado: %1$@"
+            "value" : "Última comprobación de la fuente: %1$@"
           }
         }
       }
@@ -5691,7 +5691,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este caso es tuyo. La app deja la decisión a otra persona revisora."
+            "value" : "Este caso es tuyo. La aplicación deja la decisión a otra persona revisora."
           }
         }
       }
@@ -6735,7 +6735,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los filtros de programa incluyen solo servicios con información publicada del programa. Confirme la elegibilidad y las citas con el proveedor."
+            "value" : "Los filtros de programa incluyen solo servicios con información publicada del programa. Confirma la elegibilidad y las citas con el proveedor."
           }
         }
       }
@@ -7239,7 +7239,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moderación limitó tu cuenta o la está revisando, así que no puedes usar grupos en este momento. Todavía puedes leer publicaciones y fichas públicas, enviar reportes y bloquear a personas."
+            "value" : "Moderación limitó tu cuenta o la está revisando, así que no puedes usar grupos en este momento. Todavía puedes leer publicaciones y recursos públicos, enviar reportes y bloquear a personas."
           }
         }
       }
@@ -7743,7 +7743,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opcional. Hasta 1.000 caracteres."
+            "value" : "Opcional. Hasta 1000 caracteres."
           }
         }
       }
@@ -8139,7 +8139,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escribe una presentación de 1 a 1.000 caracteres sin caracteres de control."
+            "value" : "Escribe una presentación de 1 a 1000 caracteres sin caracteres de control."
           }
         }
       }
@@ -8157,7 +8157,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escribe un párrafo de hasta 1.000 caracteres. Las solicitudes vencen a los siete días y se conservan hasta 90 días. No incluyas ubicaciones exactas ni pruebas privadas."
+            "value" : "Escribe un párrafo de hasta 1000 caracteres. Las solicitudes vencen a los siete días y se conservan hasta 90 días. No incluyas ubicaciones exactas ni evidencia privada."
           }
         }
       }
@@ -9879,7 +9879,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listados cercanos comprobados: %1$@"
+            "value" : "Última comprobación de lo que hay cerca: %1$@"
           }
         }
       }
@@ -9987,7 +9987,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudieron cargar los listados cercanos en este momento. Revisa tu conexión e inténtalo de nuevo."
+            "value" : "No se pudo cargar lo que hay cerca en este momento. Revisa tu conexión e inténtalo de nuevo."
           }
         }
       }
@@ -10113,7 +10113,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cargando listados cercanos…"
+            "value" : "Cargando lo que hay cerca…"
           }
         }
       }
@@ -10485,7 +10485,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registra tu organización, reclama un listado existente o corrige sus datos."
+            "value" : "Registra tu organización, reclama un recurso existente o corrige sus datos."
           }
         }
       }
@@ -10503,7 +10503,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Organizaciones y listados"
+            "value" : "Organizaciones y recursos"
           }
         }
       }
@@ -12229,7 +12229,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este es un anuncio de ejemplo. Los contactos y las solicitudes no están disponibles para recursos de demostración."
+            "value" : "Este es un recurso de ejemplo. Los contactos y las solicitudes no están disponibles para recursos de demostración."
           }
         }
       }
@@ -13381,7 +13381,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este detalle aparece en la ficha pública con su fuente y la fecha en que se confirmó, salvo que el proveedor haya publicado sus propios detalles. Cuando venza, seguirá ahí con la marca «Necesita confirmación». Si se rechaza después, se retira."
+            "value" : "Este detalle aparece en el recurso público con su fuente y la fecha en que se confirmó, salvo que el proveedor haya publicado sus propios detalles. Cuando venza, seguirá ahí con la marca «Necesita confirmación». Si se rechaza después, se retira."
           }
         }
       }
@@ -13399,7 +13399,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todavía no hay ninguna ficha pública que muestre este servicio, así que ahora no aparece nada en público. Tu revisión queda registrada para esta fuente."
+            "value" : "Todavía no hay ningún recurso público que muestre este servicio, así que ahora no aparece nada en público. Tu revisión queda registrada para esta fuente."
           }
         }
       }
@@ -13471,7 +13471,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La ficha sigue siendo pública. Aplicar esta corrección no la retira."
+            "value" : "El recurso sigue siendo público. Aplicar esta corrección no lo retira."
           }
         }
       }
@@ -13489,7 +13489,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si la ficha coincide entonces con todo lo que envió el proveedor, aparece como confirmada por el proveedor."
+            "value" : "Si el recurso coincide entonces con todo lo que envió el proveedor, aparece como confirmado por el proveedor."
           }
         }
       }
@@ -13561,7 +13561,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aprobar titularidad"
+            "value" : "Aprobar la propiedad"
           }
         }
       }
@@ -13579,7 +13579,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto le da a la organización el control de esta ficha pública. Mientras la organización esté verificada, sus titulares y administradores pueden cambiar de inmediato el nombre, el horario, los requisitos, el contacto y los detalles del servicio, sin revisión. Ninguna otra organización puede reclamar la ficha. Quien presentó la solicitud puede leer tu motivo."
+            "value" : "Esto le da a la organización el control de este recurso público. Mientras la organización esté verificada, sus propietarios y administradores pueden cambiar de inmediato el nombre, el horario, los requisitos, el contacto y los detalles del servicio, sin revisión. Ninguna otra organización puede reclamar el recurso. Quien presentó la solicitud puede leer tu motivo."
           }
         }
       }
@@ -13615,7 +13615,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El proveedor también cambió algo que esta versión de la app no puede mostrar. Aplica esta corrección en el sitio web."
+            "value" : "El proveedor también cambió algo que esta versión de la aplicación no puede mostrar. Aplica esta corrección en el sitio web."
           }
         }
       }
@@ -13975,7 +13975,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto cierra la solicitud y deja la ficha como está. La organización puede enviar otra. Quien la presentó puede leer tu motivo."
+            "value" : "Esto cierra la solicitud y deja el recurso como está. La organización puede enviar otra. Quien la presentó puede leer tu motivo."
           }
         }
       }
@@ -14101,7 +14101,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compara todas las fuentes antes de decidir. Los datos aceptados aparecen en la ficha pública, salvo que el proveedor haya publicado sus propios detalles."
+            "value" : "Compara todas las fuentes antes de decidir. Los datos aceptados aparecen en el recurso público, salvo que el proveedor haya publicado sus propios detalles."
           }
         }
       }
@@ -14173,7 +14173,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto marca el detalle como en conflicto. Si estaba aceptado, sigue en la ficha pública con la marca «Necesita confirmación». Si no, no se puede aceptar hasta que se resuelva el conflicto."
+            "value" : "Esto marca el detalle como en conflicto. Si estaba aceptado, sigue en el recurso público con la marca «Necesita confirmación». Si no, no se puede aceptar hasta que se resuelva el conflicto."
           }
         }
       }
@@ -14263,7 +14263,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debe decidir una persona revisora ajena a la organización que reclamó esta ficha."
+            "value" : "Debe decidir una persona revisora ajena a la organización que reclamó este recurso."
           }
         }
       }
@@ -14317,7 +14317,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ficha"
+            "value" : "Recurso"
           }
         }
       }
@@ -14389,7 +14389,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quien presentó la solicitud ya no es titular ni administra esta organización, así que no se puede aprobar."
+            "value" : "Quien presentó la solicitud ya no es propietario ni administrador de esta organización, así que no se puede aprobar."
           }
         }
       }
@@ -14713,7 +14713,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este detalle no se muestra en la ficha pública. Si está ahí ahora, se retira."
+            "value" : "Este detalle no se muestra en el recurso público. Si está ahí ahora, se retira."
           }
         }
       }
@@ -14767,7 +14767,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto cierra el conflicto. Si el detalle estaba aceptado, el conflicto deja de marcarlo en la ficha pública. Si no, todavía hay que aceptarlo."
+            "value" : "Esto cierra el conflicto. Si el detalle estaba aceptado, el conflicto deja de marcarlo en el recurso público. Si no, todavía hay que aceptarlo."
           }
         }
       }
@@ -14839,7 +14839,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revocar titularidad"
+            "value" : "Revocar la propiedad"
           }
         }
       }
@@ -14857,7 +14857,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La organización ya no podrá editar esta ficha, que se podrá reclamar de nuevo. Lo que publicó la organización se queda. Quien presentó la solicitud puede leer tu motivo."
+            "value" : "La organización ya no podrá editar este recurso, que se podrá reclamar de nuevo. Lo que publicó la organización se queda. Quien presentó la solicitud puede leer tu motivo."
           }
         }
       }
@@ -14929,7 +14929,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Datos tomados de los sitios web de los proveedores, como horarios y qué llevar. Abre un servicio y compara cada dato con la fuente citada antes de aceptarlo o rechazarlo. Los datos aceptados aparecen en la ficha pública."
+            "value" : "Datos tomados de los sitios web de los proveedores, como horarios y qué llevar. Abre un servicio y compara cada dato con la fuente citada antes de aceptarlo o rechazarlo. Los datos aceptados aparecen en el recurso público."
           }
         }
       }
@@ -15055,7 +15055,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todavía no hay ninguna ficha pública que muestre este servicio."
+            "value" : "Todavía no hay ningún recurso público que muestre este servicio."
           }
         }
       }
@@ -15073,7 +15073,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versión de la app no puede mostrar este valor."
+            "value" : "Esta versión de la aplicación no puede mostrar este valor."
           }
         }
       }
@@ -15109,7 +15109,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versión de la app no puede mostrar todo sobre esto, así que no ofrece ninguna decisión. Usa el sitio web."
+            "value" : "Esta versión de la aplicación no puede mostrar todo sobre esto, así que no ofrece ninguna decisión. Usa el sitio web."
           }
         }
       }
@@ -15157,13 +15157,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recording your fresh consent…"
+            "value" : "Recording your consent…"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrando tu consentimiento reciente…"
+            "value" : "Registrando tu consentimiento…"
           }
         }
       }
@@ -15253,7 +15253,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se acabó el tiempo de la conexión privada y se limpió."
+            "value" : "Se acabó el tiempo de la conexión privada y se borró todo."
           }
         }
       }
@@ -15325,7 +15325,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La conexión privada terminó y se limpió porque esta pantalla dejó de estar al frente. Para volver a intentarlo, ambas personas deben iniciar de nuevo."
+            "value" : "La conexión privada terminó y se borró todo, porque esta pantalla dejó de estar al frente. Para volver a intentarlo, ambas personas deben iniciar de nuevo."
           }
         }
       }
@@ -15433,7 +15433,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La conexión privada se detuvo y se limpió."
+            "value" : "La conexión privada se detuvo y se borró todo."
           }
         }
       }
@@ -16339,13 +16339,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The map shows every area. It does not use your location."
+            "value" : "The map shows every area. It does not use your location or a saved search’s location."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El mapa muestra todas las zonas. No usa tu ubicación."
+            "value" : "El mapa muestra todas las zonas. No usa tu ubicación ni la de una búsqueda guardada."
           }
         }
       }
@@ -16813,13 +16813,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patchwork is down for maintenance. Try again later."
+            "value" : "Not done. Patchwork has paused this for now. Try again later."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patchwork está en mantenimiento. Vuelve a intentarlo más tarde."
+            "value" : "No se hizo. Patchwork pausó esto por ahora. Vuelve a intentarlo más tarde."
           }
         }
       }
@@ -17533,7 +17533,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nuevas pruebas"
+            "value" : "Evidencia nueva"
           }
         }
       }
@@ -17761,13 +17761,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patchwork is paused: it is read-only for everyone."
+            "value" : "Patchwork is paused."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patchwork está en pausa: es de solo lectura para todas las personas."
+            "value" : "Patchwork está en pausa."
           }
         }
       }
@@ -17905,13 +17905,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "People can still read, sign in, report a post or profile, block someone, answer offers they already have, and delete what is theirs. Moderation keeps working."
+            "value" : "People can still read, sign up and sign in; report a post or profile and block someone; close and delete their own posts; change account settings, export their data and delete their account; make support payments; answer offers on their requests and arrange the help; and ask to join a group and answer those requests. Organizations can still claim listings, edit the ones they claimed and manage their members. Listing corrections and moderation keep working."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La gente todavía puede leer, iniciar sesión, reportar una publicación o un perfil, bloquear a alguien, responder a ofertas que ya tiene y eliminar lo suyo. La moderación sigue funcionando."
+            "value" : "La gente todavía puede leer, crear una cuenta e iniciar sesión; reportar una publicación o un perfil y bloquear a alguien; cerrar y eliminar sus propias publicaciones; cambiar los ajustes de su cuenta, exportar sus datos y eliminar la cuenta; hacer pagos de apoyo; responder a las ofertas sobre sus solicitudes y organizar la ayuda; y pedir unirse a un grupo y responder a esas peticiones. Las organizaciones todavía pueden reclamar recursos, editar los que reclamaron y administrar sus miembros. Las correcciones de recursos y la moderación siguen funcionando."
           }
         }
       }
@@ -18019,7 +18019,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quienes administran los servidores activaron esta pausa. No se puede terminar desde la app ni desde el sitio web."
+            "value" : "Quienes administran los servidores activaron esta pausa. No se puede terminar desde la aplicación ni desde el sitio web."
           }
         }
       }
@@ -18175,13 +18175,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This affects everyone, and all of Patchwork at once. Nobody can publish or change a post, a resource or a volunteer profile, make an offer, send a chat message, change groups, create an organization, apply for verification, add files, or share an exact location, until someone resumes Patchwork."
+            "value" : "This affects everyone, and all of Patchwork at once. Until someone resumes it, nobody can publish or change a post, a directory listing or a volunteer profile; make a new offer; start a chat, or send, report or remove a chat message; create, leave or manage a group, or answer a group invitation; create an organization; apply for verification, appeal it or ask for an exact-address review; add files; or share an exact location."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto afecta a todas las personas y a todo Patchwork a la vez. Nadie puede publicar ni cambiar una publicación, un recurso o un perfil de voluntariado, hacer una oferta, enviar un mensaje de chat, cambiar grupos, crear una organización, solicitar verificación, añadir archivos ni compartir una ubicación exacta hasta que alguien reanude Patchwork."
+            "value" : "Esto afecta a todas las personas y a todo Patchwork a la vez. Hasta que alguien lo reanude, nadie puede publicar ni cambiar una publicación, un recurso del directorio o un perfil de voluntariado; hacer una oferta nueva; iniciar un chat, ni enviar, reportar o quitar un mensaje de chat; crear, abandonar ni administrar un grupo, ni responder a una invitación de grupo; crear una organización; solicitar verificación, apelarla ni pedir la revisión de una dirección exacta; añadir archivos; ni compartir una ubicación exacta."
           }
         }
       }
@@ -18481,13 +18481,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Close appeal: the decision was wrong (rejected)"
+            "value" : "Reverse the decision"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerrar apelación: la decisión fue un error (rejected)"
+            "value" : "Revertir la decisión"
           }
         }
       }
@@ -19045,7 +19045,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Algo que esta versión de la app no conoce"
+            "value" : "Algo que esta versión de la aplicación no conoce"
           }
         }
       }
@@ -19063,7 +19063,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versión de la app no conoce el estado de este caso. Usa el sitio web para decidirlo."
+            "value" : "Esta versión de la aplicación no conoce el estado de este caso. Usa el sitio web para decidirlo."
           }
         }
       }
@@ -19117,7 +19117,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto ha cambiado desde que enviaste tu decisión. La app no puede saber si la tuya se registró."
+            "value" : "Esto ha cambiado desde que enviaste tu decisión. La aplicación no puede saber si la tuya se registró."
           }
         }
       }
@@ -19147,13 +19147,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Close appeal: the decision stands (upheld)"
+            "value" : "Keep the decision"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerrar apelación: la decisión se mantiene (upheld)"
+            "value" : "Mantener la decisión"
           }
         }
       }
@@ -21583,7 +21583,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El anuncio está verificado y alguien se ocupa de él."
+            "value" : "El recurso está verificado y alguien se ocupa de él."
           }
         }
       }
@@ -22921,7 +22921,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta invitación ha caducado. Pide una nueva."
+            "value" : "Esta invitación ha vencido. Pide una nueva."
           }
         }
       }
@@ -23569,7 +23569,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fuente: registro público autorizado"
+            "value" : "Fuente: registro público oficial"
           }
         }
       }
@@ -24541,7 +24541,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudieron cargar los detalles. Abre la ficha para intentarlo de nuevo."
+            "value" : "No se pudieron cargar los detalles. Abre el recurso para intentarlo de nuevo."
           }
         }
       }
@@ -25081,7 +25081,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo que escribes se queda en este teléfono hasta que pulses publicar. El borrador se borra cuando tu publicación ya es pública, siete días después de tu último cambio, y cuando cierras sesión, otra persona inicia sesión o esta aplicación recibe aviso de que tu cuenta está desactivada. Si tu sesión solo caduca, se conserva para cuando vuelvas a iniciar sesión."
+            "value" : "Lo que escribes se queda en este teléfono hasta que pulses publicar. El borrador se borra cuando tu publicación ya es pública, siete días después de tu último cambio, y cuando cierras sesión, otra persona inicia sesión o esta aplicación recibe aviso de que tu cuenta está desactivada. Si tu sesión solo vence, se conserva para cuando vuelvas a iniciar sesión."
           }
         }
       }
@@ -25963,7 +25963,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alguien todavía está ayudando con esta entrega. Primero completa o cancela cada acuerdo y luego márcala como resuelta."
+            "value" : "Alguien todavía está ayudando con esta recogida. Primero completa o cancela cada acuerdo y luego márcala como resuelta."
           }
         }
       }
@@ -26071,7 +26071,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Marcar como resuelto"
+            "value" : "Marcar como resuelta"
           }
         }
       }
@@ -26821,13 +26821,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choosing a language here saves it to your account, for notifications, and changes this app. The choice in Settings is for use without signing in."
+            "value" : "Choosing a language here saves it to your account and changes this app. Notifications and emails use the language saved here. The choice in Settings changes only this app."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El idioma que elijas aquí se guarda en tu cuenta, para las notificaciones, y cambia esta aplicación. La opción de Ajustes es para usarla sin iniciar sesión."
+            "value" : "El idioma que elijas aquí se guarda en tu cuenta y cambia esta aplicación. Las notificaciones y los correos usan el idioma guardado aquí. La opción de Ajustes solo cambia esta aplicación."
           }
         }
       }
@@ -27025,7 +27025,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oculto"
+            "value" : "Oculta"
           }
         }
       }
@@ -27709,7 +27709,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El historial compartido de grupos, organizaciones y fichas, sin tu nombre. Las copias de seguridad caducan según su propio calendario."
+            "value" : "El historial compartido de grupos, organizaciones y recursos, sin tu nombre. Las copias de seguridad vencen según su propio calendario."
           }
         }
       }
@@ -29725,7 +29725,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No has aceptado las políticas vigentes. Hasta que lo hagas, todo lo que necesita tu cuenta permanece cerrado. Todavía puedes leer publicaciones y fichas públicas, o cerrar sesión."
+            "value" : "No has aceptado las políticas vigentes. Hasta que lo hagas, todo lo que necesita tu cuenta permanece cerrado. Todavía puedes leer publicaciones y recursos públicos, o cerrar sesión."
           }
         }
       }
@@ -30241,13 +30241,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patchwork is temporarily read-only."
+            "value" : "Patchwork is paused."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patchwork está temporalmente en modo de solo lectura."
+            "value" : "Patchwork está en pausa."
           }
         }
       }
@@ -30259,13 +30259,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can still read posts, listings and your inbox, report a post or profile, and block someone. Posting, offers, chats, reports of a message, groups, organizations, files and location sharing are paused for now."
+            "value" : "You can still read posts, listings, messages and your inbox, report a post or profile, and block someone. Posting, making offers, sending or reporting messages, groups, organizations, files and location sharing are paused for now."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todavía puedes leer publicaciones, fichas y tu bandeja de entrada, reportar una publicación o un perfil y bloquear a alguien. Por ahora están en pausa las publicaciones, las ofertas, los chats, los reportes de mensajes, los grupos, las organizaciones, los archivos y la ubicación compartida."
+            "value" : "Todavía puedes leer publicaciones, recursos, mensajes y tu Bandeja, reportar una publicación o un perfil y bloquear a alguien. Por ahora está en pausa publicar, hacer ofertas, enviar o reportar mensajes, los grupos, las organizaciones, los archivos y compartir la ubicación."
           }
         }
       }
@@ -30464,6 +30464,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los avisos son opcionales. Las nuevas coincidencias y los cambios en recursos guardados aparecen en una notificación diaria según tus preferencias. Desactiva aquí un aviso para detener las comprobaciones futuras."
+          }
+        }
+      }
+    },
+    "saved.alertWhere" : {
+      "comment" : "Saved screen: where the daily notification of the sentence before appears.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You find it under Notifications in the Account tab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La encuentras en Notificaciones, en la pestaña Cuenta."
           }
         }
       }
@@ -30770,24 +30788,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cargando elementos guardados…"
-          }
-        }
-      }
-    },
-    "saved.noPhone" : {
-      "comment" : "Alerts do not reach the phone as notifications",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This app does not send phone notifications yet."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta aplicación todavía no envía notificaciones al teléfono."
           }
         }
       }
@@ -31105,13 +31105,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign in to save listings and searches. Saved items are private to your account, so saving needs one."
+            "value" : "Sign in on the Account tab to save listings and searches. Saved items are private to your account, so saving needs one."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inicia sesión para guardar recursos y búsquedas. Los elementos guardados son privados, por eso hace falta una cuenta."
+            "value" : "Inicia sesión en la pestaña Cuenta para guardar recursos y búsquedas. Los elementos guardados son privados, por eso hace falta una cuenta."
           }
         }
       }
@@ -34027,7 +34027,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patchwork copió estos datos del sitio web del proveedor. El proveedor no los ha confirmado aquí, así que verifíquelos antes de ir."
+            "value" : "Patchwork copió estos datos del sitio web del proveedor. El proveedor no los ha confirmado aquí, así que verifícalos antes de ir."
           }
         }
       }
@@ -34712,6 +34712,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Idioma"
+          }
+        }
+      }
+    },
+    "settings.languageHelp" : {
+      "comment" : "Settings: below the language choice. The server writes notifications and emails in the language of the account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This changes only this app. Notifications and emails use the language saved in your account. You can change it under Account, in Preferences."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto solo cambia esta aplicación. Las notificaciones y los correos usan el idioma guardado en tu cuenta. Puedes cambiarlo en Cuenta, en Preferencias."
           }
         }
       }
@@ -35737,7 +35755,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La app no puede mostrar todo lo que cambiaría al aplicar esto, así que no lo ofrece. Usa el sitio web."
+            "value" : "La aplicación no puede mostrar todo lo que cambiaría al aplicar esto, así que no lo ofrece. Usa el sitio web."
           }
         }
       }
@@ -35917,7 +35935,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Evidencia editorial"
+            "value" : "Evidencia de la fuente"
           }
         }
       }
@@ -36349,7 +36367,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto se abre fuera de la app: %1$@"
+            "value" : "Esto se abre fuera de la aplicación: %1$@"
           }
         }
       }
@@ -36979,7 +36997,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ (esta versión de la app no lo conoce)"
+            "value" : "%1$@ (esta versión de la aplicación no lo conoce)"
           }
         }
       }
@@ -37897,7 +37915,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Caducado. El plazo venció el %1$@ y no se reconfirmó a tiempo."
+            "value" : "Vencido. El plazo terminó el %1$@ y no se reconfirmó a tiempo."
           }
         }
       }
@@ -37951,7 +37969,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo un propietario o administrador de una organización puede reclamar un recurso. Crea o únete a tu organización antes de reclamarlo."
+            "value" : "Solo un propietario o administrador de una organización puede reclamar un recurso. Crea tu organización o únete a ella antes de reclamarlo."
           }
         }
       }
@@ -38077,7 +38095,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todavía no hay fichas del directorio creadas por miembros de esta organización."
+            "value" : "Todavía no hay recursos creados por miembros de esta organización."
           }
         }
       }
@@ -38113,7 +38131,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este recurso no es una ficha pública importada."
+            "value" : "Este recurso no se importó de una fuente pública."
           }
         }
       }
@@ -38599,7 +38617,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Planificar para llegar a esta hora"
+            "value" : "Planificar para llegar a más tardar a esta hora"
           }
         }
       }
@@ -38971,13 +38989,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The route planner could not plan this trip. Try another time or travel mode."
+            "value" : "The route planner could not work out this trip. There may be no route. Try another time or travel mode."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El planificador de rutas no pudo planificar este viaje. Prueba otra hora u otro modo de viaje."
+            "value" : "El planificador de rutas no pudo calcular este viaje. Puede que no haya ruta. Prueba otra hora u otro modo de viaje."
           }
         }
       }
@@ -39391,7 +39409,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para pedir una dirección exacta necesitas ser responsable, administrador o propietario de una organización."
+            "value" : "Para pedir una dirección exacta necesitas ser gestor, administrador o propietario de una organización."
           }
         }
       }
@@ -39907,13 +39925,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The chosen file is not ready. Refresh and choose one that is ready to open."
+            "value" : "The chosen file is not ready. Refresh the files and choose one that is ready to open."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El archivo elegido no está listo. Actualiza y elige uno que esté listo para abrir."
+            "value" : "El archivo elegido no está listo. Actualiza los archivos y elige uno que esté listo para abrir."
           }
         }
       }
@@ -39949,7 +39967,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se cargaron archivos de evidencia."
+            "value" : "No hay archivos de evidencia subidos."
           }
         }
       }
@@ -39967,7 +39985,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Imágenes o archivos PDF de hasta 10 MB cada uno. Primero carga el archivo, espera el análisis de seguridad y luego elígelo en tu solicitud. Solo tú y las personas que revisan pueden abrir estos archivos."
+            "value" : "Imágenes o archivos PDF de hasta 10 MB cada uno. Primero sube el archivo, espera el análisis de seguridad y luego elígelo en tu solicitud. Solo tú y las personas que revisan pueden abrir estos archivos."
           }
         }
       }
@@ -40003,7 +40021,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patchwork elimina un archivo cuando una solicitud que lo incluye se deniega, se revoca o vence."
+            "value" : "Patchwork elimina un archivo cuando una solicitud que lo incluye se rechaza, se revoca o vence."
           }
         }
       }
@@ -40201,7 +40219,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para solicitar por una organización necesitas ser propietario o administrador de ella. Para un recurso necesitas ser responsable, administrador o propietario."
+            "value" : "Para solicitar por una organización necesitas ser propietario o administrador de ella. Para un recurso necesitas ser gestor, administrador o propietario."
           }
         }
       }
@@ -40231,13 +40249,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No resources with an active stewardship you can act on. An admin can assign one under Listings and claims."
+            "value" : "No resources with an active stewardship you can act on. An admin can assign one under Account, in Listings and claims."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay recursos con una responsabilidad activa sobre los que puedas actuar. Un administrador puede asignar uno en Recursos y solicitudes."
+            "value" : "No hay recursos con una gestión activa sobre los que puedas actuar. Un administrador puede asignar uno en Cuenta, en Recursos y solicitudes."
           }
         }
       }
@@ -40471,7 +40489,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aprobado"
+            "value" : "Aprobada"
           }
         }
       }
@@ -40489,7 +40507,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Denegado"
+            "value" : "Rechazada"
           }
         }
       }
@@ -40507,7 +40525,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vencido"
+            "value" : "Vencida"
           }
         }
       }
@@ -40579,7 +40597,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Revocado"
+            "value" : "Revocada"
           }
         }
       }
@@ -40651,7 +40669,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Necesitas una responsabilidad activa sobre este recurso."
+            "value" : "Necesitas una gestión activa de este recurso."
           }
         }
       }

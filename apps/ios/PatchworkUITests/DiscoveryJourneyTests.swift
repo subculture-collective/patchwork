@@ -18,7 +18,7 @@ final class DiscoveryJourneyTests: XCTestCase {
         let app = launch()
         let card = app.reach("discovery.card")
         XCTAssertTrue(card.label.contains("Share spare groceries"), card.label)
-        XCTAssertTrue(card.label.contains("Demo data"), card.label)
+        XCTAssertTrue(card.label.contains("Fictional demo listing"), card.label)
         XCTAssertTrue(app.reach("discovery.next").exists)
 
         app.reach("discovery.next").tap()
@@ -29,7 +29,7 @@ final class DiscoveryJourneyTests: XCTestCase {
 
         find("discovery.card", in: app).tap()
         XCTAssertEqual(app.reach("discovery.detailTitle").label, "Share spare groceries")
-        XCTAssertTrue(app.reach("discovery.provenance").label.contains("Demo data"))
+        XCTAssertTrue(app.reach("discovery.provenance").label.contains("Fictional demo listing"))
     }
 
     func testZipAndCountySearchesNeedNoLocationPermission() {
@@ -97,7 +97,7 @@ final class DiscoveryJourneyTests: XCTestCase {
     func testSpanishListingAndStates() {
         let app = launch(language: "es", region: "es_US")
         let card = app.reach("discovery.card")
-        XCTAssertTrue(card.label.contains("Datos de demostración"), card.label)
+        XCTAssertTrue(card.label.contains("Ejemplo de demostración ficticio"), card.label)
         _ = find("discovery.zip", in: app)
         app.type("00000\n", into: "discovery.zip")
         XCTAssertTrue(app.reach("discovery.error").label.hasPrefix("Revisa el código postal"))

@@ -24,9 +24,10 @@ struct ProvenanceLabels: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(DiscoveryCopy.provenance(listing.origin)).bold()
-            if listing.origin == "sourced-public" { Text("discovery.nonParticipation") }
-            // The server's own wording, shown as it is.
-            if !listing.nonEndorsement.isEmpty { Text(listing.nonEndorsement) }
+            // The server's sentence says the same, in English only.
+            if listing.origin == "sourced-public" || !listing.nonEndorsement.isEmpty {
+                Text("discovery.nonParticipation")
+            }
         }
         .font(.footnote)
     }

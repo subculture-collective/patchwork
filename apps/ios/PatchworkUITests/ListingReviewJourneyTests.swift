@@ -46,7 +46,7 @@ final class ListingReviewJourneyTests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any).matching(words).firstMatch.exists, "Private evidence is in the list")
         app.tap("listingReview.item.0", toSee: "listingReview.evidence")
         XCTAssertTrue(app.reach("listingReview.evidence").label.contains("Fictional staff page"))
-        decide(app, "Aprobar titularidad", because: "Motivo ficticio")
+        decide(app, "Aprobar la propiedad", because: "Motivo ficticio")
         XCTAssertTrue(app.reach("listingReview.effect").label.hasPrefix("Esto le da a la organización el control"))
         app.tap("review.confirm", toSee: "review.refusal")
         XCTAssertEqual(app.reachAbove("review.refusal").label,
