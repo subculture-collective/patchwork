@@ -1,7 +1,6 @@
 package org.example.patchwork.shell
 
 import android.content.res.Configuration
-import android.os.Bundle
 import android.os.LocaleList
 import android.os.Process
 import android.view.WindowManager
@@ -12,6 +11,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -162,7 +163,13 @@ class LocationJourneyTest {
 
     @Test fun aMadeUpSessionRunsUntilStopAndLeavesNothingBehind() {
         compose.runOnUiThread { model.open(LocationTarget(connection, "@helper.example.test")) }
-        compose.setContent { MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) { LocationScreen(model) } } }
+        // Asking Android itself to save would count as leaving the app, which ends the session.
+        val saving = SaveableStateRegistry(null) { true }
+        compose.setContent {
+            CompositionLocalProvider(LocalSaveableStateRegistry provides saving) {
+                MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) { LocationScreen(model) } }
+            }
+        }
         click("location.start")
         confirm()
         await { changes("signal").size == 2 }
@@ -173,11 +180,9 @@ class LocationJourneyTest {
         awaitTag("location.received")
 
         // While everything is held: not in what Android would save, and not in a file.
-        val saved = Bundle()
-        compose.activityRule.scenario.onActivity { instrumentation.callActivityOnSaveInstanceState(it, saved) }
         val session = fixture("location-session-relay").getJSONObject("session").getString("id")
         val secrets = listOf("canary", session, "-31.5")
-        val kept = everything(saved)
+        val kept = compose.runOnIdle { saving.performSave() }.toString()
         for (secret in secrets) assertFalse("$secret in the saved state", secret in kept)
         instrumentation.targetContext.dataDir.walk().filter { it.isFile && it.canRead() }.forEach { file ->
             val content = file.readBytes().toString(Charsets.ISO_8859_1)
@@ -229,14 +234,6 @@ class LocationJourneyTest {
         }
     }
 
-    private fun everything(value: Any?): String = when (value) {
-        is Bundle -> value.keySet().joinToString { key -> @Suppress("DEPRECATION") "$key=${everything(value.get(key))}" }
-        is Map<*, *> -> value.entries.joinToString { "${everything(it.key)}=${everything(it.value)}" }
-        is Iterable<*> -> value.joinToString { everything(it) }
-        is Array<*> -> value.joinToString { everything(it) }
-        else -> value.toString()
-    }
-
     /** One end of a real connection inside this process. Everything about it happens on the main thread. */
     private class End(offers: Boolean) : PeerEvents {
         lateinit var other: End
@@ -245,12 +242,17 @@ class LocationJourneyTest {
         @Volatile var over = false
         private var ready = false
         private val early = mutableListOf<Candidate>()
+        /** The full network addresses of this end. */
+        val addresses = CopyOnWriteArrayList<String>()
         // Without a relay, which the app itself never does. Nothing leaves the phone.
         val peer = WebRtcPeer(InstrumentationRegistry.getInstrumentation().targetContext,
             PeerConnection.RTCConfiguration(emptyList()), offers, this)
         private fun take(candidate: Candidate) { if (ready) peer.add(candidate) else early += candidate }
         override fun described(description: Description) = other.peer.accept(description)
-        override fun found(candidate: Candidate) = other.take(candidate)
+        override fun found(candidate: Candidate) {
+            addresses += candidate.text.split(' ')[4]
+            other.take(candidate)
+        }
         override fun gathered() {}
         override fun accepted() {
             ready = true
@@ -285,11 +287,14 @@ class LocationJourneyTest {
             compose.waitUntil(20_000) { ends[1].over }
             assertFalse(ends[0].over)
         } finally { instrumentation.runOnMainSync { ends.forEach { it.peer.close() } } }
-        // The library's own log would have the addresses and keys of this connection.
+        // The library writes to the phone's log and cannot be stopped (#599). It shortens the addresses there, and
+        // neither the messages nor the session descriptions may appear.
         val log = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "--pid=${Process.myPid()}"))
             .inputStream.bufferedReader().use { it.readText() }
+        val addresses = ends.flatMap { it.addresses }.distinct()
+        assertTrue(addresses.isNotEmpty())
         // Everything here is made up, so a failure may show the lines.
-        assertEquals(emptyList<String>(), log.lines()
-            .filter { line -> listOf("candidate:", "ice-pwd", "a=fingerprint").any { it in line } }.take(6).map { it.take(200) })
+        val secrets = addresses + listOf("from the offerer", "from the answerer", "ice-pwd", "a=fingerprint")
+        assertEquals(emptyList<String>(), log.lines().filter { line -> secrets.any { it in line } }.take(6))
     }
 }
