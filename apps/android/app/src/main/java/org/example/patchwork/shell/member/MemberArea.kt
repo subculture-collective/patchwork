@@ -18,8 +18,6 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthState
-import org.example.patchwork.shell.organizations.OrganizationsScreen
-import org.example.patchwork.shell.posting.postingScreen
 
 /**
  * The signed-in person. Member screens keep their view models here, so everything they
@@ -40,10 +38,29 @@ fun Member?.after(state: AuthState, signIn: (String) -> Member): Member? {
 /** One entry in the Account tab. [id] is saved across restarts and names the test tag. */
 class MemberScreen(val id: String, @StringRes val title: Int, val content: @Composable (Member) -> Unit)
 
-/** Add a member feature by adding its screen here. */
+/**
+ * Add a member feature by putting its screen under its line below, with the package name
+ * written out. Branches that add different features then merge without a conflict.
+ */
 val memberScreens: List<MemberScreen> = listOf(
-    postingScreen,
-    MemberScreen("organizations", R.string.organizations_title) { OrganizationsScreen(it) },
+    // Requests and offers
+    org.example.patchwork.shell.posting.postingScreen,
+    // Inbox
+    // Chat
+    // Groups
+    // Organizations
+    MemberScreen("organizations", R.string.organizations_title) {
+        org.example.patchwork.shell.organizations.OrganizationsScreen(it)
+    },
+    // Volunteer profile
+    // Saved listings and searches
+    // Listing corrections
+    // Verification
+    // Giving
+    // Notifications
+    // Preferences
+    // Account data
+    // Moderation
 )
 
 /** Shows the open screen to a signed-in member, or [account] with the list of screens. */
