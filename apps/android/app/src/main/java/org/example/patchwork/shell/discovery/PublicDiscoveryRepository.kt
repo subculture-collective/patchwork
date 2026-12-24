@@ -51,43 +51,66 @@ class PublicDiscoveryRepository(
 ) {
     private val api = PublicApi(baseUrl)
 
-    fun url(query: DiscoveryQuery): HttpUrl {
+    fun url(query: DiscoveryQuery, position: GeoPoint? = null): HttpUrl {
         require(query.page in 1..100_000 && query.dataset in setOf("all", "community", "demo"))
-        require(query.search.length <= if (query.kind == DiscoveryKind.ORGANIZATIONS) 120 else 200)
+        require(query.search.length <= 120)
+        require(query.urgency in 0..5 && query.maxAgeHours in 0..8760 && query.radiusKm in 0..250)
         val area = geography.selected(query.postalCode, query.countyId)
         val url = api.url(query.kind.path)
         url.addQueryParameter("searchText", query.search)
         url.addQueryParameter("page", query.page.toString()).addQueryParameter("pageSize", "20")
             .addQueryParameter("dataset", query.dataset)
-        if (query.kind != DiscoveryKind.ORGANIZATIONS) {
-            if (query.status.isNotEmpty()) url.addQueryParameter(
-                if (query.kind == DiscoveryKind.VOLUNTEERS) "availability" else "status", query.status)
-        }
-        if (query.kind == DiscoveryKind.REQUESTS || query.kind == DiscoveryKind.OFFERS) {
-            url.addQueryParameter("postType", if (query.kind == DiscoveryKind.OFFERS) "offer" else "request")
+        if (query.kind != DiscoveryKind.ORGANIZATIONS && query.status.isNotEmpty()) url.addQueryParameter(
+            if (query.kind == DiscoveryKind.VOLUNTEERS) "availability" else "status", query.status)
+        if (query.kind.isPosts) {
+            query.kind.postType?.let { url.addQueryParameter("postType", it) }
             if (query.postalCode.isNotEmpty()) url.addQueryParameter("postalCode", query.postalCode)
+            // The web app's five levels on the server's four.
+            if (query.urgency > 0) url.addQueryParameter("minimumUrgency",
+                listOf("low", "low", "medium", "high", "critical")[query.urgency - 1])
+            if (query.maxAgeHours > 0) url.addQueryParameter("freshnessHours", query.maxAgeHours.toString())
         }
-        if (query.kind in setOf(DiscoveryKind.REQUESTS, DiscoveryKind.OFFERS, DiscoveryKind.RESOURCES)) {
+        if (query.kind == DiscoveryKind.RESOURCES) {
+            if (query.service.isNotEmpty()) url.addQueryParameter("service", query.service)
+            if (query.program.isNotEmpty()) url.addQueryParameter("program", query.program)
+            if (query.includeLibraries) url.addQueryParameter("includeLibraries", "true")
+        }
+        if (query.kind.usesArea) {
+            require(position == null || area == null)
             if (query.category.isNotEmpty()) url.addQueryParameter("category", query.category)
-            if (area != null && (query.kind == DiscoveryKind.RESOURCES || query.postalCode.isEmpty())) {
-                url.addQueryParameter("latitude", area.latitude.toString()).addQueryParameter("longitude", area.longitude.toString())
-                    .addQueryParameter("radiusKm", maxOf(25.0, area.radiusKm).toString())
+            // Requests and offers for a ZIP are matched by the ZIP itself, as on the web.
+            val center = position ?: area?.takeIf { query.kind == DiscoveryKind.RESOURCES || query.postalCode.isEmpty() }
+                ?.let { GeoPoint(it.latitude, it.longitude) }
+            if (center != null) {
+                val radius = when {
+                    query.countyId.isNotEmpty() -> maxOf(25.0, area!!.radiusKm)
+                    query.radiusKm > 0 -> query.radiusKm.toDouble()
+                    else -> DEFAULT_DISTANCE_KM.toDouble()
+                }
+                url.addQueryParameter("latitude", center.latitude.toString())
+                    .addQueryParameter("longitude", center.longitude.toString())
+                    .addQueryParameter("radiusKm", radius.toString())
             }
         }
         return url.build()
     }
 
-    fun load(query: DiscoveryQuery): DiscoveryResult {
-        val url = try { url(query) } catch (_: Exception) { throw DiscoveryFailure("INVALID_QUERY") }
-        val key = url.toString()
+    /** A search by [position] is never read from or written to the cache: the address holds the position. */
+    fun load(query: DiscoveryQuery, position: GeoPoint? = null): DiscoveryResult {
+        val sent = position?.takeIf { query.kind.usesArea }
+        val url = try { url(query, sent) } catch (_: Exception) { throw DiscoveryFailure("INVALID_QUERY") }
+        val key = if (sent == null) url.toString() else null
         return try {
-            val page = PublicDiscoveryDecoder.page(api.get(url), query, now())
-            try { cache.write(key, page) } catch (_: Exception) { /* Online discovery does not depend on writable cache storage. */ }
+            // The server sends no distance for resources, so measure from the point searched, as the web app does.
+            val origin = if (query.kind != DiscoveryKind.RESOURCES) null else sent
+                ?: geography.selected(query.postalCode, query.countyId)?.let { GeoPoint(it.latitude, it.longitude) }
+            val page = PublicDiscoveryDecoder.page(api.get(url), query, now(), origin)
+            if (key != null) try { cache.write(key, page) } catch (_: Exception) { /* Online discovery does not depend on writable cache storage. */ }
             DiscoveryResult(page, false)
         } catch (error: Exception) {
             val code = (error as? DiscoveryFailure)?.code ?: "REQUEST_FAILED"
             if (code in setOf("INVALID_QUERY", "NOT_FOUND")) throw DiscoveryFailure(code)
-            cache.read(key)?.let { return DiscoveryResult(it, true, code) }
+            key?.let(cache::read)?.let { return DiscoveryResult(it, true, code) }
             throw DiscoveryFailure(code)
         }
     }

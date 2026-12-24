@@ -247,3 +247,7 @@ App rules:
 `notification-installations.test.ts` runs the real handler against these
 fixtures. `native-installations.postgres.test.ts` covers rotation, account
 switching, sign-out and deactivation on PostgreSQL. Neither contacts APNs or FCM.
+
+`discovery-resources-nearby` (#476) is the directory answer for a resource with a
+public approximate point. The app measures distance from it, because the
+directory sends none; `feed-area` covers the `distanceKm` the feed does send.

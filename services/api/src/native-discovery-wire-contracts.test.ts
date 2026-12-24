@@ -43,6 +43,16 @@ describe('native public discovery fixtures', () => {
         const result = await new PostgresProjectionQueryService({ query } as unknown as Pool).queryDirectory(new URLSearchParams());
         expect(result).toEqual({ statusCode: 200, body: fixture('discovery-resources') });
     });
+    it('binds the public point that readers measure distance from', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(now);
+        const query = vi.fn().mockResolvedValueOnce({ rows: [{ rows: [{ ...resource, latitude: 41.9, longitude: -87.7, precision_km: 5 }],
+                total: '1', projected_at: now, state: null }] })
+            .mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ resource_uri: resourceUri,
+                source_name: 'Fictional source', source_url: 'https://resources.example.test/info',
+                source_retrieved_at: now, claimed_by_organization_id: null }] }).mockResolvedValueOnce({ rows: [] });
+        const result = await new PostgresProjectionQueryService({ query } as unknown as Pool).queryDirectory(new URLSearchParams());
+        expect(result).toEqual({ statusCode: 200, body: fixture('discovery-resources-nearby') });
+    });
     it.each([
         ['listing-detail', '2026-11-10T00:00:00.000Z', '2027-02-08T00:00:00.000Z', '2026-11-12T12:00:00.000Z'],
         // Expired evidence keeps the address, which readers date with the last check.
