@@ -40,12 +40,12 @@ check that on real phones before a store release.
 | Open a request, respond, decide offers and pickups | /requests/view /feed | /query/aid-post /aid/post/lifecycle /aid/post/transition /aid/post/assign /aid/post/accept /aid/post/decline /aid/post/handoff /coordination/offers /coordination/offer-decisions /coordination/pickups | #268 | done: OffersPanel.kt, OffersJourneyTest.kt | Android closes a post in MyPostsPanel.kt. The owner's other status buttons (/aid/post/transition) are on the web only |
 | Suggested helpers | /feed /volunteer | /coordination/matches | #268 | done: OffersPanel.kt, OffersJourneyTest.kt | No route sends a request to a suggested volunteer, so no client can ask one directly |
 | Volunteer profile | /volunteer | /at/volunteer-profile | #264 | done: VolunteerProfilePanel.kt, ProfileJourneyTest.kt | |
-| Inbox and accepted connections | /inbox | /inbox /inbox/read /coordination/mine /coordination/connections /identity/handles | #272 | done: InboxPanel.kt, InboxJourneyTest.kt | Android answers and decides offers on its offers screen. Chat: #277 |
+| Inbox and accepted connections | /inbox | /inbox /inbox/read /coordination/mine /coordination/connections /identity/handles | #272 | done: InboxPanel.kt, InboxJourneyTest.kt | Android answers and decides offers on its offers screen |
 | Agree on a time | /scheduling | /coordination/windows /coordination/window-decisions | #296 | done: SchedulingPanel.kt, SchedulingJourneyTest.kt | On Android it is part of the accepted connection in the inbox |
 | Outcomes and feedback | /inbox | /outcomes /outcomes/mine | #297 | done: OutcomePanel.kt, OutcomesJourneyTest.kt | Android also shows the member what they recorded; the web page only says that it is recorded |
 | Exchange exact location | /inbox | /location/session /location/consent /location/signal /location/revoke | #286 | #289 | Transport: #285 and #288 |
 | **Chat and groups** | | | | | |
-| Chat with an accepted connection | /chat | /chat/conversations /chat/messages /chat/read /chat/messages/redactions /chat/reports | #276 | #277 | |
+| Chat with an accepted connection | /chat | /chat/conversations /chat/messages /chat/read /chat/messages/redactions /chat/reports | #276 | done: ChatPanel.kt, ChatJourneyTest.kt | |
 | Join and leave groups | /groups | /groups /groups/details /groups/join-requests /groups/join-decisions /groups/invitation-responses /groups/departures | #269 | done: GroupsPanel.kt, GroupsJourneyTest.kt | |
 | Manage members, invitations and ownership | /groups | /groups/invitations /groups/invitation-revocations /groups/join-decisions /groups/member-removals /groups/role-changes /groups/ownership-transfers /identity/resolve | #273 | done: GroupAdmin.kt, GroupAdminJourneyTest.kt | |
 | Create groups, rooms and linked requests | /groups | /groups /groups/rooms /groups/room-closures /groups/closures /groups/linkable-requests | #278 | done: GroupRooms.kt, GroupRoomsJourneyTest.kt | |

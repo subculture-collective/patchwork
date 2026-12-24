@@ -11,6 +11,7 @@ import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 import okhttp3.mockwebserver.SocketPolicy
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.chat.ChatTarget
 import org.example.patchwork.shell.member.MemberApi
 import org.example.patchwork.shell.offers.OffersApi
 import org.example.patchwork.shell.posting.contract
@@ -103,7 +104,12 @@ class InboxTest {
             data.place(Entry("id", "future", "", "", url, post, offer, "", false))
         assertEquals(Place.Groups, place("/groups"))
         assertEquals(Place.Organizations, place("/organizations"))
-        assertEquals(Place.Website, place("/chat?conversation=fictional"))
+        // The server says what kind of conversation it is. The app has no group conversations yet.
+        fun chat(kind: String?, url: String = "/chat?conversation=fictional") =
+            data.place(Entry("id", "chat", "", "", url, null, null, "", false, kind))
+        assertEquals(Place.Chat(ChatTarget.Conversation("fictional")), chat("direct"))
+        for (kind in listOf("group", "join-request", "future", null)) assertEquals(Place.Website, chat(kind))
+        assertEquals(Place.Website, chat("direct", "/chat"))
         assertEquals(Place.Website, place("/verification"))
         assertEquals(Place.Arrangement(connectionId), place("/scheduling?connection=$connectionId"))
         // A moderation notice and a closed pickup name the post or the offer beside the address.

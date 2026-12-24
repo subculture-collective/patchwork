@@ -78,8 +78,8 @@ copy, as the web page does. Edits and the keys for these changes are in memory o
 
 "Inbox" in the Account tab lists accepted connections and recent activity. The
 server sends the newest 100 items and has no way to ask for older ones. An item is
-marked read only when the member asks. Items open the post, the connection, groups
-or organizations; offers are still answered and decided on the offers screen.
+marked read only when the member asks. Items open the post, the connection, its
+messages, groups or organizations; offers are still answered and decided on the offers screen.
 
 While the screen is in front, it reads again every 30 seconds, 20 times, then says
 that it stopped. "Refresh" or coming back to the screen starts over. Nothing runs
@@ -88,6 +88,31 @@ in the background. A read that fails clears what was on screen.
 Completing or cancelling a connection asks for confirmation, reads the connection
 from the server first and reads everything again afterwards. A retry repeats its
 idempotency key.
+
+## Chat
+
+An active connection and an inbox item about one of its messages open the
+conversation. Group and join-request conversations are not in the app yet;
+`ChatTarget` is where another way to choose a conversation goes.
+
+Messages are in memory only while their screen is up. The window is protected from
+screenshots and the recent-apps preview for that time. The server checks access on
+every request. When it refuses one because the connection ended, someone blocked the
+other, or an account was closed or is under review, the messages and the unsent text
+go at once and the screen says only that the conversation is not available. When the
+server cannot be reached, the messages stay and the screen says that they may be out
+of date.
+
+While the conversation is in front, it reads again every 10 seconds, 60 times, then
+says that it stopped. A refresh does not move the reader. Older messages load when
+asked for. A message counts as read after two seconds with its end on screen, and
+only when no unread message before it was skipped.
+
+Unsent text stays in memory until the server accepts it, the conversation closes or
+the member signs out. A message keeps its idempotency key until the server gives a
+clear answer, even if the words change in between. Nothing is queued or sent again
+by itself. Removing works on the member's own messages. A report names the message
+and does not copy its text.
 
 ## Time windows
 
