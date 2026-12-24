@@ -39,7 +39,8 @@ data class PublicCard(
     val nonEndorsement: String = "", val capabilities: List<String> = emptyList(),
     val languages: List<String> = emptyList(), val resourceUris: List<String> = emptyList(), val postType: String = "",
     /** From the searched point. The server's figure, or the web app's formula when it sends none. */
-    val distanceKm: Double? = null
+    val distanceKm: Double? = null,
+    val updatedAt: String = ""
 ) {
     /** Explicit public-field allowlist: unknown server additions can never enter the cache. */
     fun json(): JSONObject = JSONObject().put("id", id).put("title", title).put("summary", summary)
@@ -49,7 +50,7 @@ data class PublicCard(
         .put("verifiedAt", verifiedAt).put("nonEndorsement", nonEndorsement)
         .put("capabilities", JSONArray(capabilities)).put("languages", JSONArray(languages))
         .put("resourceUris", JSONArray(resourceUris)).put("postType", postType)
-        .put("distanceKm", distanceKm)
+        .put("distanceKm", distanceKm).put("updatedAt", updatedAt)
 
     companion object {
         fun cached(row: JSONObject) = PublicCard(row.getString("id"), row.getString("title"), row.getString("summary"),
@@ -57,7 +58,7 @@ data class PublicCard(
             row.getString("hours"), row.getString("eligibility"), row.getString("phone"), row.getString("contactUrl"),
             row.getString("sourceName"), row.getString("sourceUrl"), row.getString("retrievedAt"), row.getString("verifiedAt"),
             row.getString("nonEndorsement"), row.strings("capabilities"), row.strings("languages"), row.strings("resourceUris"), row.getString("postType"),
-            row.number("distanceKm"))
+            row.number("distanceKm"), row.optString("updatedAt"))
     }
 }
 
@@ -122,7 +123,8 @@ object PublicDiscoveryDecoder {
             nonEndorsement = row.text("nonEndorsementLabel"),
             capabilities = row.strings("capabilities"), languages = row.strings("languages"),
             postType = if (kind.isPosts) row.text("postType").ifEmpty { "request" } else "",
-            distanceKm = if (kind.usesArea) distance(row, origin) else null
+            distanceKm = if (kind.usesArea) distance(row, origin) else null,
+            updatedAt = row.text("updatedAt")
         )
     }
 

@@ -1,0 +1,53 @@
+<resources>
+    <!-- La primera pantalla (#486): líneas de crisis, ayuda cercana y las entradas. -->
+    <string name="home_tab">Inicio</string>
+    <string name="home_urgent_heading">¿Necesitas ayuda ahora mismo?</string>
+    <string name="home_call">Llamar al %1$s</string>
+    <string name="home_911">Emergencia, o alguien está en peligro.</string>
+    <string name="home_988">Pensamientos de suicidio o una crisis de salud mental. Llama y presiona 2, o envía AYUDA por mensaje de texto. Es gratis, a cualquier hora.</string>
+    <string name="home_211">Comida, vivienda o ayuda con las cuentas. Llama a cualquier hora para hablar con alguien que conoce los servicios locales.</string>
+    <string name="home_heading">Un poco de ayuda, de un amigo.</string>
+    <string name="home_ask">Pedir ayuda</string>
+    <string name="home_see_nearby">Ver qué hay cerca</string>
+    <string name="home_near">Cerca de %1$s</string>
+    <string name="home_zip_area">Código postal %1$s</string>
+    <string name="home_chicago">Centro de Chicago</string>
+    <string name="home_preview">Chicago es el área predeterminada de la vista previa. Elige un código postal para ver otra área.</string>
+    <string name="home_zip">Código postal</string>
+    <string name="home_zip_error">Introduce un código postal válido de EE. UU. de cinco dígitos.</string>
+    <string name="home_find">Buscar zona</string>
+    <string name="home_loading">Cargando listados cercanos…</string>
+    <string name="home_failed">No se pudieron cargar los listados cercanos en este momento. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="home_empty">Aún no hay nada publicado en esta área.</string>
+    <string name="home_checked">Listados cercanos comprobados: %1$s</string>
+    <string name="home_requests">Solicitudes abiertas</string>
+    <string name="home_requests_failed">No se pudieron cargar las solicitudes abiertas en este momento.</string>
+    <string name="home_places">Lugares públicos</string>
+    <plurals name="home_place_count">
+        <item quantity="one">%1$d lugar público a menos de %2$s mi</item>
+        <item quantity="many">%1$d de lugares públicos a menos de %2$s mi</item>
+        <item quantity="other">%1$d lugares públicos a menos de %2$s mi</item>
+    </plurals>
+    <string name="home_distance">A unas %1$s mi</string>
+    <string name="home_source_checked">Fuente comprobada el %1$s</string>
+    <string name="home_example">Ejemplo</string>
+    <string name="home_public_source">Referencia de fuente pública</string>
+    <string name="home_directory">Explorar el directorio</string>
+    <string name="home_start">¿Qué te trae por aquí?</string>
+    <string name="home_needs_title">Me vendría bien una ayuda</string>
+    <string name="home_needs">Mira lo que han pedido otras personas o publica tu propia solicitud: que alguien te lleve, una comida, una hora de cuidado de niños.</string>
+    <string name="home_needs_action">Ver solicitudes</string>
+    <string name="home_offer_title">Puedo echar una mano</string>
+    <string name="home_offer">Crea un perfil de voluntariado que diga qué puedes hacer, cuándo y más o menos dónde.</string>
+    <string name="home_offer_action">Ir a voluntariado</string>
+    <string name="home_service_title">Dirijo un servicio local</string>
+    <string name="home_service">Registra tu organización, reclama un listado existente o corrige sus datos.</string>
+    <string name="home_service_action">Organizaciones y listados</string>
+    <string name="home_sign_in">Inicia sesión para continuar.</string>
+    <string name="home_not_emergency">Patchwork no es un servicio de emergencia.</string>
+    <string name="home_safety">Si alguien corre peligro inmediato, comunícate con los servicios de emergencia locales. Antes de participar, lee nuestras normas de la comunidad.</string>
+    <string name="home_terms">Términos</string>
+    <string name="home_privacy">Privacidad</string>
+    <string name="home_guidelines">Normas de la comunidad</string>
+    <string name="home_support">Contactar al soporte de Patchwork</string>
+</resources>
