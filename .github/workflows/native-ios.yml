@@ -86,7 +86,8 @@ jobs:
             tee "$RUNNER_TEMP/interface-tests.log" |
             grep --line-buffered -E '^(Test (Suite|Case)|\*\*|Testing failed|.*: error:|.*: warning: .*[Tt]est)|Executed '
       - name: Show what a failed test did last
-        if: ${{ failure() && !inputs.compile_only }}
+        # Also after the time limit, which counts as cancelled.
+        if: ${{ (failure() || cancelled()) && !inputs.compile_only }}
         run: |
           grep -B 40 ': error: ' "$RUNNER_TEMP/interface-tests.log" |
             grep -E '^ +t = |: error: ' | cut -c 1-220
