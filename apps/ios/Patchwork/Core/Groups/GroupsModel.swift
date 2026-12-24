@@ -2,7 +2,7 @@ import Foundation
 import Observation
 
 /// Where on the screen the outcome of a request belongs.
-enum GroupsArea { case load, groups, invitation, applications, link }
+enum GroupsArea { case load, groups, invitation, applications, link, requests, members, invite, sent }
 
 struct GroupsNotice: Equatable {
     let area: GroupsArea
@@ -12,6 +12,7 @@ struct GroupsNotice: Equatable {
     /// The catalog key that says what happened.
     var message: String {
         guard let code else { return "groups.updated" }
+        if let sentence = administration(code) { return sentence }
         return switch code {
         // One sentence for private, missing, closed and blocked groups, so that they cannot be told apart.
         // A list fails as a whole, so it must not say that "this group" is the problem.
@@ -30,6 +31,27 @@ struct GroupsNotice: Equatable {
         case "MAINTENANCE_MODE_ACTIVE": "member.maintenance"
         case "SESSION_EXPIRED": "auth.expired"
         default: "member.failed"
+        }
+    }
+
+    /// The refusals of changes to other people. Nil leaves the sentence to the rest.
+    private func administration(_ code: String) -> String? {
+        switch (code, area) {
+        case ("GROUP_OWNER_REQUIRED", _): "groups.ownerRequired"
+        case ("GROUP_MODERATOR_REQUIRED", _): "groups.moderatorRequired"
+        case ("GROUP_ROLE_FORBIDDEN", .invite): "groups.inviteModeratorForbidden"
+        case ("GROUP_ROLE_FORBIDDEN", _): "groups.roleForbidden"
+        case ("INVALID_GROUP_ROLE", _): "groups.ownerRoleFixed"
+        case ("GROUP_MEMBER_NOT_FOUND", _): "groups.memberGone"
+        case ("GROUP_INVITATION_PENDING", _): "groups.invitePending"
+        case ("ALREADY_GROUP_MEMBER", .invite): "groups.inviteMemberAlready"
+        case ("INVALID_GROUP_INVITATION", .invite), ("GROUP_PARTICIPANTS_BLOCKED", .invite): "groups.inviteRefused"
+        // The server answers these for this person's account and for the invited one.
+        case ("ACCOUNT_DEACTIVATED", .invite), ("ACCOUNT_MODERATED", .invite): "groups.inviteAccount"
+        case ("REQUEST_NOT_VISIBLE", .invite), ("REQUEST_NOT_VISIBLE", .requests): "groups.linkedRequired"
+        case ("GROUP_INVITATION_NOT_FOUND", .sent): "groups.invitationGone"
+        case ("GROUP_NOT_FOUND", .requests): "groups.requestUnavailable"
+        default: nil
         }
     }
 }

@@ -5,8 +5,10 @@ struct GroupsView: View {
     @State private var model: GroupsModel
     @State private var leaving: MemberGroup?
     @Environment(\.locale) private var locale
+    private let member: Member
 
     init(member: Member) {
+        self.member = member
         _model = State(initialValue: GroupsModel(api: GroupsAPI(api: member.api, did: member.did)))
     }
 
@@ -55,6 +57,10 @@ struct GroupsView: View {
                     DisclosureGroup {
                         if !group.description.isEmpty { Text(group.description) }
                         Text(group.purpose)
+                        if group.status == "active" {
+                            NavigationLink("groups.members") { GroupAdminView(member: member, group: group) }
+                                .accessibilityIdentifier("groups.members.\(group.id)")
+                        }
                         if group.actorRole == "owner" { Text("groups.ownerCannotLeave") }
                         if group.canLeave {
                             Button("groups.leave", role: .destructive) { leaving = group }

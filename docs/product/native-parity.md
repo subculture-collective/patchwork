@@ -47,7 +47,7 @@ check that on real phones before a store release.
 | **Chat and groups** | | | | | |
 | Chat with an accepted connection | /chat | /chat/conversations /chat/messages /chat/read /chat/messages/redactions /chat/reports | #276 | done: ChatPanel.kt, ChatJourneyTest.kt | |
 | Join and leave groups | /groups | /groups /groups/details /groups/join-requests /groups/join-decisions /groups/invitation-responses /groups/departures | done: GroupsView.swift, GroupsJourneyTests.swift | done: GroupsPanel.kt, GroupsJourneyTest.kt | |
-| Manage members, invitations and ownership | /groups | /groups/invitations /groups/invitation-revocations /groups/join-decisions /groups/member-removals /groups/role-changes /groups/ownership-transfers /identity/resolve | #273 | done: GroupAdmin.kt, GroupAdminJourneyTest.kt | |
+| Manage members, invitations and ownership | /groups | /groups/invitations /groups/invitation-revocations /groups/join-decisions /groups/member-removals /groups/role-changes /groups/ownership-transfers /identity/resolve | done: GroupAdminView.swift, GroupAdminJourneyTests.swift | done: GroupAdmin.kt, GroupAdminJourneyTest.kt | |
 | Create groups, rooms and linked requests | /groups | /groups /groups/rooms /groups/room-closures /groups/closures /groups/linkable-requests | #278 | done: GroupRooms.kt, GroupRoomsJourneyTest.kt | |
 | Group and join-request chat | /groups /chat | /chat/conversations /chat/messages | #281 | done: ChatPanel.kt, GroupChatJourneyTest.kt | |
 | **Account and safety** | | | | | |

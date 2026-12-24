@@ -14,8 +14,16 @@ requests, and applying through a pasted public group link or ID. Nothing on
 that screen is stored, and there is no directory or search. The app has no
 universal links, so a shared link is pasted into the field.
 
-It also opens Organizations (#465): the person's organizations, creating one,
-joining one with an invitation token, and for owners and admins the member list
+An active group opens its members (#273). Its owner and moderators invite
+someone by handle, share the new invitation's token, revoke invitations, decide
+join requests and remove members. The owner also changes roles and hands the
+group over. Role changes, removals, revocations and handovers ask first. The
+server's role for this group only decides which buttons are drawn, and every
+change is checked there and read back. The token is shown once, and requests
+and tokens are only held in memory. Rooms and closing a group are not here.
+
+The Account tab also opens Organizations (#465): the person's organizations,
+creating one, joining one with an invitation token, and for owners and admins the member list
 with roles, removal and invitations. Searching and public profiles are on the
 Browse tab. The app offers only what the person's current role allows and reads
 the server again after every change or refusal. A new invitation token is shown
