@@ -1,0 +1,6 @@
+<resources>
+    <string name="licenses_title">Open source licenses</string>
+    <string name="licenses_intro">Patchwork is built with this software and data. Choose a name to read its license.</string>
+    <string name="licenses_map_data">The map shows data from OpenStreetMap contributors under the Open Database License, prepared by Protomaps, and boundaries from the US Census Bureau, 2020.</string>
+    <string name="licenses_loading">Loading the license…</string>
+</resources>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_view">Mapa</string>
+    <string name="map_list_view">Lista</string>
+    <string name="map_levels">Niveles de detalle del mapa</string>
+    <string name="map_states">Estados</string>
+    <string name="map_counties">Condados</string>
+    <string name="map_zips">Zonas postales</string>
+    <string name="map_by_state">Por estado</string>
+    <string name="map_by_county">Por condado</string>
+    <string name="map_by_zip">Por zona postal</string>
+    <string name="map_counties_in">Condados en %1$s</string>
+    <string name="map_zips_in">Zonas postales en %1$s</string>
+    <plurals name="map_requests">
+        <item quantity="one">%2$s: %1$d solicitud</item>
+        <item quantity="many">%2$s: %1$d solicitudes</item>
+        <item quantity="other">%2$s: %1$d solicitudes</item>
+    </plurals>
+    <plurals name="map_offers">
+        <item quantity="one">%2$s: %1$d oferta</item>
+        <item quantity="many">%2$s: %1$d ofertas</item>
+        <item quantity="other">%2$s: %1$d ofertas</item>
+    </plurals>
+    <plurals name="map_posts">
+        <item quantity="one">%2$s: %1$d solicitud u oferta</item>
+        <item quantity="many">%2$s: %1$d solicitudes y ofertas</item>
+        <item quantity="other">%2$s: %1$d solicitudes y ofertas</item>
+    </plurals>
+    <plurals name="map_total">
+        <item quantity="one">%1$d resultado en el mapa. Elige un código postal para reducir la lista.</item>
+        <item quantity="many">%1$d resultados en el mapa. Elige un código postal para reducir la lista.</item>
+        <item quantity="other">%1$d resultados en el mapa. Elige un código postal para reducir la lista.</item>
+    </plurals>
+    <plurals name="map_without_area">
+        <item quantity="one">%1$d resultado no tiene una zona publicada. Puedes encontrarlo en la lista.</item>
+        <item quantity="many">%1$d resultados no tienen una zona publicada. Puedes encontrarlos en la lista.</item>
+        <item quantity="other">%1$d resultados no tienen una zona publicada. Puedes encontrarlos en la lista.</item>
+    </plurals>
+    <plurals name="map_county_only">
+        <item quantity="one">%1$d resultado indica un condado y ningún código postal. Elige «Condados» para verlo.</item>
+        <item quantity="many">%1$d resultados indican un condado y ningún código postal. Elige «Condados» para verlos.</item>
+        <item quantity="other">%1$d resultados indican un condado y ningún código postal. Elige «Condados» para verlos.</item>
+    </plurals>
+    <string name="map_no_areas">No hay resultados en esta zona.</string>
+    <string name="map_more">Mostrar más zonas</string>
+    <string name="map_near_county">Buscar alrededor de %1$s</string>
+    <string name="map_not_nearby">El mapa muestra todas las zonas. No usa tu ubicación ni la de una búsqueda guardada.</string>
+    <string name="map_description">Mapa. Se muestran: %1$s. Donde hay más: %2$s. Puedes elegir las mismas zonas con los botones que siguen al mapa.</string>
+    <string name="map_description_empty">Mapa. Se muestran: %1$s. No hay resultados en esta zona.</string>
+    <string name="map_zoom_in">Acercar</string>
+    <string name="map_zoom_out">Alejar</string>
+    <string name="map_credit">© colaboradores de OpenStreetMap · Protomaps · Límites: Oficina del Censo de EE. UU., 2020</string>
+    <string name="map_loading">Cargando el mapa…</string>
+    <string name="map_counts_loading">Cargando las cantidades…</string>
+    <string name="map_unavailable">No se pudo cargar el mapa. Todavía puedes elegir una zona abajo o usar la lista.</string>
+    <string name="map_tiles_failed">No se pudo cargar una parte del mapa base. Todavía puedes elegir una zona abajo o usar la lista.</string>
+    <string name="map_boundaries_failed">No se pudieron cargar los límites geográficos. Todavía puedes usar la lista.</string>
+    <string name="map_counts_failed">No se pudieron cargar las cantidades. Todavía puedes usar la lista.</string>
+    <string name="map_truncated">Hay más zonas de las que el mapa puede mostrar. Agrega filtros para ver el resto.</string>
+    <string name="map_retry">Intentar de nuevo</string>
+</resources>

@@ -55,7 +55,8 @@ class AuthHttpApi(override val baseUrl: String) : NativeAuthApi {
     override fun current(token: String, refresh: Boolean): SessionIdentity {
         val result = request(if (refresh) "/auth/refresh" else "/auth/session", if (refresh) "POST" else "GET", token)
             .getJSONObject("session")
-        return SessionIdentity(result.getString("did"), Instant.parse(result.getString("expiresAt")))
+        return SessionIdentity(result.getString("did"), Instant.parse(result.getString("expiresAt")),
+            result.opt("role") as? String, runCatching { Instant.parse(result.getString("authenticatedAt")) }.getOrNull())
     }
 
     private fun policy(json: JSONObject): PolicyStatus {

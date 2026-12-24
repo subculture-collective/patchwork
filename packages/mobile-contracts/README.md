@@ -518,6 +518,19 @@ fixture with the code that writes it.
 - Refuse a path that does not start with a single `/`, so the map cannot be sent to
   another site.
 
+## Request map (#293)
+
+`request-map` is the `GET /query/map` answer: how many requests and offers match,
+and how many are in each published ZIP or county. It takes the filters of
+`/query/feed`. `mobile-wire-contracts.test.ts` compares it with the real handler, and
+`query-service.postgres.test.ts` compares its fields with the real query.
+
+- `postalCode` and `countyId` name the published area. Draw that area. The cell's
+  own point and radius are not the place of any person.
+- A cell without a ZIP has a county only. Requests with neither are in
+  `requestCount` and not in `locatedRequestCount`.
+- `truncated` means that there are more areas than the answer holds.
+
 ## Exact-location session (#253)
 
 | Fixture | Use |
@@ -599,3 +612,25 @@ these to the real handler and services.
 `discovery-resources-nearby` (#476) is the directory answer for a resource with a
 public approximate point. The app measures distance from it, because the
 directory sends none; `feed-area` covers the `distanceKm` the feed does send.
+
+## Safety queue and pausing Patchwork (#474)
+
+| Fixture | Use |
+| --- | --- |
+| `moderation-queue` | `GET /moderation/queue`. It has no pages. `POST /moderation/state` answers with one of its items as `item`. |
+| `moderation-decided` | Answer to `POST /moderation/policy/apply` |
+| `moderation-audit` | `POST /moderation/audit` after that decision. `idempotencyKey` is the header the sender used, so an app can find its own decision after a lost answer. |
+| `moderation-conflict` | 409 when `expectedUpdatedAt` is not the case's current `updatedAt`. Nothing was changed. |
+| `moderation-transitions` | Every state a case can be in and where each action leads. `null` means that the server refuses. A state is `[queueStatus, visibility, appealState]`. |
+| `moderation-pause-request` | `POST /maintenance/declare` |
+| `maintenance-override` | `GET /maintenance` while an environment setting keeps the pause on |
+| `moderation-refusals` | Refusals of these routes |
+
+`service-status-running` and `service-status-paused` also have the shape of
+`GET /maintenance`. The answers to a pause and a resume leave out
+`environmentOverride`, so read the state again afterwards. The API stores each
+answer to a POST, so send a new `Idempotency-Key` for every read.
+
+`moderation-wire-contracts.postgres.test.ts` binds these to the real worker,
+gateway and maintenance service. `moderation.mobile-cases.test.ts` binds the
+transitions, and the Android unit tests run the same table.

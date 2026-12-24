@@ -1,0 +1,6 @@
+<resources>
+    <string name="licenses_title">Licencias de código abierto</string>
+    <string name="licenses_intro">Patchwork está hecho con este software y estos datos. Elige un nombre para leer su licencia.</string>
+    <string name="licenses_map_data">El mapa muestra datos de los colaboradores de OpenStreetMap con la Open Database License, preparados por Protomaps, y límites de la Oficina del Censo de EE. UU., 2020.</string>
+    <string name="licenses_loading">Cargando la licencia…</string>
+</resources>

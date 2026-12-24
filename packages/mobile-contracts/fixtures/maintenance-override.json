@@ -1,0 +1,12 @@
+{
+  "maintenance": {
+    "active": true,
+    "reasonCodes": ["integrity"],
+    "publicMessage": "Patchwork is temporarily read-only while operators verify service integrity.",
+    "activatedAt": null,
+    "resumedAt": null,
+    "version": 0,
+    "updatedAt": "2026-12-01T12:00:00.000Z",
+    "environmentOverride": true
+  }
+}

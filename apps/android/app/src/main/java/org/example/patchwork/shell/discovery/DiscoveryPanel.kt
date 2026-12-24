@@ -9,7 +9,10 @@ import android.content.pm.PackageManager
 import android.content.res.AssetManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -60,8 +63,8 @@ internal fun bundledGeography(assets: AssetManager): PublicGeography {
 }
 
 /** The public reads and their cache, for this screen and the home screen. */
-internal fun publicRepository(context: Context, geography: PublicGeography) = PublicDiscoveryRepository(
-    BuildConfig.API_BASE_URL, geography, PublicDiscoveryCache(File(context.cacheDir, "public-discovery-v1")))
+internal fun publicRepository(context: Context, geography: PublicGeography,
+    api: String = BuildConfig.API_BASE_URL) = PublicDiscoveryRepository(api, geography, PublicDiscoveryCache(File(context.cacheDir, "public-discovery-v1")))
 
 class DiscoveryViewModel @JvmOverloads constructor(application: Application,
     initial: DiscoveryQuery = defaultQuery(DiscoveryKind.REQUESTS)) : AndroidViewModel(application) {
@@ -163,16 +166,22 @@ fun NativeDiscoveryPanel(ask: (PostingDraft) -> Unit, model: DiscoveryViewModel 
         else { asked = query; permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
     }
     DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource, near, model::clearArea,
-        LocalMemberLinks.current.openPost, { SaveSearch(model.state) }) { ListingScreen(it, ask) }
+        LocalMemberLinks.current.openPost, { SaveSearch(model.state) },
+        { showList -> RequestMap(model.state, model::load, showList) }) { ListingScreen(it, ask) }
 }
 
 private fun Context.activity(): Activity? = this as? Activity ?: (this as? ContextWrapper)?.baseContext?.activity()
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select: (PublicCard) -> Unit,
     back: () -> Unit, resource: (String) -> Unit, near: (DiscoveryQuery) -> Unit = {}, clearArea: () -> Unit = {},
     respond: (String) -> Unit = {}, saveSearch: @Composable () -> Unit = {},
-    listing: @Composable (ListingTarget) -> Unit = {}) {
+    map: (@Composable (showList: () -> Unit) -> Unit)? = null, listing: @Composable (ListingTarget) -> Unit = {}) {
+    var mapChosen by rememberSaveable { mutableStateOf(false) }
+    // An area was chosen on the map, so the page goes to its results below the filters.
+    var toResults by remember { mutableStateOf(false) }
+    val results = remember { BringIntoViewRequester() }
     if (state.selected != null) {
         TextButton(onClick = back, modifier = Modifier.testTag("discovery.back")) { Text(stringResource(R.string.discovery_back)) }
         state.listing?.let {
@@ -197,6 +206,11 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
         KindMenu(state.query.kind, state.busy) { load(defaultQuery(it)) }
     }
     ActiveFilters(state.query, !state.busy, load)
+    val mapShown = map != null && state.query.kind.isPosts && mapChosen
+    if (map != null && state.query.kind.isPosts) {
+        ViewSwitch(mapChosen) { mapChosen = it }
+        if (mapShown) map { mapChosen = false; toResults = true }
+    }
     key(state.query.kind) {
         val applied = state.query
         // Each field starts again when the value behind the results changes, such as when its filter is removed.
@@ -272,15 +286,17 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
         Text(stringResource(R.string.discovery_loading), Modifier.testTag("discovery.loading"))
         return
     }
+    LaunchedEffect(toResults) { if (toResults) { withFrameNanos {}; results.bringIntoView(); toResults = false } }
     state.code?.let {
         Text(stringResource(when (it) { "INVALID_QUERY" -> R.string.discovery_invalid_query
             "MAINTENANCE" -> R.string.discovery_maintenance; else -> R.string.discovery_failed }), Modifier.testTag("discovery.error"))
     }
+    if (mapShown) return
     state.result?.let { result ->
         if (result.stale) Text(stringResource(if (result.code == "MAINTENANCE") R.string.discovery_maintenance_cached else R.string.discovery_cached),
             Modifier.testTag("discovery.stale"))
         val time = displayTime(result.value.fetchedAt.toString())
-        Text(stringResource(R.string.discovery_fetched, time))
+        Text(stringResource(R.string.discovery_fetched, time), Modifier.bringIntoViewRequester(results))
         if (result.value.projectedAt.isNotEmpty()) Text(stringResource(R.string.discovery_projected, displayTime(result.value.projectedAt)))
         // The web app saves searches for public resources only.
         if (state.query.kind == DiscoveryKind.RESOURCES && state.code == null) saveSearch()
@@ -304,6 +320,17 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
                 modifier = Modifier.testTag("discovery.next")) { Text(stringResource(R.string.discovery_next)) }
         }
         Text(stringResource(R.string.discovery_page, result.value.page, result.value.total))
+    }
+}
+
+/** The same requests as a list or on a map. Filters and the chosen area stay when it changes. */
+@Composable
+private fun ViewSwitch(map: Boolean, select: (Boolean) -> Unit) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        listOf(false to R.string.map_list_view, true to R.string.map_view).forEachIndexed { index, (value, label) ->
+            SegmentedButton(selected = map == value, onClick = { select(value) }, shape = SegmentedButtonDefaults.itemShape(index, 2),
+                modifier = Modifier.testTag(if (value) "discovery.map" else "discovery.list")) { Text(stringResource(label)) }
+        }
     }
 }
 

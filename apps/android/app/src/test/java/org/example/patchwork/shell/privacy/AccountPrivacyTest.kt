@@ -40,7 +40,7 @@ class AccountPrivacyTest {
     private val session = object : AccountSession {
         override fun close(notice: String, request: () -> Closure, done: (Closure) -> Unit) = done(auth.close(notice, request))
         override fun check(done: (Boolean) -> Unit) { restore(auth); done(auth.state.phase == AuthPhase.READY) }
-        override fun signInAgain() = auth.signInAgain()
+        override fun signInAgain(notice: String) = auth.signInAgain(notice)
     }
     private val model = AccountPrivacyModel(server.api, did, session, server.scope(), Dispatchers.Unconfined)
 
