@@ -42,10 +42,10 @@ Keys follow [the shared conventions](README.md#ownership-and-key-conventions).
   catalog with "Don't translate" (`shouldTranslate: false`). Xcode still exports
   it, so the check refuses an import that changes it. Build values in About
   and text written by members or public sources are shown as they are.
-- Permission reasons: the app asks for no permission yet. The feature that adds
-  one puts the `…UsageDescription` key in `Info.plist` and its text, in both
-  languages, in `Patchwork/InfoPlist.xcstrings`, where iOS looks for it. That file
-  also holds the app's name.
+- Permission reasons: put the `…UsageDescription` key in `Info.plist` and its
+  text, in both languages, in `Patchwork/InfoPlist.xcstrings`, where iOS looks
+  for it. That file also holds the app's name. The app asks for one permission,
+  location while in use (#475).
 
 ## Checks
 

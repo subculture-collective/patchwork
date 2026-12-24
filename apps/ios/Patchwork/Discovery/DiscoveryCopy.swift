@@ -7,6 +7,7 @@ enum DiscoveryCopy {
         switch kind {
         case .requests: "discovery.requests"
         case .offers: "discovery.offers"
+        case .posts: "discovery.posts"
         case .resources: "discovery.resources"
         case .volunteers: "discovery.volunteers"
         case .organizations: "discovery.organizations"
@@ -78,6 +79,64 @@ enum DiscoveryCopy {
         case "unavailable": "status.unavailable"
         default: "status.unknown"
         }
+    }
+
+    static func service(_ value: String) -> String {
+        switch value {
+        case "food": "filters.service.food"
+        case "housing": "filters.service.housing"
+        case "health": "filters.service.health"
+        case "legal": "filters.service.legal"
+        case "clothing": "filters.service.clothing"
+        case "hygiene": "filters.service.hygiene"
+        case "benefits": "filters.service.benefits"
+        case "transport": "filters.service.transport"
+        case "disability": "filters.service.disability"
+        case "employment": "filters.service.employment"
+        case "youth": "filters.service.youth"
+        case "reentry": "filters.service.reentry"
+        default: "filters.service.community"
+        }
+    }
+
+    static func program(_ value: String) -> String {
+        switch value {
+        case "wic": "filters.program.wic"
+        case "snap": "filters.program.snap"
+        case "tanf": "filters.program.tanf"
+        case "medicaid": "filters.program.medicaid"
+        case "social-security": "filters.program.socialSecurity"
+        case "va-benefits": "filters.program.vaBenefits"
+        case "vet-center": "filters.program.vetCenter"
+        case "public-housing": "filters.program.publicHousing"
+        case "housing-vouchers": "filters.program.housingVouchers"
+        default: "filters.program.housingCounseling"
+        }
+    }
+
+    static func age(_ hours: Int) -> LocalizedStringKey {
+        switch hours {
+        case 24: "filters.ageDay"
+        case 168: "filters.ageWeek"
+        case 720: "filters.ageMonth"
+        default: "filters.ageAny"
+        }
+    }
+
+    static func problem(_ problem: LocationProblem) -> String {
+        switch problem {
+        case .denied: "filters.denied"
+        case .restricted: "filters.restricted"
+        case .off: "filters.off"
+        case .unavailable: "filters.unavailable"
+        case .timedOut: "filters.timedOut"
+        }
+    }
+
+    /// The web app shows miles in both languages.
+    static func miles(_ kilometers: Double, _ locale: Locale) -> String {
+        let miles = kilometers / 1.609344
+        return miles.formatted(.number.precision(.fractionLength(0...(miles < 10 ? 1 : 0))).locale(locale))
     }
 
     /// A time in the chosen language, or words saying there is none.

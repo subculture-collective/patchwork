@@ -46,12 +46,22 @@ struct DiscoveryResultsSection: View {
             Text("discovery.empty").accessibilityIdentifier("discovery.empty")
         } else {
             Text("discovery.resultCount \(page.total)").accessibilityIdentifier("discovery.count")
+            // The server's order for resources near a place.
+            if browser.applied.kind == .resources && browser.hasArea {
+                Text("filters.nearestFirst").font(.footnote).accessibilityIdentifier("discovery.order")
+            }
         }
         ForEach(page.listings) { listing in
             NavigationLink(value: ListingSelection(listing: listing, kind: browser.applied.kind,
                                                    dataset: browser.applied.dataset, saved: result.savedBecause != nil)) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(listing.title).font(.headline)
+                    if browser.applied.kind == .posts {
+                        Text(DiscoveryCopy.postType(listing.postType)).font(.footnote)
+                    }
+                    if let kilometers = listing.distanceKm, browser.hasArea {
+                        distance(DiscoveryCopy.miles(kilometers, locale)).font(.footnote)
+                    }
                     ProvenanceLabels(listing: listing)
                     if !listing.summary.isEmpty { Text(listing.summary).lineLimit(3) }
                 }
@@ -69,5 +79,12 @@ struct DiscoveryResultsSection: View {
         if page.page > 1 || page.hasNextPage {
             Text("discovery.page \(page.page)").font(.footnote).accessibilityIdentifier("discovery.page")
         }
+    }
+
+    /// Always "about", and from where: the server rounds the places of listings.
+    private func distance(_ miles: String) -> Text {
+        if browser.position != nil { return Text("filters.distanceYou \(miles)") }
+        if !browser.applied.county.isEmpty { return Text("filters.distanceCounty \(miles)") }
+        return Text("filters.distanceZip \(miles) \(browser.applied.postalCode)")
     }
 }

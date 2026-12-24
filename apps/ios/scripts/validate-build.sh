@@ -8,4 +8,8 @@ if [ "${CONFIGURATION:-}" = Release ]; then
         https://*) ;;
         *) echo 'Release requires an explicit HTTPS PATCHWORK_API_BASE_URL.' >&2; exit 1 ;;
     esac
+    case "${PATCHWORK_WEB_ORIGIN:-}" in
+        https://*) ;;
+        *) echo 'Release requires an explicit HTTPS PATCHWORK_WEB_ORIGIN.' >&2; exit 1 ;;
+    esac
 fi

@@ -21,21 +21,31 @@ actor DiscoveryRepository {
         self.cache = cache
     }
 
-    func load(_ query: DiscoveryQuery) async throws -> DiscoveryResult {
-        let url = try query.url(base: baseURL) {
+    /// A search by `position` is never read from or written to the saved copies: its address holds the point.
+    func load(_ query: DiscoveryQuery, position: GeoPoint? = nil) async throws -> DiscoveryResult {
+        func read() throws -> PublicGeography {
             // Read once, and only for a search that needs it.
             if let geography { return geography }
-            let read = try PublicGeography(directory: geographyDirectory)
-            geography = read
-            return read
+            let places = try PublicGeography(directory: geographyDirectory)
+            geography = places
+            return places
+        }
+        let sent = query.kind.usesArea ? position : nil
+        let url = try query.url(base: baseURL, position: sent, geography: read)
+        let key = sent == nil ? url : nil
+        // The server sends no distance for resources, so it is measured from the point searched, as on the web.
+        var origin: GeoPoint?
+        if query.kind == .resources {
+            origin = try sent ?? query.areaPoint(read).map { GeoPoint(latitude: $0.latitude, longitude: $0.longitude) }
         }
         do {
-            let page = try PublicDiscoveryDecoder.page(await api.get(url), for: query, fetchedAt: cache.now())
-            cache.write(page, for: url)
+            let page = try PublicDiscoveryDecoder.page(await api.get(url), for: query, fetchedAt: cache.now(),
+                                                       origin: origin)
+            if let key { cache.write(page, for: key) }
             return DiscoveryResult(page: page)
         } catch let failure as DiscoveryFailure where failure == .maintenance || failure == .failed {
             // A refused or unknown search has no saved copy to show.
-            guard let page = cache.read(url) else { throw failure }
+            guard let key, let page = cache.read(key) else { throw failure }
             return DiscoveryResult(page: page, savedBecause: failure)
         }
     }
@@ -45,9 +55,10 @@ actor DiscoveryRepository {
         return try PublicDiscoveryDecoder.organizationProfile(await api.get(url))
     }
 
-    func resource(uri: String, dataset: DiscoveryDataset) async throws -> PublicListing {
+    /// One resource's page. It always asks the server: nothing about it is saved.
+    func listing(uri: String, dataset: DiscoveryDataset, now: Date = Date()) async throws -> ResourceListing {
         let url = try DiscoveryQuery.url(base: baseURL, path: "/query/directory-resource",
                                          items: [("uri", uri), ("dataset", dataset.rawValue)])
-        return try PublicDiscoveryDecoder.resource(await api.get(url))
+        return try ResourceListing.decode(await api.get(url), uri: uri, now: now)
     }
 }
