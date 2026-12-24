@@ -146,6 +146,23 @@ route list. These tests cover the server contract only. Native decoding, live
 OAuth, durable retries and device behavior need separate tests. Historical
 `/chat/initiate` and `/push/register` remain excluded.
 
+## Group membership (#271)
+
+All need a session. `group-mine` (GET /groups for an ordinary member),
+`group-join-requests` (GET /groups/join-requests) and `group-details`
+(GET /groups/details) are the reads. A moderator's join-request list also holds
+other people's applications, so a member screen keeps only its own
+`requesterDid`. `group-join-withdrawn` answers POST /groups/join-decisions and
+is the same for a repeat with the same Idempotency-Key.
+
+`group-unavailable` is the one answer for a private, missing, closed or blocked
+public group, and for leaving after being removed. `group-owner-departure` and
+`group-invitation-expired` are the other refusals the apps explain.
+
+`mobile-group-contracts.test.ts` binds these to the real handler, group service
+and idempotency executor over SQL-page doubles. The PostgreSQL group suites
+remain the proof of the queries.
+
 ## Client imports
 
 Web and TypeScript mobile code import wire types and browser-safe values from

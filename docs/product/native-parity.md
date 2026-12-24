@@ -46,7 +46,7 @@ check that on real phones before a store release.
 | Exchange exact location | /inbox | /location/session /location/consent /location/signal /location/revoke | #286 | #289 | Transport: #285 and #288 |
 | **Chat and groups** | | | | | |
 | Chat with an accepted connection | /chat | /chat/conversations /chat/messages /chat/read /chat/messages/redactions /chat/reports | #276 | #277 | |
-| Join and leave groups | /groups | /groups /groups/details /groups/join-requests /groups/invitation-responses /groups/departures | #269 | #271 | |
+| Join and leave groups | /groups | /groups /groups/details /groups/join-requests /groups/join-decisions /groups/invitation-responses /groups/departures | #269 | done: GroupsPanel.kt, GroupsJourneyTest.kt | Android shows members and inviters as short account IDs, not handles |
 | Manage members, invitations and ownership | /groups | /groups/invitations /groups/invitation-revocations /groups/join-decisions /groups/member-removals /groups/role-changes /groups/ownership-transfers /identity/resolve | #273 | #275 | |
 | Create groups, rooms and linked requests | /groups | /groups /groups/rooms /groups/room-closures /groups/closures /groups/linkable-requests | #278 | #279 | |
 | Group and join-request chat | /groups /chat | /chat/conversations /chat/messages | #281 | #283 | |
