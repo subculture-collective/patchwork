@@ -58,6 +58,7 @@ val memberScreens: List<MemberScreen> = listOf(
     org.example.patchwork.shell.profile.volunteerProfileScreen,
     // Saved listings and searches
     // Listing corrections
+    org.example.patchwork.shell.corrections.correctionsScreen,
     // Verification
     // Giving
     // Notifications
