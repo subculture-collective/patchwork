@@ -3,7 +3,13 @@ name: Native iOS app
 # and its gate requires the result.
 on:
   workflow_call:
+  # For work without a Mac at hand: gh workflow run native-ios.yml --ref <branch> -f compile_only=true
   workflow_dispatch:
+    inputs:
+      compile_only:
+        description: Compile and run the quick checks, without the interface tests
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -14,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        part: ${{ fromJSON(inputs.compile_only && '[1]' || '[1, 2, 3]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -35,7 +41,15 @@ jobs:
             -scheme Patchwork -configuration Staging -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/patchwork-ios-staging" CODE_SIGNING_ALLOWED=NO build
+      - name: Compile the interface tests
+        if: inputs.compile_only
+        run: |
+          xcodebuild -quiet -project apps/ios/Patchwork.xcodeproj \
+            -scheme Patchwork -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/patchwork-ios" CODE_SIGNING_ALLOWED=NO build-for-testing
       - name: Choose an iPhone simulator
+        if: ${{ !inputs.compile_only }}
         run: |
           xcrun simctl list devices available --json > "$RUNNER_TEMP/simulators.json"
           python3 -I - "$RUNNER_TEMP/simulators.json" >> "$GITHUB_ENV" <<'PY'
@@ -56,6 +70,7 @@ jobs:
           PY
       # The Keychain refuses an app without a signature, so this one is signed ad hoc, without an account.
       - name: Run a third of the interface tests in the simulator
+        if: ${{ !inputs.compile_only }}
         run: |
           set -o pipefail
           python3 -I apps/ios/scripts/interface_tests.py ${{ matrix.part }} 3 | tee "$RUNNER_TEMP/tests.txt"
@@ -71,12 +86,12 @@ jobs:
             tee "$RUNNER_TEMP/interface-tests.log" |
             grep --line-buffered -E '^(Test (Suite|Case)|\*\*|Testing failed|.*: error:|.*: warning: .*[Tt]est)|Executed '
       - name: Show what a failed test did last
-        if: failure()
+        if: ${{ failure() && !inputs.compile_only }}
         run: |
           grep -B 40 ': error: ' "$RUNNER_TEMP/interface-tests.log" |
             grep -E '^ +t = |: error: ' | cut -c 1-220
       - name: Check that every interface test ran
-        if: always()
+        if: ${{ always() && !inputs.compile_only }}
         run: |
           xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/patchwork-ios.xcresult" > "$RUNNER_TEMP/summary.json"
           python3 -I - "$RUNNER_TEMP/summary.json" "$RUNNER_TEMP/tests.txt" <<'PY'
