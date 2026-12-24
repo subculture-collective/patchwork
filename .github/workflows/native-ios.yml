@@ -58,7 +58,13 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/patchwork-ios" \
             -resultBundlePath "$RUNNER_TEMP/patchwork-ios.xcresult" \
             -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- test |
+            tee "$RUNNER_TEMP/interface-tests.log" |
             grep -E '^(Test (Suite|Case)|\*\*|Testing failed|.*: error:|.*: warning: .*[Tt]est)|Executed '
+      - name: Show what a failed test did last
+        if: failure()
+        run: |
+          grep -B 40 ': error: ' "$RUNNER_TEMP/interface-tests.log" |
+            grep -E '^ +t = |: error: ' | cut -c 1-220
       - name: Check that every interface test ran
         if: always()
         run: |

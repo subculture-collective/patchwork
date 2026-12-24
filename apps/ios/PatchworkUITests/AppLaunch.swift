@@ -16,4 +16,14 @@ extension XCUIApplication {
         XCTAssertTrue(element.exists && element.isHittable, "Cannot reach \(identifier)", file: file, line: line)
         return element
     }
+
+    /// Taps this row until the next screen shows. On a slow simulator a tap can be lost.
+    func tap(_ identifier: String, toSee next: String, file: StaticString = #filePath, line: UInt = #line) {
+        let screen = descendants(matching: .any)[next].firstMatch
+        for _ in 0..<3 {
+            reach(identifier, file: file, line: line).tap()
+            if screen.waitForExistence(timeout: 10) { return }
+        }
+        XCTFail("Tapping \(identifier) does not open \(next)", file: file, line: line)
+    }
 }

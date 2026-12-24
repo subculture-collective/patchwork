@@ -73,7 +73,7 @@ final class LocalizationTests: XCTestCase {
 
     private func assertEverythingIsReachable(in app: XCUIApplication) {
         let tabs = app.tabBars.buttons
-        app.reach("browse.about").tap()
+        app.tap("browse.about", toSee: "about.content")
         XCTAssertTrue(app.reach("about.content").exists)
         tabs.element(boundBy: 1).tap()
         _ = app.reach("auth.handle")
@@ -90,7 +90,7 @@ final class LocalizationTests: XCTestCase {
                 .allElementsBoundByIndex.map(\.identifier))
         }
         XCTAssertEqual(found, Set(choices))
-        app.reach("settings.about").tap()
+        app.tap("settings.about", toSee: "about.content")
         XCTAssertTrue(app.reach("about.content").exists)
         for index in 0..<3 { XCTAssertTrue(tabs.element(boundBy: index).isHittable) }
     }

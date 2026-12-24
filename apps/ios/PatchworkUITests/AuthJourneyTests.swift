@@ -105,7 +105,17 @@ final class AuthJourneyTests: XCTestCase {
         let handle = app.textFields["auth.handle"]
         handle.tap()
         handle.typeText("member.example.test")
-        app.reach("auth.start").tap()
+        // A tap can be lost while the keyboard is still moving. The button is disabled, or gone, once the
+        // sign-in has started.
+        let start = element("auth.start", in: app)
+        for _ in 0..<3 {
+            app.reach("auth.start").tap()
+            let deadline = Date().addingTimeInterval(5)
+            while Date() < deadline {
+                guard let button = try? start.snapshot(), button.isEnabled else { return }
+            }
+        }
+        XCTFail("Tapping Sign in does not start the sign-in")
     }
 
     private func assertSignedIn(_ app: XCUIApplication, line: UInt = #line) {

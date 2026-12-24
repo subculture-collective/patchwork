@@ -60,7 +60,9 @@ files with the same name in one target do not compile.
    run it again if either file changed on both sides.
 4. Give controls an `accessibilityIdentifier`. In an interface test, start with
    `XCUIApplication.launched()` and use `app.reach("identifier")`, which scrolls
-   to the element first. Cover the largest text size as
+   to the element first. Open another screen with
+   `app.tap("identifier", toSee: "next")`, because a slow simulator can lose a
+   tap. Cover the largest text size as
    `PatchworkUITests/LocalizationTests.swift` does.
 5. Check the work, from the repository root on a Mac:
 
