@@ -301,7 +301,11 @@ class SpikeRtcTest {
             PeerConnectionFactory.initialize(PeerConnectionFactory.InitializationOptions
                 .builder(InstrumentationRegistry.getInstrumentation().targetContext.applicationContext)
                 .createInitializationOptions())
-            PeerConnectionFactory.builder().createPeerConnectionFactory()
+            // The monitor reads network state, which needs a permission this app does not hold.
+            val monitor = InstrumentationRegistry.getArguments().getString("networkMonitor") == "on"
+            PeerConnectionFactory.builder()
+                .setOptions(PeerConnectionFactory.Options().apply { disableNetworkMonitor = !monitor })
+                .createPeerConnectionFactory()
         }
     }
 }

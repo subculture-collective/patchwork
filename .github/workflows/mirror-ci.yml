@@ -58,7 +58,7 @@ jobs:
           arch: x86_64
           profile: pixel_7
           disable-animations: true
-          script: apps/android/gradlew -p apps/android --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.example.patchwork.shell.SpikeRtcTest
+          script: bash spike/251/emulator.sh
       - name: Evidence
         if: always()
         run: python3 -I spike/251/evidence.py "$RUNNER_TEMP/spike-251" apps/android/app/build/outputs/androidTest-results/connected
