@@ -46,7 +46,7 @@ contacted.
 | Package | `stasel/WebRTC` 159.0.0, a Swift package | `io.github.webrtc-sdk:android-prefixed-stripped:150.7871.10`, Maven Central |
 | Publisher | One maintainer; the README says it is unmodified Google source built in public GitHub Actions | The webrtc-sdk project, a maintained fork that LiveKit also uses |
 | WebRTC version | M159, the same as Chrome stable on this date | M150, nine versions behind |
-| Licence | BSD-3-Clause | BSD-3-Clause for WebRTC, MIT for the fork's additions |
+| Licence | BSD-3-Clause | BSD-3-Clause for WebRTC, Apache 2.0 for the LiveKit and Shiguredo code the fork adds, MIT for its packaging |
 | Download | 46,324,141 bytes | 14,340,236 bytes |
 | SHA-256 | `34c3be7fbb40818e1f56215d58998811771692c8324d4583a1237ecc6fbaffa7` | `9032a662101426b384b2a24c4badb2a6706cf53486591c6de00e0e2f033d21a6` |
 | Size added per phone (arm64) | 12.5 MB, about 5.8 MB compressed | 7.7 MB library plus 0.5 MB code; the library is about 3.5 MB compressed |
