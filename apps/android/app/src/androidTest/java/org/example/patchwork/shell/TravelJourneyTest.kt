@@ -31,7 +31,7 @@ class TravelJourneyTest {
     private val uri = "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen"
     private val server = MockWebServer().apply { start() }
     // Looked up here because Android refuses it on the main thread, where the model is made.
-    private val base = server.url("/api").toString()
+    private val base = server.url("/api").newBuilder().host("127.0.0.1").build().toString()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private fun fixture(name: String) = instrumentation.context.assets.open("$name.json").bufferedReader().use { it.readText() }
     private var origin = GeoPoint.coarse(41.88, -87.63)
