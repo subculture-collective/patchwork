@@ -48,6 +48,7 @@ import org.example.patchwork.shell.member.memberScreens
 import org.example.patchwork.shell.posting.PostingDraft
 import org.example.patchwork.shell.posting.postDrafts
 import org.example.patchwork.shell.posting.postingScreen
+import org.example.patchwork.shell.privacy.closesAccount
 import org.example.patchwork.shell.profile.volunteerProfileScreen
 
 class MainActivity : AppCompatActivity() {
@@ -156,6 +157,8 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
                     }
                     Tab.ACCOUNT -> {
                         val auth: AuthViewModel = viewModel()
+                        // A closed account leaves its screen, so the next person does not start there.
+                        LaunchedEffect(auth.state.code) { if (closesAccount(auth.state.code)) openId = null }
                         MemberArea(auth.member, auth.state.phase == AuthPhase.READY, screens, open, { openId = it.id }) {
                             // After sign-in the composer opens by itself.
                             if (open != null && auth.state.phase == AuthPhase.SIGNED_OUT) {

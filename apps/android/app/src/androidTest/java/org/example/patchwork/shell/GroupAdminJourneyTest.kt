@@ -53,6 +53,13 @@ class GroupAdminJourneyTest {
         override fun changeRole(person: GroupPerson, role: String) { asked += "role ${person.did} $role" }
         override fun remove(person: GroupPerson) { asked += "remove ${person.did}" }
         override fun transfer(person: GroupPerson) { asked += "transfer ${person.did}" }
+        override fun editGroup(form: GroupForm?) {}
+        override fun editRoom(form: RoomForm?) {}
+        override fun loadLinkable() {}
+        override fun createGroup() {}
+        override fun createRoom() {}
+        override fun closeRoom(room: GroupRoom) {}
+        override fun closeGroup() {}
     }
 
     private fun show(initial: GroupsState, fontScale: Float = 1f): Recorder {

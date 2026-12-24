@@ -14,6 +14,8 @@ data class GroupPerson(val did: String, val role: String)
 data class Group(val id: String, val name: String, val description: String, val purpose: String,
     val status: String, val role: String, val rooms: List<GroupRoom>, val members: List<GroupPerson>) {
     val canLeave get() = status == "active" && (role == "member" || role == "moderator")
+    /** Closing the group is the owner's alone. */
+    val canClose get() = status == "active" && role == "owner"
 
     // These repeat what the server allows for the role it gave. A role this app does not know allows nothing.
     val canModerate get() = status == "active" && (role == "owner" || role == "moderator")
@@ -38,6 +40,14 @@ data class JoinRequest(val id: String, val groupId: String, val requesterDid: St
 }
 data class Memberships(val groups: List<Group>, val invitations: List<Invitation>, val outgoing: List<OutgoingInvitation>)
 data class JoinRequests(val own: List<Application>, val toDecide: List<JoinRequest>)
+/** A request the server says this member may link to a group or room. */
+data class LinkableRequest(val uri: String, val title: String?, val role: String)
+/** What is being written for a new group. [link] is empty or one of the listed requests. */
+data class GroupForm(val name: String = "", val description: String = "", val purpose: String = "",
+    val visibility: String = "private", val link: String = "") {
+    val complete get() = name.isNotBlank() && purpose.isNotBlank()
+}
+data class RoomForm(val name: String = "", val link: String = "")
 data class MyGroups(val groups: List<Group>, val invitations: List<Invitation>, val applications: List<Application>,
     val outgoing: List<OutgoingInvitation> = emptyList(), val requests: List<JoinRequest> = emptyList())
 
@@ -123,6 +133,26 @@ class GroupsApi(private val api: MemberApi, private val did: String) {
         JSONObject().put("groupId", groupId).put("memberDid", memberDid).put("role", role), key)
     fun transfer(groupId: String, memberDid: String, key: String) = change("/groups/ownership-transfers",
         JSONObject().put("groupId", groupId).put("memberDid", memberDid), key)
+
+    fun linkableRequests(): List<LinkableRequest> {
+        val body = api.get("/groups/linkable-requests")
+        return decode {
+            body.getJSONArray("requests").map {
+                LinkableRequest(it.getString("uri"), if (it.isNull("title")) null else it.getString("title"), it.getString("role"))
+            }
+        }
+    }
+
+    fun createGroup(form: GroupForm, key: String) = change("/groups", JSONObject().put("name", form.name.trim())
+        .put("description", form.description.trim()).put("purpose", form.purpose.trim()).put("visibility", form.visibility)
+        .linked(form.link), key)
+    fun createRoom(groupId: String, form: RoomForm, key: String) = change("/groups/rooms",
+        JSONObject().put("groupId", groupId).put("name", form.name.trim()).linked(form.link), key)
+    fun closeRoom(groupId: String, roomId: String, key: String) = change("/groups/room-closures",
+        JSONObject().put("groupId", groupId).put("roomId", roomId), key)
+    fun close(groupId: String, key: String) = change("/groups/closures", JSONObject().put("groupId", groupId), key)
+
+    private fun JSONObject.linked(uri: String) = apply { if (uri.isNotEmpty()) put("linkedRequestUri", uri) }
 
     private fun change(path: String, body: JSONObject, key: String) { api.send("POST", path, body, key) }
 

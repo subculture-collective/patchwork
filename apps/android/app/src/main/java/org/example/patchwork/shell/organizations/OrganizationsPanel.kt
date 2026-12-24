@@ -206,7 +206,7 @@ internal fun OrganizationProfile(profile: OrganizationProfileInfo) {
 }
 
 @Composable
-private fun roleName(role: String): String = stringResource(when (role) {
+internal fun roleName(role: String): String = stringResource(when (role) {
     "owner" -> R.string.organizations_owner
     "admin" -> R.string.organizations_admin
     "steward" -> R.string.organizations_steward
@@ -215,7 +215,7 @@ private fun roleName(role: String): String = stringResource(when (role) {
 })
 
 /** The web's short form of an account without a handle. */
-private fun shortened(did: String): String {
+internal fun shortened(did: String): String {
     val (prefix, id) = Regex("(did:[a-z]+:)(.+)").matchEntire(did)?.destructured ?: return did
     return if (id.length > 12) "$prefix${id.take(4)}…${id.takeLast(4)}" else did
 }
