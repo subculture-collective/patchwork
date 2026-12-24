@@ -34374,6 +34374,1626 @@
         }
       }
     },
+    "sourceReview.applied" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applied"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplicado"
+          }
+        }
+      }
+    },
+    "sourceReview.apply" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply verified contact update"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplicar actualización de contacto verificada"
+          }
+        }
+      }
+    },
+    "sourceReview.applyEffect" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This changes the public listing at once, and the date of its last update. Nothing else on it changes. Other contact changes that wait for this listing are closed. The audit trail records your account. Only a correction, an edit or a newer change can put the old details back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto cambia el recurso público de inmediato, y la fecha de su última actualización. No cambia nada más en él. Se cierran otros cambios de contacto que esperan para este recurso. Tu cuenta queda en el registro de auditoría. Solo una corrección, una edición o un cambio más reciente puede devolver los datos anteriores."
+          }
+        }
+      }
+    },
+    "sourceReview.applyHidden" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app cannot show everything that applying this would change, so it does not offer it. Use the website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app no puede mostrar todo lo que cambiaría al aplicar esto, así que no lo ofrece. Usa el sitio web."
+          }
+        }
+      }
+    },
+    "sourceReview.applyNone" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only a change that is limited to the phone number or website can be applied. You can dismiss this one, or leave it in the list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se puede aplicar un cambio que se limita al teléfono o al sitio web. Puedes descartar este o dejarlo en la lista."
+          }
+        }
+      }
+    },
+    "sourceReview.basisCensus" : {
+      "comment" : "How the map position of a listing was found.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated from Census address ranges"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimada con los rangos de direcciones del Censo"
+          }
+        }
+      }
+    },
+    "sourceReview.basisPublisher" : {
+      "comment" : "How the map position of a listing was found.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The source's own address"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dirección de la propia fuente"
+          }
+        }
+      }
+    },
+    "sourceReview.closed" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This change is closed. There is nothing left to do here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cambio está cerrado. No queda nada por hacer aquí."
+          }
+        }
+      }
+    },
+    "sourceReview.comparison" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now and proposed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora y propuesto"
+          }
+        }
+      }
+    },
+    "sourceReview.dismiss" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss this change"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar este cambio"
+          }
+        }
+      }
+    },
+    "sourceReview.dismissEffect" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This closes the change and leaves the listing as it is. You cannot reopen it. It can come up again when the source is read again. Your account and this reason are recorded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto cierra el cambio y deja el recurso como está. No puedes reabrirlo. Puede volver a aparecer cuando se lea de nuevo la fuente. Se registran tu cuenta y este motivo."
+          }
+        }
+      }
+    },
+    "sourceReview.dismissed" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismissed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartado"
+          }
+        }
+      }
+    },
+    "sourceReview.empty" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No changes from public sources to show."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay cambios de fuentes públicas para mostrar."
+          }
+        }
+      }
+    },
+    "sourceReview.evidence" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publisher evidence"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidencia editorial"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldAccess" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public access"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceso público"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldBasis" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where the map position comes from"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dónde sale la posición en el mapa"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldCategory" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categoría"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldCity" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "City"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciudad"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldClaim" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claim"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reclamación"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldCounty" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "County number"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Número del condado"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldHours" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usual hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horario habitual"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldId" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listing ID"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID del recurso"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldLatitude" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latitude"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latitud"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldLongitude" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longitude"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longitud"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldServices" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Services"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Servicios"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldSource" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source ID"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID de la fuente"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldState" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "State"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldStreet" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Street address"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirección"
+          }
+        }
+      }
+    },
+    "sourceReview.fieldZip" : {
+      "comment" : "A field of a public listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP code"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código postal"
+          }
+        }
+      }
+    },
+    "sourceReview.fields" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changed fields"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Campos modificados"
+          }
+        }
+      }
+    },
+    "sourceReview.help" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compare what a public source says now with the listing. A change to only the phone number or website can be applied. Other changes can be dismissed. Each decision covers one listing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compara lo que dice ahora una fuente pública con el recurso. Se puede aplicar un cambio que solo afecta al teléfono o al sitio web. Los demás se pueden descartar. Cada decisión cubre un solo recurso."
+          }
+        }
+      }
+    },
+    "sourceReview.kind" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kind of change"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de cambio"
+          }
+        }
+      }
+    },
+    "sourceReview.kindContact" : {
+      "comment" : "What kind of change a public source has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the phone number or website changed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo cambió el teléfono o el sitio web"
+          }
+        }
+      }
+    },
+    "sourceReview.kindMissing" : {
+      "comment" : "What kind of change a public source has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No longer in the source"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no está en la fuente"
+          }
+        }
+      }
+    },
+    "sourceReview.kindNew" : {
+      "comment" : "What kind of change a public source has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurso nuevo"
+          }
+        }
+      }
+    },
+    "sourceReview.kindReview" : {
+      "comment" : "What kind of change a public source has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other change to a listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro cambio en un recurso"
+          }
+        }
+      }
+    },
+    "sourceReview.leave" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave Patchwork?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Salir de Patchwork?"
+          }
+        }
+      }
+    },
+    "sourceReview.leaveHelp %@" : {
+      "comment" : "Reviewing changes from public sources. A web address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This opens outside the app: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto se abre fuera de la app: %1$@"
+          }
+        }
+      }
+    },
+    "sourceReview.missingHelp" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The source no longer names this listing, so there is nothing to compare. That does not mean that the place has closed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fuente ya no menciona este recurso, así que no hay nada que comparar. Eso no significa que el lugar haya cerrado."
+          }
+        }
+      }
+    },
+    "sourceReview.newHelp" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork has no listing for this place yet. This is what the source says."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork todavía no tiene un recurso para este lugar. Esto es lo que dice la fuente."
+          }
+        }
+      }
+    },
+    "sourceReview.next" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next changes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambios siguientes"
+          }
+        }
+      }
+    },
+    "sourceReview.noEvidence" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No page is recorded for this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ninguna página registrada para esto."
+          }
+        }
+      }
+    },
+    "sourceReview.noReason" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applying takes no reason."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplicar no requiere un motivo."
+          }
+        }
+      }
+    },
+    "sourceReview.noServices" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No structured services linked to this listing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay servicios estructurados vinculados a este recurso."
+          }
+        }
+      }
+    },
+    "sourceReview.none" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno"
+          }
+        }
+      }
+    },
+    "sourceReview.nothing" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing recorded"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada registrado"
+          }
+        }
+      }
+    },
+    "sourceReview.now" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora"
+          }
+        }
+      }
+    },
+    "sourceReview.nowHelp" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Now” is the listing's source data when Patchwork last compared it. Open the listing to see what is published."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Ahora» son los datos de origen del recurso cuando Patchwork los comparó por última vez. Abre el recurso para ver lo que está publicado."
+          }
+        }
+      }
+    },
+    "sourceReview.openPage" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the page"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir la página"
+          }
+        }
+      }
+    },
+    "sourceReview.pending" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pending"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendientes"
+          }
+        }
+      }
+    },
+    "sourceReview.previous" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous changes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambios anteriores"
+          }
+        }
+      }
+    },
+    "sourceReview.proposed" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propuesto"
+          }
+        }
+      }
+    },
+    "sourceReview.queue" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cola"
+          }
+        }
+      }
+    },
+    "sourceReview.read %@ %@" : {
+      "comment" : "Reviewing changes from public sources. The source and a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@, read on %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@, leído el %2$@"
+          }
+        }
+      }
+    },
+    "sourceReview.reason" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason for dismissal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo del descarte"
+          }
+        }
+      }
+    },
+    "sourceReview.reasons" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review reasons"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivos de revisión"
+          }
+        }
+      }
+    },
+    "sourceReview.refusedCorrection" : {
+      "comment" : "Why the server refused to apply a change from a public source.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A correction to this listing is waiting. Decide that first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay una corrección pendiente de este recurso. Decide esa primero."
+          }
+        }
+      }
+    },
+    "sourceReview.refusedEvidence" : {
+      "comment" : "Why the server refused to apply a change from a public source.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This change is out of date. What it was based on no longer matches the source of the listing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cambio está desactualizado. Aquello en lo que se basaba ya no coincide con la fuente del recurso."
+          }
+        }
+      }
+    },
+    "sourceReview.refusedListing" : {
+      "comment" : "Why the server refused to apply a change from a public source.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This change is out of date. The listing changed after it was compared with the source."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cambio está desactualizado. El recurso cambió después de compararse con la fuente."
+          }
+        }
+      }
+    },
+    "sourceReview.refusedMissing" : {
+      "comment" : "Why the server refused to apply a change from a public source.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The listing is no longer there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El recurso ya no está."
+          }
+        }
+      }
+    },
+    "sourceReview.refusedOwnership" : {
+      "comment" : "Why the server refused to apply a change from a public source.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An organization has claimed this listing, or it was withdrawn. Changes from public sources no longer apply to it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una organización reclamó este recurso, o se retiró. Los cambios de fuentes públicas ya no se le aplican."
+          }
+        }
+      }
+    },
+    "sourceReview.refusedProfile" : {
+      "comment" : "Why the server refused to apply a change from a public source.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This change is out of date. The service details of the listing changed after it was compared with the source."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cambio está desactualizado. Los detalles de servicio del recurso cambiaron después de compararse con la fuente."
+          }
+        }
+      }
+    },
+    "sourceReview.refusedScope" : {
+      "comment" : "Why the server refused to apply a change from a public source.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This change is not limited to a phone number and website that can be applied. You can dismiss it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cambio no se limita a un teléfono y un sitio web que se puedan aplicar. Puedes descartarlo."
+          }
+        }
+      }
+    },
+    "sourceReview.resolved" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resolved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resueltos"
+          }
+        }
+      }
+    },
+    "sourceReview.rest" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What did not change"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que no cambió"
+          }
+        }
+      }
+    },
+    "sourceReview.sameHelp" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The source says the same as before. The review reasons say what needs a look."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fuente dice lo mismo que antes. Los motivos de revisión indican qué hay que mirar."
+          }
+        }
+      }
+    },
+    "sourceReview.service %@" : {
+      "comment" : "Reviewing changes from public sources. The name of a service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspect evidence: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consultar evidencia: %1$@"
+          }
+        }
+      }
+    },
+    "sourceReview.services" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service evidence"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidencia del servicio"
+          }
+        }
+      }
+    },
+    "sourceReview.sha" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SHA-256"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SHA-256"
+          }
+        }
+      }
+    },
+    "sourceReview.superseded" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replaced by a newer reading of the source"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sustituido por una lectura más reciente de la fuente"
+          }
+        }
+      }
+    },
+    "sourceReview.title" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes from public sources"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambios de fuentes públicas"
+          }
+        }
+      }
+    },
+    "sourceReview.unclaimed" : {
+      "comment" : "Reviewing changes from public sources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not claimed by an organization"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No reclamado por ninguna organización"
+          }
+        }
+      }
+    },
+    "sourceReview.unknown %@" : {
+      "comment" : "Reviewing changes from public sources. A word from the server that this version does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (this version of the app does not know this)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (esta versión de la app no lo conoce)"
+          }
+        }
+      }
+    },
+    "sourceReview.whyAbsent" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The source no longer names this listing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fuente ya no menciona este recurso."
+          }
+        }
+      }
+    },
+    "sourceReview.whyContact" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The published contact details are not the ones that were imported."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos de contacto publicados no son los que se importaron."
+          }
+        }
+      }
+    },
+    "sourceReview.whyCorrection" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A correction to this listing is waiting."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay una corrección pendiente de este recurso."
+          }
+        }
+      }
+    },
+    "sourceReview.whyDateWindow" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The source's date is in the future or more than 90 days old."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fecha de la fuente es futura o tiene más de 90 días."
+          }
+        }
+      }
+    },
+    "sourceReview.whyIdentity" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The source gives this record another ID."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fuente le da otro ID a este registro."
+          }
+        }
+      }
+    },
+    "sourceReview.whyNew" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork has no listing for this yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork todavía no tiene un recurso para esto."
+          }
+        }
+      }
+    },
+    "sourceReview.whyNotNewer" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The details changed, but the source's date is not newer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los datos cambiaron, pero la fecha de la fuente no es más reciente."
+          }
+        }
+      }
+    },
+    "sourceReview.whyOlder" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The source's date is older than what Patchwork already has."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fecha de la fuente es anterior a lo que Patchwork ya tiene."
+          }
+        }
+      }
+    },
+    "sourceReview.whyOrigin" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The listing did not come from a public source."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El recurso no procede de una fuente pública."
+          }
+        }
+      }
+    },
+    "sourceReview.whyOther" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More than the phone number or website changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambió algo más que el teléfono o el sitio web."
+          }
+        }
+      }
+    },
+    "sourceReview.whyPhone" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new phone number has an unusual form."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El número de teléfono nuevo tiene un formato poco común."
+          }
+        }
+      }
+    },
+    "sourceReview.whyProvider" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An organization claimed this listing, or its service details were reviewed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una organización reclamó este recurso, o se revisaron sus detalles de servicio."
+          }
+        }
+      }
+    },
+    "sourceReview.whyRemoved" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The source no longer gives a phone number."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fuente ya no da un número de teléfono."
+          }
+        }
+      }
+    },
+    "sourceReview.whySnapshot" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The data first imported for this listing cannot be read."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pueden leer los datos que se importaron primero para este recurso."
+          }
+        }
+      }
+    },
+    "sourceReview.whyUrl" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The address of the source changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambió la dirección de la fuente."
+          }
+        }
+      }
+    },
+    "sourceReview.whyWebsite" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new website is on another domain or is not secure."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sitio web nuevo está en otro dominio o no es seguro."
+          }
+        }
+      }
+    },
+    "sourceReview.whyWithdrawn" : {
+      "comment" : "Why the server left a change from a public source to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The listing was withdrawn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El recurso se retiró."
+          }
+        }
+      }
+    },
     "status.closed" : {
       "comment" : "Status or availability of a listing.",
       "extractionState" : "manual",

@@ -570,8 +570,9 @@ is open at a time and nothing opens the next one. The code is in `Core/EvidenceR
 ## Listing review
 
 "Listing review" is the second row for the same roles (#483). It holds corrections, claims
-to a listing, and service details that were copied from providers' websites. The code is in
-`Core/ListingReview/` and `ListingReview/`, and uses the parts above.
+to a listing, service details that were copied from providers' websites, and changes from
+public sources. The code is in `Core/ListingReview/` and `ListingReview/`, and uses the
+parts above.
 
 `ReviewItemModel` holds one open item and decides one thing at a time. Before it asks for a
 confirmation it reads the item again, because the server does not notice every change: it
@@ -586,6 +587,15 @@ out of logs.
 After a lost answer the app reads the item and compares it with the decision. A correction
 that left the list may have been decided by someone else, and no route says by whom. The app
 then says that it cannot tell.
+
+Changes from public sources (#495) are the fourth list. `SourceReview` holds one change, with
+the listing's source data and what the source says now. Thousands can wait, so the list shows
+one page of 50. When the app looks for one change again, it starts at the page it was on and
+stops where the change would have been. Applying is offered only when `contact` is not empty:
+the change touches the phone number and website alone, and the app can show every value. The
+server's fields, kinds and reasons that this version does not know are shown as they came. A
+change that no longer fits the listing is refused by the server. It stays in the list, the
+app reads it again and keeps the written reason.
 
 ## Drafts of requests and offers
 

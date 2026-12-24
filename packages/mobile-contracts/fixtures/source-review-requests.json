@@ -1,0 +1,10 @@
+{
+  "applied": {
+    "candidateId": "88888888-8888-4888-8888-888888888881"
+  },
+  "dismissed": {
+    "candidateId": "88888888-8888-4888-8888-888888888882",
+    "expectedUpdatedAt": "2026-12-01T08:00:00.000Z",
+    "reason": "The fictional page confirms it."
+  }
+}

@@ -76,20 +76,23 @@ final class ReviewList<Item: Hashable>: CustomReflectable {
     }
 }
 
-/// The three lists of the listing review. Everything stays in memory, for the person who is signed in and only
+/// The four lists of the listing review. Everything stays in memory, for the person who is signed in and only
 /// while the screen is open.
 @MainActor @Observable
 final class ListingReviewModel: CustomReflectable {
-    enum Part: Hashable { case corrections, claims, services }
+    enum Part: Hashable { case corrections, claims, services, sources }
 
     /// The list above the start screen.
     var part: Part?
     /// Which services the list shows: those with a fact that nobody has decided, or the others.
     var decided = false
+    /// Which changes from public sources the list shows: those that wait, or the others.
+    var resolved = false
     /// The server says that this person may not be here.
     private(set) var denied = false
 
     let corrections, claims: ReviewList<ReviewItem>
+    private let waitingSources, resolvedSources: ReviewList<ReviewItem>
     private let undecidedServices, decidedServices: ReviewList<ServiceReview>
 
     let did: String
@@ -105,9 +108,20 @@ final class ListingReviewModel: CustomReflectable {
         claims = ReviewList { _, _ in try await api.claims() }
         undecidedServices = ReviewList { _, after in try await api.services(decided: false, after: after) }
         decidedServices = ReviewList { _, after in try await api.services(decided: true, after: after) }
-        for list in [corrections, claims] { list.denied = { [weak self] in self?.deny() } }
+        func sources(resolved: Bool) -> ReviewList<ReviewItem> {
+            ReviewList { page, _ in
+                let found = try await api.sources(resolved: resolved, page: page)
+                return ReviewPage(items: found.items.map(ReviewItem.source), page: found.page, hasNext: found.hasNext)
+            }
+        }
+        (waitingSources, resolvedSources) = (sources(resolved: false), sources(resolved: true))
+        for list in [corrections, claims, waitingSources, resolvedSources] {
+            list.denied = { [weak self] in self?.deny() }
+        }
         for list in [undecidedServices, decidedServices] { list.denied = { [weak self] in self?.deny() } }
     }
+
+    var sources: ReviewList<ReviewItem> { resolved ? resolvedSources : waitingSources }
 
     var services: ReviewList<ServiceReview> { decided ? decidedServices : undecidedServices }
 
@@ -126,12 +140,12 @@ final class ListingReviewModel: CustomReflectable {
     func deny() {
         gate.cancel()
         (denied, part) = (true, nil)
-        for list in [corrections, claims] { list.clear() }
+        for list in [corrections, claims, waitingSources, resolvedSources] { list.clear() }
         for list in [undecidedServices, decidedServices] { list.clear() }
     }
 }
 
-/// One open correction, claim or fact. Only the server's answer changes what it shows.
+/// One open correction, claim, fact or source change. Only the server's answer changes what it shows.
 @MainActor @Observable
 final class ReviewItemModel: CustomReflectable {
     enum Work { case reading, listing, unlocking, sending }
@@ -168,7 +182,7 @@ final class ReviewItemModel: CustomReflectable {
     /// Whether the screen is there. A claim's evidence is kept only then.
     private var open = false
 
-    /// `page` is the page of the corrections that the item was on.
+    /// `page` is the page of its list that the item was on.
     init(_ item: ReviewItem, page: Int = 1, did: String, api: ListingReviewAPI, gate: UnlockGate,
          now: @escaping () -> Date = { .now }, denied: @escaping () -> Void) {
         first = item
@@ -194,7 +208,9 @@ final class ReviewItemModel: CustomReflectable {
     var reasonValid: Bool { CorrectionText(explanation: written).explanationValid }
 
     var canDecide: Bool {
-        guard ready, reasonValid, let choice, choices.contains(choice) else { return false }
+        guard ready, let choice, choices.contains(choice) else { return false }
+        // Applying what a source says takes no reason.
+        guard reasonValid || choice == .applyContact else { return false }
         guard choice == .apply, case .correction(let item) = item else { return true }
         return change.complete(for: item)
     }
@@ -321,10 +337,12 @@ final class ReviewItemModel: CustomReflectable {
             finish(.changed)
             _ = await load()
         } else {
+            let outdated = ListingReviewAPI.outdated[failure.code] != nil
             (unanswered, notice, refusal) = (nil, .refused, failure)
+            if outdated { choice = nil }
             // What the decision was about has to be read again before the next one.
             if failure.code == ListingReviewAPI.listingChanged { change.listing = nil }
-            if gone || failure.code == ListingReviewAPI.notAllowed { _ = await load() }
+            if gone || outdated || failure.code == ListingReviewAPI.notAllowed { _ = await load() }
         }
     }
 

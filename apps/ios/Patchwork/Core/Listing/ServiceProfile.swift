@@ -5,7 +5,7 @@ import Foundation
 // Anything a newer server adds is read as unknown: never as open and never as a pass.
 
 /// A published value in any shape, so that a new shape is noticed instead of failing the listing.
-enum PublishedValue: Decodable, Equatable {
+enum PublishedValue: Decodable, Hashable {
     case null, bool(Bool), number(Double), text(String), list([PublishedValue]), object([String: PublishedValue])
 
     init(from decoder: Decoder) throws {
