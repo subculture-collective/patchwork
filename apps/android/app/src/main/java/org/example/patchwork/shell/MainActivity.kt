@@ -41,6 +41,9 @@ import org.example.patchwork.shell.auth.NativeAuthPanel
 import org.example.patchwork.shell.member.MemberArea
 import org.example.patchwork.shell.member.MemberScreen
 import org.example.patchwork.shell.member.memberScreens
+import org.example.patchwork.shell.posting.PostingDraft
+import org.example.patchwork.shell.posting.postDrafts
+import org.example.patchwork.shell.posting.postingScreen
 
 class MainActivity : AppCompatActivity() {
     private val auth: AuthViewModel by viewModels()
@@ -80,10 +83,12 @@ private enum class Tab(val label: Int, val icon: ImageVector) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PatchworkShell(screens: List<MemberScreen> = memberScreens, discoveryContent: @Composable () -> Unit = { NativeDiscoveryPanel() }) {
+fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
+    discoveryContent: @Composable (ask: (PostingDraft) -> Unit) -> Unit = { NativeDiscoveryPanel(it) }) {
     var tab by rememberSaveable { mutableStateOf(Tab.BROWSE) }
     var about by rememberSaveable { mutableStateOf(false) }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
+    val drafts = postDrafts(LocalContext.current)
     val open = screens.find { it.id == openId }.takeIf { tab == Tab.ACCOUNT && !about }
     BackHandler(enabled = about || open != null) { if (about) about = false else openId = null }
     Scaffold(
@@ -120,10 +125,18 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens, discoveryContent
                 }
             } else {
                 when (tab) {
-                    Tab.BROWSE -> discoveryContent()
+                    Tab.BROWSE -> discoveryContent { draft ->
+                        drafts.start(draft)
+                        openId = postingScreen.id
+                        tab = Tab.ACCOUNT
+                    }
                     Tab.ACCOUNT -> {
                         val auth: AuthViewModel = viewModel()
                         MemberArea(auth.member, auth.state.phase == AuthPhase.READY, screens, open, { openId = it.id }) {
+                            // After sign-in the composer opens by itself.
+                            if (open?.id == postingScreen.id && auth.state.phase == AuthPhase.SIGNED_OUT) {
+                                Text(stringResource(R.string.posting_sign_in), Modifier.testTag("posting.signIn"))
+                            }
                             NativeAuthPanel(auth)
                         }
                     }

@@ -5,6 +5,8 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 import org.example.patchwork.shell.discovery.PublicGeography
+import org.example.patchwork.shell.listing.Listing
+import org.example.patchwork.shell.listing.ListingAddress
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -74,6 +76,34 @@ class PostingDraftTest {
         assertFalse(geography.postalArea("60601")!!.small)
         assertNull(check(fictionalDraft.copy(postalCode = "10111", countyInstead = true)).second!!.postalCode)
         assertEquals("60601", check(fictionalDraft.copy(countyInstead = true)).second!!.postalCode)
+    }
+
+    @Test fun writesTheRecordsTheServerAccepts() {
+        val at = "2026-07-10T12:00:00.123Z"
+        val request = check(fictionalDraft).second!!.record(at)
+        assertEquals(canonical(contract("post-requests").getJSONObject("createWithZip")), canonical(request))
+        val offer = check(PostingDraft(true, "Fictional crib", "A fictional spare crib.", "10111", true, AidCategory.CHILDCARE)).second!!
+        assertEquals(canonical(contract("post-requests").getJSONObject("createOfferWithCounty")), canonical(offer.record(at)))
+        // An edit keeps what it does not change and sends the area without the server's position for it.
+        val current = contract("authoring-post").getJSONObject("record").put("status", "in-progress")
+        val edited = offer.record(at, current)
+        assertEquals("in-progress", edited.getString("status"))
+        assertEquals("2026-07-10T12:00:00.000Z", edited.getString("createdAt"))
+        assertEquals(setOf("countryCode", "countyId"), edited.getJSONObject("location").keys().asSequence().toSet())
+        assertFalse(edited.has("postType"))
+    }
+
+    private fun canonical(json: JSONObject): Map<String, Any> = json.keys().asSequence()
+        .associateWith { key -> json.get(key).let { if (it is JSONObject) canonical(it) else it } }
+
+    @Test fun startsARequestFromWhatAListingPublishes() {
+        val listing = Listing("at://x", "Fictional Kitchen", "food-bank", "Cook County, Illinois", "sourced-public", "", "", "", "", "",
+            ListingAddress("100 Example Street, Example City, IL 60601-1234", 41.0, -87.0))
+        assertEquals(PostingDraft(title = "Fictional title", postalCode = "60601"), listing.request("Fictional title", ""))
+        assertEquals("10111", listing.request("t", "10111").postalCode)
+        val other = listing.copy(category = "library", address = null).request("t".repeat(300), "")
+        assertEquals(AidCategory.OTHER to "", other.category to other.postalCode)
+        assertEquals(TITLE_MAX, other.title.length)
     }
 
     @Test fun neverPrintsWhatWasTyped() {

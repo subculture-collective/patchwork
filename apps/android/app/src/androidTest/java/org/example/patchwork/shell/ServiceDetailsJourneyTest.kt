@@ -46,7 +46,7 @@ class ServiceDetailsJourneyTest {
     private fun Page(state: ListingState, clock: Instant) {
         MaterialTheme {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                ListingPanel(state, "https://web.example.test", {}, { actions.add(it) }) { clock }
+                ListingPanel(state, "https://web.example.test", {}, { actions.add(it) }, {}) { clock }
             }
         }
     }
