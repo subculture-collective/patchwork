@@ -1,0 +1,47 @@
+{
+  "profile": {
+    "displayName": "Fictional Volunteer",
+    "bio": "Fictional public profile for native tests.",
+    "capabilities": [
+      "transport",
+      "food-delivery"
+    ],
+    "availability": "immediate",
+    "contactPreference": "chat-or-call",
+    "skills": [
+      "route planning",
+      "meal delivery"
+    ],
+    "languages": [
+      "en",
+      "es"
+    ],
+    "serviceArea": {
+      "areaLabel": "Cook County, Illinois",
+      "noPermanentAddress": true,
+      "latitude": 41.84,
+      "longitude": -87.82,
+      "precisionKm": 28
+    }
+  },
+  "privateProfile": {
+    "contactEmail": "volunteer@example.test",
+    "contactPhone": null,
+    "availabilityWindows": [
+      "weekday evenings"
+    ],
+    "matchingPreferences": {
+      "preferredCategories": [
+        "food"
+      ],
+      "preferredUrgencies": [
+        "medium",
+        "high"
+      ],
+      "maxDistanceKm": 12,
+      "acceptsLateNight": false
+    }
+  },
+  "uri": "at://did:example:mobile-fixture/app.patchwork.volunteer.profile/demo",
+  "expectedCid": "bafy-fictional-profile-1"
+}

@@ -1,6 +1,7 @@
 package org.example.patchwork.shell.discovery
 
 import android.app.Application
+import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,11 +27,15 @@ import org.json.JSONObject
 data class DiscoveryState(val query: DiscoveryQuery = DiscoveryQuery(), val result: DiscoveryResult? = null,
     val selected: PublicCard? = null, val code: String? = null, val busy: Boolean = false, val detailFresh: Boolean = false)
 
+/** The public ZIP and county data shipped with the app. Reading it blocks. */
+fun bundledGeography(context: Context): PublicGeography {
+    fun asset(name: String) = context.assets.open(name).bufferedReader().use { JSONObject(it.readText()) }
+    return PublicGeography(asset("postal-index.json"), asset("county-index.json"), asset("geography-names.json"))
+}
+
 class DiscoveryViewModel(application: Application) : AndroidViewModel(application) {
     private val repository by lazy {
-        fun asset(name: String) = application.assets.open(name).bufferedReader().use { JSONObject(it.readText()) }
-        PublicDiscoveryRepository(BuildConfig.API_BASE_URL,
-            PublicGeography(asset("postal-index.json"), asset("county-index.json"), asset("geography-names.json")),
+        PublicDiscoveryRepository(BuildConfig.API_BASE_URL, bundledGeography(application),
             PublicDiscoveryCache(File(application.cacheDir, "public-discovery-v1")))
     }
     var state by mutableStateOf(DiscoveryState())

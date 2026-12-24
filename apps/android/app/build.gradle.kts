@@ -52,6 +52,8 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/public-geography"))
+    // Interface journeys answer from the same wire fixtures the server tests are bound to.
+    sourceSets.getByName("androidTest").assets.srcDir(rootProject.file("../../packages/mobile-contracts/fixtures"))
     testOptions.unitTests.all {
         it.systemProperty("patchwork.contracts", rootProject.file("../../packages/mobile-contracts/fixtures").absolutePath)
         it.systemProperty("patchwork.geography", rootProject.file("../../packages/at-lexicons/src").absolutePath)
@@ -96,4 +98,5 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 }

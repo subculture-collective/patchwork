@@ -18,6 +18,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthState
+import org.example.patchwork.shell.profile.profileScreens
 
 /**
  * The signed-in person. Member screens keep their view models here, so everything they
@@ -39,7 +40,7 @@ fun Member?.after(state: AuthState, signIn: (String) -> Member): Member? {
 class MemberScreen(val id: String, @StringRes val title: Int, val content: @Composable (Member) -> Unit)
 
 /** Add a member feature by adding its screen here. */
-val memberScreens: List<MemberScreen> = emptyList()
+val memberScreens: List<MemberScreen> = profileScreens
 
 /** Shows the open screen to a signed-in member, or [account] with the list of screens. */
 @Composable

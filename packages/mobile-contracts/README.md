@@ -168,3 +168,16 @@ A block in either direction removes the pair's offers and connections from the l
 The conversation list omits inaccessible threads. A saved message URL or cursor
 returns HTTP 409 after a block, as in `connection-inaccessible.json`. The request ID
 varies per response. Clear the thread, cursor, draft and pending retry on loss of access.
+
+## Volunteer profile (#266)
+
+`volunteer-profile` is the `GET /at/volunteer-profile?uri=…` response body for
+its owner. `volunteer-profile-save` is the matching `PUT` body, and
+`volunteer-profile-conflict` is the HTTP 400 body for a save whose
+`expectedCid` is no longer current. `mobile-volunteer-contracts.test.ts` binds
+all three to the profile record client and command service.
+
+A save replaces the whole record. Read the current profile, change what the
+member edited and send back the fields the app does not show. No route returns
+a member's own profile without its URI; find it in `/query/volunteers` by
+`authorDid`.
