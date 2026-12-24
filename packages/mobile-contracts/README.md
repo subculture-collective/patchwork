@@ -439,6 +439,21 @@ the session: if it still works, the account is open.
 `account-privacy-handler.postgres.test.ts` compares the field names, exclusions and
 refusals with the real handler and service.
 
+## Map files (#573)
+
+`map-files` is the website's `/map-files.json`: the current map archive and the
+folder with the boundary files, both as paths on the website. The website's build
+writes it and nobody needs to sign in. `apps/web/src/config.test.ts` compares the
+fixture with the code that writes it.
+
+- Read it each time a map opens, because the archive's name changes with its content.
+  Do not build the name into the app.
+- Boundary files are `states.json` and, for each state's two-digit FIPS code,
+  `<code>-county.json` and `<code>-zip.json`. A phone may keep them for a day and
+  then has to ask whether they changed.
+- Refuse a path that does not start with a single `/`, so the map cannot be sent to
+  another site.
+
 ## Phone registration (#291)
 
 `POST /notifications/installations` registers the phone for the signed-in
