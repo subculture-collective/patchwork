@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="location_title">Intercambio privado de ubicación exacta</string>
+    <string name="location_with">Con %1$s</string>
+    <string name="location_connection">Esto abre una conexión cifrada con la otra persona que establece Patchwork. Siempre pasa por un servidor de retransmisión, que lo reenvía todo cifrado. Patchwork no guarda lo que se envía.</string>
+    <string name="location_not_yours">Esta versión de la aplicación todavía no puede leer ni enviar tu ubicación. Muestra una ubicación que envíe la otra persona.</string>
+    <string name="location_times">Ambas personas deben iniciar en un plazo de dos minutos. Después, la conexión dura cinco minutos como máximo.</string>
+    <string name="location_ends">Termina cuando una de las dos personas pulsa Detener. También termina si sales de esta pantalla, abres otra aplicación o bloqueas el teléfono. Nada vuelve a iniciarse por sí solo.</string>
+    <string name="location_start">Iniciar intercambio privado de ubicación</string>
+    <string name="location_stop">Detener y limpiar</string>
+    <string name="location_agreeing">Registrando consentimiento reciente para compartir ubicación…</string>
+    <string name="location_waiting">Esperando el consentimiento reciente de la otra persona…</string>
+    <string name="location_connecting">Estableciendo un canal cifrado entre pares…</string>
+    <string name="location_connected">El canal cifrado entre pares está activo. Patchwork no guarda una ubicación enviada por él, y se borra de aquí cuando una de las dos personas detiene el intercambio.</string>
+    <string name="location_time_left">Tiempo restante: %1$s</string>
+    <string name="location_send_made_up">Enviar una ubicación inventada (solo en versiones de prueba)</string>
+    <string name="location_received">Ubicación recibida de la otra persona</string>
+    <string name="location_cleared">Se borra de esta pantalla cuando termina el intercambio.</string>
+    <string name="location_unavailable">Por el momento no se puede compartir una ubicación exacta en la aplicación. No se estableció ninguna conexión y no se compartió nada. Puedes seguir escribiendo a la otra persona en tus mensajes.</string>
+    <string name="location_ended_stopped">El intercambio de ubicación se detuvo y se limpió.</string>
+    <string name="location_ended_left">El intercambio de ubicación terminó y se limpió porque esta pantalla dejó de estar al frente. Para volver a intentarlo, ambas personas deben iniciar de nuevo.</string>
+    <string name="location_ended_paused">Patchwork está en pausa, así que ahora no se pueden compartir ubicaciones. Vuelve a intentarlo más tarde.</string>
+    <string name="location_ended_not_allowed">El intercambio de ubicación se detuvo porque la sesión segura no está disponible.</string>
+    <string name="location_ended_offline">No se pudo conectar con Patchwork, así que el intercambio de ubicación terminó. Revisa tu conexión. Para volver a intentarlo, ambas personas deben iniciar de nuevo.</string>
+    <string name="location_ended_nobody">La otra persona no inició en un plazo de dos minutos. Para volver a intentarlo, ambas personas deben iniciar de nuevo.</string>
+    <string name="location_ended_session">La sesión de ubicación terminó. Para volver a intentarlo, ambas personas deben iniciar de nuevo.</string>
+    <string name="location_ended_expired">La sesión de ubicación venció y se limpió.</string>
+    <string name="location_ended_time_limit">No hubo conexión en 25 segundos. No se envió tu ubicación. Para volver a intentarlo, ambas personas deben iniciar de nuevo.</string>
+    <string name="location_ended_interrupted">Se interrumpió la conexión con la otra persona. Para volver a intentarlo, ambas personas deben iniciar de nuevo.</string>
+    <string name="location_ended_failed">La conexión cifrada falló. Para volver a intentarlo, ambas personas deben iniciar de nuevo.</string>
+    <string name="location_ended_invalid">El canal cifrado de ubicación recibió datos no válidos y se cerró.</string>
+</resources>

@@ -160,6 +160,42 @@ was proposed in. There is no place, map or calendar entry.
 A change whose answer is lost repeats its idempotency key when pressed again, and
 a later read says whether it arrived. Drafts are in memory only.
 
+## Exact-location sharing
+
+`location/` opens and ends the connection for sharing an exact location, by
+[ADR-0007](../../docs/architecture/adr/0007-native-webrtc-and-relay.md). It is
+reached from an active connection in the inbox.
+
+It is not usable yet. No environment has a relay, so the server refuses every start
+and the screen says that sharing is not available. The app also cannot read or send
+the phone's position (#289). Debug and staging builds have a button that sends a
+made-up one; the public build does not.
+
+| File | What it does |
+| --- | --- |
+| `LocationAttempt.kt` | The rules for one attempt, without WebRTC or Android |
+| `LocationApi.kt` | The four calls to the server |
+| `WebRtcPeer.kt` | The only file that knows the WebRTC library |
+| `LocationPanel.kt`, `LocationViewModel.kt` | The screen |
+
+- Each press on the start button is one agreement and one attempt. An attempt that has
+  ended stays ended, so an answer that arrives late can do nothing.
+- A connection is made only when the server names a relay and says to use nothing
+  else. The app sends no network address except the relay's.
+- Leaving the screen, the background and the lock screen end the sharing. Turning the
+  phone does not, and it starts nothing.
+- Time runs from the server's times and a clock that nobody can set.
+- Everything is in memory. The classes that hold secrets are not data classes, because
+  those print their fields. `node scripts/check-exact-location-absence.mjs` fails when
+  this package gets a way to store or log something, or when another one uses it.
+- The library writes shortened network addresses to the phone's log, and the app cannot stop that
+  ([#599](https://github.com/subculture-collective/patchwork/issues/599)). Full addresses, session
+  descriptions and messages must not appear there; `LocationJourneyTest` checks it.
+
+`LocationAttemptTest` covers the rules with a clock set by hand. `LocationJourneyTest`
+covers the screen, and connects two real peers inside one process without a relay.
+No test uses a relay, two phones or two networks.
+
 ## Account export and closure
 
 "Account privacy" saves a data export and deactivates or deletes the account. The
@@ -328,6 +364,27 @@ session's `role` is `moderator`, `admin` or `super_admin`. The server decides: a
 - Everything stays in memory and goes when the screen closes, except the time of
   the last unlock, which goes when the person signs out. The windows are left out
   of screenshots.
+
+## Pinned libraries
+
+Gradle checks the SHA-256 of the WebRTC library against
+`gradle/verification-metadata.xml` before it uses it. That library handles exact
+locations and comes from a small publisher. Every other library is trusted there, so
+adding or updating one needs nothing.
+
+When the build stops with "Dependency verification failed" for `io.github.webrtc-sdk`,
+the version or the file has changed. To accept a new version:
+
+1. Check that somebody has decided on the update, and update ADR-0007 with it.
+2. Download the new `.aar`, `.module` and `.pom` from Maven Central and run
+   `sha256sum` on them.
+3. Replace the version and the three checksums in the file.
+
+If the version did not change, do not copy the new checksum. The file is then not the
+one that was reviewed. Find out why first.
+
+To pin another library, exclude its group in the `trust` line as well, and add its
+files the same way.
 
 ## Adding a screen for members
 

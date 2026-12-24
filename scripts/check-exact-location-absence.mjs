@@ -76,6 +76,64 @@ if (
     findings.push('account export references ephemeral location state');
 }
 
+// The Android app holds proofs, relay credentials, connection details and
+// locations in memory only (ADR-0007). Its one package for them may not touch
+// anything that stores, logs, copies or passes on what it holds.
+const androidRoot =
+    'apps/android/app/src/main/java/org/example/patchwork/shell';
+const androidLocation = join(androidRoot, 'location');
+const androidForbidden = {
+    log: /\b(Log|Timber|println?|printStackTrace|System\s*\.\s*(out|err))\b/,
+    store: /\b(\w*SharedPreferences|\w*DataStore\w*|SQLite\w*|RoomDatabase|ContentValues|ProtectedFile|Keystore\w*|File|\w+OutputStream|\w*[wW]riter|openFileOutput|(write|append)(Text|Bytes)|\w*(cache|files|data)Dir|\w*FilesDir)\b/,
+    save:
+        /\b(rememberSaveable|SavedState\w*|Bundle|Parcel\w*)\b/,
+    'pass on': /\b(Intent|\w*Clipboard\w*|Notification\w*|WorkManager)\b/,
+};
+const withoutComments = source =>
+    source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+const androidFiles = collect(androidRoot).filter(path => path.endsWith('.kt'));
+const androidLocationFiles = androidFiles.filter(path =>
+    path.startsWith(androidLocation),
+);
+if (androidLocationFiles.length === 0) {
+    findings.push(`${androidLocation} has no sources to check`);
+}
+for (const path of androidLocationFiles) {
+    const source = withoutComments(read(path));
+    for (const [what, pattern] of Object.entries(androidForbidden)) {
+        const match = pattern.exec(source);
+        if (match) {
+            findings.push(`${path} could ${what} what it holds: ${match[0]}`);
+        }
+    }
+    for (const [, policy] of source.matchAll(/IceTransportsType\.(\w+)/g)) {
+        if (policy !== 'RELAY') {
+            findings.push(`${path} allows a direct connection: ${policy}`);
+        }
+    }
+}
+for (const path of androidFiles) {
+    const source = withoutComments(read(path));
+    if (/\bwebrtc\b/.test(source) && !path.endsWith('location/WebRtcPeer.kt')) {
+        findings.push(`${path} uses WebRTC outside its adapter`);
+    }
+    // The inbox opens the screen. Nothing else needs what the package holds.
+    if (
+        /\bshell\.location\b/.test(source) &&
+        !androidLocationFiles.includes(path) &&
+        !path.startsWith(join(androidRoot, 'inbox'))
+    ) {
+        findings.push(`${path} uses the exact-location package`);
+    }
+}
+if (
+    !/iceTransportsType\s*=\s*PeerConnection\.IceTransportsType\.RELAY\b/.test(
+        withoutComments(read(join(androidLocation, 'WebRtcPeer.kt'))),
+    )
+) {
+    findings.push('the Android app does not limit WebRTC to the relay');
+}
+
 if (findings.length > 0) {
     throw new Error(
         `Exact-location absence check failed:\n${findings.join('\n')}`,
@@ -83,5 +141,5 @@ if (findings.length > 0) {
 }
 
 console.log(
-    `Exact-location absence check passed (${durableFiles.length} durable schema/export/backup surfaces plus HTTP logging).`,
+    `Exact-location absence check passed (${durableFiles.length} durable schema/export/backup surfaces, HTTP logging and ${androidLocationFiles.length} Android sources).`,
 );
