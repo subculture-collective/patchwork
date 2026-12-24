@@ -386,7 +386,27 @@ available. It never connects directly.
   `node scripts/check-exact-location-absence.mjs` refuses code in these folders that logs,
   stores or passes on anything.
 - `WebRTC/Package.swift` pins the exact file and its checksum. To raise the version, change
-  both, and the license text in `Location/webrtc.txt` if it changed.
+  both, and renew `Location/webrtc.txt` as below.
+
+`Location/webrtc.txt` holds WebRTC's license, its patent grant and the licenses of the
+code built into the framework. `LicensesTests` fails when it, or the name on the About
+screen, is for another version than the pinned one, and when the app has a package with
+no license there. The publisher ships only WebRTC's own license, so renew the file by
+hand:
+
+1. The release notes of `stasel/WebRTC` name the WebRTC commit. Take `LICENSE`,
+   `PATENTS` and the `LICENSE` files under `modules/third_party/` and
+   `common_audio/third_party/` at that commit.
+2. `tools_webrtc/libs/generate_licenses.py` there names the license file of each
+   third-party library. `DEPS` names the repository and revision of each folder; a
+   folder without its own entry comes from `src/third_party`.
+3. Check what is in the new framework with the release's `dSYM` archive:
+   `dwarfdump --debug-info --recurse-depth=0` lists every compiled source file. The
+   script does not name everything, for example `utf8_range` and `rustc-demangle`.
+4. Add the `PATENTS` files of libvpx, libyuv and libaom. The Alliance for Open Media
+   Patent License (libaom) has to come with every binary that contains its codec.
+5. Keep one `# name` paragraph before each text. Change the version in the first two
+   paragraphs, and `licenses.webRtc` in the string catalog.
 
 The package tests use a fake connection and a fake position, and need no WebRTC. To connect two real ends inside
 one Mac process and see whether the library writes anything to a log, run

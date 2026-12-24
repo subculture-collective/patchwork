@@ -11952,13 +11952,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WebRTC"
+            "value" : "WebRTC 159.0.0"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WebRTC"
+            "value" : "WebRTC 159.0.0"
           }
         }
       },

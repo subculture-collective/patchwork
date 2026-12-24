@@ -29,7 +29,11 @@ private struct LicenseView: View {
     var body: some View {
         // One text for each paragraph: the longest file is too tall for a single one.
         List(Array(paragraphs.enumerated()), id: \.offset) { index, text in
-            Text(verbatim: text).font(.footnote).listRowSeparator(.hidden)
+            // "# name" starts the part about one piece of software. VoiceOver can jump from heading to heading.
+            let heading = text.hasPrefix("# ")
+            Text(verbatim: heading ? String(text.dropFirst(2)) : text).font(heading ? .headline : .footnote)
+                .listRowSeparator(.hidden)
+                .accessibilityAddTraits(heading ? .isHeader : [])
                 .accessibilityIdentifier(index == 0 ? "license.text" : "")
         }
         .listStyle(.plain)
