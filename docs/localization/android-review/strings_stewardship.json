@@ -1,0 +1,480 @@
+{
+  "resources": {
+    "en": {
+      "stewardship_all_pending": {
+        "source": "89482c9affa68509a7806ad07583f3eba0174304871d3b1ebbfcbe790dff0aaf",
+        "translation": "89482c9affa68509a7806ad07583f3eba0174304871d3b1ebbfcbe790dff0aaf"
+      },
+      "stewardship_approved": {
+        "source": "088b3b5e1415da3b456e235eb440a42136b71ffa87dda7d3a287a27cdf195929",
+        "translation": "088b3b5e1415da3b456e235eb440a42136b71ffa87dda7d3a287a27cdf195929"
+      },
+      "stewardship_assign": {
+        "source": "9c3d96ee7f02adc9949c6ca081c3fafde0529a822bf1b833de6ed4d4db2793dc",
+        "translation": "9c3d96ee7f02adc9949c6ca081c3fafde0529a822bf1b833de6ed4d4db2793dc"
+      },
+      "stewardship_assign_action": {
+        "source": "738fde79c5368ea27096da5de614b0cd4e8cdfa7f6d6100ae483c2b36a2310b1",
+        "translation": "738fde79c5368ea27096da5de614b0cd4e8cdfa7f6d6100ae483c2b36a2310b1"
+      },
+      "stewardship_assigned": {
+        "source": "4fc2148b06ce9c3658a0e43e7d0752058bbd33170730a3144f2c1253eedfd5ed",
+        "translation": "4fc2148b06ce9c3658a0e43e7d0752058bbd33170730a3144f2c1253eedfd5ed"
+      },
+      "stewardship_cancel": {
+        "source": "4aec2b3e31a0ce6a0004778299f6325218d40f70394cdddbece620df071aea1f",
+        "translation": "4aec2b3e31a0ce6a0004778299f6325218d40f70394cdddbece620df071aea1f"
+      },
+      "stewardship_choose_resource": {
+        "source": "30b39fe50794a5188e8a14d816a32dfba20980e2e8a2852bc905126572766eed",
+        "translation": "30b39fe50794a5188e8a14d816a32dfba20980e2e8a2852bc905126572766eed"
+      },
+      "stewardship_choose_steward": {
+        "source": "54034ad316cbf0ab1eadf3b66991acbe6901c8b53d62f7393c311c74c478fbe6",
+        "translation": "54034ad316cbf0ab1eadf3b66991acbe6901c8b53d62f7393c311c74c478fbe6"
+      },
+      "stewardship_claim": {
+        "source": "7ac6fc7a968865bad36356324e1daa75d149545e74b5ecd50ea367ca3b7c6f42",
+        "translation": "7ac6fc7a968865bad36356324e1daa75d149545e74b5ecd50ea367ca3b7c6f42"
+      },
+      "stewardship_claim_unknown": {
+        "source": "7c403ca0a5160de0ad9f03a2b9115ed53cb6cbf295e74cd2793b7ffe1cb128a9",
+        "translation": "7c403ca0a5160de0ad9f03a2b9115ed53cb6cbf295e74cd2793b7ffe1cb128a9"
+      },
+      "stewardship_claims": {
+        "source": "8321f8c436e360077fe4b9dd0372aa7ac0507222d7b7a604819233e2d0f99aeb",
+        "translation": "8321f8c436e360077fe4b9dd0372aa7ac0507222d7b7a604819233e2d0f99aeb"
+      },
+      "stewardship_claims_empty": {
+        "source": "5a90793c7c3c5caccaff91c7c915f864653534df643fb5e9220573a317ffa950",
+        "translation": "5a90793c7c3c5caccaff91c7c915f864653534df643fb5e9220573a317ffa950"
+      },
+      "stewardship_claims_track": {
+        "source": "3f976adbc1885b78af115b8ba3e1b854a41509d32395352b2ddd69542c144297",
+        "translation": "3f976adbc1885b78af115b8ba3e1b854a41509d32395352b2ddd69542c144297"
+      },
+      "stewardship_confirm_text": {
+        "source": "b1afc556463abd1e8c577fab5cb863ad925b8ef4273e34aa3a812533bd6a3164",
+        "translation": "b1afc556463abd1e8c577fab5cb863ad925b8ef4273e34aa3a812533bd6a3164"
+      },
+      "stewardship_confirm_title": {
+        "source": "cba6cae05e98b9b2a989d3a3e4a0f5967341ec2b16a4d264423a4cc0649ae4a8",
+        "translation": "cba6cae05e98b9b2a989d3a3e4a0f5967341ec2b16a4d264423a4cc0649ae4a8"
+      },
+      "stewardship_current": {
+        "source": "4ed4a625922be612b0362b03e4e0cf228190dd01b1d28abf2bb00ca0f4076446",
+        "translation": "4ed4a625922be612b0362b03e4e0cf228190dd01b1d28abf2bb00ca0f4076446"
+      },
+      "stewardship_denied": {
+        "source": "0c00a8c75550b0852e6b1aedd9ad62c136ec45288f00e2cbd4890b5d3d6fabf0",
+        "translation": "0c00a8c75550b0852e6b1aedd9ad62c136ec45288f00e2cbd4890b5d3d6fabf0"
+      },
+      "stewardship_due": {
+        "source": "3f319e00ceea249814cc65c56d473ba5059105da4cf1fe884cc273461293118c",
+        "translation": "3f319e00ceea249814cc65c56d473ba5059105da4cf1fe884cc273461293118c"
+      },
+      "stewardship_evidence": {
+        "source": "97813695d946738207e58bb590fad96a06f1f791fdbc4af195c2d74a19c674a9",
+        "translation": "97813695d946738207e58bb590fad96a06f1f791fdbc4af195c2d74a19c674a9"
+      },
+      "stewardship_evidence_help": {
+        "source": "24c16cdcfa7da28489ec3d98d43fa396565bcddb7ff68e91053a7ab6bd7b662d",
+        "translation": "24c16cdcfa7da28489ec3d98d43fa396565bcddb7ff68e91053a7ab6bd7b662d"
+      },
+      "stewardship_evidence_limit": {
+        "source": "be3e70306c46c16380bb5dbee1d58f07336b702f1cceb5dd3b6b6f22b965f9e2",
+        "translation": "be3e70306c46c16380bb5dbee1d58f07336b702f1cceb5dd3b6b6f22b965f9e2"
+      },
+      "stewardship_expired": {
+        "source": "1b8bbe9edd2a99ba388f283e7ad2a33e8f2e33796d862d493b6055725695f175",
+        "translation": "1b8bbe9edd2a99ba388f283e7ad2a33e8f2e33796d862d493b6055725695f175"
+      },
+      "stewardship_gone": {
+        "source": "42a9ae878537ccda2dd881aa798a6120473b08d5a549457d3cf27f18bf51b9c9",
+        "translation": "42a9ae878537ccda2dd881aa798a6120473b08d5a549457d3cf27f18bf51b9c9"
+      },
+      "stewardship_has_steward": {
+        "source": "75b116244d0c14a1f2491b16dfb19d7bd70ceaf040e60918c1eca5e6716afbe1",
+        "translation": "75b116244d0c14a1f2491b16dfb19d7bd70ceaf040e60918c1eca5e6716afbe1"
+      },
+      "stewardship_join": {
+        "source": "649703b443c04894b7ad6eafa846f32470f0d1178c7f66f1463162bc59c35170",
+        "translation": "649703b443c04894b7ad6eafa846f32470f0d1178c7f66f1463162bc59c35170"
+      },
+      "stewardship_line": {
+        "source": "abb49cf0d9e2fa20350bc4af308d284446be382f02c1cbed2a1bbb4ebb09cfa6",
+        "translation": "abb49cf0d9e2fa20350bc4af308d284446be382f02c1cbed2a1bbb4ebb09cfa6"
+      },
+      "stewardship_load_failed": {
+        "source": "f86dd9ddc0dcda10d060fb110204cc7c9c7b0975d833aae1b4f6e4430124e8b7",
+        "translation": "f86dd9ddc0dcda10d060fb110204cc7c9c7b0975d833aae1b4f6e4430124e8b7"
+      },
+      "stewardship_loading": {
+        "source": "7dacd1c2667b22426272d6a98f2baed52fb63148d614a5d44b9cf36f51cff1bf",
+        "translation": "7dacd1c2667b22426272d6a98f2baed52fb63148d614a5d44b9cf36f51cff1bf"
+      },
+      "stewardship_manage_hint": {
+        "source": "abb009c2917f6e627152755c113eda5e735363c0a012cd12e4f743df5874208b",
+        "translation": "abb009c2917f6e627152755c113eda5e735363c0a012cd12e4f743df5874208b"
+      },
+      "stewardship_manager_required": {
+        "source": "e5e273d6410efca13c8dec3c6e04184d78bfcdec8e76eb01f1214779e92efbf5",
+        "translation": "e5e273d6410efca13c8dec3c6e04184d78bfcdec8e76eb01f1214779e92efbf5"
+      },
+      "stewardship_members_required": {
+        "source": "18f79bc177bf01cf52146665499945bfed3fd4a783b40822f4368c1375176bff",
+        "translation": "18f79bc177bf01cf52146665499945bfed3fd4a783b40822f4368c1375176bff"
+      },
+      "stewardship_no_organizations": {
+        "source": "ac8fa5ec7c2c7dc79c1812f445685169b6ca659ade3f7e8d99b656963cbac085",
+        "translation": "ac8fa5ec7c2c7dc79c1812f445685169b6ca659ade3f7e8d99b656963cbac085"
+      },
+      "stewardship_no_resources": {
+        "source": "b3713cdc584776d276b62e02535a384bd47ff1d0268423a0aa083d449fc6c11d",
+        "translation": "b3713cdc584776d276b62e02535a384bd47ff1d0268423a0aa083d449fc6c11d"
+      },
+      "stewardship_none": {
+        "source": "101723ef895e7f28e73c960d946a291ae3b0078b50dd7ff809d1f034a0fa2db0",
+        "translation": "101723ef895e7f28e73c960d946a291ae3b0078b50dd7ff809d1f034a0fa2db0"
+      },
+      "stewardship_not_public": {
+        "source": "8ec8dc0cfd738cfd2fa816f9663962bb57c93a8dd55d26a599b0bacb15c732a0",
+        "translation": "8ec8dc0cfd738cfd2fa816f9663962bb57c93a8dd55d26a599b0bacb15c732a0"
+      },
+      "stewardship_organization": {
+        "source": "220df72fd5fce66fa919166b059de68986cbb35492835f0cae8e579aacfac369",
+        "translation": "220df72fd5fce66fa919166b059de68986cbb35492835f0cae8e579aacfac369"
+      },
+      "stewardship_pending": {
+        "source": "3def27831a2d53f3b7265ee0437e709cb92153e0358f4aa7181328a8a4edb37a",
+        "translation": "3def27831a2d53f3b7265ee0437e709cb92153e0358f4aa7181328a8a4edb37a"
+      },
+      "stewardship_pending_refused": {
+        "source": "38e4c5e88b2eb1e5a3a30c93b15e5082acd66047bfddd210800fbe0ac76bd93e",
+        "translation": "38e4c5e88b2eb1e5a3a30c93b15e5082acd66047bfddd210800fbe0ac76bd93e"
+      },
+      "stewardship_reason": {
+        "source": "cc1dcd7143a46b0564389ac6945babadfd84226e514a83a7b8a6527265348d0f",
+        "translation": "cc1dcd7143a46b0564389ac6945babadfd84226e514a83a7b8a6527265348d0f"
+      },
+      "stewardship_reconfirm": {
+        "source": "763e653cff1323520c21123f5f2dd520fa45cc7473160683b98dd4ae761fdc01",
+        "translation": "763e653cff1323520c21123f5f2dd520fa45cc7473160683b98dd4ae761fdc01"
+      },
+      "stewardship_reconfirm_forbidden": {
+        "source": "8e9ba766cab3f3ab09d33650b1d45a8cab39f327625acca649d61c96967d8085",
+        "translation": "8e9ba766cab3f3ab09d33650b1d45a8cab39f327625acca649d61c96967d8085"
+      },
+      "stewardship_reconfirmed": {
+        "source": "5ca1477f70b4dcf852c6af06899ef021e8ddbd8301db9794340876297f838657",
+        "translation": "5ca1477f70b4dcf852c6af06899ef021e8ddbd8301db9794340876297f838657"
+      },
+      "stewardship_representative": {
+        "source": "dec3682f942cdaa9f0c49a72d3c54034a3ba2cc808fa0b631e7a4245c3994aa4",
+        "translation": "dec3682f942cdaa9f0c49a72d3c54034a3ba2cc808fa0b631e7a4245c3994aa4"
+      },
+      "stewardship_resource": {
+        "source": "42f883e6581afdfbb62725bc6cdc559d4b4f74dfcca017a2686ac3afd4d5ea53",
+        "translation": "42f883e6581afdfbb62725bc6cdc559d4b4f74dfcca017a2686ac3afd4d5ea53"
+      },
+      "stewardship_retry": {
+        "source": "56dd13d9b22f6532ebc76621b3fe098a4d0c51257a269e471e2909c22f15808f",
+        "translation": "56dd13d9b22f6532ebc76621b3fe098a4d0c51257a269e471e2909c22f15808f"
+      },
+      "stewardship_revoked": {
+        "source": "2edf2cc88a0986f56264f4fb9281a9dc2a1cdc56491acc8f3681464f8fc64979",
+        "translation": "2edf2cc88a0986f56264f4fb9281a9dc2a1cdc56491acc8f3681464f8fc64979"
+      },
+      "stewardship_sign_in": {
+        "source": "c37652c9f61d007556846d9db267abe9e48de4d9922c22ebfd4e2c01c5eff976",
+        "translation": "c37652c9f61d007556846d9db267abe9e48de4d9922c22ebfd4e2c01c5eff976"
+      },
+      "stewardship_status_unknown": {
+        "source": "e3f33d324410205db098279e7a07b6d9a2fa45ade4ffcb6ebbd2690dcd8a6e7a",
+        "translation": "e3f33d324410205db098279e7a07b6d9a2fa45ade4ffcb6ebbd2690dcd8a6e7a"
+      },
+      "stewardship_steward": {
+        "source": "d1f60040eb251dc4835e1c99da69e56b5a106932c4eefed4e564aecccb03d565",
+        "translation": "d1f60040eb251dc4835e1c99da69e56b5a106932c4eefed4e564aecccb03d565"
+      },
+      "stewardship_steward_required": {
+        "source": "30e053779b8a1325fe91d24be9f957bd28e1a1ff5d6442f329da0bd7c2b58f45",
+        "translation": "30e053779b8a1325fe91d24be9f957bd28e1a1ff5d6442f329da0bd7c2b58f45"
+      },
+      "stewardship_stewarded": {
+        "source": "5d263fd7ae84ff0ae49d6d6f38e48418d24edfd111fa798d2d2c4f052617c183",
+        "translation": "5d263fd7ae84ff0ae49d6d6f38e48418d24edfd111fa798d2d2c4f052617c183"
+      },
+      "stewardship_submit": {
+        "source": "b323105a3c8a3b31bea8cfcfb54c36891103dc7bf40afd0840eb0034cfbf8529",
+        "translation": "b323105a3c8a3b31bea8cfcfb54c36891103dc7bf40afd0840eb0034cfbf8529"
+      },
+      "stewardship_submitted": {
+        "source": "bf456157a4594006daf933c23418b21896ae1b3b5ad485682cee576e93a5c221",
+        "translation": "bf456157a4594006daf933c23418b21896ae1b3b5ad485682cee576e93a5c221"
+      },
+      "stewardship_taken": {
+        "source": "5b109d0eefcf9b1ff2488b13aaa5ac2467416e3be7361445d9b2f1148fdd8686",
+        "translation": "5b109d0eefcf9b1ff2488b13aaa5ac2467416e3be7361445d9b2f1148fdd8686"
+      },
+      "stewardship_title": {
+        "source": "6c0bf4b8c4a2aa8b0f61d78b4227fffc547ef8d70b5d9162d0cd522c3c769e9d",
+        "translation": "6c0bf4b8c4a2aa8b0f61d78b4227fffc547ef8d70b5d9162d0cd522c3c769e9d"
+      },
+      "stewardship_view_resource": {
+        "source": "a72ae4e4b92c992a1f282c6496d5ff748f43f86da7d97f63407fa4d38f1dd272",
+        "translation": "a72ae4e4b92c992a1f282c6496d5ff748f43f86da7d97f63407fa4d38f1dd272"
+      },
+      "stewardship_withdrawn": {
+        "source": "af74d9d37327002b31fc9525bbca27fb833bb94c08a38ab71bf3bbce0350d77a",
+        "translation": "af74d9d37327002b31fc9525bbca27fb833bb94c08a38ab71bf3bbce0350d77a"
+      },
+      "stewardship_you": {
+        "source": "6c590f27c92cdb9f60a12d8d99d6c5ac9a9c5ac13f95f49f0198a397f6c8f2ec",
+        "translation": "6c590f27c92cdb9f60a12d8d99d6c5ac9a9c5ac13f95f49f0198a397f6c8f2ec"
+      },
+      "stewardship_yours": {
+        "source": "e4129762a90a479e03b47dd2e81db2e9cf35db99e34f22804645ed1f96ef1c99",
+        "translation": "e4129762a90a479e03b47dd2e81db2e9cf35db99e34f22804645ed1f96ef1c99"
+      }
+    },
+    "es": {
+      "stewardship_all_pending": {
+        "source": "89482c9affa68509a7806ad07583f3eba0174304871d3b1ebbfcbe790dff0aaf",
+        "translation": "45cfb5d1ecf375c17ebae8b324a674bdcf9329e45ca4bc60f2afd7588f4035ed"
+      },
+      "stewardship_approved": {
+        "source": "088b3b5e1415da3b456e235eb440a42136b71ffa87dda7d3a287a27cdf195929",
+        "translation": "1487f75b87151d3474de753c8e8099b40def87bc877cc6a1ba796f9eb4c4b519"
+      },
+      "stewardship_assign": {
+        "source": "9c3d96ee7f02adc9949c6ca081c3fafde0529a822bf1b833de6ed4d4db2793dc",
+        "translation": "bfea89a273b7403aa4f920ff0908b6391948d0e09dd0c336d30107192d539a91"
+      },
+      "stewardship_assign_action": {
+        "source": "738fde79c5368ea27096da5de614b0cd4e8cdfa7f6d6100ae483c2b36a2310b1",
+        "translation": "93b929f5c49cadd89d5ec062b4bf46cd38c887f4a1569dc60010824dcb001ea8"
+      },
+      "stewardship_assigned": {
+        "source": "4fc2148b06ce9c3658a0e43e7d0752058bbd33170730a3144f2c1253eedfd5ed",
+        "translation": "ca60d444da9f5dcf58511c56491c633bbd50d65cf80d8d3f72a86f08109c1e39"
+      },
+      "stewardship_cancel": {
+        "source": "4aec2b3e31a0ce6a0004778299f6325218d40f70394cdddbece620df071aea1f",
+        "translation": "06e55f5e06525c61ee29bf791925e26fe7a79adaf7a82e61654769041df987b3"
+      },
+      "stewardship_choose_resource": {
+        "source": "30b39fe50794a5188e8a14d816a32dfba20980e2e8a2852bc905126572766eed",
+        "translation": "337f5bef8e0f1e16dc04249ed75038bf783ef2c00fe65208905de128f59a6220"
+      },
+      "stewardship_choose_steward": {
+        "source": "54034ad316cbf0ab1eadf3b66991acbe6901c8b53d62f7393c311c74c478fbe6",
+        "translation": "f3fe124021044599788765a7f005d3838c2fca01618a50620e98707881d6200f"
+      },
+      "stewardship_claim": {
+        "source": "7ac6fc7a968865bad36356324e1daa75d149545e74b5ecd50ea367ca3b7c6f42",
+        "translation": "ab028562584bff2ee932fc31fde3663af66f89deb2f904dfbf0f5b0c039d1e71"
+      },
+      "stewardship_claim_unknown": {
+        "source": "7c403ca0a5160de0ad9f03a2b9115ed53cb6cbf295e74cd2793b7ffe1cb128a9",
+        "translation": "ce2c67aeaa82401767fde538fe15b7e42ffd1adca1368bfb42740a9cbf71f12c"
+      },
+      "stewardship_claims": {
+        "source": "8321f8c436e360077fe4b9dd0372aa7ac0507222d7b7a604819233e2d0f99aeb",
+        "translation": "efbe2e1e80647697c66e2923449ffbbcf77d2e64f1a8f98ed02570f3abe3023e"
+      },
+      "stewardship_claims_empty": {
+        "source": "5a90793c7c3c5caccaff91c7c915f864653534df643fb5e9220573a317ffa950",
+        "translation": "5082d233509d98fce8c7f4d1d41640e13fd06fc077e4392f0c39e0d6969da4fa"
+      },
+      "stewardship_claims_track": {
+        "source": "3f976adbc1885b78af115b8ba3e1b854a41509d32395352b2ddd69542c144297",
+        "translation": "3cccb56213e0cb4c4667e8409c7e9bfb3cb68261606224d39f48cb53a5853ede"
+      },
+      "stewardship_confirm_text": {
+        "source": "b1afc556463abd1e8c577fab5cb863ad925b8ef4273e34aa3a812533bd6a3164",
+        "translation": "96468d2836d28fcddb73e9584fa42db66b339e4953f71b7a749d8549cb708b1a"
+      },
+      "stewardship_confirm_title": {
+        "source": "cba6cae05e98b9b2a989d3a3e4a0f5967341ec2b16a4d264423a4cc0649ae4a8",
+        "translation": "98f63047ede90b2d8044f587a94c0c870886b1f1da9b0a7c28426eda924b30fc"
+      },
+      "stewardship_current": {
+        "source": "4ed4a625922be612b0362b03e4e0cf228190dd01b1d28abf2bb00ca0f4076446",
+        "translation": "de4b171aa1d7d4df129e38420f696f3f269e02467aa8c577f3de77d92c5cb62f"
+      },
+      "stewardship_denied": {
+        "source": "0c00a8c75550b0852e6b1aedd9ad62c136ec45288f00e2cbd4890b5d3d6fabf0",
+        "translation": "fa2a56251277243031a7e4abd8cbaacf8f95311dae2eba1190747107a077fbee"
+      },
+      "stewardship_due": {
+        "source": "3f319e00ceea249814cc65c56d473ba5059105da4cf1fe884cc273461293118c",
+        "translation": "a628294b2f305528d22f7f61ee10ed0fa5092cab4ed4cdd10e1a6682d88f7010"
+      },
+      "stewardship_evidence": {
+        "source": "97813695d946738207e58bb590fad96a06f1f791fdbc4af195c2d74a19c674a9",
+        "translation": "6eb8303a71c6dda2a362c639c4e3f709b92888a5a11dc4bd52f9b0fac64d82e7"
+      },
+      "stewardship_evidence_help": {
+        "source": "24c16cdcfa7da28489ec3d98d43fa396565bcddb7ff68e91053a7ab6bd7b662d",
+        "translation": "19c1a7d183cf67c844e6bfed35333b56d6d04fef0e6b32379acf055a054b3cd5"
+      },
+      "stewardship_evidence_limit": {
+        "source": "be3e70306c46c16380bb5dbee1d58f07336b702f1cceb5dd3b6b6f22b965f9e2",
+        "translation": "cff379768ffa85a4c0c15527abb8ed63e30564f1dd30e5f84f0326351edb10b1"
+      },
+      "stewardship_expired": {
+        "source": "1b8bbe9edd2a99ba388f283e7ad2a33e8f2e33796d862d493b6055725695f175",
+        "translation": "492c2f8ed3d5b1b35f214e2633654bf3356d158dbf35b8e62528f2f77be2e983"
+      },
+      "stewardship_gone": {
+        "source": "42a9ae878537ccda2dd881aa798a6120473b08d5a549457d3cf27f18bf51b9c9",
+        "translation": "2698cf59870434386115c7b9d8512f383367d0510ad421a4d7ed31c5c5c6cb14"
+      },
+      "stewardship_has_steward": {
+        "source": "75b116244d0c14a1f2491b16dfb19d7bd70ceaf040e60918c1eca5e6716afbe1",
+        "translation": "ccf65f6b32efb2df9b4cf780b810eb757a76c248470cd0eb83c1683262fad20b"
+      },
+      "stewardship_join": {
+        "source": "649703b443c04894b7ad6eafa846f32470f0d1178c7f66f1463162bc59c35170",
+        "translation": "ee93149a121668935c26539747acbd02249b776dac48fe6cc97ee646e95c6404"
+      },
+      "stewardship_line": {
+        "source": "abb49cf0d9e2fa20350bc4af308d284446be382f02c1cbed2a1bbb4ebb09cfa6",
+        "translation": "abb49cf0d9e2fa20350bc4af308d284446be382f02c1cbed2a1bbb4ebb09cfa6"
+      },
+      "stewardship_load_failed": {
+        "source": "f86dd9ddc0dcda10d060fb110204cc7c9c7b0975d833aae1b4f6e4430124e8b7",
+        "translation": "c8e2a222ff4fec69f2bad4134b00c53bec9204ae5ac8423e7cd35e8852c4e015"
+      },
+      "stewardship_loading": {
+        "source": "7dacd1c2667b22426272d6a98f2baed52fb63148d614a5d44b9cf36f51cff1bf",
+        "translation": "91805e64adf2d73a5a352587e9d9737aafc4c1de8856b1c4da5463c5887a494e"
+      },
+      "stewardship_manage_hint": {
+        "source": "abb009c2917f6e627152755c113eda5e735363c0a012cd12e4f743df5874208b",
+        "translation": "a059c3db2916c3270876b855594f661d3d38248d883d9c94798a992c366ca249"
+      },
+      "stewardship_manager_required": {
+        "source": "e5e273d6410efca13c8dec3c6e04184d78bfcdec8e76eb01f1214779e92efbf5",
+        "translation": "8f62e58496fdc19ae208ba3f765b47088e59f3c64b7047ace4d67c840331561b"
+      },
+      "stewardship_members_required": {
+        "source": "18f79bc177bf01cf52146665499945bfed3fd4a783b40822f4368c1375176bff",
+        "translation": "3244d7c9bc0730ba631581f64cbfc341db2555218c27cbcff6dc798cedd09215"
+      },
+      "stewardship_no_organizations": {
+        "source": "ac8fa5ec7c2c7dc79c1812f445685169b6ca659ade3f7e8d99b656963cbac085",
+        "translation": "050d9de2ad1001529f06291d49e5c4b18ed073c542a23e84be2bcc0eb6023389"
+      },
+      "stewardship_no_resources": {
+        "source": "b3713cdc584776d276b62e02535a384bd47ff1d0268423a0aa083d449fc6c11d",
+        "translation": "553caf912cb1dab9759c842b9d30e9b78b81651c6c9da752e41d967b177d65fa"
+      },
+      "stewardship_none": {
+        "source": "101723ef895e7f28e73c960d946a291ae3b0078b50dd7ff809d1f034a0fa2db0",
+        "translation": "760c233c904bb964ad4cdbb32b7c2cce441ad9931a85fc3dd549fd4a395af736"
+      },
+      "stewardship_not_public": {
+        "source": "8ec8dc0cfd738cfd2fa816f9663962bb57c93a8dd55d26a599b0bacb15c732a0",
+        "translation": "e813fad2a11728e0d95d60ad8773537771b31ae16f8d11bd3909e2f828c77915"
+      },
+      "stewardship_organization": {
+        "source": "220df72fd5fce66fa919166b059de68986cbb35492835f0cae8e579aacfac369",
+        "translation": "bd9d8b48924316928f9a583edb70d96b86364eea7f7dd3ad6402bc7270414a11"
+      },
+      "stewardship_pending": {
+        "source": "3def27831a2d53f3b7265ee0437e709cb92153e0358f4aa7181328a8a4edb37a",
+        "translation": "345a746173115c56167d561841e97fd3e8643ea2d82de8df2f970d5fa397fbb5"
+      },
+      "stewardship_pending_refused": {
+        "source": "38e4c5e88b2eb1e5a3a30c93b15e5082acd66047bfddd210800fbe0ac76bd93e",
+        "translation": "82fc2f75f09afe6c3731381b403cd98701c0ce6886cb893c1a8dacdaa18ed909"
+      },
+      "stewardship_reason": {
+        "source": "cc1dcd7143a46b0564389ac6945babadfd84226e514a83a7b8a6527265348d0f",
+        "translation": "fd6b03c4111f23429d769e25273418f5c9e5e1e388087660e650e4b52500422c"
+      },
+      "stewardship_reconfirm": {
+        "source": "763e653cff1323520c21123f5f2dd520fa45cc7473160683b98dd4ae761fdc01",
+        "translation": "aeb3b31499c35e504fe1fd9ba6c3addb841d0639fe2523ebd57ed7a7e8d781b7"
+      },
+      "stewardship_reconfirm_forbidden": {
+        "source": "8e9ba766cab3f3ab09d33650b1d45a8cab39f327625acca649d61c96967d8085",
+        "translation": "689028cb25f92eac008022fae691fc795aed049fe980033c4df6ba28229295ef"
+      },
+      "stewardship_reconfirmed": {
+        "source": "5ca1477f70b4dcf852c6af06899ef021e8ddbd8301db9794340876297f838657",
+        "translation": "56a3e99c9080a4f90422c630051addef0489a09e48a0412a26c9d1a3ffdf553a"
+      },
+      "stewardship_representative": {
+        "source": "dec3682f942cdaa9f0c49a72d3c54034a3ba2cc808fa0b631e7a4245c3994aa4",
+        "translation": "1f1506504c97ce9e1145de58568181947df239eeddf78a38fd7901d7059e9f69"
+      },
+      "stewardship_resource": {
+        "source": "42f883e6581afdfbb62725bc6cdc559d4b4f74dfcca017a2686ac3afd4d5ea53",
+        "translation": "e7f1825b6ae81cb81fa31c1bbbf63e31c40d80e0cc68c7fe1513ea3ab33a8a9b"
+      },
+      "stewardship_retry": {
+        "source": "56dd13d9b22f6532ebc76621b3fe098a4d0c51257a269e471e2909c22f15808f",
+        "translation": "c326a13f1c7f64da150f3630a3da98102e1871c9514c02674bb4e9227b94f15b"
+      },
+      "stewardship_revoked": {
+        "source": "2edf2cc88a0986f56264f4fb9281a9dc2a1cdc56491acc8f3681464f8fc64979",
+        "translation": "85618431ac049882a643749a3939a941b1cf6b4709d12fe59424fba18bd0b40d"
+      },
+      "stewardship_sign_in": {
+        "source": "c37652c9f61d007556846d9db267abe9e48de4d9922c22ebfd4e2c01c5eff976",
+        "translation": "b2416b2b851f8bdb883ea31d10fba0fe14cdd0bc3bb4c6e344c5c084839ac270"
+      },
+      "stewardship_status_unknown": {
+        "source": "e3f33d324410205db098279e7a07b6d9a2fa45ade4ffcb6ebbd2690dcd8a6e7a",
+        "translation": "2c1c9090be44a48876c6d81547bd7f9297bd8188c63de546afd3a795348f1f06"
+      },
+      "stewardship_steward": {
+        "source": "d1f60040eb251dc4835e1c99da69e56b5a106932c4eefed4e564aecccb03d565",
+        "translation": "bb6d1809d825321046cc291711ad60505245868ffbb641665c0595fdff393fe0"
+      },
+      "stewardship_steward_required": {
+        "source": "30e053779b8a1325fe91d24be9f957bd28e1a1ff5d6442f329da0bd7c2b58f45",
+        "translation": "1c3e0232e7641bcd88435ee40934eadd64209d4e84ea07836b5be4bb8af42a10"
+      },
+      "stewardship_stewarded": {
+        "source": "5d263fd7ae84ff0ae49d6d6f38e48418d24edfd111fa798d2d2c4f052617c183",
+        "translation": "8dfbd78855e8062dad0ca873535fad238d0fc5838e574951d7da53fc4c916467"
+      },
+      "stewardship_submit": {
+        "source": "b323105a3c8a3b31bea8cfcfb54c36891103dc7bf40afd0840eb0034cfbf8529",
+        "translation": "f0f311caa143de9ee0105f3038afbe76b14dcba8b966da00d8ce7345298fe517"
+      },
+      "stewardship_submitted": {
+        "source": "bf456157a4594006daf933c23418b21896ae1b3b5ad485682cee576e93a5c221",
+        "translation": "fb73115345a1f9faff1e0490132d2a77959befcd56a215d669a6449796488d45"
+      },
+      "stewardship_taken": {
+        "source": "5b109d0eefcf9b1ff2488b13aaa5ac2467416e3be7361445d9b2f1148fdd8686",
+        "translation": "018caddb213408838d3c14875e2c9d6a6121542d38ac52a2037b9bda21fa6c34"
+      },
+      "stewardship_title": {
+        "source": "6c0bf4b8c4a2aa8b0f61d78b4227fffc547ef8d70b5d9162d0cd522c3c769e9d",
+        "translation": "ba020981f4664f5ca226ff1af7ceb858e26ad621d908f92ca7d170d0addb8bde"
+      },
+      "stewardship_view_resource": {
+        "source": "a72ae4e4b92c992a1f282c6496d5ff748f43f86da7d97f63407fa4d38f1dd272",
+        "translation": "0f469160bc10d866cb1fb0a01522d6a76a4d3a57e542c2fd518fe3270d3d8351"
+      },
+      "stewardship_withdrawn": {
+        "source": "af74d9d37327002b31fc9525bbca27fb833bb94c08a38ab71bf3bbce0350d77a",
+        "translation": "58bbdbacdc990cae212e676ac8b3f9e3b275d5ccb4809c83360404729fb32892"
+      },
+      "stewardship_you": {
+        "source": "6c590f27c92cdb9f60a12d8d99d6c5ac9a9c5ac13f95f49f0198a397f6c8f2ec",
+        "translation": "467c18ffa560dd063fd26dd80e87e05dd764788324e7e9763bc64e75ea4c1421"
+      },
+      "stewardship_yours": {
+        "source": "e4129762a90a479e03b47dd2e81db2e9cf35db99e34f22804645ed1f96ef1c99",
+        "translation": "6cbf8d6a927f4083fdba5d9295c37984321242adaae5926cd5714db219075b68"
+      }
+    }
+  }
+}

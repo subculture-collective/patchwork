@@ -1,0 +1,54 @@
+{
+  "claimByMember": {
+    "status": 403,
+    "code": "ORGANIZATION_MANAGER_REQUIRED"
+  },
+  "claimBySteward": {
+    "status": 403,
+    "code": "ORGANIZATION_MANAGER_REQUIRED"
+  },
+  "claimTaken": {
+    "status": 409,
+    "code": "RESOURCE_ALREADY_CLAIMED"
+  },
+  "claimPending": {
+    "status": 409,
+    "code": "CLAIM_PENDING"
+  },
+  "claimNotPublic": {
+    "status": 404,
+    "code": "PUBLIC_LISTING_NOT_FOUND"
+  },
+  "reconfirmByMember": {
+    "status": 403,
+    "code": "ORGANIZATION_CAPABILITY_REQUIRED"
+  },
+  "reconfirmByOtherSteward": {
+    "status": 403,
+    "code": "STEWARDSHIP_RECONFIRM_FORBIDDEN"
+  },
+  "reconfirmRevoked": {
+    "status": 404,
+    "code": "STEWARDSHIP_NOT_FOUND"
+  },
+  "assignBySteward": {
+    "status": 403,
+    "code": "ORGANIZATION_CAPABILITY_REQUIRED"
+  },
+  "assignToMember": {
+    "status": 403,
+    "code": "STEWARD_CAPABILITY_REQUIRED"
+  },
+  "assignOutsidersListing": {
+    "status": 403,
+    "code": "ORGANIZATION_MEMBERSHIP_REQUIRED"
+  },
+  "resourcesByMember": {
+    "status": 403,
+    "code": "ORGANIZATION_CAPABILITY_REQUIRED"
+  },
+  "outsider": {
+    "status": 403,
+    "code": "ORGANIZATION_MEMBERSHIP_REQUIRED"
+  }
+}
