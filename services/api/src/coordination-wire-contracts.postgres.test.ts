@@ -337,6 +337,61 @@ describe('native offer and pickup HTTP contracts', () => {
         await no('notActive', answer('owner', 'decline', 1, second));
     });
 
+    it('keeps each outcome to the member who recorded it, one for each completed connection', async () => {
+        await capacity(2);
+        const settle = (connectionId: string, action: string) => call('owner', '/coordination/connections', { connectionId, action });
+        const first = (await decide('owner', await respondId('helper'), 'accept')).body.connection.id as string;
+        const second = (await decide('owner', await respondId('second'), 'accept')).body.connection.id as string;
+        const outcome = { connectionId: first, outcome: 'partially-successful', rating: 3,
+            comment: 'Half of the fictional groceries arrived.', tags: ['safety-concern'] };
+        const record = (actor: string, body: object = outcome, key?: string) => call(actor, '/outcomes', body, key);
+        const no = async (name: string, result: ReturnType<typeof call>) => {
+            const { status, body } = await result;
+            expect({ status, code: body.error?.code }, name).toEqual(fixture('outcome-refusals')[name]);
+        };
+        await no('notCompleted', record('owner'));
+        await settle(first, 'complete');
+        await no('notParticipant', record('third'));
+        await no('missing', record('owner', { ...outcome, connectionId: randomUUID() }));
+        await no('invalid', record('owner', { ...outcome, rating: 6 }));
+
+        const ids: string[] = [];
+        const key = randomUUID();
+        const recorded = await record('owner', outcome, key);
+        expect(recorded.status).toBe(201);
+        matches('outcome-recorded', recorded.body, ids);
+        // A lost answer comes back with its key. Other words under that key, or a second outcome, change nothing.
+        expect(await record('owner', outcome, key)).toEqual(recorded);
+        await no('keyReused', record('owner', { ...outcome, rating: 4 }, key));
+        await no('alreadyRecorded', record('owner', { ...outcome, rating: 4 }));
+        const mine = await call('owner', '/outcomes/mine');
+        expect(mine.status).toBe(200);
+        matches('outcomes-mine', mine.body, ids);
+        // Nobody else reads it, and the moderator's case leaves out the comment and both people.
+        for (const actor of ['helper', 'second', 'third']) {
+            expect((await call(actor, '/outcomes/mine')).body).toEqual({ feedback: [] });
+        }
+        const cases = JSON.stringify((await pool.query('SELECT * FROM moderation_queue_items')).rows);
+        expect(cases).toContain('outcome-safety-concern');
+        expect(cases).not.toMatch(/fictional groceries|fictionalowner|fictionalhelper/);
+
+        // The other helper's place stays as it was, and so does the post.
+        const after = (await call('owner', '/coordination/mine')).body;
+        expect(after.connections.find((connection: any) => connection.id === second).status).toBe('active');
+        expect(after.pickups.find((pickup: any) => pickup.requestUri === request)).toMatchObject({ active: 1, status: 'assigned' });
+
+        await pool.query(`INSERT INTO user_blocks (command_id, blocker_did, subject_did, retention_until, created_at)
+            VALUES ('fictional', $1, $2, NOW() + INTERVAL '30 days', NOW())`, [did('owner'), did('helper')]);
+        await no('blocked', record('helper'));
+        await pool.query('DELETE FROM user_blocks');
+        await pool.query(`INSERT INTO account_deactivations (did_hash, command_id, result, requested_at, retention_until)
+            VALUES ($1, 'fictional', '{}', NOW(), NOW() + INTERVAL '30 days')`, [hash(did('owner'))]);
+        await no('otherDeactivated', record('helper'));
+        await pool.query('DELETE FROM account_deactivations');
+        await settle(second, 'cancel');
+        await no('cancelled', record('owner', { ...outcome, connectionId: second }));
+    });
+
     it('explains suggestions without names, scores of people or assignment', async () => {
         const organization = randomUUID();
         await pool.query(`INSERT INTO organizations (organization_id, slug, name, description, origin, non_endorsement_label,

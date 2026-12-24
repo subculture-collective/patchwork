@@ -123,6 +123,29 @@ confirmed. The mark survives a restart.
 A closure made elsewhere reaches this app as a refused session without a mark, so
 the encrypted draft stays, hidden, until it expires or someone else signs in.
 
+## Private files
+
+`attachments/` adds, lists, opens and deletes the private images and PDFs of a
+member's own post. `AttachmentsApi` takes the purpose and the subject, so other
+screens can use it for theirs.
+
+- Files come from the system photo picker and document picker. The app asks for
+  no storage or media permission.
+- The type is read from the file's first bytes, never from its name. Type, size
+  and the number of files are checked before anything is sent. The server checks
+  the first two again.
+- The upload streams from the picked file. An opened file is held in memory and
+  drawn there: images by `ImageDecoder`, PDF pages by `PdfRenderer`. Nothing is
+  written to the phone, so there is nothing to clean up after a crash. No other
+  app gets the file or its address, and the window is protected from screenshots.
+- Every opening asks the server for new access. The session goes only to the
+  app's own server, whatever address the answer names.
+- After a lost answer the app looks in the server's list before it says anything.
+  A retry uses the same one-time permission, so the file is not added twice.
+- As on the web, the original file name goes to the server and image metadata is
+  not removed on the phone. The server removes image metadata; it keeps a PDF as
+  it is.
+
 ## Listing corrections
 
 "Report incorrect listing information" sits under a listing and works with or
@@ -139,6 +162,18 @@ when the app closes.
 The receipt is also what stops a repeat from making a second report. It stays
 the same until the server gives a clear answer, even if the words change in
 between; the server then says the first version had arrived.
+
+## Editing a listing
+
+"Edit listing details" appears on a listing, and on an approved claim under
+"Listings and claims", when the member's own claim lets them edit it. The server
+saves a change only for an owner or admin of the verified organization that holds
+the listing. The form has the name, hours, access requirements, website and phone.
+As on the web, it has no address: addresses change through location review.
+
+Unsaved text stays in memory, and leaving the editor asks before it is lost. If the
+listing changed after it was opened, the app shows what is published beside what was
+typed and sends nothing until the person chooses.
 
 ## Saved listings and searches
 
