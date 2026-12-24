@@ -114,7 +114,7 @@ final class TravelTests: XCTestCase {
             await planned(planner)
             XCTAssertEqual(planner.problem?.copy, copy, name)
         }
-        let others = [((429, "{\"error\":{\"code\":\"RATE_LIMITED\"}}"), "travel.rateLimited"),
+        let others = [((429, "{\"error\":{\"code\":\"RATE_LIMITED\",\"message\":\"x\"}}"), "travel.rateLimited"),
                       ((200, "{\"itineraries\":[]}"), "travel.noTrips"),
                       ((200, "{}"), "travel.failed"),
                       ((500, "not JSON"), "travel.failed")]

@@ -21,13 +21,12 @@ final class TravelJourneyTests: XCTestCase {
         let app = openListing(language: "system", resources: "Public resources",
                               options: ["-PatchworkPosition", "41.87811,-87.62977"])
         XCTAssertFalse(server.requested("/travel/plan"))
-        app.tap("travel.plan", toSee: "travel.options")
+        plan(app, toSee: "travel.options")
         XCTAssertTrue(app.reach("travel.trip.0").label.contains("25 min"))
         XCTAssertTrue(app.reach("travel.leg.0.1").label.contains("Bus 22"))
 
-        server.serve("/travel/plan", "{\"error\":{\"code\":\"ROUTING_UNAVAILABLE\"}}", status: 503)
-        _ = app.reachAbove("travel.plan")
-        app.tap("travel.plan", toSee: "travel.problem")
+        server.serve("/travel/plan", "{\"error\":{\"code\":\"ROUTING_UNAVAILABLE\",\"message\":\"x\"}}", status: 503)
+        plan(app, toSee: "travel.problem")
         XCTAssertTrue(app.reach("travel.problem").label.contains("temporarily unavailable"))
         XCTAssertTrue(app.reach("travel.directions").exists)
     }
@@ -36,11 +35,22 @@ final class TravelJourneyTests: XCTestCase {
     func testARefusedPositionSendsNothingAndStillOffersDirections() {
         let app = openListing(language: "es", resources: "Recursos públicos",
                               options: ["-PatchworkLocationProblem", "denied"])
-        app.tap("travel.plan", toSee: "travel.problem")
+        plan(app, toSee: "travel.problem")
         XCTAssertTrue(app.reach("travel.problem").label.hasPrefix("No permitiste"))
         XCTAssertTrue(app.reach("travel.openSettings").exists)
         XCTAssertTrue(app.reach("travel.directions").exists)
         XCTAssertFalse(server.requested("/travel/plan"))
+    }
+
+    /// Like `tap(_:toSee:)`, for an outcome below the button, where the list may not have made a row yet.
+    private func plan(_ app: XCUIApplication, toSee next: String, file: StaticString = #filePath, line: UInt = #line) {
+        let outcome = app.descendants(matching: .any)[next].firstMatch
+        for _ in 0..<3 {
+            app.reachAbove("travel.plan", file: file, line: line).tap()
+            app.swipeUp(velocity: .slow)
+            if outcome.waitForExistence(timeout: 10) { return }
+        }
+        XCTFail("Planning does not show \(next)", file: file, line: line)
     }
 
     private func openListing(language: String, resources: String, options: [String]) -> XCUIApplication {
