@@ -192,7 +192,8 @@ object ServiceProfileDecoder {
         else -> (value as? String)?.let(::listOf)
     }
 
-    private fun service(json: JSONObject): Service {
+    /** One service, also read by the editor to know which of its parts it can offer. */
+    internal fun service(json: JSONObject): Service {
         val moreRequirements = !json.only("id", "name", "hours", "applicationUrl", "eligibility",
             *FactKey.entries.map { it.wire }.toTypedArray()) ||
             (!json.isNull("eligibility") && json.optJSONArray("eligibility") == null)

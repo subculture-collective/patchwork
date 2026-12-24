@@ -530,6 +530,20 @@ App rules:
 fixtures. `native-installations.postgres.test.ts` covers rotation, account
 switching, sign-out and deactivation on PostgreSQL. Neither contacts APNs or FCM.
 
+## Editing the services at a listing (#490)
+
+| Fixture | Use |
+| --- | --- |
+| `listing-detail-full-services` | A published listing whose `serviceProfile` uses every field of the schema |
+| `listing-edit-services-request` | `PUT /organizations/public-resource` that changes one service, reconfirms another and adds a third |
+| `listing-edit-services-published` | The `serviceProfile` published for it. `NOW` and `NOW+30d` stand for the save time and 30 days later. |
+| `listing-edit-refusals` | `editServicesChanged` and `editServicesListingChanged` share one code: read the listing again. `editBadReconfirmation` names a service that is not in the profile. |
+
+Send `serviceProfile` only when the member changed service details; the server
+keeps the published ones without it. Invalid input gets 500 with no field names,
+so check it before sending. `stewardship-wire-contracts.postgres.test.ts` binds
+these to the real handler and services.
+
 `discovery-resources-nearby` (#476) is the directory answer for a resource with a
 public approximate point. The app measures distance from it, because the
 directory sends none; `feed-area` covers the `distanceKm` the feed does send.

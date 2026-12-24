@@ -230,6 +230,18 @@ Unsaved text stays in memory, and leaving the editor asks before it is lost. If 
 listing changed after it was opened, the app shows what is published beside what was
 typed and sends nothing until the person chooses.
 
+The same form has the services at the listing: their hours, closures, access
+details and eligibility requirements. Three rules keep it safe:
+
+- The app rewrites only the parts the person changed. A value it cannot read is
+  shown as kept and sent back as published. A profile of an unknown version is
+  not editable and is not sent.
+- The server answers invalid service details with 500 and no field names, so
+  `ServiceDraft.kt` checks the same rules as `packages/shared/src/resource-profile.ts`
+  before sending. Change both together.
+- The server dates what changed or was reconfirmed, and confirms it for 30 days.
+  After a conflict, a service both sides changed is taken whole from one of them.
+
 ## Saved listings and searches
 
 A listing and a search for public resources have a Save button. "Saved items" in the
