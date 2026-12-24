@@ -116,8 +116,6 @@ object PublicDiscoveryDecoder {
         return base.copy(resourceUris = (0 until minOf(resources.length(), 100))
             .map { resources.getJSONObject(it).getString("resourceUri") })
     }
-
-    fun resource(json: JSONObject): PublicCard = card(json.getJSONArray("results").getJSONObject(0), DiscoveryKind.RESOURCES)
 }
 
 data class PublicArea(val latitude: Double, val longitude: Double, val radiusKm: Double, val label: String)

@@ -19,12 +19,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.example.patchwork.shell.BuildConfig
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.listing.ListingScreen
+import org.example.patchwork.shell.listing.ListingTarget
 import org.example.patchwork.shell.ui.ChoiceMenu
 import org.example.patchwork.shell.ui.displayTime
 import org.json.JSONObject
 
 data class DiscoveryState(val query: DiscoveryQuery = DiscoveryQuery(), val result: DiscoveryResult? = null,
-    val selected: PublicCard? = null, val code: String? = null, val busy: Boolean = false, val detailFresh: Boolean = false)
+    val selected: PublicCard? = null, val code: String? = null, val busy: Boolean = false, val detailFresh: Boolean = false,
+    val linked: String? = null) {
+    /** The public resource on screen: one picked from the list, or one an organization links to. */
+    val listing: ListingTarget? get() = linked?.let { ListingTarget(it, query.dataset) }
+        ?: selected?.takeIf { query.kind == DiscoveryKind.RESOURCES }?.let { ListingTarget(it.id, query.dataset, it) }
+}
 
 class DiscoveryViewModel(application: Application) : AndroidViewModel(application) {
     private val repository by lazy {
@@ -57,12 +64,7 @@ class DiscoveryViewModel(application: Application) : AndroidViewModel(applicatio
         if (!organization) return
         detail(ticket) { repository.organization(card.id) }
     }
-    fun resource(uri: String) {
-        val ticket = ++generation
-        val dataset = state.query.dataset
-        state = state.copy(code = null, busy = true)
-        detail(ticket) { repository.resource(uri, dataset) }
-    }
+    fun resource(uri: String) { state = state.copy(linked = uri) }
     private fun detail(ticket: Int, fetch: () -> PublicCard) {
         viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { fetch() } }
@@ -72,7 +74,10 @@ class DiscoveryViewModel(application: Application) : AndroidViewModel(applicatio
             })
         }
     }
-    fun back() { ++generation; state = state.copy(selected = null, busy = false, code = null, detailFresh = false) }
+    fun back() {
+        if (state.linked != null) state = state.copy(linked = null)
+        else { ++generation; state = state.copy(selected = null, busy = false, code = null, detailFresh = false) }
+    }
 }
 
 private val kindLabels = mapOf(DiscoveryKind.REQUESTS to R.string.discovery_requests, DiscoveryKind.OFFERS to R.string.discovery_offers,
@@ -94,14 +99,18 @@ private val statusLabels = mapOf(
 @Composable
 fun NativeDiscoveryPanel(model: DiscoveryViewModel = viewModel()) {
     androidx.activity.compose.BackHandler(enabled = model.state.selected != null) { model.back() }
-    DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource)
+    DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource) { ListingScreen(it) }
 }
 
 @Composable
 fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select: (PublicCard) -> Unit,
-    back: () -> Unit, resource: (String) -> Unit) {
+    back: () -> Unit, resource: (String) -> Unit, listing: @Composable (ListingTarget) -> Unit = {}) {
     if (state.selected != null) {
         TextButton(onClick = back, modifier = Modifier.testTag("discovery.back")) { Text(stringResource(R.string.discovery_back)) }
+        state.listing?.let {
+            listing(it)
+            return
+        }
         state.result?.takeIf { it.stale && !state.detailFresh }?.let { Text(stringResource(R.string.discovery_cached)) }
         PublicCardDetail(state.selected, resource, !state.busy)
         if (state.busy) Text(stringResource(R.string.discovery_loading))

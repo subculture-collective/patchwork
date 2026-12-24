@@ -4,12 +4,7 @@ import java.io.File
 import java.security.MessageDigest
 import java.time.Duration
 import java.time.Instant
-import java.util.concurrent.TimeUnit
-import okhttp3.CookieJar
 import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import org.json.JSONObject
 
 class DiscoveryFailure(val code: String) : Exception(code)
@@ -51,17 +46,16 @@ class PublicDiscoveryCache(private val directory: File, private val now: () -> I
 }
 
 class PublicDiscoveryRepository(
-    private val baseUrl: String, private val geography: PublicGeography,
+    baseUrl: String, private val geography: PublicGeography,
     private val cache: PublicDiscoveryCache, private val now: () -> Instant = Instant::now
 ) {
-    private val client = OkHttpClient.Builder().cookieJar(CookieJar.NO_COOKIES).followRedirects(false)
-        .followSslRedirects(false).callTimeout(20, TimeUnit.SECONDS).build()
+    private val api = PublicApi(baseUrl)
 
     fun url(query: DiscoveryQuery): HttpUrl {
         require(query.page in 1..100_000 && query.dataset in setOf("all", "community", "demo"))
         require(query.search.length <= if (query.kind == DiscoveryKind.ORGANIZATIONS) 120 else 200)
         val area = geography.selected(query.postalCode, query.countyId)
-        val url = (baseUrl.trimEnd('/') + query.kind.path).toHttpUrl().newBuilder()
+        val url = api.url(query.kind.path)
         url.addQueryParameter("searchText", query.search)
         url.addQueryParameter("page", query.page.toString()).addQueryParameter("pageSize", "20")
             .addQueryParameter("dataset", query.dataset)
@@ -83,29 +77,11 @@ class PublicDiscoveryRepository(
         return url.build()
     }
 
-    private fun get(url: HttpUrl): JSONObject {
-        val request = Request.Builder().url(url).header("Accept", "application/json")
-            .header("Cache-Control", "no-store").build()
-        client.newCall(request).execute().use { response ->
-            val source = response.body?.source() ?: throw DiscoveryFailure("INVALID_RESPONSE")
-            if (source.request(512 * 1024L + 1)) throw DiscoveryFailure("INVALID_RESPONSE")
-            val raw = source.readUtf8()
-            val body = try { JSONObject(raw) } catch (_: Exception) { throw DiscoveryFailure("INVALID_RESPONSE") }
-            if (!response.isSuccessful) throw DiscoveryFailure(when {
-                response.code == 400 -> "INVALID_QUERY"
-                response.code == 404 -> "NOT_FOUND"
-                response.code == 503 && body.optJSONObject("error")?.optString("code") == "MAINTENANCE_MODE_ACTIVE" -> "MAINTENANCE"
-                else -> "REQUEST_FAILED"
-            })
-            return body
-        }
-    }
-
     fun load(query: DiscoveryQuery): DiscoveryResult {
         val url = try { url(query) } catch (_: Exception) { throw DiscoveryFailure("INVALID_QUERY") }
         val key = url.toString()
         return try {
-            val page = PublicDiscoveryDecoder.page(get(url), query, now())
+            val page = PublicDiscoveryDecoder.page(api.get(url), query, now())
             try { cache.write(key, page) } catch (_: Exception) { /* Online discovery does not depend on writable cache storage. */ }
             DiscoveryResult(page, false)
         } catch (error: Exception) {
@@ -116,10 +92,6 @@ class PublicDiscoveryRepository(
         }
     }
 
-    fun organization(id: String): PublicCard = PublicDiscoveryDecoder.organization(get(
-        (baseUrl.trimEnd('/') + "/organizations/profile").toHttpUrl().newBuilder().addQueryParameter("id", id).build()))
-
-    fun resource(uri: String, dataset: String): PublicCard = PublicDiscoveryDecoder.resource(get(
-        (baseUrl.trimEnd('/') + "/query/directory-resource").toHttpUrl().newBuilder()
-            .addQueryParameter("uri", uri).addQueryParameter("dataset", dataset).build()))
+    fun organization(id: String): PublicCard = PublicDiscoveryDecoder.organization(api.get(
+        api.url("/organizations/profile").addQueryParameter("id", id).build()))
 }

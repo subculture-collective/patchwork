@@ -24,5 +24,10 @@ class BuildConfigurationTest {
         }
         assertNotNull(api.host)
         assertNull(api.userInfo)
+        val web = URI(BuildConfig.WEB_ORIGIN)
+        assertTrue(web.scheme in if (BuildConfig.BUILD_TYPE == "debug") listOf("http", "https") else listOf("https"))
+        assertNotNull(web.host)
+        assertNull(web.userInfo)
+        assertNull(web.query)
     }
 }
