@@ -31,6 +31,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.groups.shortDid
 import org.example.patchwork.shell.member.Member
+import org.example.patchwork.shell.safety.BlockButton
 import org.example.patchwork.shell.ui.SecureWindow
 import org.example.patchwork.shell.ui.activity
 import org.example.patchwork.shell.ui.displayTime
@@ -61,8 +62,9 @@ fun ChatScreen(model: ChatViewModel) {
 fun ChatPanel(state: ChatState, actions: ChatActions) {
     TextButton(onClick = actions::close, modifier = Modifier.testTag("chat.back")) { Text(stringResource(R.string.shell_back)) }
     val conversation = state.conversation
-    val name = conversation?.let { chat -> state.handle?.let { "@$it" } ?: shortDid(chat.counterpart) }
-    Text(if (name == null) stringResource(R.string.chat_messages) else stringResource(R.string.chat_with, name),
+    fun name(did: String) = state.handles[did]?.let { "@$it" } ?: shortDid(did)
+    Text(conversation?.counterpart?.let { stringResource(R.string.chat_with, name(it)) }
+        ?: conversation?.title ?: stringResource(R.string.chat_messages),
         Modifier.testTag("chat.title").semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
     if (state.loading) Status(R.string.chat_loading, "chat.loading")
     state.failure?.let { Status(it, "chat.error") }
@@ -70,8 +72,19 @@ fun ChatPanel(state: ChatState, actions: ChatActions) {
         Text(stringResource(R.string.inbox_refresh))
     }
     val messages = state.messages
-    if (messages == null || conversation == null || name == null) return
-    Text(stringResource(R.string.chat_trust), Modifier.testTag("chat.trust"))
+    if (messages == null || conversation == null) return
+    // Who can read this is said before anything is written.
+    when (conversation.kind) {
+        ChatKind.DIRECT -> null
+        ChatKind.ROOM -> R.string.chat_room to R.string.chat_room_readers
+        ChatKind.JOIN_REQUEST -> R.string.chat_application to R.string.groups_join_privacy
+    }?.let { (kind, readers) ->
+        Text(stringResource(kind), Modifier.testTag("chat.kind"), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(readers), Modifier.testTag("chat.readers"))
+    }
+    Text(stringResource(if (conversation.kind == ChatKind.JOIN_REQUEST) R.string.chat_application_trust else R.string.chat_trust),
+        Modifier.testTag("chat.trust"))
+    conversation.counterpart?.let { BlockButton(it, name(it)) }
     if (state.older != null) OutlinedButton(onClick = actions::older, enabled = !state.busy,
         modifier = Modifier.testTag("chat.older")) { Text(stringResource(R.string.chat_older)) }
     NoticeFor(OLDER, state)
@@ -82,9 +95,11 @@ fun ChatPanel(state: ChatState, actions: ChatActions) {
             val place = remember { BringIntoViewRequester() }
             MessageCard(message, when {
                 message.own -> stringResource(R.string.chat_you)
-                message.author == conversation.counterpart -> name
-                else -> stringResource(R.string.chat_someone)
-            }, !state.busy, actions, Modifier.bringIntoViewRequester(place)) { asking = message.id }
+                // The server no longer names someone who closed their account.
+                message.author == null -> stringResource(R.string.chat_someone)
+                else -> name(message.author)
+            }, conversation.kind != ChatKind.DIRECT, !state.busy, actions,
+                Modifier.bringIntoViewRequester(place)) { asking = message.id }
             if (state.move?.message == message.id) LaunchedEffect(state.move) {
                 withFrameNanos {} // Until it has been laid out.
                 place.bringIntoView()
@@ -125,8 +140,8 @@ private fun LayoutCoordinates.endVisible(): Boolean {
 }
 
 @Composable
-private fun MessageCard(message: Message, from: String, idle: Boolean, actions: ChatActions, modifier: Modifier,
-    ask: () -> Unit) {
+private fun MessageCard(message: Message, from: String, shared: Boolean, idle: Boolean, actions: ChatActions,
+    modifier: Modifier, ask: () -> Unit) {
     val time = displayTime(message.createdAt)
     OutlinedCard(modifier.fillMaxWidth().padding(start = if (message.own) 24.dp else 0.dp, end = if (message.own) 0.dp else 24.dp)
         .testTag("chat.message")) {
@@ -137,7 +152,7 @@ private fun MessageCard(message: Message, from: String, idle: Boolean, actions: 
                 Text(from, style = MaterialTheme.typography.labelLarge)
                 Text(message.body ?: stringResource(R.string.chat_message_removed))
                 val receipt = when (message.receipt.takeIf { message.own }) {
-                    "read" -> stringResource(R.string.chat_read)
+                    "read" -> stringResource(if (shared) R.string.chat_read_all else R.string.chat_read)
                     "delivered" -> stringResource(R.string.chat_delivered)
                     else -> null
                 }

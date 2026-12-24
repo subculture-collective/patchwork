@@ -1,0 +1,14 @@
+{
+  "maintenance": {
+    "active": true,
+    "reasonCodes": [
+      "integrity"
+    ],
+    "publicMessage": "Fictional pause: new posts and offers are off while we check a problem.",
+    "activatedAt": "2026-12-01T12:00:00.000Z",
+    "resumedAt": null,
+    "version": 1,
+    "updatedAt": "2026-12-01T12:00:00.000Z",
+    "environmentOverride": false
+  }
+}

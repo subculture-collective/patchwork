@@ -457,6 +457,37 @@ App rules:
 `mobile-member-contracts.test.ts` binds them to the real handler and service over
 SQL doubles.
 
+## Chat in group rooms and about join requests (#283)
+
+The requests are the same as above, with these differences. The member is
+`did:plc:alice`. The group, room and request are the ones in `group-mine` and
+`group-join-requests`.
+
+| Fixture | Use |
+| --- | --- |
+| `chat-room-opened` | `POST /chat/conversations` with `{"kind":"group","roomId":…}` |
+| `chat-group-conversations` | `GET /chat/conversations`: a room and the member's own request to join |
+| `chat-room-messages` | `GET /chat/messages`: authors who closed their account, left, and are still there |
+| `chat-group-refusals` | Status and code for each way access to a room or a request's conversation ends |
+
+App rules:
+
+- The server makes the conversation about a request together with the request. Open
+  it with the `conversationId` from `GET /groups/join-requests`, which is null once
+  the request is decided or has expired.
+- For a conversation about a request, the server answers `GROUP_NOT_FOUND` to
+  everyone who is not the applicant, the owner or a moderator. It means the same as
+  the `CHAT_` codes: clear the messages and the unsent text. Show the same sentence
+  for all of these codes, because this one tells an ordinary member that there is a
+  request.
+- `authorDid` is null when that person closed their account.
+- A room keeps its messages for people who join later. Tell members so.
+- An inbox item of the type `chat` has the conversation's kind in `metadata.kind`.
+  Do not open a kind you do not know.
+
+`group-chat-wire-contracts.postgres.test.ts` binds them to the real handler and
+service over PostgreSQL. It makes every refusal happen.
+
 ## Account export and closure (#303)
 
 `account-export` is the `GET /account/export` answer, `account-closed` the answer
@@ -515,6 +546,27 @@ addresses in the asked view, with the filters of `/query/directory`.
 - A cell is one place, several places at one address, or several addresses. The last
   kind has no `members`. The first two name at most 20, so `count` can be higher.
 - Approvals end. Draw only the newest answer, and do not store it.
+
+## Exact-location session (#253)
+
+| Fixture | Use |
+| --- | --- |
+| `location-session-relay` | `GET /location/session`, and `POST /location/consent` once both agreed, with relay settings |
+| `location-session-direct` | The same without a relay. Only the website gets a session like this. |
+| `location-refusals` | `relayUnavailable`: the answer to an app's `POST /location/consent` when the server has no relay |
+
+App rules (ADR-0007 has the rest):
+
+- `session` is `null` until both people have agreed. After it ends, the proofs are `null`
+  and `iceServers` and `iceTransportPolicy` are missing.
+- Without `iceServers`, or with a policy other than `relay`, do not connect. Show the same
+  state as for `relayUnavailable`. No consent was stored in that case.
+- Pass `iceServers` on as it is. Keep it in memory only, never log it, and drop it with the
+  proofs.
+- Give up 25 seconds after the connection starts, then call `/location/revoke`. The server
+  accepts one answer per session, so starting again needs a new one.
+
+`exact-location-synthetic-caller.test.ts` binds them to the real handler and service.
 
 ## Phone registration (#291)
 

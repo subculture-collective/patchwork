@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import { PublicHttpError } from './http/error-response.js';
@@ -55,9 +55,21 @@ const signalInputSchema = z.discriminatedUnion('kind', [
 
 const CONSENT_WINDOW_MS = 2 * 60 * 1_000;
 const SESSION_LIFETIME_MS = 5 * 60 * 1_000;
+const RELAY_GRACE_MS = 60 * 1_000;
 const MAX_SIGNALS_PER_SESSION = 100;
 const forbiddenCoordinateKey =
     /(^|[^a-z])(exactLatitude|exactLongitude|latitude|longitude|coordinates?|streetAddress)([^a-z]|$)/i;
+
+/** Where the relay (TURN server) is, and the secret this API shares with it. */
+export interface LocationRelay {
+    urls: readonly string[];
+    secret: string;
+}
+
+interface RelayCredentials {
+    username: string;
+    credential: string;
+}
 
 interface ConnectionRow {
     connection_id: string;
@@ -85,12 +97,34 @@ interface EphemeralSession {
     status: 'pending' | 'active' | 'revoked' | 'expired';
     answerConsumed: boolean;
     proofs: Map<string, string>;
+    relayCredentials: Map<string, RelayCredentials>;
     signals: EphemeralSignal[];
     nextSequence: number;
 }
 
 const invalid = (code: string, message: string): never => {
     throw new PublicHttpError(400, code, message);
+};
+
+/**
+ * Short-lived relay credentials in the format of coturn's `use-auth-secret`. That
+ * scheme requires HMAC-SHA1. The relay sees the username, so it holds only the
+ * expiry time and random characters and never says who uses it.
+ */
+const createRelayCredentials = (
+    secret: string,
+    sessionExpiresAt: Date,
+): RelayCredentials => {
+    const expiry = Math.ceil(
+        (sessionExpiresAt.getTime() + RELAY_GRACE_MS) / 1_000,
+    );
+    const username = `${expiry}:${randomBytes(8).toString('hex')}`;
+    return {
+        username,
+        credential: createHmac('sha1', secret)
+            .update(username)
+            .digest('base64'),
+    };
 };
 
 const containsForbiddenCoordinateShape = (value: unknown): boolean => {
@@ -112,12 +146,14 @@ export class ExactLocationSignalService {
     constructor(
         private readonly pool: Pool,
         private readonly isMaintenanceMode: () => boolean = () => false,
+        private readonly relay?: LocationRelay,
     ) {}
 
     async consent(
         actorDid: string,
         input: unknown,
         now = new Date(),
+        fromApp = false,
     ): Promise<Record<string, unknown>> {
         const parsed = consentInputSchema.safeParse(input);
         if (!parsed.success) {
@@ -131,6 +167,15 @@ export class ExactLocationSignalService {
             actorDid,
             parsed.data.connectionId,
         );
+        // The apps connect only through a relay, so without one an app's consent
+        // could never lead to a connection.
+        if (fromApp && !this.relay) {
+            throw new PublicHttpError(
+                503,
+                'LOCATION_RELAY_UNAVAILABLE',
+                'Exact-location sharing is not available in the app.',
+            );
+        }
         this.sweep(now);
         const existing = this.sessions.get(connection.connection_id);
         if (
@@ -154,13 +199,14 @@ export class ExactLocationSignalService {
             grants.has(connection.requester_did) &&
             grants.has(connection.helper_did)
         ) {
+            const expiresAt = new Date(now.getTime() + SESSION_LIFETIME_MS);
             const session: EphemeralSession = {
                 sessionId: randomUUID(),
                 connectionId: connection.connection_id,
                 requesterDid: connection.requester_did,
                 helperDid: connection.helper_did,
                 issuedAt: now,
-                expiresAt: new Date(now.getTime() + SESSION_LIFETIME_MS),
+                expiresAt,
                 status: 'pending',
                 answerConsumed: false,
                 proofs: new Map([
@@ -173,9 +219,18 @@ export class ExactLocationSignalService {
                         randomBytes(32).toString('base64url'),
                     ],
                 ]),
+                relayCredentials: new Map(),
                 signals: [],
                 nextSequence: 1,
             };
+            if (this.relay) {
+                for (const did of session.proofs.keys()) {
+                    session.relayCredentials.set(
+                        did,
+                        createRelayCredentials(this.relay.secret, expiresAt),
+                    );
+                }
+            }
             this.sessions.set(connection.connection_id, session);
         }
         return this.renderState(actorDid, connection, now);
@@ -348,6 +403,7 @@ export class ExactLocationSignalService {
             ) {
                 session.status = 'expired';
                 session.proofs.clear();
+                session.relayCredentials.clear();
                 session.signals.length = 0;
                 expiredSessions += 1;
             }
@@ -374,6 +430,7 @@ export class ExactLocationSignalService {
                 connection.helper_did
             :   connection.requester_did;
         const session = this.sessions.get(connection.connection_id);
+        const relayCredentials = session?.relayCredentials.get(actorDid);
         return {
             connectionId: connection.connection_id,
             consent: {
@@ -396,6 +453,17 @@ export class ExactLocationSignalService {
                         participantProof: session.proofs.get(actorDid) ?? null,
                         expectedPeerProof:
                             session.proofs.get(counterpartDid) ?? null,
+                        ...(this.relay && relayCredentials ?
+                            {
+                                iceServers: [
+                                    {
+                                        urls: this.relay.urls,
+                                        ...relayCredentials,
+                                    },
+                                ],
+                                iceTransportPolicy: 'relay',
+                            }
+                        :   {}),
                         signals: session.signals
                             .filter(
                                 signal =>
@@ -524,6 +592,7 @@ export class ExactLocationSignalService {
             session.status = 'revoked';
             session.expiresAt = now;
             session.proofs.clear();
+            session.relayCredentials.clear();
             session.signals.length = 0;
         }
         this.consents.delete(connectionId);

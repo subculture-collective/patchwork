@@ -54,7 +54,7 @@ internal fun RequestMap(list: DiscoveryState, load: (DiscoveryQuery) -> Unit, sh
     }
     RequestMapPanel(state, query.kind, list.hidesPoint, !list.busy, level, model::zoom, choose,
         { area("", it.id); showList() }, model::retry) { files, description ->
-        val drawing = remember(state.view, state.level, state.areas, state.zip, state.focus) { model.drawing() }
+        val drawing = remember(state.view, state.move, state.level, state.areas, state.zip, state.focus) { model.drawing() }
         key(state.attempt) {
             DisposableEffect(Unit) { onDispose { model.closed() } }
             RequestMapView(files, state.camera, state.move, drawing, state.drawn, description, limitMillis, events,

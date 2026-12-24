@@ -2,7 +2,24 @@ import SwiftUI
 
 @main
 struct PatchworkApp: App {
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var auth = NativeAuth(
+        http: PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL), store: KeychainSessionStore(),
+        browser: WebSignInBrowser(), bundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+    @State private var left = false
+
     var body: some Scene {
-        WindowGroup { ShellView() }
+        WindowGroup {
+            ShellView()
+                .environment(auth)
+                .task { await auth.restore() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { left = true }
+            if phase == .active, left {
+                left = false
+                Task { await auth.recheck() }
+            }
+        }
     }
 }

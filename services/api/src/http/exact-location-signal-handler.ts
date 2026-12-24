@@ -1,6 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ExactLocationSignalService } from '../exact-location-signal-service.js';
-import type { AuthenticatedRequest } from './authenticated-request.js';
+import {
+    usesBearerSession,
+    type AuthenticatedRequest,
+} from './authenticated-request.js';
 import { readJsonBody } from './json-body.js';
 import { writeJsonResponse, writePublicError } from './error-response.js';
 
@@ -52,7 +55,12 @@ export const createExactLocationSignalHandler =
                 const body = await readJsonBody(request);
                 const result =
                     requestUrl.pathname === '/location/consent' ?
-                        await dependencies.service.consent(actorDid, body)
+                        await dependencies.service.consent(
+                            actorDid,
+                            body,
+                            new Date(),
+                            usesBearerSession(request),
+                        )
                     : requestUrl.pathname === '/location/signal' ?
                         await dependencies.service.signal(actorDid, body)
                     :   await dependencies.service.revoke(actorDid, body);

@@ -135,9 +135,12 @@ open class RequestMapViewModel @JvmOverloads constructor(application: Applicatio
         else state = state.copy(failed = if (read) state.failed - file else state.failed + file)
     }
 
-    /** The files and counts the map draws now, or nothing before the first camera position. */
+    /**
+     * The files and counts the map draws now, or nothing new before the first camera position and while
+     * the map is about to move: the level is already the next one then, and the view still the old one.
+     */
     fun drawing(): MapDrawing? {
-        val view = state.view ?: return null
+        val view = state.view?.takeIf { state.move == null } ?: return null
         val counted = state.areas?.byLevel
         val near = places.visibleStates(view)
         val zips = counted?.get(MapLevel.ZIPS).orEmpty().filter { it.stateId in near }
