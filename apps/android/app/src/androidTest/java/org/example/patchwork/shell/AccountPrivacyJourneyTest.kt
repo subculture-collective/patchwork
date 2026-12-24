@@ -103,7 +103,7 @@ class AccountPrivacyJourneyTest {
             }
         }
         override fun check(done: (Boolean) -> Unit) { if (!checked) signedOut = CLOSURE_UNCONFIRMED; done(checked) }
-        override fun signInAgain() { signedOut = "SIGN_IN_AGAIN" }
+        override fun signInAgain(notice: String) { signedOut = notice }
     }
     private val member = Member(me, MemberApi(server.url("/api").newBuilder().host("127.0.0.1").build().toString(),
         { "s".repeat(43) }, {}), session)
