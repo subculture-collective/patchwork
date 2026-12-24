@@ -43,6 +43,28 @@ describe('native public discovery fixtures', () => {
         const result = await new PostgresProjectionQueryService({ query } as unknown as Pool).queryDirectory(new URLSearchParams());
         expect(result).toEqual({ statusCode: 200, body: fixture('discovery-resources') });
     });
+    it.each([
+        ['listing-detail', '2026-11-10T00:00:00.000Z', '2027-02-08T00:00:00.000Z', '2026-11-12T12:00:00.000Z'],
+        // Expired evidence keeps the address, which readers date with the last check.
+        ['listing-detail-expired', '2026-05-04T00:00:00.000Z', '2026-08-02T00:00:00.000Z', null],
+        // An unconfirmed address is not an eligible one; only the approximate point is left.
+        ['listing-detail-no-address', '2026-05-04T00:00:00.000Z', null, null],
+    ])('binds the %s fixture to the production resource presenter', async (name, retrieved, expires, confirmed) => {
+        vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(now);
+        const uri = 'at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen';
+        const sourceUrl = 'https://resources.example.test/source';
+        const point = expires ? {} : { latitude: 41, longitude: -87, precision_km: 5 };
+        const query = vi.fn().mockResolvedValueOnce({ rows: [{ rows: [{ ...resource, ...point, uri,
+                open_hours: 'Tuesdays, 10 to 2 (fictional).', eligibility_notes: 'Bring a bag. Fictional listing for native tests.' }],
+                total: '1', projected_at: now, state: null }] })
+            .mockResolvedValueOnce({ rows: expires ? [{ resource_uri: uri, street_address: '100 Example Street, Example City, IL 60000',
+                latitude: 41, longitude: -87, valid_until: expires, basis: 'public-source', source_url: sourceUrl }] : [] })
+            .mockResolvedValueOnce({ rows: [{ resource_uri: uri, source_name: 'Fictional source', source_url: sourceUrl,
+                source_retrieved_at: retrieved, claimed_by_organization_id: null, provider_confirmed_at: confirmed }] })
+            .mockResolvedValue({ rows: [] });
+        const result = await new PostgresProjectionQueryService({ query } as unknown as Pool).queryResource(new URLSearchParams({ uri }));
+        expect(result).toEqual({ statusCode: 200, body: fixture(name) });
+    });
     it('binds public volunteers without a signed-in viewer', async () => {
         vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(now);
         const query = vi.fn().mockResolvedValueOnce({ rows: [{ rows: [volunteer], total: '1' }] }).mockResolvedValueOnce({ rows: [] });

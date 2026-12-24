@@ -8,6 +8,12 @@ journey tests consume these fixtures; a separate PostgreSQL test verifies bounde
 organization pages and legacy response compatibility. All examples are fictional
 public data. Device qualification remains separate from these contract checks.
 
+`listing-detail`, `listing-detail-expired` and `listing-detail-no-address` (#464)
+are `GET /query/directory-resource` answers: a current public address, one whose
+evidence has expired (kept, and shown with `publicListing.sourceRetrievedAt`),
+and one the server withholds (no `exactPublicAddress`; the approximate point is
+not an address). The same test binds them to the production resource presenter.
+
 Addresses [#247](https://github.com/subculture-collective/patchwork/issues/247).
 These bundled JSON files can be copied into Swift/Kotlin test resources without
 a JavaScript runtime or generated client SDK. This directory is fixture-only;
