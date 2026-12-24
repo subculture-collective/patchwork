@@ -12,7 +12,11 @@ final class AuthJourneyTests: XCTestCase {
         try server.start()
     }
 
-    override func tearDown() { server.stop() }
+    override func tearDown() {
+        // The Keychain outlives the app, and the other tests expect a signed-out phone.
+        if let testRun, testRun.totalFailureCount > 0 { _ = signedOutApp() }
+        server.stop()
+    }
 
     func testNamedAuthJourney() throws {
         let app = signedOutApp()
@@ -119,11 +123,17 @@ final class AuthJourneyTests: XCTestCase {
         if let label { XCTAssertEqual(row.label, label, line: line) }
     }
 
-    /// A row's label is not part of the switch, so this taps the switch itself.
+    /// A row's label is not part of the switch, so this taps the switch itself. A tap can be lost while
+    /// the sign-in sheet is still closing, so it taps again when the switch stays off.
     private func turnOn(_ identifier: String, in app: XCUIApplication) {
         let row = app.reach(identifier)
         let control = row.switches.firstMatch
-        (control.exists ? control : row).tap()
-        XCTAssertEqual(app.switches[identifier].firstMatch.value as? String, "1", identifier)
+        let isOn = NSPredicate(format: "value == '1'")
+        for _ in 0..<3 {
+            (control.exists ? control : row).tap()
+            let turnedOn = XCTNSPredicateExpectation(predicate: isOn, object: app.switches[identifier].firstMatch)
+            if XCTWaiter().wait(for: [turnedOn], timeout: 5) == .completed { return }
+        }
+        XCTFail("\(identifier) stays off")
     }
 }
