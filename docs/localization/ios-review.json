@@ -1,5 +1,5 @@
 {
-  "provenance": "shell.* from #249; discovery.resultCount from the #254 web seed; the other discovery.*, category.* and status.* copy for #260, following the Android app; settings.*, account.title, auth.*, consent.* and member.* match the Android app, except auth.waiting and auth.deactivated, which are iOS copy for #257. posting.* and posts.* for #262 and #265 match the Android app, except posting.requestAbout, offerAbout, nothingMissing, kept, unreadable, retry and deleteFailed, which are iOS copy. listing.* is for #463, filters.* for #475, groups.* for #269, and profile.* and preferences.* for #264. listingEditor.* is for #477 and matches the Android app, except listingEditor.updatedDiffers and unconfirmed, which are iOS copy. The implementing agent reviewed the Spanish; an independent linguistic review is part of #308. serviceEditor.* is for #489 and matches the Android app, except rowName, weeklyNumber, day, date, removeWeekly, removeOpening and removeConfirm, which are iOS copy.",
+  "provenance": "shell.* from #249; discovery.resultCount from the #254 web seed; the other discovery.*, category.* and status.* copy for #260, following the Android app; settings.*, account.title, auth.*, consent.* and member.* match the Android app, except auth.waiting and auth.deactivated, which are iOS copy for #257. posting.* and posts.* for #262 and #265 match the Android app, except posting.requestAbout, offerAbout, nothingMissing, kept, unreadable, retry and deleteFailed, which are iOS copy. listing.* is for #463, filters.* for #475, groups.* for #269, and profile.* and preferences.* for #264. listingEditor.* is for #477 and matches the Android app, except listingEditor.updatedDiffers and unconfirmed, which are iOS copy. The implementing agent reviewed the Spanish; an independent linguistic review is part of #308. serviceEditor.* is for #489 and matches the Android app, except rowName, weeklyNumber, day, dateNumber, removeWeekly, removeOpening and removeConfirm, which are iOS copy.",
   "resources": {
     "en": {
       "CFBundleDisplayName": {
@@ -4110,17 +4110,13 @@
         "source": "e52ca8e8aec150456d9f22d06acd2e034e53dbbbac5dad335da94d3a2442abb9",
         "translation": "e52ca8e8aec150456d9f22d06acd2e034e53dbbbac5dad335da94d3a2442abb9"
       },
-      "serviceEditor.date %@": {
-        "source": "e16497931003035eeeb471c3bca4af439f9f79fcb807c4a578563d41e2e69234",
-        "translation": "e16497931003035eeeb471c3bca4af439f9f79fcb807c4a578563d41e2e69234"
-      },
       "serviceEditor.dateHelp": {
         "source": "666f36d568e22275fd401f61fbb7937c868319af2c5c24102dd78798763e1543",
         "translation": "666f36d568e22275fd401f61fbb7937c868319af2c5c24102dd78798763e1543"
       },
       "serviceEditor.dateNumber %lld": {
-        "source": "c61995691c02375edb366311978fcfed5708da40103d2cd89395ddd46e195fca",
-        "translation": "c61995691c02375edb366311978fcfed5708da40103d2cd89395ddd46e195fca"
+        "source": "faafbf370576595882f26a7b04ad00693f1d84d4fc0f4fbcb89dde918aa2a75d",
+        "translation": "faafbf370576595882f26a7b04ad00693f1d84d4fc0f4fbcb89dde918aa2a75d"
       },
       "serviceEditor.day %@": {
         "source": "6c8f6bc66ce9510554788d401687e75f5c3f2fdf9cdb574010ec253eed3d7c29",
@@ -9364,17 +9360,13 @@
         "source": "e52ca8e8aec150456d9f22d06acd2e034e53dbbbac5dad335da94d3a2442abb9",
         "translation": "ee7169955319d1b45f572d14d7007500a723199c5a8f0f960f05f3566aae9f44"
       },
-      "serviceEditor.date %@": {
-        "source": "e16497931003035eeeb471c3bca4af439f9f79fcb807c4a578563d41e2e69234",
-        "translation": "e0b523de75c07bf0fc9694ac86ba55a99eec242d6cd7d2465d4b00d8b592b656"
-      },
       "serviceEditor.dateHelp": {
         "source": "666f36d568e22275fd401f61fbb7937c868319af2c5c24102dd78798763e1543",
         "translation": "4f5916beac3530f9064aed066f677e02bd6b52334fde9bb0940e526cf5d69b35"
       },
       "serviceEditor.dateNumber %lld": {
-        "source": "c61995691c02375edb366311978fcfed5708da40103d2cd89395ddd46e195fca",
-        "translation": "b880a246bfc51297700adb73cfcb1138b695e80ec0b5f0da697783b6b3e5fce2"
+        "source": "faafbf370576595882f26a7b04ad00693f1d84d4fc0f4fbcb89dde918aa2a75d",
+        "translation": "a24d481b1699eaf0a6aaaf5730165bd6a48c70af2fc87e1590449cf2bad8ecda"
       },
       "serviceEditor.day %@": {
         "source": "6c8f6bc66ce9510554788d401687e75f5c3f2fdf9cdb574010ec253eed3d7c29",

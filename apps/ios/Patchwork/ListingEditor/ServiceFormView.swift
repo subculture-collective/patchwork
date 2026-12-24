@@ -255,7 +255,6 @@ struct ServiceFormView: View {
 
     private func date(_ row: DateDraft, at index: Int) -> some View {
         let name = words.dateName(row, at: index)
-        let number = words.line("serviceEditor.dateNumber \(index + 1)")
         func changeDate(_ edit: @escaping (inout DateDraft) -> Void) {
             change { service in
                 guard let at = service.hours?.dates.firstIndex(where: { $0.id == row.id }),
@@ -266,7 +265,7 @@ struct ServiceFormView: View {
         }
         return Section {
             Text(dateHeading(row)).font(.headline).accessibilityAddTraits(.isHeader)
-            input("date.\(index).date", "serviceEditor.date \(number)", row.date, keyboard: .numbersAndPunctuation,
+            input("date.\(index).date", "serviceEditor.dateNumber \(index + 1)", row.date, keyboard: .numbersAndPunctuation,
                   help: "serviceEditor.dateHelp") { service, value in
                 if let at = service.hours?.dates.firstIndex(where: { $0.id == row.id }) {
                     service.hours?.dates[at].date = value

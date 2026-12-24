@@ -18797,24 +18797,6 @@
         }
       }
     },
-    "serviceEditor.date %@" : {
-      "comment" : "Field label naming the entry.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Date (%1$@)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fecha (%1$@)"
-          }
-        }
-      }
-    },
     "serviceEditor.dateHelp" : {
       "comment" : "Help under a date.",
       "extractionState" : "manual",
@@ -18834,19 +18816,19 @@
       }
     },
     "serviceEditor.dateNumber %lld" : {
-      "comment" : "Names a date entry.",
+      "comment" : "Names a date entry, and labels its date.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "date %1$lld"
+            "value" : "Date %1$lld"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "fecha %1$lld"
+            "value" : "Fecha %1$lld"
           }
         }
       }
