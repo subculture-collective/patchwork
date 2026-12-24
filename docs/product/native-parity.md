@@ -23,7 +23,7 @@ check that on real phones before a store release.
 | Feature | Web pages | API paths | iOS | Android | Notes |
 | --- | --- | --- | --- | --- | --- |
 | **Finding help** | | | | | |
-| Browse requests, offers, places, volunteers and organizations | /feed /resources /volunteer /organizations | /query/feed /query/directory /query/directory-resource /query/volunteers /organizations | #260 | done: DiscoveryPanel.kt, DiscoveryJourneyTest.kt | Works offline from a 24-hour cache |
+| Browse requests, offers, places, volunteers and organizations | /feed /resources /volunteer /organizations | /query/feed /query/directory /query/directory-resource /query/volunteers /organizations | done: BrowseView.swift, DiscoveryJourneyTests.swift | done: DiscoveryPanel.kt, DiscoveryJourneyTest.kt | Works offline from a 24-hour cache |
 | Filter and search near a ZIP or the phone's position | /feed /resources /map | /query/feed /query/directory | #475 | done: DiscoveryPanel.kt, FilterJourneyTest.kt | |
 | Map of requests and offers | /map | /query/map | #292 | done: RequestMapPanel.kt, MapJourneyTest.kt | Android counts all areas and has no "search this area" button. A county shows its ZIPs, and "Search around" it is a radius search |
 | Map of places | /map /resources | /query/resource-map | #305 | done: PlaceMapPanel.kt, PlaceMapJourneyTest.kt | Android starts with the whole country or the searched ZIP or county. The phone's position is not sent or drawn; the web sends an approximate one |
@@ -43,7 +43,7 @@ check that on real phones before a store release.
 | Inbox and accepted connections | /inbox | /inbox /inbox/read /coordination/mine /coordination/connections /identity/handles | #272 | done: InboxPanel.kt, InboxJourneyTest.kt | Android answers and decides offers on its offers screen |
 | Agree on a time | /scheduling | /coordination/windows /coordination/window-decisions | #296 | done: SchedulingPanel.kt, SchedulingJourneyTest.kt | On Android it is part of the accepted connection in the inbox |
 | Outcomes and feedback | /inbox | /outcomes /outcomes/mine | #297 | done: OutcomePanel.kt, OutcomesJourneyTest.kt | Android also shows the member what they recorded; the web page only says that it is recorded |
-| Exchange exact location | /inbox | /location/session /location/consent /location/signal /location/revoke | #286 | #289 | iOS transport: #285. Android can open and end the encrypted connection (LocationPanel.kt, LocationJourneyTest.kt), but no relay is configured, so its screen says that sharing is not available. Reading and sending the phone's position is #289 |
+| Exchange exact location | /inbox | /location/session /location/consent /location/signal /location/revoke | #286 | done: LocationPanel.kt, LocationJourneyTest.kt | iOS transport: #285. No relay is configured, so the Android screen says that sharing is not available and nobody can use it yet. It sends a position at most every 10 seconds after a separate press, where the website sends one for each press. Real phones and the privacy and security review are #290 and #310 |
 | **Chat and groups** | | | | | |
 | Chat with an accepted connection | /chat | /chat/conversations /chat/messages /chat/read /chat/messages/redactions /chat/reports | #276 | done: ChatPanel.kt, ChatJourneyTest.kt | |
 | Join and leave groups | /groups | /groups /groups/details /groups/join-requests /groups/join-decisions /groups/invitation-responses /groups/departures | #269 | done: GroupsPanel.kt, GroupsJourneyTest.kt | |

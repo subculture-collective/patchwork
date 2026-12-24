@@ -1,7 +1,7 @@
 // !$*UTF8*$!
 { archiveVersion = 1; classes = {}; objectVersion = 77; objects = {
 000000000000000000000001 = { isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 2720; TargetAttributes = { 00000000000000000000000A = { CreatedOnToolsVersion = 27.2; }; 00000000000000000000000B = { CreatedOnToolsVersion = 27.2; TestTargetID = 00000000000000000000000A; }; }; }; buildConfigurationList = 000000000000000000000028; preferredProjectObjectVersion = 77; developmentRegion = en; knownRegions = (en, es, Base); mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (00000000000000000000000A, 00000000000000000000000B); };
-000000000000000000000002 = { isa = PBXGroup; children = (000000000000000000000004, 000000000000000000000005, 000000000000000000000006, 000000000000000000000003); sourceTree = "<group>"; };
+000000000000000000000002 = { isa = PBXGroup; children = (000000000000000000000004, 000000000000000000000005, 000000000000000000000006, 000000000000000000000076, 000000000000000000000003); sourceTree = "<group>"; };
 000000000000000000000003 = { isa = PBXGroup; name = Products; children = (000000000000000000000014, 000000000000000000000015); sourceTree = "<group>"; };
 000000000000000000000004 = { isa = PBXFileSystemSynchronizedRootGroup; exceptions = (000000000000000000000060, 000000000000000000000061); explicitFileTypes = {}; explicitFolders = (); path = Patchwork; sourceTree = "<group>"; };
 /* Info.plist is a build setting, not a resource of the app. */
@@ -15,8 +15,16 @@
 00000000000000000000001B = { isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
 00000000000000000000001C = { isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Staging.xcconfig; sourceTree = "<group>"; };
 00000000000000000000001D = { isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+/* The public ZIP and county points, read from the packages the server and web app use. */
+000000000000000000000070 = { isa = PBXFileReference; lastKnownFileType = text.json; name = "postal-index.json"; path = "../../packages/at-lexicons/src/postal-index.json"; sourceTree = SOURCE_ROOT; };
+000000000000000000000071 = { isa = PBXFileReference; lastKnownFileType = text.json; name = "county-index.json"; path = "../../packages/at-lexicons/src/county-index.json"; sourceTree = SOURCE_ROOT; };
+000000000000000000000072 = { isa = PBXFileReference; lastKnownFileType = text.json; name = "geography-names.json"; path = "../../packages/at-lexicons/src/geography-names.json"; sourceTree = SOURCE_ROOT; };
+000000000000000000000073 = { isa = PBXBuildFile; fileRef = 000000000000000000000070; };
+000000000000000000000074 = { isa = PBXBuildFile; fileRef = 000000000000000000000071; };
+000000000000000000000075 = { isa = PBXBuildFile; fileRef = 000000000000000000000072; };
+000000000000000000000076 = { isa = PBXGroup; name = Geography; children = (000000000000000000000070, 000000000000000000000071, 000000000000000000000072); sourceTree = "<group>"; };
 00000000000000000000000C = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-00000000000000000000000D = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+00000000000000000000000D = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000073, 000000000000000000000074, 000000000000000000000075); runOnlyForDeploymentPostprocessing = 0; };
 00000000000000000000000E = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 00000000000000000000000F = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 000000000000000000000010 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };

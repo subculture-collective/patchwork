@@ -84,6 +84,10 @@ repository record schemas; do not publish response/ranking fields into an AT pos
   actions; never coerce an unknown status to open or completed.
 - `error-invalid-query`, `error-auth`, `error-internal`: current safe envelopes
   with/without a request ID. Diagnostic exception text is not a public message.
+- `error-maintenance`: the 503 that a paused write gets while the service is in
+  maintenance; `http/api-lifecycle.test.ts` compares the running server's answer
+  to it. Public reads are not paused, but a reader still treats this code as
+  maintenance wherever it arrives.
 
 Swift tests should bundle these files, decode through `Codable` DTOs and assert
 optionals, nullable freshness, empty pages and an explicit unknown-state case.

@@ -7,7 +7,9 @@ class LocationViewModelTest {
     private val server = HandServer()
     private val peers = HandPeers()
     private val asked = mutableListOf<String>()
-    private val model = LocationViewModel(peers, HandClock(), handScope()) { asked += it; server }
+    private val clock = HandClock()
+    private val positions = HandPositions(clock)
+    private val model = LocationViewModel(peers, positions, clock, handScope()) { asked += it; server }
     private val here = LocationTarget("connection-1", "@helper.example.test")
 
     @Test fun onlyAPressStartsAnything() {
@@ -36,8 +38,11 @@ class LocationViewModelTest {
         model.start()
         peers.made[0].events.opened()
         peers.made[0].events.said(proof())
-        model.sendMadeUp()
+        assertFalse(model.share())
+        clock.advance(1_000)
+        positions.find()
         assertEquals(2, peers.made[0].said.size)
+        assertNotNull(model.state.own.sent)
         peers.made[0].events.said(location())
         assertNotNull(model.state.received)
         model.close()
@@ -45,6 +50,8 @@ class LocationViewModelTest {
         assertEquals(1, server.revokes)
         assertEquals(Phase.IDLE, model.state.phase)
         assertNull(model.state.received)
+        assertNull(model.state.own.sent)
+        assertEquals(0, positions.listening)
         assertNull(model.target)
 
         server.answer = answered(null)
@@ -57,5 +64,26 @@ class LocationViewModelTest {
         }
         assertEquals(2, server.revokes)
         assertNull(model.target)
+    }
+
+    @Test fun anAnswerToTheQuestionOfAnEarlierAttemptCountsForNothing() {
+        fun confirm(id: String) {
+            server.answer = answered(session(id = id))
+            model.start()
+            peers.made.last().events.opened()
+            peers.made.last().events.said(proof())
+            assertEquals(Phase.CONFIRMED, model.state.phase)
+        }
+        assertFalse(model.share())
+        positions.allowed = Precision.NONE
+        model.open(here)
+        confirm(SESSION)
+        assertTrue(model.share())
+        model.stop()
+        confirm("84111111-1111-4111-8111-111111111111")
+        positions.allowed = Precision.EXACT
+        model.answered()
+        assertEquals(0, positions.listeners.size)
+        assertEquals(Sharing.OFF, model.state.own.sharing)
     }
 }

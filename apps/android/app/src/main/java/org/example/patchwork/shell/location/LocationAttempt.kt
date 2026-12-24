@@ -79,8 +79,9 @@ enum class Ending {
 
 class SharedLocation(val latitude: Double, val longitude: Double, val capturedAt: String)
 
+/** [receivedAge] is how many seconds old the received location is. */
 class LocationState(val phase: Phase = Phase.IDLE, val secondsLeft: Long? = null, val received: SharedLocation? = null,
-    val ending: Ending? = null) {
+    val receivedAge: Long = 0, val own: OwnSharing = OwnSharing(), val ending: Ending? = null) {
     val running get() = phase != Phase.IDLE && phase != Phase.ENDED
 }
 
@@ -91,8 +92,9 @@ class LocationState(val phase: Phase = Phase.IDLE, val secondsLeft: Long? = null
  * Everything here runs on one thread. [scope] must outlive the screen, so that the server hears about the end.
  * [used] holds the sessions this phone has already taken part in.
  */
-class LocationAttempt(private val server: LocationServer, private val peers: PeerFactory, private val clock: LocationClock,
-    private val scope: CoroutineScope, private val used: MutableSet<String>, private val show: (LocationState) -> Unit) {
+class LocationAttempt(private val server: LocationServer, private val peers: PeerFactory, positions: PositionSource,
+    private val clock: LocationClock, private val scope: CoroutineScope, private val used: MutableSet<String>,
+    private val show: (LocationState) -> Unit) {
     /** What the server knows of this person's agreement. While it is OPEN, [begin] is still waiting to find out. */
     private enum class Agreement { OPEN, NONE, GIVEN }
     private val work = CoroutineScope(scope.coroutineContext + Job(scope.coroutineContext.job))
@@ -107,6 +109,10 @@ class LocationAttempt(private val server: LocationServer, private val peers: Pee
     private var session: LocationSession? = null
     private var peer: LocationPeer? = null
     private var received: SharedLocation? = null
+    private var receivedAt = 0L
+    /** The server's time of day less [clock], from the answer that took the least time. */
+    private var serverAhead = Long.MAX_VALUE
+    private val own: PositionSharing = PositionSharing(positions, clock, { !late() && phase == Phase.CONFIRMED }, ::send, ::report)
     private val outgoing = Channel<Signal>(Channel.UNLIMITED)
     private val early = mutableListOf<Candidate>()
     private var lastSignal = 0
@@ -154,6 +160,7 @@ class LocationAttempt(private val server: LocationServer, private val peers: Pee
     private fun end(why: Ending, tell: Boolean) {
         if (over) return
         phase = Phase.ENDED
+        own.clear()
         peer?.close()
         peer = null
         session = null
@@ -182,9 +189,17 @@ class LocationAttempt(private val server: LocationServer, private val peers: Pee
         }
     }
 
-    /** Sends a location to the other person. Nothing is sent before both proofs are in place. */
-    fun send(location: SharedLocation) {
-        if (late() || phase != Phase.CONFIRMED) return
+    /**
+     * Starts to send this person's own position, which agreeing to the connection does not do. Says whether the phone
+     * must first ask for the permission; [answered] then goes on.
+     */
+    fun share() = own.start()
+    fun answered() = own.answered()
+    /** Stops sending and keeps the connection. */
+    fun stopSharing() { if (!over) own.stop() }
+
+    /** Only [own] calls this, right after it has asked whether both proofs are in place and time is left. */
+    private fun send(location: SharedLocation) {
         peer?.send(JSONObject().put("kind", "location").put("latitude", location.latitude)
             .put("longitude", location.longitude).put("capturedAt", location.capturedAt).toString())
     }
@@ -193,7 +208,13 @@ class LocationAttempt(private val server: LocationServer, private val peers: Pee
         Phase.WAITING -> agreedUntil
         Phase.CONNECTING, Phase.CONFIRMED -> sessionUntil
         else -> null
-    }?.let { ((it - clock.now()).coerceAtLeast(0) + 999) / 1000 }, received))
+    }?.let { ((it - clock.now()).coerceAtLeast(0) + 999) / 1000 }, received, age(), own.state))
+
+    /** By the other side's time or by how long it has been here, whichever says that it is older. */
+    private fun age(): Long {
+        val taken = Instant.parse((received ?: return 0).capturedAt).epochSecond
+        return maxOf((clock.now() - receivedAt) / 1000, (clock.now() + serverAhead) / 1000 - taken)
+    }
 
     /** Ends the attempt if its time is up. Says whether it is over, for whatever reason. */
     private fun late(): Boolean {
@@ -209,6 +230,7 @@ class LocationAttempt(private val server: LocationServer, private val peers: Pee
 
     private suspend fun countDown() {
         while (!late()) {
+            own.tick()
             report()
             val next = when (phase) {
                 Phase.WAITING -> agreedUntil
@@ -251,6 +273,7 @@ class LocationAttempt(private val server: LocationServer, private val peers: Pee
         val mine = session
         if (mine != null && mine.id != next.id) return end(Ending.INVALID_DATA)
         sessionUntil = minOf(sessionUntil, asked + next.lifeMillis.coerceAtMost(SESSION_MILLIS))
+        serverAhead = minOf(serverAhead, next.serverMillis - asked)
         if (mine == null) connect(next)
         for ((sequence, signal) in next.signals) {
             if (late()) return
@@ -334,6 +357,7 @@ class LocationAttempt(private val server: LocationServer, private val peers: Pee
             }
             phase == Phase.CONFIRMED && location != null -> {
                 received = location
+                receivedAt = clock.now()
                 report()
             }
             else -> end(Ending.INVALID_DATA)

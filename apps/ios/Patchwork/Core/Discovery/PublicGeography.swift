@@ -1,0 +1,58 @@
+import Foundation
+
+/// The public ZIP and county points packaged with the app, from `packages/at-lexicons`.
+/// Searching by them needs no location permission.
+struct PublicGeography {
+    struct Point: Equatable {
+        let latitude, longitude, radiusKm: Double
+    }
+
+    private let postal, counties: [String: [Any]]
+    private let names: [String: String]
+
+    init(directory: URL) throws {
+        func read<Value>(_ name: String) throws -> [String: Value] {
+            let data = try Data(contentsOf: directory.appendingPathComponent(name))
+            guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Value] else {
+                throw DiscoveryFailure.failed
+            }
+            return object
+        }
+        postal = try read("postal-index.json")
+        counties = try read("county-index.json")
+        names = try read("geography-names.json")
+    }
+
+    /// The point of a supported five-digit ZIP.
+    func postalPoint(_ code: String) -> Point? {
+        guard Self.isFiveDigits(code), let values = postal[code] else { return nil }
+        return point(values, areaAt: 4)
+    }
+
+    /// The point of a county, named by its five-digit code or as "Cook County, Illinois".
+    func countyPoint(_ county: String) -> Point? {
+        var id = county
+        if !Self.isFiveDigits(county) {
+            let matches = counties.keys.filter { key in
+                guard let name = names[key], let state = counties[key]?[2] as? String, let stateName = names[state]
+                else { return false }
+                return "\(name), \(stateName)".caseInsensitiveCompare(county) == .orderedSame
+            }
+            guard matches.count == 1 else { return nil }
+            id = matches[0]
+        }
+        guard let values = counties[id] else { return nil }
+        return point(values, areaAt: 3)
+    }
+
+    private func point(_ values: [Any], areaAt: Int) -> Point? {
+        guard values.count > areaAt, let latitude = values[0] as? Double, let longitude = values[1] as? Double,
+              let squareMetres = values[areaAt] as? Double else { return nil }
+        return Point(latitude: latitude, longitude: longitude,
+                     radiusKm: min(250, max(1, (squareMetres / .pi).squareRoot() / 1000)))
+    }
+
+    private static func isFiveDigits(_ value: String) -> Bool {
+        value.utf8.count == 5 && value.utf8.allSatisfy { (48...57).contains($0) }
+    }
+}

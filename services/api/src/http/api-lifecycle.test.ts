@@ -1,4 +1,5 @@
 import { AttachmentService } from '../attachment-service.js';
+import { readFileSync } from 'node:fs';
 import { Server } from 'node:http';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApiServer, startApiServer } from '../index.js';
@@ -139,4 +140,55 @@ it('rejects invalid roles and jobs without a database', async () => {
     vi.stubEnv('API_DATA_SOURCE', 'fixture');
     await expect(startApiServer()).rejects.toThrow('requires PostgreSQL');
     expect(schedule).not.toHaveBeenCalled();
+});
+
+it('refuses a write during maintenance as the mobile fixture records', async () => {
+    vi.stubEnv('PATCHWORK_MAINTENANCE_MODE', 'true');
+    vi.stubEnv('ATPROTO_SERVICE_DID', 'did:example:startup');
+    vi.stubEnv('API_PUBLIC_ORIGIN', 'https://patchwork.test');
+    vi.stubEnv('API_DATA_SOURCE', 'postgres');
+    vi.stubEnv('API_DATABASE_URL', 'postgres://localhost/patchwork_test');
+    pool.query
+        .mockResolvedValueOnce({
+            rows: [new Proxy({}, { get: () => 'present' })],
+        })
+        .mockResolvedValue({
+            rows: [{ active: false, updated_at: new Date() }],
+        });
+    vi.spyOn(
+        PostgresProjectionQueryService.prototype,
+        'getFreshness',
+    ).mockResolvedValue({
+        latestCursor: null,
+        projectedAt: null,
+        lagSeconds: null,
+    });
+    const fixture = JSON.parse(
+        readFileSync(
+            new URL(
+                '../../../../packages/mobile-contracts/fixtures/error-maintenance.json',
+                import.meta.url,
+            ),
+            'utf8',
+        ),
+    );
+    const server = await createApiServer();
+    try {
+        await new Promise<void>(resolve =>
+            server.listen(0, '127.0.0.1', resolve),
+        );
+        const address = server.address();
+        if (!address || typeof address === 'string')
+            throw new Error('Missing TCP address');
+        const response = await fetch(
+            `http://127.0.0.1:${address.port}/groups`,
+            { method: 'POST' },
+        );
+        expect(response.status).toBe(503);
+        expect(await response.json()).toEqual({
+            error: { ...fixture.error, requestId: expect.any(String) },
+        });
+    } finally {
+        await server.dispose();
+    }
 });
