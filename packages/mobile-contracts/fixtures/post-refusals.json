@@ -1,0 +1,34 @@
+{
+  "privateDetails": {
+    "status": 422,
+    "code": "SENSITIVE_DATA_REVIEW"
+  },
+  "safetyUnavailable": {
+    "status": 503,
+    "code": "SUBMISSION_SAFETY_UNAVAILABLE"
+  },
+  "providerUnavailable": {
+    "status": 503,
+    "code": "PDS_UNAVAILABLE"
+  },
+  "staleEdit": {
+    "status": 400,
+    "code": "REVISION_CONFLICT"
+  },
+  "typeChanged": {
+    "status": 400,
+    "code": "POST_TYPE_FIXED"
+  },
+  "notTheOwner": {
+    "status": 403,
+    "code": "UNAUTHORIZED"
+  },
+  "cannotClose": {
+    "status": 403,
+    "code": "ROLE_NOT_PERMITTED"
+  },
+  "activeHelpers": {
+    "status": 409,
+    "code": "PICKUP_HAS_ACTIVE_HELPERS"
+  }
+}

@@ -33,6 +33,7 @@ import org.example.patchwork.shell.listing.ListingScreen
 import org.example.patchwork.shell.listing.ListingTarget
 import org.example.patchwork.shell.organizations.OrganizationProfile
 import org.example.patchwork.shell.organizations.OrganizationProfileInfo
+import org.example.patchwork.shell.posting.PostingDraft
 import org.example.patchwork.shell.ui.ChoiceMenu
 import org.example.patchwork.shell.ui.CheckRow
 import org.example.patchwork.shell.ui.displayTime
@@ -45,7 +46,7 @@ data class DiscoveryState(val query: DiscoveryQuery = DiscoveryQuery(), val resu
     val position: GeoPoint? = null, val locating: Boolean = false, val problem: LocationProblem? = null) {
     /** The public resource on screen: one picked from the list, or one an organization links to. */
     val listing: ListingTarget? get() = linked?.let { ListingTarget(it, query.dataset) }
-        ?: selected?.takeIf { query.kind == DiscoveryKind.RESOURCES }?.let { ListingTarget(it.id, query.dataset, it) }
+        ?: selected?.takeIf { query.kind == DiscoveryKind.RESOURCES }?.let { ListingTarget(it.id, query.dataset, it, query.postalCode) }
 }
 
 /** The public geography packaged with the app. Reading it blocks, so call it off the UI thread. */
@@ -129,7 +130,7 @@ class DiscoveryViewModel(application: Application) : AndroidViewModel(applicatio
 }
 
 @Composable
-fun NativeDiscoveryPanel(model: DiscoveryViewModel = viewModel()) {
+fun NativeDiscoveryPanel(ask: (PostingDraft) -> Unit, model: DiscoveryViewModel = viewModel()) {
     androidx.activity.compose.BackHandler(enabled = model.state.selected != null) { model.back() }
     val context = LocalContext.current
     var asked by remember { mutableStateOf<DiscoveryQuery?>(null) }
@@ -143,7 +144,7 @@ fun NativeDiscoveryPanel(model: DiscoveryViewModel = viewModel()) {
         if (context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) model.locate(query)
         else { asked = query; permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
     }
-    DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource, near, model::clearArea) { ListingScreen(it) }
+    DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource, near, model::clearArea) { ListingScreen(it, ask) }
 }
 
 private fun Context.activity(): Activity? = this as? Activity ?: (this as? ContextWrapper)?.baseContext?.activity()

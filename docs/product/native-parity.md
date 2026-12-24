@@ -29,14 +29,14 @@ check that on real phones before a store release.
 | Map of places | /map /resources | /query/resource-map | #305 | #307 | |
 | Home screen: nearby help and crisis lines | / | /query/feed /query/directory | #485 | #486 | |
 | Terms, privacy, guidelines and support contact | /legal/terms /legal/privacy /legal/community-guidelines | — | #485 | #486 | |
-| Full listing with contact, directions, share and print | /places /resources | /query/directory-resource | #463 | done: ListingPanel.kt, ListingJourneyTest.kt | "Ask the community for help" comes with posting (#267) |
+| Full listing with contact, directions, share and print | /places /resources | /query/directory-resource | #463 | done: ListingPanel.kt, ListingJourneyTest.kt | Android also has "Ask the community for help" (#267); on iOS it comes with posting (#265) |
 | Service details and eligibility check | /places /resources | /query/directory-resource | #469 | done: ServiceDetails.kt, ServiceDetailsJourneyTest.kt | Android also names the next opening and each part's confirmation date |
 | Saved listings, saved searches and daily alerts | /resources | /account/saved-discovery /account/saved-discovery/alerts | #487 | #488 | |
 | Report a wrong listing and follow the report | /resources /places | /resource-corrections /resource-corrections/status /resource-corrections/respond | #471 | #472 | |
 | Travel planner | /resources /places | /travel/plan | #493 | #494 | |
 | Provider confirms a listing from a link | /confirm-listing | /resource-corrections/links/open /resource-corrections/links/answer | web | web | The provider has no account and no app, and opens the link once |
 | **Requests and offers** | | | | | |
-| Write, edit and close a post | /posting /requests/mine | /at/aid-posts /at/aid-posts/close /at/aid-posts/status/reconcile /account/requests | #265 | #267 | Drafts: #262 and #263. Android has drafts; publishing stays open under #267 |
+| Write, edit and close a post | /posting /requests/mine | /at/aid-posts /at/aid-posts/close /at/aid-posts/status/reconcile /account/requests | #265 | done: MyPostsPanel.kt, PostsJourneyTest.kt | Drafts: #262 and #263. Android writes and publishes in PostingPanel.kt (PostingJourneyTest.kt). Attachments: #282 |
 | Open a request, respond, decide offers and pickups | /requests/view /feed | /query/aid-post /aid/post/lifecycle /aid/post/transition /aid/post/assign /aid/post/accept /aid/post/decline /aid/post/handoff /coordination/offers /coordination/offer-decisions /coordination/pickups | #268 | #270 | |
 | Suggested helpers | /feed /volunteer | /coordination/matches | #268 | #270 | |
 | Volunteer profile | /volunteer | /at/volunteer-profile | #264 | #266 | |

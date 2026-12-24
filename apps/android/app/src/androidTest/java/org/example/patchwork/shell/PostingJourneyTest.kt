@@ -20,6 +20,7 @@ import java.io.File
 import org.example.patchwork.shell.auth.NativeSession
 import org.example.patchwork.shell.auth.ProtectedSessionStore
 import org.example.patchwork.shell.discovery.bundledGeography
+import org.example.patchwork.shell.member.MemberApi
 import org.example.patchwork.shell.posting.*
 import org.example.patchwork.shell.storage.ProtectedFile
 import org.junit.After
@@ -70,9 +71,13 @@ class PostingJourneyTest {
         assertFalse(path.exists())
     }
 
+    // Nothing listens here, so every request ends without an answer.
+    private val unreachable = MemberApi("http://127.0.0.1:9/api", { "s".repeat(43) }, {})
+
     /** The store of the newest model. Reading through another one during a save would lose the save. */
     private lateinit var modelStore: PostDraftStore
-    private fun model() = PostingViewModel(did, store().also { modelStore = it }, { bundledGeography(context.assets) })
+    private fun model() = PostingViewModel(did, PostsApi(unreachable, did), store().also { modelStore = it },
+        { bundledGeography(context.assets) })
 
     private fun show(tag: String) = compose.onNodeWithTag(tag).performScrollTo()
 
@@ -89,14 +94,15 @@ class PostingJourneyTest {
             MaterialTheme {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     key(current) {
-                        PostingPanel(current.state, current::edit, { current.check() }, current::delete) { _, picked ->
+                        PostingPanel(current.state, current::edit, { current.check() }, { current.publish() },
+                            current::answerOffered, current::delete) { _, picked ->
                             picked(times.removeFirst())
                         }
                     }
                 }
             }
         }
-        awaitTag("posting.unavailable")
+        awaitTag("posting.publish")
         compose.onNodeWithTag("posting.restored").assertDoesNotExist()
         show("posting.check").performClick()
         result(R.string.posting_issue_title)
@@ -134,6 +140,47 @@ class PostingJourneyTest {
         compose.waitUntil(10_000) { !path.exists() }
     }
 
+    @Test fun publishingWithoutAnAnswerKeepsTheDraftAndSaysSoAfterARestart() {
+        val draft = PostingDraft(title = "Fictional soup", description = canary, postalCode = "60601")
+        store().save(did, draft)
+        var current by mutableStateOf(model())
+        var shown by mutableStateOf<PostingState?>(null)
+        compose.setContent {
+            MaterialTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    key(current) {
+                        PostingPanel(shown ?: current.state, current::edit, { current.check() }, { current.publish() },
+                            current::answerOffered, current::delete) { _, _ -> }
+                    }
+                }
+            }
+        }
+        awaitTag("posting.publish")
+        compose.onNodeWithTag("posting.unconfirmed").assertDoesNotExist()
+        show("posting.publish").performClick()
+        compose.waitUntil(30_000) { compose.onAllNodesWithTag("posting.unconfirmed").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("posting.published").assertDoesNotExist()
+        val attempt = current.state.attempt
+        assertNotNull(attempt)
+        assertEquals(draft, store().load(did))
+
+        compose.runOnIdle { current = model() }
+        awaitTag("posting.unconfirmed")
+        assertEquals(attempt, current.state.attempt)
+        show("posting.field.title").assertTextContains("Fictional soup")
+
+        // The server's refusals are next to what they are about.
+        for (place in RefusalPlace.entries) {
+            compose.runOnIdle { shown = PostingState(draft, refusal = PostRefusal(place, R.string.posting_refused_private)) }
+            show("posting.refusal").assertTextEquals(context.getString(R.string.posting_refused_private))
+        }
+        compose.runOnIdle { shown = PostingState(draft, publishing = true, attempt = attempt) }
+        for (control in listOf("publish", "check", "delete", "zip", "field.title")) show("posting.$control").assertIsNotEnabled()
+        compose.onNodeWithTag("posting.unconfirmed").assertDoesNotExist()
+        compose.runOnIdle { shown = PostingState(published = true) }
+        show("posting.published").assertIsDisplayed()
+    }
+
     @Test fun everyControlIsReachableWithLargeSpanishTextOnANarrowPhone() {
         val configuration = Configuration(context.resources.configuration).apply {
             setLocales(LocaleList.forLanguageTags("es"))
@@ -149,17 +196,19 @@ class PostingJourneyTest {
                 MaterialTheme {
                     Box(Modifier.width(320.dp).fillMaxHeight()) {
                         Column(Modifier.verticalScroll(rememberScrollState()).padding(24.dp)) {
-                            PostingPanel(model.state, model::edit, { model.check() }, model::delete) { _, _ -> }
+                            PostingPanel(model.state, model::edit, { model.check() }, { model.publish() }, model::answerOffered,
+                                model::delete) { _, _ -> }
                         }
                     }
                 }
             }
         }
         awaitTag("posting.county")
+        compose.runOnIdle { model.start(PostingDraft(title = "Otra solicitud ficticia")) }
         show("posting.check").performClick()
-        listOf("posting.request", "posting.offer", "posting.zip", "posting.county", "posting.field.title",
+        listOf("posting.offered", "posting.keepDraft", "posting.replaceDraft","posting.request", "posting.offer", "posting.zip", "posting.county", "posting.field.title",
             "posting.field.description", "posting.category", "posting.urgency", "posting.tags", "posting.start",
-            "posting.start.clear", "posting.end", "posting.result", "posting.check", "posting.delete")
+            "posting.start.clear", "posting.end", "posting.result", "posting.check", "posting.publish", "posting.delete")
             .forEach { show(it).assertIsDisplayed() }
     }
 }
