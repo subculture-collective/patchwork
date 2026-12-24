@@ -39,7 +39,7 @@ private final class MapFrame: UIView {
 
 /// One map view, from its creation until it leaves the screen.
 @MainActor
-final class MapHolder: NSObject, MLNMapViewDelegate {
+final class MapHolder: NSObject, @preconcurrency MLNMapViewDelegate {
     private static let firstLabel = "water_waterway_label"
 
     let frame: UIView
@@ -74,7 +74,8 @@ final class MapHolder: NSObject, MLNMapViewDelegate {
         guard let style = asset("style-\(name)").map({ String(decoding: $0, as: UTF8.self) }),
               let overlays = asset("overlays").flatMap({ try? JSONDecoder().decode([String: [String: String]].self, from: $0) }),
               let colors = overlays[name.hasPrefix("dark") ? "dark" : "light"] else {
-            return tell { $0.unavailable() }
+            tell { $0.unavailable() }
+            return
         }
         self.colors = colors
         MLNNetworkConfiguration.sharedManager.sessionConfiguration = MapRequests.configuration
@@ -262,7 +263,7 @@ final class MapHolder: NSObject, MLNMapViewDelegate {
 
     func mapView(_ mapView: MLNMapView, regionDidChangeAnimated animated: Bool) { report() }
 
-    func mapViewDidFailLoadingMap(_ mapView: MLNMapView, withError error: Error) { tell { $0.unavailable() } }
+    nonisolated func mapViewDidFailLoadingMap(_ mapView: MLNMapView, withError error: Error) { tell { $0.unavailable() } }
 
     // Called on the SDK's own threads.
     nonisolated func mapView(_ mapView: MLNMapView, tileDidTriggerAction operation: MLNTileOperation, x: Int, y: Int, z: Int,
