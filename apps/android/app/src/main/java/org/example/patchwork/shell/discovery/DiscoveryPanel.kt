@@ -1,15 +1,11 @@
 package org.example.patchwork.shell.discovery
 
 import android.app.Application
-import android.app.LocaleManager
-import android.content.res.Resources
-import android.os.Build
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -17,14 +13,14 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.io.File
-import java.text.DateFormat
-import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.example.patchwork.shell.BuildConfig
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.ui.ChoiceMenu
+import org.example.patchwork.shell.ui.displayTime
 import org.json.JSONObject
 
 data class DiscoveryState(val query: DiscoveryQuery = DiscoveryQuery(), val result: DiscoveryResult? = null,
@@ -192,19 +188,6 @@ private fun KindMenu(kind: DiscoveryKind, busy: Boolean, select: (DiscoveryKind)
 }
 
 @Composable
-private fun <T> ChoiceMenu(selected: T, choices: List<T>, label: @Composable (T) -> String,
-    enabled: Boolean, tag: String, select: (T) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        OutlinedButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.testTag(tag)) { Text(label(selected)) }
-        DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
-            choices.forEach { choice -> DropdownMenuItem(text = { Text(label(choice)) },
-                onClick = { expanded = false; select(choice) }, modifier = Modifier.testTag("$tag.$choice")) }
-        }
-    }
-}
-
-@Composable
 private fun Provenance(card: PublicCard) {
     Text(stringResource(when (card.origin) {
         "synthetic" -> R.string.discovery_demo
@@ -242,14 +225,4 @@ private fun PublicCardDetail(card: PublicCard, resource: (String) -> Unit, enabl
     card.resourceUris.forEachIndexed { index, uri ->
         TextButton(onClick = { resource(uri) }, enabled = enabled) { Text(stringResource(R.string.discovery_linked_resource, index + 1)) }
     }
-}
-
-@Composable
-private fun displayTime(value: String): String {
-    val context = LocalContext.current
-    val locale = if (Build.VERSION.SDK_INT >= 33) context.getSystemService(LocaleManager::class.java).systemLocales[0]
-        else Resources.getSystem().configuration.locales[0]
-    return runCatching {
-        DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale).format(Date.from(java.time.Instant.parse(value)))
-    }.getOrNull() ?: stringResource(R.string.discovery_time_unknown)
 }

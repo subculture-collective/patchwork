@@ -48,9 +48,12 @@ class NativeAuth(
 ) {
     private class Pending(val verifier: String, val state: String, val expiresAt: Instant)
     private var pending: Pending? = null
-    private var session: NativeSession? = null
+    @Volatile private var session: NativeSession? = null
     var state = AuthState()
         private set
+
+    /** The credential for a member request, from any thread. Never keep or log it. */
+    fun token(): String? = session?.takeIf { now().isBefore(it.expiresAt) }?.token
 
     private fun random(): String = Base64.getUrlEncoder().withoutPadding()
         .encodeToString(ByteArray(32).also { SecureRandom().nextBytes(it) })

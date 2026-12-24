@@ -2,7 +2,9 @@
 
 Implements [#256](https://github.com/subculture-collective/patchwork/issues/256).
 The maintained catalogs are `apps/android/app/src/main/res/values/strings.xml`
-and `values-es/strings.xml`. They are bundled in the APK and need no network.
+and `values-es/strings.xml`, plus one `strings_<feature>.xml` in both folders for
+each later feature. The checker reads them as one catalog and refuses a key that
+appears twice. They are bundled in the APK and need no network.
 The current shell requests no runtime permissions; add localized rationale
 and accessibility text with each future permission-dependent feature.
 

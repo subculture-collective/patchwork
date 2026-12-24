@@ -1,0 +1,7 @@
+<resources>
+    <!-- Failures that any signed-in screen can show. -->
+    <string name="member_offline">Could not reach Patchwork. Check your connection and try again.</string>
+    <string name="member_maintenance">Patchwork is down for maintenance. Try again later.</string>
+    <string name="member_consent_required">Review the current policies in the Account tab before you continue.</string>
+    <string name="member_failed">Patchwork could not finish that. What you entered may still be fine. Try again.</string>
+</resources>

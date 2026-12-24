@@ -15,13 +15,15 @@ FORMAT = re.compile(r"%(?:([1-9][0-9]*)\$)?([sd])")
 PLURALS = {"zero", "one", "two", "few", "many", "other"}
 
 
-def catalog(path):
+def catalog(directory):
+    """Read strings.xml and each feature's strings_<feature>.xml as one catalog."""
     entries = {}
-    for element in ET.parse(path).getroot():
-        name = element.attrib["name"]
-        if name in entries or element.tag not in {"string", "plurals"}:
-            raise ValueError(f"Duplicate or unsupported resource: {path}/{name}")
-        entries[name] = element
+    for path in sorted(directory.glob("strings*.xml")):
+        for element in ET.parse(path).getroot():
+            name = element.attrib["name"]
+            if name in entries or element.tag not in {"string", "plurals"}:
+                raise ValueError(f"Duplicate or unsupported resource: {path}/{name}")
+            entries[name] = element
     return entries
 
 
@@ -60,7 +62,7 @@ def fingerprint(element):
 
 
 def inspect(app=APP):
-    base = catalog(app / "res/values/strings.xml")
+    base = catalog(app / "res/values")
     required = {key: value for key, value in base.items() if value.get("translatable") != "false"}
     locales = [item.attrib[ANDROID + "name"] for item in ET.parse(app / "res/xml/locales_config.xml").getroot()]
     if not locales or locales[0] != "en" or len(set(locales)) != len(locales):
@@ -71,7 +73,7 @@ def inspect(app=APP):
             raise ValueError(f"Invalid locale: {locale}")
         qualifier = "values" if locale == "en" else (
             "values-" + locale if "-" not in locale else "values-b+" + locale.replace("-", "+"))
-        target = catalog(app / f"res/{qualifier}/strings.xml")
+        target = catalog(app / f"res/{qualifier}")
         if locale != "en" and target.keys() != required.keys():
             raise ValueError(f"Missing, stale or non-translatable keys: {locale}")
         records[locale] = {}
@@ -110,7 +112,7 @@ def main():
     if args.record_reviewed:
         previous = json.loads(REVIEW.read_text()) if REVIEW.exists() else {}
         previous["resources"] = inspect()
-        REVIEW.write_text(json.dumps(previous, indent=2, ensure_ascii=False) + "\n")
+        REVIEW.write_text(json.dumps(previous, indent=2, ensure_ascii=False, sort_keys=True) + "\n")
     else:
         validate()
     print("Android native localization resources checked")
