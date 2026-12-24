@@ -1,50 +1,81 @@
 import SwiftUI
 
-/// The form for one listing's public facts.
+/// The form for one listing's public facts and services.
 struct ListingEditorView: View {
     let model: ListingEditorModel
     let close: () -> Void
     /// What would drop the person's text, and so is asked about first.
     @State private var asking: Discard?
+    @State private var path: [ServiceRoute] = []
+    @FocusState private var organization: Bool
     @Environment(\.locale) private var locale
 
     private enum Discard { case close, reload }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                if let failure = model.loadFailure {
-                    Section {
-                        Text(LocalizedStringKey(failure)).accessibilityIdentifier("listingEditor.error")
-                        Button("listingEditor.retry") { Task { await model.load() } }
-                            .disabled(model.busy)
-                            .accessibilityIdentifier("listingEditor.retry")
-                    }
-                }
-                if model.original != nil {
-                    Section {
-                        ForEach(ListingField.allCases) { field($0) }
-                    }
-                    .disabled(model.busy)
-                    Section { Text("listingEditor.address").font(.footnote) }
-                    if model.conflict { conflict }
-                } else if model.loadFailure == nil {
-                    ProgressView { Text("listingEditor.loading") }
-                }
-                // Next to the button, where the person is looking when a save is answered.
-                Section {
-                    if let notice = model.notice {
-                        Text(LocalizedStringKey(notice)).accessibilityIdentifier("listingEditor.notice")
+        NavigationStack(path: $path) {
+            ScrollViewReader { scroll in
+                Form {
+                    if let failure = model.loadFailure {
+                        Section {
+                            Text(LocalizedStringKey(failure)).accessibilityIdentifier("listingEditor.error")
+                            Button("listingEditor.retry") { Task { await model.load() } }
+                                .disabled(model.busy)
+                                .accessibilityIdentifier("listingEditor.retry")
+                        }
                     }
                     if model.original != nil {
-                        let title: LocalizedStringKey = model.busy ? "listingEditor.saving" : "listingEditor.save"
-                        Button(title) { save() }
-                            .disabled(!model.canSave)
-                            .accessibilityIdentifier("listingEditor.save")
+                        Section {
+                            ForEach(ListingField.allCases) { field($0) }
+                        }
+                        .disabled(model.busy)
+                        Section { Text("listingEditor.address").font(.footnote) }
+                        ServiceSections(model: model, open: { path.append($0) }, organizationFocus: $organization)
+                        if model.conflict { conflict }
+                    } else if model.loadFailure == nil {
+                        ProgressView { Text("listingEditor.loading") }
+                    }
+                    // Next to the button, where the person is looking when a save is answered.
+                    Section {
+                        if let notice = model.notice {
+                            Text(LocalizedStringKey(notice)).accessibilityIdentifier("listingEditor.notice")
+                        }
+                        if !model.problems.isEmpty {
+                            Text("serviceEditor.problems").font(.headline)
+                            ForEach(model.problems) { problem in
+                                Button(words.describe(problem, in: model.services)) {
+                                    if let service = problem.service {
+                                        path.append(.service(service, field: problem.field))
+                                    } else {
+                                        scroll.scrollTo("organization", anchor: .center)
+                                        organization = true
+                                    }
+                                }
+                                .foregroundStyle(.red)
+                                .accessibilityIdentifier("serviceEditor.problem.\(problem.field)")
+                            }
+                        }
+                        if model.original != nil {
+                            let title: LocalizedStringKey = model.busy ? "listingEditor.saving" : "listingEditor.save"
+                            Button(title) { save() }
+                                .disabled(!model.canSave)
+                                .accessibilityIdentifier("listingEditor.save")
+                        }
                     }
                 }
+                .scrollDismissesKeyboard(.immediately)
             }
-            .scrollDismissesKeyboard(.immediately)
+            .navigationDestination(for: ServiceRoute.self) { route in
+                switch route {
+                case .service(let id, let field):
+                    ServiceFormView(model: model, id: id, field: field) {
+                        path = []
+                        model.editServices { $0.services.removeAll { $0.id == id } }
+                    }
+                case .preview:
+                    ServicePreviewView(model: model)
+                }
+            }
             .navigationTitle(Text("listingEditor.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -88,6 +119,8 @@ struct ListingEditorView: View {
                 .post()
         }
     }
+
+    private var words: ServiceFormWords { ServiceFormWords(locale: locale) }
 
     private func field(_ field: ListingField) -> some View {
         let value = model.draft[field] ?? ""
@@ -138,7 +171,10 @@ struct ListingEditorView: View {
         Section {
             Text("listingEditor.conflict").font(.headline).accessibilityIdentifier("listingEditor.conflict")
             if let published = model.published {
-                if published.details == model.original?.details { Text("listingEditor.conflictOther") }
+                if published.details == model.original?.details,
+                   published.services.profile == model.original?.services.profile {
+                    Text("listingEditor.conflictOther")
+                }
                 ForEach(ListingField.allCases.filter { model.draft[$0] != published.details[$0] }) { field in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(label(field)).font(.subheadline.bold())
@@ -148,8 +184,10 @@ struct ListingEditorView: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("listingEditor.differs.\(field.rawValue)")
                 }
+                serviceConflict(published.services)
                 Text("listingEditor.keepHelp").font(.footnote)
                 Button("listingEditor.keep") { model.keepChanges() }
+                    .disabled(!model.canKeep)
                     .accessibilityIdentifier("listingEditor.keep")
                 Button("listingEditor.reload", role: .destructive) {
                     if model.reloadLosesText { asking = .reload } else { model.takePublished() }
@@ -161,6 +199,48 @@ struct ListingEditorView: View {
             }
         }
         .disabled(model.busy)
+    }
+
+    /// How the published services changed, and the choice for each service that both sides changed.
+    @ViewBuilder private func serviceConflict(_ published: PublishedServices) -> some View {
+        if !model.servicesChanged {
+            if published.profile != model.original?.services.profile { Text("serviceEditor.conflictTheirs") }
+        } else if let theirs = published.draft {
+            Text("serviceEditor.conflictServices").font(.footnote)
+            if theirs.organization != model.services?.organization {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("serviceEditor.organization").font(.subheadline.bold())
+                    Text("listingEditor.publishedNow \(shown(theirs.organization))")
+                    Text("listingEditor.onForm \(shown(model.services?.organization))")
+                }
+                .accessibilityElement(children: .combine)
+            }
+            ForEach(model.clashes) { clash in
+                let name = (clash.mine ?? clash.theirs).map(words.name) ?? ""
+                Text("listingEditor.publishedNow \(Text(verbatim: words.summary(clash.theirs)))")
+                Text("listingEditor.onForm \(Text(verbatim: words.summary(clash.mine)))")
+                choice("serviceEditor.usePublished \(name)", clash.id, keepMine: false)
+                choice("serviceEditor.keepMine \(name)", clash.id, keepMine: true)
+            }
+            if !model.clashes.isEmpty { Text("serviceEditor.clashHelp").font(.footnote) }
+        } else {
+            Text("serviceEditor.conflictUnreadable")
+        }
+    }
+
+    private func choice(_ title: LocalizedStringKey, _ id: String, keepMine: Bool) -> some View {
+        let chosen = model.choices[id] == keepMine
+        return Button {
+            model.choose(id, keepMine: keepMine)
+        } label: {
+            HStack {
+                Text(title)
+                Spacer()
+                if chosen { Image(systemName: "checkmark").accessibilityHidden(true) }
+            }
+        }
+        .accessibilityAddTraits(chosen ? .isSelected : [])
+        .accessibilityIdentifier("serviceEditor.\(keepMine ? "keepMine" : "usePublished").\(id)")
     }
 
     private func shown(_ value: String?) -> Text {

@@ -10,6 +10,10 @@ final class ListingEditorModel: Identifiable {
     /// What the form was filled from. Nil until the listing has been read.
     private(set) var original: ListingVersion?
     private(set) var draft: ListingDetails = [:]
+    /// The service details on the form. Nil when this app cannot edit them.
+    private(set) var services: ServicesDraft?
+    /// For each service that both sides changed, whether to keep the one on the form.
+    private(set) var choices: [String: Bool] = [:]
     /// The listing changed after it was read.
     private(set) var conflict = false
     /// What it says now, once that has been read after a conflict.
@@ -23,21 +27,61 @@ final class ListingEditorModel: Identifiable {
     /// The change the server has not accepted, and its key. Sending the same again repeats the key.
     @ObservationIgnored private var attempt: (edit: ListingEdit, key: String)?
     private let api: ListingEditorAPI
+    private let decimalSeparator: String
 
-    init(member: Member, uri: String) {
+    init(member: Member, uri: String, decimalSeparator: String = Locale.current.decimalSeparator ?? ".") {
         self.member = member
         self.uri = uri
+        self.decimalSeparator = decimalSeparator
         api = ListingEditorAPI(api: member.api)
     }
 
-    var dirty: Bool { original.map { $0.details != draft } ?? false }
+    var dirty: Bool { original.map { $0.details != draft } ?? false || servicesChanged }
+
+    var servicesChanged: Bool { original.map { $0.services.draft != services } ?? false }
+
+    /// What the server would refuse in the service details.
+    var problems: [ServiceProblem] {
+        guard servicesChanged, let services, let original else { return [] }
+        return services.problems(over: original.services.draft, decimalSeparator: decimalSeparator)
+    }
 
     var canSave: Bool {
         !busy && !conflict && dirty && ListingField.allCases.allSatisfy { $0.problem(draft[$0] ?? "") == nil }
+            && problems.isEmpty
     }
 
     /// Whether taking the published version would drop something typed.
-    var reloadLosesText: Bool { published.map { $0.details != draft } ?? false }
+    var reloadLosesText: Bool {
+        published.map { $0.details != draft || (servicesChanged && $0.services.draft != services) } ?? false
+    }
+
+    /// The services that both sides changed, once the published version has been read.
+    var clashes: [ServiceClash] { rebased?.clashes ?? [] }
+
+    /// Whether the edits can be carried over to the published version.
+    var canKeep: Bool {
+        guard published != nil else { return false }
+        guard servicesChanged else { return true }
+        return rebased.map { $0.clashes.allSatisfy { choices[$0.id] != nil } } ?? false
+    }
+
+    private var rebased: (draft: ServicesDraft, clashes: [ServiceClash])? {
+        guard servicesChanged, let services, let original, let published else { return nil }
+        return ServicesDraft.rebase(base: original.services.profile, mine: services,
+                                    theirs: published.services.profile, keepMine: choices)
+    }
+
+    /// The service details as the public page will show them once saved.
+    func preview(now: Date) -> ServiceProfile? {
+        guard let original else { return nil }
+        var own = original.services.profile
+        if servicesChanged, let edit = edit(original) {
+            own = ServicesDraft.confirmed(edit.serviceProfile ?? .null, over: own,
+                                          reconfirm: Set(edit.reconfirmServiceIds ?? []), now: now)
+        }
+        return ServiceProfile.read(own: own, reviewed: original.services.reviewed)
+    }
 
     func load() async {
         guard original == nil, !busy else { return }
@@ -52,12 +96,50 @@ final class ListingEditorModel: Identifiable {
         notice = nil
     }
 
+    func editServices(_ change: (inout ServicesDraft) -> Void) {
+        guard !busy, var next = services else { return }
+        change(&next)
+        guard next != services else { return }
+        services = next
+        notice = nil
+    }
+
+    /// Changes one service on the form, if it is still there.
+    func editService(_ id: String, _ change: (inout ServiceDraft) -> Void) {
+        editServices { draft in
+            if let index = draft.services.firstIndex(where: { $0.id == id }) { change(&draft.services[index]) }
+        }
+    }
+
+    func choose(_ id: String, keepMine: Bool) {
+        guard !busy else { return }
+        choices[id] = keepMine
+    }
+
+    /// What a save of the form sends. Service details go along only when they were changed.
+    private func edit(_ original: ListingVersion) -> ListingEdit? {
+        var edit = ListingEdit(uri: uri, updatedAt: original.updatedAt, details: draft)
+        guard servicesChanged, let services else { return edit }
+        let urls = [original.details[.website], original.services.sourceURL, draft[.website]]
+        // Stamped with the listing's own time, so that sending the same again sends the same bytes.
+        let source = ServiceSource(
+            url: urls.compactMap { $0.map(ListingField.trimmed) }
+                .first { ListingField.website.problem($0) == nil } ?? "",
+            name: String(ListingField.trimmed(original.details[.name] ?? "").prefix(ServiceLimit.name)),
+            stamp: PublicTime.date(original.updatedAt) ?? Date(timeIntervalSince1970: 0))
+        edit.serviceProfile = services.json(over: original.services.profile, source: source,
+                                            decimalSeparator: decimalSeparator)
+        edit.serviceProfileRevision = original.services.revision
+        edit.reconfirmServiceIds = services.services
+            .filter { $0.reconfirm && !$0.isNew && !$0.partlyUnread }.map(\.id)
+        return edit
+    }
+
     func save() async {
-        guard canSave, let original else { return }
+        guard canSave, let original, let edit = edit(original) else { return }
         busy = true
         defer { busy = false }
         notice = nil
-        let edit = ListingEdit(uri: uri, updatedAt: original.updatedAt, details: draft)
         if attempt?.edit != edit { attempt = (edit, UUID().uuidString) }
         do {
             try await api.save(edit, key: attempt?.key ?? "")
@@ -72,9 +154,13 @@ final class ListingEditorModel: Identifiable {
         // The form is filled again from the server, so it shows what is published.
         self.original = nil
         draft = [:]
+        services = nil
         notice = "listingEditor.updated"
         await read()
-        if let now = self.original, now.details != edit.details { notice = "listingEditor.updatedDiffers" }
+        if let now = self.original, now.details != edit.details
+            || (edit.serviceProfile != nil && now.services.profile?.said != edit.serviceProfile?.said) {
+            notice = "listingEditor.updatedDiffers"
+        }
     }
 
     /// Reads what is published now, when that failed after a conflict.
@@ -86,10 +172,11 @@ final class ListingEditorModel: Identifiable {
         await readPublished()
     }
 
-    /// Carries what was edited over to the published version, to be checked and saved again. A field left
-    /// alone takes the published text, so saving does not undo someone else's change.
+    /// Carries what was edited over to the published version, to be checked and saved again. A field or service
+    /// left alone takes the published one, so saving does not undo someone else's change.
     func keepChanges() {
-        guard !busy, let was = original, let now = published else { return }
+        guard !busy, canKeep, let was = original, let now = published else { return }
+        services = servicesChanged ? rebased?.draft : now.services.draft
         for field in ListingField.allCases where draft[field] == was.details[field] {
             draft[field] = now.details[field]
         }
@@ -102,12 +189,14 @@ final class ListingEditorModel: Identifiable {
         guard !busy, let now = published else { return }
         original = now
         draft = now.details
+        services = now.services.draft
         closeConflict()
     }
 
     private func closeConflict() {
         conflict = false
         published = nil
+        choices = [:]
         notice = nil
     }
 
@@ -132,6 +221,7 @@ final class ListingEditorModel: Identifiable {
             let version = try await api.read(uri)
             original = version
             draft = version.details
+            services = version.services.draft
             loadFailure = nil
         } catch is CancellationError {
             // The editor closed.
@@ -157,6 +247,7 @@ final class ListingEditorModel: Identifiable {
         case "ORGANIZATION_MANAGER_REQUIRED": "listingEditor.managerRequired"
         case "ORGANIZATION_VERIFICATION_REQUIRED": "listingEditor.verificationRequired"
         case "PUBLIC_LISTING_NOT_FOUND": "listingEditor.gone"
+        case "INVALID_RECONFIRMATION": "serviceEditor.reloadServices"
         // The server answers input it refuses with this, without naming a field.
         case "INTERNAL_ERROR": "listingEditor.rejected"
         default: OffersModel.failure(code)
