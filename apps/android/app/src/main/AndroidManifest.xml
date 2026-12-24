@@ -3,8 +3,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- WebRTC watches for network changes and stops the whole app without this. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Approximate only, asked for when the person presses "Use my location". -->
+    <!-- Search asks for this one only, when the person presses "Use my location". -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- Only location/ asks for this, when the person presses "Send my exact location" on a confirmed connection.
+         Never add the background permission. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <application android:label="@string/app_title" android:theme="@style/Theme.Patchwork"
         android:allowBackup="false" android:supportsRtl="true" android:localeConfig="@xml/locales_config"

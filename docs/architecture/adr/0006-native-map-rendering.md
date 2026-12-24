@@ -73,8 +73,10 @@ licences screen too.
 Neither SDK's source contains telemetry. The iOS package declares no tracking
 and no collected data. On iOS, always create the map with a style: without one
 it asks `demotiles.maplibre.org` for a default. The Android package adds
-`ACCESS_FINE_LOCATION` and `ACCESS_WIFI_STATE` to the app. Remove both with
-`tools:node="remove"`; the map works without them.
+`ACCESS_FINE_LOCATION` and `ACCESS_WIFI_STATE` to the app; the map works without
+them. Remove `ACCESS_WIFI_STATE` with `tools:node="remove"`. Keep
+`ACCESS_FINE_LOCATION`: since #289 the app declares it itself for exact-location
+sharing, and the map must not ask for it.
 
 ## Converting the web style
 

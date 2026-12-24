@@ -1,5 +1,6 @@
 package org.example.patchwork.shell.location
 
+import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.example.patchwork.shell.member.MemberFailure
@@ -33,6 +34,7 @@ class LocationApiTest {
         assertEquals("A".repeat(43), session.ownProof)
         assertEquals("B".repeat(43), session.peerProof)
         assertEquals(SESSION_MILLIS, session.lifeMillis)
+        assertEquals("2026-12-24T12:00:00Z", Instant.ofEpochMilli(session.serverMillis).toString())
         val relay = session.relay!!.servers.single()
         assertEquals(2, relay.urls.size)
         assertEquals("1798113960:5f1d0c7a9be24836", relay.username)
