@@ -132,6 +132,29 @@ production handoff and onboarding services. The Android HTTP/auth tests read
 these same files in a deterministic caller journey. They do not qualify real
 provider login or device callback delivery.
 
+## Account creation (#306)
+
+`POST /auth/signup` needs no session. Send no `Origin`, cookie, `Authorization`,
+`Referer` or `Sec-` header, or the answer is 403 `CSRF_ORIGIN_INVALID`. Turn
+off redirects and automatic retries.
+
+| Fixture | Use |
+| --- | --- |
+| `signup-request-code` | Request with an invite code. No other fields are allowed. |
+| `signup-request-invitation` | Request with the 43-character token from a `/signup?invite=` link instead |
+| `signup-created` | 201 response |
+| `signup-errors` | Every error code with its status |
+
+`accountMayExist` marks the answers that can arrive after the account was
+created. Treat them, any other 5xx and a missing answer as unknown: do not
+resend, and offer sign-in with the same handle. If the first attempt did create
+the account, trying again with the same code gets `INVALID_INVITE_CODE` or
+`HANDLE_ALREADY_EXISTS`.
+
+`signup-wire-contracts.test.ts` runs the real route against these fixtures with
+a fake account server. Three codes that need a database come from the services
+behind the route.
+
 ## Member capabilities (#385)
 
 All reads and writes below require a session. Native callers send a bearer
@@ -230,26 +253,3 @@ App rules:
 `notification-installations.test.ts` runs the real handler against these
 fixtures. `native-installations.postgres.test.ts` covers rotation, account
 switching, sign-out and deactivation on PostgreSQL. Neither contacts APNs or FCM.
-
-## Account creation (#306)
-
-`POST /auth/signup` needs no session. Send no `Origin`, cookie, `Authorization`,
-`Referer` or `Sec-` header, or the answer is 403 `CSRF_ORIGIN_INVALID`. Turn
-off redirects and automatic retries.
-
-| Fixture | Use |
-| --- | --- |
-| `signup-request-code` | Request with an invite code. No other fields are allowed. |
-| `signup-request-invitation` | Request with the 43-character token from a `/signup?invite=` link instead |
-| `signup-created` | 201 response |
-| `signup-errors` | Every error code with its status |
-
-`accountMayExist` marks the answers that can arrive after the account was
-created. Treat them, any other 5xx and a missing answer as unknown: do not
-resend, and offer sign-in with the same handle. If the first attempt did create
-the account, trying again with the same code gets `INVALID_INVITE_CODE` or
-`HANDLE_ALREADY_EXISTS`.
-
-`signup-wire-contracts.test.ts` runs the real route against these fixtures with
-a fake account server. Three codes that need a database come from the services
-behind the route.
