@@ -19,9 +19,7 @@ final class SavedJourneyTests: XCTestCase {
         defer { server.stop() }
 
         let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
-        // An earlier test that failed can leave a session in the Keychain.
-        app.openAccount()
-        if !app.element("auth.start").waitForExistence(timeout: 10) { app.tap("auth.logout", toSee: "auth.start") }
+        app.openAccountSignedOut()
         app.tabBars.buttons["Browse"].tap()
         app.reach("discovery.kind").tap()
         app.buttons["Public resources"].tap()
