@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.Density
@@ -159,7 +160,10 @@ class ListingEditorJourneyTest {
         openEditor()
         // Changed without the keyboard, which would take the first press of the back button.
         compose.runOnIdle { model.edit(ListingField.HOURS, newHours) }
-        compose.waitForIdle()
+        // The key goes to the window with focus, which a new dialog gets a little after it is drawn.
+        compose.waitUntil(10_000) {
+            (node("listingEditor.save").fetchSemanticsNode().root as ViewRootForTest).view.hasWindowFocus()
+        }
         instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
         await("listingEditor.confirm")
         node("listingEditor.confirm.keep").performClick()
