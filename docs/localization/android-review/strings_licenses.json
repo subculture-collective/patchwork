@@ -1,0 +1,40 @@
+{
+  "resources": {
+    "en": {
+      "licenses_intro": {
+        "source": "0aa66b42c943bcc202084c4cab60d2c597b3b0caa71fe9406b57e420499f96c0",
+        "translation": "0aa66b42c943bcc202084c4cab60d2c597b3b0caa71fe9406b57e420499f96c0"
+      },
+      "licenses_loading": {
+        "source": "84ddd36a95fddcdcef7b298ce63cb97ebe9fd2d6184357318a164f97ef40bfc9",
+        "translation": "84ddd36a95fddcdcef7b298ce63cb97ebe9fd2d6184357318a164f97ef40bfc9"
+      },
+      "licenses_map_data": {
+        "source": "d876c849e823d0246627236765a4467414265bedb67b6604fe0dee79bcaad932",
+        "translation": "d876c849e823d0246627236765a4467414265bedb67b6604fe0dee79bcaad932"
+      },
+      "licenses_title": {
+        "source": "57f3adec5848f2fed1958bf1072be6c62649f758894fbed00ea04a953114e8c7",
+        "translation": "57f3adec5848f2fed1958bf1072be6c62649f758894fbed00ea04a953114e8c7"
+      }
+    },
+    "es": {
+      "licenses_intro": {
+        "source": "0aa66b42c943bcc202084c4cab60d2c597b3b0caa71fe9406b57e420499f96c0",
+        "translation": "f4bf6412b62a8892cf5eac20063ce6e2701c35c55b9fcded747dd0732142b826"
+      },
+      "licenses_loading": {
+        "source": "84ddd36a95fddcdcef7b298ce63cb97ebe9fd2d6184357318a164f97ef40bfc9",
+        "translation": "4f9a3076b1c55fdf8eaa8a9e3ed583885ec8cb4b60b1c570053b99beace63f53"
+      },
+      "licenses_map_data": {
+        "source": "d876c849e823d0246627236765a4467414265bedb67b6604fe0dee79bcaad932",
+        "translation": "df99530c5d58443f8440bdf344f0a2ed759dfd5506b2c35309da7fa8b3690ee5"
+      },
+      "licenses_title": {
+        "source": "57f3adec5848f2fed1958bf1072be6c62649f758894fbed00ea04a953114e8c7",
+        "translation": "69c4e05aa0acf04cc2fb7cf49e76886f54433741e3e46cda86debb727b86771c"
+      }
+    }
+  }
+}

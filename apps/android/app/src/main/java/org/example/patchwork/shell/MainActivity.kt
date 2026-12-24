@@ -36,6 +36,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import java.util.Locale
 import org.xmlpull.v1.XmlPullParser
+import org.example.patchwork.shell.about.Licenses
 import org.example.patchwork.shell.discovery.NativeDiscoveryPanel
 import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthViewModel
@@ -179,6 +180,7 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
                 TextButton(onClick = { about = false }, modifier = Modifier.testTag("about.back")) {
                     Text(stringResource(R.string.shell_back))
                 }
+                Licenses()
             } else {
                 CompositionLocalProvider(LocalMemberLinks provides links) { when (tab) {
                     Tab.BROWSE -> {
