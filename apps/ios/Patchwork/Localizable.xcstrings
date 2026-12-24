@@ -758,6 +758,1086 @@
         }
       }
     },
+    "corrections.category" : {
+      "comment" : "Picker: what kind of mistake.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What needs correcting?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué necesita corrección?"
+          }
+        }
+      }
+    },
+    "corrections.categoryAccess" : {
+      "comment" : "A kind of mistake.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access or requirements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceso o requisitos"
+          }
+        }
+      }
+    },
+    "corrections.categoryClosure" : {
+      "comment" : "A kind of mistake.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closure"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cierre"
+          }
+        }
+      }
+    },
+    "corrections.categoryContact" : {
+      "comment" : "A kind of mistake.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact information"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datos de contacto"
+          }
+        }
+      }
+    },
+    "corrections.categoryHours" : {
+      "comment" : "A kind of mistake.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horarios"
+          }
+        }
+      }
+    },
+    "corrections.categoryOther" : {
+      "comment" : "A kind of mistake.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other information"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra información"
+          }
+        }
+      }
+    },
+    "corrections.changed" : {
+      "comment" : "The report had moved on before the answer arrived.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This correction had already changed. This is how it stands now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta corrección ya había cambiado. Así está ahora."
+          }
+        }
+      }
+    },
+    "corrections.check" : {
+      "comment" : "Button that checks a receipt.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check correction status"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consultar estado de la corrección"
+          }
+        }
+      }
+    },
+    "corrections.checkTitle" : {
+      "comment" : "Heading and link: check a report with its receipt.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check a listing report"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consultar un informe sobre un recurso"
+          }
+        }
+      }
+    },
+    "corrections.checking" : {
+      "comment" : "The button while a receipt is checked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consultando…"
+          }
+        }
+      }
+    },
+    "corrections.clear" : {
+      "comment" : "Removes the typed receipt and what it showed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear receipt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar comprobante"
+          }
+        }
+      }
+    },
+    "corrections.conflict" : {
+      "comment" : "An earlier version of the report had arrived.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An earlier version of this correction had already arrived, so your later changes were not sent. Check it with the receipt below."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una versión anterior de esta corrección ya había llegado, así que tus cambios posteriores no se enviaron. Consúltala con el comprobante de abajo."
+          }
+        }
+      }
+    },
+    "corrections.copied" : {
+      "comment" : "The copy button after the receipt was copied.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiado"
+          }
+        }
+      }
+    },
+    "corrections.copy" : {
+      "comment" : "Button that copies the receipt.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy receipt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar comprobante"
+          }
+        }
+      }
+    },
+    "corrections.empty" : {
+      "comment" : "The member has no reports.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No corrections to show."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay correcciones para mostrar."
+          }
+        }
+      }
+    },
+    "corrections.explanation" : {
+      "comment" : "Text field of the report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explain the correction"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explica la corrección"
+          }
+        }
+      }
+    },
+    "corrections.explanationLimit %lld %lld" : {
+      "comment" : "Under a text field. The values are the shortest and longest length.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write %1$lld to %2$lld characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe entre %1$lld y %2$lld caracteres."
+          }
+        }
+      }
+    },
+    "corrections.fieldAccess" : {
+      "comment" : "A listing field that a provider changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Published access requirements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requisitos de acceso publicados"
+          }
+        }
+      }
+    },
+    "corrections.fieldHours" : {
+      "comment" : "A listing field that a provider changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Published hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horarios publicados"
+          }
+        }
+      }
+    },
+    "corrections.fieldLine %@ %@" : {
+      "comment" : "A changed field. The values are its name and its new text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "corrections.fieldName" : {
+      "comment" : "A listing field that a provider changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre"
+          }
+        }
+      }
+    },
+    "corrections.fieldPhone" : {
+      "comment" : "A listing field that a provider changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teléfono"
+          }
+        }
+      }
+    },
+    "corrections.fieldUrl" : {
+      "comment" : "A listing field that a provider changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Website"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitio web"
+          }
+        }
+      }
+    },
+    "corrections.followup" : {
+      "comment" : "Text field for the answer to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Additional information requested by the reviewer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Información adicional solicitada por quien revisa"
+          }
+        }
+      }
+    },
+    "corrections.followupSend" : {
+      "comment" : "Button that sends the answer to a reviewer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send additional information"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar información adicional"
+          }
+        }
+      }
+    },
+    "corrections.followupSent" : {
+      "comment" : "The answer arrived.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your additional information was sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu información adicional se envió."
+          }
+        }
+      }
+    },
+    "corrections.followupUnanswered" : {
+      "comment" : "Sending the answer got no answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No answer arrived. Check the status again to see whether your information was received."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No llegó respuesta. Vuelve a consultar el estado para ver si se recibió tu información."
+          }
+        }
+      }
+    },
+    "corrections.forget" : {
+      "comment" : "Removes a sent report and shows an empty form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the receipt and write another correction"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar el comprobante y escribir otra corrección"
+          }
+        }
+      }
+    },
+    "corrections.hidden" : {
+      "comment" : "VoiceOver value of the button that opens the report form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oculto"
+          }
+        }
+      }
+    },
+    "corrections.invalid" : {
+      "comment" : "The server refused the fields.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the correction fields and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa los campos de la corrección e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "corrections.listingUnavailable" : {
+      "comment" : "The listing is gone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This public listing is unavailable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recurso público no está disponible."
+          }
+        }
+      }
+    },
+    "corrections.loading" : {
+      "comment" : "While the reports are read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading corrections…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando correcciones…"
+          }
+        }
+      }
+    },
+    "corrections.mine" : {
+      "comment" : "Screen and link: a member's own reports.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My listing corrections"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis correcciones de recursos"
+          }
+        }
+      }
+    },
+    "corrections.next" : {
+      "comment" : "The page of reports after this one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next corrections"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correcciones siguientes"
+          }
+        }
+      }
+    },
+    "corrections.previous" : {
+      "comment" : "The page of reports before this one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous corrections"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correcciones anteriores"
+          }
+        }
+      }
+    },
+    "corrections.privacy" : {
+      "comment" : "Above the report form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrections are reviewed before a listing changes. Do not include personal addresses, medical details, or other private information. You may submit without signing in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las correcciones se revisan antes de cambiar el recurso. No incluyas direcciones personales, datos médicos ni otra información privada. Puedes enviar sin iniciar sesión."
+          }
+        }
+      }
+    },
+    "corrections.rateLimited" : {
+      "comment" : "Too many requests.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many tries. Wait a minute, then try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados intentos. Espera un minuto y vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "corrections.receipt" : {
+      "comment" : "Secure field for the receipt code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private correction receipt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobante privado de corrección"
+          }
+        }
+      }
+    },
+    "corrections.receiptHelp" : {
+      "comment" : "Above the private receipt code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your private receipt — keep a copy; anyone with it can view and respond to this correction."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu comprobante privado: guarda una copia; cualquiera que lo tenga puede ver y responder a esta corrección."
+          }
+        }
+      }
+    },
+    "corrections.receiptInvalid" : {
+      "comment" : "What was typed cannot be a receipt.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A receipt has 64 characters: the digits 0 to 9 and the letters a to f."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un comprobante tiene 64 caracteres: las cifras del 0 al 9 y las letras de la a a la f."
+          }
+        }
+      }
+    },
+    "corrections.receiptNotSaved" : {
+      "comment" : "Under the private receipt code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app does not save the receipt. It is gone when the app closes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta aplicación no guarda el comprobante. Se pierde cuando la aplicación se cierra."
+          }
+        }
+      }
+    },
+    "corrections.receiptUnavailable" : {
+      "comment" : "No report has this receipt.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This receipt is unavailable or expired."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este comprobante no está disponible o ha caducado."
+          }
+        }
+      }
+    },
+    "corrections.refresh" : {
+      "comment" : "Reads the reports again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh corrections"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar correcciones"
+          }
+        }
+      }
+    },
+    "corrections.removed" : {
+      "comment" : "A field whose value was taken away.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(removed)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(eliminado)"
+          }
+        }
+      }
+    },
+    "corrections.report" : {
+      "comment" : "Opens the form that reports a mistake in a listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report incorrect listing information"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informar de datos incorrectos del recurso"
+          }
+        }
+      }
+    },
+    "corrections.sending" : {
+      "comment" : "The button while something is sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando…"
+          }
+        }
+      }
+    },
+    "corrections.shown" : {
+      "comment" : "VoiceOver value of the button that opens the report form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visible"
+          }
+        }
+      }
+    },
+    "corrections.source" : {
+      "comment" : "Text field for a web address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public source link (optional)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace a una fuente pública (opcional)"
+          }
+        }
+      }
+    },
+    "corrections.sourceInvalid" : {
+      "comment" : "The web address cannot be used.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a full web address that starts with http:// or https://."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe una dirección web completa que empiece por http:// o https://."
+          }
+        }
+      }
+    },
+    "corrections.statusApplied" : {
+      "comment" : "State of a report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correction applied"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrección aplicada"
+          }
+        }
+      }
+    },
+    "corrections.statusDenied" : {
+      "comment" : "State of a report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correction declined"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrección rechazada"
+          }
+        }
+      }
+    },
+    "corrections.statusDuplicate" : {
+      "comment" : "State of a report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate correction"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrección duplicada"
+          }
+        }
+      }
+    },
+    "corrections.statusNeedsInformation" : {
+      "comment" : "State of a report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More information requested"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se solicita más información"
+          }
+        }
+      }
+    },
+    "corrections.statusPending" : {
+      "comment" : "State of a report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Awaiting review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendiente de revisión"
+          }
+        }
+      }
+    },
+    "corrections.statusUnknown" : {
+      "comment" : "A state this app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status not recognized"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado no reconocido"
+          }
+        }
+      }
+    },
+    "corrections.submit" : {
+      "comment" : "Button that sends the report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submit correction"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar corrección"
+          }
+        }
+      }
+    },
+    "corrections.submitted" : {
+      "comment" : "The report arrived.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correction received. Save your private receipt to check its status."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrección recibida. Guarda tu comprobante privado para consultar su estado."
+          }
+        }
+      }
+    },
+    "corrections.unanswered" : {
+      "comment" : "Sending got no answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No answer arrived, so Patchwork may already have this correction. Send it again, and it is counted only once. Or check it with the receipt below."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No llegó respuesta, así que puede que Patchwork ya tenga esta corrección. Envíala de nuevo y solo contará una vez. O consúltala con el comprobante de abajo."
+          }
+        }
+      }
+    },
+    "corrections.unavailable" : {
+      "comment" : "This server takes no reports.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listing corrections are unavailable."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las correcciones de recursos no están disponibles."
+          }
+        }
+      }
+    },
+    "corrections.viewListing" : {
+      "comment" : "Opens the listing the report is about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View resource"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver recurso"
+          }
+        }
+      }
+    },
     "discovery.allCategories" : {
       "comment" : "Category choice that filters nothing.",
       "extractionState" : "manual",

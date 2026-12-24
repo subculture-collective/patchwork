@@ -51,8 +51,14 @@ refusal without the system's dialog, start a Debug build with
 A public resource has a page of its own (#463), read from
 `/query/directory-resource` each time it opens and never saved, so an address
 is only what the server sends then. It has call, website and Apple Maps
-directions buttons, share and print. Reports (#471), saving (#487) and the
-trip planner (#493) are not on it yet.
+directions buttons, share and print. Saving (#487) and the trip planner (#493)
+are not on it yet.
+
+Anyone can report a mistake in a listing from its page (#471) and follow the
+report with its receipt, on the listing or from the Account tab. A signed-in
+member also finds their reports there. The receipt works like a password: the
+app makes it, uses it as the report's idempotency key, and keeps it in memory
+only, as Android does. `Core/Corrections/` holds the requests and rules.
 
 It also shows each service's hours, closures, next opening, published facts and
 their sources (#469), with times in the place's time zone. The rules are

@@ -7,12 +7,14 @@ struct PatchworkApp: App {
         http: PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL), store: KeychainSessionStore(),
         browser: WebSignInBrowser(), bundleIdentifier: Bundle.main.bundleIdentifier ?? "",
         data: PostDraftStore.onThisPhone)
+    @State private var corrections = CorrectionsKeeper(http: PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL))
     @State private var left = false
 
     var body: some Scene {
         WindowGroup {
             ShellView()
                 .environment(auth)
+                .environment(corrections)
                 .task {
                     PostDraftStore.onThisPhone.removeExpired()
                     await auth.restore()
