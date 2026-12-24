@@ -1,0 +1,18 @@
+{
+  "window": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "connectionId": "00000000-0000-4000-8000-000000000002",
+    "proposerDid": "did:plc:fictionalhelper",
+    "recipientDid": "did:plc:fictionalowner",
+    "startAt": "2099-11-01T05:30:00.000Z",
+    "endAt": "2099-11-01T06:30:00.000Z",
+    "timezone": "America/New_York",
+    "status": "proposed",
+    "version": 1,
+    "proposalExpiresAt": "2026-12-01T12:00:00.000Z",
+    "reminderEligibleAt": "2026-12-01T12:00:00.000Z",
+    "reminderSentAt": null,
+    "createdAt": "2026-12-01T12:00:00.000Z",
+    "updatedAt": "2026-12-01T12:00:00.000Z"
+  }
+}

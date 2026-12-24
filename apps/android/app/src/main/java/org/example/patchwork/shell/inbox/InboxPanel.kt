@@ -26,6 +26,7 @@ import org.example.patchwork.shell.offers.OffersApi
 import org.example.patchwork.shell.offers.offersScreen
 import org.example.patchwork.shell.outcomes.OutcomeSection
 import org.example.patchwork.shell.posting.myPostsScreen
+import org.example.patchwork.shell.scheduling.SchedulingSection
 import org.example.patchwork.shell.ui.CheckRow
 import org.example.patchwork.shell.ui.displayTime
 
@@ -164,6 +165,7 @@ private fun Arrangement(connection: Connection, state: InboxState, data: Inbox, 
         "cancelled", "expired" -> {}
         else -> Text(stringResource(R.string.inbox_unknown), Modifier.testTag("inbox.unknown"))
     }
+    SchedulingSection(connection.id, connection.active, data)
     val step = confirming?.takeIf { connection.active } ?: return
     val complete = step == Step.COMPLETE
     val yes = if (complete) R.string.inbox_complete else R.string.inbox_cancel

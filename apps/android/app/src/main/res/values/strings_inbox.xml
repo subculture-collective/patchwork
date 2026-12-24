@@ -20,7 +20,7 @@
     <string name="inbox_status_expired">Expired</string>
     <string name="inbox_accepted_on">Accepted %1$s</string>
     <string name="inbox_completed_on">Completed %1$s</string>
-    <string name="inbox_not_here">Messages, meeting times and sharing an exact location are not in this app yet. Use the Patchwork website.</string>
+    <string name="inbox_not_here">Messages and sharing an exact location are not in this app yet. Use the Patchwork website.</string>
     <string name="inbox_unknown">This version of the app cannot change this connection. Update the app or use the website.</string>
     <string name="inbox_gone">This connection is not available to you.</string>
     <string name="inbox_complete">Complete handoff</string>
