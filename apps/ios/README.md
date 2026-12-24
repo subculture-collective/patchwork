@@ -20,8 +20,9 @@ are those of `PATCHWORK_WEB_ORIGIN`.
 Signed in, the Account tab opens Groups (#269): the person's groups with their
 role, leaving one, accepting or declining an invitation with its token, join
 requests, and applying through a pasted public group link or ID. Nothing on
-that screen is stored, and there is no directory or search. The app has no
-universal links, so a shared link is pasted into the field.
+that screen is stored, and there is no directory or search. A shared link is
+pasted into the field, or opens the group from outside once links are set up
+([Notifications and links](#notifications-and-links)).
 
 An active group opens its rooms and members. Its owner and moderators invite
 someone by handle, share the new invitation's token, revoke invitations, decide
@@ -162,8 +163,8 @@ covers them. A saved search keeps a ZIP, or a point rounded to about 1 km: a
 county's, or, as on the web, the approximate position the person searched near,
 which the screen says before they save. A search around a saved point is never
 written to the saved copies on the phone. A filter saved on the web that the app
-does not know is named when the search is opened. The app sends no phone
-notification for alerts yet (#295).
+does not know is named when the search is opened. An alert appears in
+[Notifications](#notifications-and-links).
 
 An active connection in the inbox has its time window (#296), one for each
 connection, with the Android app's rules: propose, accept, decline, replace or
@@ -191,7 +192,9 @@ use the web app's origin, `PATCHWORK_WEB_ORIGIN`: `http://127.0.0.1:5173` for
 `Debug` and `https://staging.patchwork.invalid` for `Staging`. `Release` has no
 identity, API or web defaults and fails validation unless an explicit owned
 `PATCHWORK_BUNDLE_ID` and HTTPS `PATCHWORK_API_BASE_URL` and
-`PATCHWORK_WEB_ORIGIN` are supplied. These are Xcode build settings, not secrets. No Apple team or signing credentials
+`PATCHWORK_WEB_ORIGIN` are supplied. `PATCHWORK_PUSH_ENVIRONMENT` and
+`PATCHWORK_LINK_HOST` are empty in every configuration
+([Notifications and links](#notifications-and-links)). These are Xcode build settings, not secrets. No Apple team or signing credentials
 are checked in. Do not use the reserved test identities for store distribution.
 App/build version is 0.1.0 (1), visible with environment in About.
 
@@ -280,8 +283,80 @@ tests on a Mac, see
 - Anything a feature stores for one account must be deleted on sign-out and when
   another account signs in. `NativeAuth` tells its `AccountData` when. Today that is
   the draft and the data export below, each in a `ProtectedFile`, and the saved lists
-  of Browse. The phone's push registration (#294) must be added there too. The handle
+  of Browse, and the owner of the phone's push registration. The handle
   of an account created here is kept until its first sign-in.
+
+## Notifications and links
+
+"Notifications" in the Account tab lists the member's notifications, with filters for
+unread, read and archived ones, and marks and archives them. The number on the tab is the
+unread count; the app icon has none. From there "Email and phone notifications" adds, confirms
+and removes an email address and turns notifications on for this phone.
+
+### Where a path leads
+
+`Core/Links/AppLinks.swift` is the only place that turns a path into a screen. It knows a
+closed list. `packages/mobile-contracts/fixtures/app-links.json` has the same list for both
+apps, and `LinksTests` runs every line of it.
+
+- A link from outside opens a listing, a request or a group on the address in
+  `PATCHWORK_WEB_ORIGIN`. It only opens the screen. Every other page of the website goes on to
+  the browser.
+- A tapped notification tells the app only its ID. The app looks it up in the signed-in
+  member's own list and takes the screen from there. If it is not there, or was for another
+  account, the app shows the list and says so.
+- A target this version has no screen for is offered on the website.
+- Someone who is signed out signs in first and then lands on the target. A group link for one
+  member never opens for another. A listing or a request needs no sign-in.
+- The app asks before it leaves a screen that may hold typed text. `.coveredInAppSwitcher()`
+  and `AsksBeforeLeaving` tell it about such a screen, so put one of them on a new one.
+
+In Debug builds two launch arguments stand in for iOS: `-PatchworkLink <URL>` and
+`-PatchworkTappedNotification <ID>`.
+
+### The two build settings
+
+Push and website links need an app ID of a paid Apple developer account. There is none yet, so
+both settings are empty in `Configuration/Notifications.xcconfig`. An unsigned build then has no
+entitlements and needs nothing. Set both or neither; the build stops at half of it.
+
+| Setting | Value |
+| --- | --- |
+| `PATCHWORK_PUSH_ENVIRONMENT` | `development` for a build that Xcode installs, `production` for TestFlight and the App Store. `Release` takes only `production`. The server calls the first one `sandbox` in `NOTIFICATION_APNS_ENVIRONMENT` |
+| `PATCHWORK_LINK_HOST` | The host of `PATCHWORK_WEB_ORIGIN`, such as `patchwork.example`, in lower case and without a port |
+
+With both, the build uses `Configuration/Patchwork.entitlements`. The build then needs a team and
+a provisioning profile with Push Notifications and Associated Domains. The website's side is in
+[App links](../../docs/operations/native-app-links.md).
+
+### Notifications on the phone
+
+`Core/Notifications/PushInstallation.swift` keeps which member turned notifications on, and the
+random ID the server knows this phone by, in a Keychain item that stays on this phone. Its rules:
+
+- Only the member's own press starts it. iOS asks for permission then, not before.
+- Signing out, closing the account or signing in with another account ends it. The app tells iOS
+  to stop, clears what is showing and forgets the member. That needs no answer from the server.
+  Without an owner it tells iOS again at each start.
+- At sign-out the app also asks the server to remove the phone, for at most five seconds.
+  Sign-out goes on without an answer. The server removes the phone with the session too.
+- The random ID stays until the server confirmed the removal. The next member who turns
+  notifications on then replaces what the server still has for this phone.
+- When the server refuses a session, nothing arrives until the same member signs in again. When
+  a session just runs out after its hour, notifications go on, as the server intends. The
+  sign-in form says so and has a button to stop them.
+- The app registers again when its member is signed in at a start and when Apple gives it a new
+  token. It never stores the token.
+- "On" means registered. The app repeats what the server says about sending
+  (`deliveryAvailable`) and never promises that a notification arrives.
+
+Apple's calls promise less than these rules. Its documentation does not say that
+`unregisterForRemoteNotifications` works offline or cancels the token, and
+`removeAllDeliveredNotifications` returns before it is done. A message that is already on its way
+can still appear.
+
+The tests use a stand-in for the phone and never contact Apple. What only a real phone can show
+is listed in [the steps for the beta](../../docs/notification-delivery.md#checking-iphones-in-the-beta).
 
 ## Requests and offers
 

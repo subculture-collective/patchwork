@@ -120,6 +120,24 @@ Restart, check, turn off and replace the key as for FCM. The sender keeps one co
 | `apns-timeout`, `apns-network` | No answer | Retry |
 | Other `apns-http-` codes | Apple refused the message | No retry. The phone stays |
 
+### Checking iPhones in the beta
+
+Nobody has tried this yet: it needs a paid Apple developer account, a signed build with `PATCHWORK_PUSH_ENVIRONMENT` and `PATCHWORK_LINK_HOST`, the APNs key on the server, and a real phone (#310). Use two test accounts, A and B. Send notifications to A from a third one.
+
+1. **Before asking.** Install the build and sign in as A. The phone must not ask about notifications. Under Notifications, "Email and phone notifications" says that they are off on this phone.
+2. **Say no.** Press "Turn on notifications on this phone" and refuse. The screen says that the phone does not allow them. iOS asks only once, so the way back is the phone's Settings.
+3. **Say yes.** Allow them in Settings, come back and press the button again. Then delete the app, install it again and allow them in the system's question. Both times the screen says that the phone is registered.
+4. **App open.** Send A a message. A banner with a general sentence appears, and the number on the Account tab goes up. The app icon never has a number.
+5. **App in the background.** Go to the Home screen and send another. The phone shows a general sentence, also on the lock screen. Tap it: the chat opens.
+6. **App stopped.** Swipe the app away, send another and tap it: the app starts and the chat opens.
+7. **Something typed.** Start a post, type a few words, go to the Home screen and tap a notification. The app asks before it leaves the post. "Stay here" keeps the words.
+8. **Later in the settings.** Turn notifications off in Settings and come back. The screen says that the settings hold them back.
+9. **Sign out.** Sign out as A and send A a message. Nothing arrives. Repeat with the phone offline while signing out. Restart the phone, connect it without opening the app, and send another. Apple does not document this case, so write down what happens.
+10. **Another account.** Turn notifications on as A, let the session run out, and sign in as B. A's messages no longer arrive. A notification of A that was still showing is gone.
+11. **After an hour.** As A, wait until the session has run out. A message still arrives, and the sign-in screen says that this phone still gets notifications. Tap the message: the app asks A to sign in and then opens the chat.
+12. **Installed again.** With notifications on as A, delete the app, install it again, sign in as B and turn them on. Either B's phone is registered, or the screen says that the phone still belongs to another account.
+13. **Links.** With the app stopped, in the background and open, tap a listing, a request and a group link in Notes. Each opens its screen in the app. `/map` opens in the browser. See [App links](operations/native-app-links.md#check) for the address itself.
+
 ### Migration 0062
 
 It gives every registration a version, adds phones to `eligible_notification_targets`, and allows channel names for them. The previous API version can run on this schema: it asks only for `email` and `push`. If a previous worker runs beside a new one, it can mark a phone's queued attempt as skipped. To go back, run the previous version. Nothing in the schema has to be undone.

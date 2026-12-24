@@ -30,7 +30,11 @@ The web image passes `/.well-known/assetlinks.json` and
 `/.well-known/apple-app-site-association` on to the API.
 
 The apps need the web address too. Android takes it from `patchworkWebOrigin` when it is
-built; see the [Android README](../../apps/android/README.md#notifications-and-links).
+built; see the [Android README](../../apps/android/README.md#notifications-and-links). The iPhone app
+needs `PATCHWORK_LINK_HOST`, the host of its `PATCHWORK_WEB_ORIGIN`, together with
+`PATCHWORK_PUSH_ENVIRONMENT`. Without them it claims no address; see the
+[iOS README](../../apps/ios/README.md#notifications-and-links). Its App ID needs Associated Domains
+and Push Notifications in the Apple developer account.
 
 ## Check
 
@@ -45,8 +49,12 @@ built; see the [Android README](../../apps/android/README.md#notifications-and-l
    `adb shell pm get-app-links <application ID>`. The web address must say `verified`.
    Then tap a listing link in another app. `pm verify-app-links --re-verify <application ID>`
    asks again.
-3. iOS: install the build and tap a listing link in Notes. Apple's servers keep a copy of the
-   file, so a change can take a day to arrive.
+3. iOS: check that the signed app claims the address, with
+   `codesign -d --entitlements - <path to Patchwork.app>`. It must list
+   `applinks:<web address>`. Then install the build and tap a listing, a request and a group
+   link in Notes, with the app stopped, in the background and open. Typing the address in Safari
+   is no test: iOS stays in the browser then. Apple's servers keep a copy of the file, so a change
+   can take a day to arrive.
 4. Tap a link to another page, such as `/map`. It must open in the browser.
 
 To turn links off, empty the pair and restart the API. Phones that already checked the

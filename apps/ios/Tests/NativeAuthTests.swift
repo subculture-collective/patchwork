@@ -555,7 +555,7 @@ final class NativeAuthTests: XCTestCase {
     func testASessionThatRanOutIsNoRefusal() async {
         for (later, told) in [(TimeInterval(60), ["refused"]), (60 * 60 * 24, [])] {
             let (auth, recorder) = await recorded()
-            api.failures["/last"] = (401, "SESSION_EXPIRED")
+            for path in ["/last", "/auth/session"] { api.failures[path] = (401, "SESSION_EXPIRED") }
             api.time.addTimeInterval(later)
             let _: NoAnswer? = try? await auth.member?.api.get("/last")
             for _ in 0..<100 where auth.state.phase != .signedOut { try? await Task.sleep(for: .milliseconds(10)) }

@@ -109,6 +109,10 @@ The other checks use `/auth/session`: the server revokes a session when
 `/auth/refresh` cannot reach the provider, so using it at each return to the app
 would sign people out during a provider outage.
 
+Phone notifications end with a sign-out, a refusal or another account. They go on when the hour
+has just run out, and the sign-in form then says so. The rules are in the
+[iOS README](../../apps/ios/README.md#notifications-on-the-phone).
+
 ## What each callback failure does
 
 Every row ends on the sign-in form with nothing stored.
