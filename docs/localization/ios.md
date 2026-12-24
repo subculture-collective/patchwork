@@ -79,19 +79,21 @@ Export and import with Xcode, on a Mac:
 ```sh
 xcodebuild -exportLocalizations -project apps/ios/Patchwork.xcodeproj \
   -localizationPath apps/ios/.build/translations -exportLanguage es
-xcodebuild -importLocalizations -project apps/ios/Patchwork.xcodeproj \
-  -localizationPath apps/ios/.build/translations/es.xcloc
+python3 -B apps/ios/scripts/import_translations.py apps/ios/.build/translations/es.xcloc
 ```
+
+Import with this script, not with Xcode alone. English has no `many` plural, and
+Xcode 16.4 and 26.3 drop the Spanish one on import. The script runs Xcode's import
+and puts that case back from the package.
 
 Send the `es.xcloc` package, which contains XLIFF, with the glossary in
 [the handoff guide](README.md). After importing, read the diff, look at the
-affected screens and run the check with `--record-reviewed`, which also restores
-the sorted layout.
+affected screens and run the check with `--record-reviewed`.
 
 `apps/ios/scripts/round-trip-translations.py` does this in a temporary copy of the
 app, and CI runs it for every branch that touches `apps/ios`. It checks that the
 export holds every key in the catalogs, that an unchanged import matches the
-review record and adds no files, and that changing one text and one plural case
+review record and adds no files, and that changing one text and two plural cases
 changes only those two keys. It does not show that a translator reviewed anything.
 
 ## Interface tests
