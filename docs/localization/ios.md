@@ -7,8 +7,9 @@ It is compiled into the app, so both languages work offline.
 ## Language choice
 
 Settings offers System default, English and Spanish. The choice is stored on the
-phone and is not sent to the server. It applies at once and stays after a
-relaunch. With System default, iOS picks the language, and falls back to English
+phone and is not sent to the server, so the screen says that notifications and
+emails follow the language saved in the account, under Preferences. It applies at
+once and stays after a relaunch. With System default, iOS picks the language, and falls back to English
 when none of the phone's languages is in the app.
 
 `AppLanguage.locale` changes only the language of the phone's locale and keeps
@@ -70,8 +71,13 @@ screen in both languages.
 
 `ios-review.json` holds hashes of the English and Spanish copy. After changing
 copy, read both languages in context, then run the check with
-`--record-reviewed`. Do not run it only to silence a failure. An independent
-review of the Spanish is part of #308.
+`--record-reviewed`. Do not run it only to silence a failure. The record says that
+the copy was read, not that a Spanish speaker approved it.
+
+Text from the server is shown as it is only where the app has no words of its own:
+the reason for a planned pause, an unknown reason for a suggestion, and the reason
+codes in a moderator's queue. An unknown error code shows the screen's general
+failure text. The pause message arrives in the language the operator wrote it in.
 
 ## Translator handoff
 
@@ -99,11 +105,26 @@ changes only those two keys. It does not show that a translator reviewed anythin
 
 ## Interface tests
 
-`PatchworkUITests/LocalizationTests.swift` runs in a simulator in CI. It covers the
-language choice and relaunch, the phone's language, the English fallback, and
-plurals in both languages. It also runs the app with Xcode's double-length and
-right-to-left pseudolanguages at the largest accessibility text size and checks
-that the tabs, About and language choices can be reached. Pseudolanguages are
-launch arguments for tests. Settings never offers them, and they do not mean that
-a right-to-left language is supported. Nobody has yet checked this with VoiceOver
-or on a real phone.
+`PatchworkUITests/LocalizationTests.swift` covers the language choice and relaunch,
+the phone's language, the English fallback, and plurals in both languages. It also
+opens the tabs, About and the language choices with Xcode's double-length and
+right-to-left pseudolanguages at the largest accessibility text size.
+
+`LongTextJourneyTests.swift` does the same with a fictional member's screens: the
+crisis lines, consent, writing a post, one connection, its chat, exact-location
+sharing, blocking and notifications. It checks that each control can be scrolled to
+and tapped, not that nothing looks wrong.
+
+Pseudolanguages are launch arguments for tests. Settings never offers them, and
+they do not mean that a right-to-left language is supported.
+
+## What has been reviewed
+
+| Checked by | What |
+|---|---|
+| Software | Keys, arguments, plurals, the review record, hard-coded text in Swift, the XLIFF round trip, reachability at large text |
+| A coding agent, December 2026 (#308) | All English and Spanish copy, read once in context |
+| A person | Nothing yet: no Spanish speaker has reviewed the copy, and nobody has tried the app with VoiceOver or on a real phone |
+
+The texts that a Spanish speaker should read first are listed in
+[the handoff guide](README.md#for-the-spanish-reviewer).

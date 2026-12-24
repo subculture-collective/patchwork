@@ -52,9 +52,12 @@ final class FixtureServer {
     static let memberSessionEnd = (Date().timeIntervalSince1970 + 4 * 3600).rounded()
 
     /// Has a signed-in member who has answered the policy questions, for journeys that are about something else.
-    func skipConsent() {
+    func skipConsent() { haveMember(consented: true) }
+
+    /// Has a signed-in member, for `signInAfresh`.
+    func haveMember(consented answered: Bool) {
         queue.sync {
-            consented = true
+            consented = answered
             session = (Self.memberSession, Self.time(Date(timeIntervalSince1970: Self.memberSessionEnd)))
         }
     }

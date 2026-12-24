@@ -19,7 +19,7 @@ struct SavedView: View {
             Section {
                 Text("saved.privacy")
                 Text("saved.alertHelp").accessibilityIdentifier("saved.alertHelp")
-                Text("saved.noPhone")
+                Text("saved.alertWhere")
             }
             .font(.footnote)
 

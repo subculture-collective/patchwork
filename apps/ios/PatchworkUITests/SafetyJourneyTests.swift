@@ -54,7 +54,7 @@ final class SafetyJourneyTests: XCTestCase {
         XCTAssertFalse(app.element("safety.report").exists)
         app.openAccount()
         app.tap("safety.open", toSee: "safety.listUnavailable")
-        XCTAssertEqual(app.reach("service.state").label, "Patchwork está temporalmente en modo de solo lectura.")
+        XCTAssertEqual(app.reach("service.state").label, "Patchwork está en pausa.")
         XCTAssertTrue(app.reach("service.message").label.hasPrefix("Fictional pause"))
     }
 

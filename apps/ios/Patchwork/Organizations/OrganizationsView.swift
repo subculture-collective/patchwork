@@ -155,9 +155,9 @@ private struct OrganizationView: View {
             if let provenance = organization.provenance {
                 Text("discovery.verified \(DiscoveryCopy.time(provenance.lastVerifiedAt, locale))").font(.footnote)
             }
-            // The server's own wording, shown as it is.
+            // The server's sentence says the same, in English only.
             if !organization.nonEndorsementLabel.isEmpty {
-                Text(verbatim: organization.nonEndorsementLabel).font(.footnote)
+                Text("discovery.nonParticipation").font(.footnote)
             }
             Text("organizations.role \(copy(OrganizationsCopy.role(organization.role)))")
                 .accessibilityIdentifier("organizations.role")
