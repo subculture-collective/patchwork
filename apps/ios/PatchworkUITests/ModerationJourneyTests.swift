@@ -52,7 +52,7 @@ final class ModerationJourneyTests: XCTestCase {
         XCTAssertFalse(server.requests.contains { $0.hasPrefix("POST /maintenance/") })
         app.tap("review.confirm", toSee: "pause.notice")
         XCTAssertEqual(app.reachAbove("pause.state").label,
-                       "Patchwork está en pausa para todas las personas.")
+                       "Patchwork está en pausa.")
         XCTAssertTrue(app.element("restriction.service").waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertEqual(server.violations, [])
     }

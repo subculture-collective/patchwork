@@ -17761,13 +17761,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patchwork is paused for everyone."
+            "value" : "Patchwork is paused."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patchwork está en pausa para todas las personas."
+            "value" : "Patchwork está en pausa."
           }
         }
       }
@@ -17905,13 +17905,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "People can still read, sign in, report a post or profile, block someone, answer offers they already have, and delete what is theirs. Moderation keeps working."
+            "value" : "People can still read, sign up and sign in; report a post or profile and block someone; close and delete their own posts; change account settings, export their data and delete their account; make support payments; answer offers on their requests and arrange the help; and ask to join a group and answer those requests. Organizations can still claim listings, edit the ones they claimed and manage their members. Listing corrections and moderation keep working."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La gente todavía puede leer, iniciar sesión, reportar una publicación o un perfil, bloquear a alguien, responder a ofertas que ya tiene y eliminar lo suyo. La moderación sigue funcionando."
+            "value" : "La gente todavía puede leer, crear una cuenta e iniciar sesión; reportar una publicación o un perfil y bloquear a alguien; cerrar y eliminar sus propias publicaciones; cambiar los ajustes de su cuenta, exportar sus datos y eliminar la cuenta; hacer pagos de apoyo; responder a las ofertas sobre sus solicitudes y organizar la ayuda; y pedir unirse a un grupo y responder a esas peticiones. Las organizaciones todavía pueden reclamar recursos, editar los que reclamaron y administrar sus miembros. Las correcciones de recursos y la moderación siguen funcionando."
           }
         }
       }
@@ -18175,13 +18175,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This affects everyone, and all of Patchwork at once. Nobody can publish or change a post, a resource or a volunteer profile, make an offer, send a chat message, change groups, create an organization, apply for verification, add files, or share an exact location, until someone resumes Patchwork."
+            "value" : "This affects everyone, and all of Patchwork at once. Until someone resumes it, nobody can publish or change a post, a directory listing or a volunteer profile; make a new offer; start a chat, or send, report or remove a chat message; create, leave or manage a group, or answer a group invitation; create an organization; apply for verification, appeal it or ask for an exact-address review; add files; or share an exact location."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto afecta a todas las personas y a todo Patchwork a la vez. Nadie puede publicar ni cambiar una publicación, un recurso o un perfil de voluntariado, hacer una oferta, enviar un mensaje de chat, cambiar grupos, crear una organización, solicitar verificación, añadir archivos ni compartir una ubicación exacta hasta que alguien reanude Patchwork."
+            "value" : "Esto afecta a todas las personas y a todo Patchwork a la vez. Hasta que alguien lo reanude, nadie puede publicar ni cambiar una publicación, un recurso del directorio o un perfil de voluntariado; hacer una oferta nueva; iniciar un chat, ni enviar, reportar o quitar un mensaje de chat; crear, abandonar ni administrar un grupo, ni responder a una invitación de grupo; crear una organización; solicitar verificación, apelarla ni pedir la revisión de una dirección exacta; añadir archivos; ni compartir una ubicación exacta."
           }
         }
       }
@@ -18235,7 +18235,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La aplicación no sabe en este momento si Patchwork está en pausa."
+            "value" : "La app no sabe en este momento si Patchwork está en pausa."
           }
         }
       }
@@ -18481,13 +18481,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Close appeal: the decision was wrong (rejected)"
+            "value" : "Reverse the decision"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerrar apelación: la decisión fue un error (rejected)"
+            "value" : "Revertir la decisión"
           }
         }
       }
@@ -19147,13 +19147,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Close appeal: the decision stands (upheld)"
+            "value" : "Keep the decision"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cerrar apelación: la decisión se mantiene (upheld)"
+            "value" : "Mantener la decisión"
           }
         }
       }
