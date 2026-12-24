@@ -61,7 +61,11 @@ class OffersJourneyTest {
     private val actions = object : OffersActions {
         override fun reload() { done += "reload" }
         override fun open(uri: String?) { done += "open $uri" }
-        override fun note(value: String) { done += "note $value" }
+        override fun note(value: String) {
+            done += "note $value"
+            // As the view model does. A field whose text is not kept reports the old text when it loses focus.
+            state = state.copy(note = value)
+        }
         override fun respond() { done += "respond" }
         override fun decide(offer: Offer, decision: Decision) { done += "$decision ${offer.id}" }
         override fun setCapacity(places: Int) { done += "places $places" }
@@ -122,6 +126,25 @@ class OffersJourneyTest {
         now(helper.copy(busy = true))
         tag("respond").assertIsNotEnabled()
         tag("note").assertIsNotEnabled()
+    }
+
+    @Test fun aNoteSurvivesARefusedOrLostAnswer() {
+        show(helper)
+        tag("note").performScrollTo().performTextInput("Tuesday")
+        press("respond")
+        val typed = helper.copy(note = "Tuesday")
+        now(typed.copy(busy = true))
+        tag("note").assertIsNotEnabled()
+        // The list could not be read again, so the field is gone for a while.
+        now(typed.copy(mine = null, post = null, notice = R.string.offers_unconfirmed, loadFailure = R.string.member_offline))
+        gone("note")
+        for (notice in listOf(R.string.offers_unconfirmed, R.string.offers_refused_moderation)) {
+            now(typed.copy(notice = notice))
+            tag("note").assertTextContains("Tuesday")
+        }
+        // Nothing but the typing itself changed the note.
+        assertEquals(listOf("note Tuesday", "respond"), done)
+        compose.runOnIdle { assertEquals("Tuesday", state.note) }
     }
 
     @Test fun someoneWhoMayNotRespondSeesWhy() {
