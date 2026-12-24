@@ -246,6 +246,8 @@ Then compile the app with the command above. CI runs all of this and the
 interface tests for every branch that touches `apps/ios`. Seven Macs
 share the interface tests; `scripts/interface_tests.py` deals them out in file
 order, so a new test needs no entry anywhere.
+A test that fails is tried once more, because a simulator there can stall for a minute;
+the run then passes with a warning that names it.
 To compile a pushed branch without waiting for them, run
 `gh workflow run native-ios.yml --ref <branch> -f compile_only=true`. To run the interface
 tests on a Mac, see
