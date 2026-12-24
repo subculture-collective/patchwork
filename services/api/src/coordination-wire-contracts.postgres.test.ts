@@ -25,6 +25,8 @@ const time = '2026-12-01T12:00:00.000Z';
 const scrub = (body: unknown): unknown => {
     const ids: string[] = [];
     return JSON.parse(JSON.stringify(body), (key, value) => {
+        // How far the whole index is, not something about this post. Other test files leave their own state behind.
+        if (['latestCursor', 'observedAt', 'lagSeconds'].includes(key)) return null;
         if (key === 'expiresAt') return '2026-12-08T12:00:00.000Z';
         if (/At$/.test(key) && typeof value === 'string') return time;
         if (typeof value !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value)) return value;
