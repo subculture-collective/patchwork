@@ -105,5 +105,5 @@ unknown states and missing required fields. Invalid responses return a fixed
 result without logging the payload or parser exception. The shell has no
 member readback screen yet. These tests require no device or live session.
 
-CI runs on changes under `packages/mobile-contracts/` and checks both JUnit
-reports for missing suites and skipped cases.
+CI runs when this app or an existing shared fixture changes, and checks both
+JUnit reports for missing suites and skipped cases.

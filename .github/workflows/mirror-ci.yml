@@ -359,11 +359,15 @@ jobs:
         id: paths
         run: |
           set -euo pipefail
-          changed=$(git diff --name-only "$(git merge-base origin/main HEAD)" HEAD)
-          shared='packages/mobile-contracts/|\.github/workflows/mirror-ci\.yml$'
+          base=$(git merge-base origin/main HEAD)
+          changed=$(git diff --name-only "$base" HEAD)
+          # A new fixture cannot break an app that does not read it yet, so
+          # only fixtures that already existed count for both apps.
+          existing=$(git diff --name-only --diff-filter=a "$base" HEAD)
+          shared='packages/mobile-contracts/(fixtures|schemas)/|\.github/workflows/mirror-ci\.yml$'
           android="apps/android/|packages/at-lexicons/src/(.*index|geography-names)\.json$|scripts/.*android_localization\.py$|docs/localization/android|\.github/workflows/native-android\.yml$"
           ios="apps/ios/|packages/at-lexicons/src/(.*index|geography-names)\.json$|scripts/.*ios_localization\.py$|docs/localization/ios|\.github/workflows/native-ios\.yml$"
-          touches() { if grep -qE "^($shared|$1)" <<<"$changed"; then echo true; else echo false; fi; }
+          touches() { if grep -qE "^($1)" <<<"$changed" || grep -qE "^($shared)" <<<"$existing"; then echo true; else echo false; fi; }
           {
             echo "android=$(touches "$android")"
             echo "ios=$(touches "$ios")"
