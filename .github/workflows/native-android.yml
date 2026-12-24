@@ -12,6 +12,15 @@ jobs:
   interface:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # The first run drew no text on swiftshader_indirect with the OpenGL ES build.
+        include:
+          - { gpu: swangle_indirect, sdk: android-sdk-opengl }
+          - { gpu: lavapipe, sdk: android-sdk-opengl }
+          - { gpu: lavapipe, sdk: android-sdk }
+          - { gpu: swiftshader_indirect, sdk: android-sdk }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -27,7 +36,7 @@ jobs:
       - name: Build the app and its interface tests
         run: |
           apps/android/gradlew -p apps/android --no-daemon \
-            :app:assembleDebug :app:assembleDebugAndroidTest
+            :app:assembleDebug :app:assembleDebugAndroidTest -PspikeMap=${{ matrix.sdk }}
       - name: Allow the emulator to use hardware virtualization
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
@@ -42,7 +51,8 @@ jobs:
           arch: x86_64
           profile: pixel_7
           disable-animations: true
-          script: apps/android/gradlew -p apps/android --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.example.patchwork.shell.SpikeMapTest
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
+          script: apps/android/gradlew -p apps/android --no-daemon :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.example.patchwork.shell.SpikeMapTest -PspikeMap=${{ matrix.sdk }}
       - name: Check that every interface test ran
         if: always()
         run: |
@@ -69,9 +79,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: spike-252-android
+          name: spike-252-android-${{ matrix.sdk }}-${{ matrix.gpu }}
           retention-days: 30
           path: |
             apps/android/app/build/outputs/connected_android_test_additional_output
             apps/android/app/build/outputs/androidTest-results
-            apps/android/app/build/outputs/apk/debug/*.apk

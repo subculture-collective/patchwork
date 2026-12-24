@@ -107,7 +107,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.3")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    debugImplementation("org.maplibre.gl:android-sdk-opengl:13.8.1")
+    debugImplementation("org.maplibre.gl:${findProperty("spikeMap") ?: "android-sdk-opengl"}:13.8.1")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.compose.ui:ui-tooling-preview")
