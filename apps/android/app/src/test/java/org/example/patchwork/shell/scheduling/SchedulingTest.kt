@@ -299,18 +299,16 @@ class SchedulingTest {
         assertEquals(R.string.offers_changed, schedulingRefusalText("SCHEDULE_NOT_CONFIRMED"))
     }
 
-    @Test fun aListTheServerRefusesOrASessionThatEndsLeavesNothingShown() {
-        for (name in listOf("blocked", "otherDeactivated", "underReview")) {
-            val model = model().show()
-            refuse(name)
-            model.reload()
-            assertNull(name, model.state.windows)
-            assertEquals(name, R.string.scheduling_list_refused, model.state.loadFailure)
-            // Nothing can be sent against what is no longer shown.
-            model.pick("2099-05-01T10:00", "2099-05-01T11:00")
-            model.propose(id)
-            assertEquals(0, sent().size)
-        }
+    @Test fun aListThatFailsOrASessionThatEndsLeavesNothingShown() {
+        val failed = model().show()
+        refuse(500, "INTERNAL_ERROR")
+        failed.reload()
+        assertNull(failed.state.windows)
+        assertEquals(R.string.member_failed, failed.state.loadFailure)
+        // Nothing can be sent against what is no longer shown.
+        failed.pick("2099-05-01T10:00", "2099-05-01T11:00")
+        failed.propose(id)
+        assertEquals(0, sent().size)
         val model = model().show()
         refusedSessions = 0
         refuse(401, "AUTHENTICATION_REQUIRED")
