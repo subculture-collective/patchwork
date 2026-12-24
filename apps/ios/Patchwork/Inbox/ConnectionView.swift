@@ -20,6 +20,8 @@ struct ConnectionView: View {
                     Section { Text("inbox.gone").accessibilityIdentifier("inbox.gone") }
                 }
             }
+            // Outside the branch above, so that what was typed outlives a read that failed.
+            OutcomeSections(member: member, inbox: model, connection: id)
         }
         .navigationTitle(Text("inbox.connection"))
         .alert(Text(question), isPresented: confirming) {
@@ -70,8 +72,8 @@ struct ConnectionView: View {
         }
     }
 
-    /// What can be done now. Messages, meeting times, outcomes and the exact location are not in the app, and
-    /// each can add its own section after this one.
+    /// What can be done now. Messages, meeting times and the exact location are not in the app, and each can
+    /// add its own section after this one. The outcome of a completed connection is in `OutcomeSections`.
     @ViewBuilder private func actions(_ connection: Agreement) -> some View {
         Section {
             switch connection.status {
@@ -83,9 +85,7 @@ struct ConnectionView: View {
                 Button("inbox.cancel", role: .destructive) { ask(.cancel) }
                     .disabled(model.busy)
                     .accessibilityIdentifier("inbox.cancel")
-            case "completed":
-                Text("inbox.outcomeNotHere").accessibilityIdentifier("inbox.outcomeNotHere")
-            case "cancelled", "expired":
+            case "completed", "cancelled", "expired":
                 EmptyView()
             default:
                 Text("inbox.unknown").accessibilityIdentifier("inbox.unknown")

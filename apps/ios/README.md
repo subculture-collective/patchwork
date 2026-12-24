@@ -259,8 +259,13 @@ the foreground. A read that fails or is refused clears what was shown.
 The two people complete or cancel a connection, after a question. The app asks the
 server first whether the connection is still active, and afterwards it says what the
 server shows. When no answer comes back, trying again repeats the idempotency key.
-Messages, meeting times, outcomes and the exact location are not in the app. Each can
-add its own section to `Inbox/ConnectionView.swift`.
+Messages, meeting times and the exact location are not in the app. Each can add its
+own section to `Inbox/ConnectionView.swift`.
+
+A completed connection shows the person's own outcome, or the form for one (#297).
+The form says first who can read it. What is typed stays in memory until the server
+records it or the connection's screen closes. A safety flag shows the crisis lines.
+The code is in `Core/Outcomes/` and `Outcomes/`.
 
 ## Drafts of requests and offers
 
