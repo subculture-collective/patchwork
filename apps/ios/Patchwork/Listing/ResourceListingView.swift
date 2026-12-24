@@ -31,6 +31,7 @@ struct ResourceListingView: View {
             switch phase {
             case .loaded(let listing):
                 ResourceListingSections(listing: listing, now: now, check: $check)
+                Section { SaveListing(uri: listing.uri) }
                 AskNeighbors(listing: listing, searchedZip: searchedZip)
                 if let address = listing.address, let directions = listing.directions {
                     TripPlannerSections(planner: planner, uri: listing.uri, address: address, directions: directions)

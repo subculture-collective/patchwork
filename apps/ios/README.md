@@ -58,7 +58,7 @@ refusal without the system's dialog, start a Debug build with
 A public resource has a page of its own (#463), read from
 `/query/directory-resource` each time it opens and never saved, so an address
 is only what the server sends then. It has call, website and Apple Maps
-directions buttons, share and print. Saving (#487) is not on it yet.
+directions buttons, share and print.
 
 A listing with a published address plans the trip there (#493), by transit or on
 foot, in Chicago time, as on the web and Android. The position is read as for a
@@ -80,6 +80,18 @@ their sources (#469), with times in the place's time zone. The rules are
 `service-details-cases.json` holds them to the web app's results. The
 eligibility answers stay in the screen's memory: they are not stored, sent or
 printed.
+
+A listing and a search for public resources have a Save button (#487). A
+visitor who presses it is told why saving needs an account and can sign in
+there. "Saved items" on the Account tab lists both, opens them, removes them and
+turns daily alerts on or off; `Core/Saved/` holds the requests and rules. The
+lists are read from the server and held only in memory, and the app switcher
+covers them. A saved search keeps a ZIP, or a point rounded to about 1 km: a
+county's, or, as on the web, the approximate position the person searched near,
+which the screen says before they save. A search around a saved point is never
+written to the saved copies on the phone. A filter saved on the web that the app
+does not know is named when the search is opened. The app sends no phone
+notification for alerts yet (#295).
 
 From a clean checkout on the Mac workstation:
 

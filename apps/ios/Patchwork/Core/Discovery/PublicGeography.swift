@@ -12,6 +12,8 @@ struct PostalArea: Equatable {
 struct PublicGeography: @unchecked Sendable {
     struct Point: Equatable {
         let latitude, longitude, radiusKm: Double
+        /// How far a search for a county reaches: at least across the county.
+        var countyRadiusKm: Double { max(25, radiusKm) }
     }
 
     private let postal, counties: [String: [Any]]
@@ -59,6 +61,20 @@ struct PublicGeography: @unchecked Sendable {
               let county = zip ? postal[value]?[2] as? String : countyID(value), let name = names[county],
               let state = counties[county]?[2] as? String, let stateName = names[state] else { return nil }
         return ("\(name), \(stateName)", point)
+    }
+
+    /// The one county that a saved search for a county would keep as this point and distance, written
+    /// as the county field takes it.
+    func county(savedAs center: GeoPoint, meters: Int) -> String? {
+        let matches = counties.filter { _, values in
+            guard let point = point(values, areaAt: 3) else { return false }
+            return GeoPoint.coarse(latitude: point.latitude, longitude: point.longitude) == center
+                && Int((point.countyRadiusKm * 1000).rounded()) == meters
+        }
+        guard matches.count == 1, let match = matches.first, let name = names[match.key],
+              let state = match.value[2] as? String, let stateName = names[state] else { return nil }
+        let label = "\(name), \(stateName)"
+        return countyID(label) == match.key ? label : match.key
     }
 
     private func countyID(_ county: String) -> String? {
