@@ -3,8 +3,8 @@
 Independent Kotlin/Compose phone shell for #250, minimum API 29 and target API
 36. It uses native Material navigation, system text sizing, light/dark colors
 and external English/Spanish XML resources. Browse includes anonymous public
-discovery; Settings provides native sign-in and protected-session controls.
-Both tabs link to About, and Android back dismisses About.
+discovery; Account provides native sign-in and the screens that need it; Settings
+holds the language choice. Every tab links to About, and Android back dismisses it.
 
 Settings includes a persisted system-default/English/Spanish language choice.
 See [Android localization](../../docs/localization/android.md) for native
@@ -14,7 +14,7 @@ Browse includes anonymous public discovery and its bounded cache for #261.
 [Android public discovery](../../docs/operations/android-public-discovery.md)
 records the contract, offline limits, checks and pending device gate.
 
-Settings also provides the native provider-login and protected-session surface
+Account provides the native provider-login and protected-session surface
 for #258. See [Android native sign-in](../../docs/operations/android-native-auth.md)
 for callback allowlists, storage boundaries, fixture tests and pending device/security gates.
 
@@ -41,6 +41,21 @@ Release tasks require an explicit owned `-PpatchworkApplicationId` and HTTPS
 included. Development permits loopback cleartext; staging/release disable it.
 App/build identity is 0.1.0 (1), visible with environment in About. The source
 namespace remains separate from a future owned distribution application ID.
+
+## Adding a screen for members
+
+1. Put the feature in its own package, with its copy in
+   `res/values/strings_<feature>.xml` and `res/values-es/strings_<feature>.xml`.
+2. Add a `MemberScreen` to `memberScreens` in `member/MemberArea.kt`. It then
+   appears in the Account tab for signed-in members only.
+3. Create the view model inside the screen with `viewModel { … }`. It belongs to
+   the signed-in person and is cleared when they sign out or someone else signs
+   in. Keep private text there, not in `rememberSaveable`, which outlives a sign-out.
+4. Call the API through `member.api`, off the UI thread. Match the feature's own
+   `MemberFailure.code` values first and use `memberFailureText` for the rest.
+   For a change, keep one idempotency key until it succeeds or the person edits it.
+
+`ui/Controls.kt` has the choice menu, checkbox row and date format to reuse.
 
 ## Device verification
 

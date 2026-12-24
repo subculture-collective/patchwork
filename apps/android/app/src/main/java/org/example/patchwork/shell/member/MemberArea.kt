@@ -1,0 +1,68 @@
+package org.example.patchwork.shell.member
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import org.example.patchwork.shell.R
+import org.example.patchwork.shell.auth.AuthPhase
+import org.example.patchwork.shell.auth.AuthState
+
+/**
+ * The signed-in person. Member screens keep their view models here, so everything they
+ * loaded or typed is cleared when that person signs out or someone else signs in.
+ */
+class Member(val did: String, val api: MemberApi) : ViewModelStoreOwner {
+    override val viewModelStore = ViewModelStore()
+}
+
+/** Who [state] says is signed in. Anyone else's screens are cleared. */
+fun Member?.after(state: AuthState, signIn: (String) -> Member): Member? {
+    // A session that cannot be checked right now, for example offline, keeps its unsent text.
+    if (state.phase == AuthPhase.UNAVAILABLE || (this != null && state.did == did)) return this
+    this?.viewModelStore?.clear()
+    return if (state.phase == AuthPhase.READY && state.did != null) signIn(state.did) else null
+}
+
+/** One entry in the Account tab. [id] is saved across restarts and names the test tag. */
+class MemberScreen(val id: String, @StringRes val title: Int, val content: @Composable (Member) -> Unit)
+
+/** Add a member feature by adding its screen here. */
+val memberScreens: List<MemberScreen> = emptyList()
+
+/** Shows the open screen to a signed-in member, or [account] with the list of screens. */
+@Composable
+fun MemberArea(member: Member?, ready: Boolean, screens: List<MemberScreen>, open: MemberScreen?,
+    onOpen: (MemberScreen) -> Unit, account: @Composable () -> Unit) {
+    if (member != null && ready && open != null) {
+        CompositionLocalProvider(LocalViewModelStoreOwner provides member) { key(member) { open.content(member) } }
+        return
+    }
+    account()
+    if (member != null && ready) screens.forEach { screen ->
+        OutlinedCard(onClick = { onOpen(screen) }, modifier = Modifier.fillMaxWidth().testTag("member.${screen.id}")) {
+            Text(stringResource(screen.title), Modifier.padding(16.dp))
+        }
+    }
+}
+
+/** Plain-language text for failures any member request can have. Match a feature's own codes first. */
+@StringRes
+fun memberFailureText(code: String): Int = when (code) {
+    "OFFLINE" -> R.string.member_offline
+    "MAINTENANCE_MODE_ACTIVE" -> R.string.member_maintenance
+    "SESSION_EXPIRED", "AUTHENTICATION_REQUIRED", "ACCOUNT_DEACTIVATED" -> R.string.auth_expired
+    "CURRENT_POLICY_CONSENT_REQUIRED" -> R.string.member_consent_required
+    else -> R.string.member_failed
+}

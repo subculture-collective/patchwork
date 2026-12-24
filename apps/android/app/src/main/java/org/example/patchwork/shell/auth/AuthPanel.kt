@@ -3,8 +3,7 @@ package org.example.patchwork.shell.auth
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -12,8 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -24,6 +21,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.example.patchwork.shell.BuildConfig
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.member.Member
+import org.example.patchwork.shell.member.MemberApi
+import org.example.patchwork.shell.member.after
+import org.example.patchwork.shell.ui.CheckRow
 
 class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val engine = NativeAuth(AuthHttpApi(BuildConfig.API_BASE_URL), ProtectedSessionStore(application),
@@ -32,6 +33,8 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     var state by mutableStateOf(AuthState())
         private set
     var busy by mutableStateOf(true)
+        private set
+    var member by mutableStateOf<Member?>(null)
         private set
 
     init { action { engine.restore() } }
@@ -43,11 +46,18 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                 withContext(Dispatchers.IO) {
                     try { effect() } catch (error: Exception) { engine.failed(error) }
                 }
-                state = engine.state
-                busy = false
+                settle()
             }
         }
     }
+
+    private fun settle() {
+        state = engine.state
+        member = member.after(state) { did -> Member(did, MemberApi(BuildConfig.API_BASE_URL, engine::token, ::refresh)) }
+        busy = false
+    }
+
+    override fun onCleared() { member?.viewModelStore?.clear() }
 
     fun begin(handle: String, openBrowser: (String) -> Unit) {
         viewModelScope.launch {
@@ -57,8 +67,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                     val url = withContext(Dispatchers.IO) { engine.begin(handle) }
                     openBrowser(url)
                 } catch (error: Exception) { engine.failed(error) }
-                state = engine.state
-                busy = false
+                settle()
             }
         }
     }
@@ -93,7 +102,6 @@ fun AuthPanel(
     state: AuthState, busy: Boolean, onBegin: (String) -> Unit, onCancel: () -> Unit,
     onAccept: (Boolean, Boolean) -> Unit, onRefresh: () -> Unit, onLogout: () -> Unit
 ) {
-    Text(stringResource(R.string.auth_title), style = MaterialTheme.typography.titleMedium)
     if (busy) {
         Text(stringResource(R.string.auth_loading), Modifier.testTag("auth.loading"))
         return
@@ -137,12 +145,12 @@ fun AuthPanel(
                     Text(stringResource(R.string.auth_policy_unavailable))
                 } else {
                     policy.documents.forEach { document ->
-                        Acknowledgement(stringResource(R.string.consent_accept, stringResource(documentLabels.getValue(document))),
+                        CheckRow(stringResource(R.string.consent_accept, stringResource(documentLabels.getValue(document))),
                             document in accepted, "consent.$document") { checked ->
                             accepted = if (checked) accepted + document else accepted - document
                         }
                     }
-                    Acknowledgement(stringResource(R.string.consent_age), adult, "consent.adult") { adult = it }
+                    CheckRow(stringResource(R.string.consent_age), adult, "consent.adult") { adult = it }
                     Button(onClick = { onAccept(adult, accepted.containsAll(policy.documents)) },
                         enabled = adult && accepted.containsAll(policy.documents), modifier = Modifier.testTag("auth.accept")) {
                         Text(stringResource(R.string.consent_continue))
@@ -156,14 +164,5 @@ fun AuthPanel(
     if (state.phase in setOf(AuthPhase.READY, AuthPhase.CONSENT, AuthPhase.UNAVAILABLE)) {
         TextButton(onClick = onRefresh, modifier = Modifier.testTag("auth.refresh")) { Text(stringResource(R.string.auth_refresh)) }
         TextButton(onClick = onLogout, modifier = Modifier.testTag("auth.logout")) { Text(stringResource(R.string.auth_sign_out)) }
-    }
-}
-
-@Composable
-private fun Acknowledgement(label: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().testTag(tag).toggleable(checked, role = Role.Checkbox, onValueChange = onChange)
-        .padding(vertical = 8.dp)) {
-        Checkbox(checked, onCheckedChange = null)
-        Text(label, Modifier.padding(start = 8.dp))
     }
 }

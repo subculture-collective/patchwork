@@ -34,6 +34,21 @@ class AndroidLocalizationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Missing, stale"):
             native.inspect(self.app)
 
+    def test_feature_files_are_part_of_the_catalog(self):
+        (self.app / "res/values/strings_extra.xml").write_text(
+            '<resources><string name="extra_title">Extra</string></resources>')
+        with self.assertRaisesRegex(ValueError, "Missing, stale"):
+            native.inspect(self.app)
+        (self.app / "res/values-es/strings_extra.xml").write_text(
+            '<resources><string name="extra_title">Adicional</string></resources>')
+        self.assertIn("extra_title", native.inspect(self.app)["es"])
+
+    def test_same_key_in_two_files_fails(self):
+        (self.app / "res/values/strings_extra.xml").write_text(
+            '<resources><string name="shell_browse">Browse</string></resources>')
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            native.inspect(self.app)
+
     def test_missing_plural_case_fails(self):
         self.mutate(lambda root: root.find("plurals").remove(root.find("plurals/item")))
         with self.assertRaisesRegex(ValueError, "plural cases"):
