@@ -24,6 +24,18 @@ export class PostgresBlockRepository implements BlockRepository {
     constructor(private readonly pool: Pool) {}
 
     async create(input: CreateBlockInput, client?: PoolClient): Promise<CreateBlockResult> {
+        // Only one block of a pair can stand. Blocking again renews it; it never ends sooner.
+        const standing = await (client ?? this.pool).query<{ block_id: string | number }>(
+            `UPDATE user_blocks
+             SET retention_until = CASE WHEN retention_until IS NULL THEN NULL
+                 ELSE GREATEST(retention_until, $3::timestamptz) END
+             WHERE blocker_did = $1 AND subject_did = $2 AND deleted_at IS NULL
+             RETURNING block_id`,
+            [input.blockerDid, input.subjectDid, input.retentionUntil ?? null],
+        );
+        if (standing.rows[0]) {
+            return { created: false, blockId: String(standing.rows[0].block_id) };
+        }
         const result = await (client ?? this.pool).query<{
             block_id: string | number;
             inserted: boolean;

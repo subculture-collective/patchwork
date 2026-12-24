@@ -18,8 +18,10 @@ class MemberFailure(val code: String, val status: Int = 0) : Exception(code)
 /**
  * JSON requests made as the signed-in member. Every call blocks, so make it off the UI thread.
  * [onRefused] runs when the server no longer accepts the session, so the app checks who is signed in.
+ * [onPaused] runs when the server refuses a change because Patchwork is paused.
  */
-class MemberApi(private val baseUrl: String, private val token: () -> String?, private val onRefused: () -> Unit) {
+class MemberApi(private val baseUrl: String, private val token: () -> String?, private val onRefused: () -> Unit,
+    private val onPaused: () -> Unit = {}) {
     // No shared cookies, redirects, HTTP cache, body logging or automatic retries of a change.
     private val client = OkHttpClient.Builder().cookieJar(CookieJar.NO_COOKIES).followRedirects(false)
         .followSslRedirects(false).retryOnConnectionFailure(false).callTimeout(20, TimeUnit.SECONDS).build()
@@ -78,6 +80,7 @@ class MemberApi(private val baseUrl: String, private val token: () -> String?, p
         val code = body.optJSONObject("error")?.optString("code").orEmpty()
         val failure = MemberFailure(if (Regex("[A-Z0-9_]{1,80}").matches(code)) code else "REQUEST_FAILED", status)
         if (status == 401 || code in setOf("ACCOUNT_DEACTIVATED", "CURRENT_POLICY_CONSENT_REQUIRED")) refused(failure)
+        if (code == "MAINTENANCE_MODE_ACTIVE") onPaused()
         throw failure
     }
 

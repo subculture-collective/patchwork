@@ -235,7 +235,6 @@ private fun failureText(area: GroupsArea, code: String): Int =
     "ALREADY_GROUP_MEMBER" -> R.string.groups_already_member
     "INVALID_GROUP_JOIN" -> R.string.groups_join_invalid
     "INVALID_GROUP_LINK" -> R.string.groups_link_invalid
-    "ACCOUNT_MODERATED" -> R.string.groups_account_restricted
     else -> memberFailureText(code)
 }
 

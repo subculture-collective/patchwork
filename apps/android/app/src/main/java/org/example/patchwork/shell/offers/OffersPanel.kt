@@ -27,6 +27,7 @@ import org.example.patchwork.shell.listing.ListingTarget
 import org.example.patchwork.shell.member.LocalMemberLinks
 import org.example.patchwork.shell.member.MemberScreen
 import org.example.patchwork.shell.profile.volunteerProfileScreen
+import org.example.patchwork.shell.safety.RecordSafety
 import org.example.patchwork.shell.ui.ChoiceMenu
 import org.example.patchwork.shell.ui.displayTime
 
@@ -92,7 +93,10 @@ fun OffersPanel(state: OffersState, actions: OffersActions, openProfile: () -> U
         state.mine?.let { OffersList(it, state, actions) }
         return
     }
-    state.post?.let { PostSummary(it) }
+    state.post?.let {
+        PostSummary(it)
+        if (!state.owner) RecordSafety(it.uri)
+    }
     if (state.gone) Text(stringResource(R.string.offers_gone), Modifier.testTag("offers.gone"))
     val mine = state.mine ?: return
     if (state.owner) OwnerView(state.uri, state, mine, idle, actions)
