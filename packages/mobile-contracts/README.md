@@ -14,6 +14,14 @@ evidence has expired (kept, and shown with `publicListing.sourceRetrievedAt`),
 and one the server withholds (no `exactPublicAddress`; the approximate point is
 not an address). The same test binds them to the production resource presenter.
 
+`listing-detail-services` and `listing-detail-reviewed-services` (#470) add the
+provider's `serviceProfile` and a reviewed `reviewedServiceProfile`, bound the
+same way. `service-details-cases` is a table of one service, an instant and
+answers, with the schedule, next opening and eligibility result each gives.
+`packages/shared/src/resource-profile.mobile-cases.test.ts` checks it against
+the shared functions the web app uses, and the Android unit tests run the same
+table, so a change to the rules fails both until the apps agree.
+
 Addresses [#247](https://github.com/subculture-collective/patchwork/issues/247).
 These bundled JSON files can be copied into Swift/Kotlin test resources without
 a JavaScript runtime or generated client SDK. This directory is fixture-only;
