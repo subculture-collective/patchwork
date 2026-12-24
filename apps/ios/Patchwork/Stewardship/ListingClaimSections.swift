@@ -72,9 +72,9 @@ private struct ClaimRows: View {
             }
             .disabled(model.busy)
             .accessibilityIdentifier("claim.organization")
-            PostTextField(title: "stewardship.evidence", text: $model.evidence, axis: .vertical)
+            PostTextField(title: "stewardship.evidence", identifier: "claim.evidence",
+                          text: $model.evidence, axis: .vertical)
                 .disabled(model.busy)
-                .accessibilityIdentifier("claim.evidence")
             Text("stewardship.evidenceLimit \(ClaimModel.evidenceMinimum) \(ClaimModel.evidenceLimit)")
                 .font(.footnote)
             Text("stewardship.evidenceHelp").font(.footnote)

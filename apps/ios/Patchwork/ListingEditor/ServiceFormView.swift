@@ -107,13 +107,13 @@ struct ServiceFormView: View {
                        keyboard: UIKeyboardType = .default, help: LocalizedStringKey? = nil,
                        set: @escaping (inout ServiceDraft, String) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            PostTextField(title: title, text: Binding { value } set: { new in change { set(&$0, new) } }, axis: axis)
+            PostTextField(title: title, identifier: "serviceEditor.\(key)",
+                          text: Binding { value } set: { new in change { set(&$0, new) } }, axis: axis)
                 .keyboardType(keyboard)
                 .autocorrectionDisabled(keyboard != .default)
                 .textInputAutocapitalization(keyboard == .default ? .sentences : .never)
                 .focused($focused, equals: key)
                 .accessibilityFocused($spoken, equals: key)
-                .accessibilityIdentifier("serviceEditor.\(key)")
             if let problem = model.problems.first(where: { $0.service == id && $0.field == key }) {
                 Text(words.message(problem.issue)).font(.footnote).foregroundStyle(.red)
             } else if let help {

@@ -128,11 +128,11 @@ struct ListingEditorView: View {
         let problem = field.problem(value)
         let long = field == .hours || field == .requirements
         return VStack(alignment: .leading, spacing: 4) {
-            PostTextField(title: field.label, text: text, axis: long ? .vertical : .horizontal)
+            PostTextField(title: field.label, identifier: "listingEditor.\(field.rawValue)",
+                          text: text, axis: long ? .vertical : .horizontal)
                 .keyboardType(field == .website ? .URL : field == .phone ? .phonePad : .default)
                 .textInputAutocapitalization(field == .website ? .never : .sentences)
                 .autocorrectionDisabled(field == .website || field == .phone)
-                .accessibilityIdentifier("listingEditor.\(field.rawValue)")
             help(field, problem)
                 .font(.footnote)
                 .foregroundStyle(problem == nil ? Color.secondary : .red)

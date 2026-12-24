@@ -149,9 +149,9 @@ private struct Reason: View {
             if model.notice != .decision(.noPasscode) { PasscodeHelp(gate: gate) }
             VStack(alignment: .leading) {
                 // Held in memory only: what is written here is private.
-                PostTextField(title: title, text: Binding { model.reason } set: { model.edit($0) }, axis: .vertical)
+                PostTextField(title: title, identifier: "evidence.reason",
+                              text: Binding { model.reason } set: { model.edit($0) }, axis: .vertical)
                     .disabled(model.work == .sending || model.unanswered != nil)
-                    .accessibilityIdentifier("evidence.reason")
                 Text("evidence.reasonHelp").font(.footnote).foregroundStyle(.secondary)
                 if !model.fits {
                     Text("verification.tooLong \(EvidenceCaseModel.reasonLimit)").font(.footnote).foregroundStyle(.red)

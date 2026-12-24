@@ -39,16 +39,14 @@ struct VolunteerProfileView: View {
 
     private func publicSection(_ form: VolunteerForm) -> some View {
         Section {
-            Field(title: "profile.name", text: binding(form, \.displayName))
-                .accessibilityIdentifier("profile.name")
+            Field(title: "profile.name", identifier: "profile.name", text: binding(form, \.displayName))
             problem(.name, "profile.problem.name")
             Picker("profile.availability", selection: binding(form, \.availability)) {
                 ForEach(options(VolunteerForm.availabilityValues, form.availability), id: \.self) { value in
                     Text(availabilityName(value)).tag(value)
                 }
             }
-            Field(title: "profile.bio", text: binding(form, \.bio), lines: true)
-                .accessibilityIdentifier("profile.bio")
+            Field(title: "profile.bio", identifier: "profile.bio", text: binding(form, \.bio), lines: true)
             problem(.bio, "profile.problem.bio")
             Text("profile.capabilities").font(.headline)
             ForEach(offered(form.capabilities), id: \.self) { value in
@@ -56,13 +54,13 @@ struct VolunteerProfileView: View {
                     .accessibilityIdentifier("profile.capability.\(value)")
             }
             problem(.capabilities, "profile.problem.capabilities")
-            Field(title: "profile.skills", text: binding(form, \.skills), hint: "profile.skills.hint", lines: true)
-                .accessibilityIdentifier("profile.skills")
+            Field(title: "profile.skills", identifier: "profile.skills",
+                  text: binding(form, \.skills), hint: "profile.skills.hint", lines: true)
             problem(.skills, "profile.problem.list")
-            Field(title: "profile.languages", text: binding(form, \.languages), hint: "profile.languages.hint")
+            Field(title: "profile.languages", identifier: "profile.languages",
+                  text: binding(form, \.languages), hint: "profile.languages.hint")
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-                .accessibilityIdentifier("profile.languages")
             problem(.languages, "profile.problem.languages")
         } header: {
             Text("profile.public")
@@ -73,19 +71,17 @@ struct VolunteerProfileView: View {
 
     private func areaSection(_ form: VolunteerForm) -> some View {
         Section {
-            Field(title: "profile.area.label", text: binding(form, \.area.label))
-                .accessibilityIdentifier("profile.area.label")
+            Field(title: "profile.area.label", identifier: "profile.area.label", text: binding(form, \.area.label))
             problem(.area, "profile.problem.area")
             if form.area.point != nil {
                 Text("profile.area.point")
-                Field(title: "profile.area.precision", text: binding(form, \.area.precision))
+                Field(title: "profile.area.precision", identifier: "profile.area.precision",
+                      text: binding(form, \.area.precision))
                     .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("profile.area.precision")
                 problem(.precision, "profile.problem.precision")
             }
-            Field(title: "profile.area.search", text: $model.areaSearch)
+            Field(title: "profile.area.search", identifier: "profile.area.search", text: $model.areaSearch)
                 .autocorrectionDisabled()
-                .accessibilityIdentifier("profile.area.search")
             if model.areaUnknown {
                 Text("profile.area.unknown").foregroundStyle(.red)
             }
@@ -105,15 +101,13 @@ struct VolunteerProfileView: View {
 
     private func privateSection(_ form: VolunteerForm) -> some View {
         Section {
-            Field(title: "profile.email", text: binding(form, \.contactEmail))
+            Field(title: "profile.email", identifier: "profile.email", text: binding(form, \.contactEmail))
                 .keyboardType(.emailAddress)
                 .textContentType(.emailAddress)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-                .accessibilityIdentifier("profile.email")
             problem(.email, "profile.problem.email")
-            Field(title: "profile.windows", text: binding(form, \.windows), lines: true)
-                .accessibilityIdentifier("profile.windows")
+            Field(title: "profile.windows", identifier: "profile.windows", text: binding(form, \.windows), lines: true)
             problem(.windows, "profile.problem.list")
         } header: {
             Text("profile.private")
@@ -291,6 +285,7 @@ struct VolunteerProfileView: View {
 /// A text field whose name stays in sight once something is typed.
 private struct Field: View {
     let title: LocalizedStringKey
+    let identifier: String
     @Binding var text: String
     var hint: LocalizedStringKey?
     var lines = false
@@ -299,6 +294,7 @@ private struct Field: View {
         VStack(alignment: .leading) {
             Text(title).font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
             TextField(title, text: $text, prompt: hint.map { Text($0) }, axis: lines ? .vertical : .horizontal)
+                .accessibilityIdentifier(identifier)
         }
     }
 }

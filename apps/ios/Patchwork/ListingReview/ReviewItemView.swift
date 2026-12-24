@@ -208,10 +208,10 @@ private struct Decide: View {
                 if model.choice == .apply, case .correction(let item) = item { ApplyFields(model: model, item: item) }
                 VStack(alignment: .leading) {
                     // Held in memory only.
-                    PostTextField(title: reasonTitle, text: Binding { model.reason } set: { model.edit($0) },
+                    PostTextField(title: reasonTitle, identifier: "listingReview.reason",
+                                  text: Binding { model.reason } set: { model.edit($0) },
                                   axis: .vertical)
                         .disabled(!model.writable)
-                        .accessibilityIdentifier("listingReview.reason")
                     Text("corrections.explanationLimit \(CorrectionText.shortest) \(CorrectionText.longest)")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
@@ -270,26 +270,26 @@ private struct ApplyFields: View {
                 Text("listingEditor.publishedNow \(shown(listing.details[field]))")
                     .accessibilityIdentifier("listingReview.published.\(field.rawValue)")
                 VStack(alignment: .leading) {
-                    PostTextField(title: field.label, text: Binding { model.change.values[field] ?? "" } set: {
+                    PostTextField(title: field.label, identifier: "listingReview.value.\(field.rawValue)",
+                                  text: Binding { model.change.values[field] ?? "" } set: {
                         model.edit(field, $0)
                     }, axis: field == .hours || field == .requirements ? .vertical : .horizontal)
                         .keyboardType(field == .website ? .URL : field == .phone ? .phonePad : .default)
                         .textInputAutocapitalization(field == .website ? .never : .sentences)
                         .autocorrectionDisabled(field == .website || field == .phone)
                         .disabled(!model.writable)
-                        .accessibilityIdentifier("listingReview.value.\(field.rawValue)")
                     help(field).font(.footnote).foregroundStyle(.secondary)
                 }
             }
             VStack(alignment: .leading) {
-                PostTextField(title: "listingReview.verifiedSource", text: Binding { model.change.source } set: {
+                PostTextField(title: "listingReview.verifiedSource", identifier: "listingReview.source",
+                              text: Binding { model.change.source } set: {
                     model.edit(source: $0)
                 })
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .disabled(!model.writable)
-                    .accessibilityIdentifier("listingReview.source")
                 if item.fromProvider { Text("listingReview.sourceOptional").font(.footnote).foregroundStyle(.secondary) }
                 if !model.change.source.isEmpty, !model.change.sourceValid(for: item) {
                     Text("corrections.sourceInvalid").font(.footnote)

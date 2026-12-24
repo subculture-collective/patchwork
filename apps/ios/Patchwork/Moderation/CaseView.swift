@@ -97,10 +97,10 @@ private struct Decide: View {
             if item.state.known {
                 VStack(alignment: .leading) {
                     // Held in memory only: what is written here is private.
-                    PostTextField(title: "moderation.reason", text: Binding { model.reason } set: { model.edit($0) },
+                    PostTextField(title: "moderation.reason", identifier: "moderation.reason",
+                                  text: Binding { model.reason } set: { model.edit($0) },
                                   axis: .vertical)
                         .disabled(model.work == .sending || model.unanswered != nil)
-                        .accessibilityIdentifier("moderation.reason")
                     Text("moderation.reasonHelp").font(.footnote).foregroundStyle(.secondary)
                 }
                 ForEach(item.offered, id: \.self) { action in
