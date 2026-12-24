@@ -294,7 +294,9 @@ final class PostComposerTests: XCTestCase {
 
     private func composer() -> PostComposer {
         let directory = geographyDirectory
-        return PostComposer(did: one, drafts: drafts, geography: { try PublicGeography(directory: directory) }, pause: {})
+        let api = MemberAPI(http: StubServer.http(), token: { "session" }, refused: {})
+        return PostComposer(did: one, posts: PostsAPI(api: api, did: one), drafts: drafts,
+                            geography: { try PublicGeography(directory: directory) }, pause: {})
     }
 
     private func type(_ draft: PostingDraft, in composer: PostComposer) {

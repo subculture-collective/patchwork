@@ -7,6 +7,8 @@ struct ListingSelection: Hashable {
     let dataset: DiscoveryDataset
     /// The list was a saved copy.
     let saved: Bool
+    /// The ZIP that was searched for, if any.
+    var searchedZip = ""
 }
 
 /// A public resource that an organization links to.
@@ -42,6 +44,9 @@ struct ListingDetailView: View {
         List {
             if selection.saved && profile == nil { Text("discovery.cached") }
             ListingFields(listing: profile ?? selection.listing)
+            if selection.kind == .resources {
+                AskNeighbors(listing: selection.listing, searchedZip: selection.searchedZip)
+            }
             if selection.kind == .organizations {
                 if failed {
                     Text("discovery.detailUnavailable").accessibilityIdentifier("discovery.error")
@@ -77,6 +82,7 @@ struct LinkedResourceView: View {
         List {
             if let listing {
                 ListingFields(listing: listing)
+                AskNeighbors(listing: listing)
             } else if failure == .notFound {
                 Text("discovery.resourceUnavailable").accessibilityIdentifier("discovery.error")
             } else if let failure {

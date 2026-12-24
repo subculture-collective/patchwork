@@ -19,10 +19,23 @@ final class FixtureServer {
     private var consented = false
     private var problems: [String] = []
     private var closesPage = true
+    /// Each try at publishing, with the key it carried.
+    private var tries: [(key: String, body: NSDictionary)] = []
+    private var post: [String: Any]?
+    private var losesAnswer = false
+    private var refusesDelete = false
+    private let postURI = "at://did:plc:fixture/app.patchwork.aid.post/one"
 
     /// Requests that broke a rule, for example by carrying a cookie.
     var violations: [String] { queue.sync { problems } }
     var hasSession: Bool { queue.sync { session != nil } }
+
+    var publications: [(key: String, body: NSDictionary)] { queue.sync { tries } }
+    var hasPost: Bool { queue.sync { post != nil } }
+
+    /// The next try at publishing gets no usable answer, as when the account provider is unreachable.
+    func loseNextPublishAnswer() { queue.sync { losesAnswer = true } }
+    func refuseNextDelete() { queue.sync { refusesDelete = true } }
 
     /// When false, the provider's page stays open, as when it waits for a password.
     var providerApproves: Bool {
@@ -145,6 +158,9 @@ final class FixtureServer {
             formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
             session = (Self.random(), formatter.string(from: Date().addingTimeInterval(3600)))
             return (200, ["tokenType": "Bearer", "sessionToken": session!.token, "expiresAt": session!.expiresAt])
+        case ("GET", "/query/directory"):
+            if bearer != nil { problems.append("a public read carried a session") }
+            return (200, Self.fixture("discovery-resources"))
         default:
             guard let session, bearer == "Bearer \(session.token)" else { return refusal(401, "SESSION_EXPIRED") }
             return memberAnswer(request, expiresAt: session.expiresAt)
@@ -170,8 +186,50 @@ final class FixtureServer {
         case ("GET", "/account/onboarding"):
             return (200, ["policyVersion": "2026-07-28", "requiredDocuments": documents, "consentRequired": !consented])
         default:
+            return postAnswer(request)
+        }
+    }
+
+    /// The member's one post, which is not yet in the public list.
+    private func postAnswer(_ request: Request) -> (Int, [String: Any]) {
+        let stored: [String: Any] = ["uri": postURI, "cid": "bafy-fixture", "record": post ?? [:]]
+        switch (request.method, request.path) {
+        case ("POST", "/at/aid-posts"):
+            tries.append((request.headers["idempotency-key"] ?? "", request.body as NSDictionary))
+            if losesAnswer {
+                losesAnswer = false
+                return refusal(503, "PDS_UNAVAILABLE")
+            }
+            post = request.body
+            return (200, ["uri": postURI, "cid": "bafy-fixture", "record": request.body])
+        case ("GET", "/account/requests"):
+            let rows: [[String: Any]] = post.map {
+                [["uri": postURI, "title": $0["title"] ?? "", "status": "open", "postType": "request",
+                  "publicationState": "indexing", "publication": "pending"]]
+            } ?? []
+            return (200, ["page": 1, "pageSize": 20, "total": rows.count, "hasNextPage": false, "requests": rows])
+        case ("GET", "/at/aid-posts") where post != nil:
+            return (200, stored)
+        case ("GET", "/aid/post/lifecycle") where post != nil:
+            return (200, ["postUri": postURI, "currentStatus": "open", "validTransitions": ["open", "resolved"],
+                          "publicSyncState": "synced"])
+        case ("DELETE", "/at/aid-posts") where post != nil:
+            if refusesDelete {
+                refusesDelete = false
+                return refusal(403, "UNAUTHORIZED")
+            }
+            post = nil
+            return (200, ["deleted": true])
+        default:
             return refusal(404, "NOT_FOUND")
         }
+    }
+
+    /// Read from the checkout: the simulator shares this machine's files.
+    private static func fixture(_ name: String) -> [String: Any] {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../../packages/mobile-contracts/fixtures/\(name).json").standardizedFileURL
+        return (try? JSONSerialization.jsonObject(with: Data(contentsOf: file))) as? [String: Any] ?? [:]
     }
 
     private func refusal(_ status: Int, _ code: String) -> (Int, [String: Any]) {

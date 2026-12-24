@@ -59,14 +59,40 @@ extension PostingDraft {
     /// Repeats the rules of `validatePostingDraft` in `apps/web/src/posting-form.ts`. `area` is the ZIP's.
     func issues(area: PostalArea?, zone: TimeZone) -> [PostingIssue] {
         var issues: [PostingIssue] = []
-        if title.isBlank { issues.append(.title) }
-        if details.isBlank { issues.append(.details) }
+        if title.webTrimmed.isEmpty { issues.append(.title) }
+        if details.webTrimmed.isEmpty { issues.append(.details) }
         if area == nil { issues.append(postalCode.utf16.count == Self.postalCodeLimit ? .unsupportedZIP : .location) }
         // Like the web, a time window counts only when both ends are set.
         if let start = LocalTime.date(startAt, in: zone), let end = LocalTime.date(endAt, in: zone), start >= end {
             issues.append(.timeOrder)
         }
         return issues
+    }
+
+    /// What publishing would send, or nil while something the post needs is missing. `area` is the ZIP's.
+    func post(in area: PostalArea?) -> NormalizedPost? {
+        let title = title.webTrimmed, details = details.webTrimmed
+        guard let area, !title.isEmpty, !details.isEmpty else { return nil }
+        // An offer has no urgency of its own.
+        let level = kind == .offer ? "low" : urgency >= 5 ? "critical" : urgency == 4 ? "high"
+            : urgency == 3 ? "medium" : "low"
+        return NormalizedPost(kind: kind, title: title, details: details, category: category, urgency: level,
+                              postalCode: countyInstead && area.isSmall ? nil : postalCode, countyId: area.countyId)
+    }
+
+    /// A request about a directory listing, filled in as the web's "Ask the community for help" link
+    /// does. The ZIP is the one that was searched for. The composer drops a ZIP it has no area for.
+    static func asking(title: String, category: String, searchedZip: String) -> PostingDraft {
+        var draft = PostingDraft(title: title)
+        // The aid category the kind of listing is mostly about. The person can change it.
+        draft.category = switch category {
+        case "food-bank": .food
+        case "shelter": .shelter
+        case "clinic": .medical
+        default: .other
+        }
+        if searchedZip.wholeMatch(of: #/[0-9]{5}/#) != nil { draft.postalCode = searchedZip }
+        return draft.limited
     }
 }
 
@@ -107,14 +133,20 @@ private extension String {
             return used <= limit
         })
     }
+}
 
-    /// Holds only what JavaScript's `trim` removes, so that both forms agree on what is empty.
-    var isBlank: Bool {
-        unicodeScalars.allSatisfy { scalar in
+extension String {
+    /// Without what JavaScript's `trim` removes at both ends, so that both forms agree on what is sent.
+    var webTrimmed: String {
+        func isSpace(_ scalar: Unicode.Scalar) -> Bool {
             switch scalar.properties.generalCategory {
             case .spaceSeparator, .lineSeparator, .paragraphSeparator: true
             default: (0x09...0x0D).contains(scalar.value) || scalar.value == 0xFEFF
             }
         }
+        let scalars = unicodeScalars
+        guard let first = scalars.firstIndex(where: { !isSpace($0) }),
+              let last = scalars.lastIndex(where: { !isSpace($0) }) else { return "" }
+        return String(String.UnicodeScalarView(scalars[first...last]))
     }
 }

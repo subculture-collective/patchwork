@@ -110,11 +110,26 @@ tests on a Mac, see
 - Add the screen to `MemberPage` in `Shell/AccountView.swift`. It closes when the
   session ends or cannot be checked.
 
-## Drafts of requests and offers
+## Requests and offers
 
 "Write a request or offer" in the Account tab keeps one draft for the signed-in
-account (#262). It cannot publish yet (#265), and says so. The draft holds the text
-and choices on the form, never a position or an attachment.
+account (#262) and publishes it (#265). "My requests and offers" edits, closes and
+deletes published posts. A public resource listing can start a draft from its name,
+category and the searched ZIP ("Ask the community for help").
+
+A post is public. It carries a ZIP or a county, never a position. Accessibility tags
+and the time window stay on the phone. Publishing happens only when the person presses
+the button; nothing is queued or sent later. The draft is deleted only after the server
+confirms the post.
+
+Each try carries an idempotency key that is saved with the draft before anything is
+sent. When no answer comes back, publishing the same content again repeats the key and
+the time, so the server creates one post. Changed content gets a new key, and the
+screen says that the earlier post may already be public.
+
+## Drafts of requests and offers
+
+The draft holds the text and choices on the form, never a position or an attachment.
 
 | Rule | How |
 | --- | --- |

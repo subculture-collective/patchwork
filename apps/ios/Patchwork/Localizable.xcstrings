@@ -1832,6 +1832,42 @@
         }
       }
     },
+    "posting.askCommunity" : {
+      "comment" : "Button on a directory listing that starts a request about it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask the community for help"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedir ayuda a la comunidad"
+          }
+        }
+      }
+    },
+    "posting.askContext" : {
+      "comment" : "Under the button on a directory listing that starts a request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your request goes to the Patchwork community. Contact the organization directly for its services."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu solicitud se dirige a la comunidad de Patchwork. Contacta directamente a la organización para acceder a sus servicios."
+          }
+        }
+      }
+    },
     "posting.beforePublishing" : {
       "comment" : "Heading above what a published post shows.",
       "extractionState" : "manual",
@@ -2084,20 +2120,56 @@
         }
       }
     },
-    "posting.kept" : {
-      "comment" : "Below the button that deletes the draft.",
+    "posting.keepDraft" : {
+      "comment" : "Button that keeps the saved draft.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The draft is deleted seven days after your last change, and when you sign out, someone else signs in, or this app learns that your account is deactivated. If your sign-in only expires, it is kept for when you sign in again."
+            "value" : "Keep my draft"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El borrador se borra siete días después de tu último cambio, y cuando cierras sesión, otra persona inicia sesión o esta aplicación recibe aviso de que tu cuenta está desactivada. Si tu sesión solo caduca, se conserva para cuando vuelvas a iniciar sesión."
+            "value" : "Conservar mi borrador"
+          }
+        }
+      }
+    },
+    "posting.kept" : {
+      "comment" : "First line of the form: what happens to the draft.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you write stays on this phone until you press publish. The draft is deleted once your post is public, seven days after your last change, and when you sign out, someone else signs in, or this app learns that your account is deactivated. If your sign-in only expires, it is kept for when you sign in again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que escribes se queda en este teléfono hasta que pulses publicar. El borrador se borra cuando tu publicación ya es pública, siete días después de tu último cambio, y cuando cierras sesión, otra persona inicia sesión o esta aplicación recibe aviso de que tu cuenta está desactivada. Si tu sesión solo caduca, se conserva para cuando vuelvas a iniciar sesión."
+          }
+        }
+      }
+    },
+    "posting.listingTitle %@" : {
+      "comment" : "Suggested title of a request about a listing. The argument is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I need help accessing %1$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesito ayuda para acceder a %1$@."
           }
         }
       }
@@ -2134,24 +2206,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nunca se incluye en esta publicación pública: un lugar exacto de entrega, evidencia privada ni datos de contacto."
-          }
-        }
-      }
-    },
-    "posting.notPublished" : {
-      "comment" : "First line of the form. Publishing comes in a later version.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nothing here is published. This version of the app cannot publish yet, so what you write stays on this phone as a draft."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nada de esto está publicado. Esta versión de la aplicación aún no puede publicar, así que lo que escribes se queda en este teléfono como borrador."
           }
         }
       }
@@ -2264,6 +2318,42 @@
         }
       }
     },
+    "posting.offered" : {
+      "comment" : "A draft exists and the person started a request from a listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already have a draft here. Do you want to keep it, or replace it with this request about the listing?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya tienes un borrador aquí. ¿Quieres conservarlo o reemplazarlo por esta solicitud sobre el recurso?"
+          }
+        }
+      }
+    },
+    "posting.onlineOnly" : {
+      "comment" : "Under the publish button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publishing needs a connection. Patchwork never publishes a draft by itself."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para publicar necesitas conexión. Patchwork nunca publica un borrador por su cuenta."
+          }
+        }
+      }
+    },
     "posting.previousPublication" : {
       "comment" : "Below the choice to show the county.",
       "extractionState" : "manual",
@@ -2278,6 +2368,222 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elegir un condado ahora no elimina un código postal publicado en un registro anterior. Ninguna zona garantiza el anonimato."
+          }
+        }
+      }
+    },
+    "posting.publishOffer" : {
+      "comment" : "Button that publishes an offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish offer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publicar oferta"
+          }
+        }
+      }
+    },
+    "posting.publishRequest" : {
+      "comment" : "Button that publishes a request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publicar solicitud"
+          }
+        }
+      }
+    },
+    "posting.publishUnsaved" : {
+      "comment" : "The draft could not be saved, so the post was not sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was sent. The app could not save your draft on this phone, and without that it could not prevent a double post."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envió nada. La aplicación no pudo guardar tu borrador en este teléfono y, sin eso, no podría evitar una publicación doble."
+          }
+        }
+      }
+    },
+    "posting.published" : {
+      "comment" : "The server confirmed the post. The quoted name is the screen in the Account tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Published. It can take a few minutes to show up in search. You can see, change or close it under “My requests and offers” in the Account tab."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publicado. Puede tardar unos minutos en aparecer en la búsqueda. Puedes verlo, cambiarlo o cerrarlo en «Mis solicitudes y ofertas», en la pestaña Cuenta."
+          }
+        }
+      }
+    },
+    "posting.publishing" : {
+      "comment" : "Publish button while the post is being sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publishing…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publicando…"
+          }
+        }
+      }
+    },
+    "posting.refusedArea" : {
+      "comment" : "The server refused the post: no supported area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not published. Patchwork needs a ZIP code or county in the United States."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se publicó. Patchwork necesita un código postal o condado de Estados Unidos."
+          }
+        }
+      }
+    },
+    "posting.refusedEmergency" : {
+      "comment" : "The server refused the post: it may describe an emergency.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not published. This may describe an emergency, and Patchwork is not an emergency service. If someone is in danger, call 911. In a mental health crisis, call or text 988."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se publicó. Esto puede describir una emergencia, y Patchwork no es un servicio de emergencias. Si alguien está en peligro, llama al 911. En una crisis de salud mental, llama al 988 y presiona 2, o envía AYUDA por mensaje de texto al 988."
+          }
+        }
+      }
+    },
+    "posting.refusedInvalid" : {
+      "comment" : "The server could not accept the post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not published. Patchwork could not accept this post. Check every field and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se publicó. Patchwork no pudo aceptar esta publicación. Revisa todos los campos y vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "posting.refusedLong" : {
+      "comment" : "The server refused the post: too long.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not published. The text is too long. Shorten the description."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se publicó. El texto es demasiado largo. Acorta la descripción."
+          }
+        }
+      }
+    },
+    "posting.refusedPrivate" : {
+      "comment" : "The server refused the post: private details in the text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not published. The title or description seems to include an email address, a street address, or a card or Social Security number. Anyone can read a post, so take it out and publish again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se publicó. El título o la descripción parece incluir un correo electrónico, una dirección, o un número de tarjeta o de Seguro Social. Cualquiera puede leer una publicación, así que quítalo y vuelve a publicar."
+          }
+        }
+      }
+    },
+    "posting.refusedReview" : {
+      "comment" : "The safety review did not accept the text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not published. The safety check did not accept this text. Change the title or description before you try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se publicó. La revisión de seguridad no aceptó este texto. Cambia el título o la descripción antes de volver a intentarlo."
+          }
+        }
+      }
+    },
+    "posting.replaceDraft" : {
+      "comment" : "Button that replaces the saved draft.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace my draft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reemplazar mi borrador"
           }
         }
       }
@@ -2390,6 +2696,24 @@
         }
       }
     },
+    "posting.safetyUnavailable" : {
+      "comment" : "The safety review is not available.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not published. The safety check is not available right now. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se publicó. La revisión de seguridad no está disponible ahora. Inténtalo más tarde."
+          }
+        }
+      }
+    },
     "posting.saveFailed" : {
       "comment" : "The phone could not store the draft.",
       "extractionState" : "manual",
@@ -2408,6 +2732,24 @@
         }
       }
     },
+    "posting.sheetClose" : {
+      "comment" : "Closes the composer that opened over a listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar"
+          }
+        }
+      }
+    },
     "posting.showCounty %@ %@" : {
       "comment" : "Switch that shows the county instead of the ZIP. The arguments are the county and its state.",
       "extractionState" : "manual",
@@ -2422,6 +2764,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar mi condado en su lugar: %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "posting.signIn" : {
+      "comment" : "Shown before the sign-in form when a request was started from a listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to post a request. It shows an approximate area, never your address."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión para publicar una solicitud. Muestra un área aproximada, nunca tu dirección."
           }
         }
       }
@@ -2588,6 +2948,24 @@
         }
       }
     },
+    "posting.unconfirmed" : {
+      "comment" : "The last try at publishing had no answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm your last try, so that post may already be public. If you have not changed it, publish again: it will not be posted twice. If you have changed it, look under “My requests and offers” first, because publishing now can create a second post."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó tu último intento, así que esa publicación puede ser ya pública. Si no la has cambiado, vuelve a publicar: no se publicará dos veces. Si la has cambiado, mira primero en «Mis solicitudes y ofertas», porque publicar ahora puede crear una segunda publicación."
+          }
+        }
+      }
+    },
     "posting.unreadable" : {
       "comment" : "Shown instead of the form when protected storage cannot be read.",
       "extractionState" : "manual",
@@ -2638,6 +3016,780 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 significa que puede esperar unos días; 5 significa hoy."
+          }
+        }
+      }
+    },
+    "posts.activeHelpers" : {
+      "comment" : "A helper is still on this pickup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone is still helping with this pickup. Complete or cancel each arrangement first, then mark it as resolved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien todavía está ayudando con esta entrega. Primero completa o cancela cada acuerdo y luego márcala como resuelta."
+          }
+        }
+      }
+    },
+    "posts.area %@" : {
+      "comment" : "The area the post shows. The argument is a county or a ZIP.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public area: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zona pública: %1$@"
+          }
+        }
+      }
+    },
+    "posts.back" : {
+      "comment" : "Button from one post back to the list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to my requests and offers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a mis solicitudes y ofertas"
+          }
+        }
+      }
+    },
+    "posts.cancelEdit" : {
+      "comment" : "Button that drops an edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard changes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar cambios"
+          }
+        }
+      }
+    },
+    "posts.cannotClose" : {
+      "comment" : "The post cannot be closed now.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This post cannot be marked as resolved from where it is now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta publicación no se puede marcar como resuelta en su estado actual."
+          }
+        }
+      }
+    },
+    "posts.changedElsewhere" : {
+      "comment" : "The server has another version of the post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This post is not the version you had open. It was changed somewhere else, or an earlier try went through. Check the current version before you change anything."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta publicación no es la versión que tenías abierta. Se cambió en otro lugar o se aplicó un intento anterior. Revisa la versión actual antes de cambiar nada."
+          }
+        }
+      }
+    },
+    "posts.close" : {
+      "comment" : "Button that closes a post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as resolved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como resuelto"
+          }
+        }
+      }
+    },
+    "posts.closeHelp" : {
+      "comment" : "What closing a post does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marking it as resolved closes the post. It stays public as resolved, and you cannot reopen it here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al marcarla como resuelta, la publicación se cierra. Sigue siendo pública como resuelta y no puedes reabrirla aquí."
+          }
+        }
+      }
+    },
+    "posts.closeQuestion" : {
+      "comment" : "Title of the question before closing a post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark this post as resolved?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Marcar esta publicación como resuelta?"
+          }
+        }
+      }
+    },
+    "posts.closed" : {
+      "comment" : "The server confirmed that the post is closed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This post is resolved. Search can take a few minutes to catch up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta publicación está resuelta. La búsqueda puede tardar unos minutos en actualizarse."
+          }
+        }
+      }
+    },
+    "posts.delete" : {
+      "comment" : "Button that deletes a post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete post"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar publicación"
+          }
+        }
+      }
+    },
+    "posts.deleteCancel" : {
+      "comment" : "Button that does not delete the post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep post"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar publicación"
+          }
+        }
+      }
+    },
+    "posts.deleteExplained" : {
+      "comment" : "What deleting a post does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This cannot be undone. It removes the post from your account and from Patchwork, together with the offers, arrangements and chats that belong to it. It cannot remove copies that other people or apps have already saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede deshacer. Elimina la publicación de tu cuenta y de Patchwork, junto con las ofertas, los acuerdos y los chats que le corresponden. No puede eliminar copias que otras personas o aplicaciones ya hayan guardado."
+          }
+        }
+      }
+    },
+    "posts.deleteQuestion" : {
+      "comment" : "Title of the question before deleting a post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this post?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar esta publicación?"
+          }
+        }
+      }
+    },
+    "posts.deleted" : {
+      "comment" : "The server confirmed that the post is deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The post was deleted. It can take a few minutes to leave search."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La publicación se eliminó. Puede tardar unos minutos en salir de la búsqueda."
+          }
+        }
+      }
+    },
+    "posts.edit" : {
+      "comment" : "Button that edits a post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar"
+          }
+        }
+      }
+    },
+    "posts.editAbout" : {
+      "comment" : "First line of the edit form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your changes are public as soon as you save them. They are not kept on this phone if you leave."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus cambios son públicos en cuanto los guardas. No se conservan en este teléfono si sales."
+          }
+        }
+      }
+    },
+    "posts.editCounty %@" : {
+      "comment" : "Edit form of a post that shows a county. The argument is the county.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This post shows %1$@. Leave the ZIP code empty to keep that county."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta publicación muestra %1$@. Deja vacío el código postal para conservar ese condado."
+          }
+        }
+      }
+    },
+    "posts.editUnknown" : {
+      "comment" : "The post holds something this version does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app cannot edit this post. Update the app or use the website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la aplicación no puede editar esta publicación. Actualiza la aplicación o usa el sitio web."
+          }
+        }
+      }
+    },
+    "posts.empty" : {
+      "comment" : "A page of the list with nothing on it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no requests or offers on this page."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes solicitudes ni ofertas en esta página."
+          }
+        }
+      }
+    },
+    "posts.forbidden" : {
+      "comment" : "The server did not allow a change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not allow that change. Nothing was changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no permitió ese cambio. No se cambió nada."
+          }
+        }
+      }
+    },
+    "posts.gone" : {
+      "comment" : "The open post is no longer in the account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That post is no longer in your account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa publicación ya no está en tu cuenta."
+          }
+        }
+      }
+    },
+    "posts.indexing" : {
+      "comment" : "The public list has not caught up yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved. Waiting to show up in search."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado. Esperando aparecer en la búsqueda."
+          }
+        }
+      }
+    },
+    "posts.keepOpen" : {
+      "comment" : "Button that does not close the post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it open"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarla abierta"
+          }
+        }
+      }
+    },
+    "posts.loading" : {
+      "comment" : "Reading from or writing to the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando…"
+          }
+        }
+      }
+    },
+    "posts.next" : {
+      "comment" : "Button for the page after.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next page"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página siguiente"
+          }
+        }
+      }
+    },
+    "posts.offer" : {
+      "comment" : "What a post in the list is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oferta"
+          }
+        }
+      }
+    },
+    "posts.previous" : {
+      "comment" : "Button for the page before.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous page"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página anterior"
+          }
+        }
+      }
+    },
+    "posts.projected" : {
+      "comment" : "The public list shows the post as it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The public version is up to date."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La versión pública está actualizada."
+          }
+        }
+      }
+    },
+    "posts.publicPending" : {
+      "comment" : "Saved, but the public copy is behind.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved in Patchwork, but the public version of this post is not up to date yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado en Patchwork, pero la versión pública de esta publicación todavía no está actualizada."
+          }
+        }
+      }
+    },
+    "posts.publicationUnknown" : {
+      "comment" : "The server sent a state this version does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app cannot tell whether the post shows up in search."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la aplicación no puede saber si la publicación aparece en la búsqueda."
+          }
+        }
+      }
+    },
+    "posts.refresh" : {
+      "comment" : "Button that reads again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar"
+          }
+        }
+      }
+    },
+    "posts.request" : {
+      "comment" : "What a post in the list is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitud"
+          }
+        }
+      }
+    },
+    "posts.save" : {
+      "comment" : "Button that saves an edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save changes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar cambios"
+          }
+        }
+      }
+    },
+    "posts.saved" : {
+      "comment" : "The server confirmed an edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your changes were saved. Search can take a few minutes to catch up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus cambios se guardaron. La búsqueda puede tardar unos minutos en actualizarse."
+          }
+        }
+      }
+    },
+    "posts.statusAssigned" : {
+      "comment" : "Status of a post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helper assigned"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con ayudante asignado"
+          }
+        }
+      }
+    },
+    "posts.statusTriaged" : {
+      "comment" : "Status of a post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reviewed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisado"
+          }
+        }
+      }
+    },
+    "posts.sync" : {
+      "comment" : "Button that updates the public copy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update the public version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar la versión pública"
+          }
+        }
+      }
+    },
+    "posts.syncConflict" : {
+      "comment" : "The public post was changed somewhere else.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The public post was changed somewhere else. Open it to see the current version."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La publicación se cambió en otro lugar. Ábrela para ver la versión actual."
+          }
+        }
+      }
+    },
+    "posts.syncFailed" : {
+      "comment" : "The public copy could not be updated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The public version could not be updated. Open this post to try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo actualizar la versión pública. Abre esta publicación para volver a intentarlo."
+          }
+        }
+      }
+    },
+    "posts.syncPending" : {
+      "comment" : "The public copy is being updated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The public version is being updated. Refresh to check again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La versión pública se está actualizando. Pulsa Actualizar para comprobarlo."
+          }
+        }
+      }
+    },
+    "posts.title" : {
+      "comment" : "Screen with the member’s own posts, and the row that opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My requests and offers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis solicitudes y ofertas"
+          }
+        }
+      }
+    },
+    "posts.unconfirmed" : {
+      "comment" : "A change had no answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm that change, so it may or may not have gone through. Check what is shown here before you try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó ese cambio, así que puede que se haya aplicado o no. Revisa lo que se muestra aquí antes de volver a intentarlo."
           }
         }
       }
