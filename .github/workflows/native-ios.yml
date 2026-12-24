@@ -32,13 +32,14 @@ jobs:
           found = []
           for runtime, devices in runtimes.items():
               version = re.search(r"\.iOS-(\d+)-(\d+)", runtime)
-              if version:
-                  found += [((int(version[1]), int(version[2])), device["name"], device["udid"])
-                            for device in devices if device["name"].startswith("iPhone")]
+              for device in devices if version else []:
+                  model = re.fullmatch(r"iPhone (\d+)", device["name"])
+                  if model:
+                      found.append((int(version[1]), int(version[2]), int(model[1]), device["udid"]))
           if not found:
-              raise SystemExit("No iPhone simulator is installed on this runner")
-          version, name, udid = max(found)
-          print(f"{name}, iOS {version[0]}.{version[1]}", file=sys.stderr)
+              raise SystemExit("No numbered iPhone simulator is installed on this runner")
+          major, minor, model, udid = max(found)
+          print(f"iPhone {model}, iOS {major}.{minor}", file=sys.stderr)
           print(f"SIMULATOR_UDID={udid}")
           PY
       - name: Run the interface tests in the simulator
