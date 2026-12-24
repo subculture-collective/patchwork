@@ -1,5 +1,5 @@
 {
-  "provenance": "shell.* from #249; discovery.resultCount from the #254 web seed; the other discovery.*, category.* and status.* copy for #260, following the Android app; settings.*, account.title, auth.*, consent.* and member.* match the Android app, except auth.waiting and auth.deactivated, which are iOS copy for #257. posting.* and posts.* for #262 and #265 match the Android app, except posting.requestAbout, offerAbout, nothingMissing, kept, unreadable, retry and deleteFailed, which are iOS copy. listing.* is for #463, filters.* for #475, places.* and home.map for #305, groups.* for #269, and profile.* and preferences.* for #264. outcomes.* for #297 matches the Android app, except outcomes.yourComment. privacy.* for #302 matches it too, except for the messages about sharing the export and privacy.keptReceipt. The implementing agent reviewed the Spanish; an independent linguistic review is part of #308.",
+  "provenance": "shell.* from #249; discovery.resultCount from the #254 web seed; the other discovery.*, category.* and status.* copy for #260, following the Android app; settings.*, account.title, auth.*, consent.* and member.* match the Android app, except auth.waiting and auth.deactivated, which are iOS copy for #257. posting.* and posts.* for #262 and #265 match the Android app, except posting.requestAbout, offerAbout, nothingMissing, kept, unreadable, retry and deleteFailed, which are iOS copy. listing.* is for #463, filters.* for #475, places.* and home.map for #305, groups.* for #269, and profile.* and preferences.* for #264. outcomes.* for #297 matches the Android app, except outcomes.yourComment. privacy.* for #302 matches it too, except for the messages about sharing the export and privacy.keptReceipt. chat.* is for #276 and #281. The implementing agent reviewed the Spanish; an independent linguistic review is part of #308.",
   "resources": {
     "en": {
       "CFBundleDisplayName": {
@@ -5581,6 +5581,38 @@
       "places.tooClose %lld": {
         "source": "69c1cd7112f6e44434f7df1c24201698428d0fe0502bb41f6abbcde257a08c52",
         "translation": "69c1cd7112f6e44434f7df1c24201698428d0fe0502bb41f6abbcde257a08c52"
+      },
+      "chat.account %@": {
+        "source": "063d5d4c772657677763d7c1f9e2ee6a45b09dfe757d9807e7665548193a18b1",
+        "translation": "063d5d4c772657677763d7c1f9e2ee6a45b09dfe757d9807e7665548193a18b1"
+      },
+      "chat.application": {
+        "source": "d9300b300ae974d818bdde59fa31090a4c59c69b05eb2399ee30d8e6d2596890",
+        "translation": "d9300b300ae974d818bdde59fa31090a4c59c69b05eb2399ee30d8e6d2596890"
+      },
+      "chat.applicationTrust": {
+        "source": "3e42c14cf344de0e405f05ee46bcc87771275ce39e6c77148777f4718b61ac53",
+        "translation": "3e42c14cf344de0e405f05ee46bcc87771275ce39e6c77148777f4718b61ac53"
+      },
+      "chat.openApplication %@": {
+        "source": "1e23d99036583b9b7bfb4c3ff4ad45eb184f15f0196933d5d07069cfa860e424",
+        "translation": "1e23d99036583b9b7bfb4c3ff4ad45eb184f15f0196933d5d07069cfa860e424"
+      },
+      "chat.openRoom %@": {
+        "source": "1b2fc686941c501894c424e4f99caabb496e98175f8795d3d5d099f6e891dacc",
+        "translation": "1b2fc686941c501894c424e4f99caabb496e98175f8795d3d5d099f6e891dacc"
+      },
+      "chat.readAll": {
+        "source": "94af60ee3a02a0d3b72d2d7b644f4a1415d3c250c5281a853d05fedf9f901c69",
+        "translation": "94af60ee3a02a0d3b72d2d7b644f4a1415d3c250c5281a853d05fedf9f901c69"
+      },
+      "chat.room": {
+        "source": "7fc5e69a935ade4982d7766c879741e7eccaff294171717efd3ce5ba2a82719a",
+        "translation": "7fc5e69a935ade4982d7766c879741e7eccaff294171717efd3ce5ba2a82719a"
+      },
+      "chat.roomReaders": {
+        "source": "9ac85fcf1d974d7dc4eb24d2d5c254ae59a339ad1203e24a5cf7286fac7cfe7e",
+        "translation": "9ac85fcf1d974d7dc4eb24d2d5c254ae59a339ad1203e24a5cf7286fac7cfe7e"
       }
     },
     "es": {
@@ -11163,6 +11195,38 @@
       "places.tooClose %lld": {
         "source": "69c1cd7112f6e44434f7df1c24201698428d0fe0502bb41f6abbcde257a08c52",
         "translation": "d4bba23f4af4040891167977e902b53e8e6527abfe064cbb2baab06a70059e84"
+      },
+      "chat.account %@": {
+        "source": "063d5d4c772657677763d7c1f9e2ee6a45b09dfe757d9807e7665548193a18b1",
+        "translation": "8bf112ebaff2d4f930ce593486dc259b0f3f2f16c208bef8d521014faf721818"
+      },
+      "chat.application": {
+        "source": "d9300b300ae974d818bdde59fa31090a4c59c69b05eb2399ee30d8e6d2596890",
+        "translation": "6e4de8408168a40d87ff0c55675e98e9c79fd7b99e07066851bbc13e0751ff6b"
+      },
+      "chat.applicationTrust": {
+        "source": "3e42c14cf344de0e405f05ee46bcc87771275ce39e6c77148777f4718b61ac53",
+        "translation": "b870258f9088877b3b12e904f6a92964c79094a0e91de8358321dcbeefaeb4e5"
+      },
+      "chat.openApplication %@": {
+        "source": "1e23d99036583b9b7bfb4c3ff4ad45eb184f15f0196933d5d07069cfa860e424",
+        "translation": "fdddd78abd9118dd1037e24f9d1d67dccc0b7726bf69f6e048a232a30889f8d3"
+      },
+      "chat.openRoom %@": {
+        "source": "1b2fc686941c501894c424e4f99caabb496e98175f8795d3d5d099f6e891dacc",
+        "translation": "f0f300c651da56cb86ad2b43d65e76be82207605088841dc07c87246c4a2445b"
+      },
+      "chat.readAll": {
+        "source": "94af60ee3a02a0d3b72d2d7b644f4a1415d3c250c5281a853d05fedf9f901c69",
+        "translation": "199762e1d17299da48e0c6b6598aed78b17eb7e7fd3ebf3823a5a3db840e0d42"
+      },
+      "chat.room": {
+        "source": "7fc5e69a935ade4982d7766c879741e7eccaff294171717efd3ce5ba2a82719a",
+        "translation": "07b72b2b2e0e3920b8cf7fee881a9da0e3352492b278322c8eb3917a1a5991c0"
+      },
+      "chat.roomReaders": {
+        "source": "9ac85fcf1d974d7dc4eb24d2d5c254ae59a339ad1203e24a5cf7286fac7cfe7e",
+        "translation": "78ee80ea3fa3b20df8194aa2c3bb408838eb0865715d215b6e52b195e6fa05ea"
       }
     }
   }

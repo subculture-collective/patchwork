@@ -14,10 +14,14 @@ struct GroupAdminView: View {
 
     @State private var model: GroupAdminModel
     @State private var asking: Ask?
+    /// The conversation that was opened from here.
+    @State private var chat: ChatTarget?
     @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
+    private let member: Member
 
     init(member: Member, group: MemberGroup) {
+        self.member = member
         _model = State(initialValue: GroupAdminModel(api: GroupsAPI(api: member.api, did: member.did),
                                                      groupID: group.id))
     }
@@ -38,6 +42,7 @@ struct GroupAdminView: View {
             sentSection
         }
         .scrollDismissesKeyboard(.interactively)
+        .navigationDestination(item: $chat) { ChatScreen(member: member, target: $0) }
         .navigationTitle(Text(verbatim: model.data?.group.name ?? ""))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -73,6 +78,10 @@ struct GroupAdminView: View {
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("groups.room.\(room.id)")
+                    if group.status == "active" && room.status == "active" {
+                        Button("chat.openRoom \(room.name)") { chat = .room(room.id) }
+                            .accessibilityIdentifier("groups.chat.\(room.id)")
+                    }
                     if group.canModerate && room.status == "active" {
                         Button("groups.closeRoom \(room.name)", role: .destructive) { asking = .closeRoom(room) }
                             .disabled(model.busy)
@@ -130,6 +139,10 @@ struct GroupAdminView: View {
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("groups.request.\(request.id)")
+                    if let conversation = request.conversationId {
+                        Button("chat.openApplication \(name)") { chat = .conversation(conversation) }
+                            .accessibilityIdentifier("groups.requestChat.\(request.id)")
+                    }
                     Button("groups.approve \(name)") { Task { await model.decide(request, approve: true) } }
                         .disabled(model.busy)
                         .accessibilityIdentifier("groups.approve.\(request.id)")

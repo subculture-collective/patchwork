@@ -9,17 +9,39 @@ extension Unprinted {
     var customMirror: Mirror { Mirror(self, children: [:]) }
 }
 
-/// Where a conversation is opened from.
+/// Where a conversation is opened from: an accepted connection, a group's room, or one that exists already,
+/// such as the one about a request to join a group.
 enum ChatTarget: Hashable {
-    case connection(String), conversation(String)
+    case connection(String), room(String), conversation(String)
 }
 
-/// A conversation as the server lists it. Only one between the two people of a connection is opened here.
+/// The kinds of conversation this version of the app knows. It opens no other.
+enum ChatKind: String {
+    case direct, room = "group", application = "join-request"
+}
+
+/// A conversation as the server lists it.
 struct ChatConversation: Decodable, Equatable, Identifiable, Unprinted {
     let id, kind: String
-    let connectionId, counterpartDid: String?
+    /// The server's name for a room or a request to join. A direct one is named after the other person.
+    let title: String
+    let connectionId, roomId, counterpartDid: String?
     /// The newest message this person has read, by its place in the conversation.
     let lastReadSequence: Int
+
+    /// Nil for a kind this version does not know, and for a direct one without its other person.
+    var known: ChatKind? {
+        let known = ChatKind(rawValue: kind)
+        return known == .direct && counterpartDid == nil ? nil : known
+    }
+
+    func isAt(_ target: ChatTarget) -> Bool {
+        switch target {
+        case .connection(let id): known == .direct && connectionId == id
+        case .room(let id): known == .room && roomId == id
+        case .conversation(let id): self.id == id
+        }
+    }
 }
 
 struct ChatMessage: Decodable, Equatable, Identifiable, Unprinted {
@@ -54,8 +76,8 @@ struct ChatAPI {
     let did: String
 
     private struct Open: Encodable {
-        let kind = "direct"
-        let connectionId: String
+        let kind: String
+        var connectionId, roomId: String?
     }
     private struct Opened: Decodable { let conversation: ChatConversation }
     private struct Listed: Decodable { let conversations: [ChatConversation] }
@@ -78,27 +100,31 @@ struct ChatAPI {
         let report: Receipt
     }
 
-    /// The conversation of an accepted connection. The server starts it the first time.
-    func open(connection id: String, key: String) async throws -> String {
-        let opened: Opened = try await api.send("POST", "/chat/conversations", body: Open(connectionId: id),
-                                                idempotencyKey: key)
-        try confirm(opened.conversation.connectionId == id)
+    /// The ID of the conversation at `target`. The server starts one for a connection or a room the first time.
+    func open(_ target: ChatTarget, key: String) async throws -> String {
+        let body: Open
+        switch target {
+        case .conversation(let id): return id
+        case .connection(let id): body = Open(kind: ChatKind.direct.rawValue, connectionId: id)
+        case .room(let id): body = Open(kind: ChatKind.room.rawValue, roomId: id)
+        }
+        let opened: Opened = try await api.send("POST", "/chat/conversations", body: body, idempotencyKey: key)
+        try confirm(opened.conversation.isAt(target))
         return opened.conversation.id
     }
 
     /// The server lists only what this person may open, and says how far they have read.
     func conversation(_ id: String) async throws -> ChatConversation {
         let listed: Listed = try await api.get("/chat/conversations")
-        guard let found = listed.conversations.first(where: { $0.id == id && $0.kind == "direct" }),
-              found.counterpartDid != nil else {
+        guard let found = listed.conversations.first(where: { $0.id == id && $0.known != nil }) else {
             throw RequestFailure(code: "CHAT_CONVERSATION_NOT_FOUND", status: 404)
         }
         return found
     }
 
-    /// The verified handle of the other person, if the account has one.
-    func handle(of did: String) async throws -> String? {
-        try await api.handles(of: [did])[did]
+    /// Verified handles of these accounts. One without a handle is left out.
+    func handles(_ dids: [String]) async throws -> [String: String] {
+        try await api.handles(of: dids)
     }
 
     /// The newest messages, or the newest of those before `before`.

@@ -119,10 +119,12 @@ final class InboxTests: XCTestCase {
         XCTAssertEqual(try place("/groups"), .groups)
         XCTAssertEqual(try place("/organizations?organizationId=fictional"), .organizations)
         XCTAssertEqual(try place("/chat?conversation=fictional"), .website)
+        for kind in ["direct", "group", "join-request"] {
+            XCTAssertEqual(try place("/chat?conversation=fictional",
+                                     about: ["conversationId": "fictional", "kind": kind]), .chat("fictional"))
+        }
         XCTAssertEqual(try place("/chat?conversation=fictional",
-                                 about: ["conversationId": "fictional", "kind": "direct"]), .chat("fictional"))
-        XCTAssertEqual(try place("/chat?conversation=fictional",
-                                 about: ["conversationId": "fictional", "kind": "group"]), .website)
+                                 about: ["conversationId": "fictional", "kind": "broadcast"]), .website)
         XCTAssertEqual(try place("/verification"), .website)
         for address in ["https://example.test/groups", "//example.test/groups", "/elsewhere", "/inbox?uri=not-a-post"] {
             XCTAssertNil(try place(address), address)

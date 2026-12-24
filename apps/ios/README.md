@@ -36,7 +36,8 @@ public, and only the owner is offered closing one. On a group's own screen its
 owner and moderators create and close rooms. A group or room can be linked only
 to a request from the server's list, under a note that every member must be
 authorized for it. Closing asks first, because it cannot be undone. The server
-has no way to edit a group or a room, and room conversations are not here.
+has no way to edit a group or a room. Each open room has its conversation, and so
+does each waiting join request (see "Chat").
 
 The Account tab also opens Organizations (#465): the person's organizations,
 creating one, joining one with an invitation token, and for owners and admins the member list
@@ -320,15 +321,27 @@ The code is in `Core/Outcomes/` and `Outcomes/`.
 
 ## Chat
 
-"Open messages" on an active connection, or a new-message entry in the inbox, opens the
-conversation of its two people. The code is in `Core/Chat/` and `Chat/`. Rooms and join
-requests are not here yet.
+One screen shows all three kinds of conversation (#276, #281). The code is in
+`Core/Chat/` and `Chat/`.
+
+| Conversation | Opened from | Read by |
+| --- | --- | --- |
+| Two people of a connection | The active connection | Those two |
+| A group's room | The group's rooms and members screen | Every member of the group, later ones too |
+| A request to join a group | The request: the applicant's on the Groups screen, others' on the group's screen | The applicant, the owner and current moderators |
+
+A new-message entry in the inbox opens any of them. The button for a request's
+conversation appears only where the server named one, and someone who may not read it
+is told the same as for any other conversation that is not available. In a room or a
+request, each message is signed with its author's handle, or says "Account" and a short
+identifier when the server knows no handle.
 
 The server can read messages; they are not end-to-end encrypted, and the screen says
 so. The app holds the messages and the unsent text in memory only. Nothing is queued
-or written to disk. Leaving the screen, switching tabs, signing out or switching
-accounts forgets them. So does a read or a change that the server refuses: a block, a
-closed or ended connection, a deactivated account. The screen is covered in the app
+or written to disk. Another tab or app keeps them, and the screen reads again when it
+comes back. Closing the screen, signing out or switching accounts forgets them. So
+does a read or a change that the server refuses: a block, a closed connection or
+room, a decided or expired request, a lost role or membership, a deactivated account. The screen is covered in the app
 switcher, and these values print nothing in a log or a dump. When the server cannot
 be reached, the messages stay and the screen says they may be out of date.
 
@@ -342,10 +355,10 @@ past an unread message that was not on screen.
 
 A send that gets no answer is retried with the same key, so it is stored once. If the
 text was changed in the meantime and the first try had arrived, the screen says the
-new text was not sent. Leaving the screen forgets the key with the text.
+new text was not sent. Closing the screen forgets the key with the text.
 
-People remove their own messages, for 24 hours after sending, and report the other
-person's. A report names the message and does not carry its text.
+People remove their own messages, for 24 hours after sending, and report other
+people's. A report names the message and does not carry its text.
 
 ## Export and closing the account
 
