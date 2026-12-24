@@ -52,6 +52,8 @@ android {
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
     sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/public-geography"))
+    // Interface journeys decode the same server fixtures the unit tests do.
+    sourceSets.getByName("androidTest").assets.srcDir(rootProject.file("../../packages/mobile-contracts/fixtures"))
     testOptions.unitTests.all {
         it.systemProperty("patchwork.contracts", rootProject.file("../../packages/mobile-contracts/fixtures").absolutePath)
         it.systemProperty("patchwork.geography", rootProject.file("../../packages/at-lexicons/src").absolutePath)

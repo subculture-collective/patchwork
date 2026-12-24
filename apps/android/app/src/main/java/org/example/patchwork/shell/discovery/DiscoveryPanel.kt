@@ -19,6 +19,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.example.patchwork.shell.BuildConfig
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.organizations.OrganizationProfile
+import org.example.patchwork.shell.organizations.OrganizationProfileInfo
 import org.example.patchwork.shell.ui.ChoiceMenu
 import org.example.patchwork.shell.ui.displayTime
 import org.json.JSONObject
@@ -103,7 +105,10 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
     if (state.selected != null) {
         TextButton(onClick = back, modifier = Modifier.testTag("discovery.back")) { Text(stringResource(R.string.discovery_back)) }
         state.result?.takeIf { it.stale && !state.detailFresh }?.let { Text(stringResource(R.string.discovery_cached)) }
-        PublicCardDetail(state.selected, resource, !state.busy)
+        if (state.query.kind == DiscoveryKind.ORGANIZATIONS) {
+            with(state.selected) { OrganizationProfile(OrganizationProfileInfo(title, summary, origin, sourceUrl, verifiedAt, nonEndorsement)) }
+            LinkedResources(state.selected, resource, !state.busy)
+        } else PublicCardDetail(state.selected, resource, !state.busy)
         if (state.busy) Text(stringResource(R.string.discovery_loading))
         if (state.code != null) Text(stringResource(R.string.discovery_detail_unavailable), Modifier.testTag("discovery.error"))
         return
@@ -222,6 +227,11 @@ private fun PublicCardDetail(card: PublicCard, resource: (String) -> Unit, enabl
         card.capabilities.map { stringResource(categoryLabels[it] ?: R.string.category_other) }.joinToString(", ")))
     if (card.languages.isNotEmpty()) Text(stringResource(R.string.discovery_languages,
         card.languages.joinToString(", ") { Locale.forLanguageTag(it).let { language -> language.getDisplayName(language) } }))
+    LinkedResources(card, resource, enabled)
+}
+
+@Composable
+private fun LinkedResources(card: PublicCard, resource: (String) -> Unit, enabled: Boolean) {
     card.resourceUris.forEachIndexed { index, uri ->
         TextButton(onClick = { resource(uri) }, enabled = enabled) { Text(stringResource(R.string.discovery_linked_resource, index + 1)) }
     }
