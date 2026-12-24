@@ -161,7 +161,7 @@ struct GroupAdminView: View {
             notice(.members)
             if let group = model.data?.group {
                 ForEach(group.members) { person in
-                    if person.did != model.did && (group.canManage(person) || group.canRemove(person)) {
+                    if person.did != model.did {
                         DisclosureGroup {
                             actions(for: person, in: group)
                         } label: {
@@ -211,6 +211,7 @@ struct GroupAdminView: View {
                 .disabled(model.busy)
                 .accessibilityIdentifier("groups.remove.\(person.did)")
         }
+        BlockButton(did: person.did, name: name)
     }
 
     private var inviteSection: some View {

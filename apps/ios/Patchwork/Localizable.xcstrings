@@ -5793,13 +5793,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your account cannot use groups right now."
+            "value" : "Moderators have limited your account or are reviewing it, so you cannot use groups right now. You can still read public posts and listings, send reports and block people."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu cuenta no puede usar grupos en este momento."
+            "value" : "Moderación limitó tu cuenta o la está revisando, así que no puedes usar grupos en este momento. Todavía puedes leer publicaciones y fichas públicas, enviar reportes y bloquear a personas."
           }
         }
       }
@@ -21649,6 +21649,1050 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Procesando…"
+          }
+        }
+      }
+    },
+    "safety.block" : {
+      "comment" : "Button on a post or profile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block this person"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear a esta persona"
+          }
+        }
+      }
+    },
+    "safety.blockArrangements" : {
+      "comment" : "What a block does, 2 of 7.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offers and open arrangements between you disappear from both of your lists. A block does not cancel an arrangement, and you cannot complete or cancel it while the block lasts. If you want to cancel one, do that first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las ofertas y los acuerdos activos entre ustedes desaparecen de las listas de ambas personas. Un bloqueo no cancela un acuerdo, y no podrás completarlo ni cancelarlo mientras dure el bloqueo. Si quieres cancelar uno, hazlo antes."
+          }
+        }
+      }
+    },
+    "safety.blockClears" : {
+      "comment" : "What a block does, 7 of 7.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app also clears your open screens, including text you have not sent. The draft of a post stays."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La aplicación también borra tus pantallas abiertas, incluido el texto que no hayas enviado. El borrador de una publicación se conserva."
+          }
+        }
+      }
+    },
+    "safety.blockConfirm" : {
+      "comment" : "Button that blocks the person.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear"
+          }
+        }
+      }
+    },
+    "safety.blockContact" : {
+      "comment" : "What a block does, 3 of 7.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can no longer send each other offers, messages, meeting times or an exact location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no podrán enviarse ofertas, mensajes, horarios de encuentro ni una ubicación exacta."
+          }
+        }
+      }
+    },
+    "safety.blockGroups" : {
+      "comment" : "What a block does, 4 of 7.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you share a group, you both stay in it, but its room chats close for the two of you. A group that one of you owns disappears for the other."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si comparten un grupo, ambas personas siguen en él, pero los chats de sus salas se cierran para ustedes dos. Un grupo que pertenece a una de las dos personas desaparece para la otra."
+          }
+        }
+      }
+    },
+    "safety.blockHides" : {
+      "comment" : "What a block does, 1 of 7.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you are signed in on the website, you no longer see each other’s posts and volunteer profiles. Public posts can be read without an account, so you may both still see them that way and when you browse in this app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando inician sesión en el sitio web, dejan de ver las publicaciones y los perfiles de voluntariado de la otra persona. Las publicaciones públicas se pueden leer sin cuenta, así que ambas personas podrían seguir viéndolas de esa forma y al explorar en esta aplicación."
+          }
+        }
+      }
+    },
+    "safety.blockLasting" : {
+      "comment" : "What a block does, 6 of 7. No route lists or undoes a block.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A block lasts one year. You cannot see your blocks or undo one in Patchwork yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bloqueo dura un año. Todavía no puedes ver tus bloqueos ni deshacer uno en Patchwork."
+          }
+        }
+      }
+    },
+    "safety.blockName %@" : {
+      "comment" : "Button that names the person, for example a handle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear a %1$@"
+          }
+        }
+      }
+    },
+    "safety.blockPrivate" : {
+      "comment" : "What a block does, 5 of 7.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocking is private. Patchwork keeps a record of it and does not publish it. Patchwork does not tell this person, but they may notice."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El bloqueo es privado. Patchwork lo registra y no lo publica. Patchwork no avisa a esta persona, pero podría darse cuenta."
+          }
+        }
+      }
+    },
+    "safety.blockQuestion" : {
+      "comment" : "Title of the question before a block.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block this person?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Bloquear a esta persona?"
+          }
+        }
+      }
+    },
+    "safety.blockRefused" : {
+      "comment" : "The server refused the block, and nothing was saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not blocked. Patchwork did not accept this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se bloqueó. Patchwork no aceptó esta acción."
+          }
+        }
+      }
+    },
+    "safety.blockUnconfirmed" : {
+      "comment" : "No answer came back, so the block may not be in place.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm the block, so it may or may not be in place. Try again. It counts once."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó el bloqueo, así que puede que esté activo o no. Vuelve a intentarlo. Cuenta una sola vez."
+          }
+        }
+      }
+    },
+    "safety.blocked" : {
+      "comment" : "The server recorded the block.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person blocked. Your screens will load again without what the block hides."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Persona bloqueada. Tus pantallas se cargarán de nuevo sin lo que oculta el bloqueo."
+          }
+        }
+      }
+    },
+    "safety.blockedAlready" : {
+      "comment" : "The person was already blocked, and the year starts again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You had already blocked this person. The block now lasts one year from today."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya habías bloqueado a esta persona. El bloqueo ahora dura un año a partir de hoy."
+          }
+        }
+      }
+    },
+    "safety.blocking" : {
+      "comment" : "While the block is sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocking…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueando…"
+          }
+        }
+      }
+    },
+    "safety.consent" : {
+      "comment" : "Above every tab but Account, while new policies wait for this person.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review the current policies"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa las políticas vigentes"
+          }
+        }
+      }
+    },
+    "safety.consentHelp" : {
+      "comment" : "On the Account tab, above the policies to accept.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have not accepted the current policies. Until you do, everything that needs your account stays closed. You can still read public posts and listings, or sign out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No has aceptado las políticas vigentes. Hasta que lo hagas, todo lo que necesita tu cuenta permanece cerrado. Todavía puedes leer publicaciones y fichas públicas, o cerrar sesión."
+          }
+        }
+      }
+    },
+    "safety.consentOpen" : {
+      "comment" : "Button that opens the Account tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the policies"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir las políticas"
+          }
+        }
+      }
+    },
+    "safety.details" : {
+      "comment" : "Label of the text field in a report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private report details"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalles privados del reporte"
+          }
+        }
+      }
+    },
+    "safety.detailsHelp %lld %lld" : {
+      "comment" : "Under the text field: how many characters are written, and the most allowed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. %1$lld of %2$lld characters. This text is cleared when you close the report."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. %1$lld de %2$lld caracteres. Este texto se borra al cerrar el reporte."
+          }
+        }
+      }
+    },
+    "safety.howBlock" : {
+      "comment" : "Heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block someone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear a alguien"
+          }
+        }
+      }
+    },
+    "safety.howBlockHelp" : {
+      "comment" : "Where the block buttons are.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can block a person from their post, their volunteer profile, your connection, your chat with them, or the member list of a group."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes bloquear a una persona desde su publicación, su perfil de voluntariado, tu conexión, tu chat con ella o la lista de integrantes de un grupo."
+          }
+        }
+      }
+    },
+    "safety.howReport" : {
+      "comment" : "Heading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report something"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reportar algo"
+          }
+        }
+      }
+    },
+    "safety.howReportHelp" : {
+      "comment" : "Where the report buttons are.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a post or a volunteer profile and choose the report button. In a chat, report a single message. You cannot report a person who has none of these."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre una publicación o un perfil de voluntariado y elige el botón para reportar. En un chat, reporta un solo mensaje. No puedes reportar a una persona que no tiene nada de esto."
+          }
+        }
+      }
+    },
+    "safety.isBlocked" : {
+      "comment" : "In place of the block button, after a block.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You blocked this person."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloqueaste a esta persona."
+          }
+        }
+      }
+    },
+    "safety.list" : {
+      "comment" : "Heading. There is no such list yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People you blocked"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personas que bloqueaste"
+          }
+        }
+      }
+    },
+    "safety.listUnavailable" : {
+      "comment" : "Why there is no list of blocked people.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork cannot show this list or undo a block yet, in the app or on the website. A block ends after one year."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork todavía no puede mostrar esta lista ni deshacer un bloqueo, ni en la aplicación ni en el sitio web. Un bloqueo termina después de un año."
+          }
+        }
+      }
+    },
+    "safety.postingPaused" : {
+      "comment" : "Beside the disabled publish button during a pause.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork is paused, so you cannot publish right now. You can keep writing, and the draft stays on this phone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork está en pausa, así que no puedes publicar en este momento. Puedes seguir escribiendo, y el borrador se queda en este teléfono."
+          }
+        }
+      }
+    },
+    "safety.reason" : {
+      "comment" : "Label of the list of reasons.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report reason"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo del reporte"
+          }
+        }
+      }
+    },
+    "safety.reasonAbuse" : {
+      "comment" : "Reason for a report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abuse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abuso"
+          }
+        }
+      }
+    },
+    "safety.reasonFraud" : {
+      "comment" : "Reason for a report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fraud"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fraude"
+          }
+        }
+      }
+    },
+    "safety.reasonOther" : {
+      "comment" : "Reason for a report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro"
+          }
+        }
+      }
+    },
+    "safety.reasonSpam" : {
+      "comment" : "Reason for a report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spam"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contenido no deseado"
+          }
+        }
+      }
+    },
+    "safety.reportExplained" : {
+      "comment" : "Who reads a report, before anything is written.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderators read reports. Patchwork does not publish them or tell the person you report."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderación lee los reportes. Patchwork no los publica ni avisa a la persona que reportas."
+          }
+        }
+      }
+    },
+    "safety.reportPost" : {
+      "comment" : "Button on a request or offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report post"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reportar publicación"
+          }
+        }
+      }
+    },
+    "safety.reportProfile" : {
+      "comment" : "Button on a volunteer profile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report profile"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reportar perfil"
+          }
+        }
+      }
+    },
+    "safety.reportRefused" : {
+      "comment" : "The server refused the report, and nothing was saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent. Patchwork did not accept this report."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envió. Patchwork no aceptó este reporte."
+          }
+        }
+      }
+    },
+    "safety.reportSend" : {
+      "comment" : "Button that sends the report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submit report"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar reporte"
+          }
+        }
+      }
+    },
+    "safety.reportSending" : {
+      "comment" : "While the report is sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submitting…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando…"
+          }
+        }
+      }
+    },
+    "safety.reportTitle" : {
+      "comment" : "Title of the report form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report to moderators"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reportar a moderación"
+          }
+        }
+      }
+    },
+    "safety.reportUnconfirmed" : {
+      "comment" : "No answer came back, so the app does not know whether the report arrived.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm the report, so it may or may not have arrived. Try again to send the same report. It counts once."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó el reporte, así que puede que haya llegado o no. Vuelve a intentarlo para enviar el mismo reporte. Cuenta una sola vez."
+          }
+        }
+      }
+    },
+    "safety.reported" : {
+      "comment" : "The server recorded the report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report submitted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reporte enviado."
+          }
+        }
+      }
+    },
+    "safety.reportedAlready" : {
+      "comment" : "The server had already recorded this report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report already submitted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reporte ya se había enviado."
+          }
+        }
+      }
+    },
+    "safety.service" : {
+      "comment" : "Heading of the service status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service status"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado del servicio"
+          }
+        }
+      }
+    },
+    "safety.serviceCheck" : {
+      "comment" : "Button that asks for the service status again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar de nuevo"
+          }
+        }
+      }
+    },
+    "safety.servicePaused" : {
+      "comment" : "Service status, also shown above every tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork is temporarily read-only."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork está temporalmente en modo de solo lectura."
+          }
+        }
+      }
+    },
+    "safety.servicePausedHelp" : {
+      "comment" : "What still works during a pause, and what does not.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can still read posts, listings and your inbox, report a post or profile, and block someone. Posting, offers, chats, reports of a message, groups, organizations, files and location sharing are paused for now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía puedes leer publicaciones, fichas y tu bandeja de entrada, reportar una publicación o un perfil y bloquear a alguien. Por ahora están en pausa las publicaciones, las ofertas, los chats, los reportes de mensajes, los grupos, las organizaciones, los archivos y la ubicación compartida."
+          }
+        }
+      }
+    },
+    "safety.serviceRunning" : {
+      "comment" : "Service status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork is not paused."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no está en pausa."
+          }
+        }
+      }
+    },
+    "safety.serviceUnchecked" : {
+      "comment" : "Service status.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service status has not been checked yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no se ha comprobado el estado del servicio."
+          }
+        }
+      }
+    },
+    "safety.serviceUnclear" : {
+      "comment" : "Service status, also shown above every tab: the answer could not be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork could not say whether it is paused. A change you send may be refused."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no pudo decir si está en pausa. Es posible que rechace un cambio que envíes."
+          }
+        }
+      }
+    },
+    "safety.serviceUnreachable" : {
+      "comment" : "Service status: no answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not check the service status. Check your connection."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar el estado del servicio. Revisa tu conexión."
+          }
+        }
+      }
+    },
+    "safety.shorten" : {
+      "comment" : "The report text is over the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shorten the details before you submit the report."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acorta los detalles antes de enviar el reporte."
+          }
+        }
+      }
+    },
+    "safety.signInPost" : {
+      "comment" : "On a public post, for someone who is not signed in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to report this post or block who published it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión para reportar esta publicación o bloquear a quien la publicó."
+          }
+        }
+      }
+    },
+    "safety.signInProfile" : {
+      "comment" : "On a public volunteer profile, for someone who is not signed in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to report this profile or block this person."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión para reportar este perfil o bloquear a esta persona."
+          }
+        }
+      }
+    },
+    "safety.thisPerson" : {
+      "comment" : "Heading of the block question when the screen has no name for the person.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The person who published this"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La persona que publicó esto"
+          }
+        }
+      }
+    },
+    "safety.title" : {
+      "comment" : "Title of the screen about reporting, blocking and the service status, and the link to it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safety"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguridad"
+          }
+        }
+      }
+    },
+    "safety.tooMany" : {
+      "comment" : "The server asks to wait.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many requests in a short time. Wait a minute, then try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiadas solicitudes en poco tiempo. Espera un minuto y vuelve a intentarlo."
           }
         }
       }

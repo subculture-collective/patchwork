@@ -21,6 +21,10 @@ struct ConnectionView: View {
                     actions(connection)
                     SchedulingSection(member: member, connection: connection, inbox: data, asked: model.restarts,
                                       model: $schedule)
+                    Section {
+                        ReportButton(uri: connection.requestUri)
+                        BlockButton(did: connection.counterpartDid, name: data.name(of: connection.counterpartDid))
+                    }
                 } else {
                     Section { Text("inbox.gone").accessibilityIdentifier("inbox.gone") }
                 }

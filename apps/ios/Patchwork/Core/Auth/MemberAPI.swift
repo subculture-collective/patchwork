@@ -6,10 +6,14 @@ import Foundation
 final class Member {
     let did: String
     let api: MemberAPI
+    /// Outlives this object when a block clears the member's screens.
+    let safety: SafetyModel
 
-    init(did: String, api: MemberAPI) {
+    /// `startOver` replaces this object with a new one for the same session.
+    init(did: String, api: MemberAPI, safety: SafetyModel? = nil, startOver: @escaping () -> Void = {}) {
         self.did = did
         self.api = api
+        self.safety = safety ?? SafetyModel(api: SafetyAPI(api: api), did: did, startOver: startOver)
     }
 }
 
@@ -21,6 +25,8 @@ struct MemberAPI {
     let token: @MainActor () -> String?
     /// The server refused the session, so the app checks who is signed in.
     let refused: @MainActor () -> Void
+    /// The server refused a change because Patchwork is paused.
+    var paused: @MainActor () -> Void = {}
 
     func get<Answer: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> Answer {
         try await call { try await http.call("GET", path, query: query, token: $0) }
@@ -64,6 +70,7 @@ struct MemberAPI {
             if failure.status == 401 || ["ACCOUNT_DEACTIVATED", "CURRENT_POLICY_CONSENT_REQUIRED"].contains(failure.code) {
                 await refused()
             }
+            if failure.code == "MAINTENANCE_MODE_ACTIVE" { await paused() }
             throw failure
         }
     }
