@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.discovery.bundledGeography
+import org.example.patchwork.shell.member.LocalMemberLinks
 import org.example.patchwork.shell.member.MemberScreen
 
 val myPostsScreen = MemberScreen("myPosts", R.string.posts_title) { member ->
@@ -26,7 +27,7 @@ val myPostsScreen = MemberScreen("myPosts", R.string.posts_title) { member ->
     BackHandler(enabled = model.state.open != null) {
         if (model.state.edit != null) model.cancelEdit() else model.open(null)
     }
-    MyPostsPanel(model.state, model)
+    MyPostsPanel(model.state, model, LocalMemberLinks.current.openPost)
 }
 
 private val statusLabels = mapOf(
@@ -39,7 +40,7 @@ private val publicationLabels = mapOf(
     "failed" to R.string.posts_sync_failed, "conflict" to R.string.posts_sync_conflict)
 
 @Composable
-fun MyPostsPanel(state: MyPostsState, actions: MyPostsActions) {
+fun MyPostsPanel(state: MyPostsState, actions: MyPostsActions, review: (uri: String) -> Unit = {}) {
     val idle = !state.busy
     state.notice?.let { Notice(it, "posts.notice") }
     if (state.busy) Text(stringResource(R.string.posts_loading), Modifier.testTag("posts.loading"))
@@ -56,7 +57,7 @@ fun MyPostsPanel(state: MyPostsState, actions: MyPostsActions) {
     OutlinedButton(onClick = actions::reload, enabled = idle, modifier = Modifier.testTag("posts.refresh")) {
         Text(stringResource(R.string.posts_refresh))
     }
-    if (open != null) PostDetail(open, state.notice, idle, actions) else state.list?.let { PostList(it, idle, actions) }
+    if (open != null) PostDetail(open, state.notice, idle, actions, review) else state.list?.let { PostList(it, idle, actions) }
 }
 
 @Composable
@@ -85,10 +86,13 @@ private fun PostList(list: PostPage, idle: Boolean, actions: MyPostsActions) {
 }
 
 @Composable
-private fun PostDetail(open: OpenPost, notice: Int?, idle: Boolean, actions: MyPostsActions) {
+private fun PostDetail(open: OpenPost, notice: Int?, idle: Boolean, actions: MyPostsActions, review: (String) -> Unit) {
     var confirming by remember(open.row.uri) { mutableStateOf(false) }
     Text(open.post?.title ?: open.row.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
     PostStatus(open.row)
+    Button(onClick = { review(open.row.uri) }, enabled = idle, modifier = Modifier.testTag("posts.review")) {
+        Text(stringResource(if (open.row.offer) R.string.offers_review_asks else R.string.offers_review))
+    }
     val post = open.post ?: return
     Text(post.description)
     Text(stringResource(R.string.posts_area, post.area))

@@ -47,6 +47,7 @@ val memberScreens: List<MemberScreen> = listOf(
     // Requests and offers
     org.example.patchwork.shell.posting.postingScreen,
     org.example.patchwork.shell.posting.myPostsScreen,
+    org.example.patchwork.shell.offers.offersScreen,
     // Inbox
     // Chat
     // Groups

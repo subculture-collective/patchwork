@@ -1,0 +1,106 @@
+{
+  "alreadyAnswered": {
+    "status": 409,
+    "code": "OFFER_ALREADY_OPEN"
+  },
+  "noLongerWaiting": {
+    "status": 409,
+    "code": "OFFER_NOT_PENDING"
+  },
+  "ownRequest": {
+    "status": 409,
+    "code": "SELF_OFFER_FORBIDDEN"
+  },
+  "ownOffer": {
+    "status": 409,
+    "code": "SELF_ASK_FORBIDDEN"
+  },
+  "noVolunteerProfile": {
+    "status": 403,
+    "code": "ACTIVE_VOLUNTEER_PROFILE_REQUIRED"
+  },
+  "missingPost": {
+    "status": 404,
+    "code": "REQUEST_NOT_FOUND"
+  },
+  "hiddenPost": {
+    "status": 404,
+    "code": "NOT_FOUND"
+  },
+  "underReview": {
+    "status": 409,
+    "code": "COORDINATION_QUARANTINED"
+  },
+  "otherDeactivated": {
+    "status": 409,
+    "code": "PARTICIPANT_DEACTIVATED"
+  },
+  "blocked": {
+    "status": 409,
+    "code": "PARTICIPANTS_BLOCKED"
+  },
+  "examplePost": {
+    "status": 409,
+    "code": "DEMO_COORDINATION_FORBIDDEN"
+  },
+  "closedPost": {
+    "status": 409,
+    "code": "REQUEST_NOT_AVAILABLE"
+  },
+  "expired": {
+    "status": 409,
+    "code": "OFFER_EXPIRED"
+  },
+  "notYours": {
+    "status": 403,
+    "code": "OFFER_DECISION_FORBIDDEN"
+  },
+  "pickupFull": {
+    "status": 409,
+    "code": "PICKUP_FULL"
+  },
+  "alreadyHelping": {
+    "status": 409,
+    "code": "HELPER_ALREADY_COMMITTED"
+  },
+  "tooFewPlaces": {
+    "status": 400,
+    "code": "INVALID_PICKUP"
+  },
+  "belowCommitments": {
+    "status": 409,
+    "code": "CAPACITY_BELOW_COMMITMENTS"
+  },
+  "activeHelpers": {
+    "status": 409,
+    "code": "PICKUP_HAS_ACTIVE_HELPERS"
+  },
+  "notConfigured": {
+    "status": 409,
+    "code": "PICKUP_NOT_CONFIGURED"
+  },
+  "placesNotYours": {
+    "status": 403,
+    "code": "PICKUP_FORBIDDEN"
+  },
+  "placesForOffers": {
+    "status": 409,
+    "code": "PICKUP_NOT_FOR_OFFERS"
+  },
+  "suggestionsNotYours": {
+    "status": 403,
+    "code": "MATCH_REQUEST_FORBIDDEN"
+  },
+  "suggestionsForOffers": {
+    "status": 409,
+    "code": "MATCH_NOT_FOR_OFFERS"
+  },
+  "requestClosedToSuggestions": {
+    "status": 409,
+    "code": "MATCH_REQUEST_CLOSED"
+  },
+  "requestNotPublic": {
+    "status": 409,
+    "code": "MATCH_REQUEST_NOT_DISCOVERABLE"
+  }
+}
