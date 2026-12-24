@@ -126,6 +126,11 @@ struct MyPostsView: View {
             NavigationLink(title) { PostOffersView(member: member, uri: open.row.uri) }
                 .disabled(model.busy)
                 .accessibilityIdentifier("posts.offers")
+            NavigationLink("attachments.title") {
+                PostFilesView(member: member, uri: open.row.uri, canAdd: open.canAddFiles)
+            }
+            .disabled(model.busy)
+            .accessibilityIdentifier("posts.files")
         }
         if let post = open.post, let lifecycle = open.lifecycle {
             let needsSync = lifecycle.needsSync(post), canClose = lifecycle.canClose(post)

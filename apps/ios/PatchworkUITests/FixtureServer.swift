@@ -34,6 +34,9 @@ final class FixtureServer {
     /// Answers a feature's own requests from the signed-in member. Set it before `start`.
     var feature: ((_ method: String, _ path: String, _ body: [String: Any]) -> (Int, [String: Any])?)?
 
+    /// A private file's contents by path, for the signed-in member only. Set it before `start`.
+    var download: ((_ path: String) -> String?)?
+
     /// The session of a member who signed in before the test, for `signInAfresh`.
     static let memberSession = "fictional-member-session"
 
@@ -171,6 +174,10 @@ final class FixtureServer {
     private func answer(_ request: Request) -> (Int, String, String, String) {
         if request.path == "/authorize" { return providerPage(request) }
         if request.path == "/favicon.ico" { return (404, "text/plain", "", "") }
+        if let session, request.headers["authorization"] == "Bearer \(session.token)",
+           let file = download?(request.path) {
+            return (200, "application/pdf", "", file)
+        }
         let (status, answer) = apiAnswer(request)
         let body = (try? JSONSerialization.data(withJSONObject: answer)) ?? Data()
         return (status, "application/json", "", String(decoding: body, as: UTF8.self))

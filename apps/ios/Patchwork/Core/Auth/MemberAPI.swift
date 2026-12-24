@@ -26,15 +26,20 @@ struct MemberAPI {
         try await call { try await http.call("GET", path, query: query, token: $0) }
     }
 
-    /// Private data for the person to keep outside the app. It is not decoded.
-    func download(_ path: String) async throws -> Data {
-        try await call { try await http.download(path, token: $0) }
-    }
-
     /// Makes a change. Use the same key when retrying the same change, so the server applies it once.
     func send<Answer: Decodable>(_ method: String, _ path: String, body: some Encodable,
                                  idempotencyKey: String) async throws -> Answer {
         try await call { try await http.call(method, path, token: $0, idempotencyKey: idempotencyKey, body: body) }
+    }
+
+    /// Sends a file as the whole body.
+    func upload<Answer: Decodable>(_ path: String, file: Data, headers: [String: String]) async throws -> Answer {
+        try await call { try await http.upload(path, file: file, headers: headers, token: $0) }
+    }
+
+    /// The bytes of a private file or an account's export, exactly as the server sent them.
+    func download(_ path: String, query: [URLQueryItem] = []) async throws -> Data {
+        try await call { try await http.download(path, query: query, token: $0) }
     }
 
     /// Verified handles of these accounts. An account without one is left out.

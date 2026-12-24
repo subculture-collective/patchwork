@@ -22,6 +22,11 @@ struct AppConfiguration {
         return parts.count == 2 ? GeoPoint.coarse(latitude: parts[0], longitude: parts[1]) : nil
     }
 
+    /// And a file here, which **Choose a PDF or image file** then takes instead of opening the system's picker.
+    var testChosenFile: String? {
+        environment == "development" ? UserDefaults.standard.string(forKey: "PatchworkChosenFile") : nil
+    }
+
     /// Interface tests that are about another tab name it here, so that they start on it.
     var testStartTab: String? {
         environment == "development" ? UserDefaults.standard.string(forKey: "PatchworkStartTab") : nil

@@ -21,6 +21,7 @@ struct PatchworkApp: App {
                     // What an app that stopped while sharing left behind.
                     AccountExportFile.onThisPhone.remove()
                     PostDraftStore.onThisPhone.removeExpired()
+                    PickerCopies.delete()
                     await auth.restore()
                 }
         }

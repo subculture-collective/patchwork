@@ -135,6 +135,7 @@ struct PostingView: View {
             }
             .disabled(composer.publishing || composer.offered != nil)
             .accessibilityIdentifier("posting.publish")
+            Text("attachments.afterPublishing").font(.footnote)
         } footer: {
             Text("posting.onlineOnly")
         }

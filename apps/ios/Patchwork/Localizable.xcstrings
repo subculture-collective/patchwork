@@ -38,6 +38,978 @@
       },
       "shouldTranslate" : false
     },
+    "attachments.accessExpired" : {
+      "comment" : "The short-lived address ran out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access to this file ran out before it was read. Open it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El acceso a este archivo caducó antes de leerlo. Vuelve a abrirlo."
+          }
+        }
+      }
+    },
+    "attachments.afterPublishing" : {
+      "comment" : "On the posting form: files come later.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can add private images or PDFs after you publish."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes añadir imágenes o PDF privados después de publicar."
+          }
+        }
+      }
+    },
+    "attachments.cannotShow" : {
+      "comment" : "The opened file is of no known kind.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone cannot show this file."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono no puede mostrar este archivo."
+          }
+        }
+      }
+    },
+    "attachments.chooseFile" : {
+      "comment" : "Button that opens the file picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a PDF or image file"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir un archivo PDF o de imagen"
+          }
+        }
+      }
+    },
+    "attachments.chooseImage" : {
+      "comment" : "Button that opens the photo picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an image"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir una imagen"
+          }
+        }
+      }
+    },
+    "attachments.close" : {
+      "comment" : "Button that closes an open file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close file"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar archivo"
+          }
+        }
+      }
+    },
+    "attachments.delete %@" : {
+      "comment" : "Button. The argument is the file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar %1$@"
+          }
+        }
+      }
+    },
+    "attachments.deleteCancel" : {
+      "comment" : "Button that keeps the file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep file"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar archivo"
+          }
+        }
+      }
+    },
+    "attachments.deleteConfirm" : {
+      "comment" : "Button that deletes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete file"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar archivo"
+          }
+        }
+      }
+    },
+    "attachments.deleteExplained %@" : {
+      "comment" : "What deleting does. The argument is the file name, on its own line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\nThis cannot be undone. The post stays."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@\nEsto no se puede deshacer. La publicación se conserva."
+          }
+        }
+      }
+    },
+    "attachments.deleteFailed" : {
+      "comment" : "The file is still there.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file was not deleted. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo no se eliminó. Vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "attachments.deleteQuestion" : {
+      "comment" : "Title of the question before deleting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this file?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar este archivo?"
+          }
+        }
+      }
+    },
+    "attachments.deleteUnconfirmed" : {
+      "comment" : "No answer to a deletion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm that the file was deleted. Refresh the files to see."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó que el archivo se eliminara. Actualiza los archivos para comprobarlo."
+          }
+        }
+      }
+    },
+    "attachments.deleted" : {
+      "comment" : "The file is gone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File deleted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo eliminado."
+          }
+        }
+      }
+    },
+    "attachments.drop" : {
+      "comment" : "Button that forgets the chosen file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove this choice"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar esta selección"
+          }
+        }
+      }
+    },
+    "attachments.empty" : {
+      "comment" : "The post has no files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No files on this post."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta publicación no tiene archivos."
+          }
+        }
+      }
+    },
+    "attachments.emptyFile" : {
+      "comment" : "The chosen file has no content.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is empty. Choose another one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo está vacío. Elige otro."
+          }
+        }
+      }
+    },
+    "attachments.forbidden" : {
+      "comment" : "Another account’s file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You do not have access to this file."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes acceso a este archivo."
+          }
+        }
+      }
+    },
+    "attachments.full" : {
+      "comment" : "The post has as many files as it can.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This post has five files. Delete one to add another."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta publicación ya tiene cinco archivos. Elimina uno para añadir otro."
+          }
+        }
+      }
+    },
+    "attachments.gone" : {
+      "comment" : "A file that was deleted elsewhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file no longer exists."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo ya no existe."
+          }
+        }
+      }
+    },
+    "attachments.help" : {
+      "comment" : "What private files are. Repeats the web app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to five images or PDFs, 10 MB each. Files remain private, are scanned and transformed, and are available only to authenticated people."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta cinco imágenes o PDF de 10 MB cada uno. Los archivos permanecen privados, se analizan y transforman, y solo están disponibles para personas autenticadas."
+          }
+        }
+      }
+    },
+    "attachments.loading" : {
+      "comment" : "Shown while files are read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading files…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando archivos…"
+          }
+        }
+      }
+    },
+    "attachments.lockedPDF" : {
+      "comment" : "The chosen PDF is encrypted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This PDF is locked or has restrictions, so Patchwork cannot check it. Choose a copy without them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este PDF está bloqueado o tiene restricciones, así que Patchwork no puede analizarlo. Elige una copia sin ellas."
+          }
+        }
+      }
+    },
+    "attachments.notReady" : {
+      "comment" : "A file that changed state before it was opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file cannot be opened now. Its state has changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no se puede abrir ahora. Su estado ha cambiado."
+          }
+        }
+      }
+    },
+    "attachments.notSent" : {
+      "comment" : "A chosen file that was not uploaded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se ha enviado."
+          }
+        }
+      }
+    },
+    "attachments.open %@" : {
+      "comment" : "Button. The argument is the file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir %1$@"
+          }
+        }
+      }
+    },
+    "attachments.postClosed" : {
+      "comment" : "The post takes no files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files cannot be added to this post. It may be closed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pueden añadir archivos a esta publicación. Puede que esté cerrada."
+          }
+        }
+      }
+    },
+    "attachments.privacy" : {
+      "comment" : "What is taken out of a picture before it is sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before a picture is sent, the app removes where it was taken and other notes saved in it. A PDF is sent as it is, with everything in it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de enviar una imagen, la aplicación quita el lugar donde se tomó y otras notas guardadas en ella. Un PDF se envía tal como está, con todo lo que contiene."
+          }
+        }
+      }
+    },
+    "attachments.quota" : {
+      "comment" : "The account has too many files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have reached the limit for private files: 25 files or 50 MB in your account. Delete some first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has alcanzado el límite de archivos privados: 25 archivos o 50 MB en tu cuenta. Elimina algunos primero."
+          }
+        }
+      }
+    },
+    "attachments.reading" : {
+      "comment" : "Shown while a chosen file is checked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the file…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo el archivo…"
+          }
+        }
+      }
+    },
+    "attachments.refresh" : {
+      "comment" : "Button that reads the files again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh files"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar archivos"
+          }
+        }
+      }
+    },
+    "attachments.rejected" : {
+      "comment" : "The server refused the file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork refused this file. Its content is not an image or PDF that Patchwork accepts, or it is too large. Choose another file."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork rechazó este archivo. Su contenido no es una imagen ni un PDF que Patchwork acepte, o es demasiado grande. Elige otro archivo."
+          }
+        }
+      }
+    },
+    "attachments.removedWithPost" : {
+      "comment" : "When the files are removed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork removes these files when you close or delete the post."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork elimina estos archivos cuando cierras o eliminas la publicación."
+          }
+        }
+      }
+    },
+    "attachments.send" : {
+      "comment" : "Button that uploads the chosen file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upload privately"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subir de forma privada"
+          }
+        }
+      }
+    },
+    "attachments.sendAgain" : {
+      "comment" : "Button after an upload with no answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check and try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar y volver a intentarlo"
+          }
+        }
+      }
+    },
+    "attachments.sending" : {
+      "comment" : "Upload in progress.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploading…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subiendo…"
+          }
+        }
+      }
+    },
+    "attachments.statusExpired" : {
+      "comment" : "State of a file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired: the upload did not finish in time. Choose the file again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caducado: la subida no terminó a tiempo. Vuelve a elegir el archivo."
+          }
+        }
+      }
+    },
+    "attachments.statusNotUploaded" : {
+      "comment" : "State of a file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The upload has not finished."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La subida no ha terminado."
+          }
+        }
+      }
+    },
+    "attachments.statusQuarantined" : {
+      "comment" : "State of a file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quarantined by the safety scan or a moderator. Nobody can open it here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cuarentena por el análisis de seguridad o por un moderador. Nadie puede abrirlo aquí."
+          }
+        }
+      }
+    },
+    "attachments.statusReady" : {
+      "comment" : "State of a file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to open."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo para abrir."
+          }
+        }
+      }
+    },
+    "attachments.statusRemoving" : {
+      "comment" : "State of a file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Being deleted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminándose."
+          }
+        }
+      }
+    },
+    "attachments.statusRetry" : {
+      "comment" : "State of a file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The safety scan did not finish. Patchwork will try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El análisis de seguridad no terminó. Patchwork lo intentará de nuevo."
+          }
+        }
+      }
+    },
+    "attachments.statusScanning" : {
+      "comment" : "State of a file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The safety scan is running."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El análisis de seguridad está en curso."
+          }
+        }
+      }
+    },
+    "attachments.statusUnknown" : {
+      "comment" : "State of a file that this version of the app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app does not know the state of this file, so it cannot open it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la aplicación no reconoce el estado de este archivo, así que no puede abrirlo."
+          }
+        }
+      }
+    },
+    "attachments.statusWaiting" : {
+      "comment" : "State of a file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploaded. Waiting for the safety scan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subido. En espera del análisis de seguridad."
+          }
+        }
+      }
+    },
+    "attachments.title" : {
+      "comment" : "Screen title, and the link to it from an own post.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private attachments"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos adjuntos privados"
+          }
+        }
+      }
+    },
+    "attachments.tooLarge" : {
+      "comment" : "The chosen file is too big.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file is larger than 10 MB. Choose a smaller one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo supera los 10 MB. Elige uno más pequeño."
+          }
+        }
+      }
+    },
+    "attachments.tooManyPixels" : {
+      "comment" : "The chosen picture has too many pixels.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This picture has more than 40 million pixels. Choose a smaller one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta imagen tiene más de 40 millones de píxeles. Elige una más pequeña."
+          }
+        }
+      }
+    },
+    "attachments.unavailable" : {
+      "comment" : "The server has no file storage now.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private files are not available right now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los archivos privados no están disponibles en este momento."
+          }
+        }
+      }
+    },
+    "attachments.unconfirmed" : {
+      "comment" : "No answer to an upload.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm this upload, so it may have the file already. Try again: Patchwork is asked first, and the file is not added twice."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó esta subida, así que puede que ya tenga el archivo. Vuelve a intentarlo: primero se consulta a Patchwork y el archivo no se añade dos veces."
+          }
+        }
+      }
+    },
+    "attachments.unreadable" : {
+      "comment" : "The chosen file could not be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The phone could not read this file, or it has changed. Choose it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El teléfono no pudo leer este archivo, o ha cambiado. Vuelve a elegirlo."
+          }
+        }
+      }
+    },
+    "attachments.uploadExpired" : {
+      "comment" : "The permission to upload ran out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The time to upload this file ran out. Upload it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se agotó el tiempo para subir este archivo. Vuelve a subirlo."
+          }
+        }
+      }
+    },
+    "attachments.uploaded" : {
+      "comment" : "The server has the file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uploaded. You can open it once the safety scan is done."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo subido. Podrás abrirlo cuando termine el análisis de seguridad."
+          }
+        }
+      }
+    },
+    "attachments.wrongType" : {
+      "comment" : "The chosen file is of another kind.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a JPEG, PNG, GIF or WebP image, or a PDF. This file is something else."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una imagen JPEG, PNG, GIF o WebP, o un PDF. Este archivo es de otro tipo."
+          }
+        }
+      }
+    },
     "auth.cancelled" : {
       "comment" : "The person closed the provider's page before signing in.",
       "extractionState" : "manual",
