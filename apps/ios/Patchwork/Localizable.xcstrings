@@ -2804,6 +2804,24 @@
         }
       }
     },
+    "groups.addRoom" : {
+      "comment" : "Button that sends the new room form",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add room"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir sala"
+          }
+        }
+      }
+    },
     "groups.alreadyMember" : {
       "comment" : "The person is already in the group",
       "extractionState" : "manual",
@@ -2984,6 +3002,186 @@
         }
       }
     },
+    "groups.close" : {
+      "comment" : "Button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close group"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar grupo"
+          }
+        }
+      }
+    },
+    "groups.closeRoom %@" : {
+      "comment" : "Button, with the room's name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close room %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar la sala %1$@"
+          }
+        }
+      }
+    },
+    "groups.closeRoomConfirm" : {
+      "comment" : "Button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close room"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar sala"
+          }
+        }
+      }
+    },
+    "groups.closeRoomWarning" : {
+      "comment" : "What closing a room does",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat access to this room ends immediately and it cannot be reopened. The group and its other rooms stay."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El acceso al chat de esta sala termina inmediatamente y no se puede volver a abrir. El grupo y sus otras salas se mantienen."
+          }
+        }
+      }
+    },
+    "groups.closeTitle %@" : {
+      "comment" : "Question before closing a room or a group, with its name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close %1$@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cerrar %1$@?"
+          }
+        }
+      }
+    },
+    "groups.closeUnconfirmed" : {
+      "comment" : "No answer to a closing",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm that this was closed. Refresh to check, or try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó que se haya cerrado. Actualiza para comprobarlo o inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "groups.closeWarning" : {
+      "comment" : "What closing a group does",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close this group and all of its rooms? This immediately ends chat access. Pending invitations and join requests are cancelled, and members are told that the group closed. It cannot be reopened."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cerrar este grupo y todas sus salas? Esto termina inmediatamente el acceso al chat. Las invitaciones y solicitudes de ingreso pendientes se cancelan y se avisa a los miembros de que el grupo se cerró. No se puede volver a abrir."
+          }
+        }
+      }
+    },
+    "groups.create" : {
+      "comment" : "Button that opens and sends the new group form",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create group"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear grupo"
+          }
+        }
+      }
+    },
+    "groups.createRoom" : {
+      "comment" : "Button that opens the new room form",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create room"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear sala"
+          }
+        }
+      }
+    },
+    "groups.created" : {
+      "comment" : "The new group was made",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group created."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grupo creado."
+          }
+        }
+      }
+    },
     "groups.decline" : {
       "comment" : "Button that declines an invitation",
       "extractionState" : "manual",
@@ -3074,6 +3272,42 @@
         }
       }
     },
+    "groups.description" : {
+      "comment" : "Field label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descripción"
+          }
+        }
+      }
+    },
+    "groups.descriptionLimit" : {
+      "comment" : "Under the description field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional. Up to 1,000 characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opcional. Hasta 1.000 caracteres."
+          }
+        }
+      }
+    },
     "groups.expires %@" : {
       "comment" : "When a pending join request expires",
       "extractionState" : "manual",
@@ -3110,6 +3344,24 @@
         }
       }
     },
+    "groups.helping" : {
+      "comment" : "The signed-in person is helping with this request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "you're helping"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estás ayudando"
+          }
+        }
+      }
+    },
     "groups.introduction" : {
       "comment" : "Label of the field for a join request's introduction",
       "extractionState" : "manual",
@@ -3124,6 +3376,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu presentación"
+          }
+        }
+      }
+    },
+    "groups.invalid" : {
+      "comment" : "The server refused the new group",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the name, description and purpose. No group was created."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa el nombre, la descripción y el propósito. No se creó ningún grupo."
           }
         }
       }
@@ -3596,6 +3866,132 @@
         }
       }
     },
+    "groups.linkRefused" : {
+      "comment" : "The linked request was refused",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No group was created. That request can no longer be linked."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se creó ningún grupo. Esa solicitud ya no se puede vincular."
+          }
+        }
+      }
+    },
+    "groups.linkableFailed" : {
+      "comment" : "The requests that can be linked did not load",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load the requests you can link. You can create this without one, or try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar las solicitudes que puedes vincular. Puedes crearlo sin ninguna o volver a intentarlo."
+          }
+        }
+      }
+    },
+    "groups.linkableLoading" : {
+      "comment" : "The requests that can be linked are being loaded",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando…"
+          }
+        }
+      }
+    },
+    "groups.linkableRetry" : {
+      "comment" : "Button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a intentar"
+          }
+        }
+      }
+    },
+    "groups.linked" : {
+      "comment" : "A room about a request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitud vinculada"
+          }
+        }
+      }
+    },
+    "groups.linkedHelp" : {
+      "comment" : "Who has to be able to see a linked request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every member must already be authorized for a linked request."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada miembro ya debe tener autorización para una solicitud vinculada."
+          }
+        }
+      }
+    },
+    "groups.linkedRequest" : {
+      "comment" : "Picker label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked request (optional)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitud vinculada (opcional)"
+          }
+        }
+      }
+    },
     "groups.linkedRequired" : {
       "comment" : "Refusal: a room is linked to a request this person may not see",
       "extractionState" : "manual",
@@ -3824,6 +4220,42 @@
         }
       }
     },
+    "groups.name" : {
+      "comment" : "Field label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre del grupo"
+          }
+        }
+      }
+    },
+    "groups.nameLimit" : {
+      "comment" : "Under a name field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required. Up to 80 characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obligatorio. Hasta 80 caracteres."
+          }
+        }
+      }
+    },
     "groups.noApplications" : {
       "comment" : "There are no join requests",
       "extractionState" : "manual",
@@ -3910,6 +4342,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no perteneces a ningún grupo."
+          }
+        }
+      }
+    },
+    "groups.notLinked" : {
+      "comment" : "The choice of linking no request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not linked to a request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin vincular a una solicitud"
           }
         }
       }
@@ -4058,6 +4508,42 @@
         }
       }
     },
+    "groups.purpose" : {
+      "comment" : "Field label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Purpose"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propósito"
+          }
+        }
+      }
+    },
+    "groups.purposeLimit" : {
+      "comment" : "Under the purpose field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required. Up to 300 characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obligatorio. Hasta 300 caracteres."
+          }
+        }
+      }
+    },
     "groups.refresh" : {
       "comment" : "Button that reads the groups again",
       "extractionState" : "manual",
@@ -4162,6 +4648,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Eliminar este miembro y terminar su acceso a las salas?"
+          }
+        }
+      }
+    },
+    "groups.requestRole %@ %@" : {
+      "comment" : "A request's title, then what the signed-in person has to do with it",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
           }
         }
       }
@@ -4382,6 +4886,132 @@
         }
       }
     },
+    "groups.roomGone" : {
+      "comment" : "The room could not be closed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That room is already closed or no longer there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa sala ya está cerrada o ya no existe."
+          }
+        }
+      }
+    },
+    "groups.roomInvalid" : {
+      "comment" : "The server refused the new room",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the room name. No room was created."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa el nombre de la sala. No se creó ninguna sala."
+          }
+        }
+      }
+    },
+    "groups.roomLinkRefused" : {
+      "comment" : "The linked request was refused",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No room was created. Every member must already be authorized for a linked request."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se creó ninguna sala. Cada miembro ya debe tener autorización para una solicitud vinculada."
+          }
+        }
+      }
+    },
+    "groups.roomName" : {
+      "comment" : "Field label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Room name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la sala"
+          }
+        }
+      }
+    },
+    "groups.rooms" : {
+      "comment" : "Heading of a group's rooms",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rooms"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salas"
+          }
+        }
+      }
+    },
+    "groups.roomsAndMembers" : {
+      "comment" : "Link from a group to its rooms and members",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rooms and members"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salas y miembros"
+          }
+        }
+      }
+    },
+    "groups.roomsAudience" : {
+      "comment" : "Who sees a group's rooms",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members of this group can see its rooms."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los miembros de este grupo pueden ver sus salas."
+          }
+        }
+      }
+    },
     "groups.shareToken" : {
       "comment" : "Opens the share sheet with the invitation token",
       "extractionState" : "manual",
@@ -4598,6 +5228,24 @@
         }
       }
     },
+    "groups.trust" : {
+      "comment" : "What is kept when a group is made",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group membership and room details are stored by Patchwork. Never put exact personal locations, credentials, or private evidence in group fields."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork almacena la membresía y los detalles de las salas. Nunca incluyas ubicaciones personales exactas, credenciales ni evidencia privada en los campos del grupo."
+          }
+        }
+      }
+    },
     "groups.unavailable" : {
       "comment" : "Private, missing, closed and blocked groups all say this. Do not add a reason.",
       "extractionState" : "manual",
@@ -4616,6 +5264,24 @@
         }
       }
     },
+    "groups.untitledRequest" : {
+      "comment" : "A request without a title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untitled request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitud sin título"
+          }
+        }
+      }
+    },
     "groups.updated" : {
       "comment" : "A change to a group, invitation or join request was made",
       "extractionState" : "manual",
@@ -4630,6 +5296,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grupo actualizado."
+          }
+        }
+      }
+    },
+    "groups.visibility" : {
+      "comment" : "Picker label",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visibility"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visibilidad"
+          }
+        }
+      }
+    },
+    "groups.visibilityPrivate" : {
+      "comment" : "Visibility choice",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privado"
+          }
+        }
+      }
+    },
+    "groups.visibilityPublic" : {
+      "comment" : "Visibility choice",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public by link for signed-in neighbors"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Público por enlace para vecinos con sesión iniciada"
           }
         }
       }
@@ -4666,6 +5386,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tú"
+          }
+        }
+      }
+    },
+    "groups.yourRequest" : {
+      "comment" : "The signed-in person made this request",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tu solicitud"
           }
         }
       }

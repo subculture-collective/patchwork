@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The people of one group, and what the role the server gave this person lets them do about it. The server
-/// checks every change again. Outcomes stay on screen after the controls for them are gone.
+/// The rooms and people of one group, and what the role the server gave this person lets them do about them.
+/// The server checks every change again. Outcomes stay on screen after the controls for them are gone.
 struct GroupAdminView: View {
     /// A change that is asked about first.
     private enum Ask {
@@ -9,17 +9,17 @@ struct GroupAdminView: View {
         case transfer(GroupMember)
         case remove(GroupMember)
         case revoke(SentInvitation)
+        case closeRoom(GroupRoom)
     }
 
     @State private var model: GroupAdminModel
     @State private var asking: Ask?
     @Environment(\.locale) private var locale
-    private let title: String
+    @Environment(\.scenePhase) private var scenePhase
 
     init(member: Member, group: MemberGroup) {
         _model = State(initialValue: GroupAdminModel(api: GroupsAPI(api: member.api, did: member.did),
                                                      groupID: group.id))
-        title = group.name
     }
 
     var body: some View {
@@ -31,13 +31,14 @@ struct GroupAdminView: View {
                     .disabled(model.busy)
                     .accessibilityIdentifier("groups.admin.refresh")
             }
+            roomsSection
             requestsSection
             membersSection
             inviteSection
             sentSection
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(Text(verbatim: title))
+        .navigationTitle(Text(verbatim: model.data?.group.name ?? ""))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -45,6 +46,10 @@ struct GroupAdminView: View {
             }
         }
         .task { await model.reload() }
+        // What was open when the app was left may have been closed since.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await model.reload() } }
+        }
         .task(id: model.invitee) { await model.lookUp() }
         .onDisappear { model.forgetToken() }
         .alert(question, isPresented: confirming, presenting: asking) { ask in
@@ -54,6 +59,57 @@ struct GroupAdminView: View {
             warning(ask)
         }
         .coveredInAppSwitcher()
+    }
+
+    private var roomsSection: some View {
+        Section {
+            notice(.closeRoom)
+            if let group = model.data?.group {
+                ForEach(group.rooms) { room in
+                    VStack(alignment: .leading) {
+                        Text(verbatim: room.name).font(.headline)
+                        if room.linkedRequestUri != nil { Text("groups.linked") }
+                        if room.status != "active" { copy(GroupsCopy.status(room.status)) }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("groups.room.\(room.id)")
+                    if group.canModerate && room.status == "active" {
+                        Button("groups.closeRoom \(room.name)", role: .destructive) { asking = .closeRoom(room) }
+                            .disabled(model.busy)
+                            .accessibilityIdentifier("groups.closeRoom.\(room.id)")
+                    }
+                }
+                if group.canModerate { roomForm }
+            }
+            notice(.newRoom)
+        } header: {
+            if model.data != nil { Text("groups.rooms") }
+        } footer: {
+            if model.data != nil { Text("groups.roomsAudience") }
+        }
+    }
+
+    @ViewBuilder private var roomForm: some View {
+        if let form = model.newRoom {
+            TextField("groups.roomName", text: Binding { model.newRoom?.name ?? "" } set: { model.newRoom?.name = $0 })
+                .disabled(model.busy)
+                .accessibilityIdentifier("groups.roomName")
+            Text("groups.nameLimit").font(.footnote)
+            LinkedRequestPicker(requests: model.linkable,
+                                link: Binding { model.newRoom?.link ?? "" } set: { model.newRoom?.link = $0 },
+                                retry: { await model.loadLinkable() })
+                .disabled(model.busy)
+            Button("groups.addRoom") { Task { await model.createRoom() } }
+                .disabled(model.busy || !form.complete)
+                .accessibilityIdentifier("groups.addRoom")
+            Button("groups.cancel") { model.newRoom = nil }
+                .disabled(model.busy)
+                .accessibilityIdentifier("groups.newRoom.cancel")
+        } else {
+            Button("groups.createRoom") { Task { await model.startRoom() } }
+                .disabled(model.busy)
+                .accessibilityIdentifier("groups.newRoom")
+        }
     }
 
     private var requestsSection: some View {
@@ -227,6 +283,7 @@ struct GroupAdminView: View {
         case .transfer(let person)?: Text("groups.transferTitle \(model.name(of: person.did))")
         case .remove(let person)?: Text("groups.removeTitle \(model.name(of: person.did))")
         case .revoke(let invitation)?: Text("groups.revokeTitle \(model.name(of: invitation.inviteeDid))")
+        case .closeRoom(let room)?: Text("groups.closeTitle \(room.name)")
         case nil: Text(verbatim: "")
         }
     }
@@ -239,6 +296,7 @@ struct GroupAdminView: View {
         case .transfer: Text("groups.transferWarning")
         case .remove: Text("groups.removeWarning")
         case .revoke: Text("groups.revokeWarning")
+        case .closeRoom: Text("groups.closeRoomWarning")
         }
     }
 
@@ -255,6 +313,8 @@ struct GroupAdminView: View {
             Button("groups.removeConfirm", role: .destructive) { Task { await model.remove(person) } }
         case .revoke(let invitation):
             Button("groups.revokeConfirm", role: .destructive) { Task { await model.revoke(invitation) } }
+        case .closeRoom(let room):
+            Button("groups.closeRoomConfirm", role: .destructive) { Task { await model.closeRoom(room) } }
         }
     }
 

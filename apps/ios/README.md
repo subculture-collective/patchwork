@@ -14,13 +14,20 @@ requests, and applying through a pasted public group link or ID. Nothing on
 that screen is stored, and there is no directory or search. The app has no
 universal links, so a shared link is pasted into the field.
 
-An active group opens its members (#273). Its owner and moderators invite
+An active group opens its rooms and members. Its owner and moderators invite
 someone by handle, share the new invitation's token, revoke invitations, decide
 join requests and remove members. The owner also changes roles and hands the
 group over. Role changes, removals, revocations and handovers ask first. The
 server's role for this group only decides which buttons are drawn, and every
 change is checked there and read back. The token is shown once, and requests
-and tokens are only held in memory. Rooms and closing a group are not here.
+and tokens are only held in memory.
+
+Groups are created on the Groups screen (#278), private unless the person chooses
+public, and only the owner is offered closing one. On a group's own screen its
+owner and moderators create and close rooms. A group or room can be linked only
+to a request from the server's list, under a note that every member must be
+authorized for it. Closing asks first, because it cannot be undone. The server
+has no way to edit a group or a room, and room conversations are not here.
 
 The Account tab also opens Organizations (#465): the person's organizations,
 creating one, joining one with an invitation token, and for owners and admins the member list
