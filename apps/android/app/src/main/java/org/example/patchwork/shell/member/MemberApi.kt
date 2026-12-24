@@ -8,6 +8,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 
@@ -22,6 +23,8 @@ class MemberApi(private val baseUrl: String, private val token: () -> String?, p
     // No shared cookies, redirects, HTTP cache, body logging or automatic retries of a change.
     private val client = OkHttpClient.Builder().cookieJar(CookieJar.NO_COOKIES).followRedirects(false)
         .followSslRedirects(false).retryOnConnectionFailure(false).callTimeout(20, TimeUnit.SECONDS).build()
+    // A private file can be 10 MB on a slow connection.
+    private val fileClient = client.newBuilder().callTimeout(3, TimeUnit.MINUTES).readTimeout(30, TimeUnit.SECONDS).build()
 
     fun get(path: String, query: Map<String, String> = emptyMap()): JSONObject =
         call(Request.Builder().url(url(path, query)))
@@ -31,10 +34,13 @@ class MemberApi(private val baseUrl: String, private val token: () -> String?, p
         call(Request.Builder().url(url(path)).header("Idempotency-Key", key)
             .method(method, body.toString().toRequestBody("application/json".toMediaType())))
 
+    /** Sends one file. A one-time upload token belongs in [headers], never in the address. */
+    fun upload(path: String, headers: Map<String, String>, file: RequestBody): JSONObject =
+        call(Request.Builder().url(url(path)).apply { headers.forEach { (name, value) -> header(name, value) } }.put(file), fileClient)
+
     /** A file the server sends, exactly as it sent it. It is held in memory and written nowhere. */
-    fun download(path: String): ByteArray {
-        val (status, raw) = exchange(Request.Builder().url(url(path)),
-            client.newBuilder().callTimeout(2, TimeUnit.MINUTES).build(), MAX_FILE_BYTES)
+    fun download(path: String, query: Map<String, String> = emptyMap(), limit: Long = MAX_FILE_BYTES): ByteArray {
+        val (status, raw) = exchange(Request.Builder().url(url(path, query)), fileClient, limit)
         if (status !in 200..299) decode(status, raw)
         return raw
     }
@@ -44,7 +50,7 @@ class MemberApi(private val baseUrl: String, private val token: () -> String?, p
             query.forEach { (name, value) -> addQueryParameter(name, value) }
         }.build()
 
-    private fun call(request: Request.Builder): JSONObject {
+    private fun call(request: Request.Builder, client: OkHttpClient = this.client): JSONObject {
         val (status, raw) = exchange(request, client, MAX_BODY_BYTES)
         return decode(status, raw)
     }

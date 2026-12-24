@@ -15,12 +15,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthViewModel
+import org.example.patchwork.shell.listingeditor.listingEditor
 import org.example.patchwork.shell.organizations.OrganizationsApi
 import org.example.patchwork.shell.ui.ChoiceMenu
 
 /** The claim part of a listing page, for whoever is signed in. */
 @Composable
-fun ListingClaim(uri: String, claimStatus: String) {
+fun ListingClaim(uri: String, claimStatus: String, reload: () -> Unit) {
     val auth: AuthViewModel = viewModel()
     val member = auth.member
     if (member == null) {
@@ -34,16 +35,20 @@ fun ListingClaim(uri: String, claimStatus: String) {
     val model: ClaimViewModel = viewModel(viewModelStoreOwner = member) {
         ClaimViewModel(member.did, StewardshipApi(member.api), OrganizationsApi(member.api))
     }
+    // A saved change is read again, so the page shows what was published.
+    val editor = listingEditor(member)
+    val closed = editor.state.uri == null
+    LaunchedEffect(closed) { if (closed && editor.takeSaved(uri)) reload() }
     val activity = LocalContext.current as? Activity
     // A session that cannot be checked right now hides the section but keeps what was typed.
     val ready = auth.state.phase == AuthPhase.READY
     LaunchedEffect(model, uri, ready) { if (ready) model.show(uri) }
     DisposableEffect(model, uri) { onDispose { if (activity?.isChangingConfigurations != true) model.forget() } }
-    if (ready && model.state.uri == uri) ClaimPanel(model.state, claimStatus, model)
+    if (ready && model.state.uri == uri) ClaimPanel(model.state, claimStatus, model) { editor.open(uri) }
 }
 
 @Composable
-fun ClaimPanel(state: ClaimState, claimStatus: String, actions: ClaimActions) {
+fun ClaimPanel(state: ClaimState, claimStatus: String, actions: ClaimActions, edit: () -> Unit = {}) {
     val idle = !state.busy
     val claims = state.claims.orEmpty()
     if (claimStatus == "claimed") {
@@ -54,6 +59,8 @@ fun ClaimPanel(state: ClaimState, claimStatus: String, actions: ClaimActions) {
         Text(stringResource(R.string.stewardship_claim_unknown), Modifier.testTag("claim.unknown"))
     } else if (state.taken) Taken()
     claims.forEach { ClaimSummary(it) }
+    if (claimStatus == "claimed" && claims.any { it.mayEdit }) Button(onClick = edit, enabled = idle,
+        modifier = Modifier.fillMaxWidth().testTag("claim.edit")) { Text(stringResource(R.string.listing_editor_edit)) }
     state.loadFailure?.let {
         Text(stringResource(it), Modifier.testTag("claim.error"))
         OutlinedButton(onClick = actions::retry, enabled = idle, modifier = Modifier.testTag("claim.retry")) {

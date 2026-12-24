@@ -47,10 +47,10 @@ data class PostLifecycle(val status: String, val next: List<String>, val syncSta
 
 /** Requests about the signed-in member's own posts. Every call blocks. */
 class PostsApi(private val api: MemberApi, private val did: String) {
-    /** Returns only when the server confirms the post is public. */
-    fun publish(post: NormalizedPost, attempt: PublishAttempt) {
+    /** Returns the post's address, and only when the server confirms the post is public. */
+    fun publish(post: NormalizedPost, attempt: PublishAttempt): String {
         val response = api.send("POST", "/at/aid-posts", post.record(attempt.at), attempt.key)
-        decode { require(own(response).uri.startsWith("at://$did/$COLLECTION/")) }
+        return decode { own(response).uri.also { require(it.startsWith("at://$did/$COLLECTION/")) } }
     }
 
     fun mine(page: Int): PostPage {

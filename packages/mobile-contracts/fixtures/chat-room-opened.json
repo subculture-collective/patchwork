@@ -1,0 +1,22 @@
+{
+  "conversation": {
+    "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "kind": "group",
+    "connectionId": null,
+    "roomId": "55555555-5555-4555-8555-555555555555",
+    "joinRequestId": null,
+    "title": "Fictional pantry crew — General",
+    "groupId": "22222222-2222-4222-8222-222222222222",
+    "status": "active",
+    "version": 1,
+    "unreadCount": 0,
+    "lastSequence": null,
+    "lastReadSequence": 0,
+    "lastMessageAt": null,
+    "createdAt": "2026-07-10T12:00:00.000Z",
+    "updatedAt": "2026-07-10T12:00:00.000Z",
+    "closedAt": null,
+    "roomName": "General"
+  },
+  "created": true
+}

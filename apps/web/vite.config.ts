@@ -1,15 +1,29 @@
 import { clientBoundary } from './client-boundary';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath, URL } from 'node:url';
 import { resolveWebDataMode } from './src/features/data-mode';
-import { resolveMapTileUrl } from './src/config';
+import { mapFiles, resolveMapTileUrl } from './src/config';
+
+/** Written by the build, so an older website brings back its own archive. */
+const mapFilesJson = (archive: () => string): Plugin => ({
+    name: 'map-files-json',
+    apply: 'build',
+    generateBundle() {
+        this.emitFile({
+            type: 'asset',
+            fileName: 'map-files.json',
+            source: JSON.stringify(mapFiles(archive())),
+        });
+    },
+});
 
 export default defineConfig(({ command, mode }) => {
     const env = loadEnv(mode, process.cwd(), '');
     resolveWebDataMode(env, { command, mode });
-    if (command === 'build') resolveMapTileUrl(env, mode !== 'development');
+    const mapArchive = () => resolveMapTileUrl(env, mode !== 'development');
+    if (command === 'build') mapArchive();
     const apiProxy = {
         ...(process.env.PATCHWORK_DEV_TILE_TARGET ? { '/tiles': { target: process.env.PATCHWORK_DEV_TILE_TARGET, changeOrigin: true } } : {}),
         '/api': {
@@ -19,7 +33,7 @@ export default defineConfig(({ command, mode }) => {
         },
     };
     return {
-        plugins: [clientBoundary(), react(), tailwindcss()],
+        plugins: [clientBoundary(), react(), tailwindcss(), mapFilesJson(mapArchive)],
         resolve: {
             alias: {
                 '@patchwork/at-lexicons': fileURLToPath(

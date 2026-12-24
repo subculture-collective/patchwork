@@ -1,0 +1,42 @@
+{
+  "editNotClaimed": {
+    "status": 403,
+    "code": "APPROVED_CLAIM_REQUIRED"
+  },
+  "editByMember": {
+    "status": 403,
+    "code": "ORGANIZATION_MANAGER_REQUIRED"
+  },
+  "editBySteward": {
+    "status": 403,
+    "code": "ORGANIZATION_MANAGER_REQUIRED"
+  },
+  "editByOutsider": {
+    "status": 403,
+    "code": "ORGANIZATION_MANAGER_REQUIRED"
+  },
+  "editUnverified": {
+    "status": 403,
+    "code": "ORGANIZATION_VERIFICATION_REQUIRED"
+  },
+  "editChanged": {
+    "status": 409,
+    "code": "RESOURCE_REVISION_CONFLICT"
+  },
+  "editGone": {
+    "status": 404,
+    "code": "PUBLIC_LISTING_NOT_FOUND"
+  },
+  "editServicesChanged": {
+    "status": 409,
+    "code": "RESOURCE_REVISION_CONFLICT"
+  },
+  "editServicesListingChanged": {
+    "status": 409,
+    "code": "RESOURCE_REVISION_CONFLICT"
+  },
+  "editBadReconfirmation": {
+    "status": 400,
+    "code": "INVALID_RECONFIRMATION"
+  }
+}

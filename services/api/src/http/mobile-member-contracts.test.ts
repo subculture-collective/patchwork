@@ -10,6 +10,7 @@ import { authenticateRequest } from './authenticated-request.js';
 import { createChatHandler } from './chat-handler.js';
 import { createCoordinationHandler } from './coordination-handler.js';
 import { createIdempotentMutation } from './idempotent-mutation.js';
+import { IdempotencyError, type PostgresIdempotencyExecutor } from './idempotency-store.js';
 
 const fixture = (name: string) => JSON.parse(readFileSync(new URL(
     '../../../../packages/mobile-contracts/fixtures/' + name + '.json', import.meta.url,
@@ -46,7 +47,8 @@ const authenticate = (request: IncomingMessage) => authenticateRequest(request, 
     resolveSession: async () => ({ did: actor }),
     resolveRole: async () => 'user',
 });
-const executeIdempotent = createIdempotentMutation({ execute: (_, effect) => effect({ query } as unknown as PoolClient) });
+const execute = vi.fn<PostgresIdempotencyExecutor['execute']>((_, effect) => effect({ query } as unknown as PoolClient));
+const executeIdempotent = createIdempotentMutation({ execute });
 
 describe('mobile member HTTP contracts', () => {
     const server = createServer();
@@ -158,5 +160,82 @@ describe('mobile member HTTP contracts', () => {
         const invalid = await fetch(url + '&before=0', { headers });
         expect(invalid.status).toBe(400);
         expect(await invalid.json()).toMatchObject({ error: { code: 'INVALID_CHAT_CURSOR' } });
+    });
+
+    describe('one chat', () => {
+        const messageId = '33333333-3333-4333-8333-333333333333';
+        const chat = {
+            kind: 'direct', status: 'active', conversation_id: conversationId, room_id: null, version: 1, closed_at: null,
+            connection_id: '00000000-0000-4000-8000-000000000002', created_at: time, updated_at: time,
+        };
+        const message = { message_id: messageId, sequence: 3, conversation_id: conversationId, author_did: helper,
+            body: 'On my way.', status: 'active', created_at: time, redacted_at: null as string | null };
+        const none = { rows: [], rowCount: 0 };
+        const found = { rows: [], rowCount: 1 };
+        type Answer = { rows: unknown[]; rowCount?: number };
+        const answers: [string, () => Answer][] = [
+            ['SELECT * FROM chat_conversations WHERE connection_id', () => none],
+            ['chat_conversations', () => ({ rows: [chat] })],
+            ['MAX(m.sequence)', () => ({ rows: [{ last_sequence: '3', last_message_at: time, last_read_sequence: '1', unread: '1' }] })],
+            ['ORDER BY m.sequence DESC', () => ({ rows: [
+                { ...message, receipt_state: 'delivered' },
+                { ...message, message_id: 'message-2', sequence: 2, body: null, status: 'redacted', redacted_at: time },
+                { ...message, message_id: 'message-1', sequence: 1, author_did: actor, body: 'I am home until five.', receipt_state: 'read' },
+            ] })],
+            ['INSERT INTO chat_messages', () => ({ rows: [{ ...message, author_did: actor, body: 'See you soon.' }] })],
+            ['SELECT 1 FROM chat_messages', () => none],
+            ['UPDATE chat_messages', () => ({ rows: [{ ...message, author_did: actor, body: null, status: 'redacted', redacted_at: time }] })],
+            ['SELECT * FROM chat_messages', () => ({ rows: [message] })],
+            ['INSERT INTO abuse_reports', () => ({ rows: [{ report_id: 1 }] })],
+        ];
+        /** Answers from the first matching line of `changes`, then of `answers`, then as the other tests do. */
+        const answering = async (changes: [string, () => Answer][], run: () => Promise<void>) => {
+            const original = query.getMockImplementation()!;
+            query.mockImplementation((async (sql: string, params: unknown[]) =>
+                [...changes, ...answers].find(([part]) => sql.includes(part))?.[1]() ?? original(sql, params)) as typeof original);
+            try { await run(); } finally { query.mockImplementation(original); }
+        };
+        const call = async (path: string, body?: unknown) => {
+            const response = await fetch(origin + path, body
+                ? { method: 'POST', body: JSON.stringify(body), headers: { ...headers, 'content-type': 'application/json', 'idempotency-key': 'mobile-chat-001' } }
+                : { headers });
+            return { status: response.status, body: await response.json() as Record<string, any> };
+        };
+        const thread = '/chat/messages?conversationId=' + conversationId;
+        const text = { conversationId, clientMessageId: messageId, body: 'See you soon.' };
+        const about = { conversationId, messageId };
+
+        it('opens, reads, sends, removes and reports', () => answering([], async () => {
+            const opened = await call('/chat/conversations', { kind: 'direct', connectionId: chat.connection_id });
+            expect(opened).toEqual({ status: 201, body: fixture('chat-opened') });
+            expect(await call('/chat/conversations')).toEqual({ status: 200, body: fixture('chat-conversations') });
+            expect(await call(thread)).toEqual({ status: 200, body: fixture('chat-messages') });
+            expect(await call('/chat/messages', text)).toEqual({ status: 201, body: fixture('chat-sent') });
+            expect(await call('/chat/read', { conversationId, throughMessageId: messageId }))
+                .toEqual({ status: 200, body: fixture('chat-read') });
+            expect(await call('/chat/messages/redactions', about)).toEqual({ status: 200, body: fixture('chat-removed') });
+            expect(await call('/chat/reports', { ...about, reason: 'other' })).toEqual({ status: 201, body: fixture('chat-reported') });
+        }));
+
+        it('refuses with the codes an app explains', async () => {
+            const refused = async (name: string, path: string, body: unknown, ...changes: [string, () => Answer][]) =>
+                answering(changes, async () => {
+                    const answer = await call(path, body);
+                    expect({ status: answer.status, code: answer.body.error?.code }, name).toEqual(fixture('chat-refusals')[name]);
+                });
+            await refused('blocked', thread, undefined, ['FROM user_blocks', () => found]);
+            await refused('connectionEnded', thread, undefined,
+                ['FROM coordination_connections connection', () => ({ rows: [{ ...connection, status: 'completed' }] })]);
+            await refused('closed', thread, undefined, ['chat_conversations', () => ({ rows: [{ ...chat, status: 'closed' }] })]);
+            await refused('missing', thread, undefined, ['chat_conversations', () => none]);
+            await refused('deactivated', thread, undefined, ['FROM account_deactivations', () => found]);
+            await refused('underReview', thread, undefined, ['FROM moderation_queue_items', () => found]);
+            await refused('tooMany', '/chat/messages', text, ['SELECT 1 FROM chat_messages', () => found]);
+            await refused('invalidMessage', '/chat/messages', { ...text, body: 'x'.repeat(2001) });
+            await refused('notRemovable', '/chat/messages/redactions', about, ['UPDATE chat_messages', () => none]);
+            await refused('notReportable', '/chat/reports', { ...about, reason: 'other' }, ['SELECT * FROM chat_messages', () => none]);
+            execute.mockRejectedValueOnce(new IdempotencyError());
+            await refused('changedText', '/chat/messages', text);
+        });
     });
 });

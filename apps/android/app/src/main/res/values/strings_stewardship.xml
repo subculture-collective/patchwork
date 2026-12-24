@@ -34,7 +34,7 @@
     <string name="stewardship_assign_action">Assign stewardship</string>
     <string name="stewardship_assigned">Resource stewardship assigned.</string>
     <string name="stewardship_claims">Resource claims</string>
-    <string name="stewardship_claims_track">Claims you submitted for public listings. The details of an approved listing are edited on the web.</string>
+    <string name="stewardship_claims_track">Claims you submitted for public listings. Approved organizations can manage listing details; public addresses remain subject to location review.</string>
     <string name="stewardship_claims_empty">No claims yet. Open a public resource and select “Claim this resource” to begin.</string>
     <string name="stewardship_view_resource">View resource</string>
     <string name="stewardship_pending">Pending review</string>

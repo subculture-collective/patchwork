@@ -143,6 +143,17 @@ class NativeAuthTest {
         assertNull(store.value)
     }
 
+    @Test fun aPhoneClockUpToFiveMinutesBehindCanStillSignIn() {
+        for ((behind, phase) in listOf(1L to AuthPhase.CONSENT, 300L to AuthPhase.CONSENT, 301L to AuthPhase.SIGNED_OUT)) {
+            store.value = null
+            now = api.time.minusSeconds(behind)
+            val auth = engine(); auth.begin("member.test")
+            run(auth) { auth.complete(callback()) }
+            assertEquals("$behind seconds behind", phase, auth.state.phase)
+        }
+        assertNull(store.value)
+    }
+
     @Test fun expiredAndWrongEnvironmentStoredCredentialsAreClearedWithoutNetwork() {
         for (saved in listOf(NativeSession("s".repeat(43), now, api.baseUrl),
             NativeSession("s".repeat(43), now.plusSeconds(3600), "https://other.test"))) {

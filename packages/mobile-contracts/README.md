@@ -22,6 +22,12 @@ answers, with the schedule, next opening and eligibility result each gives.
 the shared functions the web app uses, and the Android unit tests run the same
 table, so a change to the rules fails both until the apps agree.
 
+`scheduling-proposed`, `scheduling-windows`, `scheduling-confirmed`,
+`scheduling-cancelled` and `scheduling-refusals` (#298) are answers of the
+coordination scheduling handler, recorded and checked by
+`coordination-wire-contracts.postgres.test.ts`. Their window is the hour New York
+repeats on a night in 2099. `startAt` and `endAt` are compared as sent.
+
 Addresses [#247](https://github.com/subculture-collective/patchwork/issues/247).
 These bundled JSON files can be copied into Swift/Kotlin test resources without
 a JavaScript runtime or generated client SDK. This directory is fixture-only;
@@ -167,6 +173,16 @@ the account, trying again with the same code gets `INVALID_INVITE_CODE` or
 a fake account server. Three codes that need a database come from the services
 behind the route.
 
+## Travel planner (#494)
+
+`POST /travel/plan` needs no session, and the app sends none. `travel-requests`
+holds the two bodies the Android app sends and the area the server takes a starting
+point in. `travel-plan` is the answer. `travel-refusals` lists the status and code
+of each refusal the app explains. A rate limit (429 `RATE_LIMITED`) comes from the
+server in front of this handler and has no fixture.
+`services/api/src/http/mobile-travel-contracts.test.ts` binds them to the real
+handler and service, with a fake database and router.
+
 ## Member capabilities (#385)
 
 All reads and writes below require a session. Native callers send a bearer
@@ -197,6 +213,32 @@ not known: retry with the same Idempotency-Key and the same body.
 `services/api/src/http/mobile-post-contracts.test.ts` binds them to the real handlers.
 
 Run `node scripts/test.mjs unit services/api/src/http/mobile-post-contracts.test.ts`.
+
+## Private files (#282)
+
+`attachment-list.json` has every status `GET /attachments` can return, including an
+upload that was never finished. `attachment-authorized.json`, `attachment-uploaded.json`,
+`attachment-access.json` and `attachment-deleted.json` are the answers to one upload, one
+opening and one deletion. `attachment-refusals.json` lists the status and code of each
+refusal an app explains. Tokens and signatures are fictional.
+`services/api/src/http/mobile-attachment-contracts.test.ts` binds them to the real handler.
+
+These routes take no Idempotency-Key. After a lost answer, read the list. Retry with the
+same upload permission, which works only once.
+
+## Verification (#480)
+
+`verification-mine.json` is a member's own record: applications in several states, a
+denied appeal with its answer, and two exact-address requests.
+`verification-application-submitted.json`, `verification-appeal-submitted.json` and
+`verification-address-requested.json` answer one change each.
+`verification-refusals.json` lists the status and code of each refusal the clients tell
+apart. `services/api/src/verification-wire-contracts.postgres.test.ts` binds them to the
+real handlers and database:
+
+```sh
+node scripts/test-database.mjs verification-wire
+```
 
 ## Group membership (#271)
 
@@ -258,6 +300,17 @@ one report. The same receipt with other words is `SUBMISSION_CONFLICT`. The
 receipt is a secret that reads and answers its report: never store or log it.
 `mobile-correction-contracts.test.ts` binds these to the real handler and service
 over SQL doubles.
+
+## Saved listings and searches (#488)
+
+All need a session. `saved-discovery` is the `GET /account/saved-discovery` answer:
+resources (one no longer listed has no `name`) and searches, including one saved
+on the web around a point. `saved-discovery-inputs` holds the bodies an app sends
+with `PUT` to the same path; a search keeps a ZIP, or a point with two decimals.
+`saved-discovery-changes` holds the answers to saving, `DELETE` and
+`PUT /account/saved-discovery/alerts`, and the refusals an app explains.
+`services/api/src/http/mobile-saved-contracts.test.ts` binds them to the real
+handler and service over SQL-row doubles.
 
 ## Client imports
 
@@ -326,6 +379,119 @@ App rules:
 real handlers and services on PostgreSQL. Run
 `node scripts/test-database.mjs coordination-wire`.
 
+## Inbox and accepted connections (#274)
+
+All need a session. The IDs match across these files.
+
+| Fixture | Use |
+| --- | --- |
+| `inbox-mine` | `GET /coordination/mine` for the owner while the connection is active |
+| `inbox-connection-completed` | The owner's `POST /coordination/connections` with `complete` |
+| `inbox` | The owner's `GET /inbox` afterwards |
+| `inbox-read` | `POST /inbox/read` for the first entry |
+
+App rules:
+
+- `GET /inbox` sends the newest 100 entries and has no cursor. `unread` counts
+  only the entries it sent.
+- `actionUrl` is a path on the website. Follow only the paths the app knows.
+- Read `/coordination/mine` before completing or cancelling a connection, and
+  again afterwards.
+
+The same PostgreSQL test as above binds them.
+
+## Outcomes (#299)
+
+All need a session.
+
+| Fixture | Use |
+| --- | --- |
+| `outcome-recorded` | The owner's `POST /outcomes` for a completed connection, with a safety flag (201) |
+| `outcomes-mine` | The owner's `GET /outcomes/mine` afterwards |
+| `outcome-refusals` | Status and code for each reason an outcome is refused |
+
+App rules:
+
+- An outcome is allowed only on a `completed` connection, once for each
+  participant. There is no route to change it.
+- A block, whoever made it, does not refuse an outcome, and
+  `GET /coordination/mine` keeps the completed connection. It leaves out blocked
+  connections in any other state, and all offers between the two.
+- Closing or deleting an account removes its connections, so an outcome for one
+  answers `missing`.
+- `GET /outcomes/mine` returns only what the caller recorded. The other
+  participant never sees it.
+- A `safety-concern` tag opens a moderator case with the outcome and rating. The
+  case has no comment and no participant DIDs.
+- After a lost answer, keep the key and read `/outcomes/mine`. A changed
+  outcome needs a new key.
+
+The same PostgreSQL test as above binds them.
+
+## Chat with an accepted connection (#277)
+
+All need a session. The member is `did:plc:alice`. The IDs match across these files,
+and the connection is the one in `inbox-mine`.
+
+| Fixture | Use |
+| --- | --- |
+| `chat-opened` | `POST /chat/conversations` with `{"kind":"direct","connectionId":…}` |
+| `chat-conversations` | `GET /chat/conversations` afterwards |
+| `chat-messages` | `GET /chat/messages`: one read, one removed and one new message |
+| `chat-sent` | `POST /chat/messages` |
+| `chat-read` | `POST /chat/read` |
+| `chat-removed` | `POST /chat/messages/redactions` for the member's own message |
+| `chat-reported` | `POST /chat/reports` |
+| `chat-refusals` | Status and code of each refusal an app explains |
+
+App rules:
+
+- `lastReadSequence` in the answer to opening a conversation is always 0. Read it
+  from the list.
+- `POST /chat/read` marks every message up to the one it names. Name one only when
+  all unread messages before it were shown.
+- Use the Idempotency-Key as `clientMessageId` and keep both until the server gives
+  a clear answer. `IDEMPOTENCY_KEY_REUSED` means that an earlier version of the
+  text arrived.
+- The first six refusals mean that the member has no access any more. Clear the
+  messages and the unsent text, and do not say which side caused it.
+- `body` is null once a message was removed. The server can read messages, so do
+  not call the chat end-to-end encrypted.
+
+`mobile-member-contracts.test.ts` binds them to the real handler and service over
+SQL doubles.
+
+## Chat in group rooms and about join requests (#283)
+
+The requests are the same as above, with these differences. The member is
+`did:plc:alice`. The group, room and request are the ones in `group-mine` and
+`group-join-requests`.
+
+| Fixture | Use |
+| --- | --- |
+| `chat-room-opened` | `POST /chat/conversations` with `{"kind":"group","roomId":…}` |
+| `chat-group-conversations` | `GET /chat/conversations`: a room and the member's own request to join |
+| `chat-room-messages` | `GET /chat/messages`: authors who closed their account, left, and are still there |
+| `chat-group-refusals` | Status and code for each way access to a room or a request's conversation ends |
+
+App rules:
+
+- The server makes the conversation about a request together with the request. Open
+  it with the `conversationId` from `GET /groups/join-requests`, which is null once
+  the request is decided or has expired.
+- For a conversation about a request, the server answers `GROUP_NOT_FOUND` to
+  everyone who is not the applicant, the owner or a moderator. It means the same as
+  the `CHAT_` codes: clear the messages and the unsent text. Show the same sentence
+  for all of these codes, because this one tells an ordinary member that there is a
+  request.
+- `authorDid` is null when that person closed their account.
+- A room keeps its messages for people who join later. Tell members so.
+- An inbox item of the type `chat` has the conversation's kind in `metadata.kind`.
+  Do not open a kind you do not know.
+
+`group-chat-wire-contracts.postgres.test.ts` binds them to the real handler and
+service over PostgreSQL. It makes every refusal happen.
+
 ## Account export and closure (#303)
 
 `account-export` is the `GET /account/export` answer, `account-closed` the answer
@@ -340,6 +506,21 @@ the session: if it still works, the account is open.
 
 `account-privacy-handler.postgres.test.ts` compares the field names, exclusions and
 refusals with the real handler and service.
+
+## Map files (#573)
+
+`map-files` is the website's `/map-files.json`: the current map archive and the
+folder with the boundary files, both as paths on the website. The website's build
+writes it and nobody needs to sign in. `apps/web/src/config.test.ts` compares the
+fixture with the code that writes it.
+
+- Read it each time a map opens, because the archive's name changes with its content.
+  Do not build the name into the app.
+- Boundary files are `states.json` and, for each state's two-digit FIPS code,
+  `<code>-county.json` and `<code>-zip.json`. A phone may keep them for a day and
+  then has to ask whether they changed.
+- Refuse a path that does not start with a single `/`, so the map cannot be sent to
+  another site.
 
 ## Phone registration (#291)
 
@@ -383,6 +564,20 @@ App rules:
 `notification-installations.test.ts` runs the real handler against these
 fixtures. `native-installations.postgres.test.ts` covers rotation, account
 switching, sign-out and deactivation on PostgreSQL. Neither contacts APNs or FCM.
+
+## Editing the services at a listing (#490)
+
+| Fixture | Use |
+| --- | --- |
+| `listing-detail-full-services` | A published listing whose `serviceProfile` uses every field of the schema |
+| `listing-edit-services-request` | `PUT /organizations/public-resource` that changes one service, reconfirms another and adds a third |
+| `listing-edit-services-published` | The `serviceProfile` published for it. `NOW` and `NOW+30d` stand for the save time and 30 days later. |
+| `listing-edit-refusals` | `editServicesChanged` and `editServicesListingChanged` share one code: read the listing again. `editBadReconfirmation` names a service that is not in the profile. |
+
+Send `serviceProfile` only when the member changed service details; the server
+keeps the published ones without it. Invalid input gets 500 with no field names,
+so check it before sending. `stewardship-wire-contracts.postgres.test.ts` binds
+these to the real handler and services.
 
 `discovery-resources-nearby` (#476) is the directory answer for a resource with a
 public approximate point. The app measures distance from it, because the

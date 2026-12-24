@@ -12,7 +12,9 @@ import org.json.JSONObject
 
 /** A claim on a public listing. [evidence] is private, so this never prints it. */
 class Claim(val id: String, val resourceUri: String, val organizationId: String, val organizationName: String,
-    val applicantDid: String, val status: String, val evidence: String, val reason: String) {
+    val applicantDid: String, val status: String, val evidence: String, val reason: String,
+    /** The member is an owner or admin of the claiming organization. */
+    val canEdit: Boolean = false) {
     override fun toString() = "Claim(redacted)"
 }
 
@@ -20,7 +22,8 @@ data class Stewardship(val id: String, val organizationId: String, val resourceU
     val status: String, val dueAt: String)
 
 /** A listing published by a member of the organization, which can be given a steward. */
-data class StewardedResource(val uri: String, val name: String, val stewarded: Boolean)
+data class StewardedResource(val uri: String, val name: String, val stewarded: Boolean, val stewardshipStatus: String = "",
+    val stewardDid: String = "")
 
 /** Where a stewardship stands. A status this app does not know is [UNKNOWN] and allows nothing. */
 enum class Standing { CURRENT, DUE, EXPIRED, REVOKED, UNKNOWN }
@@ -34,6 +37,9 @@ fun Stewardship.standing(now: Instant): Standing = when (status) {
     "revoked" -> Standing.REVOKED
     else -> Standing.UNKNOWN
 }
+
+/** An approved claim lets an owner or admin edit the listing. The server also wants the organization verified. */
+val Claim.mayEdit: Boolean get() = status == "approved" && canEdit
 
 // These repeat the server's checks for each role. It still decides every request.
 private val stewardRoles = setOf("owner", "admin", "steward")
@@ -56,7 +62,7 @@ class StewardshipApi(private val api: MemberApi) {
             response.rows("claims") {
                 Claim(getString("claim_id"), getString("resource_uri"), getString("organization_id"),
                     getString("organization_name"), getString("applicant_did"), getString("status"),
-                    getString("evidence"), text("decision_reason"))
+                    getString("evidence"), text("decision_reason"), optBoolean("can_edit"))
             }
         }.filter { it.applicantDid == did }
     }
@@ -82,8 +88,10 @@ class StewardshipApi(private val api: MemberApi) {
         return decode {
             response.rows("resources") {
                 // A revoked stewardship means nobody looks after the listing any more.
-                val status = optJSONObject("stewardship")?.getString("status")
-                StewardedResource(getString("uri"), getString("name"), status != null && status != "revoked")
+                val stewardship = optJSONObject("stewardship")
+                val status = stewardship?.getString("status").orEmpty()
+                StewardedResource(getString("uri"), getString("name"), status.isNotEmpty() && status != "revoked", status,
+                    stewardship?.getString("stewardDid").orEmpty())
             }
         }
     }

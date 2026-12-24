@@ -89,13 +89,18 @@ export const AuthProvider = ({
             setStatus('authenticated');
         } catch (cause) {
             const authError = toAuthError(cause);
-            setSession(null);
             setError(authError);
+            // The provider did not answer, so the server kept this session.
+            if (session && authError.code === 'PDS_UNAVAILABLE') {
+                setStatus('authenticated');
+                return;
+            }
+            setSession(null);
             setStatus(
                 authError.code === 'SESSION_EXPIRED' ? 'expired' : 'error',
             );
         }
-    }, []);
+    }, [session]);
 
     const login = useCallback(
         async (handle: string, returnTo: string) => {
@@ -132,14 +137,20 @@ export const AuthProvider = ({
 
     useEffect(() => {
         if (status !== 'authenticated' || !session) return undefined;
-        const refreshAt = new Date(session.expiresAt).getTime() - 60_000;
-        const delay = Math.min(
-            2_147_483_647,
-            Math.max(0, refreshAt - Date.now()),
-        );
-        const timer = window.setTimeout(() => void refresh(), delay);
+        // A refresh asks the provider and does not extend the session. So there is
+        // one, a minute before the end, and then a check once a minute, also when
+        // this device's clock is ahead and the session lasts longer than it seems.
+        const untilRefresh =
+            new Date(session.expiresAt).getTime() - 60_000 - Date.now();
+        const timer =
+            untilRefresh > 0 ?
+                window.setTimeout(
+                    () => void refresh(),
+                    Math.min(2_147_483_647, untilRefresh),
+                )
+            :   window.setTimeout(() => void restore(), 60_000);
         return () => window.clearTimeout(timer);
-    }, [refresh, session, status]);
+    }, [refresh, restore, session, status]);
 
     const value = useMemo<AuthContextValue>(
         () => ({ status, session, error, login, refresh, logout, restore }),

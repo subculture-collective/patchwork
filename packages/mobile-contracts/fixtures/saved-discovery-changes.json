@@ -1,0 +1,12 @@
+{
+  "saved": { "id": "5a0c1f7e-9b1d-4f0a-8a11-000000000001" },
+  "alerts": { "updated": true },
+  "removed": { "removed": true },
+  "refusals": {
+    "resourceGone": { "status": 404, "code": "RESOURCE_NOT_FOUND" },
+    "limit": { "status": 409, "code": "SAVED_LIMIT" },
+    "unsupportedZip": { "status": 400, "code": "INVALID_POSTAL_CODE" },
+    "invalid": { "status": 400, "code": "INVALID_SAVED_DISCOVERY" },
+    "itemGone": { "status": 404, "code": "SAVED_ITEM_NOT_FOUND" }
+  }
+}

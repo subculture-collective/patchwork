@@ -96,14 +96,20 @@ export class CoordinationSchedulingService {
         );
         const visible: Record<string, unknown>[] = [];
         for (const row of rows.rows) {
-            await this.assertSafety(this.pool, {
-                connection_id: row.connection_id,
-                request_uri: row.request_uri,
-                requester_did: row.requester_did,
-                helper_did: row.helper_did,
-                status: (row as unknown as { connection_status: string }).connection_status,
-                current_status: row.current_status,
-            }, actorDid, false);
+            try {
+                await this.assertSafety(this.pool, {
+                    connection_id: row.connection_id,
+                    request_uri: row.request_uri,
+                    requester_did: row.requester_did,
+                    helper_did: row.helper_did,
+                    status: (row as unknown as { connection_status: string }).connection_status,
+                    current_status: row.current_status,
+                }, actorDid, false);
+            } catch (error) {
+                // A connection that may not be shown hides its own window, not the member's other ones.
+                if (error instanceof PublicHttpError) continue;
+                throw error;
+            }
             visible.push(this.render(row));
         }
         return { windows: visible };

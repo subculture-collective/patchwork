@@ -77,7 +77,7 @@ class GroupsJourneyTest {
     @Test fun memberOpensAGroupAndLeavesOnlyAfterConfirming() {
         val screen = show(GroupsState(data))
         tag("groups.open.g1").performScrollTo().performClick()
-        text("General").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("General").performScrollTo().assertIsDisplayed()
         text("You · Member").performScrollTo().assertIsDisplayed()
         tag("groups.leave").performScrollTo().performClick()
         tag("groups.leave.cancel").performClick()

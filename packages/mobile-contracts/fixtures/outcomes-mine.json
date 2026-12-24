@@ -1,0 +1,15 @@
+{
+  "feedback": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "connectionId": "00000000-0000-4000-8000-000000000002",
+      "outcome": "partially-successful",
+      "rating": 3,
+      "comment": "Half of the fictional groceries arrived.",
+      "tags": [
+        "safety-concern"
+      ],
+      "submittedAt": "2026-12-01T12:00:00.000Z"
+    }
+  ]
+}

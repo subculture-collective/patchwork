@@ -1,0 +1,20 @@
+{
+  "attachment": {
+    "id": "00000006-1111-4111-8111-111111111111",
+    "purpose": "aid-post",
+    "subjectRef": "at://did:plc:alice/app.patchwork.aid.post/3abc",
+    "filename": "fictional-schedule.pdf",
+    "declaredMime": "application/pdf",
+    "detectedMime": "application/pdf",
+    "byteSize": 48213,
+    "status": "clean",
+    "uploadExpiresAt": "2099-01-01T00:10:00.000Z",
+    "retentionExpiresAt": "2099-12-31T00:00:00.000Z",
+    "createdAt": "2026-12-20T12:00:00.000Z",
+    "updatedAt": "2026-12-20T12:00:00.000Z"
+  },
+  "access": {
+    "url": "https://patchwork.example/api/attachments/content/00000006-1111-4111-8111-111111111111?expires=1766232060&signature=fictional-signature-00000000000000000000000",
+    "expiresAt": "2025-12-20T12:01:00.000Z"
+  }
+}

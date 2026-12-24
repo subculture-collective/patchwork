@@ -53,6 +53,7 @@ import org.example.patchwork.shell.posting.postDrafts
 import org.example.patchwork.shell.posting.postingScreen
 import org.example.patchwork.shell.privacy.closesAccount
 import org.example.patchwork.shell.profile.volunteerProfileScreen
+import org.example.patchwork.shell.saved.LocalSaveMember
 
 class MainActivity : AppCompatActivity() {
     private val auth: AuthViewModel by viewModels()
@@ -63,7 +64,11 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val colors = if (isSystemInDarkTheme()) darkColorScheme(primary = Color(0xffbed2b1))
                 else lightColorScheme(primary = Color(0xff45593b))
-            MaterialTheme(colorScheme = colors) { PatchworkShell() }
+            // Who may save listings and searches, wherever the button appears.
+            val member = auth.member.takeIf { auth.state.phase == AuthPhase.READY }
+            MaterialTheme(colorScheme = colors) {
+                CompositionLocalProvider(LocalSaveMember provides member) { PatchworkShell() }
+            }
         }
     }
 
@@ -197,6 +202,7 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
             }
         }
     }
+    org.example.patchwork.shell.listingeditor.ListingEditorHost()
 }
 
 @Composable

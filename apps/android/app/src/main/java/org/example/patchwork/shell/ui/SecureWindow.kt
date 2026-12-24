@@ -12,7 +12,7 @@ import java.util.WeakHashMap
 
 private val holders = WeakHashMap<Window, Int>()
 
-private fun Context.activity(): Activity? =
+internal fun Context.activity(): Activity? =
     generateSequence(this) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()
 
 /**
