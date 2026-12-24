@@ -27,6 +27,13 @@ struct AppConfiguration {
         environment == "development" ? UserDefaults.standard.string(forKey: "PatchworkChosenFile") : nil
     }
 
+    /// Interface tests name a refusal of the camera here, which a simulator does not have.
+    var testCameraProblem: CameraProblem? {
+        environment == "development"
+            ? UserDefaults.standard.string(forKey: "PatchworkCameraProblem").flatMap(CameraProblem.init(rawValue:))
+            : nil
+    }
+
     /// Interface tests that are about another tab name it here, so that they start on it.
     var testStartTab: String? {
         environment == "development" ? UserDefaults.standard.string(forKey: "PatchworkStartTab") : nil

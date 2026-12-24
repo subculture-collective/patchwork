@@ -39,6 +39,24 @@
       },
       "shouldTranslate" : false
     },
+    "NSCameraUsageDescription" : {
+      "comment" : "Reason shown when the system asks for the camera permission.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork uses the camera only when you choose to photograph evidence for your verification. The photo is not added to your photo library."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork usa la cámara solo cuando eliges fotografiar evidencia para tu verificación. La foto no se añade a tu fototeca."
+          }
+        }
+      }
+    },
     "NSLocationWhenInUseUsageDescription" : {
       "comment" : "Reason shown when the system asks for the location permission.",
       "extractionState" : "manual",

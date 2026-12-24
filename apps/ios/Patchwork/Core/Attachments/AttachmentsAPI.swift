@@ -31,6 +31,28 @@ struct Attachment: Decodable, Equatable, Identifiable {
     }
 }
 
+/// What a private file is for.
+enum FilePurpose: Equatable {
+    /// One of the member's own posts, by its address.
+    case post(String)
+    /// Evidence for the member's verification applications.
+    case evidence
+
+    var name: String {
+        switch self {
+        case .post: "aid-post"
+        case .evidence: "verification-evidence"
+        }
+    }
+
+    var subject: String? {
+        if case .post(let uri) = self { uri } else { nil }
+    }
+
+    /// Only the apps limit a post's files. Evidence has only the server's limit for the whole account.
+    var limit: Int? { self == .evidence ? nil : 5 }
+}
+
 /// Permission to send one file, for a few minutes.
 struct UploadGrant: Decodable {
     struct Permit: Decodable { let token: String }
@@ -38,9 +60,8 @@ struct UploadGrant: Decodable {
     let upload: Permit
 }
 
-/// Requests about the private files of the member's own posts. They throw `RequestFailure`.
+/// Requests about the member's own private files. They throw `RequestFailure`.
 struct AttachmentsAPI {
-    static let purpose = "aid-post"
     let api: MemberAPI
 
     private struct List: Decodable { let attachments: [Attachment] }
@@ -53,21 +74,36 @@ struct AttachmentsAPI {
     private struct Authorize: Encodable {
         let filename, declaredMime: String
         let byteSize: Int
-        let purpose, subjectRef: String
+        let purpose: String
+        let subjectRef: String?
+
+        enum CodingKeys: CodingKey { case filename, declaredMime, byteSize, purpose, subjectRef }
+
+        // The server wants `subjectRef` named even when there is no subject.
+        func encode(to encoder: Encoder) throws {
+            var values = encoder.container(keyedBy: CodingKeys.self)
+            try values.encode(filename, forKey: .filename)
+            try values.encode(declaredMime, forKey: .declaredMime)
+            try values.encode(byteSize, forKey: .byteSize)
+            try values.encode(purpose, forKey: .purpose)
+            try values.encode(subjectRef, forKey: .subjectRef)
+        }
     }
     private struct Read: Encodable { let attachmentId: String }
     private struct Deleted: Decodable { let attachmentId: String }
     private struct Empty: Encodable {}
 
-    func list(for subject: String) async throws -> [Attachment] {
+    func list(for purpose: FilePurpose) async throws -> [Attachment] {
         let answer: List = try await api.get("/attachments")
         try answer.attachments.forEach { try confirm(Self.isID($0.id)) }
-        return answer.attachments.filter { $0.purpose == Self.purpose && $0.subjectRef == subject }
+        return answer.attachments.filter {
+            $0.purpose == purpose.name && (purpose.subject == nil || $0.subjectRef == purpose.subject)
+        }
     }
 
-    func authorize(_ file: PickedFile, for subject: String, key: String) async throws -> UploadGrant {
+    func authorize(_ file: PickedFile, for purpose: FilePurpose, key: String) async throws -> UploadGrant {
         let body = Authorize(filename: file.name, declaredMime: file.kind.rawValue, byteSize: file.content.count,
-                             purpose: Self.purpose, subjectRef: subject)
+                             purpose: purpose.name, subjectRef: purpose.subject)
         let grant: UploadGrant = try await api.send("POST", "/attachments/uploads", body: body, idempotencyKey: key)
         // Both go into the next request, so neither may hold anything else.
         try confirm(Self.isID(grant.attachment.id) && !grant.upload.token.isEmpty

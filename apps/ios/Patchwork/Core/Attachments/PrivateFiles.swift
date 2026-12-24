@@ -1,12 +1,10 @@
 import Foundation
 import Observation
 
-/// The private files of one of the member's posts. Everything is in memory and goes when the screen does.
+/// The member's private files for one purpose: one of their posts, or their verification evidence.
+/// Everything is in memory and goes when the screen does.
 @MainActor @Observable
-final class PostFiles {
-    /// Only the apps have this limit. The server has a limit for the whole account.
-    static let limit = 5
-
+final class PrivateFiles {
     enum Step: Equatable {
         case chosen, sending
         /// The server gave no answer, so it may have the file.
@@ -41,6 +39,7 @@ final class PostFiles {
     private static let refusals: Set = ["ATTACHMENT_CONTENT_MISMATCH", "INVALID_ATTACHMENT_UPLOAD",
                                         "ATTACHMENT_SIZE_INVALID", "ATTACHMENT_TOO_LARGE", "ATTACHMENT_LENGTH_MISMATCH"]
 
+    let purpose: FilePurpose
     let canAdd: Bool
     /// Nil until the server has sent it.
     private(set) var list: [Attachment]?
@@ -52,22 +51,24 @@ final class PostFiles {
     private(set) var notice: Notice?
 
     private let api: AttachmentsAPI
-    private let subject: String
     private let now: () -> Date
     @ObservationIgnored private var deletions: [String: String] = [:]
     /// What the last press started, so that tests can wait for it.
     @ObservationIgnored private(set) var working: Task<Void, Never>?
 
-    init(api: AttachmentsAPI, subject: String, canAdd: Bool, now: @escaping () -> Date = { Date() }) {
+    init(api: AttachmentsAPI, purpose: FilePurpose, canAdd: Bool = true, now: @escaping () -> Date = { Date() }) {
         self.api = api
-        self.subject = subject
+        self.purpose = purpose
         self.canAdd = canAdd
         self.now = now
     }
 
     func state(of file: Attachment) -> Attachment.State { file.state(at: now()) }
 
-    var isFull: Bool { (list ?? []).filter { state(of: $0).uploaded }.count >= Self.limit }
+    var isFull: Bool {
+        guard let limit = purpose.limit else { return false }
+        return (list ?? []).filter { state(of: $0).uploaded }.count >= limit
+    }
 
     var canChoose: Bool { canAdd && list != nil && !isFull && choice == nil && !busy }
 
@@ -99,7 +100,7 @@ final class PostFiles {
                 var grant = chosen.grant
                 if let grant, try await model.arrived(grant) { return await model.sent() }
                 if grant == nil {
-                    grant = try await model.api.authorize(chosen.file, for: model.subject, key: chosen.key)
+                    grant = try await model.api.authorize(chosen.file, for: model.purpose, key: chosen.key)
                     model.choice?.grant = grant
                 }
                 if let grant { try await model.api.upload(chosen.file, grant) }
@@ -160,7 +161,7 @@ final class PostFiles {
     }
 
     private func arrived(_ grant: UploadGrant) async throws -> Bool {
-        try await api.list(for: subject).contains { $0.id == grant.attachment.id && state(of: $0).uploaded }
+        try await api.list(for: purpose).contains { $0.id == grant.attachment.id && state(of: $0).uploaded }
     }
 
     private func sent() async {
@@ -198,7 +199,7 @@ final class PostFiles {
 
     private func refresh() async {
         do {
-            list = try await api.list(for: subject)
+            list = try await api.list(for: purpose)
             loadFailure = nil
         } catch {
             list = nil
@@ -207,7 +208,7 @@ final class PostFiles {
     }
 
     /// Runs one thing at a time.
-    private func work(_ step: @escaping @MainActor (PostFiles) async -> Void) {
+    private func work(_ step: @escaping @MainActor (PrivateFiles) async -> Void) {
         guard !busy else { return }
         busy = true
         notice = nil
