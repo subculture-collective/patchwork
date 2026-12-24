@@ -13,6 +13,7 @@ on:
     paths:
       - 'apps/android/**/*.gradle*'
       - 'apps/android/gradle/wrapper/gradle-wrapper.properties'
+      - '.github/workflows/native-android.yml'
 permissions:
   contents: read
 jobs:
@@ -68,6 +69,13 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
+          # Running the tests needs libraries that the compile job never
+          # downloads. That job finishes first, so with a shared key its
+          # smaller cache would be the one saved. This file changes the key.
+          cache-dependency-path: |
+            apps/android/**/*.gradle*
+            apps/android/gradle/wrapper/gradle-wrapper.properties
+            .github/workflows/native-android.yml
       - name: Install native SDK platform
         run: |
           "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0'
