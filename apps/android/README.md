@@ -121,6 +121,16 @@ Unsaved text stays in memory, and leaving the editor asks before it is lost. If 
 listing changed after it was opened, the app shows what is published beside what was
 typed and sends nothing until the person chooses.
 
+## Saved listings and searches
+
+A listing and a search for public resources have a Save button. "Saved items" in the
+Account tab lists both, opens them, removes them and turns daily alerts on or off.
+The lists are read from the server and held in memory for the signed-in member only.
+A saved search keeps a ZIP, or a point rounded to about 1 km: a county's, or, as on
+the web, the approximate position the person searched near, which the screen says
+before they save. A search around a saved point is never cached on the phone. The
+app sends no phone notification for alerts yet (#295).
+
 ## Adding a screen for members
 
 1. Put the feature in its own package, with its copy in

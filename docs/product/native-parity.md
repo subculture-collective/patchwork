@@ -31,7 +31,7 @@ check that on real phones before a store release.
 | Terms, privacy, guidelines and support contact | /legal/terms /legal/privacy /legal/community-guidelines | — | #485 | done: HomePanel.kt, HomeJourneyTest.kt | Android opens the web pages in the browser and the contact in the mail app |
 | Full listing with contact, directions, share and print | /places /resources | /query/directory-resource | #463 | done: ListingPanel.kt, ListingJourneyTest.kt | Android also has "Ask the community for help" (#267); on iOS it comes with posting (#265) |
 | Service details and eligibility check | /places /resources | /query/directory-resource | #469 | done: ServiceDetails.kt, ServiceDetailsJourneyTest.kt | Android also names the next opening and each part's confirmation date |
-| Saved listings, saved searches and daily alerts | /resources | /account/saved-discovery /account/saved-discovery/alerts | #487 | #488 | |
+| Saved listings, saved searches and daily alerts | /resources | /account/saved-discovery /account/saved-discovery/alerts | #487 | done: SavedPanel.kt, SavedJourneyTest.kt | Android saves searches for places only, as the web does; a search near the phone keeps a point rounded to about 1 km |
 | Report a wrong listing and follow the report | /resources /places | /resource-corrections /resource-corrections/status /resource-corrections/respond | #471 | done: CorrectionsPanel.kt, CorrectionsJourneyTest.kt | Android also lists a member's own reports, which the web page does not |
 | Travel planner | /resources /places | /travel/plan | #493 | #494 | |
 | Provider confirms a listing from a link | /confirm-listing | /resource-corrections/links/open /resource-corrections/links/answer | web | web | The provider has no account and no app, and opens the link once |
@@ -54,7 +54,7 @@ check that on real phones before a store release.
 | Sign in and accept the policies | /login /auth/callback | /auth/native/start /auth/native/exchange /auth/session /auth/refresh /account/onboarding /account/consent | #257 | done: AuthPanel.kt, AuthJourneyTest.kt | |
 | Create an account | /signup | /auth/signup | #304 | done: SignupPanel.kt, SignupJourneyTest.kt | An invitation link is pasted into the form. Links open on the web |
 | Preferences | /settings | /account/preferences | #264 | done: PreferencesPanel.kt, ProfileJourneyTest.kt | |
-| English and Spanish | — | — | #255 | done: MainActivity.kt, LocalizationTest.kt | |
+| English and Spanish | — | — | done: SettingsView.swift, LocalizationTests.swift | done: MainActivity.kt, LocalizationTest.kt | |
 | Export, deactivate and delete an account | /settings /account/delete | /account/export /account/deactivate /account/delete | #302 | done: AccountPrivacyPanel.kt, AccountPrivacyJourneyTest.kt | |
 | Notification list, channels and email | /notifications | /notifications /notifications/read /notifications/read-all /notifications/archive /notifications/channels /notifications/email /notifications/email/confirm | #300 | #301 | |
 | Push notifications | /notifications | /notifications/push /notifications/installations | #300 | #301 | Browsers use the first path. The apps register phones on the second (#291). Sending: #294 and #295 |

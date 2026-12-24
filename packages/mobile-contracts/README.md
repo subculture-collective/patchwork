@@ -255,6 +255,17 @@ receipt is a secret that reads and answers its report: never store or log it.
 `mobile-correction-contracts.test.ts` binds these to the real handler and service
 over SQL doubles.
 
+## Saved listings and searches (#488)
+
+All need a session. `saved-discovery` is the `GET /account/saved-discovery` answer:
+resources (one no longer listed has no `name`) and searches, including one saved
+on the web around a point. `saved-discovery-inputs` holds the bodies an app sends
+with `PUT` to the same path; a search keeps a ZIP, or a point with two decimals.
+`saved-discovery-changes` holds the answers to saving, `DELETE` and
+`PUT /account/saved-discovery/alerts`, and the refusals an app explains.
+`services/api/src/http/mobile-saved-contracts.test.ts` binds them to the real
+handler and service over SQL-row doubles.
+
 ## Client imports
 
 Web and TypeScript mobile code import wire types and browser-safe values from

@@ -2,9 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "PatchworkTransport",
+    name: "PatchworkCore",
+    platforms: [.macOS(.v14), .iOS(.v17)],
     targets: [
-        .target(name: "PatchworkTransport", path: "Patchwork/Transport"),
-        .testTarget(name: "TransportTests", dependencies: ["PatchworkTransport"], path: "Tests")
+        .target(name: "PatchworkCore", path: "Patchwork/Core"),
+        .testTarget(name: "CoreTests", dependencies: ["PatchworkCore"], path: "Tests")
     ]
 )

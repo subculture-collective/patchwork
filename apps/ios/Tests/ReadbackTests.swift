@@ -1,5 +1,5 @@
 import XCTest
-@testable import PatchworkTransport
+@testable import PatchworkCore
 
 final class ReadbackTests: XCTestCase {
     private func fixture(_ name: String) throws -> Data {
