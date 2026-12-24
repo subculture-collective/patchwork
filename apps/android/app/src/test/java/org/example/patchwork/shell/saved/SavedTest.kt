@@ -137,6 +137,13 @@ class SavedTest {
 
     @Test fun alertsAndRemovalAreSentAndTheListIsReadAgain() {
         val id = fixture("saved-discovery-changes").getJSONObject("saved").getString("id")
+        answer(fixture("saved-discovery-changes").getJSONObject("saved"))
+        val input = fixture("saved-discovery-inputs").getJSONObject("resource")
+        api.save(input, "fictional-save-key")
+        val save = requests().single()
+        assertEquals("PUT /api/account/saved-discovery HTTP/1.1", save.requestLine)
+        assertEquals("fictional-save-key", save.getHeader("Idempotency-Key"))
+        assertEquals(plain(input), plain(JSONObject(save.body.readUtf8())))
         answerList()
         model.reload()
         requests()
