@@ -2948,6 +2948,42 @@
         }
       }
     },
+    "groups.approve %@" : {
+      "comment" : "Button that approves a join request. %1$@ is the applicant",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprobar a %1$@"
+          }
+        }
+      }
+    },
+    "groups.cancel" : {
+      "comment" : "Closes a question without changing anything",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        }
+      }
+    },
     "groups.decline" : {
       "comment" : "Button that declines an invitation",
       "extractionState" : "manual",
@@ -2962,6 +2998,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechazar invitación"
+          }
+        }
+      }
+    },
+    "groups.demote %@" : {
+      "comment" : "Button. %1$@ is a moderator",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make %1$@ a member"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer miembro a %1$@"
+          }
+        }
+      }
+    },
+    "groups.demoteConfirm" : {
+      "comment" : "Confirms making a moderator a member",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make member"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer miembro"
+          }
+        }
+      }
+    },
+    "groups.demoteTitle %@" : {
+      "comment" : "Question before making a moderator a member. %1$@ is that person",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make %1$@ a member?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Hacer miembro a %1$@?"
+          }
+        }
+      }
+    },
+    "groups.demoteWarning" : {
+      "comment" : "What changes when a moderator becomes a member",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They will no longer be able to invite people, decide join requests, remove members or manage rooms."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no podrá invitar a personas, decidir solicitudes de ingreso, eliminar miembros ni gestionar salas."
           }
         }
       }
@@ -3038,6 +3146,24 @@
         }
       }
     },
+    "groups.invitationGone" : {
+      "comment" : "Refusal: the invitation was already answered, revoked or has expired",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That invitation is no longer pending."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa invitación ya no está pendiente."
+          }
+        }
+      }
+    },
     "groups.invitationUnavailable" : {
       "comment" : "An invitation token was refused",
       "extractionState" : "manual",
@@ -3074,6 +3200,150 @@
         }
       }
     },
+    "groups.invite" : {
+      "comment" : "Button that creates an invitation",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create secure invitation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear invitación segura"
+          }
+        }
+      }
+    },
+    "groups.inviteAccount" : {
+      "comment" : "Refusal: one of the two accounts cannot use groups",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No invitation was made. Your account or the invited account cannot use groups right now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se creó ninguna invitación. Tu cuenta o la cuenta invitada no puede usar grupos en este momento."
+          }
+        }
+      }
+    },
+    "groups.inviteHeading" : {
+      "comment" : "Heading above the invitation form",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite member"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitar miembro"
+          }
+        }
+      }
+    },
+    "groups.inviteMemberAlready" : {
+      "comment" : "Refusal: the invited account is a member",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That account is already a member."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa cuenta ya es miembro."
+          }
+        }
+      }
+    },
+    "groups.inviteModeratorForbidden" : {
+      "comment" : "Refusal: only the owner may invite a moderator",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the owner can invite another moderator."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo la persona propietaria puede invitar a otro moderador."
+          }
+        }
+      }
+    },
+    "groups.invitePending" : {
+      "comment" : "Refusal: the account already has an invitation",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An invitation is already pending for that account. Revoke it to create a new one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya hay una invitación pendiente para esa cuenta. Revócala para crear otra."
+          }
+        }
+      }
+    },
+    "groups.inviteRefused" : {
+      "comment" : "Refusal: the account cannot be invited",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That account cannot be invited to this group."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa cuenta no se puede invitar a este grupo."
+          }
+        }
+      }
+    },
+    "groups.inviteRole" : {
+      "comment" : "Picker for the role an invitation gives",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitation role"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rol de invitación"
+          }
+        }
+      }
+    },
     "groups.invitedBy %@ %@ %@" : {
       "comment" : "Handle or short account ID of the inviter, offered role, and expiry time",
       "extractionState" : "manual",
@@ -3088,6 +3358,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Invitación de %1$@ como %2$@; vence %3$@."
+          }
+        }
+      }
+    },
+    "groups.invitee" : {
+      "comment" : "Field for the handle of the person to invite",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person to invite"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Persona a invitar"
+          }
+        }
+      }
+    },
+    "groups.inviteeHint" : {
+      "comment" : "Help for the handle field",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their Bluesky handle, like alice.bsky.social."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su identificador de Bluesky, como alicia.bsky.social."
           }
         }
       }
@@ -3290,6 +3596,24 @@
         }
       }
     },
+    "groups.linkedRequired" : {
+      "comment" : "Refusal: a room is linked to a request this person may not see",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This group has a room for a linked request. Every member must already be authorized for it, and this person is not."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este grupo tiene una sala con una solicitud vinculada. Cada miembro ya debe tener autorización para ella, y esta persona no la tiene."
+          }
+        }
+      }
+    },
     "groups.loading" : {
       "comment" : "Spoken while groups are loading or changing",
       "extractionState" : "manual",
@@ -3304,6 +3628,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cargando grupos…"
+          }
+        }
+      }
+    },
+    "groups.lookupChecking" : {
+      "comment" : "The account behind the typed handle is being looked for",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking up account…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando la cuenta…"
+          }
+        }
+      }
+    },
+    "groups.lookupFound %@" : {
+      "comment" : "The account behind the typed handle was found. %1$@ is its handle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found %1$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta encontrada: %1$@."
+          }
+        }
+      }
+    },
+    "groups.lookupNotFound" : {
+      "comment" : "No account has the typed handle",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account found for that handle. Check the spelling."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró ninguna cuenta con ese identificador. Revisa la ortografía."
+          }
+        }
+      }
+    },
+    "groups.lookupUnavailable" : {
+      "comment" : "Account lookup failed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account lookup isn't available right now. Try again shortly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La búsqueda de cuentas no está disponible ahora. Inténtalo de nuevo en un momento."
           }
         }
       }
@@ -3356,6 +3752,42 @@
         }
       }
     },
+    "groups.memberGone" : {
+      "comment" : "Refusal: the person already left or was removed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That person is no longer a member of this group."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa persona ya no es miembro de este grupo."
+          }
+        }
+      }
+    },
+    "groups.members" : {
+      "comment" : "Link to a group's members, and the heading of that list",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miembros"
+          }
+        }
+      }
+    },
     "groups.mine" : {
       "comment" : "Heading over the person's groups",
       "extractionState" : "manual",
@@ -3370,6 +3802,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus grupos"
+          }
+        }
+      }
+    },
+    "groups.moderatorRequired" : {
+      "comment" : "Refusal: the change takes the owner or a moderator",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the owner or a moderator can do that. Your role may have changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo la persona propietaria o un moderador puede hacer eso. Puede que tu rol haya cambiado."
           }
         }
       }
@@ -3410,6 +3860,42 @@
         }
       }
     },
+    "groups.noOutgoing" : {
+      "comment" : "No sent invitations wait for an answer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No outstanding invitations."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay invitaciones enviadas pendientes."
+          }
+        }
+      }
+    },
+    "groups.noRequests" : {
+      "comment" : "No join requests wait for a decision",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No join requests to decide."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay solicitudes de ingreso por decidir."
+          }
+        }
+      }
+    },
     "groups.none" : {
       "comment" : "The person is in no group",
       "extractionState" : "manual",
@@ -3424,6 +3910,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no perteneces a ningún grupo."
+          }
+        }
+      }
+    },
+    "groups.outgoing" : {
+      "comment" : "Heading above invitations that wait for an answer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outstanding invitations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitaciones pendientes enviadas"
           }
         }
       }
@@ -3446,6 +3950,114 @@
         }
       }
     },
+    "groups.ownerRequired" : {
+      "comment" : "Refusal: the change is the owner's to make",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the group owner can do that. Your role may have changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo la persona propietaria del grupo puede hacer eso. Puede que tu rol haya cambiado."
+          }
+        }
+      }
+    },
+    "groups.ownerRoleFixed" : {
+      "comment" : "Refusal: the owner's role cannot be changed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The owner's role cannot be changed. Transfer ownership instead."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El rol de la persona propietaria no se puede cambiar. Transfiere la propiedad en su lugar."
+          }
+        }
+      }
+    },
+    "groups.promote %@" : {
+      "comment" : "Button. %1$@ is a member",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make %1$@ a moderator"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer moderador a %1$@"
+          }
+        }
+      }
+    },
+    "groups.promoteConfirm" : {
+      "comment" : "Confirms making someone a moderator",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make moderator"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacer moderador"
+          }
+        }
+      }
+    },
+    "groups.promoteTitle %@" : {
+      "comment" : "Question before making someone a moderator. %1$@ is that person",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make %1$@ a moderator?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Hacer moderador a %1$@?"
+          }
+        }
+      }
+    },
+    "groups.promoteWarning" : {
+      "comment" : "What changes when a member becomes a moderator",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They will be able to invite people, decide join requests, remove members and manage rooms."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrá invitar a personas, decidir solicitudes de ingreso, eliminar miembros y gestionar salas."
+          }
+        }
+      }
+    },
     "groups.refresh" : {
       "comment" : "Button that reads the groups again",
       "extractionState" : "manual",
@@ -3460,6 +4072,222 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actualizar grupos"
+          }
+        }
+      }
+    },
+    "groups.refuse %@" : {
+      "comment" : "Button that declines a join request. %1$@ is the applicant",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decline %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechazar a %1$@"
+          }
+        }
+      }
+    },
+    "groups.remove %@" : {
+      "comment" : "Button. %1$@ is the member",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar a %1$@"
+          }
+        }
+      }
+    },
+    "groups.removeConfirm" : {
+      "comment" : "Confirms removing a member",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove member"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar miembro"
+          }
+        }
+      }
+    },
+    "groups.removeTitle %@" : {
+      "comment" : "Question before removing a member. %1$@ is the member",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %1$@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar a %1$@?"
+          }
+        }
+      }
+    },
+    "groups.removeWarning" : {
+      "comment" : "What changes when a member is removed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove this member and end their room access?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar este miembro y terminar su acceso a las salas?"
+          }
+        }
+      }
+    },
+    "groups.requestUnavailable" : {
+      "comment" : "Refusal: the join request can no longer be seen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This request is unavailable. No decision was made."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta solicitud no está disponible. No se tomó ninguna decisión."
+          }
+        }
+      }
+    },
+    "groups.requests" : {
+      "comment" : "Heading above requests to join this group",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group join requests"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitudes de ingreso a grupos"
+          }
+        }
+      }
+    },
+    "groups.revoke %@" : {
+      "comment" : "Button. %1$@ is the invited person",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke invitation for %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revocar la invitación de %1$@"
+          }
+        }
+      }
+    },
+    "groups.revokeConfirm" : {
+      "comment" : "Confirms revoking an invitation",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke invitation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revocar invitación"
+          }
+        }
+      }
+    },
+    "groups.revokeTitle %@" : {
+      "comment" : "Question before revoking an invitation. %1$@ is the invited person",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke the invitation for %1$@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Revocar la invitación de %1$@?"
+          }
+        }
+      }
+    },
+    "groups.revokeWarning" : {
+      "comment" : "What changes when an invitation is revoked",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its token will stop working. You can create a new invitation later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su token dejará de funcionar. Puedes crear una invitación nueva más adelante."
+          }
+        }
+      }
+    },
+    "groups.roleForbidden" : {
+      "comment" : "Refusal: not allowed for this member",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your role does not allow that for this member."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu rol no permite hacer eso con este miembro."
           }
         }
       }
@@ -3554,6 +4382,24 @@
         }
       }
     },
+    "groups.shareToken" : {
+      "comment" : "Opens the share sheet with the invitation token",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share invitation token"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir token de invitación"
+          }
+        }
+      }
+    },
     "groups.statusActive" : {
       "comment" : "Status of a group",
       "extractionState" : "manual",
@@ -3626,6 +4472,24 @@
         }
       }
     },
+    "groups.tokenFor %@" : {
+      "comment" : "Heading above a new invitation token. %1$@ is the invited person",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitation for %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitación para %1$@"
+          }
+        }
+      }
+    },
     "groups.tokenHelp" : {
       "comment" : "Where an invitation token comes from",
       "extractionState" : "manual",
@@ -3640,6 +4504,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pega un token de un solo uso recibido directamente de una persona moderadora. Los tokens vencen después de siete días."
+          }
+        }
+      }
+    },
+    "groups.tokenOnce" : {
+      "comment" : "Explains a new invitation token",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share this token once through a trusted channel. Patchwork stores only its hash:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte este token una vez por un canal de confianza. Patchwork solo almacena su hash:"
+          }
+        }
+      }
+    },
+    "groups.transfer %@" : {
+      "comment" : "Button. %1$@ is the person who would become the owner",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer ownership to %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferir la propiedad a %1$@"
+          }
+        }
+      }
+    },
+    "groups.transferConfirm" : {
+      "comment" : "Confirms handing over ownership",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer ownership"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transferir propiedad"
+          }
+        }
+      }
+    },
+    "groups.transferTitle %@" : {
+      "comment" : "Question before handing over ownership. %1$@ is the new owner",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make %1$@ the owner?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Hacer propietario a %1$@?"
+          }
+        }
+      }
+    },
+    "groups.transferWarning" : {
+      "comment" : "What changes when ownership is handed over",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transfer ownership to this member? You will become a moderator. Only the new owner can give it back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Transferir la propiedad a este miembro? Pasarás a ser moderador. Solo la nueva persona propietaria puede devolvértela."
           }
         }
       }
@@ -3694,6 +4648,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retirar solicitud"
+          }
+        }
+      }
+    },
+    "groups.you" : {
+      "comment" : "The signed-in person in a member list",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú"
           }
         }
       }

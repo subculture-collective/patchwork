@@ -14,6 +14,14 @@ requests, and applying through a pasted public group link or ID. Nothing on
 that screen is stored, and there is no directory or search. The app has no
 universal links, so a shared link is pasted into the field.
 
+An active group opens its members (#273). Its owner and moderators invite
+someone by handle, share the new invitation's token, revoke invitations, decide
+join requests and remove members. The owner also changes roles and hands the
+group over. Role changes, removals, revocations and handovers ask first. The
+server's role for this group only decides which buttons are drawn, and every
+change is checked there and read back. The token is shown once, and requests
+and tokens are only held in memory. Rooms and closing a group are not here.
+
 Browse reads the public API without a session (#260): requests, offers,
 resources, volunteers and organizations, with search, ZIP or county, category,
 status, demo or community data and pages. The ZIP and county points come from
