@@ -3,16 +3,21 @@ import SwiftUI
 struct BrowseView: View {
     let browser: DiscoveryBrowser
     @Binding var path: NavigationPath
+    @Binding var showsMap: Bool
     @State private var map: RequestMapModel
-    @State private var mode = Mode.list
+    @State private var places: PlaceMapModel
+    @State private var isOnScreen = false
 
     private enum Mode: CaseIterable { case list, map }
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.locale) private var locale
 
-    init(browser: DiscoveryBrowser, path: Binding<NavigationPath>, repository: DiscoveryRepository, resources: URL) {
+    init(browser: DiscoveryBrowser, path: Binding<NavigationPath>, showsMap: Binding<Bool>,
+         repository: DiscoveryRepository, resources: URL) {
         self.browser = browser
         _path = path
+        _showsMap = showsMap
+        _places = State(initialValue: PlaceMapModel(repository: repository, site: AppConfiguration.current.webOrigin))
         _map = State(initialValue: RequestMapModel(repository: repository, site: AppConfiguration.current.webOrigin,
                                                    stateBounds: resources.appending(path: "map/state-bounds.json")))
     }
@@ -23,19 +28,23 @@ struct BrowseView: View {
                 Text("shell.welcome")
                 DiscoverySearchSection(browser: browser)
                 DiscoveryFilterSection(browser: browser)
-                // The server counts only requests and offers for the map.
-                if browser.applied.kind.isPosts {
-                    ChoiceButtons(choices: Mode.allCases, chosen: mode, identifier: "discovery",
-                                  name: { $0 == .map ? "map.view" : "map.listView" }, choose: { mode = $0 })
+                // Volunteers and organizations have no place on a map.
+                if browser.applied.kind.usesArea {
+                    ChoiceButtons(choices: Mode.allCases, chosen: showsMap ? .map : .list, identifier: "discovery",
+                                  name: { $0 == .map ? "map.view" : "map.listView" }, choose: { showsMap = $0 == .map })
                 }
                 if mapped != nil {
-                    RequestMapSections(browser: browser, model: map) { mode = .list }
+                    RequestMapSections(browser: browser, model: map) { showsMap = false }
+                } else if showsMap && browser.applied.kind == .resources {
+                    PlaceMapSections(browser: browser, model: places, showList: { showsMap = false }, open: { path.append($0) })
                 } else {
                     DiscoveryResultsSection(browser: browser)
                 }
                 // Below the listings, as on the web's directory.
                 CrisisSection()
             }
+            .onAppear { isOnScreen = true }
+            .onDisappear { isOnScreen = false }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(Text("app.title"))
             .toolbar {
@@ -62,10 +71,28 @@ struct BrowseView: View {
         .onChange(of: map.isUnavailable) { _, isUnavailable in
             if mapped != nil && isUnavailable { announce("map.unavailable") }
         }
+        .onChange(of: placed) { _, query in
+            if let query { places.show(query) } else { places.hide() }
+        }
+        .onChange(of: DiscoveryCopy.placesHeading(places, locale)) { _, heading in
+            if let heading { AccessibilityNotification.Announcement(heading).post() }
+        }
+        .onChange(of: places.placesFailed) { _, failed in
+            if failed { announce("places.failed") }
+        }
+        .onChange(of: places.isUnavailable) { _, isUnavailable in
+            if placed != nil && isUnavailable { announce("map.unavailable") }
+        }
     }
 
     /// The search on the map, while the map is what is shown.
-    private var mapped: DiscoveryQuery? { mode == .map && browser.applied.kind.isPosts ? browser.applied : nil }
+    private var mapped: DiscoveryQuery? { showsMap && browser.applied.kind.isPosts ? browser.applied : nil }
+
+    /// The same for places, only while they can be seen: an approval may end before the map comes back.
+    private var placed: DiscoveryQuery? {
+        let isSeen = showsMap && isOnScreen && scenePhase != .background
+        return isSeen && browser.applied.kind == .resources ? browser.applied : nil
+    }
 
     private func announce(_ words: String.LocalizationValue) {
         AccessibilityNotification.Announcement(String(localized: LocalizedStringResource(words, locale: locale))).post()

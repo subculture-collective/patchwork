@@ -13,6 +13,7 @@ struct ShellView: View {
 
     @State private var page = AppConfiguration.current.testStartTab.flatMap(Page.init(rawValue:)) ?? .home
     @State private var browser = DiscoveryBrowser(repository: ShellView.repository, location: devicePosition())
+    @State private var showsMap = false
     @State private var browsePath = NavigationPath()
     @State private var accountPath = NavigationPath()
 
@@ -21,7 +22,8 @@ struct ShellView: View {
             HomeView(repository: Self.repository, browse: browse, open: open)
                 .tabItem { Label("home.tab", systemImage: "house") }
                 .tag(Page.home)
-            BrowseView(browser: browser, path: $browsePath, repository: Self.repository, resources: Self.resources)
+            BrowseView(browser: browser, path: $browsePath, showsMap: $showsMap, repository: Self.repository,
+                       resources: Self.resources)
                 .tabItem { Label("shell.browse", systemImage: "map") }
                 .tag(Page.browse)
             // A sign-in or sign-out gives the account view another identity. Without a container that stays, the tab
@@ -41,8 +43,9 @@ struct ShellView: View {
         }
     }
 
-    private func browse(_ query: DiscoveryQuery, _ listing: ListingSelection?) {
+    private func browse(_ query: DiscoveryQuery, _ listing: ListingSelection?, onMap: Bool) {
         browser.show(query)
+        showsMap = onMap
         browsePath = listing.map { NavigationPath([$0]) } ?? NavigationPath()
         page = .browse
     }

@@ -30,6 +30,23 @@ extension XCUIApplication {
         XCTFail("Tapping \(identifier) does not open \(next)", file: file, line: line)
     }
 
+    /// Like `reach`, but never drags a map on the page, which would move the map and not the page.
+    func reachPastMap(_ identifier: String, below: Bool = true, file: StaticString = #filePath,
+                      line: UInt = #line) -> XCUIElement {
+        let element = descendants(matching: .any)[identifier].firstMatch
+        let map = descendants(matching: .any)["map.view"].firstMatch
+        for _ in 0..<12 where !(element.waitForExistence(timeout: 1) && element.isHittable) {
+            let onMap = { (y: Double) in map.exists && (map.frame.minY...map.frame.maxY).contains(self.frame.height * y) }
+            let starts = below ? [0.85, 0.6, 0.35] : [0.25, 0.5, 0.75]
+            let start = starts.first { !onMap($0) } ?? starts[0]
+            let end = below ? max(0.12, start - 0.4) : min(0.88, start + 0.4)
+            coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
+                .press(forDuration: 0.05, thenDragTo: coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end)))
+        }
+        XCTAssertTrue(element.exists && element.isHittable, "Cannot find \(identifier)", file: file, line: line)
+        return element
+    }
+
     /// Like `reach`, for a row that may be above what is on screen.
     func reachAbove(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let element = descendants(matching: .any)[identifier].firstMatch

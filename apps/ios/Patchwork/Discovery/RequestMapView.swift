@@ -1,17 +1,22 @@
 import MapLibre
 import SwiftUI
 
-/// The drawn map. VoiceOver sees one element with `label`; the buttons and the list beside it do everything
+/// What was tapped on the map: a counted area, or the pin with this ID.
+enum MapTarget {
+    case area(MapLevel, String), pin(String)
+}
+
+/// The drawn map, for requests and for places. VoiceOver sees one element with `label`; the buttons and the list beside it do everything
 /// a gesture does.
 struct RequestMapView: UIViewRepresentable {
-    let model: RequestMapModel
+    let model: MapModel
     let files: MapFiles
     /// The appearance and the language of a style file, such as `dark-es`.
     let style: String
     let move: MapMove?
-    let drawing: MapDrawing?
+    let overlay: MapOverlay?
     let label: String
-    let choose: (MapLevel, String) -> Void
+    let choose: (MapTarget) -> Void
 
     func makeCoordinator() -> MapHolder { MapHolder(model: model, files: files, style: style) }
 
@@ -21,7 +26,7 @@ struct RequestMapView: UIViewRepresentable {
         context.coordinator.frame.accessibilityLabel = label
         context.coordinator.choose = choose
         context.coordinator.move(move)
-        context.coordinator.draw(drawing)
+        context.coordinator.draw(overlay)
     }
 
     static func dismantleUIView(_ view: UIView, coordinator: MapHolder) { coordinator.close() }
@@ -46,9 +51,9 @@ final class MapHolder: NSObject, @preconcurrency MLNMapViewDelegate {
     private static let firstLabel = "water_waterway_label"
 
     let frame: UIView
-    var choose: (MapLevel, String) -> Void = { _, _ in }
+    var choose: (MapTarget) -> Void = { _ in }
 
-    private let model: RequestMapModel
+    private let model: MapModel
     private let files: MapFiles
     private var map: MLNMapView?
     private var colors: [String: String] = [:]
@@ -56,11 +61,11 @@ final class MapHolder: NSObject, @preconcurrency MLNMapViewDelegate {
     private var isReady = false
     private var isClosed = false
     private var nextMove: MapMove?
-    private var nextDrawing: MapDrawing?
-    private var shown: MapDrawing?
+    private var next: MapOverlay?
+    private var shown: MapOverlay?
     private var added: Set<String> = []
 
-    init(model: RequestMapModel, files: MapFiles, style name: String) {
+    init(model: MapModel, files: MapFiles, style name: String) {
         self.model = model
         self.files = files
         let frame = MapFrame()
@@ -96,8 +101,8 @@ final class MapHolder: NSObject, @preconcurrency MLNMapViewDelegate {
         map.compassView.compassVisibility = .hidden
         map.isRotateEnabled = false
         map.isPitchEnabled = false
-        map.minimumZoomLevel = RequestMapModel.zooms.lowerBound
-        map.maximumZoomLevel = RequestMapModel.zooms.upperBound
+        map.minimumZoomLevel = model.zooms.lowerBound
+        map.maximumZoomLevel = model.zooms.upperBound
         map.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         let tap = UITapGestureRecognizer(target: self, action: #selector(tapped))
         // A double tap zooms.
@@ -109,7 +114,7 @@ final class MapHolder: NSObject, @preconcurrency MLNMapViewDelegate {
     }
 
     /// The SDK's threads report too, and SwiftUI allows no change while it draws. A map that has gone is not heard.
-    nonisolated private func tell(_ what: @escaping @MainActor (RequestMapModel) -> Void) {
+    nonisolated private func tell(_ what: @escaping @MainActor (MapModel) -> Void) {
         DispatchQueue.main.async { [weak self] in
             guard let self, !isClosed else { return }
             what(model)
@@ -160,24 +165,46 @@ final class MapHolder: NSObject, @preconcurrency MLNMapViewDelegate {
 
     @objc private func tapped(_ tap: UITapGestureRecognizer) {
         guard let map else { return }
+        if case .pins? = shown {
+            if let id = pin(at: tap.location(in: map), on: map) { choose(.pin(id)) }
+            return
+        }
         // The number first, then the smallest area under the finger.
         let layers = ["counts"] + ["-zip", "-county", "states"].flatMap { end in added.filter { $0.hasSuffix(end) } }.map { "\($0)-fill" }
         for layer in layers {
             guard let feature = map.visibleFeatures(at: tap.location(in: map), styleLayerIdentifiers: [layer]).first,
                   let id = feature.attribute(forKey: "id") as? String else { continue }
             let counted = (feature.attribute(forKey: "level") as? String).flatMap(MapLevel.init)
-            return choose(counted ?? Self.level(layer), id)
+            return choose(.area(counted ?? Self.level(layer), id))
         }
+    }
+
+    /// The nearest pin within a finger's width: a circle is smaller than a button should be.
+    private func pin(at point: CGPoint, on map: MLNMapView) -> String? {
+        let near = CGRect(origin: point, size: .zero).insetBy(dx: -22, dy: -22)
+        func distance(_ feature: MLNFeature) -> CGFloat {
+            let center = map.convert(feature.coordinate, toPointTo: map)
+            return hypot(center.x - point.x, center.y - point.y)
+        }
+        return map.visibleFeatures(in: near, styleLayerIdentifiers: ["pins"]).min { distance($0) < distance($1) }?
+            .attribute(forKey: "id") as? String
     }
 
     private static func level(_ file: String) -> MapLevel {
         file.contains("-zip") ? .zips : file.contains("-county") ? .counties : .states
     }
 
-    func draw(_ drawing: MapDrawing?) {
-        nextDrawing = drawing
-        guard let style, let drawing, drawing != shown, !isClosed else { return }
-        shown = drawing
+    func draw(_ overlay: MapOverlay?) {
+        next = overlay
+        guard let style, let overlay, overlay != shown, !isClosed else { return }
+        shown = overlay
+        switch overlay {
+        case .areas(let drawing): draw(drawing, on: style)
+        case .pins(let pins): draw(pins, on: style)
+        }
+    }
+
+    private func draw(_ drawing: MapDrawing, on style: MLNStyle) {
         let wanted = Set(["states"] + drawing.counties.map { "\($0)-county" } + drawing.zips.map { "\($0)-zip" })
         // A state's files leave the memory with the state.
         for file in added.subtracting(wanted) {
@@ -213,10 +240,7 @@ final class MapHolder: NSObject, @preconcurrency MLNMapViewDelegate {
         } else {
             let source = MLNShapeSource(identifier: "counts", shape: counts, options: nil)
             style.addSource(source)
-            let layer = MLNSymbolStyleLayer(identifier: "counts", source: source)
-            layer.text = NSExpression(forKeyPath: "number")
-            layer.textFontNames = NSExpression(forConstantValue: [["Noto", "Sans", "Medium"].joined(separator: " ")])
-            layer.textFontSize = NSExpression(forConstantValue: 17)
+            let layer = numbers("counts", source, size: 17)
             // Where two numbers would overlap, the larger one stays.
             layer.symbolSortKey = NSExpression(forKeyPath: "order")
             layer.textPadding = NSExpression(forConstantValue: 4)
@@ -225,6 +249,45 @@ final class MapHolder: NSObject, @preconcurrency MLNMapViewDelegate {
             layer.textHaloWidth = NSExpression(forConstantValue: 2)
             style.addLayer(layer)
         }
+    }
+
+    private func numbers(_ id: String, _ source: MLNSource, size: Double) -> MLNSymbolStyleLayer {
+        let layer = MLNSymbolStyleLayer(identifier: id, source: source)
+        layer.text = NSExpression(forKeyPath: "number")
+        layer.textFontNames = NSExpression(forConstantValue: [["Noto", "Sans", "Medium"].joined(separator: " ")])
+        layer.textFontSize = NSExpression(forConstantValue: size)
+        return layer
+    }
+
+    /// A small circle for a place, and a larger one with their number for several.
+    private func draw(_ pins: [MapPin], on style: MLNStyle) {
+        let shape = MLNShapeCollectionFeature(shapes: pins.map { pin in
+            let feature = MLNPointFeature()
+            feature.coordinate = CLLocationCoordinate2D(latitude: pin.latitude, longitude: pin.longitude)
+            feature.attributes = ["id": pin.id, "number": String(pin.count), "places": pin.count]
+            return feature
+        })
+        if let source = style.source(withIdentifier: "pins") as? MLNShapeSource {
+            source.shape = shape
+            return
+        }
+        let source = MLNShapeSource(identifier: "pins", shape: shape, options: nil)
+        style.addSource(source)
+        let several = NSPredicate(format: "%K > 1", "places")
+        let circles = MLNCircleStyleLayer(identifier: "pins", source: source)
+        circles.circleRadius = NSExpression(forMLNConditional: several, trueExpression: NSExpression(forConstantValue: 16),
+                                            falseExpression: NSExpression(forConstantValue: 8))
+        circles.circleColor = color("area")
+        circles.circleStrokeColor = color("halo")
+        circles.circleStrokeWidth = NSExpression(forConstantValue: 2)
+        style.addLayer(circles)
+        let counts = numbers("pin-counts", source, size: 14)
+        counts.predicate = several
+        counts.textColor = color("halo")
+        // Every circle keeps its number, also where two of them overlap.
+        counts.textAllowsOverlap = NSExpression(forConstantValue: true)
+        counts.textIgnoresPlacement = NSExpression(forConstantValue: true)
+        style.addLayer(counts)
     }
 
     private func addBoundary(_ style: MLNStyle, _ file: String) {
@@ -261,7 +324,7 @@ final class MapHolder: NSObject, @preconcurrency MLNMapViewDelegate {
 
     func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
         self.style = style
-        draw(nextDrawing)
+        draw(next)
     }
 
     func mapView(_ mapView: MLNMapView, regionDidChangeAnimated animated: Bool) { report() }

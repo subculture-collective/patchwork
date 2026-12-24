@@ -144,6 +144,8 @@ final class SavedTests: XCTestCase {
         // A made-up reading: only its rounding is stored.
         let position = GeoPoint(latitude: 41.88123, longitude: -87.62999)
         try expect("positionSearch", search(position) { _ in })
+        let onMap = try search { $0.mapCircle = MapCircle(center: .coarse(latitude: 41.86, longitude: -87.66), radiusKm: 8) }
+        XCTAssertEqual((try json(onMap)["search"] as? NSDictionary)?["radiusMeters"] as? Int, 8000)
 
         // A county this app saved opens as that county again.
         let county = try XCTUnwrap(inputs["countySearch"] as? [String: Any])["search"] as Any

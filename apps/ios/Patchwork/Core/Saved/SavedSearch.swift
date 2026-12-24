@@ -35,8 +35,8 @@ enum SaveRefusal: Error, Equatable {
 
 extension DiscoveryQuery {
     /// What is kept of this search for public resources. The area is a ZIP, or a point rounded to
-    /// about 1 km: the county's, a saved one, or, as on the web, the approximate position the person
-    /// searched near.
+    /// about 1 km: the county's, a saved one, the middle of an area of the map, or, as on the web, the
+    /// approximate position the person searched near.
     func savedSearch(position: GeoPoint?, _ geography: () throws -> PublicGeography) throws -> SavedSearchInput {
         guard kind == .resources else { throw SaveRefusal.invalid }
         func words(_ value: String) -> String? {
@@ -55,6 +55,9 @@ extension DiscoveryQuery {
             guard let point = try geography().countyPoint(county) else { throw SaveRefusal.invalid }
             center = .coarse(latitude: point.latitude, longitude: point.longitude)
             meters = Int((point.countyRadiusKm * 1000).rounded())
+        } else if let circle = mapCircle {
+            center = circle.center
+            meters = circle.radiusKm * 1000
         } else if let point = savedCenter ?? position {
             center = .coarse(latitude: point.latitude, longitude: point.longitude)
         }

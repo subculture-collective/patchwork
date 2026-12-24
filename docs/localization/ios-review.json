@@ -1,5 +1,5 @@
 {
-  "provenance": "shell.* from #249; discovery.resultCount from the #254 web seed; the other discovery.*, category.* and status.* copy for #260, following the Android app; settings.*, account.title, auth.*, consent.* and member.* match the Android app, except auth.waiting and auth.deactivated, which are iOS copy for #257. posting.* and posts.* for #262 and #265 match the Android app, except posting.requestAbout, offerAbout, nothingMissing, kept, unreadable, retry and deleteFailed, which are iOS copy. listing.* is for #463, filters.* for #475, groups.* for #269, and profile.* and preferences.* for #264. outcomes.* for #297 matches the Android app, except outcomes.yourComment. privacy.* for #302 matches it too, except for the messages about sharing the export and privacy.keptReceipt. The implementing agent reviewed the Spanish; an independent linguistic review is part of #308.",
+  "provenance": "shell.* from #249; discovery.resultCount from the #254 web seed; the other discovery.*, category.* and status.* copy for #260, following the Android app; settings.*, account.title, auth.*, consent.* and member.* match the Android app, except auth.waiting and auth.deactivated, which are iOS copy for #257. posting.* and posts.* for #262 and #265 match the Android app, except posting.requestAbout, offerAbout, nothingMissing, kept, unreadable, retry and deleteFailed, which are iOS copy. listing.* is for #463, filters.* for #475, places.* and home.map for #305, groups.* for #269, and profile.* and preferences.* for #264. outcomes.* for #297 matches the Android app, except outcomes.yourComment. privacy.* for #302 matches it too, except for the messages about sharing the export and privacy.keptReceipt. The implementing agent reviewed the Spanish; an independent linguistic review is part of #308.",
   "resources": {
     "en": {
       "CFBundleDisplayName": {
@@ -5505,6 +5505,82 @@
       "privacy.unconfirmed": {
         "source": "8f480087a0bffe1a0eab5f00dc61b5c886ea29ac702f00e9e53eeb1ffd51376b",
         "translation": "8f480087a0bffe1a0eab5f00dc61b5c886ea29ac702f00e9e53eeb1ffd51376b"
+      },
+      "home.map": {
+        "source": "0d0d7b34d1d67e9a375f0f01f669e2c6bd29b687e13271bd9d49af9500359367",
+        "translation": "0d0d7b34d1d67e9a375f0f01f669e2c6bd29b687e13271bd9d49af9500359367"
+      },
+      "places.all": {
+        "source": "599e042b12c1275cde87ad403d59c791a54ec5d6389f522ef13fd66efa53d504",
+        "translation": "599e042b12c1275cde87ad403d59c791a54ec5d6389f522ef13fd66efa53d504"
+      },
+      "places.areaActive": {
+        "source": "4884d3dab099a43f509c08e8c58dcae572563db7d5e8979027b2771490669dd6",
+        "translation": "4884d3dab099a43f509c08e8c58dcae572563db7d5e8979027b2771490669dd6"
+      },
+      "places.atAddress %lld": {
+        "source": "11bef95f5549a04ef5b1430275ae5f9b06bd3064b9e560b057b4f99086c86b3d",
+        "translation": "11bef95f5549a04ef5b1430275ae5f9b06bd3064b9e560b057b4f99086c86b3d"
+      },
+      "places.back": {
+        "source": "0aac7311610055b3a58131d964c20bff5350105d86e53b5d114c3a9ff3a83a68",
+        "translation": "0aac7311610055b3a58131d964c20bff5350105d86e53b5d114c3a9ff3a83a68"
+      },
+      "places.description %@": {
+        "source": "e301804f549709b61da2df3d602e80e641f65179398e0d9e548afece27a3ca2b",
+        "translation": "e301804f549709b61da2df3d602e80e641f65179398e0d9e548afece27a3ca2b"
+      },
+      "places.distance %@": {
+        "source": "2eb58884effe625b723e997f638c6f5cf90a61284e5eeffd1ac628f039a66547",
+        "translation": "2eb58884effe625b723e997f638c6f5cf90a61284e5eeffd1ac628f039a66547"
+      },
+      "places.failed": {
+        "source": "6ddde3f5c2144b1d02f639f9a8297de68ceed8d664543e0a069e92a98f483b47",
+        "translation": "6ddde3f5c2144b1d02f639f9a8297de68ceed8d664543e0a069e92a98f483b47"
+      },
+      "places.group %lld %@": {
+        "source": "1d8e72f191e1f8ba0fe8895aa1181599d72e3fc0f40544ec7e143c72892fbb93",
+        "translation": "1d8e72f191e1f8ba0fe8895aa1181599d72e3fc0f40544ec7e143c72892fbb93"
+      },
+      "places.loading": {
+        "source": "4297ebaba70fa1e9085e7d93d123cc02a72601a99cae995109884ee419e66c1a",
+        "translation": "4297ebaba70fa1e9085e7d93d123cc02a72601a99cae995109884ee419e66c1a"
+      },
+      "places.mapped %lld": {
+        "source": "4b6805701f9c4aa3d106f3c97955f3ab2650536de4b2306657bbfb968fa956e8",
+        "translation": "4b6805701f9c4aa3d106f3c97955f3ab2650536de4b2306657bbfb968fa956e8"
+      },
+      "places.memberFailed": {
+        "source": "494e08d79119cbc46b6eb9806da06bc7daa103c00af2ba9ddae4122975cf1e3a",
+        "translation": "494e08d79119cbc46b6eb9806da06bc7daa103c00af2ba9ddae4122975cf1e3a"
+      },
+      "places.more": {
+        "source": "8c02616e77929527da50603113c22652252fd6f457c2dc31931b16017551d665",
+        "translation": "8c02616e77929527da50603113c22652252fd6f457c2dc31931b16017551d665"
+      },
+      "places.moreAtAddress": {
+        "source": "e0a5fcf9d604a69a018ae58435b62fa4ca02a29eedeb95cf5a6a800aa52111bd",
+        "translation": "e0a5fcf9d604a69a018ae58435b62fa4ca02a29eedeb95cf5a6a800aa52111bd"
+      },
+      "places.others %lld": {
+        "source": "1566ef6e861fdd569b2a3ff660bc9389bae40a4c30af8b6a0f363039f5256b83",
+        "translation": "1566ef6e861fdd569b2a3ff660bc9389bae40a4c30af8b6a0f363039f5256b83"
+      },
+      "places.sameAddress %lld %@": {
+        "source": "55d881457d1dcbcdd807a3ebf517bc8c5d2e42b2cd0c3a0cfc714fe6824301cd",
+        "translation": "55d881457d1dcbcdd807a3ebf517bc8c5d2e42b2cd0c3a0cfc714fe6824301cd"
+      },
+      "places.searchArea": {
+        "source": "baf394cd69180cc0fe423c6310284cb874e860e4e2c75eff16f02e966bc28839",
+        "translation": "baf394cd69180cc0fe423c6310284cb874e860e4e2c75eff16f02e966bc28839"
+      },
+      "places.searchCloser": {
+        "source": "e6657e917eeb527225c4b5c33b0c130ea7e11d11178489a7b8aa822bdc12d780",
+        "translation": "e6657e917eeb527225c4b5c33b0c130ea7e11d11178489a7b8aa822bdc12d780"
+      },
+      "places.tooClose %lld": {
+        "source": "69c1cd7112f6e44434f7df1c24201698428d0fe0502bb41f6abbcde257a08c52",
+        "translation": "69c1cd7112f6e44434f7df1c24201698428d0fe0502bb41f6abbcde257a08c52"
       }
     },
     "es": {
@@ -11011,6 +11087,82 @@
       "privacy.unconfirmed": {
         "source": "8f480087a0bffe1a0eab5f00dc61b5c886ea29ac702f00e9e53eeb1ffd51376b",
         "translation": "4ce45d630a69df059258160f2dca933285744321e2e9e93748faa04ee9bd4d76"
+      },
+      "home.map": {
+        "source": "0d0d7b34d1d67e9a375f0f01f669e2c6bd29b687e13271bd9d49af9500359367",
+        "translation": "69eec04a1dda4fd8cdda5c2ed13e6d0345572e1c24944b52b93a3087c2fef0f9"
+      },
+      "places.all": {
+        "source": "599e042b12c1275cde87ad403d59c791a54ec5d6389f522ef13fd66efa53d504",
+        "translation": "5248d201c5ca6e8f7e19bb176cf99011c99a6de1058b3c51f4088124f2c9c1dc"
+      },
+      "places.areaActive": {
+        "source": "4884d3dab099a43f509c08e8c58dcae572563db7d5e8979027b2771490669dd6",
+        "translation": "107edeaede255825a5b525c492c948679f2819eba9a5235f5fe8deabc667459f"
+      },
+      "places.atAddress %lld": {
+        "source": "11bef95f5549a04ef5b1430275ae5f9b06bd3064b9e560b057b4f99086c86b3d",
+        "translation": "87145fbbebd8f8179024c24d8e0a2d81fc42e97cf4b804771eed9830b99fa943"
+      },
+      "places.back": {
+        "source": "0aac7311610055b3a58131d964c20bff5350105d86e53b5d114c3a9ff3a83a68",
+        "translation": "04055867c0d8c6ff8c4e1f91453dfb1041e038e5aaa52d6e38162d4872c55af2"
+      },
+      "places.description %@": {
+        "source": "e301804f549709b61da2df3d602e80e641f65179398e0d9e548afece27a3ca2b",
+        "translation": "93d59b693f96012a4bf8cca6990bc4d5cce7899fa398e6786aad9493a680ba56"
+      },
+      "places.distance %@": {
+        "source": "2eb58884effe625b723e997f638c6f5cf90a61284e5eeffd1ac628f039a66547",
+        "translation": "c14d2f87465fb622c34f998e9699b7ab9d89ccd7d0c8d477a9fbaa36d0935315"
+      },
+      "places.failed": {
+        "source": "6ddde3f5c2144b1d02f639f9a8297de68ceed8d664543e0a069e92a98f483b47",
+        "translation": "eb082e11fb6518ddfaafaba99585e80c42b604f2d651cf6faad49e2cad992d7a"
+      },
+      "places.group %lld %@": {
+        "source": "1d8e72f191e1f8ba0fe8895aa1181599d72e3fc0f40544ec7e143c72892fbb93",
+        "translation": "8e67ed56a12a079b7b0549b5685a783291fe3174dd3beeaeabae26429a0d9bcc"
+      },
+      "places.loading": {
+        "source": "4297ebaba70fa1e9085e7d93d123cc02a72601a99cae995109884ee419e66c1a",
+        "translation": "10dbe83b3f4ed251d19331a7deb0b7a374af45f4b039230096cfc70e4ef8edd6"
+      },
+      "places.mapped %lld": {
+        "source": "4b6805701f9c4aa3d106f3c97955f3ab2650536de4b2306657bbfb968fa956e8",
+        "translation": "3312246854624182a8bf7ff73ef98bf4a4ea2232f3c924bcca1b4d6c249e6856"
+      },
+      "places.memberFailed": {
+        "source": "494e08d79119cbc46b6eb9806da06bc7daa103c00af2ba9ddae4122975cf1e3a",
+        "translation": "fae4e248c8703f5b02db96d293530e4aacc1822c35d12c93e68069e5be7dcac6"
+      },
+      "places.more": {
+        "source": "8c02616e77929527da50603113c22652252fd6f457c2dc31931b16017551d665",
+        "translation": "b81ca8cdfb1551c6727b70ef9829cd8bf6583e8b0328d87ce031ac3ccc9e9602"
+      },
+      "places.moreAtAddress": {
+        "source": "e0a5fcf9d604a69a018ae58435b62fa4ca02a29eedeb95cf5a6a800aa52111bd",
+        "translation": "d9b33c3303a66b1b2071af7b20775c19c46399b282e10654c7237c6794bf946c"
+      },
+      "places.others %lld": {
+        "source": "1566ef6e861fdd569b2a3ff660bc9389bae40a4c30af8b6a0f363039f5256b83",
+        "translation": "9430cf54eb504101789b5957e133eb0130ca1d20d993833095d3de6a13be49d4"
+      },
+      "places.sameAddress %lld %@": {
+        "source": "55d881457d1dcbcdd807a3ebf517bc8c5d2e42b2cd0c3a0cfc714fe6824301cd",
+        "translation": "0ece6c8915eb4b3d3317d9226eb5bdbf02da850e9ea1a0369b5e0d0f33dbf5d3"
+      },
+      "places.searchArea": {
+        "source": "baf394cd69180cc0fe423c6310284cb874e860e4e2c75eff16f02e966bc28839",
+        "translation": "87eb473c2e5862223cd1d1f8e456ad407b886b18ca960d18361ff0f09be1028d"
+      },
+      "places.searchCloser": {
+        "source": "e6657e917eeb527225c4b5c33b0c130ea7e11d11178489a7b8aa822bdc12d780",
+        "translation": "17160657203ba6c53bf42e377b023a9ef635fc988084b21156b275212bd322eb"
+      },
+      "places.tooClose %lld": {
+        "source": "69c1cd7112f6e44434f7df1c24201698428d0fe0502bb41f6abbcde257a08c52",
+        "translation": "d4bba23f4af4040891167977e902b53e8e6527abfe064cbb2baab06a70059e84"
       }
     }
   }

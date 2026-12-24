@@ -87,6 +87,7 @@ struct DiscoveryResultsSection: View {
     /// Always "about", and from where: the server rounds the places of listings.
     private func distance(_ miles: String) -> Text {
         if browser.position != nil { return Text("filters.distanceYou \(miles)") }
+        if browser.applied.mapCircle != nil { return Text("places.distance \(miles)") }
         if !browser.applied.county.isEmpty { return Text("filters.distanceCounty \(miles)") }
         if browser.applied.savedCenter != nil { return Text("saved.distanceArea \(miles)") }
         return Text("filters.distanceZip \(miles) \(browser.applied.postalCode)")
