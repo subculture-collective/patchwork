@@ -40,7 +40,7 @@ check that on real phones before a store release.
 | Open a request, respond, decide offers and pickups | /requests/view /feed | /query/aid-post /aid/post/lifecycle /aid/post/transition /aid/post/assign /aid/post/accept /aid/post/decline /aid/post/handoff /coordination/offers /coordination/offer-decisions /coordination/pickups | #268 | done: OffersPanel.kt, OffersJourneyTest.kt | Android closes a post in MyPostsPanel.kt. The owner's other status buttons (/aid/post/transition) are on the web only |
 | Suggested helpers | /feed /volunteer | /coordination/matches | #268 | done: OffersPanel.kt, OffersJourneyTest.kt | No route sends a request to a suggested volunteer, so no client can ask one directly |
 | Volunteer profile | /volunteer | /at/volunteer-profile | #264 | done: VolunteerProfilePanel.kt, ProfileJourneyTest.kt | |
-| Inbox and accepted connections | /inbox | /inbox /inbox/read /coordination/mine /coordination/connections /identity/handles | #272 | #274 | |
+| Inbox and accepted connections | /inbox | /inbox /inbox/read /coordination/mine /coordination/connections /identity/handles | #272 | done: InboxPanel.kt, InboxJourneyTest.kt | Android answers and decides offers on its offers screen. Chat: #277 |
 | Agree on a time | /scheduling | /coordination/windows /coordination/window-decisions | #296 | #298 | |
 | Outcomes and feedback | /inbox | /outcomes /outcomes/mine | #297 | #299 | |
 | Exchange exact location | /inbox | /location/session /location/consent /location/signal /location/revoke | #286 | #289 | Transport: #285 and #288 |

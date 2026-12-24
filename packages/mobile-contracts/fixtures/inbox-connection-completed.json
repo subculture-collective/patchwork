@@ -1,0 +1,15 @@
+{
+  "connection": {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "offerId": "00000000-0000-4000-8000-000000000001",
+    "requestUri": "at://did:plc:fictionalowner/app.patchwork.aid.post/groceries",
+    "postType": "request",
+    "status": "completed",
+    "requesterDid": "did:plc:fictionalowner",
+    "helperDid": "did:plc:fictionalhelper",
+    "counterpartDid": "did:plc:fictionalhelper",
+    "acceptedAt": "2026-12-01T12:00:00.000Z",
+    "completedAt": "2026-12-01T12:00:00.000Z",
+    "updatedAt": "2026-12-01T12:00:00.000Z"
+  }
+}

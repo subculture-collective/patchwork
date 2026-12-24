@@ -343,6 +343,27 @@ App rules:
 real handlers and services on PostgreSQL. Run
 `node scripts/test-database.mjs coordination-wire`.
 
+## Inbox and accepted connections (#274)
+
+All need a session. The IDs match across these files.
+
+| Fixture | Use |
+| --- | --- |
+| `inbox-mine` | `GET /coordination/mine` for the owner while the connection is active |
+| `inbox-connection-completed` | The owner's `POST /coordination/connections` with `complete` |
+| `inbox` | The owner's `GET /inbox` afterwards |
+| `inbox-read` | `POST /inbox/read` for the first entry |
+
+App rules:
+
+- `GET /inbox` sends the newest 100 entries and has no cursor. `unread` counts
+  only the entries it sent.
+- `actionUrl` is a path on the website. Follow only the paths the app knows.
+- Read `/coordination/mine` before completing or cancelling a connection, and
+  again afterwards.
+
+The same PostgreSQL test as above binds them.
+
 ## Account export and closure (#303)
 
 `account-export` is the `GET /account/export` answer, `account-closed` the answer

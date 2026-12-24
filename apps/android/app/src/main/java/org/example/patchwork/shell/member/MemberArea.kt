@@ -49,6 +49,7 @@ val memberScreens: List<MemberScreen> = listOf(
     org.example.patchwork.shell.posting.myPostsScreen,
     org.example.patchwork.shell.offers.offersScreen,
     // Inbox
+    org.example.patchwork.shell.inbox.inboxScreen,
     // Chat
     // Groups
     MemberScreen("groups", R.string.groups_title) { org.example.patchwork.shell.groups.GroupsScreen(it) },
