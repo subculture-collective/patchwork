@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import { PDFDocument } from 'pdf-lib';
 import sharp from 'sharp';
@@ -537,4 +538,66 @@ describe('durable private attachment pipeline', () => {
         });
         expect(objects.objects.size).toBe(0);
     });
+
+    const applyWith = async (attachmentId: string, status: string) => {
+        const applicationId = randomUUID();
+        await pool.query(
+            `INSERT INTO verification_applications (
+                application_id, applicant_did, subject_type, subject_ref,
+                status, submitted_at, updated_at
+             ) VALUES ($1, $2, 'volunteer', $2, $3, NOW(), NOW())`,
+            [applicationId, ownerDid, status],
+        );
+        await pool.query(
+            `INSERT INTO verification_evidence_metadata (
+                evidence_id, application_id, evidence_kind, label,
+                attachment_id, created_at
+             ) VALUES ($1, $2, 'identity', 'Fictional card', $3, NOW())`,
+            [randomUUID(), applicationId, attachmentId],
+        );
+    };
+    const evidence = async () =>
+        (await pool.query(
+            'SELECT label, attachment_id FROM verification_evidence_metadata',
+        )).rows;
+
+    it('lets an owner delete evidence that an application uses', async () => {
+        const attachment = await upload();
+        await service.runScanSweep();
+        await applyWith(attachment.id, 'pending');
+
+        await expect(
+            service.deleteOwn(ownerDid, { attachmentId: attachment.id }),
+        ).resolves.toMatchObject({ status: 'deletion-pending' });
+        // The application keeps its description of the evidence, without the file.
+        expect(await evidence()).toEqual([
+            { label: 'Fictional card', attachment_id: null },
+        ]);
+        await service.runDeletionSweep(await deletionJobsDueAt());
+        expect(objects.objects.size).toBe(0);
+    });
+
+    it.each(['denied', 'revoked', 'expired'])(
+        'removes the evidence of a %s application together with other old files',
+        async (status) => {
+            const attachment = await upload();
+            await upload('aid-post', requestUri);
+            await service.runScanSweep();
+            await applyWith(attachment.id, status);
+            await pool.query(
+                `UPDATE request_workflows SET current_status = 'archived'
+                 WHERE post_uri = $1`,
+                [requestUri],
+            );
+
+            await expect(
+                service.runLifecycleReconciliation(),
+            ).resolves.toEqual({ removed: 2 });
+            expect(await evidence()).toEqual([
+                { label: 'Fictional card', attachment_id: null },
+            ]);
+            await service.runDeletionSweep(await deletionJobsDueAt());
+            expect(objects.objects.size).toBe(0);
+        },
+    );
 });

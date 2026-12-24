@@ -1,0 +1,31 @@
+{
+  "items": [
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "type": "outcome",
+      "title": "Connection completed",
+      "summary": "The handoff is complete. You can now record structured outcome feedback.",
+      "actionUrl": "/inbox?connection=00000000-0000-4000-8000-000000000002",
+      "metadata": {
+        "requestUri": "at://did:plc:fictionalowner/app.patchwork.aid.post/groceries",
+        "connectionId": "00000000-0000-4000-8000-000000000002"
+      },
+      "occurredAt": "2026-12-01T12:00:00.000Z",
+      "readAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "type": "offer",
+      "title": "New offer on your request",
+      "summary": "A volunteer offered to help. Their identity stays private until you accept.",
+      "actionUrl": "/inbox?uri=at%3A%2F%2Fdid%3Aplc%3Afictionalowner%2Fapp.patchwork.aid.post%2Fgroceries",
+      "metadata": {
+        "offerId": "00000000-0000-4000-8000-000000000001",
+        "requestUri": "at://did:plc:fictionalowner/app.patchwork.aid.post/groceries"
+      },
+      "occurredAt": "2026-12-01T12:00:00.000Z",
+      "readAt": null
+    }
+  ],
+  "unread": 2
+}

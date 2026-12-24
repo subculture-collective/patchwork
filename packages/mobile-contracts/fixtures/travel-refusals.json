@@ -1,0 +1,26 @@
+{
+  "invalidRequest": {
+    "status": 400,
+    "code": "INVALID_TRAVEL_REQUEST"
+  },
+  "destinationUnavailable": {
+    "status": 404,
+    "code": "ROUTING_DESTINATION_UNAVAILABLE"
+  },
+  "invalidResponse": {
+    "status": 502,
+    "code": "ROUTING_INVALID_RESPONSE"
+  },
+  "busy": {
+    "status": 503,
+    "code": "ROUTING_BUSY"
+  },
+  "unavailable": {
+    "status": 503,
+    "code": "ROUTING_UNAVAILABLE"
+  },
+  "timeout": {
+    "status": 504,
+    "code": "ROUTING_TIMEOUT"
+  }
+}

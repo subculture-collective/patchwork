@@ -1,0 +1,35 @@
+{
+  "resource": {
+    "kind": "resource",
+    "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen"
+  },
+  "postalSearch": {
+    "kind": "search",
+    "search": {
+      "nearbyIntent": "resources",
+      "postalCode": "60601",
+      "radiusMeters": 50000,
+      "text": "fictional pantry",
+      "resourceCategory": "food-bank",
+      "resourceService": "food",
+      "resourceProgram": "wic",
+      "includeLibraries": true
+    }
+  },
+  "countySearch": {
+    "kind": "search",
+    "search": {
+      "nearbyIntent": "resources",
+      "center": { "lat": 41.81, "lng": -87.75 },
+      "radiusMeters": 27911
+    }
+  },
+  "positionSearch": {
+    "kind": "search",
+    "search": {
+      "nearbyIntent": "resources",
+      "center": { "lat": 41.88, "lng": -87.63 },
+      "radiusMeters": 20000
+    }
+  }
+}

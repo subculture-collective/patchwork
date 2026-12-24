@@ -22,6 +22,12 @@ answers, with the schedule, next opening and eligibility result each gives.
 the shared functions the web app uses, and the Android unit tests run the same
 table, so a change to the rules fails both until the apps agree.
 
+`scheduling-proposed`, `scheduling-windows`, `scheduling-confirmed`,
+`scheduling-cancelled` and `scheduling-refusals` (#298) are answers of the
+coordination scheduling handler, recorded and checked by
+`coordination-wire-contracts.postgres.test.ts`. Their window is the hour New York
+repeats on a night in 2099. `startAt` and `endAt` are compared as sent.
+
 Addresses [#247](https://github.com/subculture-collective/patchwork/issues/247).
 These bundled JSON files can be copied into Swift/Kotlin test resources without
 a JavaScript runtime or generated client SDK. This directory is fixture-only;
@@ -163,6 +169,16 @@ the account, trying again with the same code gets `INVALID_INVITE_CODE` or
 a fake account server. Three codes that need a database come from the services
 behind the route.
 
+## Travel planner (#494)
+
+`POST /travel/plan` needs no session, and the app sends none. `travel-requests`
+holds the two bodies the Android app sends and the area the server takes a starting
+point in. `travel-plan` is the answer. `travel-refusals` lists the status and code
+of each refusal the app explains. A rate limit (429 `RATE_LIMITED`) comes from the
+server in front of this handler and has no fixture.
+`services/api/src/http/mobile-travel-contracts.test.ts` binds them to the real
+handler and service, with a fake database and router.
+
 ## Member capabilities (#385)
 
 All reads and writes below require a session. Native callers send a bearer
@@ -193,6 +209,32 @@ not known: retry with the same Idempotency-Key and the same body.
 `services/api/src/http/mobile-post-contracts.test.ts` binds them to the real handlers.
 
 Run `node scripts/test.mjs unit services/api/src/http/mobile-post-contracts.test.ts`.
+
+## Private files (#282)
+
+`attachment-list.json` has every status `GET /attachments` can return, including an
+upload that was never finished. `attachment-authorized.json`, `attachment-uploaded.json`,
+`attachment-access.json` and `attachment-deleted.json` are the answers to one upload, one
+opening and one deletion. `attachment-refusals.json` lists the status and code of each
+refusal an app explains. Tokens and signatures are fictional.
+`services/api/src/http/mobile-attachment-contracts.test.ts` binds them to the real handler.
+
+These routes take no Idempotency-Key. After a lost answer, read the list. Retry with the
+same upload permission, which works only once.
+
+## Verification (#480)
+
+`verification-mine.json` is a member's own record: applications in several states, a
+denied appeal with its answer, and two exact-address requests.
+`verification-application-submitted.json`, `verification-appeal-submitted.json` and
+`verification-address-requested.json` answer one change each.
+`verification-refusals.json` lists the status and code of each refusal the clients tell
+apart. `services/api/src/verification-wire-contracts.postgres.test.ts` binds them to the
+real handlers and database:
+
+```sh
+node scripts/test-database.mjs verification-wire
+```
 
 ## Group membership (#271)
 
@@ -254,6 +296,17 @@ one report. The same receipt with other words is `SUBMISSION_CONFLICT`. The
 receipt is a secret that reads and answers its report: never store or log it.
 `mobile-correction-contracts.test.ts` binds these to the real handler and service
 over SQL doubles.
+
+## Saved listings and searches (#488)
+
+All need a session. `saved-discovery` is the `GET /account/saved-discovery` answer:
+resources (one no longer listed has no `name`) and searches, including one saved
+on the web around a point. `saved-discovery-inputs` holds the bodies an app sends
+with `PUT` to the same path; a search keeps a ZIP, or a point with two decimals.
+`saved-discovery-changes` holds the answers to saving, `DELETE` and
+`PUT /account/saved-discovery/alerts`, and the refusals an app explains.
+`services/api/src/http/mobile-saved-contracts.test.ts` binds them to the real
+handler and service over SQL-row doubles.
 
 ## Client imports
 
@@ -321,6 +374,55 @@ App rules:
 `services/api/src/coordination-wire-contracts.postgres.test.ts` binds them to the
 real handlers and services on PostgreSQL. Run
 `node scripts/test-database.mjs coordination-wire`.
+
+## Inbox and accepted connections (#274)
+
+All need a session. The IDs match across these files.
+
+| Fixture | Use |
+| --- | --- |
+| `inbox-mine` | `GET /coordination/mine` for the owner while the connection is active |
+| `inbox-connection-completed` | The owner's `POST /coordination/connections` with `complete` |
+| `inbox` | The owner's `GET /inbox` afterwards |
+| `inbox-read` | `POST /inbox/read` for the first entry |
+
+App rules:
+
+- `GET /inbox` sends the newest 100 entries and has no cursor. `unread` counts
+  only the entries it sent.
+- `actionUrl` is a path on the website. Follow only the paths the app knows.
+- Read `/coordination/mine` before completing or cancelling a connection, and
+  again afterwards.
+
+The same PostgreSQL test as above binds them.
+
+## Outcomes (#299)
+
+All need a session.
+
+| Fixture | Use |
+| --- | --- |
+| `outcome-recorded` | The owner's `POST /outcomes` for a completed connection, with a safety flag (201) |
+| `outcomes-mine` | The owner's `GET /outcomes/mine` afterwards |
+| `outcome-refusals` | Status and code for each reason an outcome is refused |
+
+App rules:
+
+- An outcome is allowed only on a `completed` connection, once for each
+  participant. There is no route to change it.
+- A block, whoever made it, does not refuse an outcome, and
+  `GET /coordination/mine` keeps the completed connection. It leaves out blocked
+  connections in any other state, and all offers between the two.
+- Closing or deleting an account removes its connections, so an outcome for one
+  answers `missing`.
+- `GET /outcomes/mine` returns only what the caller recorded. The other
+  participant never sees it.
+- A `safety-concern` tag opens a moderator case with the outcome and rating. The
+  case has no comment and no participant DIDs.
+- After a lost answer, keep the key and read `/outcomes/mine`. A changed
+  outcome needs a new key.
+
+The same PostgreSQL test as above binds them.
 
 ## Account export and closure (#303)
 

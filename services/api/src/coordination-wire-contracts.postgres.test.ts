@@ -4,9 +4,11 @@ import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { CoordinationSchedulingService } from './coordination-scheduling-service.js';
 import { CoordinationService } from './coordination-service.js';
 import { authenticateOptionalRequest, authenticateRequest } from './http/authenticated-request.js';
 import { createCoordinationHandler } from './http/coordination-handler.js';
+import { createCoordinationSchedulingHandler } from './http/coordination-scheduling-handler.js';
 import { createDiscoveryHandler } from './http/discovery-handler.js';
 import { createIdempotentMutation } from './http/idempotent-mutation.js';
 import { PostgresIdempotencyExecutor } from './http/idempotency-store.js';
@@ -21,21 +23,24 @@ const offered = `at://${did('owner')}/app.patchwork.aid.post/blankets`;
 const resource = `at://${did('pantry')}/app.patchwork.directory.resource/pantry`;
 const time = '2026-12-01T12:00:00.000Z';
 
-/** Fixed times and IDs, so a response can be compared with a fixture. An ID keeps its number within a body. */
-const scrub = (body: unknown): unknown => {
-    const ids: string[] = [];
-    return JSON.parse(JSON.stringify(body), (key, value) => {
+/** Fixed times and IDs, so a response can be compared with a fixture. An ID keeps its number across the bodies that share `ids`. */
+const scrub = (body: unknown, ids: string[] = []): unknown =>
+    JSON.parse(JSON.stringify(body), (key, value) => {
         // How far the whole index is, not something about this post. Other test files leave their own state behind.
         if (['latestCursor', 'observedAt', 'lagSeconds'].includes(key)) return null;
         if (key === 'expiresAt') return '2026-12-08T12:00:00.000Z';
+        // The times a member chose are the point of a window, so they stay.
+        if (key === 'startAt' || key === 'endAt') return value;
         if (/At$/.test(key) && typeof value === 'string') return time;
-        if (typeof value !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value)) return value;
-        if (!ids.includes(value)) ids.push(value);
-        return `00000000-0000-4000-8000-${String(ids.indexOf(value) + 1).padStart(12, '0')}`;
+        if (typeof value !== 'string') return value;
+        // Also inside an address, such as an inbox entry's `/inbox?connection=<id>`.
+        return value.replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, id => {
+            if (!ids.includes(id)) ids.push(id);
+            return `00000000-0000-4000-8000-${String(ids.indexOf(id) + 1).padStart(12, '0')}`;
+        });
     });
-};
-const matches = (name: string, body: unknown) => {
-    expect(scrub(body), name).toEqual(fixture(name));
+const matches = (name: string, body: unknown, ids?: string[]) => {
+    expect(scrub(body, ids), name).toEqual(fixture(name));
 };
 
 describe('native offer and pickup HTTP contracts', () => {
@@ -43,6 +48,9 @@ describe('native offer and pickup HTTP contracts', () => {
     // Each token names the fictional account it signs in.
     const session = { resolveSession: async (token: string) => ({ did: did(token) }), resolveRole: async () => 'user' as const };
     const coordination = createCoordinationHandler({ service: new CoordinationService(pool),
+        authenticate: incoming => authenticateRequest(incoming, session),
+        executeIdempotent: createIdempotentMutation(new PostgresIdempotencyExecutor(pool)) });
+    const scheduling = createCoordinationSchedulingHandler({ service: new CoordinationSchedulingService(pool),
         authenticate: incoming => authenticateRequest(incoming, session),
         executeIdempotent: createIdempotentMutation(new PostgresIdempotencyExecutor(pool)) });
     const discovery = createDiscoveryHandler({ service: new PostgresProjectionQueryService(pool),
@@ -74,7 +82,8 @@ describe('native offer and pickup HTTP contracts', () => {
     beforeAll(async () => {
         server = createServer((incoming, response) => {
             const url = new URL(incoming.url!, 'http://localhost');
-            if (!coordination(incoming, response, url) && !discovery(incoming, response, url)) response.writeHead(404).end();
+            if (!coordination(incoming, response, url) && !scheduling(incoming, response, url) &&
+                !discovery(incoming, response, url)) response.writeHead(404).end();
         });
         server.listen(0, '127.0.0.1'); await once(server, 'listening');
         const address = server.address(); if (!address || typeof address === 'string') throw new Error('address');
@@ -210,6 +219,205 @@ describe('native offer and pickup HTTP contracts', () => {
         await refused('expired', decide('owner', waiting, 'accept', key));
         await refused('expired', decide('owner', waiting, 'accept', key));
         await refused('noLongerWaiting', decide('owner', waiting, 'accept'));
+    });
+
+    it('shows each side its activity and lets only them settle an accepted connection', async () => {
+        const offerId = await respondId('helper');
+        const connectionId = (await decide('owner', offerId, 'accept')).body.connection.id as string;
+        const change = (actor: string, action: string, key?: string) =>
+            call(actor, '/coordination/connections', { connectionId, action }, key);
+        // The bodies share their IDs, so an app's tests can follow one from the list to the entry.
+        const ids: string[] = [];
+        matches('inbox-mine', (await call('owner', '/coordination/mine')).body, ids);
+        await refused('notParticipant', change('third', 'cancel'));
+        const key = randomUUID();
+        const completed = await change('owner', 'complete', key);
+        expect(completed.status).toBe(200);
+        matches('inbox-connection-completed', completed.body, ids);
+        // A lost answer comes back with its key, and asking again under a new key is still a success.
+        expect(await change('owner', 'complete', key)).toEqual(completed);
+        expect((await change('owner', 'complete')).status).toBe(200);
+        await refused('notActive', change('helper', 'cancel'));
+        const inbox = await call('owner', '/inbox');
+        expect(inbox.status).toBe(200);
+        matches('inbox', inbox.body, ids);
+        const itemId = inbox.body.items[0].id as string;
+        await refused('notYourEntry', call('helper', '/inbox/read', { itemId }));
+        const read = await call('owner', '/inbox/read', { itemId });
+        expect(read.status).toBe(200);
+        matches('inbox-read', read.body, ids);
+        expect((await call('owner', '/inbox?unread=true')).body).toMatchObject({ unread: 1, items: [{ type: 'offer' }] });
+        // Someone else sees none of it.
+        expect((await call('third', '/inbox')).body).toEqual({ items: [], unread: 0 });
+    });
+
+    it('refuses to settle a connection that is past its thirty days', async () => {
+        const connectionId = (await decide('owner', await respondId('helper'), 'accept')).body.connection.id as string;
+        await pool.query("UPDATE coordination_connections SET accepted_at = NOW() - INTERVAL '31 days'");
+        await refused('connectionExpired', call('helper', '/coordination/connections', { connectionId, action: 'complete' }));
+    });
+
+    it('lets the two sides of a connection agree a time, and says why not', async () => {
+        await capacity(2);
+        const connect = async (helper: string) =>
+            (await decide('owner', await respondId(helper), 'accept')).body.connection.id as string;
+        const [first, second] = [await connect('helper'), await connect('second')];
+        // The hour New York repeats, far enough ahead to stay in the future: 01:30 to 01:30 is one hour.
+        const window = { connectionId: first, startAt: '2099-11-01T01:30:00-04:00',
+            endAt: '2099-11-01T01:30:00-05:00', timezone: 'America/New_York' };
+        const propose = (actor: string, body: object = window, key?: string) => call(actor, '/coordination/windows', body, key);
+        const answer = (actor: string, action: string, expectedVersion: number, connectionId = first, key?: string) =>
+            call(actor, '/coordination/window-decisions', { connectionId, action, expectedVersion }, key);
+        const no = async (name: string, result: ReturnType<typeof call>) => {
+            const { status, body } = await result;
+            expect({ status, code: body.error?.code }, name).toEqual(fixture('scheduling-refusals')[name]);
+        };
+        const ids: string[] = [];
+
+        const key = randomUUID();
+        const proposed = await propose('helper', window, key);
+        expect(proposed.status).toBe(201);
+        matches('scheduling-proposed', proposed.body, ids);
+        expect(await propose('helper', window, key)).toEqual(proposed);
+        const listed = await call('owner', '/coordination/windows');
+        expect(listed.status).toBe(200);
+        matches('scheduling-windows', listed.body, ids);
+        expect((await call('third', '/coordination/windows')).body).toEqual({ windows: [] });
+        await no('notRecipient', answer('helper', 'accept', 1));
+        await no('notYourTurn', propose('helper', { ...window, expectedVersion: 1 }));
+        await no('notParticipant', answer('third', 'accept', 1));
+        await no('stale', propose('owner'));
+        await no('notConfirmed', answer('owner', 'cancel', 1));
+        // 02:30 does not happen on the night the clocks jump forward.
+        await no('offsetMismatch', propose('owner', { ...window, startAt: '2099-03-08T02:30:00-05:00',
+            endAt: '2099-03-08T04:00:00-04:00', expectedVersion: 1 }));
+        await no('unknownZone', propose('owner', { ...window, timezone: 'Fiction/Nowhere', expectedVersion: 1 }));
+        await no('past', propose('owner', { ...window, startAt: '2020-01-01T10:00:00-05:00',
+            endAt: '2020-01-01T11:00:00-05:00', expectedVersion: 1 }));
+
+        const acceptKey = randomUUID();
+        const confirmed = await answer('owner', 'accept', 1, first, acceptKey);
+        expect(confirmed.status).toBe(200);
+        matches('scheduling-confirmed', confirmed.body, ids);
+        // A lost answer comes back with its key. The same decision under a new key is out of date.
+        expect(await answer('owner', 'accept', 1, first, acceptKey)).toEqual(confirmed);
+        await no('stale', answer('owner', 'accept', 1));
+        await no('notPending', answer('owner', 'accept', 2));
+        await no('notProposable', propose('owner', { ...window, expectedVersion: 2 }));
+
+        expect((await propose('second', { ...window, connectionId: second })).status).toBe(201);
+        await no('conflict', answer('owner', 'accept', 1, second));
+        await pool.query("UPDATE coordination_windows SET proposal_expires_at = NOW() - INTERVAL '1 day' WHERE connection_id = $1", [second]);
+        await no('expired', answer('owner', 'accept', 1, second));
+
+        // One connection that may not be shown refuses the whole list.
+        await pool.query(`INSERT INTO user_blocks (command_id, blocker_did, subject_did, retention_until, created_at)
+            VALUES ('fictional', $1, $2, NOW() + INTERVAL '30 days', NOW())`, [did('owner'), did('second')]);
+        await no('blocked', call('owner', '/coordination/windows'));
+        await no('blocked', answer('owner', 'decline', 1, second));
+        await pool.query('DELETE FROM user_blocks');
+        await pool.query(`INSERT INTO account_deactivations (did_hash, command_id, result, requested_at, retention_until)
+            VALUES ($1, 'fictional', '{}', NOW(), NOW() + INTERVAL '30 days')`, [hash(did('second'))]);
+        await no('otherDeactivated', call('owner', '/coordination/windows'));
+        await pool.query('DELETE FROM account_deactivations');
+        await pool.query(`INSERT INTO moderation_queue_items (subject_uri, queue_id, subject_type, latest_reason, visibility)
+            VALUES ($1, $1, 'aid-post', 'fictional', 'suspended')`, [request]);
+        await no('underReview', answer('owner', 'cancel', 2));
+        await pool.query('DELETE FROM moderation_queue_items');
+
+        const cancelled = await answer('owner', 'cancel', 2);
+        expect(cancelled.status).toBe(200);
+        matches('scheduling-cancelled', cancelled.body, ids);
+        await call('owner', '/coordination/connections', { connectionId: second, action: 'cancel' });
+        await no('notActive', answer('owner', 'decline', 1, second));
+    });
+
+    it('keeps each outcome to the member who recorded it, one for each completed connection', async () => {
+        await capacity(2);
+        const settle = (connectionId: string, action: string) => call('owner', '/coordination/connections', { connectionId, action });
+        const first = (await decide('owner', await respondId('helper'), 'accept')).body.connection.id as string;
+        const second = (await decide('owner', await respondId('second'), 'accept')).body.connection.id as string;
+        const outcome = { connectionId: first, outcome: 'partially-successful', rating: 3,
+            comment: 'Half of the fictional groceries arrived.', tags: ['safety-concern'] };
+        const record = (actor: string, body: object = outcome, key?: string) => call(actor, '/outcomes', body, key);
+        const no = async (name: string, result: ReturnType<typeof call>) => {
+            const { status, body } = await result;
+            expect({ status, code: body.error?.code }, name).toEqual(fixture('outcome-refusals')[name]);
+        };
+        await no('notCompleted', record('owner'));
+        await settle(first, 'complete');
+        await no('notParticipant', record('third'));
+        await no('missing', record('owner', { ...outcome, connectionId: randomUUID() }));
+        await no('invalid', record('owner', { ...outcome, rating: 6 }));
+
+        const ids: string[] = [];
+        const key = randomUUID();
+        const recorded = await record('owner', outcome, key);
+        expect(recorded.status).toBe(201);
+        matches('outcome-recorded', recorded.body, ids);
+        // A lost answer comes back with its key. Other words under that key, or a second outcome, change nothing.
+        expect(await record('owner', outcome, key)).toEqual(recorded);
+        await no('keyReused', record('owner', { ...outcome, rating: 4 }, key));
+        await no('alreadyRecorded', record('owner', { ...outcome, rating: 4 }));
+        const mine = await call('owner', '/outcomes/mine');
+        expect(mine.status).toBe(200);
+        matches('outcomes-mine', mine.body, ids);
+        // Nobody else reads it, and the moderator's case leaves out the comment and both people.
+        for (const actor of ['helper', 'second', 'third']) {
+            expect((await call(actor, '/outcomes/mine')).body).toEqual({ feedback: [] });
+        }
+        const cases = JSON.stringify((await pool.query('SELECT * FROM moderation_queue_items')).rows);
+        expect(cases).toContain('outcome-safety-concern');
+        expect(cases).not.toMatch(/fictional groceries|fictionalowner|fictionalhelper/);
+
+        // The other helper's place stays as it was, and so does the post.
+        const after = (await call('owner', '/coordination/mine')).body;
+        expect(after.connections.find((connection: any) => connection.id === second).status).toBe('active');
+        expect(after.pickups.find((pickup: any) => pickup.requestUri === request)).toMatchObject({ active: 1, status: 'assigned' });
+
+        // A block by either of them, or the owner's account being marked closed, does not stop the helper.
+        const block = (blocker: string, blocked: string) => pool.query(`INSERT INTO user_blocks (command_id, blocker_did,
+            subject_did, retention_until, created_at) VALUES ('fictional', $1, $2, NOW() + INTERVAL '30 days', NOW())`,
+        [did(blocker), did(blocked)]);
+        const deactivate = (actor: string) => pool.query(`INSERT INTO account_deactivations (did_hash, command_id, result,
+            requested_at, retention_until) VALUES ($1, 'fictional', '{}', NOW(), NOW() + INTERVAL '30 days')`, [hash(did(actor))]);
+        // Everything the owner can read, and everything waiting to be sent to them.
+        const toldOwner = async () => [
+            (await call('owner', '/coordination/mine')).body, (await call('owner', '/inbox')).body,
+            (await call('owner', '/outcomes/mine')).body,
+            (await pool.query('SELECT * FROM activity_inbox_items WHERE recipient_did = $1 ORDER BY item_id', [did('owner')])).rows,
+            (await pool.query('SELECT * FROM notification_intents WHERE recipient_did = $1 ORDER BY notification_id', [did('owner')])).rows,
+        ];
+        for (const [name, leave] of [['the owner blocked', () => block('owner', 'helper')],
+            ['the helper blocked', () => block('helper', 'owner')], ['the owner deactivated', () => deactivate('owner')]] as const) {
+            await pool.query('DELETE FROM coordination_outcome_feedback WHERE submitter_did = $1', [did('helper')]);
+            await leave();
+            // Both still see the completed connection, where the apps show the outcome form.
+            for (const actor of ['helper', 'owner']) {
+                expect((await call(actor, '/coordination/mine')).body.connections, name)
+                    .toContainEqual(expect.objectContaining({ id: outcome.connectionId, status: 'completed' }));
+            }
+            const before = await toldOwner();
+            const flagged = await record('helper');
+            expect(flagged, name).toMatchObject({ status: 201, body: { safetyEscalated: true } });
+            expect(await toldOwner(), name).toEqual(before);
+            await pool.query('DELETE FROM user_blocks');
+            await pool.query('DELETE FROM account_deactivations');
+        }
+        // The owner's case from above, and one for each of the helper's three.
+        expect((await pool.query(`SELECT 1 FROM moderation_queue_items q
+            JOIN moderation_notification_events n USING (subject_uri)`)).rowCount).toBe(4);
+        // An active connection still goes away for both.
+        await block('second', 'owner');
+        for (const actor of ['second', 'owner']) {
+            expect((await call(actor, '/coordination/mine')).body.connections.map((connection: any) => connection.id)).not.toContain(second);
+        }
+        await pool.query('DELETE FROM user_blocks');
+        await deactivate('helper');
+        await no('ownDeactivated', record('helper'));
+        await pool.query('DELETE FROM account_deactivations');
+        await settle(second, 'cancel');
+        await no('cancelled', record('owner', { ...outcome, connectionId: second }));
     });
 
     it('explains suggestions without names, scores of people or assignment', async () => {

@@ -4,6 +4,15 @@ name: Native Android app
 on:
   workflow_call:
   workflow_dispatch:
+  # Branches can only read caches saved on main or on themselves. Without one
+  # on main, each new branch downloads every library, and Maven Central then
+  # answers 429. The cache key changes with these files.
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/android/**/*.gradle*'
+      - 'apps/android/gradle/wrapper/gradle-wrapper.properties'
 permissions:
   contents: read
 jobs:

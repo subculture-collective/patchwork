@@ -4,6 +4,7 @@ import android.content.res.Configuration
 import android.os.LocaleList
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -87,6 +88,8 @@ class CorrectionsJourneyTest {
         CompositionLocalProvider(
             LocalContext provides LocalContext.current.createConfigurationContext(configuration),
             LocalConfiguration provides configuration,
+            // A listing asks for the location permission, which needs the activity behind the translated context.
+            LocalActivityResultRegistryOwner provides compose.activity,
             LocalDensity provides Density(LocalDensity.current.density, scale)
         ) {
             MaterialTheme {

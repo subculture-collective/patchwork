@@ -2,8 +2,8 @@ package org.example.patchwork.shell
 
 import android.content.res.Configuration
 import android.os.LocaleList
-import android.view.KeyEvent
 import androidx.activity.ComponentActivity
+import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -168,10 +169,10 @@ class ListingEditorJourneyTest {
 
     @Test fun leavingWithUnsavedTextAsksBeforeTheBackButtonOrCancelLoseIt() {
         openEditor()
-        // Changed without the keyboard, which would take the first press of the back button.
         compose.runOnIdle { model.edit(ListingField.HOURS, newHours) }
-        compose.waitForIdle()
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        // Straight to the editor's own window: a pressed key goes to whichever window the phone has given focus.
+        val editor = node("listingEditor.save").fetchSemanticsNode().root as ViewRootForTest
+        compose.runOnIdle { editor.view.findViewTreeOnBackPressedDispatcherOwner()!!.onBackPressedDispatcher.onBackPressed() }
         await("listingEditor.confirm")
         node("listingEditor.confirm.keep").performClick()
         node("listingEditor.hours").performScrollTo().assertTextContains(newHours)

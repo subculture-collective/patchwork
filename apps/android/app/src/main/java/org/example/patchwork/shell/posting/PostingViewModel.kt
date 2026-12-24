@@ -35,6 +35,8 @@ data class PostingState(
     val refusal: PostRefusal? = null,
     /** The last post is public and its draft is gone. */
     val published: Boolean = false,
+    /** That post's address, to add private files to it. */
+    val publishedUri: String? = null,
     /** A post begun from a listing while another draft was here. The person chooses which to keep. */
     val offered: PostingDraft? = null
 ) {
@@ -138,8 +140,8 @@ class PostingViewModel(
                 return@launch
             }
             try {
-                withContext(io) { api.publish(post, attempt) }
-                state = PostingState(published = true, offered = state.offered)
+                val uri = withContext(io) { api.publish(post, attempt) }
+                state = PostingState(published = true, publishedUri = uri, offered = state.offered)
                 writer.launch { drafts.delete(did) }
             } catch (failure: MemberFailure) {
                 val settled = failure.settlesPublishing(retry)

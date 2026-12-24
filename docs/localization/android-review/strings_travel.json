@@ -1,0 +1,344 @@
+{
+  "resources": {
+    "en": {
+      "travel_arrive_at": {
+        "source": "88b80be9293161ed3afe5c44433b4b215c826b2dd61958dd59e8c259dd8b49e1",
+        "translation": "88b80be9293161ed3afe5c44433b4b215c826b2dd61958dd59e8c259dd8b49e1"
+      },
+      "travel_arrive_by": {
+        "source": "daba65e96bdb62f72eb10c082471ca38a4db001d57aaee34994e714e4cbeaa36",
+        "translation": "daba65e96bdb62f72eb10c082471ca38a4db001d57aaee34994e714e4cbeaa36"
+      },
+      "travel_busy": {
+        "source": "8a70cd48cee912892bfbf6496f5559b3af49b7b70566961ad901113e207f3ce7",
+        "translation": "8a70cd48cee912892bfbf6496f5559b3af49b7b70566961ad901113e207f3ce7"
+      },
+      "travel_depart_at": {
+        "source": "1b7e77144d40f080b9003dcb58324ad517eef5e41948953bada88d12c3628a96",
+        "translation": "1b7e77144d40f080b9003dcb58324ad517eef5e41948953bada88d12c3628a96"
+      },
+      "travel_directions": {
+        "source": "098e91c1b4f395053caa8e27d31c5ffc31b42798d9f87950704ea78de0bc86e6",
+        "translation": "098e91c1b4f395053caa8e27d31c5ffc31b42798d9f87950704ea78de0bc86e6"
+      },
+      "travel_failed": {
+        "source": "a61806def7ea07ffb94f9fc8045e2dc8b1b45ae035597c29c31e89ff9415f4a7",
+        "translation": "a61806def7ea07ffb94f9fc8045e2dc8b1b45ae035597c29c31e89ff9415f4a7"
+      },
+      "travel_from_to": {
+        "source": "794cd5d2ebefe4b90ce876c8ab14b448afea107b6265ed3ca7d2f67583a60f7d",
+        "translation": "794cd5d2ebefe4b90ce876c8ab14b448afea107b6265ed3ca7d2f67583a60f7d"
+      },
+      "travel_invalid": {
+        "source": "bc50322b3d6eefa24e0713060d3f02609c0e17ecc54e1150ff183882329e9852",
+        "translation": "bc50322b3d6eefa24e0713060d3f02609c0e17ecc54e1150ff183882329e9852"
+      },
+      "travel_locating": {
+        "source": "c49a23095396da4f19caeaf77b89258a426a9406ea0f79746a0473d2bab5f0b8",
+        "translation": "c49a23095396da4f19caeaf77b89258a426a9406ea0f79746a0473d2bab5f0b8"
+      },
+      "travel_location_airplane": {
+        "source": "8db7094587eb82e8a93619e069e961f0d2ce1b3c7e7cbcaab9a9f12842855712",
+        "translation": "8db7094587eb82e8a93619e069e961f0d2ce1b3c7e7cbcaab9a9f12842855712"
+      },
+      "travel_location_blocked": {
+        "source": "87e48f20ee3215546f9d55a639c3d68ae1ad2fe55506ff644de6a5af4d3eea11",
+        "translation": "87e48f20ee3215546f9d55a639c3d68ae1ad2fe55506ff644de6a5af4d3eea11"
+      },
+      "travel_location_denied": {
+        "source": "9123bd97cf78d411743e1352d5f68511bf18756f0321bcd15f0d0750f92b3809",
+        "translation": "9123bd97cf78d411743e1352d5f68511bf18756f0321bcd15f0d0750f92b3809"
+      },
+      "travel_location_off": {
+        "source": "1089d2c1fda541ca948f70b088f6b3d39ca55f9d24d535ef121cce6ff60f7346",
+        "translation": "1089d2c1fda541ca948f70b088f6b3d39ca55f9d24d535ef121cce6ff60f7346"
+      },
+      "travel_location_unavailable": {
+        "source": "2e21d787cc870240229b6334399d5e9230ef3a34fe284399f98873b47b14c68a",
+        "translation": "2e21d787cc870240229b6334399d5e9230ef3a34fe284399f98873b47b14c68a"
+      },
+      "travel_minutes": {
+        "source": "daf2772fcb573efdf6e3cb528c84891d2570cc492e1d439f67445b0c07385912",
+        "translation": "daf2772fcb573efdf6e3cb528c84891d2570cc492e1d439f67445b0c07385912"
+      },
+      "travel_mode": {
+        "source": "3dc6716733adb6cecbb7aef26a2c91e2c838830139da4dfd2f598fc01183a6a9",
+        "translation": "3dc6716733adb6cecbb7aef26a2c91e2c838830139da4dfd2f598fc01183a6a9"
+      },
+      "travel_mode_bus": {
+        "source": "66ea72eaa41384122fc22c4701da794169216402c1d40f8e31f8e23b59ec1255",
+        "translation": "66ea72eaa41384122fc22c4701da794169216402c1d40f8e31f8e23b59ec1255"
+      },
+      "travel_mode_ferry": {
+        "source": "f007c0f03fc161f783054f0e62d7e5f42a10e2a706671a9f822889c0012e1b69",
+        "translation": "f007c0f03fc161f783054f0e62d7e5f42a10e2a706671a9f822889c0012e1b69"
+      },
+      "travel_mode_other": {
+        "source": "1ee67599950836ed184aaa5690717738c37655aaf132f65937e998d5f4ec67aa",
+        "translation": "1ee67599950836ed184aaa5690717738c37655aaf132f65937e998d5f4ec67aa"
+      },
+      "travel_mode_rail": {
+        "source": "d89b27cac17cddb2f3f2fd48f0539d6dac2c01bb73682384ad654d3bfef840de",
+        "translation": "d89b27cac17cddb2f3f2fd48f0539d6dac2c01bb73682384ad654d3bfef840de"
+      },
+      "travel_mode_subway": {
+        "source": "8ec916560d1333d1b8a9eecad05f221c7418f1cfbab34027a6853f40c64aaa98",
+        "translation": "8ec916560d1333d1b8a9eecad05f221c7418f1cfbab34027a6853f40c64aaa98"
+      },
+      "travel_mode_tram": {
+        "source": "9744929673032f0a65928825cedb2ad3b7888d99ac2730cd286c5ab0a78f7d24",
+        "translation": "9744929673032f0a65928825cedb2ad3b7888d99ac2730cd286c5ab0a78f7d24"
+      },
+      "travel_mode_walk": {
+        "source": "108ed19aacf6c6dd30eef264db595ceef3f7bbe64a336a999c80cdfe49ea6565",
+        "translation": "108ed19aacf6c6dd30eef264db595ceef3f7bbe64a336a999c80cdfe49ea6565"
+      },
+      "travel_no_answer": {
+        "source": "5b036e8871f848491cd764eae1aa6eb3a08a79d920879053445a64a33dfdf800",
+        "translation": "5b036e8871f848491cd764eae1aa6eb3a08a79d920879053445a64a33dfdf800"
+      },
+      "travel_no_destination": {
+        "source": "b35ed210d8b580c5f1a8784e693c1c493d31406389dd0b27d05d4d8e755bf203",
+        "translation": "b35ed210d8b580c5f1a8784e693c1c493d31406389dd0b27d05d4d8e755bf203"
+      },
+      "travel_no_trips": {
+        "source": "af6b4e20c7b2651e8ffbe8b7cf0e49cc9a103244e9874f1a0b9d5d8954146c4b",
+        "translation": "af6b4e20c7b2651e8ffbe8b7cf0e49cc9a103244e9874f1a0b9d5d8954146c4b"
+      },
+      "travel_offline": {
+        "source": "d714b624caf63f52a35e9a7d57a6ca031da95fbbb4b99347b667e41c6facaa5e",
+        "translation": "d714b624caf63f52a35e9a7d57a6ca031da95fbbb4b99347b667e41c6facaa5e"
+      },
+      "travel_option": {
+        "source": "9a149e53795522c53b4c7d117b4bf0119d5b264f76edfbb492965788542ca0ff",
+        "translation": "9a149e53795522c53b4c7d117b4bf0119d5b264f76edfbb492965788542ca0ff"
+      },
+      "travel_options": {
+        "source": "80cfe5933ca4f87f81e8d51d8661de9a641c92832c333d05ce07571daf11e17a",
+        "translation": "80cfe5933ca4f87f81e8d51d8661de9a641c92832c333d05ce07571daf11e17a"
+      },
+      "travel_outside_area": {
+        "source": "f33aeb1343820205f3af5516e63431319295e2ea75c572f7b0ae86193e871045",
+        "translation": "f33aeb1343820205f3af5516e63431319295e2ea75c572f7b0ae86193e871045"
+      },
+      "travel_planning": {
+        "source": "ddb26c7b7be8d0f3e966eb33d7c2dbe328e23f07d2073ed5a06b543af05bf39c",
+        "translation": "ddb26c7b7be8d0f3e966eb33d7c2dbe328e23f07d2073ed5a06b543af05bf39c"
+      },
+      "travel_privacy": {
+        "source": "165cbfea8b9ca832f656f687b9951eb8f068807137ba7ca6a3be1719c4c074e6",
+        "translation": "165cbfea8b9ca832f656f687b9951eb8f068807137ba7ca6a3be1719c4c074e6"
+      },
+      "travel_rate_limited": {
+        "source": "6750b939aafec59b3ee1ed363ca4474244e9577502f692a793ec2a834f5007e4",
+        "translation": "6750b939aafec59b3ee1ed363ca4474244e9577502f692a793ec2a834f5007e4"
+      },
+      "travel_summary": {
+        "source": "172ed40e2f12ace8759033c3cda3a4280c5e680ff328edc907c59933de069806",
+        "translation": "172ed40e2f12ace8759033c3cda3a4280c5e680ff328edc907c59933de069806"
+      },
+      "travel_timeout": {
+        "source": "e138e08f1f3717f71bebdef65de8495be1b1cc528742df752034f6219136c146",
+        "translation": "e138e08f1f3717f71bebdef65de8495be1b1cc528742df752034f6219136c146"
+      },
+      "travel_title": {
+        "source": "ca85327784fed5e89ba77d3e21cacd2736824fbf0dd193c630456136deb43a83",
+        "translation": "ca85327784fed5e89ba77d3e21cacd2736824fbf0dd193c630456136deb43a83"
+      },
+      "travel_transit": {
+        "source": "a4b0abb3b71b1c94bd036bee9d583e865f9c85328adde6d417555b4bbbc8a9a6",
+        "translation": "a4b0abb3b71b1c94bd036bee9d583e865f9c85328adde6d417555b4bbbc8a9a6"
+      },
+      "travel_unavailable": {
+        "source": "d200b7f80611550aa6e115014df3a0b55bcce0d6b1c4940dc9fe51fd4f8875a7",
+        "translation": "d200b7f80611550aa6e115014df3a0b55bcce0d6b1c4940dc9fe51fd4f8875a7"
+      },
+      "travel_use_location": {
+        "source": "15ef4b243037f8854dabeab4da6a8f95207beca9c6079e0da02c8227ef57a2b1",
+        "translation": "15ef4b243037f8854dabeab4da6a8f95207beca9c6079e0da02c8227ef57a2b1"
+      },
+      "travel_walk": {
+        "source": "6a33a20a742c98af08deeffe763b6d3597bc09b7319d357fdca3419c6506517d",
+        "translation": "6a33a20a742c98af08deeffe763b6d3597bc09b7319d357fdca3419c6506517d"
+      },
+      "travel_wheelchair": {
+        "source": "bec1c5cf441a42261f2edb17b6d868d9f7f3ab2ed96cc29ca6f8adee2bdabd56",
+        "translation": "bec1c5cf441a42261f2edb17b6d868d9f7f3ab2ed96cc29ca6f8adee2bdabd56"
+      },
+      "travel_zone": {
+        "source": "7b7c1b3839113883fea86af3253b474487bb05b3142715ea77665cd47e79c713",
+        "translation": "7b7c1b3839113883fea86af3253b474487bb05b3142715ea77665cd47e79c713"
+      }
+    },
+    "es": {
+      "travel_arrive_at": {
+        "source": "88b80be9293161ed3afe5c44433b4b215c826b2dd61958dd59e8c259dd8b49e1",
+        "translation": "5b10ad6fe89f4f44f7ae1291220edd836a2ce58d82a0b2811f402856927f5303"
+      },
+      "travel_arrive_by": {
+        "source": "daba65e96bdb62f72eb10c082471ca38a4db001d57aaee34994e714e4cbeaa36",
+        "translation": "792871b2415e87a66c779b1b49f4b56f7ba067ac05c4a6f33628f7c2716eeb2e"
+      },
+      "travel_busy": {
+        "source": "8a70cd48cee912892bfbf6496f5559b3af49b7b70566961ad901113e207f3ce7",
+        "translation": "09262f099259ba99c2c055ddcc5dd6fc3658b21c2011e6bd13c743d35d389599"
+      },
+      "travel_depart_at": {
+        "source": "1b7e77144d40f080b9003dcb58324ad517eef5e41948953bada88d12c3628a96",
+        "translation": "77152bdd052a997e82b137c1e1e6e572e066411b19fd5a3ea4a73b57fc057d98"
+      },
+      "travel_directions": {
+        "source": "098e91c1b4f395053caa8e27d31c5ffc31b42798d9f87950704ea78de0bc86e6",
+        "translation": "084b8cbe3e489fef96fa75718f255657898b67a6c1ff987d59a7039fce91463d"
+      },
+      "travel_failed": {
+        "source": "a61806def7ea07ffb94f9fc8045e2dc8b1b45ae035597c29c31e89ff9415f4a7",
+        "translation": "350e4e41c9b507c650f6379643a4b5536c23f936d5babd643a183190f8658a4d"
+      },
+      "travel_from_to": {
+        "source": "794cd5d2ebefe4b90ce876c8ab14b448afea107b6265ed3ca7d2f67583a60f7d",
+        "translation": "794cd5d2ebefe4b90ce876c8ab14b448afea107b6265ed3ca7d2f67583a60f7d"
+      },
+      "travel_invalid": {
+        "source": "bc50322b3d6eefa24e0713060d3f02609c0e17ecc54e1150ff183882329e9852",
+        "translation": "fbbeecbbdb2fa0bcf0b4ce932d1a12081bf1673c588c21fc380a0ccdca2d5f61"
+      },
+      "travel_locating": {
+        "source": "c49a23095396da4f19caeaf77b89258a426a9406ea0f79746a0473d2bab5f0b8",
+        "translation": "2b0735446b0bc61f624936fa9b45f8d7bf596c8f7664cd6d8786ce8723dbb770"
+      },
+      "travel_location_airplane": {
+        "source": "8db7094587eb82e8a93619e069e961f0d2ce1b3c7e7cbcaab9a9f12842855712",
+        "translation": "fa21ac9a7b10bb4357fb8dcdb5cf0bb298f1141205a960644ff31a5dd0a5191b"
+      },
+      "travel_location_blocked": {
+        "source": "87e48f20ee3215546f9d55a639c3d68ae1ad2fe55506ff644de6a5af4d3eea11",
+        "translation": "9edf5e9a7858cc2d77d1e6e15ef4b9654c00b35182c975783fa65aad21cb32ef"
+      },
+      "travel_location_denied": {
+        "source": "9123bd97cf78d411743e1352d5f68511bf18756f0321bcd15f0d0750f92b3809",
+        "translation": "ca8566492adbb73f695c0e37a67f0b544319540bd2e8f74e69b20f7500cf4790"
+      },
+      "travel_location_off": {
+        "source": "1089d2c1fda541ca948f70b088f6b3d39ca55f9d24d535ef121cce6ff60f7346",
+        "translation": "5e06eac98a4bbe8f04f701b3db7cac2863b5c1b62d929a230295f9cca70eabfc"
+      },
+      "travel_location_unavailable": {
+        "source": "2e21d787cc870240229b6334399d5e9230ef3a34fe284399f98873b47b14c68a",
+        "translation": "0de315f117a4b7a24a32861df67feddf326c767438d1acbb6dd19a7b74fa6bef"
+      },
+      "travel_minutes": {
+        "source": "daf2772fcb573efdf6e3cb528c84891d2570cc492e1d439f67445b0c07385912",
+        "translation": "daf2772fcb573efdf6e3cb528c84891d2570cc492e1d439f67445b0c07385912"
+      },
+      "travel_mode": {
+        "source": "3dc6716733adb6cecbb7aef26a2c91e2c838830139da4dfd2f598fc01183a6a9",
+        "translation": "611cf9bfa0bf3bdc9a7a1c0b9f59f8f6efdf5c0a6b70e31bde0b119bb7339b28"
+      },
+      "travel_mode_bus": {
+        "source": "66ea72eaa41384122fc22c4701da794169216402c1d40f8e31f8e23b59ec1255",
+        "translation": "1e6b00add35894211135b2a684e915888123cf5fce1bd9f197346c6bb8d64cd2"
+      },
+      "travel_mode_ferry": {
+        "source": "f007c0f03fc161f783054f0e62d7e5f42a10e2a706671a9f822889c0012e1b69",
+        "translation": "8c5878296db0e92b304b2485977520ea50e43b0ca80115e50c9b929951b1b828"
+      },
+      "travel_mode_other": {
+        "source": "1ee67599950836ed184aaa5690717738c37655aaf132f65937e998d5f4ec67aa",
+        "translation": "3272e02b6ced3a1ad73eb2db04521d5c03e1269f871d6cb677090cae7eb30746"
+      },
+      "travel_mode_rail": {
+        "source": "d89b27cac17cddb2f3f2fd48f0539d6dac2c01bb73682384ad654d3bfef840de",
+        "translation": "19f4b71ca817c22aafbb723dffbfe3ab7916d69bcd1eb98ddd7dc91f3d20592b"
+      },
+      "travel_mode_subway": {
+        "source": "8ec916560d1333d1b8a9eecad05f221c7418f1cfbab34027a6853f40c64aaa98",
+        "translation": "e4a2f66b771e9240bb17aee24e33bef165190d5b5f71e6875d11e65f7e83f1d3"
+      },
+      "travel_mode_tram": {
+        "source": "9744929673032f0a65928825cedb2ad3b7888d99ac2730cd286c5ab0a78f7d24",
+        "translation": "009de992c49c2d5c4d96130ccf4b93998a9a587e412e94e285f97a52157fb3a1"
+      },
+      "travel_mode_walk": {
+        "source": "108ed19aacf6c6dd30eef264db595ceef3f7bbe64a336a999c80cdfe49ea6565",
+        "translation": "a93a89ddb3918d61170faa2c2132899e34b1a64457412cae1347183587ee7a08"
+      },
+      "travel_no_answer": {
+        "source": "5b036e8871f848491cd764eae1aa6eb3a08a79d920879053445a64a33dfdf800",
+        "translation": "58279c581211dabbf5d012436f53d0acc045cc264215e8fa97f4bfda18e32408"
+      },
+      "travel_no_destination": {
+        "source": "b35ed210d8b580c5f1a8784e693c1c493d31406389dd0b27d05d4d8e755bf203",
+        "translation": "7bd753bbe20c66f1d54ca09b8c04790dc8136540a9355fc7b77a2092be02e057"
+      },
+      "travel_no_trips": {
+        "source": "af6b4e20c7b2651e8ffbe8b7cf0e49cc9a103244e9874f1a0b9d5d8954146c4b",
+        "translation": "8042d1b3e24cef7b5ce0586e46eb12aae411a3affa17b629ff28397b9a7831d5"
+      },
+      "travel_offline": {
+        "source": "d714b624caf63f52a35e9a7d57a6ca031da95fbbb4b99347b667e41c6facaa5e",
+        "translation": "3d389fc9c94f8d86f0a8a021d180a7dc3bdf30c374db82e0137092aad3fcde13"
+      },
+      "travel_option": {
+        "source": "9a149e53795522c53b4c7d117b4bf0119d5b264f76edfbb492965788542ca0ff",
+        "translation": "7d12f2957dcdbdac026013499b083a1fe7615ba421ef1c7ddee6ad48abc544dd"
+      },
+      "travel_options": {
+        "source": "80cfe5933ca4f87f81e8d51d8661de9a641c92832c333d05ce07571daf11e17a",
+        "translation": "eb7b3699666b11d94b3c38996c358865c2e4967dccc218a60b7034c467d0d391"
+      },
+      "travel_outside_area": {
+        "source": "f33aeb1343820205f3af5516e63431319295e2ea75c572f7b0ae86193e871045",
+        "translation": "f4c536c5d7ebadc3fac70ea82488e5cba162a161060b87be2702a7062a073594"
+      },
+      "travel_planning": {
+        "source": "ddb26c7b7be8d0f3e966eb33d7c2dbe328e23f07d2073ed5a06b543af05bf39c",
+        "translation": "9fc4b4b68259b3458fc724535aadef996d2e886873b7858aad60b96c447bd021"
+      },
+      "travel_privacy": {
+        "source": "165cbfea8b9ca832f656f687b9951eb8f068807137ba7ca6a3be1719c4c074e6",
+        "translation": "29292fd0a9c75f2ce3275b67e0e9ab9c2885ae19ae2fd4ba026a6e7b9d7f803d"
+      },
+      "travel_rate_limited": {
+        "source": "6750b939aafec59b3ee1ed363ca4474244e9577502f692a793ec2a834f5007e4",
+        "translation": "6e4ef94c294ded430b146999e4b5fa7f72430587a05eb43b41b0958da1337c78"
+      },
+      "travel_summary": {
+        "source": "172ed40e2f12ace8759033c3cda3a4280c5e680ff328edc907c59933de069806",
+        "translation": "172ed40e2f12ace8759033c3cda3a4280c5e680ff328edc907c59933de069806"
+      },
+      "travel_timeout": {
+        "source": "e138e08f1f3717f71bebdef65de8495be1b1cc528742df752034f6219136c146",
+        "translation": "e473204e8645af4745af14c3768fd53475d406c3be67c81e28d6d4166959e797"
+      },
+      "travel_title": {
+        "source": "ca85327784fed5e89ba77d3e21cacd2736824fbf0dd193c630456136deb43a83",
+        "translation": "aeb3ed115fa41dbef172c9797271549980c7648ba7e509ffed82edd8cc0205ac"
+      },
+      "travel_transit": {
+        "source": "a4b0abb3b71b1c94bd036bee9d583e865f9c85328adde6d417555b4bbbc8a9a6",
+        "translation": "b0eca1cf72bcd6a45371873c9bbc5c021b2b340b8969a0aeabfac5c556362162"
+      },
+      "travel_unavailable": {
+        "source": "d200b7f80611550aa6e115014df3a0b55bcce0d6b1c4940dc9fe51fd4f8875a7",
+        "translation": "8105894b010ac3b9a4ec737726f8810e692afbdb539b48efe4843d5fd434773f"
+      },
+      "travel_use_location": {
+        "source": "15ef4b243037f8854dabeab4da6a8f95207beca9c6079e0da02c8227ef57a2b1",
+        "translation": "63b5ba6ca43c309ec170c0b96330132a609033c53f9cb52cacc9efd54f51b02f"
+      },
+      "travel_walk": {
+        "source": "6a33a20a742c98af08deeffe763b6d3597bc09b7319d357fdca3419c6506517d",
+        "translation": "2bfca0ab3a451ceb0eb1578505423b334cbe0cd6f53335e64faf5bab331babe7"
+      },
+      "travel_wheelchair": {
+        "source": "bec1c5cf441a42261f2edb17b6d868d9f7f3ab2ed96cc29ca6f8adee2bdabd56",
+        "translation": "e4effcf5e5123da74c8fe678e40dbd55ba6a8aedd2425708940c1523268f416f"
+      },
+      "travel_zone": {
+        "source": "7b7c1b3839113883fea86af3253b474487bb05b3142715ea77665cd47e79c713",
+        "translation": "31f7f1921a29e8708afab2fe315b10fc0cb1b4969b584e43d0fcf64f9fb4617d"
+      }
+    }
+  }
+}

@@ -23,7 +23,10 @@ import org.example.patchwork.shell.member.MemberFailure
 import org.example.patchwork.shell.member.memberFailureText
 
 /** [post] and [lifecycle] are missing until the server has sent both; nothing can be changed without them. */
-data class OpenPost(val row: PostRow, val post: OwnPost? = null, val lifecycle: PostLifecycle? = null)
+data class OpenPost(val row: PostRow, val post: OwnPost? = null, val lifecycle: PostLifecycle? = null) {
+    /** The server takes files only for a post that is still open. */
+    val canAddFiles get() = post?.closed == false && lifecycle != null && lifecycle.status !in setOf("resolved", "archived")
+}
 
 /** Unsaved changes to a public post. They are only in memory. */
 data class PostEdit(val draft: PostingDraft, val area: PostalArea? = null, val issues: List<PostingIssue> = emptyList(),

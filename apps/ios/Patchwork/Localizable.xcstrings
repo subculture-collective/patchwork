@@ -1,142 +1,271 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "app.title": {
-      "comment": "Native shell copy. No member content.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Patchwork"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "account.signInUnavailable" : {
+      "comment" : "Shown in the Account tab until the app can sign people in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing in is not available in this version yet."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Patchwork"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión todavía no permite iniciar sesión."
           }
         }
       }
     },
-    "shell.browse": {
-      "comment": "Native shell copy. No member content.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Browse"
+    "account.title" : {
+      "comment" : "Tab and screen title for the person's own account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Explorar"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta"
           }
         }
       }
     },
-    "shell.settings": {
-      "comment": "Native shell copy. No member content.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Settings"
+    "app.title" : {
+      "comment" : "Product name. Do not translate.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajustes"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "discovery.resultCount %lld" : {
+      "comment" : "Count of results after discovery filters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld result"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld results"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultados"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld resultados"
+                }
+              }
+            }
           }
         }
       }
     },
-    "shell.about": {
-      "comment": "Native shell copy. No member content.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "About Patchwork"
+    "settings.language" : {
+      "comment" : "Heading of the interface language choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acerca de Patchwork"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma"
           }
         }
       }
     },
-    "shell.welcome": {
-      "comment": "Native shell copy. No member content.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Find requests, offers and public resources."
+    "settings.languageSystem" : {
+      "comment" : "Language choice that follows the phone's own language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System default"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encuentra solicitudes, ofertas y recursos públicos."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predeterminado del sistema"
           }
         }
       }
     },
-    "shell.purpose": {
-      "comment": "Native shell copy. No member content.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mutual aid, close to home."
+    "shell.about" : {
+      "comment" : "Link to, and title of, the screen with the app's purpose and version.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About Patchwork"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apoyo mutuo cerca de casa."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca de Patchwork"
           }
         }
       }
     },
-    "shell.environment": {
-      "comment": "Native shell copy. No member content.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Environment"
+    "shell.browse" : {
+      "comment" : "Tab for public requests, offers and places.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Entorno"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explorar"
           }
         }
       }
     },
-    "shell.version": {
-      "comment": "Native shell copy. No member content.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version"
+    "shell.environment" : {
+      "comment" : "Label for the build environment in About. The value beside it, such as development, is not translated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environment"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Versión"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entorno"
+          }
+        }
+      }
+    },
+    "shell.purpose" : {
+      "comment" : "One-line description of the app in About.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mutual aid, close to home."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoyo mutuo cerca de casa."
+          }
+        }
+      }
+    },
+    "shell.settings" : {
+      "comment" : "Tab and screen title for app settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes"
+          }
+        }
+      }
+    },
+    "shell.version" : {
+      "comment" : "Label for the app version in About.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión"
+          }
+        }
+      }
+    },
+    "shell.welcome" : {
+      "comment" : "First line of the Browse tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find requests, offers and public resources."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuentra solicitudes, ofertas y recursos públicos."
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
