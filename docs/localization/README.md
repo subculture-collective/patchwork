@@ -1,142 +1,104 @@
-# Native localization handoff
+# Localization of the iOS and Android apps
 
-Addresses [#254](https://github.com/subculture-collective/patchwork/issues/254).
-Both native apps must be translatable from their first screens. Start with
-bundled English and Spanish, then add languages through resources and locale
-registration. No paid translation platform, live translation API or automatic
-translation of member content is part of this work.
+Both apps come with English and Spanish. The copy is part of the app, so it works
+offline and no translation service is involved. What members and public sources
+write stays in the language they wrote it in.
 
-The maintained Android shell integration, validation and translator handoff are
-documented in [Android localization](android.md), and those for iOS in
-[iOS localization](ios.md).
+[iOS localization](ios.md) and [Android localization](android.md) explain where the
+copy is, how to use it in code, the checks and the exchange with a translator.
 
 ## Ownership and key conventions
 
-The web `en.json`/`es.json` files supply initial member-flow copy. After import,
-iOS String Catalogs and Android XML are the maintained sources for native copy.
-Do not synchronize three editable masters in both directions. Share semantic
-IDs, glossary and translation memory, with documented platform-specific keys
-when navigation or controls differ.
+The iOS String Catalog and the Android XML files are the masters for their app. The
+web app has its own `en.json` and `es.json`. The three are not generated from each
+other, but the same thing is called the same everywhere: see the glossary.
 
-Keep semantic IDs stable when wording changes: `discovery.resultCount`, not
-the English sentence. Convert dots/camel case to Android-safe snake case:
-`discovery_result_count`. Check collisions such as `nav.map` and `nav_map`.
-Do not rename an ID just to mark changed copy; mark affected translations as
-needing review and record why the source changed.
+- A key says what a text is for, as in `discovery.resultCount`. It stays when the
+  wording changes. Android writes it as `discovery_result_count`.
+- A key that both apps have means the same and takes the same arguments in both.
+- Every text has a comment for the translator: where it appears and what the
+  arguments are. Text that is not translated, such as the product name, is marked.
+- Never join parts of sentences. Give the count to the plural API of the platform.
+- Show known server error codes in the app's own words, and an unknown code as a
+  general sentence. Never show the server's diagnostic text.
 
-Every message needs context, its UI/accessibility purpose, argument names/types,
-plural intent and any real space constraint. Product names and deliberate
-non-translatable text are explicit exceptions. A shared semantic ID must keep
-its meaning and arguments across clients; complete catalog key sets may differ
-where platform behavior differs.
+## Both apps say the same
 
-| Concept | Meaning to preserve |
-| --- | --- |
-| Request / offer | Asking for help versus making help available; do not swap actor or action |
-| Accepted connection | An explicit participant agreement, not an automatic assignment or safety guarantee |
-| Resource / public place | A sourced service listing; presence does not imply participation or current availability |
-| Approximate area | Published ZIP/county geography, not a precise personal location |
-| Live location exchange | A short-lived encrypted participant channel; ordinary chat is server-readable |
+```sh
+rtk proxy python3 -B scripts/check_shared_copy.py
+```
 
-## Executable seed examples
+This compares the two apps in both languages, key by key. A difference that is
+wanted is listed in the script with its reason, for example because each system names
+its permissions in its own way. Keys that only one app has are left alone.
 
-`seed.json` is a **five-message example fixture**, not a new application-wide
-translation master. It records exact web source keys, English/Spanish values,
-context and typed arguments. The tests compare its copy to the web catalogs so
-a source change requires an explicit review of the seed. The selected Spanish
-copy is reused source material, not a claim of professional translation review.
+## Glossary
 
-`scripts/mobile_localization.py` validates the fixture and exports:
+Spanish addresses the reader as `tú` and uses one word per concept.
 
-- `examples/ios/Localizable.xcstrings`: source language, stable keys, context,
-  explicit non-translatable brand and native plural variations.
-- `examples/android/values/strings.xml`: default English strings/plurals.
-- `examples/android/values-es/strings.xml`: Spanish translations, with the
-  non-translatable product name inherited from the default resources.
+| English | Spanish | Meaning to keep |
+|---|---|---|
+| Request | Solicitud | Asking for help. Do not swap it with an offer |
+| Offer | Oferta | Making help available |
+| Post | Publicación | A public request or offer |
+| Resource, listing | Recurso | A service or place in the directory, taken from a source. Being listed means neither taking part nor being open now |
+| Public place | Lugar público | A place whose address may be shown |
+| Accepted connection | Conexión aceptada | Two people agreed. It is no guarantee of safety |
+| Arrangement | Acuerdo | What the two people agreed to do |
+| Approximate area | Área aproximada | The published ZIP code or county |
+| Exact location | Ubicación exacta | A person's precise position, only over the private connection |
+| Private connection | Conexión privada | The short, encrypted exchange for an exact location. The server can read ordinary chat |
+| Evidence | Evidencia | What supports a fact or a verification |
+| Report | Reporte, reportar | Telling moderators about a problem |
+| Block | Bloqueo, bloquear | Ending contact with a person |
+| Steward | Gestor, gestión | Who looks after a resource |
+| Claim (a resource) | Reclamar | Asking to look after a resource |
+| Expire | Vencer | A time limit passed |
+| Decline, deny | Rechazar | |
+| Handle | Identificador | The account's public name |
+| Owner | Propietario | |
+
+The web app still uses `denuncia` for a report in some places, and `Configuración`
+where the apps say `Ajustes`.
+
+## Languages of the app, the account and the server
+
+The choice under Settings changes the app only. Notifications and emails follow the
+language saved in the account, under Account, Preferences. The app says so beside the
+choice. The server knows English and Spanish, so a third language also needs its
+notification and email copy there.
+
+Dates, times and numbers use the app's language in the regional style of the phone.
+Distances are in miles, and arrangements keep their own time zone.
+
+## The example files
+
+`seed.json` holds five messages with context and arguments. `scripts/mobile_localization.py`
+turns them into the example resources in `examples/` and checks them against the web
+copy. They show the format. They are not the app's copy.
 
 ```sh
 rtk proxy python3 -B scripts/mobile_localization.py --check
 rtk proxy python3 -B -m unittest discover -s scripts -p 'test_mobile_localization.py'
 ```
 
-To regenerate the reviewed examples, run the first command without `--check`
-and inspect its diff. The script supports these language-only seed locales,
-string/integer arguments and native plural categories. It rejects missing
-locales, unknown/missing arguments, missing plural fallback and name collisions.
-Regional/script tags, full-app extraction, translator services and device-specific
-variations belong to the actual native resource tooling, not an expanding seed
-converter.
+## For the Spanish reviewer
 
-`{{name}}` becomes a positional string argument (`%1$@` for iOS, `%1$s` for
-Android). Integer arguments use `%1$lld` and `%1$d`. Positions follow the
-declared argument order, so translations can change sentence order without
-changing the caller. Literal percent signs and Android quotes/XML are escaped.
-Never join translated sentence fragments or substitute variables before native
-plural selection. The seed's plural quantity is the first integer argument;
-the platform resource API chooses the language-specific category.
+No Spanish speaker has reviewed the copy yet, and nobody has tried the apps with
+VoiceOver or TalkBack. Set the language to Español under Settings and read these
+first, because a mistake in them can cost somebody their safety, privacy or account:
 
-The Python checks prove deterministic conversion, parsable resource structure,
-source-copy provenance and argument/plural failure handling. They do **not**
-prove Xcode compilation, Android resource linking, runtime plural selection or
-an actual XLIFF export/import. Project integration, runtime selection and
-XLIFF exchange remain part of #255/#256. Keep these evidence tiers distinct.
+| Texts | Where in the app | Keys start with |
+|---|---|---|
+| Consent | Account, after signing in for the first time or when the policies change | `consent`, `safety.consent` |
+| Help lines and "not for emergencies" | Home, at the top and near the end | `home` |
+| Reporting and blocking | A post or resource, or a connection in the Inbox: Report, Block. What a block does: Account, Safety | `safety` |
+| Exact location | Account, Inbox, an accepted connection, then Private exact-location exchange. Read it before starting, while connected and after it ends | `location` |
+| What a post makes public | Account, new request or offer: the part before the publish button | `posting`, `attachments` |
+| Deleting posts, messages and the account | Account, your posts; a message in a chat; Account, Account privacy | `posts`, `chat.remove`, `privacy` |
+| Verification | Account, Verification | `verification` |
+| Moderation | Account, Moderation and Verification review. Only accounts with that role see them, so read them in the catalog | `moderation`, `evidence` |
 
-A separate bounded compiler probe on 2026-11-15 passed: the Mac workstation's Xcode 27.2
-`xcstringstool compile` produced English/Spanish `.strings` and `.stringsdict`
-files from the sample catalog. On the development host, build-tools 35.0.0 AAPT2 compiled both
-locale directories and linked them against SDK 36 with a temporary resource-only
-manifest. No app was installed or launched. These establish resource format
-acceptance by the inspected tools; project integration, runtime selection,
-XLIFF exchange and physical-device behavior remain unqualified.
-
-## Translator export and import
-
-For iOS, add the catalog to the native project, extract all user-facing copy
-through localized APIs and export Xcode localizations as XLIFF/localization
-catalogs. Give translators comments and the shared glossary. Import the returned
-localizations through Xcode, inspect the resource diff and run native tests.
-CI runs that export/import round trip with Xcode; see [iOS localization](ios.md).
-A JSON load/save is not an XLIFF round trip.
-[Apple String Catalog workflow](https://developer.apple.com/documentation/xcode/localizing-and-varying-text-with-a-string-catalog).
-
-For Android, provide the default strings/plurals and target-locale XML, keeping
-resource identifiers and format argument types fixed. Accept native plural
-categories required by the target language and preserve `other`. Validate the
-returned XML, run Android lint/resource linking and preview the affected flows.
-Quantity and format arguments must both reach the native plural API; this is
-checked in #256. [Android string/plural resources](https://developer.android.com/guide/topics/resources/string-resource).
-
-Translations return as versioned resource changes. Record source wording/version,
-translator/reviewer status and outstanding questions. Do not mark the entire
-language reviewed merely because every key has a value. Changes to policy,
-safety, consent or location text need review in their product context.
-
-## Locale selection and server copy
-
-Default to the platform's supported app/system language. Offer a persisted
-in-app choice; unsupported locales fall back to English. Keep device regional
-date/number formatting separate from UI language. Retain the existing distance
-unit policy and canonical scheduling timezones.
-
-Map stable server error codes to localized app messages; unknown codes get a
-safe localized fallback, not machine translation of diagnostic prose. Refetch
-server-owned copy after a language change as needed. The current onboarding
-schema and notification renderer register only `en`/`es`; another language needs
-that server registration and translated notification/email copy too.
-
-Bundled resources work offline. Do not submit drafts, messages, private reports
-or coordinates to a translation service. Public listing/member content stays
-in its source language unless a separate product decision introduces translation.
-
-## Checks carried into feature work
-
-Each feature adds native resources for labels, validation, loading/empty/offline
-states, accessibility and permission/safety copy. Native foundations add checks
-for missing/stale required translations and incompatible format/plural arguments,
-with explicit exceptions for non-translatable or intentionally platform-specific
-copy. Catalog counts alone do not find hard-coded display strings.
-
-Use expansion/accent and RTL pseudolocales plus large text to find truncation
-and layout-direction assumptions. They are layout tests, not support claims
-for a translated RTL language. #308 performs the complete-language journey and
-translator handoff audit after feature resources exist.
+Check that each text is true to the English, sounds natural to Spanish speakers in the
+United States, and uses the glossary's words. Then use a screen reader on the same
+screens. Names in the table follow iOS; Android writes `safety_consent_…`.

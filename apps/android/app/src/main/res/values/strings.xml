@@ -12,6 +12,7 @@
     <!-- Settings heading and radio option; empty app locale follows the system. -->
     <string name="settings_language">Language</string>
     <string name="settings_language_system">System default</string>
+    <string name="settings_language_help">This changes only this app. Notifications and emails use the language saved in your account. You can change it under Account, in Preferences.</string>
     <!-- Shared semantic ID discovery.resultCount; integer count is both quantity and argument. -->
     <plurals name="discovery_result_count">
         <item quantity="one">%1$d result</item>
@@ -24,7 +25,7 @@
     <string name="discovery_volunteers">Volunteers</string>
     <string name="discovery_organizations">Organizations</string>
     <string name="discovery_search">Search</string>
-    <string name="discovery_area_help">Choose a ZIP or enter a county and state, such as Cook County, Illinois. GPS is not required. Nearby searches use public area points, not county boundaries.</string>
+    <string name="discovery_area_help">Enter a ZIP code or a county and state, not both, or use your location.</string>
     <string name="discovery_zip">ZIP code (optional)</string>
     <string name="discovery_county">County and state (optional)</string>
     <string name="discovery_all_categories">All categories</string>
@@ -34,15 +35,15 @@
     <string name="discovery_all_data">Community and demo listings</string>
     <string name="discovery_find">Find listings</string>
     <string name="discovery_loading">Loading discovery…</string>
-    <string name="discovery_invalid_query">Check your search and choose either a supported five-digit ZIP or a county with its state.</string>
-    <string name="discovery_maintenance">Discovery is temporarily unavailable for maintenance. Try again later.</string>
-    <string name="discovery_failed">Could not load discovery. Check your connection and try again.</string>
-    <string name="discovery_detail_unavailable">Could not refresh these public details. The available listing is shown.</string>
-    <string name="discovery_maintenance_cached">Discovery is under maintenance. Showing a cached public snapshot less than 24 hours old.</string>
-    <string name="discovery_cached">Could not refresh. Showing a cached public snapshot less than 24 hours old; details may have changed.</string>
+    <string name="discovery_invalid_query">Check the ZIP code or county and state. Use one of them, not both, and keep the search under 120 characters.</string>
+    <string name="discovery_maintenance">Patchwork is under maintenance. Try again later.</string>
+    <string name="discovery_failed">Listings could not be loaded. Check your connection and try again.</string>
+    <string name="discovery_detail_unavailable">The full profile could not be loaded. Showing what the list had.</string>
+    <string name="discovery_maintenance_cached">Patchwork is under maintenance. This is a saved copy and may be old.</string>
+    <string name="discovery_cached">Could not refresh. This is a saved copy and may be old.</string>
     <string name="discovery_fetched">Fetched: %1$s</string>
-    <string name="discovery_projected">Source data as of: %1$s</string>
-    <string name="discovery_empty">No matching listings. Try another search or area.</string>
+    <string name="discovery_projected">Source data as of %1$s</string>
+    <string name="discovery_empty">No listings match. Try fewer filters or another area.</string>
     <string name="discovery_details">View public details</string>
     <string name="discovery_back">Back to results</string>
     <string name="discovery_previous">Previous page</string>
@@ -50,10 +51,10 @@
     <string name="discovery_page">Page %1$d · %2$d total listings</string>
     <string name="discovery_demo">Fictional demo listing</string>
     <string name="discovery_sourced">Sourced public information</string>
-    <string name="discovery_member">Community-created listing</string>
-    <string name="discovery_origin_unknown">Provenance unavailable</string>
-    <string name="discovery_non_participation">A public listing does not imply participation, endorsement or current availability.</string>
-    <string name="discovery_type_unknown">Listing type unavailable</string>
+    <string name="discovery_member">Added by a community member</string>
+    <string name="discovery_origin_unknown">Origin unknown</string>
+    <string name="discovery_non_participation">Being listed does not mean this organization takes part in Patchwork or endorses it.</string>
+    <string name="discovery_type_unknown">Type unavailable</string>
     <string name="discovery_service_area">Service area: %1$s</string>
     <string name="discovery_hours">Hours: %1$s</string>
     <string name="discovery_eligibility">Eligibility: %1$s</string>
@@ -65,7 +66,7 @@
     <string name="discovery_verified">Last source check: %1$s</string>
     <string name="discovery_capabilities">Help offered: %1$s</string>
     <string name="discovery_languages">Languages: %1$s</string>
-    <string name="discovery_linked_resource">Open linked public resource %1$d</string>
+    <string name="discovery_linked_resource">Linked resource %1$d</string>
     <string name="category_food">Food</string>
     <string name="category_shelter">Shelter</string>
     <string name="category_medical">Medical help</string>

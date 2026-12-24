@@ -75,7 +75,7 @@
     <string name="preferences_language">Idioma</string>
     <string name="preferences_english">Inglés</string>
     <string name="preferences_spanish">Español</string>
-    <string name="preferences_language_help">El idioma que elijas aquí se guarda en tu cuenta y cambia esta aplicación; la opción de Ajustes es para usarla sin iniciar sesión.</string>
+    <string name="preferences_language_help">El idioma que elijas aquí se guarda en tu cuenta y cambia esta aplicación. Las notificaciones y los correos usan el idioma guardado aquí. La opción de Ajustes solo cambia esta aplicación.</string>
     <string name="preferences_location">Visibilidad de ubicación</string>
     <string name="preferences_approximate">Solo aproximada</string>
     <string name="preferences_preview">Audiencia: %1$s. Ubicación: %2$s.</string>

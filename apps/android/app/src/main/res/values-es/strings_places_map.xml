@@ -32,7 +32,7 @@
         <item quantity="other">%1$d lugares en esta dirección</item>
     </plurals>
     <string name="places_more_at_address">Más recursos comparten esta dirección. Consulta todos los resultados en la lista.</string>
-    <string name="places_member_failed">No se pudieron cargar los detalles. Abre la ficha para intentarlo de nuevo.</string>
+    <string name="places_member_failed">No se pudieron cargar los detalles. Abre el recurso para intentarlo de nuevo.</string>
     <string name="places_back">Volver a los lugares de esta vista</string>
     <string name="places_more">Mostrar más lugares</string>
     <string name="places_all">Mostrar todo el país</string>

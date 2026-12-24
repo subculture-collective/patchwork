@@ -26,7 +26,7 @@
     <string name="evidence_notes">Private note from the applicant</string>
     <string name="evidence_no_file">No file.</string>
     <string name="evidence_file">File</string>
-    <string name="evidence_opening">Working on the file…</string>
+    <string name="evidence_opening">Opening the file…</string>
     <string name="evidence_review_file">Quarantine, rescan or delete: %1$s</string>
     <string name="evidence_file_help">This file is only in the phone\'s memory. It goes when you close it.</string>
     <string name="evidence_file_recorded">Your decision about the file was recorded.</string>
@@ -50,7 +50,7 @@
     <string name="evidence_uphold">Uphold the appeal</string>
     <string name="evidence_deny_appeal">Deny the appeal</string>
     <string name="evidence_approve_address">Approve the exact address</string>
-    <string name="evidence_reject_address">Reject</string>
+    <string name="evidence_reject_address">Reject the request</string>
     <string name="evidence_quarantine">Quarantine the file</string>
     <string name="evidence_rescan">Scan the file again</string>
     <string name="evidence_delete">Delete the file</string>

@@ -6,7 +6,7 @@
     <string name="moderation_unlock_title">Unlock to continue</string>
     <string name="moderation_unlock_help">Confirm that it is you before this is sent.</string>
     <string name="moderation_no_lock">This phone has no screen lock, so you can read cases here but not decide them or pause Patchwork. Set up a PIN, pattern or password in the phone’s settings, under Security, then come back.</string>
-    <string name="moderation_not_unlocked">Nothing was sent, because the phone was not unlocked. You can try again.</string>
+    <string name="moderation_not_unlocked">Nothing was sent now, because the phone was not unlocked. You can try again.</string>
     <string name="moderation_loading">Loading…</string>
     <string name="moderation_sending">Sending…</string>
     <string name="moderation_cancel">Cancel</string>
@@ -55,7 +55,7 @@
     <string name="moderation_new_evidence">New evidence</string>
     <string name="moderation_unnamed">Submitted content</string>
     <string name="moderation_refresh">Load the queue again</string>
-    <string name="moderation_queue_old">The cases below are from the last time the queue was loaded.</string>
+    <string name="moderation_queue_old">The list below is from the last time it was loaded.</string>
     <string name="moderation_empty">No cases match these filters.</string>
     <string name="moderation_open">Open case</string>
     <string name="moderation_open_named">Open case: %1$s</string>
@@ -63,11 +63,11 @@
     <string name="moderation_case_gone">Patchwork no longer has this case.</string>
     <string name="moderation_look_again">Look at the case again</string>
     <string name="moderation_recorded">Your decision was recorded.</string>
-    <string name="moderation_changed">Your decision was not recorded and nothing was changed, because the case changed after you opened it.</string>
+    <string name="moderation_changed">Your decision was not recorded and nothing was changed, because this changed after you opened it. Look at it, then decide again.</string>
     <string name="moderation_decided_by_other">Someone else decided this case after you opened it. Your decision was not recorded and changed nothing. This is their decision:</string>
     <string name="moderation_new_report">A new report came in after you opened this case. Your decision was not recorded and changed nothing. Look at the case, then decide.</string>
-    <string name="moderation_unanswered">No answer came, so your decision may or may not have been recorded. You can send the same decision again: it counts only once. Or look at the case again.</string>
-    <string name="moderation_unanswered_look">Patchwork had a problem, so your decision may or may not have been recorded. Look at the case again to find out.</string>
+    <string name="moderation_unanswered">No answer came, so your decision may or may not have been recorded. You can send the same decision again: it counts only once. Or load this again to find out.</string>
+    <string name="moderation_unanswered_look">Patchwork had a problem, so your decision may or may not have been recorded. Load this again to find out.</string>
     <string name="moderation_not_recorded">Your decision was not recorded. You can decide again.</string>
     <string name="moderation_send_again">Send the same decision again</string>
     <string name="moderation_actions">Decide this case</string>

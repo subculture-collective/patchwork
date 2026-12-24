@@ -371,4 +371,6 @@ private fun LanguagePicker() {
             }
         }
     }
+    Text(stringResource(R.string.settings_language_help), Modifier.testTag("settings.languageHelp"),
+        style = MaterialTheme.typography.bodySmall)
 }

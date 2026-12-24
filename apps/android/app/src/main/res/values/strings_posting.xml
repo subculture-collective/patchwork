@@ -9,8 +9,8 @@
     <string name="posting_type_offer">I can give something</string>
     <string name="posting_request_heading">Create request</string>
     <string name="posting_offer_heading">Offer something</string>
-    <string name="posting_request_about">Say what you need and when. Neighbors see the request and a broad area; private details stay private until you choose to share them.</string>
-    <string name="posting_offer_about">Offer an item or a one-off favor, like a spare crib or a ride on Sunday. Neighbors see the offer and a broad area, and ask for it. You choose who gets it.</string>
+    <string name="posting_request_about">Say what you need and when. Once a request is published, neighbors see it and a broad area; private details stay private until you choose to share them.</string>
+    <string name="posting_offer_about">Offer an item or a one-off favor, like a spare crib or a ride on Sunday. Once an offer is published, neighbors see it and a broad area, and ask for it. You choose who gets it.</string>
     <string name="posting_request_zip">ZIP code where help is needed</string>
     <string name="posting_offer_zip">ZIP code where you can hand it over</string>
     <string name="posting_request_zip_help">Choose the ZIP area for this request. Your street address stays private.</string>
@@ -33,7 +33,7 @@
     <string name="posting_offer_public">Public, and visible to other Bluesky-compatible apps: title, description, category and the approximate area.</string>
     <string name="posting_never_public">Never included in this public post: an exact handoff location, private evidence, or contact details.</string>
     <string name="posting_check">Check what is missing</string>
-    <string name="posting_nothing_missing">Nothing is missing.</string>
+    <string name="posting_nothing_missing">Nothing is missing. This is still only a draft on this phone.</string>
     <string name="posting_fix">Please fix these before publishing:</string>
     <string name="posting_issue_title">Title must be between 1 and 140 characters.</string>
     <string name="posting_issue_description">Description must be between 1 and 5000 characters.</string>

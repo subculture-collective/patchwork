@@ -6,7 +6,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -17,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import java.text.NumberFormat
 import java.util.Locale
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.ui.displayLocale
 
 internal val kindLabels = mapOf(DiscoveryKind.REQUESTS to R.string.discovery_requests, DiscoveryKind.OFFERS to R.string.discovery_offers,
     DiscoveryKind.POSTS to R.string.discovery_posts, DiscoveryKind.RESOURCES to R.string.discovery_resources,
@@ -65,7 +65,7 @@ internal fun miles(kilometers: Double, locale: Locale): String {
 }
 
 @Composable
-internal fun miles(kilometers: Double) = miles(kilometers, LocalConfiguration.current.locales[0])
+internal fun miles(kilometers: Double) = miles(kilometers, displayLocale())
 
 @Composable
 internal fun distanceChoiceLabel(kilometers: Int) = stringResource(R.string.discovery_distance_within, miles(kilometers.toDouble()))

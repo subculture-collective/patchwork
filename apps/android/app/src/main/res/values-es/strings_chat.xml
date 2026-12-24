@@ -38,7 +38,7 @@
     <string name="chat_report_explained">El reporte guarda una huella digital del mensaje y datos como quién lo escribió. No guarda el texto del mensaje.</string>
     <string name="chat_reported">Mensaje reportado para revisión.</string>
     <string name="chat_message">Mensaje</string>
-    <string name="chat_characters">%1$d de 2.000 caracteres</string>
+    <string name="chat_characters">%1$d de 2000 caracteres</string>
     <string name="chat_send">Enviar mensaje</string>
     <string name="chat_retry">Reintentar mensaje</string>
     <string name="chat_sending">Enviando mensaje…</string>
@@ -48,7 +48,7 @@
     <string name="chat_change_unconfirmed">Patchwork no confirmó eso, así que puede que se haya hecho o no. Inténtalo de nuevo.</string>
     <string name="chat_refused_limit">No se envió. Enviaste muchos mensajes en poco tiempo. Espera un minuto e inténtalo de nuevo.</string>
     <string name="chat_refused_busy">No se hizo. Patchwork recibió demasiadas peticiones. Espera un minuto e inténtalo de nuevo.</string>
-    <string name="chat_refused_invalid">No se envió. Un mensaje necesita entre 1 y 2.000 caracteres.</string>
+    <string name="chat_refused_invalid">No se envió. Un mensaje necesita entre 1 y 2000 caracteres.</string>
     <string name="chat_refused_remove">Este mensaje ya no se puede eliminar. Solo es posible durante las 24 horas siguientes al envío.</string>
     <string name="chat_refused_report">Este mensaje ya no se puede reportar.</string>
 </resources>

@@ -28,7 +28,7 @@
     <string name="offers_arrangement_expired">Aceptada, pero el acuerdo venció</string>
     <string name="offers_expires">Vence: %1$s</string>
     <string name="offers_connected">En contacto con %1$s</string>
-    <string name="offers_next_step">Ahora escríbanse y acuerden una hora y un lugar. Ve a Cuenta, abre la Bandeja y elige esta conexión en Conexiones. Allí puedes abrir los mensajes y proponer un intervalo de tiempo.</string>
+    <string name="offers_next_step">Ahora escríbanse y acuerden una hora y un lugar. Para enviar mensajes y proponer un horario, abre tu Bandeja en Cuenta y entra en la conexión. Allí también puedes completar o cancelar la conexión.</string>
     <string name="offers_offer">Ofrecer ayuda</string>
     <string name="offers_ask">Pedir esto</string>
     <string name="offers_how_offer">Cómo ayudar</string>
@@ -103,7 +103,7 @@
     <string name="offers_reason_needs_any">No indicaste ninguna necesidad de accesibilidad.</string>
     <string name="offers_reason_verified">La verificación de voluntariado está activa.</string>
     <string name="offers_reason_not_verified">La verificación de voluntariado no está activa.</string>
-    <string name="offers_reason_resource_verified">El anuncio está verificado y alguien se ocupa de él.</string>
+    <string name="offers_reason_resource_verified">El recurso está verificado y alguien se ocupa de él.</string>
     <string name="offers_refused_own">No se envió. Esta es tu propia publicación.</string>
     <string name="offers_refused_demo">No se hizo. Esta publicación o el perfil de la otra persona es un ejemplo y no sirve para ayuda real.</string>
     <string name="offers_refused_closed">No se hizo. Esta publicación ya no está abierta para eso.</string>

@@ -37,14 +37,17 @@ fun PreferencesPanel(state: PreferencesState, onEdit: (PreferenceValues) -> Unit
     val idle = !state.busy
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.preferences_visibility))
-        ChoiceMenu(values.audience, AUDIENCES, { knownLabel(it, audienceLabels) }, idle, "preferences.visibility") {
+        ChoiceMenu(values.audience, AUDIENCES, { knownLabel(it, audienceLabels) }, idle, "preferences.visibility",
+            stringResource(R.string.preferences_visibility)) {
             onEdit(values.copy(audience = it))
         }
         Text(stringResource(R.string.preferences_language))
-        ChoiceMenu(values.language, LANGUAGES, { knownLabel(it, languageLabels) }, idle, "preferences.language", onLanguage)
+        ChoiceMenu(values.language, LANGUAGES, { knownLabel(it, languageLabels) }, idle, "preferences.language",
+            stringResource(R.string.preferences_language), onLanguage)
         Text(stringResource(R.string.preferences_language_help), style = MaterialTheme.typography.bodySmall)
         Text(stringResource(R.string.preferences_location))
-        ChoiceMenu(values.sharing, LOCATION_SHARING, { knownLabel(it, sharingLabels) }, idle, "preferences.location") {
+        ChoiceMenu(values.sharing, LOCATION_SHARING, { knownLabel(it, sharingLabels) }, idle, "preferences.location",
+            stringResource(R.string.preferences_location)) {
             onEdit(values.copy(sharing = it))
         }
         Text(stringResource(R.string.preferences_preview, knownLabel(values.audience, audienceLabels),

@@ -24,7 +24,7 @@
     <string name="verification_reason">Review reason: %1$s</string>
     <string name="verification_renew">Apply again to renew</string>
     <string name="verification_renewing">The application form below is set for this renewal. Add current evidence and submit it.</string>
-    <string name="verification_appeal_start">Appeal a decision</string>
+    <string name="verification_appeal_start">Appeal this decision</string>
     <string name="verification_appeal_reason">Appeal reason</string>
     <string name="verification_appeal_submit">Submit appeal</string>
     <string name="verification_cancel">Cancel</string>
@@ -42,12 +42,12 @@
     <string name="verification_no_listings">No resources with an active stewardship you can act on. An admin can assign one under Account, in Listings and claims.</string>
     <string name="verification_label">Evidence label (required)</string>
     <string name="verification_issuer">Issuer (optional)</string>
-    <string name="verification_files">Private evidence file</string>
-    <string name="verification_files_help">Images or PDFs, 10 MB each. Upload first, wait for the safety scan, then choose the file for this application.</string>
-    <string name="verification_files_removal">Only you and reviewers can open these files.</string>
-    <string name="verification_files_empty">No private files uploaded.</string>
+    <string name="verification_files">Evidence files</string>
+    <string name="verification_files_help">Images or PDFs, 10 MB each. Upload first, wait for the safety scan, then choose the file in your application. Only you and reviewers can open these files.</string>
+    <string name="verification_files_removal">Patchwork removes a file when an application that includes it is denied, revoked or expires.</string>
+    <string name="verification_files_empty">No evidence files uploaded.</string>
     <string name="verification_files_delete">This cannot be undone. If the file is part of an application, reviewers can no longer open it. The application stays.</string>
-    <string name="verification_file">Clean private attachment (optional)</string>
+    <string name="verification_file">Evidence file (optional)</string>
     <string name="verification_no_file">No file</string>
     <string name="verification_file_gone">The file you chose for the application is no longer available. Choose another one if you need it.</string>
     <string name="verification_notes">Private reviewer notes (optional)</string>

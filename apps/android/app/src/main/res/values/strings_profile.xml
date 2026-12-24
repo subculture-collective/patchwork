@@ -75,7 +75,7 @@
     <string name="preferences_language">Language</string>
     <string name="preferences_english">English</string>
     <string name="preferences_spanish">Spanish</string>
-    <string name="preferences_language_help">Choosing a language here saves it to your account and changes this app; the choice in Settings is for use without signing in.</string>
+    <string name="preferences_language_help">Choosing a language here saves it to your account and changes this app. Notifications and emails use the language saved here. The choice in Settings changes only this app.</string>
     <string name="preferences_location">Location visibility</string>
     <string name="preferences_approximate">Approximate only</string>
     <string name="preferences_preview">Audience: %1$s. Location: %2$s.</string>

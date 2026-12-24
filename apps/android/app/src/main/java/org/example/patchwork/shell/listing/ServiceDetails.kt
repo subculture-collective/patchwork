@@ -30,7 +30,7 @@ import java.time.temporal.ChronoUnit
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.ui.ChoiceMenu
 import org.example.patchwork.shell.ui.displayDate
-import org.example.patchwork.shell.ui.phoneLocale
+import org.example.patchwork.shell.ui.displayLocale
 
 /** One published part of a service, with when it was confirmed and where it came from. */
 internal data class ServicePart(val text: String, val confirmed: String?, val source: Evidence, val apply: String? = null)
@@ -81,7 +81,7 @@ internal fun hoursLines(hours: Hours): List<String> {
             "${timeOfDay(interval.start)}–${timeOfDay(interval.end)}")
         lines += if (interval.end < interval.start) "$line · ${stringResource(R.string.services_next_day)}" else line
     }
-    val dates = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(phoneLocale())
+    val dates = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(displayLocale())
     hours.exceptions.forEach { (date, intervals) ->
         val day = dates.format(date)
         lines += if (intervals.isEmpty()) stringResource(R.string.services_closed_on, day)
@@ -94,7 +94,7 @@ internal fun hoursLines(hours: Hours): List<String> {
 @Composable
 internal fun serviceSections(profile: ServiceProfile, now: Instant): List<ServiceSection> =
     profile.services.map { service ->
-        val locale = phoneLocale()
+        val locale = displayLocale()
         val minute = now.truncatedTo(ChronoUnit.MINUTES)
         val schedule = service.scheduleAt(now, now)
         val next = remember(service, minute) { service.nextOpening(now) }
@@ -214,7 +214,7 @@ private fun QuestionField(question: Question, text: String, change: (String) -> 
         ChoiceMenu(text, listOf("", "true", "false"), {
             stringResource(when (it) { "true" -> R.string.services_yes; "false" -> R.string.services_no
                 else -> R.string.services_skip })
-        }, true, tag, change)
+        }, true, tag, label, change)
         return
     }
     val state = question.kind == AnswerKind.STATE

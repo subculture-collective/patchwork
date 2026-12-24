@@ -40,13 +40,13 @@
     <string name="notifications_phone_not_sent">Este teléfono está registrado, pero Patchwork aún no envía notificaciones a teléfonos. Revisa esta pantalla para ver novedades.</string>
     <string name="notifications_phone_unconfirmed">Las notificaciones están activadas aquí, pero Patchwork aún no confirmó este teléfono.</string>
     <string name="notifications_phone_retry">Volver a intentarlo</string>
-    <string name="notifications_phone_held_back">Las notificaciones están activadas aquí, pero la configuración de tu teléfono las bloquea.</string>
-    <string name="notifications_phone_settings">Abrir la configuración del teléfono</string>
-    <string name="notifications_phone_stopped">Las notificaciones están desactivadas. Ya no llega nada a este teléfono.</string>
+    <string name="notifications_phone_held_back">Las notificaciones están activadas aquí, pero los ajustes de tu teléfono las bloquean.</string>
+    <string name="notifications_phone_settings">Abrir los ajustes del teléfono</string>
+    <string name="notifications_phone_stopped">Las notificaciones se desactivaron. Todavía puede aparecer una que ya estaba en camino.</string>
     <string name="notifications_phone_off_elsewhere">Las notificaciones en teléfonos y navegadores se desactivaron para toda tu cuenta, así que también están desactivadas en este teléfono. Puedes activarlas de nuevo.</string>
     <string name="notifications_phone_service">El servicio de notificaciones de este teléfono no respondió. Revisa tu conexión y vuelve a intentarlo.</string>
     <string name="notifications_permission_denied">No permitiste las notificaciones, así que siguen desactivadas. Puedes volver a presionar el botón cuando quieras.</string>
-    <string name="notifications_permission_blocked">Tu teléfono no permite las notificaciones de Patchwork. Permítelas en la configuración del teléfono y luego vuelve y actívalas aquí.</string>
+    <string name="notifications_permission_blocked">Tu teléfono no permite las notificaciones de Patchwork. Permítelas en los ajustes del teléfono y luego vuelve y actívalas aquí.</string>
     <string name="notifications_still_on">Este teléfono todavía recibe notificaciones de la última cuenta que inició sesión.</string>
     <string name="notifications_email">Correo</string>
     <string name="notifications_email_none">No hay un correo para notificaciones.</string>

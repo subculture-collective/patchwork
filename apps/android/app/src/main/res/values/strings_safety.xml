@@ -49,8 +49,8 @@
     <string name="safety_service">Service status</string>
     <string name="safety_service_unchecked">The service status has not been checked yet.</string>
     <string name="safety_service_running">Patchwork is not paused.</string>
-    <string name="safety_service_paused">Patchwork is temporarily read-only.</string>
-    <string name="safety_service_paused_help">You can still read posts, listings and your inbox, report a post or profile, and block someone. Posting, offers, chats, reports of a message, groups, organizations, files and location sharing are paused for now.</string>
+    <string name="safety_service_paused">Patchwork is paused.</string>
+    <string name="safety_service_paused_help">You can still read posts, listings, messages and your inbox, report a post or profile, and block someone. Posting, making offers, sending or reporting messages, groups, organizations, files and location sharing are paused for now.</string>
     <string name="safety_service_unclear">Patchwork could not say whether it is paused. A change you send may be refused.</string>
     <string name="safety_service_unreachable">Could not check the service status. Check your connection.</string>
     <string name="safety_service_above">The notice at the top of this screen shows the current status.</string>

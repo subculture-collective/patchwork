@@ -407,8 +407,9 @@ private fun Provenance(card: PublicCard) {
         "visitor-created", "member-created" -> R.string.discovery_member
         else -> R.string.discovery_origin_unknown
     }))
-    if (card.origin == "sourced-public") Text(stringResource(R.string.discovery_non_participation))
-    if (card.nonEndorsement.isNotEmpty()) Text(card.nonEndorsement)
+    // The server's sentence says the same, in English only.
+    if (card.origin == "sourced-public" || card.nonEndorsement.isNotEmpty())
+        Text(stringResource(R.string.discovery_non_participation))
 }
 
 @Composable
