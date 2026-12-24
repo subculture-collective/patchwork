@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.auth.AccountSession
 import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthState
 
@@ -23,7 +24,7 @@ import org.example.patchwork.shell.auth.AuthState
  * The signed-in person. Member screens keep their view models here, so everything they
  * loaded or typed is cleared when that person signs out or someone else signs in.
  */
-class Member(val did: String, val api: MemberApi) : ViewModelStoreOwner {
+class Member(val did: String, val api: MemberApi, val session: AccountSession = object : AccountSession {}) : ViewModelStoreOwner {
     override val viewModelStore = ViewModelStore()
 }
 
@@ -46,6 +47,7 @@ val memberScreens: List<MemberScreen> = listOf(
     // Requests and offers
     org.example.patchwork.shell.posting.postingScreen,
     org.example.patchwork.shell.posting.myPostsScreen,
+    org.example.patchwork.shell.offers.offersScreen,
     // Inbox
     // Chat
     // Groups
@@ -66,6 +68,7 @@ val memberScreens: List<MemberScreen> = listOf(
     // Preferences
     org.example.patchwork.shell.profile.preferencesScreen,
     // Account data
+    org.example.patchwork.shell.privacy.accountPrivacyScreen,
     // Moderation
 )
 

@@ -232,6 +232,29 @@ describe('DurableChatService PostgreSQL boundary', () => {
             .rejects.toMatchObject({ code: 'CHAT_CONVERSATION_NOT_FOUND' });
     });
 
+    it.each(['room closure', 'group closure', 'block'])('keeps the other chats listed after a %s', async change => {
+        const groups = new DurableGroupService(pool);
+        const { group } = await groups.create(requester, {
+            name: 'Chat group', description: '', purpose: 'Coordinate safely.', visibility: 'private',
+        }, baseline) as { group: { id: string; rooms: Array<{ id: string }> } };
+        const { invitation } = await groups.invite(requester, {
+            groupId: group.id, inviteeDid: outsider, role: 'member',
+        }, baseline) as { invitation: { token: string } };
+        await groups.respondToInvitation(outsider, { token: invitation.token, action: 'accept' }, baseline);
+        const chat = new DurableChatService(pool);
+        const roomId = group.rooms[0]!.id;
+        await chat.createConversation(requester, { kind: 'direct', connectionId }, baseline);
+        await chat.createConversation(requester, { kind: 'group', roomId }, baseline);
+        expect((await chat.listConversations(requester)).conversations).toHaveLength(2);
+
+        if (change === 'room closure') await groups.closeRoom(requester, { groupId: group.id, roomId }, baseline);
+        else if (change === 'group closure') await groups.close(requester, { groupId: group.id }, baseline);
+        else await pool.query(`INSERT INTO user_blocks (command_id,blocker_did,subject_did,created_at)
+            VALUES ('group-block',$1,$2,$3)`, [requester, outsider, baseline]);
+        expect((await chat.listConversations(requester)).conversations).toMatchObject([{ kind: 'direct' }]);
+        expect(await chat.listConversations(outsider)).toEqual({ conversations: [] });
+    });
+
     it('redacts authored group messages and transfers ownership during safe deactivation', async () => {
         const groups = new DurableGroupService(pool);
         const created = await groups.create(requester, {
