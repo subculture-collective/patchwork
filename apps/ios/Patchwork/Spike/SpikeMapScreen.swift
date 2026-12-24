@@ -1,4 +1,3 @@
-#if DEBUG
 import MapLibre
 import SwiftUI
 
@@ -88,4 +87,3 @@ private final class Watcher: NSObject, MLNMapViewDelegate {
         status = "idle " + String(decoding: data, as: UTF8.self)
     }
 }
-#endif
