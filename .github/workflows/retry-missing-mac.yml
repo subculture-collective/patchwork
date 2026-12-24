@@ -1,0 +1,41 @@
+name: Retry without a Mac
+
+# GitHub cancels a job that found no free Mac for 15 minutes, and the merge gate
+# then fails although nothing was tested (actions/runner-images#15291). This
+# asks again, up to eight attempts in all. A job that got a Mac and failed is
+# left alone, and so is a run that a newer push replaced.
+on:
+  workflow_run:
+    workflows: [Mirror CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt < 8 &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Run the job again if it never got a Mac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          waiting=$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq '[.jobs[] | select((.name | startswith("native-ios")) and .conclusion == "cancelled" and .runner_id == 0)] | length')
+          failed=$(gh api "repos/$REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq '[.jobs[] | select(.conclusion == "failure" and .name != "Mirror CI gate")] | length')
+          latest=$(gh api "repos/$REPOSITORY/git/ref/heads/$BRANCH" --jq .object.sha)
+          echo "without a Mac: $waiting, other failures: $failed, newest commit: $latest"
+          if [ "$waiting" -gt 0 ] && [ "$failed" -eq 0 ] && [ "$latest" = "$HEAD" ]; then
+            gh run rerun "$RUN_ID" --repo "$REPOSITORY" --failed
+          fi
