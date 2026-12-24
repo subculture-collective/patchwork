@@ -147,8 +147,8 @@ files were missing offline, because the web server sends them with `no-store`.
 
 iOS drew the basemap from the cache, even after the app was started again. It
 also drew the counts and the pins, which were part of the style and not files to
-load. The boundary lines were missing. In 25 seconds the SDK asked
-for each of the three boundary files 16 times, and the map never became idle.
+load. The boundary lines were missing. In about 25 seconds the SDK asked
+for each of the three boundary files 15 times, and the map never became idle.
 
 So "idle" cannot tell the app whether a map works: a map with a good basemap may
 never reach it. The time limit must wait for the basemap, and a missing boundary
