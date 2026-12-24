@@ -21,7 +21,7 @@ describe('native installation HTTP contract', () => {
     const execute = vi.fn((_command: unknown, effect: (client: PoolClient) => Promise<{ statusCode: number; body: unknown }>) =>
         effect({ query } as unknown as PoolClient));
     const handler = createNotificationHandler({
-        service: {} as DurableNotificationService,
+        service: { deliversToPhone: () => false } as unknown as DurableNotificationService,
         executor: { execute },
         authenticate: request => authenticateRequest(request, {
             resolveSession: async () => ({ did: actorDid }),

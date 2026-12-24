@@ -132,6 +132,36 @@ describe('config schema', () => {
         } finally { vi.unstubAllEnvs(); }
     });
 
+    it('takes the FCM service account as a whole and never prints its values', () => {
+        const values = {
+            NOTIFICATION_FCM_PROJECT_ID: 'fictional-project',
+            NOTIFICATION_FCM_CLIENT_EMAIL: 'sender@fictional-project.iam.gserviceaccount.com',
+            NOTIFICATION_FCM_PRIVATE_KEY: '-----BEGIN PRIVATE KEY-----\\nZmljdGlvbmFs\\n-----END PRIVATE KEY-----\\n',
+        };
+        const load = (changed: Partial<typeof values> = {}) => {
+            for (const [key, value] of Object.entries({ ...values, ...changed })) vi.stubEnv(key, value);
+            return loadApiConfig();
+        };
+        try {
+            vi.stubEnv('ATPROTO_SERVICE_DID', 'did:web:patchwork-test.example.com');
+            vi.stubEnv('API_DATA_SOURCE', 'postgres');
+            vi.stubEnv('API_DATABASE_URL', 'postgresql://patchwork:fictional@db.example.test/patchwork');
+            // Provider key files write the line breaks as \\n.
+            expect(load().NOTIFICATION_FCM_PRIVATE_KEY)
+                .toBe('-----BEGIN PRIVATE KEY-----\nZmljdGlvbmFs\n-----END PRIVATE KEY-----');
+            const off = load({ NOTIFICATION_FCM_PROJECT_ID: '', NOTIFICATION_FCM_CLIENT_EMAIL: '', NOTIFICATION_FCM_PRIVATE_KEY: '' });
+            expect(off.NOTIFICATION_FCM_PRIVATE_KEY).toBeUndefined();
+            for (const key of Object.keys(values)) {
+                for (const bad of ['', 'canary value/../elsewhere']) {
+                    let message = '';
+                    try { load({ [key]: bad }); } catch (error) { message = (error as Error).message; }
+                    expect(message).toContain(key);
+                    expect(message).not.toMatch(/canary|ZmljdGlvbmFs|sender@/u);
+                }
+            }
+        } finally { vi.unstubAllEnvs(); }
+    });
+
     it('takes the location relay as a whole and never prints its values', () => {
         const urls = 'turn:relay.example.org:3478?transport=udp, turns:relay.example.org:443?transport=tcp';
         const secret = 'fictional-relay-secret-for-tests-only';

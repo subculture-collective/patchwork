@@ -35,6 +35,7 @@ export async function registerInstallation(
     sessionToken: string,
     input: NativeInstallationRegistration,
     now = new Date(),
+    deliveryAvailable = false,
 ): Promise<NativeInstallationRegistered> {
     const sessionHash = installationSessionHash(sessionToken);
     // Holds the session row, so a sign-out either comes first and is seen here,
@@ -120,8 +121,7 @@ export async function registerInstallation(
     return {
         id: registered.id,
         expiresAt: registered.expires_at.toISOString(),
-        // No APNs or FCM sender exists yet (#294, #295).
-        deliveryAvailable: false,
+        deliveryAvailable,
     };
 }
 

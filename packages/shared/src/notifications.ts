@@ -219,7 +219,7 @@ export interface NativeInstallationRegistered {
     id: string;
     /** Register again before this time to stay registered. */
     expiresAt: string;
-    /** False while the server cannot send to phones. Registration alone delivers nothing. */
+    /** Whether the server can send to this phone's platform and environment. Registration alone delivers nothing. */
     deliveryAvailable: boolean;
 }
 
