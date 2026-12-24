@@ -6,6 +6,8 @@
  * and reliability metrics.
  */
 
+import { z } from 'zod';
+
 // ---------------------------------------------------------------------------
 // Notification types
 // ---------------------------------------------------------------------------
@@ -179,6 +181,47 @@ export const createDefaultPreferences = (
     globalMute: false,
     updatedAt: now ?? new Date().toISOString(),
 });
+
+// ---------------------------------------------------------------------------
+// Native app installations
+// ---------------------------------------------------------------------------
+
+/** Random UUID the app generates for notifications only. Not a device identifier. */
+const installationId = z.string()
+    .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu)
+    .transform(value => value.toLowerCase());
+
+/** Strict, so an app cannot send device details that nothing here needs. */
+export const nativeInstallationRegistrationSchema = z.discriminatedUnion('platform', [
+    z.object({
+        platform: z.literal('apns'),
+        environment: z.enum(['sandbox', 'production']),
+        installationId,
+        /** Lowercase hex. Apple does not fix the length: 32 bytes today, 100 at most here. */
+        token: z.string().regex(/^(?:[0-9a-f]{2}){32,100}$/u),
+    }).strict(),
+    z.object({
+        platform: z.literal('fcm'),
+        installationId,
+        token: z.string().regex(/^[A-Za-z0-9_:-]{100,1024}$/u),
+    }).strict(),
+]);
+
+export type NativeInstallationRegistration =
+    z.infer<typeof nativeInstallationRegistrationSchema>;
+
+/** Without an installation ID, every phone of the account is removed. */
+export const nativeInstallationRemovalSchema = z.object({
+    installationId: installationId.optional(),
+}).strict();
+
+export interface NativeInstallationRegistered {
+    id: string;
+    /** Register again before this time to stay registered. */
+    expiresAt: string;
+    /** False while the server cannot send to phones. Registration alone delivers nothing. */
+    deliveryAvailable: boolean;
+}
 
 // ---------------------------------------------------------------------------
 // Dedupe policy
