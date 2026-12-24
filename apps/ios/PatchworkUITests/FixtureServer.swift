@@ -1,0 +1,180 @@
+import CryptoKit
+import Foundation
+import Network
+
+/// A stand-in for the development API on the port that Debug builds use, with the sign-in, session
+/// and policy rules of `docs/operations/native-auth-handoff.md`. The account is fictional.
+final class FixtureServer {
+    private struct Request {
+        let method, path: String
+        let query: [String: String]
+        let headers: [String: String]
+        let body: [String: Any]
+    }
+
+    private let queue = DispatchQueue(label: "FixtureServer")
+    private var listener: NWListener?
+    private var login: [String: String] = [:]
+    private var session: (token: String, expiresAt: String)?
+    private var consented = false
+    private var problems: [String] = []
+    private var closesPage = true
+
+    /// Requests that broke a rule, for example by carrying a cookie.
+    var violations: [String] { queue.sync { problems } }
+    var hasSession: Bool { queue.sync { session != nil } }
+
+    /// When false, the provider's page stays open, as when it waits for a password.
+    var providerApproves: Bool {
+        get { queue.sync { closesPage } }
+        set { queue.sync { closesPage = newValue } }
+    }
+
+    func start() throws {
+        let parameters = NWParameters.tcp
+        parameters.allowLocalEndpointReuse = true
+        parameters.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: 4000)
+        let listener = try NWListener(using: parameters)
+        let ready = DispatchSemaphore(value: 0)
+        var failure: NWError?
+        listener.stateUpdateHandler = { state in
+            switch state {
+            case .ready: ready.signal()
+            case .failed(let error), .waiting(let error):
+                failure = error
+                ready.signal()
+            default: break
+            }
+        }
+        listener.newConnectionHandler = { [weak self, queue] connection in
+            connection.start(queue: queue)
+            self?.receive(on: connection, Data())
+        }
+        listener.start(queue: queue)
+        _ = ready.wait(timeout: .now() + 10)
+        if let failure = queue.sync(execute: { failure }) { throw failure }
+        self.listener = listener
+    }
+
+    func stop() {
+        listener?.cancel()
+        listener = nil
+    }
+
+    /// Ends the session as the server does when it is revoked elsewhere.
+    func revoke() { queue.sync { session = nil } }
+
+    private func receive(on connection: NWConnection, _ received: Data) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [weak self] data, _, done, error in
+            guard let self else { return connection.cancel() }
+            let all = received + (data ?? Data())
+            if let request = Self.parse(all) {
+                let (status, type, extra, body) = answer(request)
+                let head = "HTTP/1.1 \(status) Fixture\r\nContent-Type: \(type)\r\nContent-Length: \(body.utf8.count)\r\n"
+                    + "Set-Cookie: patchwork_session=fictional; Path=/\r\nConnection: close\r\n\(extra)\r\n"
+                connection.send(content: Data((head + body).utf8), completion: .contentProcessed { _ in connection.cancel() })
+            } else if done || error != nil {
+                connection.cancel()
+            } else {
+                receive(on: connection, all)
+            }
+        }
+    }
+
+    private static func parse(_ data: Data) -> Request? {
+        guard let end = data.range(of: Data("\r\n\r\n".utf8)) else { return nil }
+        let lines = String(decoding: data[..<end.lowerBound], as: UTF8.self).components(separatedBy: "\r\n")
+        let first = lines[0].split(separator: " ")
+        guard first.count == 3, let url = URLComponents(string: String(first[1])) else { return nil }
+        var headers: [String: String] = [:]
+        for line in lines.dropFirst() {
+            let parts = line.split(separator: ":", maxSplits: 1)
+            if parts.count == 2 { headers[parts[0].lowercased()] = parts[1].trimmingCharacters(in: .whitespaces) }
+        }
+        let body = data[end.upperBound...]
+        guard body.count >= Int(headers["content-length"] ?? "0") ?? 0 else { return nil }
+        let query = Dictionary((url.queryItems ?? []).map { ($0.name, $0.value ?? "") }) { $1 }
+        return Request(method: String(first[0]), path: url.path, query: query, headers: headers,
+                       body: (try? JSONSerialization.jsonObject(with: Data(body))) as? [String: Any] ?? [:])
+    }
+
+    private func answer(_ request: Request) -> (Int, String, String, String) {
+        if request.path == "/authorize" { return providerPage(request) }
+        if request.path == "/favicon.ico" { return (404, "text/plain", "", "") }
+        let (status, answer) = apiAnswer(request)
+        let body = (try? JSONSerialization.data(withJSONObject: answer)) ?? Data()
+        return (status, "application/json", "", String(decoding: body, as: UTF8.self))
+    }
+
+    private func providerPage(_ request: Request) -> (Int, String, String, String) {
+        guard closesPage, let callback = login["redirectUri"], let state = login["state"] else {
+            return (200, "text/html", "", "<!doctype html><title>Fixture provider</title><h1>Fixture provider</h1>")
+        }
+        login["code"] = Self.random()
+        return (302, "text/html", "Location: \(callback)?code=\(login["code"]!)&state=\(state)\r\n", "")
+    }
+
+    private func apiAnswer(_ request: Request) -> (Int, [String: Any]) {
+        if request.headers["cookie"] != nil { problems.append("\(request.path) carried a cookie") }
+        let bearer = request.headers["authorization"]
+        switch (request.method, request.path) {
+        case ("POST", "/auth/native/start"):
+            if bearer != nil { problems.append("start carried a session") }
+            login = request.body.compactMapValues { $0 as? String }
+            return (200, ["authorizationUrl": "http://127.0.0.1:4000/authorize"])
+        case ("POST", "/auth/native/exchange"):
+            if bearer != nil { problems.append("exchange carried a session") }
+            let sent = request.body.compactMapValues { $0 as? String }
+            let digest = Data(SHA256.hash(data: Data((sent["codeVerifier"] ?? "").utf8))).base64EncodedString()
+            let challenge = digest.replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+                .replacingOccurrences(of: "=", with: "")
+            let started = login
+            login = [:]
+            guard let code = started["code"], sent["code"] == code, sent["state"] == started["state"],
+                  sent["redirectUri"] == started["redirectUri"], challenge == started["codeChallenge"] else {
+                problems.append("exchange did not match its start")
+                return refusal(400, "NATIVE_HANDOFF_INVALID")
+            }
+            let formatter = ISO8601DateFormatter()
+            formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            session = (Self.random(), formatter.string(from: Date().addingTimeInterval(3600)))
+            return (200, ["tokenType": "Bearer", "sessionToken": session!.token, "expiresAt": session!.expiresAt])
+        default:
+            guard let session, bearer == "Bearer \(session.token)" else { return refusal(401, "SESSION_EXPIRED") }
+            return memberAnswer(request, expiresAt: session.expiresAt)
+        }
+    }
+
+    private func memberAnswer(_ request: Request, expiresAt: String) -> (Int, [String: Any]) {
+        let documents = ["terms-of-use", "privacy-notice", "community-guidelines", "synthetic-data-disclosure",
+                         "location-sharing-consent"]
+        switch (request.method, request.path) {
+        case ("GET", "/auth/session"), ("POST", "/auth/refresh"):
+            return (200, ["session": ["did": "did:plc:fixture", "handle": "member.example.test", "expiresAt": expiresAt]])
+        case ("DELETE", "/auth/session"):
+            session = nil
+            return (200, ["deleted": true])
+        case ("POST", "/account/consent"):
+            guard request.headers["idempotency-key"] != nil, request.body["asserted18OrOlder"] as? Bool == true,
+                  request.body["acceptedDocuments"] as? [String] == documents else {
+                return refusal(400, "INVALID_POLICY_CONSENT")
+            }
+            consented = true
+            fallthrough
+        case ("GET", "/account/onboarding"):
+            return (200, ["policyVersion": "2026-07-28", "requiredDocuments": documents, "consentRequired": !consented])
+        default:
+            return refusal(404, "NOT_FOUND")
+        }
+    }
+
+    private func refusal(_ status: Int, _ code: String) -> (Int, [String: Any]) {
+        (status, ["error": ["code": code, "message": "Fixture"]])
+    }
+
+    private static func random() -> String {
+        Data((0..<32).map { _ in UInt8.random(in: 0...255) }).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+}
