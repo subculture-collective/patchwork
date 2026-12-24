@@ -21,11 +21,18 @@ actor DiscoveryRepository {
         self.cache = cache
     }
 
-    /// A search by `position` is never read from or written to the saved copies: its address holds the point.
-    func load(_ query: DiscoveryQuery, position: GeoPoint? = nil) async throws -> DiscoveryResult {
+    /// Whether the app knows this ZIP. Answered from the bundled list, without a request.
+    func knows(postalCode: String) -> Bool {
+        (try? readGeography().postalPoint(postalCode)) != nil
+    }
+
+    /// A search by the phone's `position` is never read from or written to the saved copies: its address
+    /// holds the point. `isPublicPoint` says that the point is the app's own preview area, whose copies are kept.
+    func load(_ query: DiscoveryQuery, position: GeoPoint? = nil,
+              isPublicPoint: Bool = false) async throws -> DiscoveryResult {
         let sent = query.kind.usesArea ? position : nil
         let url = try query.url(base: baseURL, position: sent, geography: { try readGeography() })
-        let key = sent == nil ? url : nil
+        let key = sent == nil || isPublicPoint ? url : nil
         // The server sends no distance for resources, so it is measured from the point searched, as on the web.
         var origin: GeoPoint?
         if query.kind == .resources {

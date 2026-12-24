@@ -19,7 +19,7 @@ final class GroupAdminJourneyTests: XCTestCase {
     override func tearDown() {
         // The Keychain outlives the app, and the other tests expect a signed-out phone.
         let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
-        openAccountTab(app)
+        app.openAccount()
         if app.element("auth.logout").waitForExistence(timeout: 10) { app.tap("auth.logout", toSee: "auth.start") }
         server.stop()
     }
@@ -93,16 +93,9 @@ final class GroupAdminJourneyTests: XCTestCase {
         XCTAssertEqual(XCTWaiter().wait(for: [met], timeout: 10), .completed, condition, file: file, line: line)
     }
 
-    /// By position, because its title follows the language.
-    private func openAccountTab(_ app: XCUIApplication) {
-        let account = app.tabBars.buttons.element(boundBy: 1)
-        XCTAssertTrue(account.waitForExistence(timeout: 30))
-        account.tap()
-    }
-
     private func openPantry(language: String = "en", region: String = "en_US") -> XCUIApplication {
         let app = XCUIApplication.launched(language: language, region: region, options: ["-appLanguage", "system"])
-        openAccountTab(app)
+        app.openAccount()
         // An earlier test that failed can leave a session in the Keychain.
         if !app.element("auth.start").waitForExistence(timeout: 10) { app.tap("auth.logout", toSee: "auth.start") }
         app.signIn()

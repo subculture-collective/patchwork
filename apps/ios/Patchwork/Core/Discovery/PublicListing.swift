@@ -20,6 +20,8 @@ struct PublicListing: Codable, Hashable, Identifiable {
     var sourceURL = ""
     var retrievedAt = ""
     var verifiedAt = ""
+    /// When a request or offer last changed.
+    var updatedAt = ""
     var nonEndorsement = ""
     var capabilities: [String] = []
     var languages: [String] = []
@@ -49,7 +51,7 @@ enum PublicDiscoveryDecoder {
 
     private struct Post: Decodable {
         let uri, title: String
-        let summary, recordOrigin, status, category, postType: String?
+        let summary, recordOrigin, status, category, postType, updatedAt: String?
         let distanceKm: Double?
     }
 
@@ -141,6 +143,7 @@ enum PublicDiscoveryDecoder {
         listing.status = row.status ?? ""
         listing.category = row.category ?? ""
         listing.postType = row.postType ?? "request"
+        listing.updatedAt = row.updatedAt ?? ""
         listing.distanceKm = distance(row.distanceKm)
         return listing
     }

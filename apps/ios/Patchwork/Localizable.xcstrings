@@ -6488,6 +6488,846 @@
         }
       }
     },
+    "home.ask" : {
+      "comment" : "Button that opens the form for a request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask for help"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedir ayuda"
+          }
+        }
+      }
+    },
+    "home.checked %@" : {
+      "comment" : "When the nearby listings were fetched. The value is a date and time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nearby listings last checked: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listados cercanos comprobados: %1$@"
+          }
+        }
+      }
+    },
+    "home.chicago" : {
+      "comment" : "The preview area shown until a ZIP code is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downtown Chicago"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centro de Chicago"
+          }
+        }
+      }
+    },
+    "home.directory" : {
+      "comment" : "Button that opens the whole directory for the chosen area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse the directory"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explorar el directorio"
+          }
+        }
+      }
+    },
+    "home.distance %@" : {
+      "comment" : "Distance to a place. The value is a number of miles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %1$@ mi away"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A unas %1$@ mi"
+          }
+        }
+      }
+    },
+    "home.empty" : {
+      "comment" : "Nothing is listed near the chosen area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is listed in this area yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay nada publicado en esta área."
+          }
+        }
+      }
+    },
+    "home.example" : {
+      "comment" : "Marks a made-up example listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejemplo"
+          }
+        }
+      }
+    },
+    "home.failed" : {
+      "comment" : "Nearby listings could not be loaded and there is no saved copy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nearby listings could not be loaded right now. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los listados cercanos en este momento. Revisa tu conexión e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "home.find" : {
+      "comment" : "Button that shows the area of the entered ZIP code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar zona"
+          }
+        }
+      }
+    },
+    "home.guidelines" : {
+      "comment" : "Opens the community guidelines.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Community guidelines"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normas de la comunidad"
+          }
+        }
+      }
+    },
+    "home.heading" : {
+      "comment" : "Heading of the home screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A little help, from a friend."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un poco de ayuda, de un amigo."
+          }
+        }
+      }
+    },
+    "home.help211" : {
+      "comment" : "What the 211 line is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Food, housing or help with bills. Call any time to talk to someone who knows local services."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comida, vivienda o ayuda con las cuentas. Llama a cualquier hora para hablar con alguien que conoce los servicios locales."
+          }
+        }
+      }
+    },
+    "home.help911" : {
+      "comment" : "What the 911 line is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emergency, or someone is in danger."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emergencia, o alguien está en peligro."
+          }
+        }
+      }
+    },
+    "home.help988" : {
+      "comment" : "What the 988 line is for. In Spanish the caller presses 2 or texts AYUDA.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thoughts of suicide or a mental health crisis. Call or text, free, any time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pensamientos de suicidio o una crisis de salud mental. Llama y presiona 2, o envía AYUDA por mensaje de texto. Es gratis, a cualquier hora."
+          }
+        }
+      }
+    },
+    "home.loading" : {
+      "comment" : "Shown while nearby listings load.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading nearby listings…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando listados cercanos…"
+          }
+        }
+      }
+    },
+    "home.near %@" : {
+      "comment" : "Heading over nearby listings. The value is the area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Near %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca de %1$@"
+          }
+        }
+      }
+    },
+    "home.needs" : {
+      "comment" : "Explains the way in for a person who needs help.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See what others have asked for, or post your own request: a ride, a meal, an hour of childcare."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira lo que han pedido otras personas o publica tu propia solicitud: que alguien te lleve, una comida, una hora de cuidado de niños."
+          }
+        }
+      }
+    },
+    "home.needsAction" : {
+      "comment" : "Opens the list of requests.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse requests"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver solicitudes"
+          }
+        }
+      }
+    },
+    "home.needsTitle" : {
+      "comment" : "Way in for a person who needs help.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I could use some help"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me vendría bien una ayuda"
+          }
+        }
+      }
+    },
+    "home.notEmergency" : {
+      "comment" : "Heading of the safety note.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork is not an emergency service."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no es un servicio de emergencia."
+          }
+        }
+      }
+    },
+    "home.offer" : {
+      "comment" : "Explains the way in for a volunteer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up a volunteer profile that says what you can do, when, and roughly where."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un perfil de voluntariado que diga qué puedes hacer, cuándo y más o menos dónde."
+          }
+        }
+      }
+    },
+    "home.offerAction" : {
+      "comment" : "Opens the volunteer profile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to volunteering"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir a voluntariado"
+          }
+        }
+      }
+    },
+    "home.offerTitle" : {
+      "comment" : "Way in for a person who can help.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I can lend a hand"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedo echar una mano"
+          }
+        }
+      }
+    },
+    "home.placeCount %lld %@" : {
+      "comment" : "How many public places are within reach. The values are the count and a number of miles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld public place within %2$@ mi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld public places within %2$@ mi"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld de lugares públicos a menos de %2$@ mi"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugar público a menos de %2$@ mi"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld lugares públicos a menos de %2$@ mi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "home.places" : {
+      "comment" : "Heading over nearby public places.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public places"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lugares públicos"
+          }
+        }
+      }
+    },
+    "home.preview" : {
+      "comment" : "Says that the area shown is only an example until a ZIP code is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chicago is the default preview area. Choose a ZIP code to see another area."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chicago es el área predeterminada de la vista previa. Elige un código postal para ver otra área."
+          }
+        }
+      }
+    },
+    "home.privacy" : {
+      "comment" : "Opens the privacy policy.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacidad"
+          }
+        }
+      }
+    },
+    "home.publicSource" : {
+      "comment" : "Marks a listing taken from a public source.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public-source reference"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referencia de fuente pública"
+          }
+        }
+      }
+    },
+    "home.requests" : {
+      "comment" : "Heading over nearby requests.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open requests"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitudes abiertas"
+          }
+        }
+      }
+    },
+    "home.requestsFailed" : {
+      "comment" : "Places loaded but requests did not.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open requests could not be loaded right now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar las solicitudes abiertas en este momento."
+          }
+        }
+      }
+    },
+    "home.safety" : {
+      "comment" : "The safety note. The community guidelines open from a button below it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If someone is in immediate danger, contact local emergency services. Before participating, read our community guidelines."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si alguien corre peligro inmediato, comunícate con los servicios de emergencia locales. Antes de participar, lee nuestras normas de la comunidad."
+          }
+        }
+      }
+    },
+    "home.seeNearby" : {
+      "comment" : "Button that shows open requests in the chosen area.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See what's nearby"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver qué hay cerca"
+          }
+        }
+      }
+    },
+    "home.service" : {
+      "comment" : "Explains the way in for a local service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List your organization, claim an existing listing, or correct its details."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra tu organización, reclama un listado existente o corrige sus datos."
+          }
+        }
+      }
+    },
+    "home.serviceAction" : {
+      "comment" : "Opens the person's organizations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organizations and listings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organizaciones y listados"
+          }
+        }
+      }
+    },
+    "home.serviceTitle" : {
+      "comment" : "Way in for a person who runs a local service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I run a local service"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirijo un servicio local"
+          }
+        }
+      }
+    },
+    "home.signIn" : {
+      "comment" : "Shown to a signed-out person who chose something that needs an account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to continue."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión para continuar."
+          }
+        }
+      }
+    },
+    "home.sourceChecked %@" : {
+      "comment" : "When a place's source was last read. The value is a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source last checked %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuente comprobada el %1$@"
+          }
+        }
+      }
+    },
+    "home.start" : {
+      "comment" : "Heading over the main ways into the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What brings you here?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué te trae por aquí?"
+          }
+        }
+      }
+    },
+    "home.support" : {
+      "comment" : "Writes an email to Patchwork support.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact Patchwork support"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contactar al soporte de Patchwork"
+          }
+        }
+      }
+    },
+    "home.tab" : {
+      "comment" : "Tab name of the first screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio"
+          }
+        }
+      }
+    },
+    "home.terms" : {
+      "comment" : "Opens the terms of use.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Términos"
+          }
+        }
+      }
+    },
+    "home.urgentHeading" : {
+      "comment" : "Heading over the national crisis phone lines.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Need help right now?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Necesitas ayuda ahora mismo?"
+          }
+        }
+      }
+    },
+    "home.zip" : {
+      "comment" : "Field for a ZIP code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP code"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código postal"
+          }
+        }
+      }
+    },
+    "home.zipArea %@" : {
+      "comment" : "An area named by its ZIP code. The value is the ZIP code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Código postal %1$@"
+          }
+        }
+      }
+    },
+    "home.zipError" : {
+      "comment" : "The entered ZIP code is not one the app knows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a valid five-digit US ZIP code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce un código postal válido de EE. UU. de cinco dígitos."
+          }
+        }
+      }
+    },
     "inbox.acceptedOn %@" : {
       "comment" : "When the offer was accepted. The value is a date and time.",
       "extractionState" : "manual",
@@ -7818,7 +8658,7 @@
       }
     },
     "listing.call %@" : {
-      "comment" : "Button that calls the organization. The value is its phone number.",
+      "comment" : "Button that calls a number: an organization's or a crisis line's. The value is the number.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

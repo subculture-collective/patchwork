@@ -1,12 +1,21 @@
 # Native iOS shell
 
-SwiftUI phone shell for #249, iOS deployment target 17.0. Browse, Account and
+SwiftUI phone shell for #249, iOS deployment target 17.0. Home, Browse, Account and
 Settings use native tabs, lists and navigation, system text sizes and light/dark
 colors. All copy is in one string catalog in English and Spanish, and Settings
 has the language choice; see [iOS localization](../../docs/localization/ios.md).
 The Account tab signs people in; see
 [iOS sign-in](../../docs/operations/ios-native-auth.md). No member change is
 simulated by this shell.
+
+Home is the first screen (#485), as on the web: 911, 988 and 211, what is listed
+near a ZIP, the main ways in, and Terms, Privacy, Community guidelines and the
+support contact. The numbers and links are part of the app, so they need no
+account or connection; the numbers are on Browse too. Until a ZIP is chosen, Home
+shows downtown Chicago and says so. It never asks for the phone's position, and
+the chosen ZIP is kept in memory only. Its links open a search or a card on Browse,
+or a member's screen on Account, which asks for a sign-in first. The policy pages
+are those of `PATCHWORK_WEB_ORIGIN`.
 
 Signed in, the Account tab opens Groups (#269): the person's groups with their
 role, leaving one, accepting or declining an invitation with its token, join
@@ -159,8 +168,8 @@ files with the same name in one target do not compile.
    `XCUIApplication.launched()` and use `app.reach("identifier")`, which scrolls
    to the element first. Open another screen with
    `app.tap("identifier", toSee: "next")`, because a slow simulator can lose a
-   tap. Cover the largest text size as
-   `PatchworkUITests/LocalizationTests.swift` does.
+   tap. `launched()` starts on the Browse tab; pass `tab: nil` for Home. Cover the
+   largest text size as `PatchworkUITests/LocalizationTests.swift` does.
 5. Check the work, from the repository root on a Mac:
 
 ```sh

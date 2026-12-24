@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct BrowseView: View {
-    private static let resources = Bundle.main.resourceURL ?? Bundle.main.bundleURL
-    @State private var browser: DiscoveryBrowser
+    let browser: DiscoveryBrowser
+    @Binding var path: NavigationPath
     @State private var map: RequestMapModel
     @State private var mode = Mode.list
 
@@ -10,16 +10,15 @@ struct BrowseView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.locale) private var locale
 
-    init() {
-        let repository = DiscoveryRepository(baseURL: AppConfiguration.current.apiBaseURL,
-                                             geographyDirectory: Self.resources)
-        _browser = State(initialValue: DiscoveryBrowser(repository: repository, location: devicePosition()))
+    init(browser: DiscoveryBrowser, path: Binding<NavigationPath>, repository: DiscoveryRepository, resources: URL) {
+        self.browser = browser
+        _path = path
         _map = State(initialValue: RequestMapModel(repository: repository, site: AppConfiguration.current.webOrigin,
-                                                   stateBounds: Self.resources.appending(path: "map/state-bounds.json")))
+                                                   stateBounds: resources.appending(path: "map/state-bounds.json")))
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 Text("shell.welcome")
                 DiscoverySearchSection(browser: browser)
@@ -34,6 +33,8 @@ struct BrowseView: View {
                 } else {
                     DiscoveryResultsSection(browser: browser)
                 }
+                // Below the listings, as on the web's directory.
+                CrisisSection()
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(Text("app.title"))

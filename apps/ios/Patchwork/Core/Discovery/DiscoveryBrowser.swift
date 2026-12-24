@@ -54,6 +54,13 @@ final class DiscoveryBrowser {
         if loading == nil { load(applied) }
     }
 
+    /// A search begun elsewhere in the app replaces the one on screen, without the phone's position.
+    func show(_ query: DiscoveryQuery) {
+        draft = query
+        position = nil
+        load(query)
+    }
+
     /// Another kind of listing starts a new search, without the phone's position.
     func choose(_ kind: DiscoveryKind) {
         guard kind != draft.kind else { return }

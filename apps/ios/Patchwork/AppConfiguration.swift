@@ -22,6 +22,11 @@ struct AppConfiguration {
         return parts.count == 2 ? GeoPoint.coarse(latitude: parts[0], longitude: parts[1]) : nil
     }
 
+    /// Interface tests that are about another tab name it here, so that they start on it.
+    var testStartTab: String? {
+        environment == "development" ? UserDefaults.standard.string(forKey: "PatchworkStartTab") : nil
+    }
+
     static var current: AppConfiguration {
         let bundle = Bundle.main
         guard let environment = bundle.object(forInfoDictionaryKey: "PatchworkEnvironment") as? String,

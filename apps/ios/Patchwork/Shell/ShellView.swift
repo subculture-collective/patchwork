@@ -1,20 +1,53 @@
 import SwiftUI
 
+/// The app's tabs. Home comes first and can send the person on to Browse or Account.
 struct ShellView: View {
+    enum Page: String { case home, browse, account, settings }
+
     @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.system
     @Environment(\.locale) private var device
+    @Environment(NativeAuth.self) private var auth
     private let languages = AppLanguage.available(in: Bundle.main.localizations)
+    private static let resources = Bundle.main.resourceURL ?? Bundle.main.bundleURL
+    private static let repository = DiscoveryRepository(baseURL: AppConfiguration.current.apiBaseURL,
+                                                        geographyDirectory: resources)
+
+    @State private var page = AppConfiguration.current.testStartTab.flatMap(Page.init(rawValue:)) ?? .home
+    @State private var browser = DiscoveryBrowser(repository: ShellView.repository, location: devicePosition())
+    @State private var browsePath = NavigationPath()
+    @State private var accountPath = NavigationPath()
 
     var body: some View {
-        TabView {
-            BrowseView()
+        TabView(selection: $page) {
+            HomeView(repository: Self.repository, browse: browse, open: open)
+                .tabItem { Label("home.tab", systemImage: "house") }
+                .tag(Page.home)
+            BrowseView(browser: browser, path: $browsePath, repository: Self.repository, resources: Self.resources)
                 .tabItem { Label("shell.browse", systemImage: "map") }
-            AccountView()
+                .tag(Page.browse)
+            AccountView(path: $accountPath)
                 .tabItem { Label("account.title", systemImage: "person.crop.circle") }
+                .tag(Page.account)
             SettingsView(language: $language, languages: languages)
                 .tabItem { Label("shell.settings", systemImage: "gearshape") }
+                .tag(Page.settings)
         }
         .tint(Color("PatchworkAccent"))
         .environment(\.locale, AppLanguage.locale(for: language, available: languages, device: device))
+        // What one person opened is not left for the next.
+        .onChange(of: auth.member.map(ObjectIdentifier.init)) { old, _ in
+            if old != nil { accountPath = NavigationPath() }
+        }
+    }
+
+    private func browse(_ query: DiscoveryQuery, _ listing: ListingSelection?) {
+        browser.show(query)
+        browsePath = listing.map { NavigationPath([$0]) } ?? NavigationPath()
+        page = .browse
+    }
+
+    private func open(_ member: MemberPage) {
+        accountPath = NavigationPath([member])
+        page = .account
     }
 }
