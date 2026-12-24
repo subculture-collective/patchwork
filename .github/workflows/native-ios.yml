@@ -103,8 +103,15 @@ jobs:
         # Also after the time limit, which counts as cancelled.
         if: ${{ (failure() || cancelled()) && !inputs.compile_only }}
         run: |
-          grep -B 40 ': error: ' "$RUNNER_TEMP/interface-tests.log" |
-            grep -E '^ +t = |: error: ' | cut -c 1-220
+          # Each step of a test that did not pass, without what XCTest did for that step.
+          awk '
+            function show() { for (i = 0; i < n; i++) print substr(step[i], 1, 220); n = 0 }
+            /^Test Case .* started/ { n = 0 }
+            /^ +t = +[0-9.]+s [^ ]/ || /: error: / { step[n++] = $0 }
+            /^Test Case .* failed/ { print; show() }
+            /^Test Case .* passed/ { n = 0 }
+            END { show() }
+          ' "$RUNNER_TEMP/interface-tests.log"
       - name: Check that every interface test ran
         if: ${{ always() && !inputs.compile_only }}
         run: |

@@ -90,7 +90,7 @@ struct InboxScreen<Content: View>: View {
             // What was tapped can be far below, where neither the eye nor VoiceOver would notice the answer.
             .onChange(of: model.notice) { _, notice in
                 guard let notice else { return }
-                list.scrollTo("top", anchor: .top)
+                list.showTop()
                 let words = String.LocalizationValue(notice)
                 AccessibilityNotification.Announcement(String(localized: LocalizedStringResource(words, locale: locale)))
                     .post()

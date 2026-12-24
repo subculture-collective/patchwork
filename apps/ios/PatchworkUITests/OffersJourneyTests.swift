@@ -98,7 +98,7 @@ final class OffersJourneyTests: XCTestCase {
             app.reach(identifier, file: file, line: line).tap()
             if says(start, in: app) { return }
         }
-        XCTAssertTrue(says(start, in: app), "Nothing says \(start)", file: file, line: line)
+        XCTAssertTrue(says(start, in: app), "Nothing says \(start): \(app.debugDescription)", file: file, line: line)
     }
 
     /// Like `reach`, for something that may be above what is on screen.

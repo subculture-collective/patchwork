@@ -15,7 +15,8 @@ extension XCUIApplication {
     /// The element with this accessibility identifier, scrolled to where it can be tapped.
     func reach(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let element = descendants(matching: .any)[identifier].firstMatch
-        for _ in 0..<12 where !(element.waitForExistence(timeout: 1) && takesTaps(element)) { swipeUp(velocity: .slow) }
+        // Text twice as long makes a page of many screens.
+        for _ in 0..<24 where !(element.waitForExistence(timeout: 1) && takesTaps(element)) { swipeUp(velocity: .slow) }
         XCTAssertTrue(element.exists && element.isHittable, "Cannot reach \(identifier): \(debugDescription)", file: file, line: line)
         return element
     }
@@ -35,7 +36,7 @@ extension XCUIApplication {
             if screen.waitForExistence(timeout: 10) { return }
             // A button that has done its work can be gone, and what it says can be above what is on screen.
             if !element(identifier).exists {
-                for _ in 0..<3 where !screen.exists { swipeDown(velocity: .slow) }
+                for _ in 0..<6 where !screen.exists { swipeDown(velocity: .slow) }
                 if screen.exists { return }
             }
             pull(identifier)

@@ -55,7 +55,7 @@ struct CaseView: View {
     /// What became of a decision is at the top, and the person was further down.
     private func show(_ words: String?, _ list: ScrollViewProxy) {
         guard words != nil else { return }
-        list.scrollTo("top", anchor: .top)
+        list.showTop()
         announce(words, locale)
     }
 
@@ -104,7 +104,10 @@ private struct Decide: View {
                     Text("moderation.reasonHelp").font(.footnote).foregroundStyle(.secondary)
                 }
                 ForEach(item.offered, id: \.self) { action in
-                    Button(LocalizedStringKey(action.words)) { model.ask(action) }
+                    Button(LocalizedStringKey(action.words)) {
+                        closeKeyboard()
+                        model.ask(action)
+                    }
                         .disabled(!model.canDecide)
                         .accessibilityIdentifier("moderation.action.\(action.rawValue)")
                 }

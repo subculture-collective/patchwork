@@ -64,7 +64,7 @@ struct EvidenceCaseView: View {
     /// What became of a decision is at the top, and the person was further down.
     private func show(_ words: String?, _ list: ScrollViewProxy) {
         guard words != nil else { return }
-        list.scrollTo("top", anchor: .top)
+        list.showTop()
         announce(words, locale)
     }
 
@@ -199,7 +199,10 @@ private struct Evidence: View {
                     }
                     if !model.own {
                         ForEach(file.offered, id: \.self) { choice in
-                            Button(LocalizedStringKey(choice.words)) { Task { await model.ask(choice, file: piece) } }
+                            Button(LocalizedStringKey(choice.words)) {
+                                closeKeyboard()
+                                Task { await model.ask(choice, file: piece) }
+                            }
                                 .disabled(!model.canDecide)
                                 .accessibilityIdentifier("evidence.file.\(index).\(choice.action)")
                         }
@@ -220,7 +223,10 @@ private struct Decide: View {
                 Text("moderation.unknownState")
             }
             ForEach(item.offered, id: \.self) { choice in
-                Button(LocalizedStringKey(choice.words)) { Task { await model.ask(choice) } }
+                Button(LocalizedStringKey(choice.words)) {
+                    closeKeyboard()
+                    Task { await model.ask(choice) }
+                }
                     .disabled(!model.canDecide)
                     .accessibilityIdentifier("evidence.choice.\(choice)")
             }

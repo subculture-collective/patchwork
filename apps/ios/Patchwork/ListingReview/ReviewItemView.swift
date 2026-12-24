@@ -75,7 +75,7 @@ struct ReviewItemView: View {
     /// What became of a decision is at the top, and the person was further down.
     private func show(_ words: String?, _ place: ScrollViewProxy) {
         guard words != nil else { return }
-        place.scrollTo("top", anchor: .top)
+        place.showTop()
         announce(words, locale)
     }
 
@@ -221,7 +221,10 @@ private struct Decide: View {
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                 }
-                Button("listingReview.save") { Task { await model.ask() } }
+                Button("listingReview.save") {
+                    closeKeyboard()
+                    Task { await model.ask() }
+                }
                     .disabled(!model.canDecide)
                     .accessibilityIdentifier("listingReview.save")
             }

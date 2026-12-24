@@ -60,7 +60,7 @@ struct PauseView: View {
             .onChange(of: model.notice) { _, notice in
                 guard let notice else { return }
                 // The answer is at the top, and the button is far below it.
-                list.scrollTo("top", anchor: .top)
+                list.showTop()
                 announce(notice.words, locale)
             }
             .onChange(of: model.words) { _, words in if !model.loading { announce(words, locale) } }
@@ -161,7 +161,10 @@ private struct PauseForm: View {
             }
             Section {
                 if model.reasons.isEmpty { Text("moderation.pauseChoose") }
-                Button("moderation.pauseAsk") { model.ask(.pause, message: message) }
+                Button("moderation.pauseAsk") {
+                    closeKeyboard()
+                    model.ask(.pause, message: message)
+                }
                     .disabled(!model.canPause(message))
                     .accessibilityIdentifier("pause.ask")
             }
