@@ -26,7 +26,7 @@ struct AccountView: View {
                 }
                 AuthSections()
             }
-            .navigationTitle(Text("account.title"))
+            .screenTitle("account.title")
         }
         // A sign-out, an ended session or another person closes every member screen and what it held.
         .id(member.map(ObjectIdentifier.init))

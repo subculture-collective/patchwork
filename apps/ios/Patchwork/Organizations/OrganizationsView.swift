@@ -19,7 +19,7 @@ struct OrganizationsView: View {
             createSection
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(Text("organizations.title"))
+        .screenTitle("organizations.title")
         .coveredInAppSwitcher()
         .toolbar { OrganizationsProgress(busy: model.busy) }
         // Once, so that coming back does not erase what the last request said.
@@ -115,7 +115,7 @@ private struct OrganizationView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(Text("organizations.title"))
+        .screenTitle("organizations.title")
         .coveredInAppSwitcher()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { OrganizationsProgress(busy: model.busy) }

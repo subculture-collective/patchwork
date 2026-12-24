@@ -45,7 +45,7 @@ struct ResourceListingView: View {
                 }
             }
         }
-        .navigationTitle(Text("discovery.resources"))
+        .screenTitle("discovery.resources")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: attempt) { await read() }
     }

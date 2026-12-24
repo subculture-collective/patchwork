@@ -3,7 +3,9 @@ import SwiftUI
 /// Catalog keys for the values the server sends. A value the app does not know is named as
 /// unavailable, never shown as a known one.
 enum DiscoveryCopy {
-    static func kind(_ kind: DiscoveryKind) -> LocalizedStringKey {
+    static func kind(_ kind: DiscoveryKind) -> LocalizedStringKey { LocalizedStringKey(kindKey(kind)) }
+
+    static func kindKey(_ kind: DiscoveryKind) -> String {
         switch kind {
         case .requests: "discovery.requests"
         case .offers: "discovery.offers"

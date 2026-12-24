@@ -16,7 +16,7 @@ struct BrowseView: View {
                 DiscoveryResultsSection(browser: browser)
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(Text("app.title"))
+            .screenTitle("app.title")
             .toolbar {
                 NavigationLink { AboutView() } label: { Label("shell.about", systemImage: "info.circle") }
                     .accessibilityIdentifier("browse.about")

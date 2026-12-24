@@ -62,7 +62,7 @@ struct PostingView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(Text("posting.title"))
+        .screenTitle("posting.title")
         .navigationBarTitleDisplayMode(.inline)
         .coveredInAppSwitcher()
         .task { await composer.open() }

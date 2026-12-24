@@ -23,7 +23,7 @@ struct VolunteerProfileView: View {
             actions
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(Text("profile.title"))
+        .screenTitle("profile.title")
         .coveredInAppSwitcher()
         .modifier(AsksBeforeLeaving(unsaved: model.unsaved))
         .task { await model.load() }

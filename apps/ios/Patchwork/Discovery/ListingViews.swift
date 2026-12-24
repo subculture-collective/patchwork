@@ -58,7 +58,7 @@ struct ListingDetailView: View {
                 }
             }
         }
-        .navigationTitle(Text(DiscoveryCopy.kind(selection.kind)))
+        .screenTitle(String.LocalizationValue(DiscoveryCopy.kindKey(selection.kind)))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             guard selection.kind == .organizations, profile == nil else { return }

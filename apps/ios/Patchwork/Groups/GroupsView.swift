@@ -24,7 +24,7 @@ struct GroupsView: View {
             linkSection
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(Text("groups.title"))
+        .screenTitle("groups.title")
         .coveredInAppSwitcher()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
