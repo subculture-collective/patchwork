@@ -22,7 +22,7 @@ struct SignupView: View {
             outcome
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(Text("signup.title"))
+        .screenTitle("signup.title")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(sending)
         .overlay {

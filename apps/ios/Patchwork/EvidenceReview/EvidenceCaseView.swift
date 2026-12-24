@@ -38,7 +38,7 @@ struct EvidenceCaseView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(Text("moderation.case"))
+            .screenTitle("moderation.case")
             .navigationBarTitleDisplayMode(.inline)
             // Leaving now would lose what the answer says.
             .navigationBarBackButtonHidden(model.work == .sending)

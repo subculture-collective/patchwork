@@ -42,7 +42,7 @@ struct PauseView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(Text("moderation.pauseTitle"))
+            .screenTitle("moderation.pauseTitle")
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(model.working)
             .coveredInAppSwitcher()

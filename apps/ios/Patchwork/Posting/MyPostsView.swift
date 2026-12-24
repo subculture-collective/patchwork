@@ -43,7 +43,7 @@ struct MyPostsView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(Text("posts.title"))
+        .screenTitle("posts.title")
         .navigationBarTitleDisplayMode(.inline)
         // An open post goes back to the list, not to the Account tab.
         .navigationBarBackButtonHidden(model.open != nil)

@@ -46,7 +46,7 @@ struct GroupsView: View {
         .navigationDestination(isPresented: Binding { own != nil } set: { if !$0 { own = nil } }) {
             if let own { GroupAdminView(member: member, group: own) }
         }
-        .navigationTitle(Text("groups.title"))
+        .screenTitle("groups.title")
         .coveredInAppSwitcher(typed: model.newGroup != nil || !(model.token + model.introduction).isEmpty)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

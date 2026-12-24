@@ -104,7 +104,7 @@ struct ServicePreviewView: View {
                 Section { Text("serviceEditor.previewNone") }
             }
         }
-        .navigationTitle(Text("serviceEditor.preview"))
+        .screenTitle("serviceEditor.preview")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

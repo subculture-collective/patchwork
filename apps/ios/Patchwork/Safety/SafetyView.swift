@@ -15,7 +15,7 @@ struct SafetyView: View {
                 CheckService().accessibilityIdentifier("service.check")
             }
         }
-        .navigationTitle(Text("safety.title"))
+        .screenTitle("safety.title")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

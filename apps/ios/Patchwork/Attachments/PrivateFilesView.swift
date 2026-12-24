@@ -59,7 +59,7 @@ struct PrivateFilesView: View {
                 ForEach(list) { row($0) }
             }
         }
-        .navigationTitle(Text(evidence ? "verification.files" : "attachments.title"))
+        .screenTitle(evidence ? "verification.files" : "attachments.title")
         .navigationBarTitleDisplayMode(.inline)
         .coveredInAppSwitcher()
         // Once: coming back from the camera keeps what it said.

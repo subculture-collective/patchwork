@@ -47,7 +47,7 @@ struct SavedView: View {
                 ProgressView { Text("saved.loading") }
             }
         }
-        .navigationTitle(Text("saved.title"))
+        .screenTitle("saved.title")
         .coveredInAppSwitcher(typed: false)
         .task { list.reload() }
         .navigationDestination(item: $opened) { destination($0) }

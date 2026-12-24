@@ -19,7 +19,7 @@ PROSE = re.compile(r"[^\W\d_]{2,},? +[^\W\d_]{2,}")
 # types, and any argument with one of these labels.
 VISIBLE_CALLS = {
     "accessibilityHint", "accessibilityLabel", "accessibilityValue", "alert", "badge", "confirmationDialog",
-    "help", "navigationSubtitle", "navigationTitle",
+    "help", "navigationSubtitle", "navigationTitle", "screenTitle",
 }
 VISIBLE_LABELS = {"description", "label", "message", "named", "prompt", "text", "title", "verbatim"}
 NOT_VIEWS = {

@@ -33,7 +33,7 @@ struct ChannelsView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(Text("notifications.channels"))
+        .screenTitle("notifications.channels")
         .navigationBarTitleDisplayMode(.inline)
         .coveredInAppSwitcher(typed: !(model.email + model.code).isEmpty)
         .task { await model.reload() }

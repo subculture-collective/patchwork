@@ -33,7 +33,7 @@ struct ModerationView: View {
                 Queue(model: model)
             }
         }
-        .navigationTitle(Text("moderation.title"))
+        .screenTitle("moderation.title")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $model.page) { page in
             switch page {

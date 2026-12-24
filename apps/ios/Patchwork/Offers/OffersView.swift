@@ -17,7 +17,7 @@ struct OffersView: View {
                 sent(mine)
             }
         }
-        .navigationTitle(Text("offers.title"))
+        .screenTitle("offers.title")
     }
 
     private func own(_ mine: Coordination) -> some View {

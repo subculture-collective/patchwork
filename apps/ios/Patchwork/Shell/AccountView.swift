@@ -71,7 +71,7 @@ struct AccountView: View {
                     NavigationLink("safety.title") { SafetyView() }.accessibilityIdentifier("safety.open")
                 }
             }
-            .navigationTitle(Text("account.title"))
+            .screenTitle("account.title")
             .navigationDestination(for: MemberPage.self) { page in
                 destination(page, member)
             }

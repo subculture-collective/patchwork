@@ -80,7 +80,7 @@ struct ReceiptCheckView: View {
             Section { ReceiptCheck(place: "", model: keeper.model(for: auth)) }
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(Text("corrections.checkTitle"))
+        .screenTitle("corrections.checkTitle")
         .navigationBarTitleDisplayMode(.inline)
         .coveredInAppSwitcher()
     }
@@ -126,7 +126,7 @@ struct MyCorrectionsView: View {
             Section("corrections.checkTitle") { ReceiptCheck(place: "", model: model) }
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(Text("corrections.mine"))
+        .screenTitle("corrections.mine")
         .coveredInAppSwitcher()
         // A reviewer may have decided something since the screen was last open.
         .task { await model.load(model.mine.page) }

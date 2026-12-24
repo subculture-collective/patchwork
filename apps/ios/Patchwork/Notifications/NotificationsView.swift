@@ -36,7 +36,7 @@ struct NotificationsView: View {
                 AccessibilityNotification.Announcement(String(localized: words)).post()
             }
         }
-        .navigationTitle(Text("notifications.title"))
+        .screenTitle("notifications.title")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $model.target) { TargetScreen(member: member, target: $0) }
         .coveredInAppSwitcher(typed: false)

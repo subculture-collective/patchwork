@@ -42,7 +42,7 @@ struct HomeView: View {
                 PolicySection()
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(Text("app.title"))
+            .screenTitle("app.title")
         }
         .onAppear { model.refresh() }
     }

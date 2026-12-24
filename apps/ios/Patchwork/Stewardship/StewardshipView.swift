@@ -29,7 +29,7 @@ struct StewardshipView: View {
             }
             if let claims = model.claims { claimsSection(claims) }
         }
-        .navigationTitle(Text("stewardship.title"))
+        .screenTitle("stewardship.title")
         .coveredInAppSwitcher(typed: false)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

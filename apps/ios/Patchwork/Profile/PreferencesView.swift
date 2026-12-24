@@ -17,7 +17,7 @@ struct PreferencesView: View {
             }
             status
         }
-        .navigationTitle(Text("preferences.title"))
+        .screenTitle("preferences.title")
         .modifier(AsksBeforeLeaving(unsaved: model.unsaved))
         .task { await model.load() }
     }

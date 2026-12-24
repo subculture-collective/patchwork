@@ -22,7 +22,7 @@ struct VerificationView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(Text("verification.title"))
+        .screenTitle("verification.title")
         .navigationBarTitleDisplayMode(.inline)
         // Evidence notes and an address are not left in the app switcher's picture.
         .coveredInAppSwitcher()

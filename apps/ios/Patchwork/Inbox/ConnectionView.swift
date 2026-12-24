@@ -34,7 +34,7 @@ struct ConnectionView: View {
             // Outside the branch above, so that what was typed outlives a read that failed.
             OutcomeSections(member: member, inbox: model, connection: id)
         }
-        .navigationTitle(Text("inbox.connection"))
+        .screenTitle("inbox.connection")
         // It stays open even if a later read no longer lists the connection as active.
         .navigationDestination(isPresented: $writing) { ChatScreen(member: member, target: .connection(id)) }
         .navigationDestination(item: $sharing) { LocationView(member: member, connection: id, name: $0) }

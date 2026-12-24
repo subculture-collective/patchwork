@@ -21,7 +21,7 @@ struct SettingsView: View {
                 NavigationLink("shell.about") { AboutView() }
                     .accessibilityIdentifier("settings.about")
             }
-            .navigationTitle(Text("shell.settings"))
+            .screenTitle("shell.settings")
         }
     }
 }

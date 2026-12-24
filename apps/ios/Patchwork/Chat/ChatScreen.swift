@@ -60,7 +60,7 @@ struct ChatScreen: View {
             }
             .onChange(of: model.sentCount) { scroll.scrollTo("end", anchor: .bottom) }
         }
-        .navigationTitle(Text("chat.messages"))
+        .screenTitle("chat.messages")
         .navigationBarTitleDisplayMode(.inline)
         .coveredInAppSwitcher(typed: !model.draft.isEmpty || model.sending)
         .onAppear { visible = true }

@@ -32,7 +32,7 @@ struct EvidenceReviewView: View {
                 if let queue = model.queue { lists(queue) }
             }
         }
-        .navigationTitle(Text("evidence.title"))
+        .screenTitle("evidence.title")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $model.page) { EvidenceCaseView($0, lists: model) }
         .coveredInAppSwitcher(typed: false)

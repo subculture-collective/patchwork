@@ -28,7 +28,7 @@ struct SavedSearchView: View {
             DiscoveryResultsSection(browser: browser)
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(Text("saved.search"))
+        .screenTitle("saved.search")
         .navigationBarTitleDisplayMode(.inline)
         .coveredInAppSwitcher()
         .listingDestinations(browser.repository)

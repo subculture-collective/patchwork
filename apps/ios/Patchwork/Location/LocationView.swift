@@ -51,7 +51,7 @@ struct LocationView: View {
                 }
             }
         }
-        .navigationTitle(Text("location.title"))
+        .screenTitle("location.title")
         .navigationBarTitleDisplayMode(.inline)
         .coveredInAppSwitcher()
         .onChange(of: status) { _, status in announce(status) }

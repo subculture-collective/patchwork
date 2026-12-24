@@ -18,7 +18,7 @@ struct LicensesView: View {
                     .accessibilityIdentifier("license.\(license.file)")
             }
         }
-        .navigationTitle(Text("licenses.title"))
+        .screenTitle("licenses.title")
     }
 }
 

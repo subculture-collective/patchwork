@@ -68,7 +68,7 @@ struct ResourceListingView: View {
             }
         }
         .scrollDismissesKeyboard(.immediately)
-        .navigationTitle(Text("discovery.resources"))
+        .screenTitle("discovery.resources")
         .coveredInAppSwitcher(check.shown || reporting || planner.showsPosition
             || ownClaim?.formOpen == true || ownClaim?.claims?.isEmpty == false)
         .navigationBarTitleDisplayMode(.inline)

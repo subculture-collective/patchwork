@@ -11,7 +11,7 @@ struct AboutView: View {
             LabeledContent("shell.version", value: configuration.version)
             NavigationLink("licenses.title") { LicensesView() }.accessibilityIdentifier("about.licenses")
         }
-        .navigationTitle(Text("shell.about"))
+        .screenTitle("shell.about")
         .accessibilityIdentifier("about.content")
     }
 }

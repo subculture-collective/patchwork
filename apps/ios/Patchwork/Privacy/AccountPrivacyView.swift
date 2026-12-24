@@ -16,7 +16,7 @@ struct AccountPrivacyView: View {
             consequences
             if let choice = model.choice { form(choice) } else { choices }
         }
-        .navigationTitle(Text("privacy.title"))
+        .screenTitle("privacy.title")
         .coveredInAppSwitcher()
         .onAppear { model.opened() }
         .onDisappear { model.closed() }

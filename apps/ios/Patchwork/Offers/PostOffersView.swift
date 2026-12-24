@@ -29,7 +29,7 @@ struct PostOffersView: View {
                 }
             }
         }
-        .navigationTitle(Text("offers.title"))
+        .screenTitle("offers.title")
     }
 }
 

@@ -35,7 +35,7 @@ struct CaseView: View {
                 Audit(model: model)
             }
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(Text("moderation.case"))
+            .screenTitle("moderation.case")
             .navigationBarTitleDisplayMode(.inline)
             // Leaving now would lose what the answer says.
             .navigationBarBackButtonHidden(model.work == .sending)

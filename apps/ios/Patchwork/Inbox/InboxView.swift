@@ -41,7 +41,7 @@ struct InboxView: View {
                 ForEach(data.entries) { entry(data, $0) }
             }
         }
-        .navigationTitle(Text("inbox.title"))
+        .screenTitle("inbox.title")
         .navigationDestination(item: $shown) { destination($0) }
     }
 

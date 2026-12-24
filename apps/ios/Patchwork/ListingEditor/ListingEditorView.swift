@@ -76,7 +76,7 @@ struct ListingEditorView: View {
                     ServicePreviewView(model: model)
                 }
             }
-            .navigationTitle(Text("listingEditor.edit"))
+            .screenTitle("listingEditor.edit")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

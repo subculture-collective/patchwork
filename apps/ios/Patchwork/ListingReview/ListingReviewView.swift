@@ -30,7 +30,7 @@ struct ListingReviewView: View {
                 }
             }
         }
-        .navigationTitle(Text("listingReview.title"))
+        .screenTitle("listingReview.title")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $model.part) { part in
             switch part {
@@ -76,7 +76,8 @@ private struct ReviewListStatus<Item: Hashable>: View {
 
 /// A list of corrections, claims or source changes, or of one service's facts.
 struct ReviewItems<Top: View>: View {
-    let title, empty: LocalizedStringKey
+    let title: String.LocalizationValue
+    let empty: LocalizedStringKey
     let list: ReviewList<ReviewItem>
     let review: ListingReviewModel
     var service: ServiceReview?
@@ -110,7 +111,7 @@ struct ReviewItems<Top: View>: View {
                 }
             }
         }
-        .navigationTitle(Text(title))
+        .screenTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $open) { item in
             ReviewItemView(item, page: list.page, service: service, review: review)
@@ -193,7 +194,7 @@ private struct ReviewServices: View {
                 }
             }
         }
-        .navigationTitle(Text("listingReview.services"))
+        .screenTitle("listingReview.services")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $open) { ReviewFacts(service: $0, review: model) }
         .coveredInAppSwitcher()
