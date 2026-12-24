@@ -28,7 +28,7 @@
     <string name="offers_arrangement_expired">Aceptada, pero el acuerdo venció</string>
     <string name="offers_expires">Vence: %1$s</string>
     <string name="offers_connected">En contacto con %1$s</string>
-    <string name="offers_next_step">Ahora escríbanse y acuerden una hora y un lugar. Esta aplicación todavía no puede hacerlo. Abre Mensajes en el sitio web de Patchwork.</string>
+    <string name="offers_next_step">Ahora escríbanse y acuerden una hora y un lugar. Ve a Cuenta, abre la Bandeja y elige esta conexión en Conexiones. Allí puedes abrir los mensajes y proponer un intervalo de tiempo.</string>
     <string name="offers_offer">Ofrecer ayuda</string>
     <string name="offers_ask">Pedir esto</string>
     <string name="offers_how_offer">Cómo ayudar</string>

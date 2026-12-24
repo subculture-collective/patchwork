@@ -429,6 +429,28 @@ to the same screen.
 - Linked services open in the service details list. Closing it returns to the
   change's place in the list.
 
+## Verification review
+
+`EvidenceReview.kt` and `EvidenceReviewPanel.kt` in `listingreview/` let the same
+people decide applications for verification, appeals, evidence files and exact
+addresses. It is a second screen on the same view model, so the unlock, the
+confirmation and the handling of lost answers are those of the listing review.
+
+- An exact address is decoded only for the open request (`ListingReviewApi.address`).
+  The list, `toString()` and error texts never have it, and it is not on the map.
+- A file opens only when it is `clean`. Each opening asks for a new link, and
+  `attachments/` draws the file from memory. Nothing is written to the phone, so
+  nothing is left to delete at the next start.
+- Decisions about applications and addresses name the case's `updatedAt`, and
+  decisions about files name the file's status. The server refuses them when that
+  changed. An older API refuses these fields, so deploy the API before the app.
+- The server answers an approval of an address with `quarantined` when a needed
+  verification is missing. The app says that the address was not approved.
+- The app offers no decision about the reviewer's own case. The server has no
+  such rule.
+- File decisions are not replayed by key. After a lost answer the app may only be
+  able to say that it cannot tell.
+
 ## Pinned libraries
 
 Gradle checks the SHA-256 of the WebRTC library against

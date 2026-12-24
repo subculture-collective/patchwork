@@ -100,7 +100,7 @@ private fun Field(value: String, @StringRes label: Int, enabled: Boolean, tag: S
 }
 
 @Composable
-private fun statusName(status: String) = stringResource(when (status) {
+internal fun statusName(status: String) = stringResource(when (status) {
     "pending" -> R.string.verification_status_pending
     "under-review" -> R.string.verification_status_under_review
     "approved" -> R.string.verification_status_approved
@@ -114,7 +114,7 @@ private fun statusName(status: String) = stringResource(when (status) {
 })
 
 @Composable
-private fun subjectName(subject: Subject?) = stringResource(when (subject) {
+internal fun subjectName(subject: Subject?) = stringResource(when (subject) {
     Subject.VOLUNTEER -> R.string.verification_volunteer
     Subject.ORGANIZATION -> R.string.verification_organization
     Subject.RESOURCE -> R.string.verification_resource

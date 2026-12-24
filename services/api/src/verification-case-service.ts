@@ -35,11 +35,14 @@ const applicationSchema = z
         evidence: z.array(evidenceSchema).min(1).max(20),
     })
     .strict();
+/** The case's `updatedAt` as the reviewer saw it. Without it, the decision applies to whatever is there. */
+const expectedUpdatedAtSchema = z.string().datetime().optional();
 const decisionSchema = z
     .object({
         applicationId: z.string().uuid(),
         action: z.enum(['approve', 'deny', 'revoke', 'renew']),
         reason: z.string().trim().min(1).max(2000),
+        expectedUpdatedAt: expectedUpdatedAtSchema,
     })
     .strict();
 const appealSchema = z
@@ -70,11 +73,29 @@ const exactAddressDecisionSchema = z
         requestId: z.string().uuid(),
         decision: z.enum(['approve', 'reject', 'revoke']),
         reason: z.string().trim().min(1).max(2000),
+        expectedUpdatedAt: expectedUpdatedAtSchema,
     })
     .strict();
 
 const invalid = (code: string, message: string): never => {
     throw new PublicHttpError(400, code, message);
+};
+const assertUnchanged = (
+    row: { updated_at: Date | string },
+    expected: string | undefined,
+    code: string,
+): void => {
+    // PostgreSQL keeps microseconds and clients see milliseconds, so compare what was sent.
+    if (
+        expected !== undefined &&
+        Date.parse(expected) !== new Date(row.updated_at).getTime()
+    ) {
+        throw new PublicHttpError(
+            409,
+            code,
+            'The case changed after it was read. Nothing was recorded.',
+        );
+    }
 };
 const iso = (value: Date | string | null): string | null =>
     value === null ? null : new Date(value).toISOString();
@@ -454,6 +475,11 @@ export class VerificationCaseService {
                 client,
                 parsed.data.applicationId,
                 true,
+            );
+            assertUnchanged(
+                current,
+                parsed.data.expectedUpdatedAt,
+                'VERIFICATION_APPLICATION_CHANGED',
             );
             const nextStatus =
                 parsed.data.action === 'approve' ||
@@ -917,6 +943,11 @@ export class VerificationCaseService {
                     'The exact-address request was not found.',
                 );
             }
+            assertUnchanged(
+                request,
+                parsed.data.expectedUpdatedAt,
+                'EXACT_ADDRESS_REQUEST_CHANGED',
+            );
             let nextStatus:
                 | 'approved'
                 | 'rejected'

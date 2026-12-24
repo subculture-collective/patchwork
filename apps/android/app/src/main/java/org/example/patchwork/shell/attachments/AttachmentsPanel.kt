@@ -129,7 +129,7 @@ fun AttachmentsPanel(state: AttachmentsState, actions: AttachmentsActions, canAd
 }
 
 @Composable
-private fun Announced(text: Int, tag: String) {
+internal fun Announced(text: Int, tag: String) {
     Text(stringResource(text), Modifier.testTag(tag).semantics { liveRegion = LiveRegionMode.Polite })
 }
 
@@ -206,7 +206,7 @@ private fun FileList(files: List<Attachment>, text: FilesText, idle: Boolean, ac
 
 /** The file itself, drawn by the app. No screenshot or recent-apps preview of it is kept. */
 @Composable
-private fun OpenedFile(shown: ShownFile, idle: Boolean, actions: AttachmentsActions) {
+internal fun OpenedFile(shown: ShownFile, idle: Boolean, actions: AttachmentsActions) {
     SecureWindow()
     var zoom by remember(shown.file) { mutableIntStateOf(1) }
     val label = stringResource(R.string.attachments_page, shown.name, shown.page + 1, shown.file.pages)

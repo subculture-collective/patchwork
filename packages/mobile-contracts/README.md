@@ -694,3 +694,21 @@ replayed by `Idempotency-Key`.
 
 `source-review-wire-contracts.postgres.test.ts` binds these to the real handlers
 and service.
+
+## Reviewing verification evidence and exact addresses (#492)
+
+| Fixture | Use |
+| --- | --- |
+| `evidence-review-queue` | `GET /verification/review`: open applications, approvals that end within 30 days, their evidence with the state of each file, and open appeals |
+| `evidence-review-addresses` | `GET /verification/exact-address/review`: requests that wait or are quarantined, with the address |
+| `evidence-review-requests` | Bodies of the decisions, including `POST /attachments/review` |
+| `evidence-review-decided` | Their answers. `addressHeld` answers an approval while the organization or the listing has no active verification: status 200, but the address was quarantined and not approved. |
+| `evidence-review-refusals` | Refusals of these routes |
+
+`expectedUpdatedAt` and `expectedStatus` are optional. With them the server
+refuses a decision about a case that changed after it was read. Decisions under
+`/verification` are replayed by `Idempotency-Key`; `/attachments/review` is not.
+The exact address must not reach a list, a log or saved state.
+
+`evidence-review-wire-contracts.postgres.test.ts` binds these to the real handlers
+and services.
