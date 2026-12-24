@@ -65,7 +65,7 @@ export const OrganizationsRoute = ({ did }: { did: string }) => {
     const [inviteRole, setInviteRole] = useState<
         'admin' | 'steward' | 'member'
     >('steward');
-    const [invitationToken, setInvitationToken] = useState('');
+    const [invitation, setInvitation] = useState<{ organizationId: string; token: string }>();
     const [acceptToken, setAcceptToken] = useState('');
     const [resourceUri, setResourceUri] = useState('');
     const [stewardDid, setStewardDid] = useState('');
@@ -154,6 +154,8 @@ export const OrganizationsRoute = ({ did }: { did: string }) => {
         void loadPrivate();
     }, [loadPrivate]);
 
+    useEffect(() => setInvitation(undefined), [selectedId]);
+
     const selected = mine.find((item) => item.id === selectedId);
     const handles = useHandles(members.map((member) => member.memberDid));
     const resourceNames = new Map(
@@ -195,7 +197,7 @@ export const OrganizationsRoute = ({ did }: { did: string }) => {
             );
             return;
         }
-        setInvitationToken(result.data.token);
+        setInvitation({ organizationId: selected.id, token: result.data.token });
         setInvitee(undefined);
         setInviteResetKey((key) => key + 1);
         setActionStatus(t('organizations.invitationCreated'));
@@ -506,11 +508,11 @@ export const OrganizationsRoute = ({ did }: { did: string }) => {
                                                                         )
                                                                     }
                                                                 >
-                                                                    <option value='admin'>
-                                                                        {t(
-                                                                            'organizations.admin',
-                                                                        )}
-                                                                    </option>
+                                                                    {selected.membership.role === 'owner' ? (
+                                                                        <option value='admin'>
+                                                                            {t('organizations.admin')}
+                                                                        </option>
+                                                                    ) : null}
                                                                     <option value='steward'>
                                                                         {t(
                                                                             'organizations.steward',
@@ -535,9 +537,7 @@ export const OrganizationsRoute = ({ did }: { did: string }) => {
                                                                 {t(
                                                                     'organizations.remove',
                                                                 )}{' '}
-                                                                {
-                                                                    member.memberDid
-                                                                }
+                                                                {accountLabel(member.memberDid, handles)}
                                                             </Button>
                                                         </>
                                                     ) : null}
@@ -599,7 +599,7 @@ export const OrganizationsRoute = ({ did }: { did: string }) => {
                                                         'organizations.createInvitation',
                                                     )}
                                                 </Button>
-                                                {invitationToken ? (
+                                                {invitation?.organizationId === selected.id ? (
                                                     <label className='block text-sm font-bold'>
                                                         {t(
                                                             'organizations.oneTimeToken',
@@ -607,7 +607,7 @@ export const OrganizationsRoute = ({ did }: { did: string }) => {
                                                         <Input
                                                             readOnly
                                                             value={
-                                                                invitationToken
+                                                                invitation.token
                                                             }
                                                         />
                                                     </label>
