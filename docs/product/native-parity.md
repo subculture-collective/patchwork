@@ -1,0 +1,82 @@
+# Web features in the native apps
+
+The owner asked on 2026-12-23 for iOS and Android apps with full parity to the
+web app. Parity means that anything a person can do on a Patchwork web page
+they can also do in both apps. The screens do not have to look the same.
+
+This table is the record of that. `apps/web/src/app/native-parity.test.ts`
+fails when a web page or an API path has no row here, so a new web feature
+needs a decision about the apps in the same pull request. API paths come from
+[command ownership](../architecture/command-ownership.md).
+
+Each app column holds one of these:
+
+- `#123`: planned, and the issue that builds it. Some of its code may exist.
+- `done: Screen, Test`: merged, with the source file and the test that covers it.
+- `web`: stays on the web. The last column says why.
+
+A page or path can have more than one row. The apps are complete only when no
+issue numbers are left. [#499](https://github.com/subculture-collective/patchwork/issues/499)
+and [#500](https://github.com/subculture-collective/patchwork/issues/500)
+check that on real phones before a store release.
+
+| Feature | Web pages | API paths | iOS | Android | Notes |
+| --- | --- | --- | --- | --- | --- |
+| **Finding help** | | | | | |
+| Browse requests, offers, places, volunteers and organizations | /feed /resources /volunteer /organizations | /query/feed /query/directory /query/directory-resource /query/volunteers /organizations | #260 | done: DiscoveryPanel.kt, DiscoveryJourneyTest.kt | Works offline from a 24-hour cache |
+| Filter and search near a ZIP or the phone's position | /feed /resources /map | /query/feed /query/directory | #475 | #476 | |
+| Map of requests and offers | /map | /query/map | #292 | #293 | |
+| Map of places | /map /resources | /query/resource-map | #305 | #307 | |
+| Home screen: nearby help and crisis lines | / | /query/feed /query/directory | #485 | #486 | |
+| Terms, privacy, guidelines and support contact | /legal/terms /legal/privacy /legal/community-guidelines | — | #485 | #486 | |
+| Full listing with contact, directions, share and print | /places /resources | /query/directory-resource | #463 | #464 | |
+| Service details and eligibility check | /places /resources | /query/directory-resource | #469 | #470 | |
+| Saved listings, saved searches and daily alerts | /resources | /account/saved-discovery /account/saved-discovery/alerts | #487 | #488 | |
+| Report a wrong listing and follow the report | /resources /places | /resource-corrections /resource-corrections/status /resource-corrections/respond | #471 | #472 | |
+| Travel planner | /resources /places | /travel/plan | #493 | #494 | |
+| Provider confirms a listing from a link | /confirm-listing | /resource-corrections/links/open /resource-corrections/links/answer | web | web | The provider has no account and no app, and opens the link once |
+| **Requests and offers** | | | | | |
+| Write, edit and close a post | /posting /requests/mine | /at/aid-posts /at/aid-posts/close /at/aid-posts/status/reconcile /account/requests | #265 | #267 | Drafts: #262 and #263 |
+| Open a request, respond, decide offers and pickups | /requests/view /feed | /query/aid-post /aid/post/lifecycle /aid/post/transition /aid/post/assign /aid/post/accept /aid/post/decline /aid/post/handoff /coordination/offers /coordination/offer-decisions /coordination/pickups | #268 | #270 | |
+| Suggested helpers | /feed /volunteer | /coordination/matches | #268 | #270 | |
+| Volunteer profile | /volunteer | /at/volunteer-profile | #264 | #266 | |
+| Inbox and accepted connections | /inbox | /inbox /inbox/read /coordination/mine /coordination/connections /identity/handles | #272 | #274 | |
+| Agree on a time | /scheduling | /coordination/windows /coordination/window-decisions | #296 | #298 | |
+| Outcomes and feedback | /inbox | /outcomes /outcomes/mine | #297 | #299 | |
+| Exchange exact location | /inbox | /location/session /location/consent /location/signal /location/revoke | #286 | #289 | Transport: #285 and #288 |
+| **Chat and groups** | | | | | |
+| Chat with an accepted connection | /chat | /chat/conversations /chat/messages /chat/read /chat/messages/redactions /chat/reports | #276 | #277 | |
+| Join and leave groups | /groups | /groups /groups/details /groups/join-requests /groups/invitation-responses /groups/departures | #269 | #271 | |
+| Manage members, invitations and ownership | /groups | /groups/invitations /groups/invitation-revocations /groups/join-decisions /groups/member-removals /groups/role-changes /groups/ownership-transfers /identity/resolve | #273 | #275 | |
+| Create groups, rooms and linked requests | /groups | /groups /groups/rooms /groups/room-closures /groups/closures /groups/linkable-requests | #278 | #279 | |
+| Group and join-request chat | /groups /chat | /chat/conversations /chat/messages | #281 | #283 | |
+| **Account and safety** | | | | | |
+| Sign in and accept the policies | /login /auth/callback | /auth/native/start /auth/native/exchange /auth/session /auth/refresh /account/onboarding /account/consent | #257 | done: AuthPanel.kt, AuthJourneyTest.kt | |
+| Create an account | /signup | /auth/signup | #304 | #306 | |
+| Preferences | /settings | /account/preferences | #264 | #266 | |
+| English and Spanish | — | — | #255 | done: MainActivity.kt, LocalizationTest.kt | |
+| Export, deactivate and delete an account | /settings /account/delete | /account/export /account/deactivate /account/delete | #302 | #303 | |
+| Notification list, channels and email | /notifications | /notifications /notifications/read /notifications/read-all /notifications/archive /notifications/channels /notifications/email /notifications/email/confirm | #300 | #301 | |
+| Push notifications | /notifications | /notifications/push | #300 | #301 | This path serves browsers. The apps register phones through #291 |
+| Report, block and restricted states | /feed /settings | /reports /blocks /status /maintenance | #284 | #287 | |
+| Private files | /chat /verification | /attachments /attachments/uploads /attachments/uploads/:attachmentId /attachments/:attachmentId /attachments/access /attachments/content/:attachmentId | #280 | #282 | |
+| **Organizations** | | | | | |
+| Create organizations and manage members | /organizations | /organizations /organizations/profile /organizations/mine /organizations/audit /organizations/invitations /organizations/members /organizations/members/role /organization-invitations /organization-invitations/accept | #465 | #466 | |
+| Claim listings and reconfirm them | /organizations /resources | /organizations/resource-claims /organizations/stewardships /organizations/stewardships/reconfirm /organizations/resources | #467 | #468 | |
+| Edit a listing | /organizations | /organizations/public-resource /at/directory-resources | #477 | #478 | |
+| Edit service details | /organizations | /organizations/public-resource | #489 | #490 | |
+| Apply for verification and appeal | /verification | /verification/mine /verification/applications /verification/appeals /verification/exact-address/requests | #479 | #480 | |
+| **Giving** | | | | | |
+| Ways to give, gift history and recognition | /support | /support/tiers /support/recipients /support/badges /support/supporters /account/support /account/support/recognition | #481 | #482 | Store rules: #461 |
+| Start a payment, manage billing and set up donations | /support /support/thanks /support/cancelled /organizations | /support/checkout /support/portal /organizations/payments /organizations/payments/onboarding | #481 | #482 | The apps start it; the payment page opens in the phone's browser |
+| **Moderation and administration** | | | | | |
+| Safety queue, audit trail and shutdown | /moderation | /moderation/queue /moderation/state /moderation/audit /moderation/policy/apply /maintenance/declare /maintenance/resume | #473 | #474 | |
+| Decide verification, files and exact addresses | /verification /moderation | /verification/review /verification/decisions /verification/appeal-decisions /verification/exact-address/review /verification/exact-address/decisions /attachments/review | #491 | #492 | |
+| Decide corrections, claims and service details | /moderation /resources /organizations | /resource-corrections/review /organizations/resource-claims/decision /admin/source-refresh/directory-evidence /admin/source-refresh/directory-evidence/services /admin/source-refresh/directory-evidence/decisions | #483 | #484 | |
+| Decide changes from public sources | /moderation | /admin/source-refresh/candidates /admin/source-refresh/candidates/apply-contact /admin/source-refresh/candidates/dismiss | #495 | #496 | |
+| Invitations, provider links and payment recipients | /admin/invites /moderation /resources | /admin/signup-invitations /admin/signup-invitations/revoke /resource-corrections/links /resource-corrections/links/revoke /moderation/payment-recipients /moderation/payment-recipients/suspend /moderation/payment-recipients/restore | #497 | #498 | |
+| **Not used by people** | | | | | |
+| Browser sign-in redirects | — | /oauth/login /oauth/callback /oauth/client-metadata.json | web | web | The apps use the native sign-in paths above |
+| Pages for search engines | — | /pages/place /pages/sitemap-places | web | web | Read by crawlers |
+| Provider callbacks | — | /internal/notifications/provider-feedback /internal/payments/stripe/webhook /internal/payments/stripe/connect-webhook | web | web | Called by other servers |
+| Health and monitoring | — | /health /health/ready /metrics /contracts | web | web | Called by monitoring and tests |
