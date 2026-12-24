@@ -33,35 +33,69 @@ struct Keychain {
     }
 }
 
-/// Keeps the session in the Keychain, readable only on this phone and while it is unlocked.
-struct KeychainSessionStore: SessionStore {
-    /// Set while a session is stored. The Keychain outlives the app, but this does not, so a
-    /// reinstalled app starts signed out. It also covers a sign-out whose deletion failed.
-    static let marker = "nativeSessionStored"
+/// A small record in the Keychain, readable only on this phone and while it is unlocked. Backups never hold it in a
+/// form that another phone could read.
+struct KeychainRecord: ProtectedBytes {
+    /// Set while the record is stored. The Keychain outlives the app, but this does not, so a reinstalled app starts
+    /// without the record. It also covers a deletion that failed.
+    let marker: String
 
     private let keychain: Keychain
     private let defaults: UserDefaults
-    private let item: [CFString: Any] = [
-        kSecClass: kSecClassGenericPassword,
-        kSecAttrService: "native-session-v1",
-        kSecAttrAccount: "patchwork",
-        kSecAttrSynchronizable: false,
-        kSecUseDataProtectionKeychain: true
-    ]
+    private let item: [CFString: Any]
 
-    init(keychain: Keychain = Keychain(), defaults: UserDefaults = .standard) {
+    init(service: String, marker: String, keychain: Keychain = Keychain(), defaults: UserDefaults = .standard) {
+        self.marker = marker
         self.keychain = keychain
         self.defaults = defaults
+        item = [
+            kSecClass: kSecClassGenericPassword,
+            kSecAttrService: service,
+            kSecAttrAccount: "patchwork",
+            kSecAttrSynchronizable: false,
+            kSecUseDataProtectionKeychain: true
+        ]
     }
 
-    func read() throws -> NativeSession? {
-        guard defaults.bool(forKey: Self.marker) else {
-            clear()
+    func read() throws -> Data? {
+        guard defaults.bool(forKey: marker) else {
+            delete()
             return nil
         }
         let (status, data) = keychain.copy(item.merging([kSecReturnData: true, kSecMatchLimit: kSecMatchLimitOne]) { $1 })
         if status == errSecItemNotFound { return nil }
         guard status == errSecSuccess, let data else { throw RequestFailure(code: "SESSION_STORAGE_UNAVAILABLE") }
+        return data
+    }
+
+    func write(_ content: Data) throws {
+        delete()
+        let status = keychain.add(item.merging([
+            kSecAttrAccessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
+            kSecValueData: content
+        ]) { $1 })
+        guard status == errSecSuccess else { throw RequestFailure(code: "SESSION_STORAGE_UNAVAILABLE") }
+        defaults.set(true, forKey: marker)
+    }
+
+    func delete() {
+        defaults.removeObject(forKey: marker)
+        _ = keychain.delete(item)
+    }
+}
+
+/// Keeps the session in the Keychain.
+struct KeychainSessionStore: SessionStore {
+    static let marker = "nativeSessionStored"
+
+    private let record: KeychainRecord
+
+    init(keychain: Keychain = Keychain(), defaults: UserDefaults = .standard) {
+        record = KeychainRecord(service: "native-session-v1", marker: Self.marker, keychain: keychain, defaults: defaults)
+    }
+
+    func read() throws -> NativeSession? {
+        guard let data = try record.read() else { return nil }
         guard let session = try? JSONDecoder().decode(NativeSession.self, from: data) else {
             clear()
             return nil
@@ -69,19 +103,7 @@ struct KeychainSessionStore: SessionStore {
         return session
     }
 
-    func write(_ session: NativeSession) throws {
-        let data = try JSONEncoder().encode(session)
-        clear()
-        let status = keychain.add(item.merging([
-            kSecAttrAccessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
-            kSecValueData: data
-        ]) { $1 })
-        guard status == errSecSuccess else { throw RequestFailure(code: "SESSION_STORAGE_UNAVAILABLE") }
-        defaults.set(true, forKey: Self.marker)
-    }
+    func write(_ session: NativeSession) throws { try record.write(JSONEncoder().encode(session)) }
 
-    func clear() {
-        defaults.removeObject(forKey: Self.marker)
-        _ = keychain.delete(item)
-    }
+    func clear() { record.delete() }
 }

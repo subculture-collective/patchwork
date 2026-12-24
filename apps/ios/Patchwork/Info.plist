@@ -21,4 +21,5 @@
 <key>PatchworkEnvironment</key><string>$(PATCHWORK_ENVIRONMENT)</string>
 <key>PatchworkAPIBaseURL</key><string>$(PATCHWORK_API_BASE_URL)</string>
 <key>PatchworkWebOrigin</key><string>$(PATCHWORK_WEB_ORIGIN)</string>
+<key>PatchworkPushEnvironment</key><string>$(PATCHWORK_PUSH_ENVIRONMENT)</string>
 </dict></plist>

@@ -124,6 +124,15 @@ enum PublicDiscoveryDecoder {
         }
     }
 
+    /// The one request or offer at `uri`. Anything else in the answer is no match.
+    static func post(_ data: Data, uri: String) throws -> PublicListing {
+        struct Found: Decodable { let results: [Post] }
+        guard let row = try decode(Found.self, data).results.first(where: { $0.uri == uri }) else {
+            throw DiscoveryFailure.notFound
+        }
+        return post(row)
+    }
+
     static func organizationProfile(_ data: Data) throws -> PublicListing {
         let answer = try decode(Profile.self, data)
         var listing = organization(answer.organization)

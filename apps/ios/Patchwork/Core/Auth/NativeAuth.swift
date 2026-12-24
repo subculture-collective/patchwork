@@ -47,11 +47,17 @@ protocol AccountData {
     func sessionEnded()
     /// Someone signed in on the provider's page. It may be another person than the last one.
     func signedInAfresh()
+    /// The server no longer accepts the session, or the person ended it to sign in again. It did not just run out.
+    func sessionRefused()
+    /// The person is about to leave. What it returns is asked of the server while their session still works.
+    func farewell() -> ((MemberAPI) async -> Void)?
 }
 
 extension AccountData {
     func sessionEnded() {}
     func signedInAfresh() {}
+    func sessionRefused() {}
+    func farewell() -> ((MemberAPI) async -> Void)? { nil }
 }
 
 /// What came back from a request to close the account.
@@ -85,6 +91,8 @@ final class NativeAuth {
     private let store: SessionStore
     private let browser: SignInBrowser
     private let data: [AccountData]
+    /// How long the server may take over the last requests of someone who signs out.
+    private let patience: Duration
     /// The exact address in the server's `API_NATIVE_CALLBACK_URLS`.
     private let callback: String
     private let callbackScheme: String
@@ -94,12 +102,13 @@ final class NativeAuth {
     @ObservationIgnored private var lastStep: Task<Void, Never>?
 
     init(http: PrivateHTTP, store: SessionStore, browser: SignInBrowser, bundleIdentifier: String,
-         data: [AccountData] = [], now: @escaping () -> Date = { Date() }) {
+         data: [AccountData] = [], patience: Duration = .seconds(5), now: @escaping () -> Date = { Date() }) {
         self.http = http
         api = AuthAPI(http: http)
         self.store = store
         self.browser = browser
         self.data = data
+        self.patience = patience
         // Addresses come back with a lower-case scheme.
         callbackScheme = bundleIdentifier.lowercased() + ".oauth"
         callback = callbackScheme + "://callback"
@@ -147,15 +156,20 @@ final class NativeAuth {
     /// Forgets the session on this phone first, whatever the server answers.
     func signOut() async {
         await perform { auth in
+            let last = auth.data.compactMap { $0.farewell() }
             auth.data.forEach { $0.forget() }
-            await auth.leave()
+            await auth.leave(last)
         }
     }
 
     /// Ends the session so that the same person can prove again who they are. Their draft waits for them.
     /// `notice` is the code of what the sign-in then says.
     func signInAgain(notice: String = "SIGN_IN_AGAIN") async {
-        await perform { await $0.leave(code: notice) }
+        await perform { auth in
+            let last = auth.data.compactMap { $0.farewell() }
+            auth.data.forEach { $0.sessionRefused() }
+            await auth.leave(last, code: notice)
+        }
     }
 
     /// Runs `request`, which asks the server to close the account. The session is marked before the request
@@ -268,7 +282,9 @@ final class NativeAuth {
         // unless the person had asked to close the account and never got an answer.
         let deactivated = failure.code == "ACCOUNT_DEACTIVATED", closing = session?.closing == true
         if deactivated || (closing && failure.endsSession) { data.forEach { $0.forget() } }
-        if session != nil, failure.endsSession {
+        if let session, failure.endsSession {
+            // A session that ran out after its hour is no refusal. The person did not leave.
+            if now() < session.expiresAt { data.forEach { $0.sessionRefused() } }
             clear()
             state.code = deactivated ? failure.code : closing ? "CLOSURE_UNCONFIRMED" : "SESSION_EXPIRED"
         } else {
@@ -278,14 +294,22 @@ final class NativeAuth {
         }
     }
 
-    /// Forgets the session here, then ends it on the server.
-    private func leave(code: String? = nil) async {
+    /// Forgets the session here, sends the last requests, then ends it on the server.
+    private func leave(_ last: [(MemberAPI) async -> Void], code: String? = nil) async {
         let token = session?.token, unreadable = state.phase == .unavailable
         clear()
         state.code = code
         guard let token else {
             if unreadable { state.code = "LOCAL_LOGOUT_ONLY" }
             return
+        }
+        let own = MemberAPI(http: http, token: { token }, refused: {}), patience = patience
+        await withTaskGroup(of: Void.self) { group in
+            guard !last.isEmpty else { return }
+            group.addTask { for request in last { await request(own) } }
+            group.addTask { try? await Task.sleep(for: patience) }
+            await group.next()
+            group.cancelAll()
         }
         do { try await api.revoke(token: token) } catch let failure as RequestFailure where failure.status == 401 {
             // It had already ended.

@@ -29,6 +29,7 @@ struct SignupView: View {
             // iOS keeps a picture of the screen for the app switcher.
             if scenePhase != .active { Color(uiColor: .systemGroupedBackground).ignoresSafeArea() }
         }
+        .modifier(HoldsWriting(typed: true))
         .sheet(item: $policy) { WebPage(url: $0.url).ignoresSafeArea() }
         .onDisappear { signup.clearPasswords() }
         .onChange(of: scenePhase) { _, phase in

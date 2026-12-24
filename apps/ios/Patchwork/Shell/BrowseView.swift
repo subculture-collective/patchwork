@@ -120,7 +120,11 @@ extension View {
             }
         }
         .navigationDestination(for: LinkedResource.self) { link in
-            ResourceListingView(uri: link.uri, dataset: link.dataset, repository: repository)
+            // Another link can take the place of the last one.
+            ResourceListingView(uri: link.uri, dataset: link.dataset, repository: repository).id(link)
+        }
+        .navigationDestination(for: LinkedPost.self) { link in
+            LinkedPostView(uri: link.uri, repository: repository).id(link)
         }
     }
 }

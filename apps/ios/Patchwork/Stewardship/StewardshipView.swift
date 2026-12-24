@@ -30,7 +30,7 @@ struct StewardshipView: View {
             if let claims = model.claims { claimsSection(claims) }
         }
         .navigationTitle(Text("stewardship.title"))
-        .coveredInAppSwitcher()
+        .coveredInAppSwitcher(typed: false)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if model.busy { ProgressView().accessibilityLabel(Text("stewardship.loading")) }

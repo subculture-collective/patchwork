@@ -109,6 +109,12 @@ actor DiscoveryRepository {
         return try PublicDiscoveryDecoder.organizationProfile(await api.get(url))
     }
 
+    /// The public request or offer that a link names. It always asks the server: nothing about it is saved.
+    func post(uri: String) async throws -> PublicListing {
+        let url = try DiscoveryQuery.url(base: baseURL, path: "/query/aid-post", items: [("uri", uri)])
+        return try PublicDiscoveryDecoder.post(await api.get(url), uri: uri)
+    }
+
     /// One resource's page. It always asks the server: nothing about it is saved.
     func listing(uri: String, dataset: DiscoveryDataset, now: Date = Date()) async throws -> ResourceListing {
         let url = try DiscoveryQuery.url(base: baseURL, path: "/query/directory-resource",

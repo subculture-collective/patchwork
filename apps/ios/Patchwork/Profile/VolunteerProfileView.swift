@@ -24,7 +24,7 @@ struct VolunteerProfileView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(Text("profile.title"))
-        .coveredInAppSwitcher()
+        .coveredInAppSwitcher(typed: false)
         .modifier(AsksBeforeLeaving(unsaved: model.unsaved))
         .task { await model.load() }
         .alert(Text("profile.delete.title"), isPresented: $deleting) {

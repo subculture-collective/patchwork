@@ -56,7 +56,7 @@ struct MyPostsView: View {
                 }
             }
         }
-        .coveredInAppSwitcher()
+        .coveredInAppSwitcher(typed: false)
         // An edit that was open stays.
         .task { if model.edit == nil { model.reload() } }
         .alert("posts.closeQuestion", isPresented: $confirmingClose) {

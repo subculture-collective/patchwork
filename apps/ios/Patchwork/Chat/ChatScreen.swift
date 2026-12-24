@@ -62,7 +62,7 @@ struct ChatScreen: View {
         }
         .navigationTitle(Text("chat.messages"))
         .navigationBarTitleDisplayMode(.inline)
-        .coveredInAppSwitcher()
+        .coveredInAppSwitcher(typed: !model.draft.isEmpty || model.sending)
         .onAppear { visible = true }
         // Another tab keeps what was read and typed. A screen that is popped takes its model with it.
         .onDisappear {

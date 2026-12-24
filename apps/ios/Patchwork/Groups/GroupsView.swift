@@ -13,10 +13,16 @@ struct GroupsView: View {
     /// The conversation that was opened from here.
     @State private var chat: ChatTarget?
     @Environment(\.locale) private var locale
+    /// One of the person's own groups that a link opened.
+    @State private var own: MemberGroup?
+    @State private var looked = false
     private let member: Member
+    /// The group a link or notification names.
+    private let opening: String?
 
-    init(member: Member) {
+    init(member: Member, opening: String? = nil) {
         self.member = member
+        self.opening = opening
         _model = State(initialValue: GroupsModel(api: GroupsAPI(api: member.api, did: member.did)))
     }
 
@@ -28,22 +34,30 @@ struct GroupsView: View {
                     .disabled(model.busy)
                     .accessibilityIdentifier("groups.refresh")
             }
+            if opening != nil { linkSection }
             groupsSection
             newGroupSection
             invitationsSection
             applicationsSection
-            linkSection
+            if opening == nil { linkSection }
         }
         .scrollDismissesKeyboard(.interactively)
         .navigationDestination(item: $chat) { ChatScreen(member: member, target: $0) }
+        .navigationDestination(isPresented: Binding { own != nil } set: { if !$0 { own = nil } }) {
+            if let own { GroupAdminView(member: member, group: own) }
+        }
         .navigationTitle(Text("groups.title"))
-        .coveredInAppSwitcher()
+        .coveredInAppSwitcher(typed: model.newGroup != nil || !(model.token + model.introduction).isEmpty)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if model.busy { ProgressView().accessibilityLabel(Text("groups.loading")) }
             }
         }
-        .task { await model.reload() }
+        .task {
+            guard let opening, !looked else { return await model.reload() }
+            looked = true
+            own = await model.show(opening)
+        }
         .alert(question, isPresented: confirming, presenting: asking) { ask in
             switch ask {
             case .leave(let group):

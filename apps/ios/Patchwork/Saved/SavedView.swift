@@ -48,7 +48,7 @@ struct SavedView: View {
             }
         }
         .navigationTitle(Text("saved.title"))
-        .coveredInAppSwitcher()
+        .coveredInAppSwitcher(typed: false)
         .task { list.reload() }
         .navigationDestination(item: $opened) { destination($0) }
     }

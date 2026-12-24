@@ -11964,6 +11964,132 @@
       },
       "shouldTranslate" : false
     },
+    "links.leaveOpen" : {
+      "comment" : "Button that closes what is open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        }
+      }
+    },
+    "links.leaveStay" : {
+      "comment" : "Button that ignores the link or notification.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stay here"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedarme aquí"
+          }
+        }
+      }
+    },
+    "links.leaveText" : {
+      "comment" : "Under the question.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A link or notification wants to open another screen. Something you typed here and did not send may be lost."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un enlace o una notificación quiere abrir otra pantalla. Puede perderse lo que escribiste aquí y no enviaste."
+          }
+        }
+      }
+    },
+    "links.leaveTitle" : {
+      "comment" : "Question before a link or notification closes what is open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave this screen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Salir de esta pantalla?"
+          }
+        }
+      }
+    },
+    "links.postFailed" : {
+      "comment" : "A link names a request or offer that could not be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not load this request or offer. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar esta solicitud u oferta. Comprueba tu conexión y vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "links.postGone" : {
+      "comment" : "A link names a request or offer that the server does not show.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This request or offer is not available. It may be closed or no longer public."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta solicitud u oferta no está disponible. Puede que esté cerrada o que ya no sea pública."
+          }
+        }
+      }
+    },
+    "links.tryAgain" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a intentarlo"
+          }
+        }
+      }
+    },
     "listing.approximate" : {
       "comment" : "When the server sends no address to go to.",
       "extractionState" : "manual",
@@ -19064,6 +19190,1176 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Urgente"
+          }
+        }
+      }
+    },
+    "notifications.archive" : {
+      "comment" : "Button on one notification.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivar"
+          }
+        }
+      }
+    },
+    "notifications.archived" : {
+      "comment" : "Shown after the change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notification archived."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificación archivada."
+          }
+        }
+      }
+    },
+    "notifications.channels" : {
+      "comment" : "Title and link of the screen for email and phone notifications.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email and phone notifications"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificaciones por correo y en el teléfono"
+          }
+        }
+      }
+    },
+    "notifications.code" : {
+      "comment" : "Label of the field for the pasted link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link from the email"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace del correo"
+          }
+        }
+      }
+    },
+    "notifications.codeConfirm" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm address"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmar correo"
+          }
+        }
+      }
+    },
+    "notifications.codeHelp" : {
+      "comment" : "How to confirm the address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the link in the email while you are signed in on the website, or copy the link and paste it here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el enlace del correo con tu sesión iniciada en el sitio web, o copia el enlace y pégalo aquí."
+          }
+        }
+      }
+    },
+    "notifications.codeInvalid" : {
+      "comment" : "The pasted link was refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That link does not work. It may have expired or been used. Send a new confirmation."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese enlace no funciona. Puede que haya vencido o que ya se haya usado. Envía una nueva confirmación."
+          }
+        }
+      }
+    },
+    "notifications.counts %lld %lld" : {
+      "comment" : "The first value counts unread notifications, the second all that are not archived.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld unread · %2$lld active"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld sin leer · %2$lld activas"
+          }
+        }
+      }
+    },
+    "notifications.email" : {
+      "comment" : "Heading above the email settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo"
+          }
+        }
+      }
+    },
+    "notifications.emailAddress" : {
+      "comment" : "Label of the field for the first address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email address"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo electrónico"
+          }
+        }
+      }
+    },
+    "notifications.emailConfirmed" : {
+      "comment" : "Shown after the change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notification email confirmed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo de notificaciones confirmado."
+          }
+        }
+      }
+    },
+    "notifications.emailDisable" : {
+      "comment" : "Button that removes the address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disable email"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar correo"
+          }
+        }
+      }
+    },
+    "notifications.emailInvalid" : {
+      "comment" : "The server refused the address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a complete email address."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe un correo electrónico completo."
+          }
+        }
+      }
+    },
+    "notifications.emailNone" : {
+      "comment" : "No address is set for notifications.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No notification email is set."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay un correo para notificaciones."
+          }
+        }
+      }
+    },
+    "notifications.emailNotSent" : {
+      "comment" : "The server could not send the email.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The confirmation email could not be sent. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo enviar el correo de confirmación. Vuelve a intentarlo más tarde."
+          }
+        }
+      }
+    },
+    "notifications.emailOff" : {
+      "comment" : "Status of the address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verified, but email notifications are off. Send a new confirmation to turn them on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificado, pero las notificaciones por correo están desactivadas. Envía una nueva confirmación para activarlas."
+          }
+        }
+      }
+    },
+    "notifications.emailOther" : {
+      "comment" : "Label of the field for another address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New email address"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo electrónico nuevo"
+          }
+        }
+      }
+    },
+    "notifications.emailRemoved" : {
+      "comment" : "Shown after the change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email notifications disabled."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificaciones por correo desactivadas."
+          }
+        }
+      }
+    },
+    "notifications.emailSend" : {
+      "comment" : "Button that sends the confirmation email.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send confirmation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar confirmación"
+          }
+        }
+      }
+    },
+    "notifications.emailSent" : {
+      "comment" : "Shown after the change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirmation email sent. The link expires in 30 minutes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo de confirmación enviado. El enlace vence en 30 minutos."
+          }
+        }
+      }
+    },
+    "notifications.emailTaken" : {
+      "comment" : "The server refused the address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another account already uses that address for notifications."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra cuenta ya usa ese correo para sus notificaciones."
+          }
+        }
+      }
+    },
+    "notifications.emailUnavailable" : {
+      "comment" : "The server cannot send email.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork cannot send email right now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no puede enviar correos en este momento."
+          }
+        }
+      }
+    },
+    "notifications.emailUnverified" : {
+      "comment" : "Status of the address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not verified. Email remains disabled until confirmation."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No verificado. El correo seguirá desactivado hasta la confirmación."
+          }
+        }
+      }
+    },
+    "notifications.emailVerified" : {
+      "comment" : "Status of the address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verified and eligible for delivery."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificado y listo para recibir notificaciones."
+          }
+        }
+      }
+    },
+    "notifications.filterActive" : {
+      "comment" : "Filter: all notifications that are not archived.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activas"
+          }
+        }
+      }
+    },
+    "notifications.filterArchived" : {
+      "comment" : "Filter: archived notifications.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archived"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivadas"
+          }
+        }
+      }
+    },
+    "notifications.filterRead" : {
+      "comment" : "Filter: read notifications.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leídas"
+          }
+        }
+      }
+    },
+    "notifications.filterUnread" : {
+      "comment" : "Filter: unread notifications.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unread"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No leídas"
+          }
+        }
+      }
+    },
+    "notifications.gone" : {
+      "comment" : "Above the list, when a tapped notification is not in it any more.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That notification is no longer there. These are your notifications."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa notificación ya no está. Estas son tus notificaciones."
+          }
+        }
+      }
+    },
+    "notifications.loading" : {
+      "comment" : "While notifications or their settings are read or changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading notifications…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando notificaciones…"
+          }
+        }
+      }
+    },
+    "notifications.markAll" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark all read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar todas como leídas"
+          }
+        }
+      }
+    },
+    "notifications.markRead" : {
+      "comment" : "Button on one notification.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como leída"
+          }
+        }
+      }
+    },
+    "notifications.markUnread" : {
+      "comment" : "Button on one notification.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark unread"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como no leída"
+          }
+        }
+      }
+    },
+    "notifications.markedAll" : {
+      "comment" : "Shown after the change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All notifications marked read."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las notificaciones están marcadas como leídas."
+          }
+        }
+      }
+    },
+    "notifications.markedRead" : {
+      "comment" : "Shown after the change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notification marked read."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificación marcada como leída."
+          }
+        }
+      }
+    },
+    "notifications.markedUnread" : {
+      "comment" : "Shown after the change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notification marked unread."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificación marcada como no leída."
+          }
+        }
+      }
+    },
+    "notifications.more" : {
+      "comment" : "Button that reads the next page of notifications.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load more"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargar más"
+          }
+        }
+      }
+    },
+    "notifications.noScreen" : {
+      "comment" : "The notification leads nowhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This notification has nothing more to open."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta notificación no tiene nada más que abrir."
+          }
+        }
+      }
+    },
+    "notifications.none" : {
+      "comment" : "No notifications for the chosen filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No notifications match this filter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna notificación coincide con este filtro."
+          }
+        }
+      }
+    },
+    "notifications.onWebsite" : {
+      "comment" : "The notification leads to a page that only the website has. A button to it follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app has no screen for this notification. You can open it on the website."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta aplicación no tiene una pantalla para esta notificación. Puedes abrirla en el sitio web."
+          }
+        }
+      }
+    },
+    "notifications.open" : {
+      "comment" : "Button on a notification that opens the screen it is about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open related activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir actividad relacionada"
+          }
+        }
+      }
+    },
+    "notifications.openWebsite" : {
+      "comment" : "Link that opens the page in the browser.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open on the website"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir en el sitio web"
+          }
+        }
+      }
+    },
+    "notifications.otherAccount" : {
+      "comment" : "Above the list, when a tapped notification was for another account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That notification was for another account on this phone. These are your notifications."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa notificación era para otra cuenta en este teléfono. Estas son tus notificaciones."
+          }
+        }
+      }
+    },
+    "notifications.phone" : {
+      "comment" : "Heading above the notifications of this phone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono"
+          }
+        }
+      }
+    },
+    "notifications.phoneDenied" : {
+      "comment" : "Status of this phone. A button that opens the Settings app follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your phone does not allow notifications from Patchwork. Allow them in Settings, then come back and turn them on here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu teléfono no permite las notificaciones de Patchwork. Permítelas en Ajustes y luego vuelve y actívalas aquí."
+          }
+        }
+      }
+    },
+    "notifications.phoneExplained" : {
+      "comment" : "Above the button that turns notifications on. New message is one of the general sentences.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They arrive through Apple. Apple can tell that this phone uses Patchwork and when a notification arrives. It gets a general sentence such as “New message”, never the message, a name or a place. Anyone who sees your lock screen can read that sentence. Notifications stop when you sign out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegan a través de Apple. Apple puede saber que este teléfono usa Patchwork y cuándo llega una notificación. Recibe una frase general como “Mensaje nuevo”, nunca el mensaje, un nombre ni un lugar. Quien vea tu pantalla bloqueada puede leer esa frase. Las notificaciones se detienen cuando cierras sesión."
+          }
+        }
+      }
+    },
+    "notifications.phoneHeldBack" : {
+      "comment" : "Status of this phone, turned off in the Settings app after it was turned on here.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are on here, but the settings of your phone hold them back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones están activadas aquí, pero los ajustes de tu teléfono las bloquean."
+          }
+        }
+      }
+    },
+    "notifications.phoneNotInBuild" : {
+      "comment" : "This version of the app was built without phone notifications.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app cannot show phone notifications. You find your updates on this screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la aplicación no puede mostrar notificaciones en el teléfono. Encuentras tus novedades en esta pantalla."
+          }
+        }
+      }
+    },
+    "notifications.phoneNotSent" : {
+      "comment" : "Status of this phone, while the server sends nothing yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone is registered, but Patchwork does not send phone notifications yet. Check this screen for updates."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono está registrado, pero Patchwork aún no envía notificaciones a teléfonos. Revisa esta pantalla para ver novedades."
+          }
+        }
+      }
+    },
+    "notifications.phoneOff" : {
+      "comment" : "Status of this phone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are off on this phone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones están desactivadas en este teléfono."
+          }
+        }
+      }
+    },
+    "notifications.phoneOffElsewhere" : {
+      "comment" : "Status of this phone, when the account turned push off somewhere else.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone and browser notifications were turned off for your whole account, so this phone is off too. You can turn them on again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones en teléfonos y navegadores se desactivaron para toda tu cuenta, así que también están desactivadas en este teléfono. Puedes activarlas de nuevo."
+          }
+        }
+      }
+    },
+    "notifications.phoneOn" : {
+      "comment" : "Status of this phone. Registered, but nothing is promised.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are on. Patchwork has registered this phone. A notification can still arrive late or not at all, so check this screen too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones están activadas. Patchwork registró este teléfono. Una notificación puede llegar tarde o no llegar, así que revisa también esta pantalla."
+          }
+        }
+      }
+    },
+    "notifications.phoneRetry" : {
+      "comment" : "Button that registers this phone again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a intentarlo"
+          }
+        }
+      }
+    },
+    "notifications.phoneService" : {
+      "comment" : "Apple did not answer. Shown after pressing the button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The notification service on this phone did not answer. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio de notificaciones de este teléfono no respondió. Revisa tu conexión y vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "notifications.phoneStopped" : {
+      "comment" : "Shown after the change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are turned off. One that was already on its way can still appear."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones se desactivaron. Todavía puede aparecer una que ya estaba en camino."
+          }
+        }
+      }
+    },
+    "notifications.phoneTaken" : {
+      "comment" : "The server still has this phone for another account, for example after the app was deleted and installed again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone is still registered for another account. Sign in to that account, turn notifications on and then off, or try again in up to 30 days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono todavía está registrado para otra cuenta. Inicia sesión en esa cuenta, activa las notificaciones y luego desactívalas, o vuelve a intentarlo en un plazo de hasta 30 días."
+          }
+        }
+      }
+    },
+    "notifications.phoneTurnOff" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off notifications on this phone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar las notificaciones en este teléfono"
+          }
+        }
+      }
+    },
+    "notifications.phoneTurnOn" : {
+      "comment" : "Button. iOS then asks for its permission.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on notifications on this phone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar las notificaciones en este teléfono"
+          }
+        }
+      }
+    },
+    "notifications.phoneUnconfirmed" : {
+      "comment" : "Status of this phone. A button to try again follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are on here, but Patchwork has not confirmed this phone yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones están activadas aquí, pero Patchwork aún no confirmó este teléfono."
+          }
+        }
+      }
+    },
+    "notifications.privacy" : {
+      "comment" : "What notifications outside the app never contain.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In-app updates are always kept for your account. Email and phone notifications never contain exact locations, private evidence, contact details or moderation notes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las actualizaciones de la aplicación siempre se conservan para tu cuenta. Los correos y las notificaciones en el teléfono nunca contienen ubicaciones exactas, evidencia privada, datos de contacto ni notas de moderación."
+          }
+        }
+      }
+    },
+    "notifications.refresh" : {
+      "comment" : "Button that reads the list again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar"
+          }
+        }
+      }
+    },
+    "notifications.stateRead %@" : {
+      "comment" : "The argument is a date and time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read · %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leída · %1$@"
+          }
+        }
+      }
+    },
+    "notifications.stateUnread %@" : {
+      "comment" : "The argument is a date and time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unread · %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No leída · %1$@"
+          }
+        }
+      }
+    },
+    "notifications.stillOn" : {
+      "comment" : "On the sign-in form, after a session ran out. A button to turn them off follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone still gets notifications for the last account that was signed in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono todavía recibe notificaciones de la última cuenta que inició sesión."
+          }
+        }
+      }
+    },
+    "notifications.title" : {
+      "comment" : "Title of the list of notifications, and the row that opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificaciones"
           }
         }
       }

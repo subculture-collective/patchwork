@@ -29,6 +29,11 @@ class IosPrivacyTest(unittest.TestCase):
             path.write_text(path.read_text().replace("UserDefaults", "Store").replace("AppStorage", "Stored"))
         self.refuses("", "UserDefaults is in PrivacyInfo.xcprivacy but nothing uses it")
 
+    def test_push_token_must_be_declared(self):
+        manifest = self.app / "Patchwork/PrivacyInfo.xcprivacy"
+        manifest.write_text(manifest.read_text().replace("DataTypeDeviceID", "DataTypeProductInteraction"))
+        self.refuses("", "DeviceID must be in PrivacyInfo.xcprivacy")
+
     def test_a_comment_is_not_a_use(self):
         (self.app / "Patchwork/Extra.swift").write_text("    /// Unlike statfs, this asks for nothing.\n")
         privacy.validate(self.app)

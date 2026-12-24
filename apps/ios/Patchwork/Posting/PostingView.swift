@@ -211,8 +211,11 @@ struct PostIssues: View {
 }
 
 extension View {
-    /// Keeps what was typed out of the picture that iOS takes for the app switcher.
-    func coveredInAppSwitcher(_ covered: Bool = true) -> some View { modifier(AppSwitcherCover(covered: covered)) }
+    /// Keeps what was typed out of the picture that iOS takes for the app switcher. Unless `typed` is false, a link or
+    /// notification also asks before it takes the person away from here.
+    func coveredInAppSwitcher(_ covered: Bool = true, typed: Bool = true) -> some View {
+        modifier(AppSwitcherCover(covered: covered)).modifier(HoldsWriting(typed: covered && typed))
+    }
 }
 
 private struct AppSwitcherCover: ViewModifier {

@@ -10,6 +10,7 @@ final class Member {
     let safety: SafetyModel
     /// The one exact-location exchange there can be. It ends when this object is replaced.
     let location: LocationSharing
+    let unread = UnreadCount()
 
     /// `startOver` replaces this object with a new one for the same session.
     init(did: String, api: MemberAPI, safety: SafetyModel? = nil, location: LocationSharing? = nil,

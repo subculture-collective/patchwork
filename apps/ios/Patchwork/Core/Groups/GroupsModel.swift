@@ -152,6 +152,16 @@ final class GroupsModel {
         await read()
     }
 
+    /// Opens the group behind a link, and returns it when it is one of this person's own active groups. Otherwise the
+    /// link is in its field and the group's public page is looked up, as if it had been pasted.
+    func show(_ id: String) async -> MemberGroup? {
+        edit(link: id)
+        await reload()
+        if let own = data?.groups.first(where: { $0.id == id && $0.status == "active" }) { return own }
+        await find()
+        return nil
+    }
+
     func respond(accept: Bool) async {
         let token = self.token.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !token.isEmpty else { return }

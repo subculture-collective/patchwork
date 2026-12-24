@@ -4,9 +4,15 @@ import SwiftUI
 struct ShellView: View {
     enum Page: String { case home, browse, account, settings }
 
+    /// Replaces this view with a new one, which closes everything that is open.
+    let reopen: () -> Void
+
     @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.system
     @Environment(\.locale) private var device
     @Environment(NativeAuth.self) private var auth
+    @Environment(Arrivals.self) private var arrivals
+    @Environment(PushInstallation.self) private var push
+    @Environment(\.scenePhase) private var scenePhase
     private let languages = AppLanguage.available(in: Bundle.main.localizations)
     private static let resources = Bundle.main.resourceURL ?? Bundle.main.bundleURL
     private static let repository = DiscoveryRepository.forThisApp()
@@ -16,6 +22,9 @@ struct ShellView: View {
     @State private var showsMap = false
     @State private var browsePath = NavigationPath()
     @State private var accountPath = NavigationPath()
+    /// What a link or notification opened on the Account tab. It waits there for at most one sign-in.
+    @State private var opened: Arrival?
+    @State private var visits = 0
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,6 +42,7 @@ struct ShellView: View {
                 // bar takes that for another tab and goes back to its first one.
                 ZStack { AccountView(path: $accountPath) }
                     .tabItem { Label("account.title", systemImage: "person.crop.circle") }
+                    .badge(auth.member?.unread.value ?? 0)
                     .tag(Page.account)
                 SettingsView(language: $language, languages: languages)
                     .tabItem { Label("shell.settings", systemImage: "gearshape") }
@@ -42,10 +52,77 @@ struct ShellView: View {
         .listingEditorHost()
         .safetyQuestions(.shell)
         .tint(Color("PatchworkAccent"))
-        .environment(\.locale, AppLanguage.locale(for: language, available: languages, device: device))
+        .environment(\.locale, locale)
         // What one person opened is not left for the next.
-        .onChange(of: auth.member.map(ObjectIdentifier.init)) { old, _ in
-            if old != nil { accountPath = NavigationPath() }
+        .onChange(of: auth.member.map(ObjectIdentifier.init)) { old, _ in personChanged(left: old != nil) }
+        .onChange(of: arrivals.next, initial: true) { arrive() }
+        .task(id: signedIn) {
+            guard let member else { return }
+            await member.unread.load(NotificationsAPI(api: member.api))
+            await registerPhone()
+        }
+        // Apple sent another token.
+        .onChange(of: push.renewals) { Task { await registerPhone() } }
+        // A notification came in while the app was open.
+        .onChange(of: push.arrivals) { countUnread() }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { countUnread() } }
+    }
+
+    private var locale: Locale { AppLanguage.locale(for: language, available: languages, device: device) }
+    private var member: Member? { auth.state.phase == .ready ? auth.member : nil }
+    private var signedIn: ObjectIdentifier? { member.map(ObjectIdentifier.init) }
+
+    private func countUnread() {
+        guard let member else { return }
+        Task { await member.unread.load(NotificationsAPI(api: member.api)) }
+    }
+
+    /// Does nothing unless this member turned notifications on. The screen for them says when it did not work.
+    private func registerPhone() async {
+        guard let member else { return }
+        try? await push.register(member.did, NotificationsAPI(api: member.api))
+    }
+
+    /// Opens the screen a link or notification asks for. When something typed could be lost, the person is asked first.
+    private func arrive() {
+        guard arrivals.next != nil else { return }
+        if !arrivals.agreed, OpenWriting.any {
+            LeaveQuestion.ask(locale, open: {
+                // A question about a report belongs to the member, not to a screen.
+                auth.safety?.close()
+                arrivals.agree()
+                reopen()
+            }, stay: { _ = arrivals.take() })
+            return
+        }
+        guard let arrival = arrivals.take() else { return }
+        switch arrival.publicTarget {
+        case .listing(let uri)?: browsePath = NavigationPath([LinkedResource(uri: uri, dataset: .all)])
+        case .request(let uri)?: browsePath = NavigationPath([LinkedPost(uri: uri)])
+        default: return openForMember(arrival)
+        }
+        page = .browse
+    }
+
+    /// Without a session the Account tab asks for the sign-in there, and the member then lands on the screen.
+    private func openForMember(_ arrival: Arrival) {
+        let arrival = Arrival(what: arrival.what, did: arrival.did ?? auth.member?.did)
+        opened = arrival
+        visits += 1
+        accountPath = NavigationPath([MemberPage.arrival(arrival, visit: visits)])
+        page = .account
+    }
+
+    private func personChanged(left: Bool) {
+        let waiting = opened
+        opened = nil
+        if left {
+            // The session can end just when the tap brings the app back. Then the same person still gets there.
+            let ended = auth.member == nil && auth.state.code == "SESSION_EXPIRED" && accountPath.count == 1
+            accountPath = NavigationPath()
+            if ended, let waiting { openForMember(waiting) }
+        } else if let waiting, let member = auth.member, !waiting.isFor(member.did) {
+            accountPath = NavigationPath()
         }
     }
 

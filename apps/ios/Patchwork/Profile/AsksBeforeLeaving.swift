@@ -8,6 +8,7 @@ struct AsksBeforeLeaving: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .modifier(HoldsWriting(typed: unsaved))
             // This also turns off the swipe that goes back.
             .navigationBarBackButtonHidden(unsaved)
             .toolbar {

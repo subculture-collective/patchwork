@@ -97,7 +97,7 @@ struct InboxScreen<Content: View>: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .coveredInAppSwitcher()
+        .coveredInAppSwitcher(typed: connection != nil)
         .onAppear { visible = true }
         .onDisappear { visible = false }
         // Reading stops with the task: when this screen is left, or the app is no longer in front.

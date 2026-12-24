@@ -6,6 +6,8 @@ struct AppConfiguration {
     /// The web app of the same environment, for the links that people share.
     let webOrigin: URL
     let version: String
+    /// Nil in a build without push notifications.
+    let pushEnvironment: PushEnvironment?
 
     /// Interface tests name a refusal here instead of driving the system's permission dialog.
     var testLocationProblem: LocationProblem? {
@@ -39,6 +41,16 @@ struct AppConfiguration {
         environment == "development" ? UserDefaults.standard.string(forKey: "PatchworkStartTab") : nil
     }
 
+    /// And a link that the app is opened with here, because a test build has no website of its own.
+    var testLink: URL? {
+        environment == "development" ? UserDefaults.standard.string(forKey: "PatchworkLink").flatMap(URL.init(string:)) : nil
+    }
+
+    /// And the ID of a notification whose tap started the app.
+    var testTappedNotification: String? {
+        environment == "development" ? UserDefaults.standard.string(forKey: "PatchworkTappedNotification") : nil
+    }
+
     static var current: AppConfiguration {
         let bundle = Bundle.main
         guard let environment = bundle.object(forInfoDictionaryKey: "PatchworkEnvironment") as? String,
@@ -51,7 +63,9 @@ struct AppConfiguration {
         let version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0"
         let build = bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
         return AppConfiguration(environment: environment, apiBaseURL: api, webOrigin: web,
-                                version: "\(version) (\(build))")
+                                version: "\(version) (\(build))",
+                                pushEnvironment: (bundle.object(forInfoDictionaryKey: "PatchworkPushEnvironment") as? String)
+                                    .flatMap(PushEnvironment.init(entitlement:)))
     }
 
     private static func address(_ value: String?, in environment: String) -> URL? {

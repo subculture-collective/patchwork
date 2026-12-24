@@ -35,7 +35,7 @@ struct EvidenceReviewView: View {
         .navigationTitle(Text("evidence.title"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $model.page) { EvidenceCaseView($0, lists: model) }
-        .coveredInAppSwitcher()
+        .coveredInAppSwitcher(typed: false)
         .task { if model.queue == nil { await model.load() } }
         .onChange(of: model.page) { _, page in
             // What was decided there belongs in the lists.

@@ -61,9 +61,11 @@ struct ResourceListing: Equatable {
         return parts.url
     }
 
+    /// What the address of every listing with a page of its own starts with.
+    static let catalog = "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/"
+
     /// The web address to share: the listing's own page, or the directory for one without a page.
     static func shareURL(web: URL, uri: String) -> URL {
-        let catalog = "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/"
         let id = uri.hasPrefix(catalog) ? String(uri.dropFirst(catalog.count)) : ""
         var root = web.absoluteString
         while root.hasSuffix("/") { root.removeLast() }

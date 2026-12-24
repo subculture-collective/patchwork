@@ -83,6 +83,7 @@ struct AuthSections: View {
 
 private struct SignInForm: View {
     @Environment(NativeAuth.self) private var auth
+    @Environment(PushInstallation.self) private var push
     // Kept in memory only, and gone once someone is signed in.
     @State private var handle = ""
 
@@ -100,6 +101,14 @@ private struct SignInForm: View {
                 .accessibilityIdentifier("auth.start")
         }
         .disabled(auth.busy)
+        // A session that ran out does not stop notifications, so the person can do it here.
+        if push.listening {
+            Section {
+                Text("notifications.stillOn").accessibilityIdentifier("notifications.stillOn")
+                Button("notifications.phoneTurnOff") { push.forget() }
+                    .accessibilityIdentifier("notifications.stop")
+            }
+        }
     }
 
     private var isEmpty: Bool { handle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }

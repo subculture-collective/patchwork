@@ -3,6 +3,8 @@ import SwiftUI
 /// A member's screen that the home screen leads to.
 enum MemberPage: Hashable {
     case posting, volunteering, organizations
+    /// What a link or notification asks for. Each visit is a new one, so that the same tap opens it afresh.
+    case arrival(Arrival, visit: Int)
 }
 
 struct AccountView: View {
@@ -25,6 +27,10 @@ struct AccountView: View {
                             .accessibilityIdentifier("offers.open")
                         NavigationLink("inbox.title") { InboxView(member: member) }
                             .accessibilityIdentifier("account.inbox")
+                        NavigationLink { NotificationsView(member: member) } label: {
+                            Text("notifications.title").badge(member.unread.value ?? 0)
+                        }
+                        .accessibilityIdentifier("notifications.open")
                         NavigationLink("groups.title") { GroupsView(member: member) }
                             .accessibilityIdentifier("groups.open")
                         NavigationLink("saved.title") { SavedView(member: member) }
@@ -79,12 +85,20 @@ struct AccountView: View {
         .id(member.map(ObjectIdentifier.init))
     }
 
+    @ViewBuilder private func arrival(_ arrival: Arrival, _ member: Member) -> some View {
+        switch arrival.what {
+        case .link(let target): TargetScreen(member: member, target: target)
+        case .notification: NotificationsView(member: member, tapped: arrival)
+        }
+    }
+
     @ViewBuilder private func destination(_ page: MemberPage, _ member: Member?) -> some View {
         if let member {
             switch page {
             case .posting: PostingView(member: member)
             case .volunteering: VolunteerProfileView(member: member)
             case .organizations: OrganizationsView(member: member)
+            case .arrival(let arrival, let visit): self.arrival(arrival, member).id(visit)
             }
         } else {
             List {

@@ -41,7 +41,7 @@ struct ModerationView: View {
             case .pause: PauseView(queue: model)
             }
         }
-        .coveredInAppSwitcher()
+        .coveredInAppSwitcher(typed: false)
         .task { if model.queue == nil { await model.load() } }
         .onChange(of: model.page) { _, page in
             // What was decided there belongs in the list.
