@@ -1,0 +1,58 @@
+{
+  "notReviewer": {
+    "status": 403,
+    "code": "REVIEWER_REQUIRED"
+  },
+  "independent": {
+    "status": 403,
+    "code": "INDEPENDENT_REVIEW_REQUIRED"
+  },
+  "missing": {
+    "status": 404,
+    "code": "REFRESH_CANDIDATE_NOT_FOUND"
+  },
+  "invalid": {
+    "status": 400,
+    "code": "INVALID_SOURCE_REFRESH_REQUEST"
+  },
+  "changed": {
+    "status": 409,
+    "code": "REFRESH_CANDIDATE_CHANGED"
+  },
+  "notApplicable": {
+    "status": 409,
+    "code": "REFRESH_CANDIDATE_NOT_APPLICABLE"
+  },
+  "listingMissing": {
+    "status": 409,
+    "code": "REFRESH_RESOURCE_MISSING"
+  },
+  "scope": {
+    "status": 409,
+    "code": "REFRESH_CONTACT_SCOPE_CHANGED"
+  },
+  "evidence": {
+    "status": 409,
+    "code": "REFRESH_EVIDENCE_MISMATCH"
+  },
+  "ownership": {
+    "status": 409,
+    "code": "REFRESH_OWNERSHIP_CONFLICT"
+  },
+  "listingChanged": {
+    "status": 409,
+    "code": "REFRESH_REVISION_CONFLICT"
+  },
+  "profileChanged": {
+    "status": 409,
+    "code": "REFRESH_PROFILE_CONFLICT"
+  },
+  "correctionWaiting": {
+    "status": 409,
+    "code": "REFRESH_CORRECTION_CONFLICT"
+  },
+  "contactChanged": {
+    "status": 409,
+    "code": "REFRESH_CONTACT_CONFLICT"
+  }
+}

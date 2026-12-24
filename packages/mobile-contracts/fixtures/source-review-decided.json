@@ -1,0 +1,14 @@
+{
+  "applied": {
+    "candidateId": "88888888-8888-4888-8888-888888888881",
+    "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+    "contact": {
+      "url": "https://resources.example.test/visit",
+      "phone": "202-555-0199"
+    },
+    "applied": true
+  },
+  "dismissed": {
+    "updated": true
+  }
+}

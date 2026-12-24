@@ -21,7 +21,7 @@ import org.example.patchwork.shell.moderation.UnlockProblem
 import org.example.patchwork.shell.moderation.code
 import org.example.patchwork.shell.moderation.unclear
 
-enum class Part { CORRECTIONS, CLAIMS, SERVICES }
+enum class Part { CORRECTIONS, CLAIMS, SERVICES, SOURCES }
 
 /**
  * After CHANGED nothing of this person was recorded. After UNSURE the app cannot find out.
@@ -30,11 +30,16 @@ enum class Part { CORRECTIONS, CLAIMS, SERVICES }
 enum class ReviewNotice { CHANGED, UNSURE, UNANSWERED, NOT_YET, REFUSED, NO_SCREEN_LOCK, NOT_UNLOCKED }
 
 /** The server found that the item is not as this person saw it. */
-private val changedCodes = setOf("CORRECTION_CHANGED", "CLAIM_STATE_CONFLICT", "DIRECTORY_ASSERTION_CHANGED")
+private val changedCodes = setOf("CORRECTION_CHANGED", "CLAIM_STATE_CONFLICT", "DIRECTORY_ASSERTION_CHANGED",
+    "REFRESH_CANDIDATE_CHANGED", "REFRESH_CANDIDATE_NOT_APPLICABLE")
+/** The change is still waiting, but the listing or the source is not as it was when they were compared. */
+private val outdatedCodes = setOf("REFRESH_RESOURCE_MISSING", "REFRESH_CONTACT_SCOPE_CHANGED", "REFRESH_EVIDENCE_MISMATCH",
+    "REFRESH_OWNERSHIP_CONFLICT", "REFRESH_REVISION_CONFLICT", "REFRESH_PROFILE_CONFLICT", "REFRESH_CORRECTION_CONFLICT",
+    "REFRESH_CONTACT_CONFLICT")
 /** Refusals the server makes only after it found the item as it was seen, so no earlier attempt was recorded. */
 private val untouchedCodes = setOf("RESOURCE_REVISION_CONFLICT", "DIRECTORY_DECISION_NOT_ALLOWED", "ORGANIZATION_MANAGER_REQUIRED",
-    "ORGANIZATION_VERIFICATION_REQUIRED", "RESOURCE_ALREADY_CLAIMED")
-private val missingCodes = setOf("CORRECTION_NOT_FOUND", "CLAIM_NOT_FOUND", "DIRECTORY_ASSERTION_NOT_FOUND")
+    "ORGANIZATION_VERIFICATION_REQUIRED", "RESOURCE_ALREADY_CLAIMED") + outdatedCodes
+private val missingCodes = setOf("CORRECTION_NOT_FOUND", "CLAIM_NOT_FOUND", "DIRECTORY_ASSERTION_NOT_FOUND", "REFRESH_CANDIDATE_NOT_FOUND")
 /** Every other 403 means that this person may not be here. */
 private val refusedDecisions = setOf("INDEPENDENT_REVIEW_REQUIRED", "ORGANIZATION_MANAGER_REQUIRED")
 
@@ -53,7 +58,7 @@ data class OpenItem(val item: Item, val gone: Boolean = false, val loading: Bool
 
     /** True when [item] is what the server said last. */
     val ready get() = !gone && !loading && failure == null && !sending && unanswered == null
-    val complete get() = choice != null && reason.trimmed().length in reasonLength &&
+    val complete get() = choice != null && (choice == SourceChoice.APPLY || reason.trimmed().length in reasonLength) &&
         (choice != CorrectionChoice.APPLY || change.complete(item as CorrectionItem))
 }
 
@@ -81,7 +86,8 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
     fun show(part: Part) { state = ReviewState(part = part); load() }
     fun showDecided(decided: Boolean) { state = ReviewState(part = state.part, decided = decided); load() }
     fun refresh() { rows { copy(place = null, recorded = false) }; load() }
-    fun turn(page: Int) { rows { copy(place = null, recorded = false) }; load(page = page) }
+    /** Another page, from its first row. */
+    fun turn(page: Int) { rows { copy(place = 0, recorded = false) }; load(page = page) }
     fun more() { load(after = state.rows.cursor ?: return) }
 
     /** Reads the list again as far as it was read before, or what follows [after]. */
@@ -98,6 +104,9 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
                         part == Part.CLAIMS -> api.claims()
                         // The last page can have been emptied by the decisions made on it.
                         part == Part.CORRECTIONS -> api.corrections(page).let { if (it.items.isEmpty() && page > 1) api.corrections(page - 1) else it }
+                        part == Part.SOURCES -> api.sources(decided, page).let {
+                            if (it.items.isEmpty() && page > 1) api.sources(decided, page - 1) else it
+                        }
                         else -> services(decided, if (after == null) emptyList() else before, after, if (after == null) before.size else before.size + 1)
                     }
                 }
@@ -132,6 +141,15 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
         rows { copy(loading = false) }
         state = state.copy(open = OpenItem(item, change = started(item)))
         look()
+    }
+
+    /** The facts about a service of the open listing. Closing them leads back to the list the listing was opened from. */
+    fun inspect(service: ServiceItem) {
+        if (state.open?.sending == true) return
+        gate.cancel()
+        looking++
+        state = state.copy(open = null, service = service, facts = Rows())
+        load()
     }
 
     private fun started(item: Item) = Change(values = (item as? CorrectionItem)?.changes.orEmpty())
@@ -218,7 +236,8 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
                     change { copy(unanswered = null, notice = ReviewNotice.REFUSED, refusal = code) }
                     // What the decision was about has to be read again before the next one.
                     if (code == "RESOURCE_REVISION_CONFLICT") change { copy(change = change.copy(listing = null)) }
-                    if (code == "DIRECTORY_DECISION_NOT_ALLOWED" || code in missingCodes) look()
+                    if (code in outdatedCodes) change { copy(choice = null) }
+                    if (code == "DIRECTORY_DECISION_NOT_ALLOWED" || code in missingCodes || code in outdatedCodes) look()
                 }
             }
         }
@@ -241,6 +260,7 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
         val own = ++looking
         val seen = state.open?.item ?: return
         val (service, page) = state.service to state.list.page
+        val decided = state.decided
         change { copy(loading = true, asking = false, failure = null, change = change.copy(loading = false)) }
         viewModelScope.launch {
             val answer = runCatching {
@@ -248,6 +268,7 @@ class ListingReviewViewModel(private val did: String, private val api: ListingRe
                     when (seen) {
                         is CorrectionItem -> api.correction(seen.id, page)
                         is ClaimItem -> api.claims().items.find { it.id == seen.id }
+                        is SourceItem -> api.source(seen, decided, page)
                         else -> api.evidence(service!!.id).items.find { it.id == seen.id }
                     }
                 }
