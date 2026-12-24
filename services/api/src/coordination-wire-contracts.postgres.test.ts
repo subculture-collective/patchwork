@@ -310,18 +310,23 @@ describe('native offer and pickup HTTP contracts', () => {
         await pool.query("UPDATE coordination_windows SET proposal_expires_at = NOW() - INTERVAL '1 day' WHERE connection_id = $1", [second]);
         await no('expired', answer('owner', 'accept', 1, second));
 
-        // One connection that may not be shown refuses the whole list.
+        // A connection that may not be shown is missing from the list, and the member's other one stays.
+        const shown = async () => (await call('owner', '/coordination/windows')).body.windows
+            .map((row: { connectionId: string }) => row.connectionId);
+        expect((await shown()).sort()).toEqual([first, second].sort());
         await pool.query(`INSERT INTO user_blocks (command_id, blocker_did, subject_did, retention_until, created_at)
             VALUES ('fictional', $1, $2, NOW() + INTERVAL '30 days', NOW())`, [did('owner'), did('second')]);
-        await no('blocked', call('owner', '/coordination/windows'));
+        expect(await shown()).toEqual([first]);
         await no('blocked', answer('owner', 'decline', 1, second));
         await pool.query('DELETE FROM user_blocks');
         await pool.query(`INSERT INTO account_deactivations (did_hash, command_id, result, requested_at, retention_until)
             VALUES ($1, 'fictional', '{}', NOW(), NOW() + INTERVAL '30 days')`, [hash(did('second'))]);
-        await no('otherDeactivated', call('owner', '/coordination/windows'));
+        expect(await shown()).toEqual([first]);
+        await no('otherDeactivated', answer('owner', 'decline', 1, second));
         await pool.query('DELETE FROM account_deactivations');
         await pool.query(`INSERT INTO moderation_queue_items (subject_uri, queue_id, subject_type, latest_reason, visibility)
             VALUES ($1, $1, 'aid-post', 'fictional', 'suspended')`, [request]);
+        expect(await shown()).toEqual([]);
         await no('underReview', answer('owner', 'cancel', 2));
         await pool.query('DELETE FROM moderation_queue_items');
 

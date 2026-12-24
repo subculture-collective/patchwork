@@ -215,7 +215,7 @@ class SchedulingJourneyTest {
         node("scheduling.loading").assertExists()
         node("scheduling.none").assertDoesNotExist()
         node("scheduling.propose").assertDoesNotExist()
-        now(SchedulingState(madrid, loadFailure = R.string.scheduling_list_refused))
+        now(SchedulingState(madrid, loadFailure = R.string.member_failed))
         node("scheduling.error").assertExists()
         click("scheduling.retry")
         compose.runOnIdle { assertEquals(listOf("reload"), done) }

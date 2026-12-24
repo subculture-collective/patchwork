@@ -53,5 +53,4 @@
     <string name="scheduling_refused_interval">No se guardó nada. Un intervalo debe empezar en el futuro y durar siete días como máximo.</string>
     <string name="scheduling_refused_offset">No se guardó nada. Este teléfono y Patchwork no coinciden en las reglas de zona horaria para esas horas. Actualiza el teléfono o ponle otra zona horaria, y luego borra las horas y elígelas de nuevo.</string>
     <string name="scheduling_refused_zone">No se guardó nada. Patchwork no conoce esa zona horaria. Pon otra zona horaria en el teléfono, y luego borra las horas y elígelas de nuevo.</string>
-    <string name="scheduling_list_refused">Ahora no se pueden mostrar las agendas. Patchwork las rechaza todas mientras alguna de tus conexiones esté bloqueada, en revisión o con una cuenta cerrada.</string>
 </resources>
