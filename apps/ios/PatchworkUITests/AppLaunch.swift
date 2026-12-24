@@ -26,4 +26,11 @@ extension XCUIApplication {
         }
         XCTFail("Tapping \(identifier) does not open \(next)", file: file, line: line)
     }
+
+    /// Like `reach`, for a row that may be above what is on screen.
+    func reachAbove(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        let element = descendants(matching: .any)[identifier].firstMatch
+        for _ in 0..<6 where !(element.exists && element.isHittable) { swipeDown(velocity: .slow) }
+        return reach(identifier, file: file, line: line)
+    }
 }

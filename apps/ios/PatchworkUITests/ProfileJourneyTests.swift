@@ -36,7 +36,7 @@ final class ProfileJourneyTests: XCTestCase {
 
         // Another device changed the bio first.
         app.tap("profile.save", toSee: "profile.conflict")
-        let changed = find("profile.conflict.bio", in: app)
+        let changed = app.reachAbove("profile.conflict.bio")
         XCTAssertTrue(changed.label.contains("Changed on another device."), changed.label)
         let save = app.descendants(matching: .any)["profile.save"].firstMatch
         app.reach("profile.conflict.keep").tap()
@@ -64,13 +64,6 @@ final class ProfileJourneyTests: XCTestCase {
         XCTAssertEqual(server.violations, [])
     }
 
-    /// Like `reach`, for a row that may be above what is on screen.
-    private func find(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
-        let element = app.descendants(matching: .any)[identifier].firstMatch
-        for _ in 0..<6 where !(element.exists && element.isHittable) { app.swipeDown(velocity: .slow) }
-        return app.reach(identifier)
-    }
-
     private func openTab(_ index: Int, _ app: XCUIApplication) {
         let tab = app.tabBars.buttons.element(boundBy: index)
         XCTAssertTrue(tab.waitForExistence(timeout: 30))
@@ -79,21 +72,7 @@ final class ProfileJourneyTests: XCTestCase {
 
     private func signedIn(options: [String]) -> XCUIApplication {
         let app = XCUIApplication.launched(options: options)
-        openTab(1, app)
-        let handle = app.textFields["auth.handle"]
-        XCTAssertTrue(handle.waitForExistence(timeout: 30), app.debugDescription)
-        handle.tap()
-        handle.typeText("member.example.test")
-        // A tap can be lost while the keyboard is moving. The button is disabled, or gone, once sign-in starts.
-        let start = app.descendants(matching: .any)["auth.start"].firstMatch
-        var started = false
-        for _ in 0..<3 where !started {
-            app.reach("auth.start").tap()
-            let deadline = Date().addingTimeInterval(5)
-            while !started && Date() < deadline { started = (try? start.snapshot())?.isEnabled != true }
-        }
-        XCTAssertTrue(app.descendants(matching: .any)["profile.open"].firstMatch.waitForExistence(timeout: 60),
-                      app.debugDescription)
+        app.signInAfresh(toSee: "profile.open")
         return app
     }
 }
@@ -144,12 +123,8 @@ private final class ProfileFixtures {
         }
     }
 
-    /// Read from the checkout: the simulator shares this machine's files. The server signs in another account.
+    /// The server signs in another account than the one in the fixtures.
     private static func fixture(_ name: String) -> [String: Any] {
-        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .appendingPathComponent("../../../packages/mobile-contracts/fixtures/\(name).json").standardizedFileURL
-        let text = ((try? String(contentsOf: file, encoding: .utf8)) ?? "")
-            .replacingOccurrences(of: "did:example:mobile-fixture", with: "did:plc:fixture")
-        return (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any] ?? [:]
+        FixtureServer.fixture(name, replacing: ["did:example:mobile-fixture": "did:plc:fixture"])
     }
 }

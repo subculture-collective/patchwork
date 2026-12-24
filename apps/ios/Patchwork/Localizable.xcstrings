@@ -4220,6 +4220,996 @@
         }
       }
     },
+    "organizations.about" : {
+      "comment" : "Label of the field for a new organization's description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization description"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descripción de la organización"
+          }
+        }
+      }
+    },
+    "organizations.aboutLimit %lld" : {
+      "comment" : "Help text under the description field. The argument is the longest length.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %1$lld characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta %1$lld caracteres."
+          }
+        }
+      }
+    },
+    "organizations.accept" : {
+      "comment" : "Button that accepts an invitation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept invitation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptar invitación"
+          }
+        }
+      }
+    },
+    "organizations.accepted" : {
+      "comment" : "An invitation was accepted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization invitation accepted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitación a la organización aceptada."
+          }
+        }
+      }
+    },
+    "organizations.cancel" : {
+      "comment" : "Button that keeps the member.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        }
+      }
+    },
+    "organizations.checking" : {
+      "comment" : "Shown while the typed handle is looked up.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking up account…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando la cuenta…"
+          }
+        }
+      }
+    },
+    "organizations.copied" : {
+      "comment" : "Replaces the copy button text after copying.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token copied"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token copiado"
+          }
+        }
+      }
+    },
+    "organizations.copy" : {
+      "comment" : "Button that copies the new invitation token.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy token"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar el token"
+          }
+        }
+      }
+    },
+    "organizations.create" : {
+      "comment" : "Heading of the form that creates an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create an organization"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear una organización"
+          }
+        }
+      }
+    },
+    "organizations.createAction" : {
+      "comment" : "Button that creates the organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create organization"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear organización"
+          }
+        }
+      }
+    },
+    "organizations.createInvitation" : {
+      "comment" : "Button that creates an invitation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create invitation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear invitación"
+          }
+        }
+      }
+    },
+    "organizations.created" : {
+      "comment" : "An organization was created.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization created."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organización creada."
+          }
+        }
+      }
+    },
+    "organizations.found %@" : {
+      "comment" : "The account that was found. The argument is its handle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found %1$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta encontrada: %1$@."
+          }
+        }
+      }
+    },
+    "organizations.invalid" : {
+      "comment" : "The server refused a name or description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server did not accept that name or description."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor no aceptó ese nombre o esa descripción."
+          }
+        }
+      }
+    },
+    "organizations.invitationCreated" : {
+      "comment" : "An invitation was created.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitation created. Share the one-time token privately with the person you invited."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitación creada. Comparte el token de un solo uso en privado con la persona que invitaste."
+          }
+        }
+      }
+    },
+    "organizations.invitationExpired" : {
+      "comment" : "The invitation is too old.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invitation has expired. Ask for a new one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta invitación ha caducado. Pide una nueva."
+          }
+        }
+      }
+    },
+    "organizations.invitationInvalid" : {
+      "comment" : "The pasted token is not complete.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is not a complete invitation token. Copy all of it and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no es un token de invitación completo. Cópialo entero e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "organizations.invitationRefused" : {
+      "comment" : "The server refused an invitation token.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invitation cannot be accepted by this account. The token may be wrong, already used or meant for someone else."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cuenta no puede aceptar esta invitación. Puede que el token sea incorrecto, que ya se haya usado o que sea para otra persona."
+          }
+        }
+      }
+    },
+    "organizations.invite" : {
+      "comment" : "Heading of the invitation form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite a member"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitar a un miembro"
+          }
+        }
+      }
+    },
+    "organizations.inviteRole" : {
+      "comment" : "Label of the menu for the role of an invitation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization role"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rol en la organización"
+          }
+        }
+      }
+    },
+    "organizations.invitee" : {
+      "comment" : "Label of the field for the handle of the person to invite.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person to invite"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Persona a invitar"
+          }
+        }
+      }
+    },
+    "organizations.inviteeHint" : {
+      "comment" : "Help text for the handle of the person to invite.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their Bluesky handle, like alice.bsky.social."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su identificador de Bluesky, como alicia.bsky.social."
+          }
+        }
+      }
+    },
+    "organizations.join" : {
+      "comment" : "Heading of the form that accepts an invitation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Join with an invitation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unirse con una invitación"
+          }
+        }
+      }
+    },
+    "organizations.loading" : {
+      "comment" : "Spoken for the spinner while organizations load or a change is sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading organizations…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando organizaciones…"
+          }
+        }
+      }
+    },
+    "organizations.lookupUnavailable" : {
+      "comment" : "The handle lookup failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account lookup isn't available right now. Try again shortly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La búsqueda de cuentas no está disponible ahora. Inténtalo de nuevo en un momento."
+          }
+        }
+      }
+    },
+    "organizations.memberExists" : {
+      "comment" : "The invited account already belongs to the organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That account is already a member."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa cuenta ya es miembro."
+          }
+        }
+      }
+    },
+    "organizations.memberLine %@ %@" : {
+      "comment" : "One member: the handle or short account ID, then the role name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "organizations.memberRemoved" : {
+      "comment" : "A member was removed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization member removed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miembro de la organización eliminado."
+          }
+        }
+      }
+    },
+    "organizations.members" : {
+      "comment" : "Heading of the member list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miembros"
+          }
+        }
+      }
+    },
+    "organizations.membershipGone" : {
+      "comment" : "The member no longer belongs to the organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That membership is no longer active."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa membresía ya no está activa."
+          }
+        }
+      }
+    },
+    "organizations.mine" : {
+      "comment" : "Heading of the list of organizations the person belongs to.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My organizations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis organizaciones"
+          }
+        }
+      }
+    },
+    "organizations.name" : {
+      "comment" : "Label of the field for a new organization's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la organización"
+          }
+        }
+      }
+    },
+    "organizations.nameLimit %lld" : {
+      "comment" : "Help text under the name field. The argument is the longest length.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required, up to %1$lld characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obligatorio, hasta %1$lld caracteres."
+          }
+        }
+      }
+    },
+    "organizations.none" : {
+      "comment" : "Shown when the person belongs to no organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You do not belong to an organization yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no perteneces a ninguna organización."
+          }
+        }
+      }
+    },
+    "organizations.notFound" : {
+      "comment" : "No account has the typed handle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account found for that handle. Check the spelling."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró ninguna cuenta con ese identificador. Revisa la ortografía."
+          }
+        }
+      }
+    },
+    "organizations.oneTimeToken" : {
+      "comment" : "Heading of the new invitation token.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One-time invitation token"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token de invitación de un solo uso"
+          }
+        }
+      }
+    },
+    "organizations.ownerFixed" : {
+      "comment" : "Someone tried to change the owner's role.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The owner's role cannot be changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El rol del propietario no se puede cambiar."
+          }
+        }
+      }
+    },
+    "organizations.refresh" : {
+      "comment" : "Button that reads the organizations from the server again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh organizations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar organizaciones"
+          }
+        }
+      }
+    },
+    "organizations.remove %@" : {
+      "comment" : "Button that removes a member. The argument names the member.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar %1$@"
+          }
+        }
+      }
+    },
+    "organizations.removeForbidden" : {
+      "comment" : "The person's role does not allow removing that member.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your role cannot remove that member."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu rol no permite eliminar a ese miembro."
+          }
+        }
+      }
+    },
+    "organizations.removeTitle %@ %@" : {
+      "comment" : "Question before removing a member. The arguments name the member and the organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %1$@ from %2$@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar %1$@ de %2$@?"
+          }
+        }
+      }
+    },
+    "organizations.removeWarning" : {
+      "comment" : "Says what removing a member does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They lose access to this organization until someone invites them again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La persona perderá el acceso a esta organización hasta que alguien la invite de nuevo."
+          }
+        }
+      }
+    },
+    "organizations.role %@" : {
+      "comment" : "The person's role in an organization. The argument is the role name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your role: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu rol: %1$@"
+          }
+        }
+      }
+    },
+    "organizations.roleAdmin" : {
+      "comment" : "Role name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admin"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrador"
+          }
+        }
+      }
+    },
+    "organizations.roleFor %@" : {
+      "comment" : "Label of the menu that changes a member's role. The argument names the member.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Role for %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rol de %1$@"
+          }
+        }
+      }
+    },
+    "organizations.roleForbidden" : {
+      "comment" : "The person's role does not allow a change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your role does not allow that change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu rol no permite ese cambio."
+          }
+        }
+      }
+    },
+    "organizations.roleMember" : {
+      "comment" : "Role name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Member"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miembro"
+          }
+        }
+      }
+    },
+    "organizations.roleOwner" : {
+      "comment" : "Role name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propietario"
+          }
+        }
+      }
+    },
+    "organizations.roleSteward" : {
+      "comment" : "Role name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steward"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestor"
+          }
+        }
+      }
+    },
+    "organizations.roleUnknown" : {
+      "comment" : "Shown for a role the app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Role not recognized"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rol no reconocido"
+          }
+        }
+      }
+    },
+    "organizations.roleUpdated" : {
+      "comment" : "A member's role was changed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization member role updated."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rol del miembro de la organización actualizado."
+          }
+        }
+      }
+    },
+    "organizations.source" : {
+      "comment" : "Link to the public record an organization was taken from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source: authoritative public record"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuente: registro público autorizado"
+          }
+        }
+      }
+    },
+    "organizations.title" : {
+      "comment" : "Title of the Organizations screen and its link on the Account tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organizations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organizaciones"
+          }
+        }
+      }
+    },
+    "organizations.token" : {
+      "comment" : "Label of the field for an invitation token.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitation token"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token de invitación"
+          }
+        }
+      }
+    },
+    "organizations.unavailable" : {
+      "comment" : "The organization on screen is gone for this person.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This organization is not available to you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta organización no está disponible para ti."
+          }
+        }
+      }
+    },
     "posting.askCommunity" : {
       "comment" : "Button on a directory listing that starts a request about it.",
       "extractionState" : "manual",
