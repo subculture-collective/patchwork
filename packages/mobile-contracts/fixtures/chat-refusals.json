@@ -1,0 +1,46 @@
+{
+  "blocked": {
+    "status": 409,
+    "code": "CHAT_PARTICIPANTS_BLOCKED"
+  },
+  "connectionEnded": {
+    "status": 409,
+    "code": "CHAT_CONNECTION_INACTIVE"
+  },
+  "closed": {
+    "status": 409,
+    "code": "CHAT_CONVERSATION_CLOSED"
+  },
+  "missing": {
+    "status": 404,
+    "code": "CHAT_CONVERSATION_NOT_FOUND"
+  },
+  "deactivated": {
+    "status": 409,
+    "code": "CHAT_PARTICIPANT_DEACTIVATED"
+  },
+  "underReview": {
+    "status": 409,
+    "code": "CHAT_PARTICIPANT_MODERATED"
+  },
+  "tooMany": {
+    "status": 429,
+    "code": "CHAT_RATE_LIMITED"
+  },
+  "invalidMessage": {
+    "status": 400,
+    "code": "INVALID_CHAT_MESSAGE"
+  },
+  "notRemovable": {
+    "status": 404,
+    "code": "CHAT_MESSAGE_NOT_REDACTABLE"
+  },
+  "notReportable": {
+    "status": 404,
+    "code": "CHAT_MESSAGE_NOT_REPORTABLE"
+  },
+  "changedText": {
+    "status": 409,
+    "code": "IDEMPOTENCY_KEY_REUSED"
+  }
+}

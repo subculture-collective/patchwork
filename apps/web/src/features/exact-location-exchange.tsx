@@ -59,6 +59,8 @@ export const ExactLocationExchange = ({
     const configuringRef = useRef(false);
     const pendingCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
     const mountedRef = useRef(true);
+    // Counts attempts. Anything that began in an earlier attempt is ignored when it finishes.
+    const attemptRef = useRef(0);
 
     const clearTimers = useCallback(() => {
         if (pollingRef.current !== null) {
@@ -72,6 +74,7 @@ export const ExactLocationExchange = ({
     }, []);
 
     const clearBrowserState = useCallback(() => {
+        attemptRef.current += 1;
         clearTimers();
         authenticatedRef.current = false;
         configuringRef.current = false;
@@ -88,7 +91,8 @@ export const ExactLocationExchange = ({
     }, [clearTimers]);
 
     const fail = useCallback(
-        (message: string) => {
+        (message: string, attempt = attemptRef.current) => {
+            if (attempt !== attemptRef.current) return;
             clearBrowserState();
             if (!mountedRef.current) return;
             setPhase('failed');
@@ -135,11 +139,12 @@ export const ExactLocationExchange = ({
 
     const wireChannel = useCallback(
         (channel: RTCDataChannel) => {
+            const attempt = attemptRef.current;
             channelRef.current = channel;
             channel.onopen = () => {
                 const proof = sessionRef.current?.participantProof;
                 if (!proof) {
-                    fail(t('exactLocation.peerAuthStart'));
+                    fail(t('exactLocation.peerAuthStart'), attempt);
                     return;
                 }
                 channel.send(JSON.stringify({ kind: 'auth', proof }));
@@ -181,10 +186,11 @@ export const ExactLocationExchange = ({
                         capturedAt: message.capturedAt,
                     });
                 } catch {
-                    fail(t('exactLocation.invalidData'));
+                    fail(t('exactLocation.invalidData'), attempt);
                 }
             };
-            channel.onerror = () => fail(t('exactLocation.channelFailed'));
+            channel.onerror = () =>
+                fail(t('exactLocation.channelFailed'), attempt);
             channel.onclose = () => {
                 if (authenticatedRef.current) {
                     clearBrowserState();
@@ -258,6 +264,7 @@ export const ExactLocationExchange = ({
             ) {
                 return;
             }
+            const attempt = attemptRef.current;
             configuringRef.current = true;
             sessionRef.current = session;
             if (expiryRef.current === null) {
@@ -289,7 +296,7 @@ export const ExactLocationExchange = ({
                           payload: {},
                       });
                 void operation.catch(() =>
-                    fail(t('exactLocation.signalingFailed')),
+                    fail(t('exactLocation.signalingFailed'), attempt),
                 );
             };
             peer.onconnectionstatechange = () => {
@@ -297,7 +304,7 @@ export const ExactLocationExchange = ({
                     peer.connectionState === 'failed' ||
                     peer.connectionState === 'disconnected'
                 ) {
-                    fail(t('exactLocation.interrupted'));
+                    fail(t('exactLocation.interrupted'), attempt);
                 }
             };
             if (session.role === 'offerer') {
@@ -321,10 +328,12 @@ export const ExactLocationExchange = ({
     );
 
     const poll = useCallback(async () => {
+        const attempt = attemptRef.current;
         const result = await fetchExactLocationSessionViaApi(
             connectionId,
             lastSequenceRef.current,
         );
+        if (attempt !== attemptRef.current) return;
         if (!result.ok) {
             fail(t('exactLocation.sharingStopped'));
             return;
@@ -346,28 +355,30 @@ export const ExactLocationExchange = ({
             }
             for (const signal of session.signals) {
                 await processSignal(signal);
+                if (attempt !== attemptRef.current) return;
                 lastSequenceRef.current = Math.max(
                     lastSequenceRef.current,
                     signal.sequence,
                 );
             }
         }
-        if (mountedRef.current) {
-            pollingRef.current = window.setTimeout(
-                () =>
-                    void poll().catch(() =>
-                        fail(t('exactLocation.establishFailed')),
-                    ),
-                500,
-            );
-        }
+        if (attempt !== attemptRef.current) return;
+        pollingRef.current = window.setTimeout(
+            () =>
+                void poll().catch(() =>
+                    fail(t('exactLocation.establishFailed'), attempt),
+                ),
+            500,
+        );
     }, [configurePeer, connectionId, fail, processSignal, t]);
 
     const start = async () => {
         clearBrowserState();
+        const attempt = attemptRef.current;
         setPhase('consenting');
         setNotice(t('exactLocation.recording'));
         const result = await consentToExactLocationViaApi(connectionId);
+        if (attempt !== attemptRef.current) return;
         if (!result.ok) {
             fail(t('exactLocation.startFailed'));
             return;
@@ -380,10 +391,13 @@ export const ExactLocationExchange = ({
         );
         if (result.data.session) {
             await configurePeer(result.data.session).catch(() =>
-                fail(t('exactLocation.establishFailed')),
+                fail(t('exactLocation.establishFailed'), attempt),
             );
+            if (attempt !== attemptRef.current) return;
         }
-        void poll().catch(() => fail(t('exactLocation.establishFailed')));
+        void poll().catch(() =>
+            fail(t('exactLocation.establishFailed'), attempt),
+        );
     };
 
     const stop = useCallback(async () => {

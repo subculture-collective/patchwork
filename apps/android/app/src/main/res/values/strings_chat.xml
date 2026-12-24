@@ -1,0 +1,55 @@
+<resources>
+    <string name="chat_open">Open messages</string>
+    <string name="chat_open_room">Open messages in %1$s</string>
+    <!-- The group someone asked to join or, for its moderators, the applicant. -->
+    <string name="chat_open_application">Open private conversation with %1$s</string>
+    <string name="chat_messages">Messages</string>
+    <string name="chat_with">Messages with %1$s</string>
+    <string name="chat_trust">Messages are kept for up to 365 days. Notifications and previews leave out message text. Do not share passwords, financial details, or exact personal locations.</string>
+    <string name="chat_room">Group room</string>
+    <string name="chat_room_readers">Everyone in this group can read these messages, including people who join later.</string>
+    <string name="chat_application">Private group introduction</string>
+    <string name="chat_application_trust">Messages are kept for up to 90 days. Notifications and previews leave out message text. Do not share passwords, financial details, or exact personal locations.</string>
+    <string name="chat_readable">Patchwork’s server can read these messages. They are not end-to-end encrypted.</string>
+    <string name="chat_loading">Loading messages…</string>
+    <string name="chat_unavailable">This conversation is not available to you. It may have ended, or your access may have changed.</string>
+    <string name="chat_stale">Patchwork could not check for new messages. What you see may be out of date.</string>
+    <string name="chat_older">Load older messages</string>
+    <string name="chat_older_failed">Older messages could not be loaded. Try again.</string>
+    <string name="chat_none">No messages yet.</string>
+    <plurals name="chat_arrived">
+        <item quantity="one">%1$d new message since you opened this conversation.</item>
+        <item quantity="other">%1$d new messages since you opened this conversation.</item>
+    </plurals>
+    <string name="chat_you">You</string>
+    <string name="chat_someone">Someone</string>
+    <string name="chat_read">Read</string>
+    <!-- In a conversation of several people. -->
+    <string name="chat_read_all">Read by everyone</string>
+    <string name="chat_delivered">Delivered</string>
+    <string name="chat_message_removed">This message was removed.</string>
+    <string name="chat_remove">Remove</string>
+    <string name="chat_remove_for">Remove your message from %1$s</string>
+    <string name="chat_remove_question">Remove this message?</string>
+    <string name="chat_remove_explained">Its text will be permanently removed for everyone in this conversation. You can do this for 24 hours after sending.</string>
+    <string name="chat_removed">Message removed.</string>
+    <string name="chat_report">Report</string>
+    <string name="chat_report_for">Report the message from %1$s, %2$s</string>
+    <string name="chat_report_question">Report this message to moderators?</string>
+    <string name="chat_report_explained">The report holds a digital fingerprint of the message and details such as who wrote it. It does not hold the message text.</string>
+    <string name="chat_reported">Message reported for review.</string>
+    <string name="chat_message">Message</string>
+    <string name="chat_characters">%1$d of 2,000 characters</string>
+    <string name="chat_send">Send message</string>
+    <string name="chat_retry">Retry message</string>
+    <string name="chat_sending">Sending message…</string>
+    <string name="chat_sent">Message sent.</string>
+    <string name="chat_unconfirmed">Patchwork did not confirm this message, so it may or may not have been sent. Retrying will not send it twice.</string>
+    <string name="chat_sent_earlier">The message had already been sent the way you first wrote it. The text here was not sent.</string>
+    <string name="chat_change_unconfirmed">Patchwork did not confirm that, so it may or may not have gone through. Try again.</string>
+    <string name="chat_refused_limit">Not sent. You sent many messages in a short time. Wait a minute and try again.</string>
+    <string name="chat_refused_busy">Not done. Patchwork got too many requests. Wait a minute and try again.</string>
+    <string name="chat_refused_invalid">Not sent. A message needs between 1 and 2,000 characters.</string>
+    <string name="chat_refused_remove">This message can no longer be removed. That is only possible for 24 hours after sending.</string>
+    <string name="chat_refused_report">This message can no longer be reported.</string>
+</resources>

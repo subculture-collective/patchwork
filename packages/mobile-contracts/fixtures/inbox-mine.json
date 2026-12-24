@@ -1,0 +1,42 @@
+{
+  "pickups": [
+    {
+      "requestUri": "at://did:plc:fictionalowner/app.patchwork.aid.post/groceries",
+      "helperCapacity": 1,
+      "configured": false,
+      "status": "assigned",
+      "occupied": 1,
+      "active": 1
+    }
+  ],
+  "offers": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "requestUri": "at://did:plc:fictionalowner/app.patchwork.aid.post/groceries",
+      "postType": "request",
+      "direction": "received",
+      "note": "I can bring groceries on Tuesday.",
+      "status": "accepted",
+      "offeredAt": "2026-12-01T12:00:00.000Z",
+      "expiresAt": "2026-12-08T12:00:00.000Z",
+      "decidedAt": "2026-12-01T12:00:00.000Z",
+      "requesterDid": "did:plc:fictionalowner",
+      "helperDid": "did:plc:fictionalhelper"
+    }
+  ],
+  "connections": [
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "offerId": "00000000-0000-4000-8000-000000000001",
+      "requestUri": "at://did:plc:fictionalowner/app.patchwork.aid.post/groceries",
+      "postType": "request",
+      "status": "active",
+      "requesterDid": "did:plc:fictionalowner",
+      "helperDid": "did:plc:fictionalhelper",
+      "counterpartDid": "did:plc:fictionalhelper",
+      "acceptedAt": "2026-12-01T12:00:00.000Z",
+      "completedAt": null,
+      "updatedAt": "2026-12-01T12:00:00.000Z"
+    }
+  ]
+}

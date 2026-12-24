@@ -167,7 +167,7 @@ describe('CoordinationSchedulingService PostgreSQL boundary', () => {
         await expect(service.decide(helper, { connectionId, action: 'accept', expectedVersion: 99 }))
             .rejects.toMatchObject({ code: 'STALE_SCHEDULE' });
         await pool.query(`INSERT INTO user_blocks (command_id,blocker_did,subject_did,created_at) VALUES ('schedule-block',$1,$2,NOW())`, [helper, requester]);
-        await expect(service.list(requester)).rejects.toMatchObject({ code: 'PARTICIPANTS_BLOCKED' });
+        await expect(service.list(requester)).resolves.toEqual({ windows: [] });
         await pool.query(`DELETE FROM user_blocks`);
         await pool.query(`INSERT INTO account_deactivations (did_hash,command_id,result,requested_at,retention_until) VALUES ($1,'schedule-deactivate','{}',NOW(),NOW()+INTERVAL '30 days')`, [hash(helper)]);
         await expect(service.decide(helper, { connectionId, action: 'accept', expectedVersion: 1 }))

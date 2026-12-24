@@ -21,6 +21,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.chat.ChatScreen
+import org.example.patchwork.shell.chat.ChatTarget
+import org.example.patchwork.shell.chat.chatModel
 import org.example.patchwork.shell.member.Member
 import org.example.patchwork.shell.member.memberFailureText
 import org.example.patchwork.shell.ui.displayTime
@@ -28,15 +31,21 @@ import org.example.patchwork.shell.ui.displayTime
 @Composable
 fun GroupsScreen(member: Member) {
     val model = viewModel { GroupsViewModel(GroupsApi(member.api, member.did)) }
+    val chat = chatModel(member)
     val activity = LocalContext.current as? Activity
-    LaunchedEffect(Unit) { model.reload() }
     DisposableEffect(model) { onDispose { if (activity?.isChangingConfigurations != true) model.forgetTokens() } }
+    if (chat.state.target != null) {
+        ChatScreen(chat)
+        return
+    }
+    // Also after a conversation, because it may have ended.
+    LaunchedEffect(Unit) { model.reload() }
     BackHandler(enabled = model.state.openId != null) { model.open(null) }
-    GroupsPanel(model.state, member.did, model)
+    GroupsPanel(model.state, member.did, model, chat::open)
 }
 
 @Composable
-fun GroupsPanel(state: GroupsState, did: String, actions: GroupsActions) {
+fun GroupsPanel(state: GroupsState, did: String, actions: GroupsActions, chat: (ChatTarget) -> Unit = {}) {
     if (state.busy) Text(stringResource(R.string.groups_loading),
         Modifier.testTag("groups.loading").semantics { liveRegion = LiveRegionMode.Polite })
     val open = state.data?.groups?.find { it.id == state.openId }
@@ -46,7 +55,7 @@ fun GroupsPanel(state: GroupsState, did: String, actions: GroupsActions) {
         }
         Notice(state, GroupsArea.LOAD)
         Notice(state, GroupsArea.GROUPS)
-        GroupDetail(open, did, state, actions)
+        GroupDetail(open, did, state, actions, chat)
         return
     }
     Notice(state, GroupsArea.LOAD)
@@ -74,20 +83,20 @@ fun GroupsPanel(state: GroupsState, did: String, actions: GroupsActions) {
     }
     NewGroup(state, actions)
     Invitations(state, actions)
-    Applications(state, actions)
+    Applications(state, actions, chat)
     SharedLink(state, actions)
 }
 
 @Composable
-private fun GroupDetail(group: Group, did: String, state: GroupsState, actions: GroupsActions) {
+private fun GroupDetail(group: Group, did: String, state: GroupsState, actions: GroupsActions, chat: (ChatTarget) -> Unit) {
     val busy = state.busy
     var confirming by remember(group.id) { mutableStateOf(false) }
     Text(group.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
     if (group.description.isNotBlank()) Text(group.description)
     Text(group.purpose)
     Text(roleAndStatus(group), Modifier.testTag("groups.role"))
-    Rooms(group, state, actions)
-    GroupAdmin(group, did, state, actions)
+    Rooms(group, state, actions, chat)
+    GroupAdmin(group, did, state, actions, chat)
     if (group.role == "owner") Text(stringResource(R.string.groups_owner_cannot_leave), Modifier.testTag("groups.owner"))
     if (group.canLeave) OutlinedButton(onClick = { confirming = true }, enabled = !busy,
         modifier = Modifier.testTag("groups.leave")) { Text(stringResource(R.string.groups_leave)) }
@@ -135,7 +144,7 @@ private fun Invitations(state: GroupsState, actions: GroupsActions) {
 }
 
 @Composable
-private fun Applications(state: GroupsState, actions: GroupsActions) {
+private fun Applications(state: GroupsState, actions: GroupsActions, chat: (ChatTarget) -> Unit) {
     Heading(R.string.groups_applications)
     Notice(state, GroupsArea.APPLICATIONS)
     val data = state.data ?: return
@@ -148,6 +157,7 @@ private fun Applications(state: GroupsState, actions: GroupsActions) {
                 Text(stringResource(applicationText(application.status)))
                 if (application.status == "pending") {
                     Text(stringResource(R.string.groups_expires, displayTime(application.expiresAt)))
+                    OpenRequestChat(application.id, application.conversationId, application.groupName, state.busy, chat)
                     OutlinedButton(onClick = { actions.withdraw(application) }, enabled = !state.busy,
                         modifier = Modifier.testTag("groups.withdraw.${application.id}")) {
                         Text(stringResource(R.string.groups_withdraw))
@@ -156,6 +166,13 @@ private fun Applications(state: GroupsState, actions: GroupsActions) {
             }
         }
     }
+}
+
+/** The conversation about a request to join, with the group or with the applicant, while the server names one. */
+@Composable
+internal fun OpenRequestChat(request: String, conversation: String?, name: String, busy: Boolean, chat: (ChatTarget) -> Unit) {
+    if (conversation != null) OutlinedButton(onClick = { chat(ChatTarget.Conversation(conversation)) }, enabled = !busy,
+        modifier = Modifier.testTag("groups.requestChat.$request")) { Text(stringResource(R.string.chat_open_application, name)) }
 }
 
 @Composable

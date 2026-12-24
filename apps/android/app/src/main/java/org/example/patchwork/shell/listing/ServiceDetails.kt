@@ -39,7 +39,7 @@ internal data class ServicePart(val text: String, val confirmed: String?, val so
 internal data class ServiceSection(val service: Service, val today: List<Pair<String, String>>,
     val parts: List<ServicePart>)
 
-private val dayLabels = listOf(R.string.services_day_0, R.string.services_day_1, R.string.services_day_2,
+internal val dayLabels = listOf(R.string.services_day_0, R.string.services_day_1, R.string.services_day_2,
     R.string.services_day_3, R.string.services_day_4, R.string.services_day_5, R.string.services_day_6)
 
 private val factLabels = mapOf(
@@ -48,12 +48,12 @@ private val factLabels = mapOf(
     FactKey.LANGUAGES to R.string.services_field_languages, FactKey.ACCESSIBILITY to R.string.services_field_accessibility,
     FactKey.DOCUMENTS to R.string.services_field_documents, FactKey.APPOINTMENT to R.string.services_field_appointment)
 
-private val valueLabels = mapOf(
+internal val valueLabels = mapOf(
     "in-person" to R.string.services_value_in_person, "remote" to R.string.services_value_remote,
     "hybrid" to R.string.services_value_hybrid, "required" to R.string.services_value_required,
     "recommended" to R.string.services_value_recommended, "walk-in" to R.string.services_value_walk_in)
 
-private val questionLabels = mapOf(
+internal val questionLabels = mapOf(
     Question.AGE_YEARS to R.string.services_question_age, Question.HOUSEHOLD_SIZE to R.string.services_question_household,
     Question.ANNUAL_INCOME to R.string.services_question_income, Question.STATE to R.string.services_question_state,
     Question.VETERAN to R.string.services_question_veteran, Question.PREGNANT to R.string.services_question_pregnant)

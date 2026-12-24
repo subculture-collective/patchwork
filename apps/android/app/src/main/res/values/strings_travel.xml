@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="travel_title">Plan a trip</string>
+    <string name="travel_privacy">Your approximate location (about 1 km) is requested only after you choose to plan. It is used for this trip request and is not saved by Patchwork. Trips start from that point, so check the first walk.</string>
+    <string name="travel_zone">Dates and times are Chicago time.</string>
+    <string name="travel_mode">Travel mode</string>
+    <string name="travel_transit">Transit and walking</string>
+    <string name="travel_walk">Walking only</string>
+    <string name="travel_depart_at">Depart at</string>
+    <string name="travel_arrive_at">Arrive at</string>
+    <string name="travel_arrive_by">Plan to arrive by this time</string>
+    <string name="travel_wheelchair">Wheelchair-accessible trip</string>
+    <string name="travel_use_location">Use my location and plan</string>
+    <string name="travel_locating">Getting your location…</string>
+    <string name="travel_planning">Planning trip…</string>
+    <string name="travel_options">Travel options</string>
+    <string name="travel_option">Option %1$d</string>
+    <string name="travel_summary">%1$s–%2$s · %3$d min</string>
+    <string name="travel_minutes">%1$d min</string>
+    <string name="travel_from_to">%1$s → %2$s</string>
+    <string name="travel_mode_walk">Walk</string>
+    <string name="travel_mode_bus">Bus</string>
+    <string name="travel_mode_subway">Subway</string>
+    <string name="travel_mode_rail">Train</string>
+    <string name="travel_mode_tram">Tram</string>
+    <string name="travel_mode_ferry">Ferry</string>
+    <string name="travel_mode_other">Other transport</string>
+    <string name="travel_directions">Get directions in a map app</string>
+    <string name="travel_location_denied">You did not allow Patchwork to use your location, so no trip was planned.</string>
+    <string name="travel_location_blocked">Patchwork was not given permission to use your location. If your phone no longer asks, allow it in the phone’s settings for Patchwork.</string>
+    <string name="travel_location_off">Location is turned off on this phone. Turn it on and try again.</string>
+    <string name="travel_location_unavailable">Your phone could not provide a location. Try again.</string>
+    <string name="travel_location_airplane">Airplane mode is on and your phone could not find its location. Turn airplane mode off and try again.</string>
+    <string name="travel_outside_area">Trip planning covers only the Chicago area.</string>
+    <string name="travel_no_trips">No matching trips were found for that time.</string>
+    <string name="travel_no_answer">The route planner could not work out this trip. There may be no route. Try another time or travel mode.</string>
+    <string name="travel_offline">Could not reach Patchwork. Check your connection and try again.</string>
+    <string name="travel_rate_limited">Too many requests. Wait a minute and try again.</string>
+    <string name="travel_busy">Travel planning is busy. Try again shortly.</string>
+    <string name="travel_timeout">Travel planning took too long. Try again.</string>
+    <string name="travel_unavailable">Travel planning is temporarily unavailable.</string>
+    <string name="travel_no_destination">This place has no current public address to plan a trip to.</string>
+    <string name="travel_invalid">Check the travel details and try again.</string>
+    <string name="travel_failed">Travel planning did not work. Try again.</string>
+</resources>

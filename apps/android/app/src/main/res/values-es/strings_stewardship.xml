@@ -34,7 +34,7 @@
     <string name="stewardship_assign_action">Asignar gestión</string>
     <string name="stewardship_assigned">Gestión del recurso asignada.</string>
     <string name="stewardship_claims">Solicitudes de recursos</string>
-    <string name="stewardship_claims_track">Las solicitudes que enviaste para recursos públicos. Los datos de un recurso aprobado se editan en la web.</string>
+    <string name="stewardship_claims_track">Las solicitudes que enviaste para recursos públicos. Las organizaciones aprobadas pueden administrar los datos; las direcciones públicas requieren revisión de ubicación.</string>
     <string name="stewardship_claims_empty">Aún no hay solicitudes. Abre un recurso público y selecciona «Reclamar este recurso» para empezar.</string>
     <string name="stewardship_view_resource">Ver recurso</string>
     <string name="stewardship_pending">Pendiente de revisión</string>

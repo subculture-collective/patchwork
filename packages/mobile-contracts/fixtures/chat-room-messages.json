@@ -1,0 +1,49 @@
+{
+  "messages": [
+    {
+      "id": "message-1",
+      "sequence": 1,
+      "conversationId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "authorDid": null,
+      "body": null,
+      "status": "redacted",
+      "deliveryState": "read",
+      "createdAt": "2026-07-10T12:00:00.000Z",
+      "redactedAt": "2026-07-10T12:00:00.000Z"
+    },
+    {
+      "id": "message-2",
+      "sequence": 2,
+      "conversationId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "authorDid": "did:plc:carol",
+      "body": "The fictional key is in the box.",
+      "status": "active",
+      "deliveryState": "read",
+      "createdAt": "2026-07-10T12:00:00.000Z",
+      "redactedAt": null
+    },
+    {
+      "id": "message-3",
+      "sequence": 3,
+      "conversationId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "authorDid": "did:plc:alice",
+      "body": "I can open the pantry at nine.",
+      "status": "active",
+      "deliveryState": "read",
+      "createdAt": "2026-07-10T12:00:00.000Z",
+      "redactedAt": null
+    },
+    {
+      "id": "message-4",
+      "sequence": 4,
+      "conversationId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      "authorDid": "did:plc:bob",
+      "body": "Thank you both.",
+      "status": "active",
+      "deliveryState": "delivered",
+      "createdAt": "2026-07-10T12:00:00.000Z",
+      "redactedAt": null
+    }
+  ],
+  "nextCursor": null
+}

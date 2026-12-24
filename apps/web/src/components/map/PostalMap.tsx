@@ -11,7 +11,7 @@ import { basemapTheme } from './basemap-theme';
 import { lookupPostalArea } from '@patchwork/at-lexicons';
 import type { DiscoveryMapAggregates } from '@patchwork/shared/client';
 import { useLocale } from '../../i18n';
-import { resolveMapTileUrl } from '../../config';
+import { MAP_BOUNDARIES_PATH, resolveMapTileUrl } from '../../config';
 import { currentExactPublicAddress, type ResourceDirectoryCard } from '../../resource-directory-ux';
 
 interface Props {
@@ -36,7 +36,7 @@ const cache = new Map<string, Boundaries>();
 async function boundaries(file: string, signal: AbortSignal): Promise<Boundaries> {
     const cached = cache.get(file);
     if (cached) return cached;
-    const response = await fetch(`/geography/census2020/${file}.json`, { signal });
+    const response = await fetch(`${MAP_BOUNDARIES_PATH}/${file}.json`, { signal });
     if (!response.ok) throw new Error('Geographic boundaries could not be loaded.');
     const data = await response.json() as Boundaries;
     if (data.type !== 'FeatureCollection' || !Array.isArray(data.features)) throw new Error('Geographic boundaries are unavailable.');

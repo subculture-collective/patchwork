@@ -1,0 +1,9 @@
+{
+  "appeal": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "applicationId": "00000000-0000-4000-8000-000000000002",
+    "status": "pending",
+    "reason": "The fictional record is now complete.",
+    "submittedAt": "2026-12-01T12:00:00.000Z"
+  }
+}

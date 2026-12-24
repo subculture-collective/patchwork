@@ -17,6 +17,7 @@ import java.time.Instant
 import org.example.patchwork.shell.BuildConfig
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.listing.shareUrl
+import org.example.patchwork.shell.listingeditor.listingEditor
 import org.example.patchwork.shell.member.Member
 import org.example.patchwork.shell.member.MemberScreen
 import org.example.patchwork.shell.organizations.OrganizationsApi
@@ -35,12 +36,13 @@ fun StewardshipScreen(member: Member) {
     }
     // Roles, decisions and dates can have changed since the screen was last open.
     LaunchedEffect(Unit) { model.reload() }
-    StewardshipPanel(model.state, member.did, model)
+    val editor = listingEditor(member)
+    StewardshipPanel(model.state, member.did, model, editor::open)
 }
 
 @Composable
 fun StewardshipPanel(state: StewardshipState, did: String, actions: StewardshipActions,
-    clock: () -> Instant = Instant::now) {
+    edit: (uri: String) -> Unit = {}, clock: () -> Instant = Instant::now) {
     val idle = !state.busy
     state.notice?.let { Text(stringResource(it), Modifier.testTag("stewardship.notice")) }
     if (state.busy) Text(stringResource(R.string.stewardship_loading), Modifier.testTag("stewardship.loading"))
@@ -51,7 +53,7 @@ fun StewardshipPanel(state: StewardshipState, did: String, actions: StewardshipA
         }
     }
     Stewarded(state, did, actions, clock)
-    Claims(state.claims)
+    Claims(state.claims, edit)
 }
 
 @Composable
@@ -173,7 +175,7 @@ private fun Assign(state: StewardshipState, holdings: Holdings, did: String, act
 }
 
 @Composable
-private fun Claims(claims: List<Claim>?) {
+private fun Claims(claims: List<Claim>?, edit: (uri: String) -> Unit) {
     val links = LocalUriHandler.current
     Heading(R.string.stewardship_claims)
     Text(stringResource(R.string.stewardship_claims_track))
@@ -183,6 +185,8 @@ private fun Claims(claims: List<Claim>?) {
         ClaimSummary(claim)
         Text(stringResource(R.string.stewardship_evidence), style = MaterialTheme.typography.labelLarge)
         Text(claim.evidence)
+        if (claim.mayEdit) OutlinedButton(onClick = { edit(claim.resourceUri) },
+            modifier = Modifier.testTag("claim.edit.${claim.id}")) { Text(stringResource(R.string.listing_editor_edit)) }
         TextButton(onClick = { runCatching { links.openUri(shareUrl(BuildConfig.WEB_ORIGIN, claim.resourceUri)) } },
             modifier = Modifier.testTag("claim.view.${claim.id}")) {
             Text(stringResource(R.string.stewardship_view_resource))

@@ -139,8 +139,9 @@ class NativeAuth(
             !MessageDigest.isEqual(parameters.getValue("state").toByteArray(), binding.state.toByteArray()) ||
             !Regex("[A-Za-z0-9_-]{43}").matches(parameters.getValue("code"))) throw AuthFailure("NATIVE_HANDOFF_INVALID")
         val obtained = api.exchange(parameters.getValue("code"), binding.verifier, callback, binding.state)
+        // Sessions last an hour. This allows for a phone clock that is up to five minutes behind.
         if (obtained.apiBase != api.baseUrl || !now().isBefore(obtained.expiresAt) ||
-            obtained.expiresAt.isAfter(now().plusSeconds(3600))) throw AuthFailure("NATIVE_HANDOFF_INVALID")
+            obtained.expiresAt.isAfter(now().plusSeconds(3600 + 300))) throw AuthFailure("NATIVE_HANDOFF_INVALID")
         session = obtained
         try { store.write(obtained) } catch (error: Exception) {
             try { api.logout(obtained.token) } catch (_: Exception) { /* Bounded server expiry still applies. */ }

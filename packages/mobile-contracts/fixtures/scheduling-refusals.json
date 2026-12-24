@@ -1,0 +1,66 @@
+{
+  "notRecipient": {
+    "status": 403,
+    "code": "SCHEDULE_DECISION_FORBIDDEN"
+  },
+  "notYourTurn": {
+    "status": 403,
+    "code": "COUNTER_PROPOSAL_FORBIDDEN"
+  },
+  "notParticipant": {
+    "status": 404,
+    "code": "CONNECTION_NOT_FOUND"
+  },
+  "stale": {
+    "status": 409,
+    "code": "STALE_SCHEDULE"
+  },
+  "notConfirmed": {
+    "status": 409,
+    "code": "SCHEDULE_NOT_CONFIRMED"
+  },
+  "offsetMismatch": {
+    "status": 400,
+    "code": "TIMEZONE_OFFSET_MISMATCH"
+  },
+  "unknownZone": {
+    "status": 400,
+    "code": "INVALID_TIMEZONE"
+  },
+  "past": {
+    "status": 400,
+    "code": "INVALID_INTERVAL"
+  },
+  "notPending": {
+    "status": 409,
+    "code": "SCHEDULE_NOT_PENDING"
+  },
+  "notProposable": {
+    "status": 409,
+    "code": "SCHEDULE_NOT_PROPOSABLE"
+  },
+  "conflict": {
+    "status": 409,
+    "code": "SCHEDULE_CONFLICT"
+  },
+  "expired": {
+    "status": 409,
+    "code": "SCHEDULE_EXPIRED"
+  },
+  "blocked": {
+    "status": 409,
+    "code": "PARTICIPANTS_BLOCKED"
+  },
+  "otherDeactivated": {
+    "status": 409,
+    "code": "PARTICIPANT_DEACTIVATED"
+  },
+  "underReview": {
+    "status": 409,
+    "code": "COORDINATION_QUARANTINED"
+  },
+  "notActive": {
+    "status": 409,
+    "code": "CONNECTION_NOT_ACTIVE"
+  }
+}
