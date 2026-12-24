@@ -4,8 +4,15 @@ SwiftUI phone shell for #249, iOS deployment target 17.0. Browse, Account and
 Settings use native tabs, lists and navigation, system text sizes and light/dark
 colors. All copy is in one string catalog in English and Spanish, and Settings
 has the language choice; see [iOS localization](../../docs/localization/ios.md).
-The app cannot sign in yet (#257) and the Account tab says so. No discovery
-request or member mutation is simulated by this shell.
+The app cannot sign in yet (#257) and the Account tab says so.
+
+Browse reads the public API without a session (#260): requests, offers,
+resources, volunteers and organizations, with search, ZIP or county, category,
+status, demo or community data and pages. It never asks for the location
+permission. The ZIP and county points come from the files in
+`packages/at-lexicons/src`, which the project bundles. Answers are kept in
+Caches for at most 24 hours (20 lists of up to 256 KB, not backed up) and shown,
+marked as a saved copy, when the server cannot be reached.
 
 From a clean checkout on the Mac workstation:
 

@@ -40,8 +40,10 @@ def imported(app, package):
 
 def main():
     with tempfile.TemporaryDirectory() as directory:
-        app = Path(directory) / "ios"
+        app = Path(directory) / "apps/ios"
         shutil.copytree(native.APP, app, ignore=shutil.ignore_patterns(".build", "DerivedData"))
+        # The project also bundles the public geography from the packages.
+        shutil.copytree(ROOT / "packages/at-lexicons/src", Path(directory) / "packages/at-lexicons/src")
         xcodebuild(app, "-exportLocalizations", "-localizationPath", directory, "-exportLanguage", "es")
         package = Path(directory) / "es.xcloc"
         path = package / "Localized Contents/es.xliff"
