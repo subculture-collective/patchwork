@@ -114,6 +114,22 @@ clear answer, even if the words change in between. Nothing is queued or sent aga
 by itself. Removing works on the member's own messages. A report names the message
 and does not copy its text.
 
+## Time windows
+
+An active connection in the inbox has its time window: one for each connection, as
+on the web scheduling page. The member proposes it, answers it, proposes a
+replacement or cancels a confirmed one. The server allows nothing further once a
+window is declined, cancelled or expired, so declining and cancelling ask first.
+
+Times are picked in the phone's time zone and sent with their offsets and that
+zone's name. A draft keeps the zone it was picked in when the phone moves. A time
+the clocks jump over is refused on screen, and one that happens twice has to be
+chosen. A window is shown in the phone's zone and, when it differs, in the zone it
+was proposed in. There is no place, map or calendar entry.
+
+A change whose answer is lost repeats its idempotency key when pressed again, and
+a later read says whether it arrived. Drafts are in memory only.
+
 ## Account export and closure
 
 "Account privacy" saves a data export and deactivates or deletes the account. The
@@ -132,6 +148,29 @@ confirmed. The mark survives a restart.
 A closure made elsewhere reaches this app as a refused session without a mark, so
 the encrypted draft stays, hidden, until it expires or someone else signs in.
 
+## Private files
+
+`attachments/` adds, lists, opens and deletes the private images and PDFs of a
+member's own post. `AttachmentsApi` takes the purpose and the subject, so other
+screens can use it for theirs.
+
+- Files come from the system photo picker and document picker. The app asks for
+  no storage or media permission.
+- The type is read from the file's first bytes, never from its name. Type, size
+  and the number of files are checked before anything is sent. The server checks
+  the first two again.
+- The upload streams from the picked file. An opened file is held in memory and
+  drawn there: images by `ImageDecoder`, PDF pages by `PdfRenderer`. Nothing is
+  written to the phone, so there is nothing to clean up after a crash. No other
+  app gets the file or its address, and the window is protected from screenshots.
+- Every opening asks the server for new access. The session goes only to the
+  app's own server, whatever address the answer names.
+- After a lost answer the app looks in the server's list before it says anything.
+  A retry uses the same one-time permission, so the file is not added twice.
+- As on the web, the original file name goes to the server and image metadata is
+  not removed on the phone. The server removes image metadata; it keeps a PDF as
+  it is.
+
 ## Listing corrections
 
 "Report incorrect listing information" sits under a listing and works with or
@@ -148,6 +187,28 @@ when the app closes.
 The receipt is also what stops a repeat from making a second report. It stays
 the same until the server gives a clear answer, even if the words change in
 between; the server then says the first version had arrived.
+
+## Editing a listing
+
+"Edit listing details" appears on a listing, and on an approved claim under
+"Listings and claims", when the member's own claim lets them edit it. The server
+saves a change only for an owner or admin of the verified organization that holds
+the listing. The form has the name, hours, access requirements, website and phone.
+As on the web, it has no address: addresses change through location review.
+
+Unsaved text stays in memory, and leaving the editor asks before it is lost. If the
+listing changed after it was opened, the app shows what is published beside what was
+typed and sends nothing until the person chooses.
+
+## Saved listings and searches
+
+A listing and a search for public resources have a Save button. "Saved items" in the
+Account tab lists both, opens them, removes them and turns daily alerts on or off.
+The lists are read from the server and held in memory for the signed-in member only.
+A saved search keeps a ZIP, or a point rounded to about 1 km: a county's, or, as on
+the web, the approximate position the person searched near, which the screen says
+before they save. A search around a saved point is never cached on the phone. The
+app sends no phone notification for alerts yet (#295).
 
 ## Adding a screen for members
 

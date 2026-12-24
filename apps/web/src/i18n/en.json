@@ -898,7 +898,7 @@
         "download": "Download data export",
         "preparing": "Preparing export…",
         "deactivation": "Account deactivation",
-        "deactivationHelp": "Deactivation signs you out of Patchwork everywhere and removes your records from Patchwork's listings. It does not delete the records your account provider keeps.",
+        "deactivationHelp": "Deactivation is not a pause. It signs you out of Patchwork everywhere and removes the same data as deleting your account: your posts, volunteer profile, messages, offers, saved items and preferences. That data does not come back, even if support reopens the account. It does not delete the records your account provider keeps.",
         "deactivate": "Deactivate account",
         "confirm": "Deactivate this Patchwork account?",
         "confirmHelp": "You will be signed out immediately. To reactivate, you will need to ask support for a review.",

@@ -31,18 +31,18 @@ check that on real phones before a store release.
 | Terms, privacy, guidelines and support contact | /legal/terms /legal/privacy /legal/community-guidelines | — | #485 | done: HomePanel.kt, HomeJourneyTest.kt | Android opens the web pages in the browser and the contact in the mail app |
 | Full listing with contact, directions, share and print | /places /resources | /query/directory-resource | #463 | done: ListingPanel.kt, ListingJourneyTest.kt | Android also has "Ask the community for help" (#267); on iOS it comes with posting (#265) |
 | Service details and eligibility check | /places /resources | /query/directory-resource | #469 | done: ServiceDetails.kt, ServiceDetailsJourneyTest.kt | Android also names the next opening and each part's confirmation date |
-| Saved listings, saved searches and daily alerts | /resources | /account/saved-discovery /account/saved-discovery/alerts | #487 | #488 | |
+| Saved listings, saved searches and daily alerts | /resources | /account/saved-discovery /account/saved-discovery/alerts | #487 | done: SavedPanel.kt, SavedJourneyTest.kt | Android saves searches for places only, as the web does; a search near the phone keeps a point rounded to about 1 km |
 | Report a wrong listing and follow the report | /resources /places | /resource-corrections /resource-corrections/status /resource-corrections/respond | #471 | done: CorrectionsPanel.kt, CorrectionsJourneyTest.kt | Android also lists a member's own reports, which the web page does not |
-| Travel planner | /resources /places | /travel/plan | #493 | #494 | |
+| Travel planner | /resources /places | /travel/plan | #493 | done: TravelPanel.kt, TravelJourneyTest.kt | Android starts from the approximate position (about 1 km), takes and shows Chicago time, names each leg's start time and names known modes in the chosen language |
 | Provider confirms a listing from a link | /confirm-listing | /resource-corrections/links/open /resource-corrections/links/answer | web | web | The provider has no account and no app, and opens the link once |
 | **Requests and offers** | | | | | |
-| Write, edit and close a post | /posting /requests/mine | /at/aid-posts /at/aid-posts/close /at/aid-posts/status/reconcile /account/requests | #265 | done: MyPostsPanel.kt, PostsJourneyTest.kt | Drafts: #262 and #263. Android writes and publishes in PostingPanel.kt (PostingJourneyTest.kt). Attachments: #282 |
+| Write, edit and close a post | /posting /requests/mine | /at/aid-posts /at/aid-posts/close /at/aid-posts/status/reconcile /account/requests | #265 | done: MyPostsPanel.kt, PostsJourneyTest.kt | Drafts: #262 and #263. Android writes and publishes in PostingPanel.kt (PostingJourneyTest.kt). Private files are added after publishing (AttachmentsPanel.kt) |
 | Open a request, respond, decide offers and pickups | /requests/view /feed | /query/aid-post /aid/post/lifecycle /aid/post/transition /aid/post/assign /aid/post/accept /aid/post/decline /aid/post/handoff /coordination/offers /coordination/offer-decisions /coordination/pickups | #268 | done: OffersPanel.kt, OffersJourneyTest.kt | Android closes a post in MyPostsPanel.kt. The owner's other status buttons (/aid/post/transition) are on the web only |
 | Suggested helpers | /feed /volunteer | /coordination/matches | #268 | done: OffersPanel.kt, OffersJourneyTest.kt | No route sends a request to a suggested volunteer, so no client can ask one directly |
 | Volunteer profile | /volunteer | /at/volunteer-profile | #264 | done: VolunteerProfilePanel.kt, ProfileJourneyTest.kt | |
 | Inbox and accepted connections | /inbox | /inbox /inbox/read /coordination/mine /coordination/connections /identity/handles | #272 | done: InboxPanel.kt, InboxJourneyTest.kt | Android answers and decides offers on its offers screen |
-| Agree on a time | /scheduling | /coordination/windows /coordination/window-decisions | #296 | #298 | |
-| Outcomes and feedback | /inbox | /outcomes /outcomes/mine | #297 | #299 | |
+| Agree on a time | /scheduling | /coordination/windows /coordination/window-decisions | #296 | done: SchedulingPanel.kt, SchedulingJourneyTest.kt | On Android it is part of the accepted connection in the inbox |
+| Outcomes and feedback | /inbox | /outcomes /outcomes/mine | #297 | done: OutcomePanel.kt, OutcomesJourneyTest.kt | Android also shows the member what they recorded; the web page only says that it is recorded |
 | Exchange exact location | /inbox | /location/session /location/consent /location/signal /location/revoke | #286 | #289 | Transport: #285 and #288 |
 | **Chat and groups** | | | | | |
 | Chat with an accepted connection | /chat | /chat/conversations /chat/messages /chat/read /chat/messages/redactions /chat/reports | #276 | done: ChatPanel.kt, ChatJourneyTest.kt | |
@@ -54,16 +54,17 @@ check that on real phones before a store release.
 | Sign in and accept the policies | /login /auth/callback | /auth/native/start /auth/native/exchange /auth/session /auth/refresh /account/onboarding /account/consent | #257 | done: AuthPanel.kt, AuthJourneyTest.kt | |
 | Create an account | /signup | /auth/signup | #304 | done: SignupPanel.kt, SignupJourneyTest.kt | An invitation link is pasted into the form. Links open on the web |
 | Preferences | /settings | /account/preferences | #264 | done: PreferencesPanel.kt, ProfileJourneyTest.kt | |
-| English and Spanish | — | — | #255 | done: MainActivity.kt, LocalizationTest.kt | |
+| English and Spanish | — | — | done: SettingsView.swift, LocalizationTests.swift | done: MainActivity.kt, LocalizationTest.kt | |
 | Export, deactivate and delete an account | /settings /account/delete | /account/export /account/deactivate /account/delete | #302 | done: AccountPrivacyPanel.kt, AccountPrivacyJourneyTest.kt | |
 | Notification list, channels and email | /notifications | /notifications /notifications/read /notifications/read-all /notifications/archive /notifications/channels /notifications/email /notifications/email/confirm | #300 | #301 | |
 | Push notifications | /notifications | /notifications/push /notifications/installations | #300 | #301 | Browsers use the first path. The apps register phones on the second (#291). Sending: #294 and #295 |
 | Report, block and restricted states | /feed /settings | /reports /blocks /status /maintenance | #284 | #287 | |
-| Private files | /chat /verification | /attachments /attachments/uploads /attachments/uploads/:attachmentId /attachments/:attachmentId /attachments/access /attachments/content/:attachmentId | #280 | #282 | |
+| Private files | /chat /verification | /attachments /attachments/uploads /attachments/uploads/:attachmentId /attachments/:attachmentId /attachments/access /attachments/content/:attachmentId | #280 | done: AttachmentsPanel.kt, AttachmentsJourneyTest.kt | Files of the member's own posts. Evidence for verification: #480. Chat: #277 |
 | **Organizations** | | | | | |
 | Create organizations and manage members | /organizations | /organizations /organizations/profile /organizations/mine /organizations/audit /organizations/invitations /organizations/members /organizations/members/role /organization-invitations /organization-invitations/accept | #465 | done: OrganizationsPanel.kt, OrganizationsJourneyTest.kt | The web shows no audit or invitation list and offers no way to leave, so Android has none of these |
-| Claim listings and reconfirm them | /organizations /resources | /organizations/resource-claims /organizations/stewardships /organizations/stewardships/reconfirm /organizations/resources | #467 | done: StewardshipPanel.kt, StewardshipJourneyTest.kt | Android shows a person only the claims they submitted; reviewers decide claims in #484. Editing listing details is #478 and #490 |
-| Edit a listing | /organizations | /organizations/public-resource /at/directory-resources | #477 | #478 | |
+| Claim listings and reconfirm them | /organizations /resources | /organizations/resource-claims /organizations/stewardships /organizations/stewardships/reconfirm /organizations/resources | #467 | done: StewardshipPanel.kt, StewardshipJourneyTest.kt | Android shows a person only the claims they submitted; reviewers decide claims in #484. Service details are #490 |
+| Edit a listing | /organizations | /organizations/public-resource | #477 | done: ListingEditorPanel.kt, ListingEditorJourneyTest.kt | Android opens the editor from the listing page and from an approved claim. Like the web, it has no address field |
+| Add and manage your own directory listings | /resources | /at/directory-resources | #210 | #210 | No app issue covers this yet |
 | Edit service details | /organizations | /organizations/public-resource | #489 | #490 | |
 | Apply for verification and appeal | /verification | /verification/mine /verification/applications /verification/appeals /verification/exact-address/requests | #479 | #480 | |
 | **Giving** | | | | | |

@@ -4,7 +4,7 @@
     <string name="discovery_use_location">Usar mi ubicación</string>
     <string name="discovery_update_location">Actualizar ubicación</string>
     <string name="discovery_locating">Buscando tu ubicación…</string>
-    <string name="discovery_near_you">Buscando cerca de tu ubicación aproximada. No se guarda.</string>
+    <string name="discovery_near_you">Buscando cerca de tu ubicación aproximada. No se guarda a menos que guardes la búsqueda.</string>
     <string name="discovery_clear_area">Quitar zona</string>
     <string name="discovery_nearest_first">Más cercanos primero</string>
     <string name="discovery_location_denied">No permitiste que Patchwork use tu ubicación. La búsqueda por código postal sigue funcionando.</string>

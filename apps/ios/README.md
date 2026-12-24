@@ -1,10 +1,11 @@
 # Native iOS shell
 
-SwiftUI phone shell for #249, iOS deployment target 17.0. Browse and Settings
-use native tabs, lists and navigation, system text sizes and light/dark colors.
-All member copy is in `Localizable.xcstrings`; localization tooling and expanded
-locale journeys follow in #255. No login, discovery request or member mutation
-is simulated by this shell.
+SwiftUI phone shell for #249, iOS deployment target 17.0. Browse, Account and
+Settings use native tabs, lists and navigation, system text sizes and light/dark
+colors. All copy is in one string catalog in English and Spanish, and Settings
+has the language choice; see [iOS localization](../../docs/localization/ios.md).
+The app cannot sign in yet (#257) and the Account tab says so. No discovery
+request or member mutation is simulated by this shell.
 
 From a clean checkout on the Mac workstation:
 
@@ -24,6 +25,53 @@ identity/API defaults and fails validation unless an explicit owned
 are Xcode build settings, not secrets. No Apple team or signing credentials
 are checked in. Do not use the reserved test identities for store distribution.
 App/build version is 0.1.0 (1), visible with environment in About.
+
+## Adding a feature
+
+New Swift files need no project edit. `Patchwork/` and `PatchworkUITests/` are
+folder-synchronized groups (Xcode 16 or later): a file in them is compiled into
+the app or its interface tests. Give every Swift file a unique name, because two
+files with the same name in one target do not compile.
+
+| What | Where |
+| --- | --- |
+| Requests, decoding, rules and anything else without SwiftUI or UIKit | `Patchwork/Core/<Feature>/` |
+| View models and screens | `Patchwork/<Feature>/` |
+| Tabs and app-wide screens | `Patchwork/Shell/` |
+| Copy | `Patchwork/Localizable.xcstrings` |
+| Unit tests | `Tests/` |
+| Interface tests | `PatchworkUITests/` |
+
+1. Put logic in `Core`. The app compiles these files itself, and `Package.swift`
+   compiles the same files as `PatchworkCore`, so `swift test` reaches them
+   without a simulator. Files in `Core` cannot use code outside it. Tests start
+   with `@testable import PatchworkCore` and read shared fixtures as
+   `Tests/ReadbackTests.swift` does.
+2. Add copy to the catalog in both languages with a comment for translators,
+   under a key such as `chat.emptyInbox`. Use the key in the view:
+   `Text("chat.emptyInbox")`. A view model returns a `LocalizedStringKey`, not
+   finished text, so that a language change takes effect at once.
+   [iOS localization](../../docs/localization/ios.md) covers arguments, plurals,
+   plain strings and permission reasons.
+3. Read both languages, then run
+   `python3 -B scripts/check_ios_localization.py --record-reviewed`. It sorts the
+   catalog and updates `docs/localization/ios-review.json`. After merging main,
+   run it again if either file changed on both sides.
+4. Give controls an `accessibilityIdentifier`. In an interface test, start with
+   `XCUIApplication.launched()` and use `app.reach("identifier")`, which scrolls
+   to the element first. Cover the largest text size as
+   `PatchworkUITests/LocalizationTests.swift` does.
+5. Check the work, from the repository root on a Mac:
+
+```sh
+python3 -B scripts/check_ios_localization.py
+swift test --package-path apps/ios --jobs 2
+```
+
+Then compile the app with the command above. CI runs all of this and the
+interface tests for every branch that touches `apps/ios`. To run the interface
+tests on a Mac, see
+[the build notes](../../docs/operations/native-build-environment.md).
 
 ## Verification on 2026-11-15
 
@@ -52,13 +100,13 @@ acceptance work.
 The shell declares the SwiftUI scene lifecycle explicitly and uses a named
 light/dark accent. Source review caught both before release.
 
-## Transport contract tests
+## Plain Swift tests
 
 From the repository root on a Mac with Xcode installed, run
 `swift test --package-path apps/ios --jobs 2`. The XCTest target compiles
-the same Readback.swift as the iOS app and reads JSON directly from
+the same `Patchwork/Core` files as the iOS app and reads JSON directly from
 `packages/mobile-contracts/fixtures`. It needs no simulator or credentials.
 
-The tests cover publication and connection states, nullable fields, authorization
+The contract tests cover publication and connection states, nullable fields, authorization
 errors and unknown states. A missing counterpart identifier must produce only
 `TransportError.invalidResponse`. Keep private response bodies out of diagnostics.
