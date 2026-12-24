@@ -1,0 +1,42 @@
+{
+  "wrongInvitation": {
+    "status": 403,
+    "code": "INVITATION_NOT_ACCEPTABLE"
+  },
+  "usedInvitation": {
+    "status": 403,
+    "code": "INVITATION_NOT_ACCEPTABLE"
+  },
+  "expiredInvitation": {
+    "status": 410,
+    "code": "INVITATION_EXPIRED"
+  },
+  "shortInvitation": {
+    "status": 400,
+    "code": "INVALID_INVITATION_TOKEN"
+  },
+  "ownerRole": {
+    "status": 409,
+    "code": "OWNER_ROLE_IMMUTABLE"
+  },
+  "adminPromotes": {
+    "status": 403,
+    "code": "ORGANIZATION_ROLE_FORBIDDEN"
+  },
+  "removeOwner": {
+    "status": 403,
+    "code": "ORGANIZATION_MEMBER_REMOVE_FORBIDDEN"
+  },
+  "demotedInvites": {
+    "status": 403,
+    "code": "ORGANIZATION_CAPABILITY_REQUIRED"
+  },
+  "notAMember": {
+    "status": 403,
+    "code": "ORGANIZATION_MEMBERSHIP_REQUIRED"
+  },
+  "alreadyMember": {
+    "status": 409,
+    "code": "ORGANIZATION_MEMBER_EXISTS"
+  }
+}

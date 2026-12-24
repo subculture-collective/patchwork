@@ -1,0 +1,40 @@
+{
+  "members": [
+    {
+      "organizationId": "33333333-3333-4333-8333-333333333333",
+      "memberDid": "did:plc:fictionalowner",
+      "role": "owner",
+      "status": "active",
+      "invitedByDid": "did:plc:fictionalowner",
+      "joinedAt": "2026-11-16T12:00:00.000Z",
+      "updatedAt": "2026-11-16T12:00:00.000Z"
+    },
+    {
+      "organizationId": "33333333-3333-4333-8333-333333333333",
+      "memberDid": "did:plc:fictionaladmin",
+      "role": "admin",
+      "status": "active",
+      "invitedByDid": "did:plc:fictionalowner",
+      "joinedAt": "2026-11-16T12:00:00.000Z",
+      "updatedAt": "2026-11-16T12:00:00.000Z"
+    },
+    {
+      "organizationId": "33333333-3333-4333-8333-333333333333",
+      "memberDid": "did:plc:fictionalsteward",
+      "role": "steward",
+      "status": "active",
+      "invitedByDid": "did:plc:fictionalowner",
+      "joinedAt": "2026-11-16T12:00:00.000Z",
+      "updatedAt": "2026-11-16T12:00:00.000Z"
+    },
+    {
+      "organizationId": "33333333-3333-4333-8333-333333333333",
+      "memberDid": "did:plc:fictionalmember",
+      "role": "member",
+      "status": "active",
+      "invitedByDid": "did:plc:fictionalowner",
+      "joinedAt": "2026-11-16T12:00:00.000Z",
+      "updatedAt": "2026-11-16T12:00:00.000Z"
+    }
+  ]
+}

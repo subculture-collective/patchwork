@@ -19,6 +19,7 @@ import org.example.patchwork.shell.R
 import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthState
 import org.example.patchwork.shell.groups.GroupsScreen
+import org.example.patchwork.shell.organizations.OrganizationsScreen
 import org.example.patchwork.shell.posting.postingScreen
 
 /**
@@ -44,6 +45,7 @@ class MemberScreen(val id: String, @StringRes val title: Int, val content: @Comp
 val memberScreens: List<MemberScreen> = listOf(
     postingScreen,
     MemberScreen("groups", R.string.groups_title) { GroupsScreen(it) },
+    MemberScreen("organizations", R.string.organizations_title) { OrganizationsScreen(it) },
 )
 
 /** Shows the open screen to a signed-in member, or [account] with the list of screens. */

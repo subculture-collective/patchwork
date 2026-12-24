@@ -1,0 +1,14 @@
+{
+  "invitation": {
+    "id": "55555555-5555-4555-8555-555555555555",
+    "organizationId": "33333333-3333-4333-8333-333333333333",
+    "inviteeDid": "did:plc:fictionalinvitee",
+    "role": "steward",
+    "status": "pending",
+    "invitedByDid": "did:plc:fictionalowner",
+    "expiresAt": "2026-11-23T12:00:00.000Z",
+    "createdAt": "2026-11-16T12:00:00.000Z",
+    "acceptedAt": null
+  },
+  "token": "fictionalInvitationTokenForTestsOnly0000000"
+}
