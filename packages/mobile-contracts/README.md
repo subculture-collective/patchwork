@@ -169,6 +169,16 @@ the account, trying again with the same code gets `INVALID_INVITE_CODE` or
 a fake account server. Three codes that need a database come from the services
 behind the route.
 
+## Travel planner (#494)
+
+`POST /travel/plan` needs no session, and the app sends none. `travel-requests`
+holds the two bodies the Android app sends and the area the server takes a starting
+point in. `travel-plan` is the answer. `travel-refusals` lists the status and code
+of each refusal the app explains. A rate limit (429 `RATE_LIMITED`) comes from the
+server in front of this handler and has no fixture.
+`services/api/src/http/mobile-travel-contracts.test.ts` binds them to the real
+handler and service, with a fake database and router.
+
 ## Member capabilities (#385)
 
 All reads and writes below require a session. Native callers send a bearer
@@ -260,6 +270,17 @@ one report. The same receipt with other words is `SUBMISSION_CONFLICT`. The
 receipt is a secret that reads and answers its report: never store or log it.
 `mobile-correction-contracts.test.ts` binds these to the real handler and service
 over SQL doubles.
+
+## Saved listings and searches (#488)
+
+All need a session. `saved-discovery` is the `GET /account/saved-discovery` answer:
+resources (one no longer listed has no `name`) and searches, including one saved
+on the web around a point. `saved-discovery-inputs` holds the bodies an app sends
+with `PUT` to the same path; a search keeps a ZIP, or a point with two decimals.
+`saved-discovery-changes` holds the answers to saving, `DELETE` and
+`PUT /account/saved-discovery/alerts`, and the refusals an app explains.
+`services/api/src/http/mobile-saved-contracts.test.ts` binds them to the real
+handler and service over SQL-row doubles.
 
 ## Client imports
 

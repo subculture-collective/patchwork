@@ -1,0 +1,57 @@
+{
+  "itineraries": [
+    {
+      "startTime": "2026-11-17T21:08:00.000Z",
+      "endTime": "2026-11-17T21:33:00.000Z",
+      "durationSeconds": 1500,
+      "walkDistanceMeters": 410,
+      "legs": [
+        {
+          "mode": "WALK",
+          "startTime": "2026-11-17T21:08:00.000Z",
+          "endTime": "2026-11-17T21:12:00.000Z",
+          "durationSeconds": 240,
+          "distanceMeters": 260,
+          "from": "Origin",
+          "to": "Example Avenue & 1st Street"
+        },
+        {
+          "mode": "BUS",
+          "startTime": "2026-11-17T21:12:00.000Z",
+          "endTime": "2026-11-17T21:30:00.000Z",
+          "durationSeconds": 1080,
+          "distanceMeters": 4320,
+          "from": "Example Avenue & 1st Street",
+          "to": "Example Avenue & 9th Street",
+          "route": "22"
+        },
+        {
+          "mode": "WALK",
+          "startTime": "2026-11-17T21:30:00.000Z",
+          "endTime": "2026-11-17T21:33:00.000Z",
+          "durationSeconds": 180,
+          "distanceMeters": 150,
+          "from": "Example Avenue & 9th Street",
+          "to": "Destination"
+        }
+      ]
+    },
+    {
+      "startTime": "2026-11-17T21:05:00.000Z",
+      "endTime": "2026-11-17T22:05:00.000Z",
+      "durationSeconds": 3600,
+      "walkDistanceMeters": 4500,
+      "legs": [
+        {
+          "mode": "WALK",
+          "startTime": "2026-11-17T21:05:00.000Z",
+          "endTime": "2026-11-17T22:05:00.000Z",
+          "durationSeconds": 3600,
+          "distanceMeters": 4500,
+          "from": "Origin",
+          "to": "Destination"
+        }
+      ]
+    }
+  ]
+}
