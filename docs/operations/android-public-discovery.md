@@ -51,12 +51,34 @@ availability. Resource contact/hours/eligibility and public volunteer descriptio
 areas, capabilities and languages come from the public response. Exact addresses,
 personal points, raw diagnostic messages and unknown response fields are omitted.
 
-## Area search without GPS
+## Filters and area search
 
-The app declares no location permission and calls no GPS API. A ZIP is a
-five-character string, preserving leading zeroes. A county can be entered with
-its state name (for example Cook County, Illinois); ambiguous/unsupported input
-fails before a request is sent. Selecting both ZIP and county is rejected.
+Resources filter by service, program, category, verification status and
+libraries, with a distance for ZIP and position searches. Requests and offers
+filter by type, category, urgency, age (`freshnessHours`) and status, and start
+on open ones. Applied filters show as chips that come off singly or together.
+The service and program lists copy `packages/shared/src/resource-services.ts`;
+a unit test fails when they differ.
+
+A ZIP is a five-character string, preserving leading zeroes. A county can be
+entered with its state name (for example Cook County, Illinois);
+ambiguous/unsupported input fails before a request is sent. Selecting both ZIP
+and county is rejected.
+
+## The phone's position
+
+The app declares `ACCESS_COARSE_LOCATION` only, and Android asks for it after the
+person presses "Use my location". It reads the platform `LocationManager` once
+(a fix up to five minutes old, or a new one within 15 seconds), rounds it to two
+decimals and holds it in the view model only. A search by position skips the
+cache for reading and writing, because the request address contains the
+position. The position is dropped when the person searches by ZIP or county,
+clears the area, or the process ends. Refusal, location off, no fix, a timeout
+and airplane mode are each explained, and ZIP search still works.
+
+The server orders results and matches the words. It sends a distance for
+requests and offers searched from a point, but none for resources, so the app
+measures those from the searched point with the web app's formula.
 
 Gradle bundles the repository's maintained Census 2020 postal, county and name
 indexes directly as generated assets. There is no second editable geography
@@ -64,13 +86,14 @@ copy. ZIP feed filtering uses `postalCode`; county feed searches and resource
 area searches use the public area's representative point and a bounded radius.
 They are nearby searches, not county-boundary membership tests or personal
 coordinates. Volunteer/organization APIs have no area filter, so those controls
-are absent there. Denying device location does not affect any of these paths.
+are absent there.
 
 ## Bounded offline behavior
 
 Only explicit `PublicCard`/`PublicPage` fields are serialized into
 `cacheDir/public-discovery-v1`. Raw HTTP JSON is never persisted. Cache keys hash
-the API base, route and all applied query/page/dataset parameters. Public fields
+the API base, route and all applied query/page/dataset parameters; searches by
+position are not cached. Public fields
 are limited to at most 20 pages of 256 KiB each (5 MiB total). The latest write
 is retained while older pages are evicted. Temporary writes are atomic within
 this cache and synchronized across requests; a storage failure cannot turn a
