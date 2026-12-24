@@ -21,6 +21,9 @@ type ExchangePhase =
 
 /** A relay that is down or refuses the credentials reports nothing, so waiting must end. */
 const CONNECT_TIME_LIMIT_MS = 25_000;
+/** The API allows 120 reads a minute for one network address, and two people can share one. */
+const POLL_MS = 2_000;
+const CONNECTING_POLL_MS = 1_000;
 
 interface TransientLocation {
     latitude: number;
@@ -390,7 +393,9 @@ export const ExactLocationExchange = ({
                 void poll().catch(() =>
                     fail(t('exactLocation.establishFailed'), attempt),
                 ),
-            500,
+            sessionRef.current && !authenticatedRef.current ?
+                CONNECTING_POLL_MS
+            :   POLL_MS,
         );
     }, [configurePeer, connectionId, fail, processSignal, t]);
 
