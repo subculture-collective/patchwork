@@ -52,7 +52,7 @@ check that on real phones before a store release.
 | Group and join-request chat | /groups /chat | /chat/conversations /chat/messages | #281 | #283 | |
 | **Account and safety** | | | | | |
 | Sign in and accept the policies | /login /auth/callback | /auth/native/start /auth/native/exchange /auth/session /auth/refresh /account/onboarding /account/consent | #257 | done: AuthPanel.kt, AuthJourneyTest.kt | |
-| Create an account | /signup | /auth/signup | #304 | #306 | |
+| Create an account | /signup | /auth/signup | #304 | done: SignupPanel.kt, SignupJourneyTest.kt | An invitation link is pasted into the form. Links open on the web |
 | Preferences | /settings | /account/preferences | #264 | #266 | |
 | English and Spanish | — | — | #255 | done: MainActivity.kt, LocalizationTest.kt | |
 | Export, deactivate and delete an account | /settings /account/delete | /account/export /account/deactivate /account/delete | #302 | #303 | |

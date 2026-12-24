@@ -17,6 +17,7 @@ records the contract, offline limits, checks and pending device gate.
 Account provides the native provider-login and protected-session surface
 for #258. See [Android native sign-in](../../docs/operations/android-native-auth.md)
 for callback allowlists, storage boundaries, fixture tests and pending device/security gates.
+The same page covers creating an account (#306).
 
 Build with JDK 21 and Android SDK platform 36/build tools 35.0.0:
 
