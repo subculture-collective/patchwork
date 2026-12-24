@@ -1,0 +1,65 @@
+<resources>
+    <!-- Group membership, invitations and applications for an ordinary member (#271). -->
+    <string name="groups_title">Groups</string>
+    <string name="groups_loading">Loading groups…</string>
+    <string name="groups_refresh">Refresh groups</string>
+    <string name="groups_back">Back to my groups</string>
+    <string name="groups_updated">Group updated.</string>
+    <string name="groups_mine">Your groups</string>
+    <string name="groups_none">You do not belong to any groups yet.</string>
+    <!-- Role and status of the signed-in member in one group. -->
+    <string name="groups_role_status">Role: %1$s · Status: %2$s</string>
+    <string name="groups_role_owner">Owner</string>
+    <string name="groups_role_moderator">Moderator</string>
+    <string name="groups_role_member">Member</string>
+    <string name="groups_role_unknown">Role unavailable</string>
+    <string name="groups_status_active">Active</string>
+    <string name="groups_rooms">Rooms</string>
+    <string name="groups_linked">Linked request</string>
+    <string name="groups_members">Members</string>
+    <!-- Stands for the signed-in member in the list of members. -->
+    <string name="groups_you">You</string>
+    <string name="groups_leave">Leave group</string>
+    <string name="groups_leave_title">Leave this group?</string>
+    <string name="groups_leave_warning">You will lose access to its rooms. To come back you need a new invitation or an approved request.</string>
+    <string name="groups_stay">Stay</string>
+    <string name="groups_owner_cannot_leave">You own this group, so you cannot leave it yet. Transfer ownership to another member first.</string>
+    <string name="groups_invitations">Pending invitations</string>
+    <string name="groups_no_invitations">No pending invitations.</string>
+    <!-- Short account ID of the inviter, offered role, and expiry time. -->
+    <string name="groups_invited_by">Invited by %1$s as %2$s; expires %3$s.</string>
+    <string name="groups_token">Invitation token</string>
+    <string name="groups_token_help">Paste a single-use token received directly from a group moderator. Tokens expire after seven days.</string>
+    <string name="groups_accept">Accept invitation</string>
+    <string name="groups_decline">Decline invitation</string>
+    <string name="groups_applications">Your join requests</string>
+    <string name="groups_no_applications">No join requests to show. Paste a public group’s shared link below to ask to join.</string>
+    <string name="groups_application_pending">Awaiting a moderator’s decision.</string>
+    <string name="groups_application_approved">Approved. You are now a member.</string>
+    <string name="groups_application_declined">Declined.</string>
+    <string name="groups_application_withdrawn">Withdrawn.</string>
+    <string name="groups_application_expired">Expired.</string>
+    <string name="groups_expires">Expires %1$s</string>
+    <string name="groups_withdraw">Withdraw request</string>
+    <string name="groups_link_heading">Join with a shared link</string>
+    <string name="groups_link">Public group link or ID</string>
+    <string name="groups_find">Find group</string>
+    <plurals name="groups_member_count">
+        <item quantity="one">%1$d member</item>
+        <item quantity="other">%1$d members</item>
+    </plurals>
+    <string name="groups_introduction">Your introduction</string>
+    <string name="groups_join_privacy">Only the applicant and current group moderators can see a pending introduction and its conversation. Replies are server-readable. Closing the request ends access to the conversation.</string>
+    <string name="groups_join_lifetime">Use one paragraph, up to 1,000 characters. Requests expire after seven days and are retained for up to 90 days. Keep exact locations and private evidence out of your introduction.</string>
+    <string name="groups_apply">Ask to join</string>
+    <!-- One sentence for private, missing, closed and blocked groups. Do not add the reason. -->
+    <string name="groups_unavailable">This group is unavailable.</string>
+    <string name="groups_invitation_unavailable">This invitation is unavailable. Check the token, or ask a group moderator for a new one.</string>
+    <string name="groups_invitation_expired">The invitation has expired.</string>
+    <string name="groups_join_closed">The join request is no longer pending.</string>
+    <string name="groups_join_pending">A join request is already pending.</string>
+    <string name="groups_already_member">You already belong to this group.</string>
+    <string name="groups_join_invalid">Write an introduction of 1–1,000 characters without control characters.</string>
+    <string name="groups_link_invalid">That is not a group link or ID.</string>
+    <string name="groups_account_restricted">Your account cannot use groups right now.</string>
+</resources>
