@@ -14,7 +14,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Test iOS transport against shared fixtures
+      - name: Check the string catalog and its use in Swift
+        run: |
+          python3 -B scripts/check_ios_localization.py
+          python3 -B -m unittest discover -s scripts -p 'test_ios_localization.py'
+      - name: Test plain Swift and shared fixtures
         run: swift test --package-path apps/ios --jobs 2
       - name: Compile staging environment
         run: |
@@ -23,6 +27,8 @@ jobs:
             -scheme Patchwork -configuration Staging -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/patchwork-ios-staging" CODE_SIGNING_ALLOWED=NO build
+      - name: Export and import the Spanish translation with Xcode
+        run: python3 -B apps/ios/scripts/round-trip-translations.py
       - name: Choose an iPhone simulator
         run: |
           xcrun simctl list devices available --json > "$RUNNER_TEMP/simulators.json"

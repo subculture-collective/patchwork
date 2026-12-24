@@ -1,0 +1,113 @@
+{
+  "provenance": "shell.* from #249; discovery.resultCount from the #254 web seed; settings.* and account.title match the Android app; account.signInUnavailable is iOS copy for #255, to be replaced by #257. The implementing agent reviewed the Spanish; an independent linguistic review is part of #308.",
+  "resources": {
+    "en": {
+      "account.signInUnavailable": {
+        "source": "da93cb832a53ce44eb2e95f20d85a3731c841e6e3ffb6ac9cfcd606d5af1240a",
+        "translation": "da93cb832a53ce44eb2e95f20d85a3731c841e6e3ffb6ac9cfcd606d5af1240a"
+      },
+      "account.title": {
+        "source": "b453743240fa130f62eb71e1c1daf098ad302a40ccf0cd4dd8c30414e8f2dd14",
+        "translation": "b453743240fa130f62eb71e1c1daf098ad302a40ccf0cd4dd8c30414e8f2dd14"
+      },
+      "app.title": {
+        "source": "45d30de0090cdd78c592d8c6d3a15a27e52cf4cdac00e333afbbe9e1385c235a",
+        "translation": "45d30de0090cdd78c592d8c6d3a15a27e52cf4cdac00e333afbbe9e1385c235a"
+      },
+      "discovery.resultCount %lld": {
+        "source": "be6e391fa58c35b26d9b41d51f1fdb578f3a7be861b3af32c5347e1fa42cdbf6",
+        "translation": "be6e391fa58c35b26d9b41d51f1fdb578f3a7be861b3af32c5347e1fa42cdbf6"
+      },
+      "settings.language": {
+        "source": "eca95ef0fa923715576f044fed3eeed322ddd5fa9e8dabce999b0ce72c5d4c01",
+        "translation": "eca95ef0fa923715576f044fed3eeed322ddd5fa9e8dabce999b0ce72c5d4c01"
+      },
+      "settings.languageSystem": {
+        "source": "5c74ec6d3038f9ed20049de9dc0144e54f52a8db75429fe02f9f436e9b18cfec",
+        "translation": "5c74ec6d3038f9ed20049de9dc0144e54f52a8db75429fe02f9f436e9b18cfec"
+      },
+      "shell.about": {
+        "source": "0751f1848591495755e35a1260458dff7aff30d787d88fdf3ae5277a9a9b24b2",
+        "translation": "0751f1848591495755e35a1260458dff7aff30d787d88fdf3ae5277a9a9b24b2"
+      },
+      "shell.browse": {
+        "source": "8c9e188b8e5275d447f3583eb0295ea11e0c74481002f514642e1498f34d2756",
+        "translation": "8c9e188b8e5275d447f3583eb0295ea11e0c74481002f514642e1498f34d2756"
+      },
+      "shell.environment": {
+        "source": "69639b6fd584a9c427f87c93b6b79da8ebc4b1dcafa593f4fbbcda1e63e05c59",
+        "translation": "69639b6fd584a9c427f87c93b6b79da8ebc4b1dcafa593f4fbbcda1e63e05c59"
+      },
+      "shell.purpose": {
+        "source": "74e721c96333d0221fa3be2d52e91a247af3faba2cd7fe3b2c247b590c8fca44",
+        "translation": "74e721c96333d0221fa3be2d52e91a247af3faba2cd7fe3b2c247b590c8fca44"
+      },
+      "shell.settings": {
+        "source": "f2c32cfbafffb4df6d5b1daacafac7c36422cbd990870bdb39752fcc24a4d66f",
+        "translation": "f2c32cfbafffb4df6d5b1daacafac7c36422cbd990870bdb39752fcc24a4d66f"
+      },
+      "shell.version": {
+        "source": "d9b41b3940195affeef0d3364c515595123209deb3643f5faa0dae84daa878b0",
+        "translation": "d9b41b3940195affeef0d3364c515595123209deb3643f5faa0dae84daa878b0"
+      },
+      "shell.welcome": {
+        "source": "b9ac5cd4ceab8b37dfa5ee8c3c042490082dd406a868b20cf0f2ed2099c90be5",
+        "translation": "b9ac5cd4ceab8b37dfa5ee8c3c042490082dd406a868b20cf0f2ed2099c90be5"
+      }
+    },
+    "es": {
+      "account.signInUnavailable": {
+        "source": "da93cb832a53ce44eb2e95f20d85a3731c841e6e3ffb6ac9cfcd606d5af1240a",
+        "translation": "30cc7bdc92e06fa61b44fcd37846dfc40ccec8e9cf431cd112ccf197be26c39d"
+      },
+      "account.title": {
+        "source": "b453743240fa130f62eb71e1c1daf098ad302a40ccf0cd4dd8c30414e8f2dd14",
+        "translation": "69053e40bc5431164d0def0451483ab8c5247b1490c8caaa4d5d7d5f021086d8"
+      },
+      "app.title": {
+        "source": "45d30de0090cdd78c592d8c6d3a15a27e52cf4cdac00e333afbbe9e1385c235a",
+        "translation": "45d30de0090cdd78c592d8c6d3a15a27e52cf4cdac00e333afbbe9e1385c235a"
+      },
+      "discovery.resultCount %lld": {
+        "source": "be6e391fa58c35b26d9b41d51f1fdb578f3a7be861b3af32c5347e1fa42cdbf6",
+        "translation": "7ce98ce560b540328006baeb96ab2474fa7e63c385831118f83deb91fdcb819d"
+      },
+      "settings.language": {
+        "source": "eca95ef0fa923715576f044fed3eeed322ddd5fa9e8dabce999b0ce72c5d4c01",
+        "translation": "b59bf807ad91d52aa93444a44c3507566a50bbc126a34428da395a3240195b3f"
+      },
+      "settings.languageSystem": {
+        "source": "5c74ec6d3038f9ed20049de9dc0144e54f52a8db75429fe02f9f436e9b18cfec",
+        "translation": "32e9cced1ebcfb99065993c87a4ef4589999b923bca4371c77b94fe793485635"
+      },
+      "shell.about": {
+        "source": "0751f1848591495755e35a1260458dff7aff30d787d88fdf3ae5277a9a9b24b2",
+        "translation": "b065dd8179d0e844a37dec7d98bd04f945d113e7e6dee1e7fd45e443da61c4aa"
+      },
+      "shell.browse": {
+        "source": "8c9e188b8e5275d447f3583eb0295ea11e0c74481002f514642e1498f34d2756",
+        "translation": "9db92d66c5127cddbc6e286c18bd00a9bded58c13c933a5151a037601ebae75a"
+      },
+      "shell.environment": {
+        "source": "69639b6fd584a9c427f87c93b6b79da8ebc4b1dcafa593f4fbbcda1e63e05c59",
+        "translation": "b6b4852b42441bf93ca2653f03f5cfa78fe567b547181d29f58fbc999c01c7f0"
+      },
+      "shell.purpose": {
+        "source": "74e721c96333d0221fa3be2d52e91a247af3faba2cd7fe3b2c247b590c8fca44",
+        "translation": "a33a4af6ed3666630a142a1a3e34c5bc377c9014d7755c9d07d75f89aa52676a"
+      },
+      "shell.settings": {
+        "source": "f2c32cfbafffb4df6d5b1daacafac7c36422cbd990870bdb39752fcc24a4d66f",
+        "translation": "fab8ccf2a61d0bd5b597ef15073137b3f972d3b82d6ee7fac2873381d0b233cd"
+      },
+      "shell.version": {
+        "source": "d9b41b3940195affeef0d3364c515595123209deb3643f5faa0dae84daa878b0",
+        "translation": "d90737f946f6049c236ec8e8b98b5d1227ad3bc4d4dac9f730aa804bdea0e675"
+      },
+      "shell.welcome": {
+        "source": "b9ac5cd4ceab8b37dfa5ee8c3c042490082dd406a868b20cf0f2ed2099c90be5",
+        "translation": "efd84c0469ab1d98dd7479e92d6753714481cb29054590dd12702b29cd3b0af5"
+      }
+    }
+  }
+}
