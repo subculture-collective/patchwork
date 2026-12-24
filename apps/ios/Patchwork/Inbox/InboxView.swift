@@ -51,6 +51,7 @@ struct InboxView: View {
         case .connection(let id): ConnectionView(member: member, model: model, id: id)
         case .groups: GroupsView(member: member)
         case .organizations: OrganizationsView(member: member)
+        case .chat(let id): ChatScreen(member: member, target: .conversation(id))
         case .website: EmptyView()
         }
     }
@@ -107,6 +108,7 @@ struct InboxView: View {
         case .post: "inbox.openPost"
         case .connection: "inbox.openConnection"
         case .groups: "inbox.openGroups"
+        case .chat: "chat.open"
         case .organizations, .website: "inbox.openOrganizations"
         }
     }

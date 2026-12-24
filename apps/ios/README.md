@@ -209,9 +209,8 @@ was made only when that read or the server's answer shows it. When no answer com
 back, trying the same change again on that screen repeats its idempotency key. Leaving
 the screen forgets the key, and the note.
 
-Messages and meeting times are not in the app, so an accepted answer points to the
-website for them and to the inbox for the rest. No route asks a suggested volunteer
-for help (#543).
+An accepted answer points to the inbox, where the connection leads to its messages.
+Meeting times are not in the app. No route asks a suggested volunteer for help (#543).
 
 ## Inbox
 
@@ -228,8 +227,37 @@ the foreground. A read that fails or is refused clears what was shown.
 The two people complete or cancel a connection, after a question. The app asks the
 server first whether the connection is still active, and afterwards it says what the
 server shows. When no answer comes back, trying again repeats the idempotency key.
-Messages, meeting times, outcomes and the exact location are not in the app. Each can
-add its own section to `Inbox/ConnectionView.swift`.
+Meeting times, outcomes and the exact location are not in the app. Each can add its
+own section to `Inbox/ConnectionView.swift`.
+
+## Chat
+
+"Open messages" on an active connection, or a new-message entry in the inbox, opens the
+conversation of its two people. The code is in `Core/Chat/` and `Chat/`. Rooms and join
+requests are not here yet.
+
+The server can read messages; they are not end-to-end encrypted, and the screen says
+so. The app holds the messages and the unsent text in memory only. Nothing is queued
+or written to disk. Leaving the screen, switching tabs, signing out or switching
+accounts forgets them. So does a read or a change that the server refuses: a block, a
+closed or ended connection, a deactivated account. The screen is covered in the app
+switcher, and these values print nothing in a log or a dump. When the server cannot
+be reached, the messages stay and the screen says they may be out of date.
+
+While the screen is in front it reads every 10 seconds for 10 minutes, then waits for
+"Refresh". A read covers every message on screen, not only the newest page, so a
+removed message loses its text however old it is and no gap can open. A history of
+more than 100 messages takes several requests, so it is read less often.
+
+A message counts as read after its end stayed on screen for two seconds, and never
+past an unread message that was not on screen.
+
+A send that gets no answer is retried with the same key, so it is stored once. If the
+text was changed in the meantime and the first try had arrived, the screen says the
+new text was not sent. Leaving the screen forgets the key with the text.
+
+People remove their own messages, for 24 hours after sending, and report the other
+person's. A report names the message and does not carry its text.
 
 ## Drafts of requests and offers
 

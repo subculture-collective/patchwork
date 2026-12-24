@@ -45,7 +45,7 @@ check that on real phones before a store release.
 | Outcomes and feedback | /inbox | /outcomes /outcomes/mine | #297 | done: OutcomePanel.kt, OutcomesJourneyTest.kt | Android also shows the member what they recorded; the web page only says that it is recorded |
 | Exchange exact location | /inbox | /location/session /location/consent /location/signal /location/revoke | #286 | #289 | Transport: #285 and #288 |
 | **Chat and groups** | | | | | |
-| Chat with an accepted connection | /chat | /chat/conversations /chat/messages /chat/read /chat/messages/redactions /chat/reports | #276 | done: ChatPanel.kt, ChatJourneyTest.kt | |
+| Chat with an accepted connection | /chat | /chat/conversations /chat/messages /chat/read /chat/messages/redactions /chat/reports | done: ChatScreen.swift, ChatJourneyTests.swift | done: ChatPanel.kt, ChatJourneyTest.kt | |
 | Join and leave groups | /groups | /groups /groups/details /groups/join-requests /groups/join-decisions /groups/invitation-responses /groups/departures | done: GroupsView.swift, GroupsJourneyTests.swift | done: GroupsPanel.kt, GroupsJourneyTest.kt | |
 | Manage members, invitations and ownership | /groups | /groups/invitations /groups/invitation-revocations /groups/join-decisions /groups/member-removals /groups/role-changes /groups/ownership-transfers /identity/resolve | done: GroupAdminView.swift, GroupAdminJourneyTests.swift | done: GroupAdmin.kt, GroupAdminJourneyTest.kt | |
 | Create groups, rooms and linked requests | /groups | /groups /groups/rooms /groups/room-closures /groups/closures /groups/linkable-requests | done: GroupAdminView.swift, GroupRoomsJourneyTests.swift | done: GroupRooms.kt, GroupRoomsJourneyTest.kt | |

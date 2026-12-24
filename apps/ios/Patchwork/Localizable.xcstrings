@@ -578,6 +578,792 @@
         }
       }
     },
+    "chat.arrived %lld" : {
+      "comment" : "Spoken and shown. The value counts new messages from the other person.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld new message since you opened this conversation."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld new messages since you opened this conversation."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld de mensajes nuevos desde que abriste esta conversación."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld mensaje nuevo desde que abriste esta conversación."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld mensajes nuevos desde que abriste esta conversación."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "chat.changeUnconfirmed" : {
+      "comment" : "No answer came for a removal or a report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm that, so it may or may not have gone through. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó eso, así que puede que se haya hecho o no. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "chat.characters %lld" : {
+      "comment" : "How long the message being written is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of 2,000 characters"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de 2.000 caracteres"
+          }
+        }
+      }
+    },
+    "chat.delivered" : {
+      "comment" : "Under your own message: it has arrived and is not read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delivered"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entregado"
+          }
+        }
+      }
+    },
+    "chat.loading" : {
+      "comment" : "Spoken and shown while messages are read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading messages…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando mensajes…"
+          }
+        }
+      }
+    },
+    "chat.message" : {
+      "comment" : "Label of the field for writing a message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensaje"
+          }
+        }
+      }
+    },
+    "chat.messageRemoved" : {
+      "comment" : "In place of the text of a removed message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This message was removed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este mensaje se eliminó."
+          }
+        }
+      }
+    },
+    "chat.messages" : {
+      "comment" : "Title of the screen with one conversation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes"
+          }
+        }
+      }
+    },
+    "chat.none" : {
+      "comment" : "The conversation is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No messages yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay mensajes."
+          }
+        }
+      }
+    },
+    "chat.older" : {
+      "comment" : "Button that shows earlier messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load older messages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargar mensajes anteriores"
+          }
+        }
+      }
+    },
+    "chat.olderFailed" : {
+      "comment" : "Earlier messages could not be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Older messages could not be loaded. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron cargar los mensajes anteriores. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "chat.open" : {
+      "comment" : "Button that opens the messages of a connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open messages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir mensajes"
+          }
+        }
+      }
+    },
+    "chat.read" : {
+      "comment" : "Under your own message: the other person has read it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leído"
+          }
+        }
+      }
+    },
+    "chat.readable" : {
+      "comment" : "Who can read messages, above the field for writing one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork’s server can read these messages. They are not end-to-end encrypted."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor de Patchwork puede leer estos mensajes. No tienen cifrado de extremo a extremo."
+          }
+        }
+      }
+    },
+    "chat.refusedBusy" : {
+      "comment" : "The server refused a change: too many requests.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not done. Patchwork got too many requests. Wait a minute and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se hizo. Patchwork recibió demasiadas peticiones. Espera un minuto e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "chat.refusedInvalid" : {
+      "comment" : "The server refused the text of a message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent. A message needs between 1 and 2,000 characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envió. Un mensaje necesita entre 1 y 2.000 caracteres."
+          }
+        }
+      }
+    },
+    "chat.refusedLimit" : {
+      "comment" : "The server refused a message: too many.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent. You sent many messages in a short time. Wait a minute and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envió. Enviaste muchos mensajes en poco tiempo. Espera un minuto e inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "chat.refusedRemove" : {
+      "comment" : "The server refused to remove a message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This message can no longer be removed. That is only possible for 24 hours after sending."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este mensaje ya no se puede eliminar. Solo es posible durante las 24 horas siguientes al envío."
+          }
+        }
+      }
+    },
+    "chat.refusedReport" : {
+      "comment" : "The server refused a report.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This message can no longer be reported."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este mensaje ya no se puede reportar."
+          }
+        }
+      }
+    },
+    "chat.remove" : {
+      "comment" : "Button and answer that remove your own message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar"
+          }
+        }
+      }
+    },
+    "chat.removeExplained" : {
+      "comment" : "What removing a message does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its text will be permanently removed for everyone in this conversation. You can do this for 24 hours after sending."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su texto se eliminará permanentemente para todas las personas de esta conversación. Puedes hacerlo durante las 24 horas siguientes al envío."
+          }
+        }
+      }
+    },
+    "chat.removeFor %@" : {
+      "comment" : "Spoken name of the Remove button. The value is when the message was sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove your message from %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar tu mensaje del %1$@"
+          }
+        }
+      }
+    },
+    "chat.removeQuestion" : {
+      "comment" : "Asked before removing a message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove this message?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar este mensaje?"
+          }
+        }
+      }
+    },
+    "chat.removed" : {
+      "comment" : "A message was removed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message removed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensaje eliminado."
+          }
+        }
+      }
+    },
+    "chat.report" : {
+      "comment" : "Button and answer that report the other person's message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reportar"
+          }
+        }
+      }
+    },
+    "chat.reportExplained" : {
+      "comment" : "What a report holds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The report holds a digital fingerprint of the message and details such as who wrote it. It does not hold the message text."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reporte guarda una huella digital del mensaje y datos como quién lo escribió. No guarda el texto del mensaje."
+          }
+        }
+      }
+    },
+    "chat.reportFor %@ %@" : {
+      "comment" : "Spoken name of the Report button: who wrote the message and when.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report the message from %1$@, %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reportar el mensaje de %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "chat.reportQuestion" : {
+      "comment" : "Asked before reporting a message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report this message to moderators?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Reportar este mensaje a moderación?"
+          }
+        }
+      }
+    },
+    "chat.reported" : {
+      "comment" : "A message was reported.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message reported for review."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensaje reportado para revisión."
+          }
+        }
+      }
+    },
+    "chat.retry" : {
+      "comment" : "Button that sends a message again after no answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry message"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar mensaje"
+          }
+        }
+      }
+    },
+    "chat.send" : {
+      "comment" : "Button that sends the message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send message"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar mensaje"
+          }
+        }
+      }
+    },
+    "chat.sending" : {
+      "comment" : "Spoken and shown while a message is sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending message…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando mensaje…"
+          }
+        }
+      }
+    },
+    "chat.sent" : {
+      "comment" : "A message was sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensaje enviado."
+          }
+        }
+      }
+    },
+    "chat.sentEarlier" : {
+      "comment" : "The first try had arrived, and the text was changed since.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The message had already been sent the way you first wrote it. The text here was not sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mensaje ya se había enviado como lo escribiste al principio. El texto que ves aquí no se envió."
+          }
+        }
+      }
+    },
+    "chat.someone" : {
+      "comment" : "Who wrote a message: an account that is gone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguien"
+          }
+        }
+      }
+    },
+    "chat.stale" : {
+      "comment" : "The last check for new messages failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork could not check for new messages. What you see may be out of date."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no pudo comprobar si hay mensajes nuevos. Lo que ves puede no estar al día."
+          }
+        }
+      }
+    },
+    "chat.trust" : {
+      "comment" : "What is kept and shown of messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages are kept for up to 365 days. Notifications and previews leave out message text. Do not share passwords, financial details, or exact personal locations."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes se conservan hasta 365 días. Las notificaciones y vistas previas omiten el texto. No compartas contraseñas, datos financieros ni ubicaciones personales exactas."
+          }
+        }
+      }
+    },
+    "chat.unavailable" : {
+      "comment" : "Why nothing is shown. It must not say what the other person did.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This conversation is not available to you. It may have ended, or your access may have changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta conversación no está disponible para ti. Puede que haya terminado o que tu acceso haya cambiado."
+          }
+        }
+      }
+    },
+    "chat.unconfirmed" : {
+      "comment" : "No answer came for a send.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm this message, so it may or may not have been sent. Retrying will not send it twice."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó este mensaje, así que puede que se haya enviado o no. Reintentar no lo enviará dos veces."
+          }
+        }
+      }
+    },
+    "chat.unknownMessage" : {
+      "comment" : "In place of a message in a state this version does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app cannot show this message."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la aplicación no puede mostrar este mensaje."
+          }
+        }
+      }
+    },
+    "chat.with %@" : {
+      "comment" : "Heading of a conversation. The value is the other person.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages with %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes con %1$@"
+          }
+        }
+      }
+    },
+    "chat.you" : {
+      "comment" : "Who wrote a message: the signed-in person.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú"
+          }
+        }
+      }
+    },
     "consent.accept %@" : {
       "comment" : "Switch that accepts one policy. The argument is the name of the policy, from the consent.* names.",
       "extractionState" : "manual",
@@ -6945,13 +7731,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Messages, meeting times and exact locations are not in this app yet. Use the Patchwork website."
+            "value" : "Meeting times and exact locations are not in this app yet. Use the Patchwork website."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los mensajes, los horarios de encuentro y las ubicaciones exactas todavía no están en esta aplicación. Usa el sitio web de Patchwork."
+            "value" : "Los horarios de encuentro y las ubicaciones exactas todavía no están en esta aplicación. Usa el sitio web de Patchwork."
           }
         }
       }
@@ -8865,13 +9651,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Next, write to each other and agree on a time and place. This app cannot do that yet. Open Messages on the Patchwork website. When the handoff is done, or to cancel, open your Inbox under Account."
+            "value" : "Next, write to each other and agree on a time and place. Open your Inbox under Account, then the connection, to send messages. You also complete or cancel the connection there."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ahora escríbanse y acuerden una hora y un lugar. Esta aplicación todavía no puede hacerlo. Abre Mensajes en el sitio web de Patchwork. Cuando se haga la entrega, o para cancelar, abre tu Bandeja en Cuenta."
+            "value" : "Ahora escríbanse y acuerden una hora y un lugar. Para enviar mensajes, abre tu Bandeja en Cuenta y entra en la conexión. Allí también puedes completar o cancelar la conexión."
           }
         }
       }

@@ -8,6 +8,7 @@ struct ConnectionView: View {
     /// The change the question is about, and whether it is being asked. The words stay while the alert closes.
     @State var step = ConnectionStep.complete
     @State var asking = false
+    @State var writing = false
     @Environment(\.locale) private var locale
 
     var body: some View {
@@ -22,6 +23,8 @@ struct ConnectionView: View {
             }
         }
         .navigationTitle(Text("inbox.connection"))
+        // It stays open even if a later read no longer lists the connection as active.
+        .navigationDestination(isPresented: $writing) { ChatScreen(member: member, target: .connection(id)) }
         .alert(Text(question), isPresented: confirming) {
             let yes: LocalizedStringKey = step == .complete ? "inbox.complete" : "inbox.cancel"
             Button(yes, role: step == .cancel ? .destructive : nil) {
@@ -70,12 +73,13 @@ struct ConnectionView: View {
         }
     }
 
-    /// What can be done now. Messages, meeting times, outcomes and the exact location are not in the app, and
-    /// each can add its own section after this one.
+    /// What can be done now. Meeting times, outcomes and the exact location are not in the app, and each can add
+    /// its own section after this one.
     @ViewBuilder private func actions(_ connection: Agreement) -> some View {
         Section {
             switch connection.status {
             case "active":
+                Button("chat.open") { writing = true }.accessibilityIdentifier("chat.open")
                 Text("inbox.notHere").accessibilityIdentifier("inbox.notHere")
                 Button("inbox.complete") { ask(.complete) }
                     .disabled(model.busy)
