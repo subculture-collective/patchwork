@@ -1,0 +1,10 @@
+{
+  "pickup": {
+    "requestUri": "at://did:plc:fictionalowner/app.patchwork.aid.post/groceries",
+    "helperCapacity": 2,
+    "configured": true,
+    "status": "open",
+    "occupied": 0,
+    "active": 0
+  }
+}
