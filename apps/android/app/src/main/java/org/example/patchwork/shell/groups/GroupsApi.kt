@@ -29,12 +29,13 @@ data class Group(val id: String, val name: String, val description: String, val 
 }
 data class Invitation(val id: String, val groupName: String, val invitedBy: String, val role: String, val expiresAt: String)
 data class Application(val id: String, val groupId: String, val groupName: String, val introduction: String?,
-    val status: String, val expiresAt: String)
+    val status: String, val expiresAt: String, val conversationId: String? = null)
 data class PublicGroup(val id: String, val name: String, val purpose: String, val description: String, val memberCount: Int)
 /** An invitation this group has sent that nobody has answered yet. */
 data class OutgoingInvitation(val id: String, val groupId: String, val inviteeDid: String, val role: String, val expiresAt: String)
 /** Someone else's request to join, which the server says this member may decide. */
-data class JoinRequest(val id: String, val groupId: String, val requesterDid: String, val introduction: String?, val expiresAt: String) {
+data class JoinRequest(val id: String, val groupId: String, val requesterDid: String, val introduction: String?, val expiresAt: String,
+    val conversationId: String? = null) {
     // The introduction is private, so it must not reach a log through this object.
     override fun toString() = "JoinRequest(redacted)"
 }
@@ -82,16 +83,16 @@ class GroupsApi(private val api: MemberApi, private val did: String) {
             val (own, others) = body.getJSONArray("requests").map { it }.partition { it.getString("requesterDid") == did }
             JoinRequests(own.map {
                 Application(it.getString("id"), it.getString("groupId"), it.getString("groupName"),
-                    it.introduction(), it.getString("status"), it.getString("expiresAt"))
+                    it.text("introduction"), it.getString("status"), it.getString("expiresAt"), it.text("conversationId"))
             // Someone else's request is read only if the server says this member may decide it.
             }, others.filter { it.getBoolean("canDecide") && it.getString("status") == "pending" }.map {
                 JoinRequest(it.getString("id"), it.getString("groupId"), it.getString("requesterDid"),
-                    it.introduction(), it.getString("expiresAt"))
+                    it.text("introduction"), it.getString("expiresAt"), it.text("conversationId"))
             })
         }
     }
 
-    private fun JSONObject.introduction() = if (isNull("introduction")) null else getString("introduction")
+    private fun JSONObject.text(name: String) = if (isNull(name)) null else getString(name)
 
     /** Verified handles of other people. An account without one is left out. */
     fun handles(dids: List<String>): Map<String, String> = accounts.handles(dids.distinct() - did)

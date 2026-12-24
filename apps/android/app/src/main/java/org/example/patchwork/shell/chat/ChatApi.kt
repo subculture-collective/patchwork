@@ -14,11 +14,34 @@ const val PAGE_SIZE = 30
 sealed interface ChatTarget {
     /** The conversation of an accepted connection. The server makes it when there is none yet. */
     data class Connection(val id: String) : ChatTarget
+    /** The conversation of a group's room, which every member of the group shares. The server makes it too. */
+    data class Room(val id: String) : ChatTarget
+    /** One that exists already, such as the one about a request to join a group. */
     data class Conversation(val id: String) : ChatTarget
 }
 
-/** [readThrough] is the sequence of the last message this member has read. */
-class Conversation(val id: String, val connectionId: String, val counterpart: String, val readThrough: Long) {
+/** The conversations this version of the app knows. It opens no other. */
+enum class ChatKind(val wire: String) {
+    DIRECT("direct"), ROOM("group"), JOIN_REQUEST("join-request");
+    companion object {
+        fun of(wire: String?) = entries.find { it.wire == wire }
+    }
+}
+
+/**
+ * [scope] is the connection, room or join request it belongs to. [title] is the server's name for it, and
+ * [counterpart] the other person of a direct one. [readThrough] is the sequence of the last message this
+ * member has read.
+ */
+class Conversation(val id: String, val kind: ChatKind, val scope: String, val title: String,
+    val counterpart: String?, val readThrough: Long) {
+    fun isAt(target: ChatTarget?) = when (target) {
+        is ChatTarget.Connection -> kind == ChatKind.DIRECT && scope == target.id
+        is ChatTarget.Room -> kind == ChatKind.ROOM && scope == target.id
+        is ChatTarget.Conversation -> id == target.id
+        null -> false
+    }
+
     // It is private, and this may reach a log.
     override fun toString() = "Conversation(redacted)"
 }
@@ -38,27 +61,38 @@ class Page(val messages: List<Message>, val next: Long?) {
 class ChatApi(private val api: MemberApi, private val did: String) {
     private val accounts = OrganizationsApi(api)
 
-    /** Repeating this is safe: the server keeps one conversation for a connection. */
+    /** Repeating this is safe: the server keeps one conversation for a connection or room. */
     fun open(target: ChatTarget, key: String): Conversation {
         val id = when (target) {
             is ChatTarget.Conversation -> target.id
-            is ChatTarget.Connection -> {
-                val response = api.send("POST", "/chat/conversations",
-                    JSONObject().put("kind", "direct").put("connectionId", target.id), key)
-                decode { response.getJSONObject("conversation").getString("id") }
-            }
+            is ChatTarget.Connection -> make(ChatKind.DIRECT, "connectionId", target.id, key)
+            is ChatTarget.Room -> make(ChatKind.ROOM, "roomId", target.id, key)
         }
         // Only the list says what this member has read.
         val response = api.get("/chat/conversations")
         return decode {
             val rows = response.getJSONArray("conversations")
-            List(rows.length()) { rows.getJSONObject(it) }.find { it.getString("id") == id && it.getString("kind") == "direct" }
-                ?.let { Conversation(id, it.getString("connectionId"), it.getString("counterpartDid"), it.getLong("lastReadSequence")) }
-        } ?: throw MemberFailure("CHAT_CONVERSATION_NOT_FOUND", 404)
+            List(rows.length()) { rows.getJSONObject(it) }.find { it.getString("id") == id }?.let(::conversation)
+        }?.takeIf { it.isAt(target) } ?: throw MemberFailure("CHAT_CONVERSATION_NOT_FOUND", 404)
     }
 
-    /** The verified handle of the other person, if the server knows one. */
-    fun handle(of: String): String? = accounts.handles(listOf(of))[of]
+    private fun make(kind: ChatKind, scope: String, id: String, key: String): String {
+        val response = api.send("POST", "/chat/conversations", JSONObject().put("kind", kind.wire).put(scope, id), key)
+        return decode { response.getJSONObject("conversation").getString("id") }
+    }
+
+    private fun conversation(row: JSONObject): Conversation? {
+        val kind = ChatKind.of(row.getString("kind")) ?: return null
+        return Conversation(row.getString("id"), kind, row.getString(when (kind) {
+            ChatKind.DIRECT -> "connectionId"
+            ChatKind.ROOM -> "roomId"
+            ChatKind.JOIN_REQUEST -> "joinRequestId"
+        }), row.getString("title"), if (kind == ChatKind.DIRECT) row.getString("counterpartDid") else null,
+            row.getLong("lastReadSequence"))
+    }
+
+    /** The verified handles of these people, as far as the server knows them. */
+    fun handles(of: List<String>): Map<String, String> = accounts.handles(of)
 
     fun messages(id: String, limit: Int, before: Long? = null): Page {
         val response = api.get("/chat/messages", buildMap {

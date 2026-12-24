@@ -91,7 +91,7 @@ class ChatTest {
             assertEquals(connection.id, it.getString("connectionId"))
         }
         val state = model.state
-        assertEquals("helper.example.test", state.handle)
+        assertEquals(mapOf(other to "helper.example.test"), state.handles)
         assertEquals(other, state.conversation?.counterpart)
         val (own, removed, theirs) = state.messages!!
         assertTrue(own.own && !theirs.own)
@@ -115,7 +115,7 @@ class ChatTest {
         model.open(ChatTarget.Conversation(chatId))
         model.watch()
         assertEquals("On my way.", model.state.messages?.single()?.body)
-        assertNull(model.state.handle)
+        assertTrue(model.state.handles.isEmpty())
         requests()
         answer(contract("chat-conversations"))
         model.open(ChatTarget.Conversation("22222222-2222-4222-8222-222222222222"))
@@ -123,11 +123,167 @@ class ChatTest {
         assertEquals(1, requests().size)
         assertNull(model.state.messages)
         assertEquals(R.string.chat_unavailable, model.state.failure)
-        // Group conversations are not in the app yet.
-        answer(contract("chat-conversations").apply { getJSONArray("conversations").getJSONObject(0).put("kind", "group") })
+        // A kind from a later version of the server.
+        answer(contract("chat-conversations").apply { getJSONArray("conversations").getJSONObject(0).put("kind", "future") })
         model.open(ChatTarget.Conversation(chatId))
         model.watch()
         assertEquals(R.string.chat_unavailable, model.state.failure)
+        // The server made one for a room, and lists it as being about something else.
+        requests()
+        answer(contract("chat-room-opened"), 201)
+        answer(contract("chat-group-conversations").apply { getJSONArray("conversations").getJSONObject(0).put("roomId", "elsewhere") })
+        model.open(room)
+        model.watch()
+        assertEquals(2, requests().size)
+        assertEquals(R.string.chat_unavailable, model.state.failure)
+    }
+
+    private val room = ChatTarget.Room("55555555-5555-4555-8555-555555555555")
+    private val roomChat = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+    private val application = ChatTarget.Conversation("88888888-8888-4888-8888-888888888888")
+    private val carol = "did:plc:carol"
+
+    private fun answerRoom() {
+        answer(contract("chat-room-opened"), 201)
+        answer(contract("chat-group-conversations"))
+        answer(contract("chat-room-messages"))
+        answer(JSONObject().put("handles", JSONObject().put(carol, "carol.example.test")))
+    }
+    private fun answerApplication() {
+        answer(contract("chat-group-conversations"))
+        answer(contract("chat-room-messages").apply {
+            getJSONArray("messages").let { rows -> repeat(rows.length()) { rows.getJSONObject(it).put("conversationId", application.id) } }
+        })
+        answer(JSONObject().put("handles", JSONObject()))
+    }
+    private fun shownIn(target: ChatTarget) = model().apply {
+        if (target == room) answerRoom() else answerApplication()
+        open(target)
+        watch()
+        requests()
+        assertEquals(4, state.messages?.size)
+    }
+
+    @Test fun aRoomNamesEveryoneWhoWrote() {
+        val model = model()
+        answerRoom()
+        model.open(room)
+        model.watch()
+        val made = requests()
+        assertEquals(listOf("POST /api/chat/conversations", "GET /api/chat/conversations",
+            "GET /api/chat/messages?conversationId=$roomChat&limit=30",
+            "GET /api/identity/handles?dids=did%3Aplc%3Acarol%2Cdid%3Aplc%3Abob"), made.map { "${it.method} ${it.path}" })
+        made[0].json().let {
+            assertEquals(setOf("kind", "roomId"), it.keys().asSequence().toSet())
+            assertEquals("group", it.getString("kind"))
+            assertEquals(room.id, it.getString("roomId"))
+        }
+        val state = model.state
+        assertEquals(ChatKind.ROOM, state.conversation?.kind)
+        assertEquals("Fictional pantry crew — General", state.conversation?.title)
+        assertNull(state.conversation?.counterpart)
+        assertEquals(mapOf(carol to "carol.example.test"), state.handles)
+        val (closed, left, own, last) = state.messages!!
+        assertNull(closed.author)
+        assertFalse(closed.own)
+        assertEquals(carol, left.author)
+        assertTrue(own.own)
+        // The first one not read yet.
+        assertEquals(last.id, state.move?.message)
+        assertFalse(state.toString().contains("pantry") || state.conversation.toString().contains("pantry"))
+        // Nobody is looked up twice, with or without a handle.
+        answer(contract("chat-room-messages"))
+        tick()
+        assertEquals(1, requests().size)
+    }
+
+    @Test fun aFailedLookupOfNamesFailsNothingElseAndIsTriedAgain() {
+        val model = model()
+        answer(contract("chat-room-opened"), 201)
+        answer(contract("chat-group-conversations"))
+        answer(contract("chat-room-messages"))
+        refuse(503, "UNAVAILABLE")
+        model.open(room)
+        model.watch()
+        assertEquals(4, model.sequences.size)
+        assertNull(model.state.failure)
+        assertFalse(model.state.stale)
+        answer(contract("chat-room-messages"))
+        answer(JSONObject().put("handles", JSONObject().put(carol, "carol.example.test")))
+        tick()
+        assertEquals(mapOf(carol to "carol.example.test"), model.state.handles)
+    }
+
+    @Test fun aConversationAboutAJoinRequestOpensOnlyByItsOwnId() {
+        val model = model()
+        answerApplication()
+        model.open(application)
+        model.watch()
+        assertEquals(listOf("GET", "GET", "GET"), requests().map { it.method })
+        assertEquals(ChatKind.JOIN_REQUEST, model.state.conversation?.kind)
+        assertEquals("Fictional garden", model.state.conversation?.title)
+    }
+
+    @Test fun everyWayOutOfAGroupClearsItsConversationAtOnce() {
+        val refusals = contract("chat-group-refusals")
+        for ((target, kind) in listOf(room to "room", application to "joinRequest")) {
+            for (name in refusals.getJSONObject(kind).keys()) {
+                val refusal = refusals.getJSONObject(kind).getJSONObject(name)
+                val changes = listOf<Pair<String, (ChatViewModel) -> Unit>>("refresh" to { tick() }, "send" to { it.send() },
+                    "remove" to { it.remove(it.state.messages!![2]) }, "report" to { it.report(it.state.messages!![3]) },
+                    "read" to { it.state.messages!!.forEach(it::shown); dwell() })
+                for ((change, make) in changes) {
+                    val model = shownIn(target)
+                    model.write("Private words")
+                    refuse(refusal.getInt("status"), refusal.getString("code"))
+                    make(model)
+                    assertGone("$kind $name $change", model)
+                    assertTrue(model.state.handles.isEmpty())
+                    // The same words for all of them, so an ordinary member does not learn that there is a request.
+                    assertEquals("$kind $name $change", R.string.chat_unavailable, model.state.failure)
+                    model.close()
+                    requests()
+                    // The text does not come back with the access.
+                    if (target == room) answerRoom() else answerApplication()
+                    model.open(target)
+                    model.watch()
+                    assertEquals("", model.state.outgoing.text)
+                    model.close()
+                    requests()
+                }
+            }
+        }
+    }
+
+    @Test fun aRoomThatCannotBeOpenedTakesItsTextAlong() {
+        val model = shownIn(room)
+        model.write("Private words")
+        model.close()
+        refuse(409, "CHAT_ROOM_CLOSED")
+        model.open(room)
+        model.watch()
+        assertEquals(R.string.chat_unavailable, model.state.failure)
+        answerRoom()
+        model.reload()
+        assertEquals(4, model.sequences.size)
+        assertEquals("", model.state.outgoing.text)
+    }
+
+    @Test fun unsentTextStaysWithItsOwnConversation() {
+        val model = shownIn(room)
+        model.write("For the room")
+        answerApplication()
+        model.open(application)
+        model.watch()
+        assertEquals("", model.state.outgoing.text)
+        // Losing one of them leaves the text for the other.
+        refuse(404, "GROUP_NOT_FOUND")
+        tick()
+        requests()
+        answerRoom()
+        model.open(room)
+        model.watch()
+        assertEquals("For the room", model.state.outgoing.text)
     }
 
     @Test fun anUnknownStatusOrAnotherConversationIsNeverShownAsText() {

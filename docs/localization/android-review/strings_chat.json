@@ -1,6 +1,14 @@
 {
   "resources": {
     "en": {
+      "chat_application": {
+        "source": "e6431e703bdaff352c9434c9f77a0411910f4df189b0b4aa14ef62ef7692dbbc",
+        "translation": "e6431e703bdaff352c9434c9f77a0411910f4df189b0b4aa14ef62ef7692dbbc"
+      },
+      "chat_application_trust": {
+        "source": "a73b85c1b65ace0bfcaf6e6b6478009aacbd5e40faa96447416fd7c63cb6323d",
+        "translation": "a73b85c1b65ace0bfcaf6e6b6478009aacbd5e40faa96447416fd7c63cb6323d"
+      },
       "chat_arrived": {
         "source": "628db1435f792b28d3549342b85b8269dd836deecfe686db9141afe4ff2b91e4",
         "translation": "628db1435f792b28d3549342b85b8269dd836deecfe686db9141afe4ff2b91e4"
@@ -49,9 +57,21 @@
         "source": "98dd194d3844005572c2a759ee394899e2485bebf31d071d1ddc2adbc2237070",
         "translation": "98dd194d3844005572c2a759ee394899e2485bebf31d071d1ddc2adbc2237070"
       },
+      "chat_open_application": {
+        "source": "bc3b2ae89b6ac17fa16a173b4d755266b5d29956f71dfb6d0a0c9794e047f706",
+        "translation": "bc3b2ae89b6ac17fa16a173b4d755266b5d29956f71dfb6d0a0c9794e047f706"
+      },
+      "chat_open_room": {
+        "source": "43252d4dc20f6371507b6aa50658293484e27a2180a33e422fc74c7ac0cd5d3b",
+        "translation": "43252d4dc20f6371507b6aa50658293484e27a2180a33e422fc74c7ac0cd5d3b"
+      },
       "chat_read": {
         "source": "eb0de7290f4485b520984a38a58467c02109abf38878f25311df03dbee2c19e2",
         "translation": "eb0de7290f4485b520984a38a58467c02109abf38878f25311df03dbee2c19e2"
+      },
+      "chat_read_all": {
+        "source": "069f94f410ff307de69e7fb8e384aa827367eca0c5f84f1822f34aba52390834",
+        "translation": "069f94f410ff307de69e7fb8e384aa827367eca0c5f84f1822f34aba52390834"
       },
       "chat_readable": {
         "source": "cff6d422c68abc89b062d936a16f747b8218c4ac747517e0dd78884afeaf8ec5",
@@ -82,8 +102,8 @@
         "translation": "5abb58cd25058176ef1a75c2f89dec4d2664c4c6022f61030e0aea6b7715140d"
       },
       "chat_remove_explained": {
-        "source": "5e8f83080606df7e48aeea80045dbe0502d9bfdbe1238ab890eda400586606d0",
-        "translation": "5e8f83080606df7e48aeea80045dbe0502d9bfdbe1238ab890eda400586606d0"
+        "source": "b822fb71ed35ac33199b1af1ae72f4232f0ec05bf6b1de1877d6b2b8825ce9d3",
+        "translation": "b822fb71ed35ac33199b1af1ae72f4232f0ec05bf6b1de1877d6b2b8825ce9d3"
       },
       "chat_remove_for": {
         "source": "4d8f3f2dfd259431e3976bb494f0f0832ac849861af4979314e6f22aa6785cc1",
@@ -121,6 +141,14 @@
         "source": "54c033a8ce78e758ebe409e728139a5191d405e3d658bef36b8ee644a76a6d6c",
         "translation": "54c033a8ce78e758ebe409e728139a5191d405e3d658bef36b8ee644a76a6d6c"
       },
+      "chat_room": {
+        "source": "e1e7f958020b11c31b023f8ec7a0d3fb95e1f6bfa904ffb578d54f9a3039e829",
+        "translation": "e1e7f958020b11c31b023f8ec7a0d3fb95e1f6bfa904ffb578d54f9a3039e829"
+      },
+      "chat_room_readers": {
+        "source": "9514bd8ab05531b427595e899efe230409c12d32d5ea8d64ea7c7259950ca089",
+        "translation": "9514bd8ab05531b427595e899efe230409c12d32d5ea8d64ea7c7259950ca089"
+      },
       "chat_send": {
         "source": "161e952f343df777e188df122d4d181ce3ea15413d3909de31cf844212de5884",
         "translation": "161e952f343df777e188df122d4d181ce3ea15413d3909de31cf844212de5884"
@@ -150,8 +178,8 @@
         "translation": "c3d43438de1720f52f009eb7edd9217f2ec0501db50603d2f7ac5e9e74fd176e"
       },
       "chat_unavailable": {
-        "source": "b07714d64db940266b39ba177fb4340028717176f19d461c505f8037b7d1ca4f",
-        "translation": "b07714d64db940266b39ba177fb4340028717176f19d461c505f8037b7d1ca4f"
+        "source": "78605823544d2c2620d73b1d2fa164eab8cbe4706c1fd172acc37b382590fccc",
+        "translation": "78605823544d2c2620d73b1d2fa164eab8cbe4706c1fd172acc37b382590fccc"
       },
       "chat_unconfirmed": {
         "source": "262656339b1d27d8beed626c336550da98359055cc24d0804991aa9d55453ce7",
@@ -167,6 +195,14 @@
       }
     },
     "es": {
+      "chat_application": {
+        "source": "e6431e703bdaff352c9434c9f77a0411910f4df189b0b4aa14ef62ef7692dbbc",
+        "translation": "0d804d471f6f10d43cb1069b5d1df25dc4a04884ebeb51611e0b5b0045c68059"
+      },
+      "chat_application_trust": {
+        "source": "a73b85c1b65ace0bfcaf6e6b6478009aacbd5e40faa96447416fd7c63cb6323d",
+        "translation": "e87c8971be10920ff92ec9a5f0cae49ddce469feaf71b5f989bcaf0a8fb45d5e"
+      },
       "chat_arrived": {
         "source": "628db1435f792b28d3549342b85b8269dd836deecfe686db9141afe4ff2b91e4",
         "translation": "d0ca5440e79917879a13ac534d0a92a8d4fb5719322b153309895549adf3767f"
@@ -215,9 +251,21 @@
         "source": "98dd194d3844005572c2a759ee394899e2485bebf31d071d1ddc2adbc2237070",
         "translation": "6a2143e51c720f0b076fec15159b2ec27062c0f40c18e3079382c6aca8f1a699"
       },
+      "chat_open_application": {
+        "source": "bc3b2ae89b6ac17fa16a173b4d755266b5d29956f71dfb6d0a0c9794e047f706",
+        "translation": "32bd97af2e9f9afbf63ef455d09538ff410f9af94685210cdca5b1f392aeecb0"
+      },
+      "chat_open_room": {
+        "source": "43252d4dc20f6371507b6aa50658293484e27a2180a33e422fc74c7ac0cd5d3b",
+        "translation": "c65d132ffb8e811e0f8d3ff4027deb3b730f7d7465fd50e405b218fabf1a4e06"
+      },
       "chat_read": {
         "source": "eb0de7290f4485b520984a38a58467c02109abf38878f25311df03dbee2c19e2",
         "translation": "9f92a44e2ec3c9f64eca28f6618e077c17ac689d4a07e82fde49b91f2ee8bcb1"
+      },
+      "chat_read_all": {
+        "source": "069f94f410ff307de69e7fb8e384aa827367eca0c5f84f1822f34aba52390834",
+        "translation": "126618778c8850936c4b29829d58ff9646a03929ce5c908d849d07d35f08ceba"
       },
       "chat_readable": {
         "source": "cff6d422c68abc89b062d936a16f747b8218c4ac747517e0dd78884afeaf8ec5",
@@ -248,8 +296,8 @@
         "translation": "9b16dcad8635ca93f82d414ec576a3e0147962f51b41cba1c3f4ffbb5e519369"
       },
       "chat_remove_explained": {
-        "source": "5e8f83080606df7e48aeea80045dbe0502d9bfdbe1238ab890eda400586606d0",
-        "translation": "42df838f8d779c90ae8f90fb97f9fbc408c68e28c4be8774ea051cb48ca04d80"
+        "source": "b822fb71ed35ac33199b1af1ae72f4232f0ec05bf6b1de1877d6b2b8825ce9d3",
+        "translation": "4a43b875aafd7bf16a8e10d2a56d64f67f83935ac5b99b216e180eb918b7ffda"
       },
       "chat_remove_for": {
         "source": "4d8f3f2dfd259431e3976bb494f0f0832ac849861af4979314e6f22aa6785cc1",
@@ -287,6 +335,14 @@
         "source": "54c033a8ce78e758ebe409e728139a5191d405e3d658bef36b8ee644a76a6d6c",
         "translation": "56bf49b1d9e0ff4b58c9e0a91de02cd60ea8055b998820a230754a244519a1ae"
       },
+      "chat_room": {
+        "source": "e1e7f958020b11c31b023f8ec7a0d3fb95e1f6bfa904ffb578d54f9a3039e829",
+        "translation": "c55767198ccbac3b33baa660c57377f9698b4f51d6b50000803b76d8d5c23d7c"
+      },
+      "chat_room_readers": {
+        "source": "9514bd8ab05531b427595e899efe230409c12d32d5ea8d64ea7c7259950ca089",
+        "translation": "8f8dcd2b3694139667d82953fce7e8e9b9a73b4401c020fafd6bf247dbd7e49c"
+      },
       "chat_send": {
         "source": "161e952f343df777e188df122d4d181ce3ea15413d3909de31cf844212de5884",
         "translation": "6dac9976a8ffb40ba9f4beabc7e5ededdb026772d838761f574b486d98856d9a"
@@ -316,8 +372,8 @@
         "translation": "cc0270b6818677b63114557df1fdafbc4b3445d3882dd8cce90bc3b0ad1cfd1a"
       },
       "chat_unavailable": {
-        "source": "b07714d64db940266b39ba177fb4340028717176f19d461c505f8037b7d1ca4f",
-        "translation": "1bb2f3517ab25c2b776d9bec73f94ec9a0943eb2515e43429db06a884bfc12d8"
+        "source": "78605823544d2c2620d73b1d2fa164eab8cbe4706c1fd172acc37b382590fccc",
+        "translation": "ee50e868672462c0060f2d1fc59ef9d74b448b6680b12ce79215f581ced1e310"
       },
       "chat_unconfirmed": {
         "source": "262656339b1d27d8beed626c336550da98359055cc24d0804991aa9d55453ce7",
