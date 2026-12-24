@@ -5588,6 +5588,24 @@
         }
       }
     },
+    "posting.noAccount" : {
+      "comment" : "Below the sign-in note when a request was started from a listing. The Account tab has the form for a new account.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account yet? Close this and create one in the Account tab. You need an invitation."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Aún no tienes cuenta? Cierra esta pantalla y créala en la pestaña Cuenta. Necesitas una invitación."
+          }
+        }
+      }
+    },
     "posting.notSent" : {
       "comment" : "Below the tags and times.",
       "extractionState" : "manual",

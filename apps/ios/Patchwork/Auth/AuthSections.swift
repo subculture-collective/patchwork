@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The Account tab's sign-in, policy and session controls.
+/// The Account tab's sign-in, policy and session controls. Without `signup` it offers no new account.
 struct AuthSections: View {
-    let signup: Signup
+    var signup: Signup?
     @Environment(NativeAuth.self) private var auth
 
     var body: some View {
@@ -15,14 +15,14 @@ struct AuthSections: View {
             ProgressView("auth.loading").accessibilityIdentifier("auth.loading")
         case .signedOut, .signingIn:
             let waiting = state.phase == .signingIn
-            if signup.step == .sending {
+            if signup?.step == .sending {
                 // Tapping the tab closes the form's screen, even while it waits for the answer.
                 ProgressView("signup.sending")
-            } else if signup.step == .account, let handle = signup.handle {
+            } else if let signup, signup.step == .account, let handle = signup.handle {
                 UnfinishedSignup(signup: signup, handle: handle, waiting: waiting)
             } else {
                 SignInForm()
-                if !waiting { SignupInvitation(signup: signup) }
+                if let signup, !waiting { SignupInvitation(signup: signup) }
             }
             if waiting {
                 ProgressView("auth.waiting").accessibilityIdentifier("auth.waiting")

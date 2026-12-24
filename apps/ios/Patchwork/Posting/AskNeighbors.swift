@@ -43,6 +43,7 @@ private struct AskSheet: View {
                 } else {
                     List {
                         Text("posting.signIn").accessibilityIdentifier("posting.signIn")
+                        Text("posting.noAccount")
                         AuthSections()
                     }
                 }
