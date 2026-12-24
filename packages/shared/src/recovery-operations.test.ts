@@ -96,7 +96,7 @@ describe('backup and restore controls', () => {
         expect(result.status).toBe(0);
         const calls = readFileSync(h.journal, 'utf8');
         expect(calls).toContain('restore\n');
-        for (const table of ['patchwork_browser_sessions', 'at_oauth_state', 'at_oauth_sessions']) {
+        for (const table of ['patchwork_browser_sessions', 'at_oauth_state', 'at_oauth_sessions', 'notification_installations']) {
             expect(calls).toContain(`DELETE FROM ${table};`);
         }
         expect(result.stdout).toContain('"sessions_remaining":0');

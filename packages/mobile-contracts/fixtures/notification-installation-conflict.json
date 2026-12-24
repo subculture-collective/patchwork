@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "INSTALLATION_OWNERSHIP_CONFLICT",
+    "message": "That device token is registered to another account.",
+    "requestId": "00000000-0000-4000-8000-000000000291"
+  }
+}
