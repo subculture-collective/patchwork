@@ -7,7 +7,7 @@ final class ShellSmokeTests: XCTestCase {
         app.buttons["browse.about"].tap()
         XCTAssertTrue(environment(in: app).waitForExistence(timeout: 5))
         app.tabBars.buttons["Account"].tap()
-        XCTAssertTrue(app.staticTexts["Signing in is not available in this version yet."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["auth.start"].waitForExistence(timeout: 5))
         app.tabBars.buttons["Settings"].tap()
         app.buttons["settings.about"].tap()
         XCTAssertTrue(environment(in: app).waitForExistence(timeout: 5))

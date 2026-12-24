@@ -76,7 +76,8 @@ final class LocalizationTests: XCTestCase {
         app.reach("browse.about").tap()
         XCTAssertTrue(app.reach("about.content").exists)
         tabs.element(boundBy: 1).tap()
-        _ = app.reach("account.unavailable")
+        _ = app.reach("auth.handle")
+        _ = app.reach("auth.start")
         tabs.element(boundBy: 2).tap()
         // Pseudolanguages are for tests only, so the choice is the phone's language or a real one.
         for language in ["system", "en", "es"] { _ = app.reach("language.\(language)") }

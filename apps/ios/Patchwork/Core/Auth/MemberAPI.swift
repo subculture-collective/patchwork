@@ -1,0 +1,46 @@
+import Foundation
+
+/// The signed-in person. Give a member screen this object and `.id(ObjectIdentifier(member))`, so
+/// that everything it loaded or holds goes away when someone else signs in.
+@MainActor
+final class Member {
+    let did: String
+    let api: MemberAPI
+
+    init(did: String, api: MemberAPI) {
+        self.did = did
+        self.api = api
+    }
+}
+
+/// Requests made as one signed-in person, for every member screen. They throw `RequestFailure`, or
+/// `CancellationError` when the screen closed.
+struct MemberAPI {
+    let http: PrivateHTTP
+    /// This person's session, or nil once it ended. It is never the next person's.
+    let token: @MainActor () -> String?
+    /// The server refused the session, so the app checks who is signed in.
+    let refused: @MainActor () -> Void
+
+    func get<Answer: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> Answer {
+        try await call { try await http.call("GET", path, query: query, token: $0) }
+    }
+
+    /// Makes a change. Use the same key when retrying the same change, so the server applies it once.
+    func send<Answer: Decodable>(_ method: String, _ path: String, body: some Encodable,
+                                 idempotencyKey: String) async throws -> Answer {
+        try await call { try await http.call(method, path, token: $0, idempotencyKey: idempotencyKey, body: body) }
+    }
+
+    private func call<Answer>(_ request: (String) async throws -> Answer) async throws -> Answer {
+        do {
+            guard let token = await token() else { throw RequestFailure(code: "SESSION_EXPIRED", status: 401) }
+            return try await request(token)
+        } catch let failure as RequestFailure {
+            if failure.status == 401 || ["ACCOUNT_DEACTIVATED", "CURRENT_POLICY_CONSENT_REQUIRED"].contains(failure.code) {
+                await refused()
+            }
+            throw failure
+        }
+    }
+}
