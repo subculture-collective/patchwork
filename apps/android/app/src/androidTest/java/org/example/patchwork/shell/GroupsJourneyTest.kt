@@ -41,6 +41,21 @@ class GroupsJourneyTest {
         override fun find() { asked += "find" }
         override fun editIntroduction(value: String) { state = state.copy(introduction = value) }
         override fun apply() { asked += "apply" }
+        override fun decide(request: JoinRequest, approve: Boolean) { asked += "decide" }
+        override fun editInvitee(value: String) {}
+        override fun chooseInviteRole(role: String) {}
+        override fun invite() { asked += "invite" }
+        override fun revoke(invitation: OutgoingInvitation) { asked += "revoke" }
+        override fun changeRole(person: GroupPerson, role: String) { asked += "role" }
+        override fun remove(person: GroupPerson) { asked += "remove" }
+        override fun transfer(person: GroupPerson) { asked += "transfer" }
+        override fun editGroup(form: GroupForm?) {}
+        override fun editRoom(form: RoomForm?) {}
+        override fun loadLinkable() {}
+        override fun createGroup() {}
+        override fun createRoom() {}
+        override fun closeRoom(room: GroupRoom) {}
+        override fun closeGroup() {}
     }
 
     private fun show(initial: GroupsState, fontScale: Float = 1f): Recorder {

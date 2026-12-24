@@ -23,8 +23,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import java.time.Instant
 import org.example.patchwork.shell.BuildConfig
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.corrections.ListingReport
 import org.example.patchwork.shell.posting.PostingDraft
 import org.example.patchwork.shell.posting.request
+import org.example.patchwork.shell.stewardship.ListingClaim
 import org.example.patchwork.shell.ui.displayDate
 
 @Composable
@@ -36,7 +38,8 @@ fun ListingScreen(target: ListingTarget, ask: (PostingDraft) -> Unit, model: Lis
         onDispose { model.close() }
     }
     model.state?.takeIf { it.target == target }?.let {
-        ListingPanel(it, BuildConfig.WEB_ORIGIN, { model.open(target) }, phone::perform, ask)
+        ListingPanel(it, BuildConfig.WEB_ORIGIN, { model.open(target) }, phone::perform, ask, { uri -> ListingReport(uri) },
+            claim = { listing -> ListingClaim(listing.uri, listing.source?.claimStatus.orEmpty()) })
     }
 }
 
@@ -50,10 +53,13 @@ private val categoryLabels = mapOf(
  */
 @Composable
 fun ListingPanel(state: ListingState, webOrigin: String, retry: () -> Unit, act: (ListingAction) -> Boolean,
-    ask: (PostingDraft) -> Unit, clock: () -> Instant = Instant::now) {
+    ask: (PostingDraft) -> Unit, report: @Composable (uri: String) -> Unit = {},
+    claim: @Composable (Listing) -> Unit = {}, clock: () -> Instant = Instant::now) {
     val loaded = state.listing
     if (loaded != null) {
-        ListingContent(loaded, webOrigin, saved = false, state.target.searchedZip, act, ask, clock)
+        ListingContent(loaded, webOrigin, saved = false, state.target.searchedZip, act, ask, claim, clock)
+        // A demonstration listing takes no corrections, as on the web.
+        if (loaded.origin != "synthetic") report(loaded.uri)
         return
     }
     val summary = state.target.summary
@@ -64,7 +70,7 @@ fun ListingPanel(state: ListingState, webOrigin: String, retry: () -> Unit, act:
             Modifier.testTag("listing.error"))
         if (summary != null) Text(stringResource(R.string.listing_saved), Modifier.testTag("listing.saved"))
         OutlinedButton(onClick = retry, modifier = Modifier.testTag("listing.retry")) { Text(stringResource(R.string.listing_retry)) }
-        summary?.let { ListingContent(it.savedListing(), webOrigin, saved = true, state.target.searchedZip, act, ask, clock) }
+        summary?.let { ListingContent(it.savedListing(), webOrigin, saved = true, state.target.searchedZip, act, ask, claim, clock) }
         return
     }
     summary?.let { Heading(it.title) }
@@ -86,7 +92,8 @@ private fun Section(title: String, text: String) {
 /** The same order as the web listing page. [saved] is the list's summary, which has no address. */
 @Composable
 private fun ListingContent(listing: Listing, webOrigin: String, saved: Boolean, searchedZip: String,
-    act: (ListingAction) -> Boolean, ask: (PostingDraft) -> Unit, clock: () -> Instant) {
+    act: (ListingAction) -> Boolean, ask: (PostingDraft) -> Unit, claimPart: @Composable (Listing) -> Unit,
+    clock: () -> Instant) {
     var unopened by remember(listing) { mutableStateOf<String?>(null) }
     var printFailed by remember(listing) { mutableStateOf(false) }
     fun open(link: String, text: String) { unopened = text.takeUnless { act(ListingAction.Open(link)) } }
@@ -206,6 +213,8 @@ private fun ListingContent(listing: Listing, webOrigin: String, saved: Boolean, 
         }
         disclaimer?.let { Text(it) }
         sourceLine?.let { Text(it, Modifier.testTag("listing.source")) }
+        // Only a listing read just now says whether it can be claimed.
+        if (!saved) claimPart(listing)
     }
     provenance?.let { Text(it) }
 }

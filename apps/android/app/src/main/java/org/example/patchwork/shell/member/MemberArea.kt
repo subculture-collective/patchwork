@@ -54,10 +54,12 @@ val memberScreens: List<MemberScreen> = listOf(
     MemberScreen("organizations", R.string.organizations_title) {
         org.example.patchwork.shell.organizations.OrganizationsScreen(it)
     },
+    org.example.patchwork.shell.stewardship.stewardshipScreen,
     // Volunteer profile
     org.example.patchwork.shell.profile.volunteerProfileScreen,
     // Saved listings and searches
     // Listing corrections
+    org.example.patchwork.shell.corrections.correctionsScreen,
     // Verification
     // Giving
     // Notifications

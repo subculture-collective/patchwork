@@ -30,9 +30,3 @@ export {
 export type { VerificationTier } from './verification.js';
 export type { SavedDiscoveryInput, SavedDiscoveryItem } from './saved-discovery.js';
 export { meetsRoleLevel, type PlatformRole } from './authorization.js';
-export type { ApiQueryAidRequest, ApiQueryAidResponse, ServiceHealth } from './contracts.js';
-export { SyncQueue, type SyncAction, type SyncQueueItem } from './offline-sync.js';
-export {
-    CORE_MOBILE_FLOWS, type CoreMobileFlow, type MobileAppConfig,
-    type MobileDeviceInfo, type MobilePlatform,
-} from './mobile.js';
