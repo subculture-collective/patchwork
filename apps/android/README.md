@@ -147,6 +147,18 @@ The receipt is also what stops a repeat from making a second report. It stays
 the same until the server gives a clear answer, even if the words change in
 between; the server then says the first version had arrived.
 
+## Editing a listing
+
+"Edit listing details" appears on a listing, and on an approved claim under
+"Listings and claims", when the member's own claim lets them edit it. The server
+saves a change only for an owner or admin of the verified organization that holds
+the listing. The form has the name, hours, access requirements, website and phone.
+As on the web, it has no address: addresses change through location review.
+
+Unsaved text stays in memory, and leaving the editor asks before it is lost. If the
+listing changed after it was opened, the app shows what is published beside what was
+typed and sends nothing until the person chooses.
+
 ## Saved listings and searches
 
 A listing and a search for public resources have a Save button. "Saved items" in the
