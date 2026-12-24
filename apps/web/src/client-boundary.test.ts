@@ -34,9 +34,8 @@ it('rejects persistence imports', async () => {
     await expect(bundle("import 'pg';")).rejects.toThrow(/Server dependency pg/);
 });
 
-it('allows mobile, wire contracts and pure lexicon validators', async () => {
+it('allows wire contracts and pure lexicon validators', async () => {
     await expect(bundle(`
-        import './apps/mobile/src/index';
         import { resourceMapResponseSchema } from '@patchwork/shared/client';
         import { aidPostSchema } from '@patchwork/at-lexicons';
         console.log(resourceMapResponseSchema, aidPostSchema);

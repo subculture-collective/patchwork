@@ -2,15 +2,17 @@
 
 Independent Kotlin/Compose phone shell for #250, minimum API 29 and target API
 36. It uses native Material navigation, system text sizing, light/dark colors
-and external English/Spanish XML resources. Browse includes anonymous public
+and external English/Spanish XML resources. The directory includes anonymous public
 discovery; Account provides native sign-in and the screens that need it; Settings
-holds the language choice. Every tab links to About, and Android back dismisses it.
+holds the language choice. The first tab opens on the home screen (#486): the crisis
+lines bundled with the app, listings near a ZIP and the ways in. The public directory
+is one step in from there. Every tab links to About, and Android back dismisses it.
 
 Settings includes a persisted system-default/English/Spanish language choice.
 See [Android localization](../../docs/localization/android.md) for native
 resource validation, translator export/import and large-text pseudolocale tests.
 
-Browse includes anonymous public discovery and its bounded cache for #261.
+The directory includes anonymous public discovery and its bounded cache for #261.
 [Android public discovery](../../docs/operations/android-public-discovery.md)
 records the contract, offline limits, checks and pending device gate.
 
@@ -75,6 +77,23 @@ copy, as the web page does. Edits and the keys for these changes are in memory o
 A deactivation screen must call `AuthViewModel.deactivated()` once the server
 confirms. A deactivation made elsewhere reaches this app as a refused session, so
 the encrypted draft stays, hidden, until it expires or someone else signs in.
+
+## Listing corrections
+
+"Report incorrect listing information" sits under a listing and works with or
+without an account. A signed-in member finds their reports under "My listing
+corrections" in the Account tab. Anyone else checks one with its receipt, on the
+listing or through "Check a listing report" below sign-in.
+
+The receipt is a secret that reads and answers its report. The app makes it, keeps
+it in memory only and never saves, logs or links it. The window is protected from
+screenshots and the recent-apps preview while a receipt is on screen, and copying
+it marks the clipboard entry sensitive. So a receipt that was not copied is gone
+when the app closes.
+
+The receipt is also what stops a repeat from making a second report. It stays
+the same until the server gives a clear answer, even if the words change in
+between; the server then says the first version had arrived.
 
 ## Adding a screen for members
 

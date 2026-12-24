@@ -403,6 +403,7 @@ export const PostingRoute = ({
                     >
                         <ul className='list-disc space-y-1 pl-5 text-sm'>
                             <li>{t(isOffer ? 'posting.offerPublicSummary' : 'posting.publicSummary')}</li>
+                            <li>{t('posting.notPublishedSummary')}</li>
                             <li>{t('posting.privateSummary')}</li>
                             <li>{t('posting.neverSummary')}</li>
                         </ul>

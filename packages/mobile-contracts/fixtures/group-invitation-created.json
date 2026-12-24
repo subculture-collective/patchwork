@@ -1,0 +1,10 @@
+{
+  "invitation": {
+    "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    "groupId": "22222222-2222-4222-8222-222222222222",
+    "inviteeDid": "did:plc:frank",
+    "role": "member",
+    "token": "fictional-group-invitation-token-000000000000",
+    "expiresAt": "2099-01-01T00:00:00.000Z"
+  }
+}

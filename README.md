@@ -145,7 +145,8 @@ indexer and moderation worker expose `/metrics`, and Prometheus rules are in
 ## Project layout
 
 - `apps/web`: React, Vite and Tailwind web app
-- `apps/mobile`: mobile client library (API client, navigation, push); there is no mobile app yet
+- `apps/android`: native Android app in Kotlin and Jetpack Compose; not released yet
+- `apps/ios`: native iOS app in Swift and SwiftUI; not released yet
 - `services/api`: HTTP API, AT Protocol OAuth, chat and scheduling
 - `services/indexer`: ingestion and indexing of AT Protocol records
 - `services/moderation-worker`: moderation queue worker

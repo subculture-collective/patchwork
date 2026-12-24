@@ -1,0 +1,53 @@
+<resources>
+    <!-- The first screen (#486): crisis lines, nearby help and the ways in. Wording follows the web catalog. -->
+    <string name="home_tab">Home</string>
+    <string name="home_urgent_heading">Need help right now?</string>
+    <string name="home_call">Call %1$s</string>
+    <string name="home_911">Emergency, or someone is in danger.</string>
+    <string name="home_988">Thoughts of suicide or a mental health crisis. Call or text, free, any time.</string>
+    <string name="home_211">Food, housing or help with bills. Call any time to talk to someone who knows local services.</string>
+    <string name="home_heading">A little help, from a friend.</string>
+    <string name="home_ask">Ask for help</string>
+    <string name="home_see_nearby">See what\'s nearby</string>
+    <string name="home_near">Near %1$s</string>
+    <string name="home_zip_area">ZIP %1$s</string>
+    <string name="home_chicago">Downtown Chicago</string>
+    <string name="home_preview">Chicago is the default preview area. Choose a ZIP code to see another area.</string>
+    <string name="home_zip">ZIP code</string>
+    <string name="home_zip_error">Enter a valid five-digit US ZIP code.</string>
+    <string name="home_find">Find area</string>
+    <string name="home_loading">Loading nearby listings…</string>
+    <string name="home_failed">Nearby listings could not be loaded right now. Check your connection and try again.</string>
+    <string name="home_empty">Nothing is listed in this area yet.</string>
+    <string name="home_checked">Nearby listings last checked: %1$s</string>
+    <string name="home_requests">Open requests</string>
+    <string name="home_requests_failed">Open requests could not be loaded right now.</string>
+    <string name="home_places">Public places</string>
+    <!-- The count is both quantity and first argument; the second is a distance in miles. -->
+    <plurals name="home_place_count">
+        <item quantity="one">%1$d public place within %2$s mi</item>
+        <item quantity="other">%1$d public places within %2$s mi</item>
+    </plurals>
+    <string name="home_distance">About %1$s mi away</string>
+    <string name="home_source_checked">Source last checked %1$s</string>
+    <string name="home_example">Example</string>
+    <string name="home_public_source">Public-source reference</string>
+    <string name="home_directory">Browse the directory</string>
+    <string name="home_start">What brings you here?</string>
+    <string name="home_needs_title">I could use some help</string>
+    <string name="home_needs">See what others have asked for, or post your own request: a ride, a meal, an hour of childcare.</string>
+    <string name="home_needs_action">Browse requests</string>
+    <string name="home_offer_title">I can lend a hand</string>
+    <string name="home_offer">Set up a volunteer profile that says what you can do, when, and roughly where.</string>
+    <string name="home_offer_action">Go to volunteering</string>
+    <string name="home_service_title">I run a local service</string>
+    <string name="home_service">List your organization, claim an existing listing, or correct its details.</string>
+    <string name="home_service_action">Organizations and listings</string>
+    <string name="home_sign_in">Sign in to continue.</string>
+    <string name="home_not_emergency">Patchwork is not an emergency service.</string>
+    <string name="home_safety">If someone is in immediate danger, contact local emergency services. Before participating, read our community guidelines.</string>
+    <string name="home_terms">Terms</string>
+    <string name="home_privacy">Privacy</string>
+    <string name="home_guidelines">Community guidelines</string>
+    <string name="home_support">Contact Patchwork support</string>
+</resources>
