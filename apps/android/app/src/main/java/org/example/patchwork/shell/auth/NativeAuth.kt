@@ -7,7 +7,8 @@ import java.security.SecureRandom
 import java.time.Instant
 import java.util.Base64
 
-class NativeSession(val token: String, val expiresAt: Instant, val apiBase: String) {
+/** [closing] marks a session that asked the server to close its account and has no answer yet. */
+class NativeSession(val token: String, val expiresAt: Instant, val apiBase: String, val closing: Boolean = false) {
     override fun toString() = "NativeSession(redacted)"
 }
 
@@ -19,15 +20,34 @@ interface SessionStore {
 
 /** What the app keeps on this phone for one account, besides its session. */
 interface AccountData {
-    /** The person signed out or deactivated the account: delete it. */
+    /** The person signed out, or closed or may have closed the account: delete it. */
     fun forget() {}
     /** [did] is signed in: delete anything that belongs to someone else. */
     fun keepOnly(did: String) {}
 }
 
+/** What came back from a request to deactivate or delete the account. */
+enum class Closure { CONFIRMED, REFUSED, SESSION_ENDED, UNANSWERED }
+
+/** What a member screen may do with the session. Each call runs on its own and then reports on the main thread. */
+interface AccountSession {
+    /**
+     * Runs [request], which asks the server to close the account. Once the server confirms, the session, the
+     * account's data on this phone and the member screens are gone, and sign-in shows the message for [notice].
+     */
+    fun close(notice: String, request: () -> Closure, done: (Closure) -> Unit) {}
+    /** Asks the server about the session. True when it still works, so the account is still open. */
+    fun check(done: (Boolean) -> Unit) {}
+    /** Ends the session so that its owner can sign in again. Their draft waits for them. */
+    fun signInAgain() {}
+}
+
 data class PolicyStatus(val version: String, val documents: List<String>, val required: Boolean)
 data class SessionIdentity(val did: String, val expiresAt: Instant)
 class AuthFailure(val code: String) : Exception(code)
+
+/** The account may be closed: the request had no answer, and the session has ended or cannot be checked. */
+const val CLOSURE_UNCONFIRMED = "CLOSURE_UNCONFIRMED"
 
 interface NativeAuthApi {
     val baseUrl: String
@@ -136,8 +156,7 @@ class NativeAuth(
         session = store.read()
         val saved = session ?: return
         if (saved.apiBase != api.baseUrl || !now().isBefore(saved.expiresAt)) {
-            clear()
-            state = AuthState(code = "SESSION_EXPIRED")
+            state = AuthState(code = end("SESSION_EXPIRED"))
             return
         }
         validate(refresh)
@@ -147,9 +166,10 @@ class NativeAuth(
         val saved = session ?: throw AuthFailure("SESSION_EXPIRED")
         val identity = api.current(saved.token, refresh)
         if (identity.expiresAt != saved.expiresAt || !now().isBefore(identity.expiresAt)) {
-            clear()
-            throw AuthFailure("SESSION_EXPIRED")
+            throw AuthFailure(end("SESSION_EXPIRED"))
         }
+        // The server still accepts the session, so the account was not closed.
+        mark(closing = false)
         data.keepOnly(identity.did)
         val policy = api.policy(saved.token)
         state = AuthState(if (policy.required) AuthPhase.CONSENT else AuthPhase.READY, identity.did, policy)
@@ -163,16 +183,46 @@ class NativeAuth(
         validate(false)
     }
 
-    /** Call once the server has deactivated the account. */
-    fun deactivated() {
-        data.forget()
-        clear()
+    /**
+     * Runs [request], which asks the server to close the account. The mark is on the phone before the request
+     * leaves, so an answer lost to a crash or a dead connection is still handled when the session next ends.
+     */
+    fun close(notice: String, request: () -> Closure): Closure {
+        val before = session ?: return Closure.SESSION_ENDED
+        mark(closing = true)
+        val answer = request()
+        when (answer) {
+            Closure.CONFIRMED -> {
+                data.forget()
+                clear()
+                state = AuthState(code = notice)
+            }
+            // This request closed nothing, but an earlier one without an answer may have.
+            Closure.REFUSED, Closure.SESSION_ENDED -> mark(before.closing)
+            Closure.UNANSWERED -> {}
+        }
+        return answer
+    }
+
+    private fun mark(closing: Boolean) {
+        val saved = session?.takeIf { it.closing != closing } ?: return
+        val marked = NativeSession(saved.token, saved.expiresAt, saved.apiBase, closing)
+        session = marked
+        try { store.write(marked) } catch (_: Exception) { /* The person's choice does not depend on this. */ }
     }
 
     fun logout() {
-        val token = session?.token
         data.forget()
+        leave()
+    }
+
+    /** The same person comes back to prove who they are, so what is kept for them stays. */
+    fun signInAgain() = leave("SIGN_IN_AGAIN")
+
+    private fun leave(notice: String? = null) {
+        val token = session?.token
         clear()
+        state = AuthState(code = notice)
         try { if (token != null) api.logout(token) } catch (_: Exception) {
             state = AuthState(code = "LOCAL_LOGOUT_ONLY")
         }
@@ -180,11 +230,20 @@ class NativeAuth(
 
     fun failed(error: Exception) {
         pending = null
-        val code = (error as? AuthFailure)?.code ?: "NATIVE_AUTH_FAILED"
+        var code = (error as? AuthFailure)?.code ?: "NATIVE_AUTH_FAILED"
         // A session that only ended or was refused keeps the account's data for its next sign-in.
         if (code == "ACCOUNT_DEACTIVATED" && session != null) data.forget()
-        if (code in setOf("UNAUTHORIZED", "SESSION_EXPIRED", "ACCOUNT_DEACTIVATED", "FORBIDDEN")) clear()
+        if (code in setOf("UNAUTHORIZED", "SESSION_EXPIRED", "ACCOUNT_DEACTIVATED", "FORBIDDEN")) code = end(code)
+        else if (session?.closing == true) code = CLOSURE_UNCONFIRMED
         state = AuthState(if (session == null) AuthPhase.SIGNED_OUT else AuthPhase.UNAVAILABLE, code = code)
+    }
+
+    /** Ends the session here and says why. If the account may be closed, what was kept for it goes too. */
+    private fun end(code: String): String {
+        val closing = session?.closing == true
+        if (closing) data.forget()
+        clear()
+        return if (closing) CLOSURE_UNCONFIRMED else code
     }
 
     private fun clear() {
