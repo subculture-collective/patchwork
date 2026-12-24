@@ -8690,24 +8690,6 @@
         }
       }
     },
-    "inbox.outcomeNotHere" : {
-      "comment" : "On a completed connection: recording how it went is not in the app.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This app cannot record how it went yet. Use the Patchwork website."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta aplicación todavía no puede registrar cómo fue. Usa el sitio web de Patchwork."
-          }
-        }
-      }
-    },
     "inbox.paused" : {
       "comment" : "The screen read by itself for a while and then stopped.",
       "extractionState" : "manual",
@@ -13999,6 +13981,636 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta organización no está disponible para ti."
+          }
+        }
+      }
+    },
+    "outcomes.cancelled" : {
+      "comment" : "Outcome of a connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelled"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelado"
+          }
+        }
+      }
+    },
+    "outcomes.chooseBoth" : {
+      "comment" : "The outcome form is incomplete.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an outcome and a rating before you send."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un resultado y una calificación antes de enviar."
+          }
+        }
+      }
+    },
+    "outcomes.chooseOutcome" : {
+      "comment" : "Shown before an outcome is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an outcome"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un resultado"
+          }
+        }
+      }
+    },
+    "outcomes.chooseRating" : {
+      "comment" : "Shown before a rating is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a rating"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige una calificación"
+          }
+        }
+      }
+    },
+    "outcomes.comment" : {
+      "comment" : "Label of the comment on the outcome form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional comment"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comentario opcional"
+          }
+        }
+      }
+    },
+    "outcomes.commentLimit %lld" : {
+      "comment" : "Limit of the outcome comment; the number is the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %1$lld characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta %1$lld caracteres."
+          }
+        }
+      }
+    },
+    "outcomes.flagged" : {
+      "comment" : "The recorded outcome had the safety switch on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You flagged a safety concern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcaste una preocupación de seguridad."
+          }
+        }
+      }
+    },
+    "outcomes.loading" : {
+      "comment" : "While what was recorded is read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading your outcome…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando tu resultado…"
+          }
+        }
+      }
+    },
+    "outcomes.noResponse" : {
+      "comment" : "Outcome of a connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No response"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin respuesta"
+          }
+        }
+      }
+    },
+    "outcomes.notEmergency" : {
+      "comment" : "Shown with a safety concern.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork is not an emergency service. If someone is in danger, call 911. In a mental health crisis, call or text 988."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no es un servicio de emergencia. Si alguien corre peligro, llama al 911. En una crisis de salud mental, llama al 988 y presiona 2, o envía AYUDA por mensaje de texto."
+          }
+        }
+      }
+    },
+    "outcomes.ofFive %lld" : {
+      "comment" : "A rating to choose; the number is 1 to 5.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of 5"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de 5"
+          }
+        }
+      }
+    },
+    "outcomes.once" : {
+      "comment" : "Note above the outcome form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can record one outcome for this connection. You cannot change it after you send it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes registrar un solo resultado para esta conexión. No podrás cambiarlo después de enviarlo."
+          }
+        }
+      }
+    },
+    "outcomes.outcome" : {
+      "comment" : "Label of how it went, on the form and on what was recorded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outcome"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resultado"
+          }
+        }
+      }
+    },
+    "outcomes.partially" : {
+      "comment" : "Outcome of a connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partly successful"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exitoso en parte"
+          }
+        }
+      }
+    },
+    "outcomes.rating" : {
+      "comment" : "Label of the rating on the outcome form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rating, from 1 (lowest) to 5 (highest)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calificación, de 1 (la más baja) a 5 (la más alta)"
+          }
+        }
+      }
+    },
+    "outcomes.ratingIs %lld" : {
+      "comment" : "The recorded rating.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rating: %1$lld of 5"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calificación: %1$lld de 5"
+          }
+        }
+      }
+    },
+    "outcomes.readers" : {
+      "comment" : "Who can read what is recorded about a completed connection. Shown before anything is typed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other person does not see your outcome, rating or comment. Patchwork shows your comment only to you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La otra persona no ve tu resultado, tu calificación ni tu comentario. Patchwork muestra tu comentario solo a ti."
+          }
+        }
+      }
+    },
+    "outcomes.record" : {
+      "comment" : "Heading of the form for how a completed connection went.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record structured outcome"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar resultado estructurado"
+          }
+        }
+      }
+    },
+    "outcomes.recorded" : {
+      "comment" : "The outcome was recorded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your outcome feedback is recorded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus comentarios sobre el resultado quedaron registrados."
+          }
+        }
+      }
+    },
+    "outcomes.recordedOn %@" : {
+      "comment" : "When the outcome was recorded; the text is a date and time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrado %1$@"
+          }
+        }
+      }
+    },
+    "outcomes.recordedSafety" : {
+      "comment" : "The outcome was recorded with a safety concern.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your outcome feedback is recorded and the safety concern was sent for moderator review."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus comentarios sobre el resultado quedaron registrados y la preocupación de seguridad se envió a revisión de moderación."
+          }
+        }
+      }
+    },
+    "outcomes.refusedAlready" : {
+      "comment" : "The server refused a second outcome.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent. An outcome is already recorded for this connection, and it cannot be changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envió. Ya hay un resultado registrado para esta conexión y no se puede cambiar."
+          }
+        }
+      }
+    },
+    "outcomes.refusedInvalid" : {
+      "comment" : "The server refused an outcome.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent. Patchwork did not accept these answers. Check them before you try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envió. Patchwork no aceptó estas respuestas. Revísalas antes de intentar de nuevo."
+          }
+        }
+      }
+    },
+    "outcomes.refusedNotCompleted" : {
+      "comment" : "The server refused an outcome.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent. You can record an outcome only for a completed connection."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envió. Solo puedes registrar un resultado de una conexión completada."
+          }
+        }
+      }
+    },
+    "outcomes.retry" : {
+      "comment" : "Button that reads the recorded outcome again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intentar de nuevo"
+          }
+        }
+      }
+    },
+    "outcomes.safety" : {
+      "comment" : "Switch on the outcome form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flag as a safety concern for structured review"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como preocupación de seguridad para revisión estructurada"
+          }
+        }
+      }
+    },
+    "outcomes.safetyExplained" : {
+      "comment" : "What the safety switch does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A flag sends moderators your outcome and rating. It does not send them your comment or your name, and it does not call for help. Do not wait for a reply."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La marca envía a moderación tu resultado y tu calificación. No envía tu comentario ni tu nombre, y no pide ayuda. No esperes una respuesta."
+          }
+        }
+      }
+    },
+    "outcomes.saving" : {
+      "comment" : "The outcome button while it sends.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving outcome…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando resultado…"
+          }
+        }
+      }
+    },
+    "outcomes.send" : {
+      "comment" : "Button that records the outcome.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submit outcome"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar resultado"
+          }
+        }
+      }
+    },
+    "outcomes.shorten" : {
+      "comment" : "The outcome comment is too long.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shorten the comment before you send."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acorta el comentario antes de enviar."
+          }
+        }
+      }
+    },
+    "outcomes.successful" : {
+      "comment" : "Outcome of a connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Successful"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exitoso"
+          }
+        }
+      }
+    },
+    "outcomes.unconfirmed" : {
+      "comment" : "No answer came after sending an outcome.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm that it recorded this, so it may or may not have arrived. What you wrote is still here. Sending again will not record it twice."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó que lo registrara, así que puede que haya llegado o no. Lo que escribiste sigue aquí. Si lo envías de nuevo, no se registrará dos veces."
+          }
+        }
+      }
+    },
+    "outcomes.unsuccessful" : {
+      "comment" : "Outcome of a connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsuccessful"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin éxito"
+          }
+        }
+      }
+    },
+    "outcomes.yourComment" : {
+      "comment" : "Label of the recorded comment.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your comment"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu comentario"
+          }
+        }
+      }
+    },
+    "outcomes.yours" : {
+      "comment" : "Heading of what was recorded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your outcome"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu resultado"
           }
         }
       }
