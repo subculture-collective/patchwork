@@ -31,6 +31,8 @@ import org.example.patchwork.shell.BuildConfig
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.listing.ListingScreen
 import org.example.patchwork.shell.listing.ListingTarget
+import org.example.patchwork.shell.member.LocalMemberLinks
+import org.example.patchwork.shell.offers.RespondEntry
 import org.example.patchwork.shell.organizations.OrganizationProfile
 import org.example.patchwork.shell.organizations.OrganizationProfileInfo
 import org.example.patchwork.shell.posting.PostingDraft
@@ -155,7 +157,8 @@ fun NativeDiscoveryPanel(ask: (PostingDraft) -> Unit, model: DiscoveryViewModel 
         if (context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) model.locate(query)
         else { asked = query; permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
     }
-    DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource, near, model::clearArea) { ListingScreen(it, ask) }
+    DiscoveryPanel(model.state, model::load, model::select, model::back, model::resource, near, model::clearArea,
+        LocalMemberLinks.current.openPost) { ListingScreen(it, ask) }
 }
 
 private fun Context.activity(): Activity? = this as? Activity ?: (this as? ContextWrapper)?.baseContext?.activity()
@@ -163,7 +166,7 @@ private fun Context.activity(): Activity? = this as? Activity ?: (this as? Conte
 @Composable
 fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select: (PublicCard) -> Unit,
     back: () -> Unit, resource: (String) -> Unit, near: (DiscoveryQuery) -> Unit = {}, clearArea: () -> Unit = {},
-    listing: @Composable (ListingTarget) -> Unit = {}) {
+    respond: (String) -> Unit = {}, listing: @Composable (ListingTarget) -> Unit = {}) {
     if (state.selected != null) {
         TextButton(onClick = back, modifier = Modifier.testTag("discovery.back")) { Text(stringResource(R.string.discovery_back)) }
         state.listing?.let {
@@ -174,7 +177,10 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
         if (state.query.kind == DiscoveryKind.ORGANIZATIONS) {
             with(state.selected) { OrganizationProfile(OrganizationProfileInfo(title, summary, origin, sourceUrl, verifiedAt, nonEndorsement)) }
             LinkedResources(state.selected, resource, !state.busy)
-        } else PublicCardDetail(state.selected, resource, !state.busy)
+        } else {
+            PublicCardDetail(state.selected, resource, !state.busy)
+            if (state.query.kind.isPosts) RespondEntry(state.selected, respond)
+        }
         if (state.busy) Text(stringResource(R.string.discovery_loading))
         if (state.code != null) Text(stringResource(R.string.discovery_detail_unavailable), Modifier.testTag("discovery.error"))
         return
