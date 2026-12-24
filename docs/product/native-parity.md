@@ -25,9 +25,9 @@ check that on real phones before a store release.
 | **Finding help** | | | | | |
 | Browse requests, offers, places, volunteers and organizations | /feed /resources /volunteer /organizations | /query/feed /query/directory /query/directory-resource /query/volunteers /organizations | #260 | done: DiscoveryPanel.kt, DiscoveryJourneyTest.kt | Works offline from a 24-hour cache |
 | Filter and search near a ZIP or the phone's position | /feed /resources /map | /query/feed /query/directory | #475 | done: DiscoveryPanel.kt, FilterJourneyTest.kt | |
-| Map of requests and offers | /map | /query/map | #292 | #293 | |
+| Map of requests and offers | /map | /query/map | #292 | done: RequestMapPanel.kt, MapJourneyTest.kt | Android counts all areas and has no "search this area" button. A county shows its ZIPs, and "Search around" it is a radius search |
 | Map of places | /map /resources | /query/resource-map | #305 | #307 | |
-| Home screen: nearby help and crisis lines | / | /query/feed /query/directory | #485 | done: HomePanel.kt, HomeJourneyTest.kt | Android has no map yet (#293), so it links to the directory |
+| Home screen: nearby help and crisis lines | / | /query/feed /query/directory | #485 | done: HomePanel.kt, HomeJourneyTest.kt | Android has no map of places yet (#307), so it links to the directory |
 | Terms, privacy, guidelines and support contact | /legal/terms /legal/privacy /legal/community-guidelines | — | #485 | done: HomePanel.kt, HomeJourneyTest.kt | Android opens the web pages in the browser and the contact in the mail app |
 | Full listing with contact, directions, share and print | /places /resources | /query/directory-resource | #463 | done: ListingPanel.kt, ListingJourneyTest.kt | Android also has "Ask the community for help" (#267); on iOS it comes with posting (#265) |
 | Service details and eligibility check | /places /resources | /query/directory-resource | #469 | done: ServiceDetails.kt, ServiceDetailsJourneyTest.kt | Android also names the next opening and each part's confirmation date |

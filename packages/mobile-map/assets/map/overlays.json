@@ -1,0 +1,14 @@
+{
+  "light": {
+    "area": "#12664f",
+    "county": "#78877c",
+    "text": "#172019",
+    "halo": "#fffdf7"
+  },
+  "dark": {
+    "area": "#7fd1b2",
+    "county": "#8fa396",
+    "text": "#e8efe9",
+    "halo": "#101512"
+  }
+}

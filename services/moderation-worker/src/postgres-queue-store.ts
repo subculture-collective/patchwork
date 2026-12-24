@@ -15,7 +15,6 @@ export interface ClaimModerationWorkCommand {
 export interface FailModerationWorkCommand {
     subjectUri: string;
     workerId: string;
-    now: string;
     failureCode: string;
     nextAttemptAt?: string;
     terminal: boolean;
@@ -187,6 +186,7 @@ export class PostgresModerationQueueStore {
         );
     }
 
+    /** A lease is not a change to the case, so claim and fail leave `updated_at` alone. */
     async claim(
         command: ClaimModerationWorkCommand,
     ): Promise<ModerationQueueItem | null> {
@@ -208,8 +208,7 @@ export class PostgresModerationQueueStore {
              UPDATE moderation_queue_items AS queue
              SET lease_owner = $2,
                  lease_expires_at = $3,
-                 attempts = queue.attempts + 1,
-                 updated_at = $1
+                 attempts = queue.attempts + 1
              FROM candidate
              WHERE queue.subject_uri = candidate.subject_uri
              RETURNING queue.*`,
@@ -224,16 +223,14 @@ export class PostgresModerationQueueStore {
             `UPDATE moderation_queue_items
              SET lease_owner = NULL,
                  lease_expires_at = NULL,
-                 next_attempt_at = $4,
-                 last_failure_code = $5,
-                 terminal_failure = $6,
-                 updated_at = $3
+                 next_attempt_at = $3,
+                 last_failure_code = $4,
+                 terminal_failure = $5
              WHERE subject_uri = $1
                AND lease_owner = $2`,
             [
                 command.subjectUri,
                 command.workerId,
-                command.now,
                 command.terminal ? null : command.nextAttemptAt ?? null,
                 command.failureCode,
                 command.terminal,

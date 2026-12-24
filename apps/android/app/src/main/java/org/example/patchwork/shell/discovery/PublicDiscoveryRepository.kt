@@ -51,14 +51,14 @@ class PublicDiscoveryRepository(
 ) {
     private val api = PublicApi(baseUrl)
 
-    fun url(query: DiscoveryQuery, position: GeoPoint? = null): HttpUrl {
+    fun url(query: DiscoveryQuery, position: GeoPoint? = null, map: Boolean = false): HttpUrl {
         require(query.page in 1..100_000 && query.dataset in setOf("all", "community", "demo"))
         require(query.search.length <= 120)
         require(query.urgency in 0..5 && query.maxAgeHours in 0..8760 && query.radiusKm in 0..250)
         val area = geography.selected(query.postalCode, query.countyId)
-        val url = api.url(query.kind.path)
+        val url = api.url(if (map) "/query/map" else query.kind.path)
         url.addQueryParameter("searchText", query.search)
-        url.addQueryParameter("page", query.page.toString()).addQueryParameter("pageSize", "20")
+        url.addQueryParameter("page", query.page.toString()).addQueryParameter("pageSize", if (map) "1" else "20")
             .addQueryParameter("dataset", query.dataset)
         if (query.kind != DiscoveryKind.ORGANIZATIONS && query.status.isNotEmpty()) url.addQueryParameter(
             if (query.kind == DiscoveryKind.VOLUNTEERS) "availability" else "status", query.status)
@@ -119,6 +119,18 @@ class PublicDiscoveryRepository(
             key?.let(cache::read)?.let { return DiscoveryResult(it, true, code) }
             throw DiscoveryFailure(code)
         }
+    }
+
+    /**
+     * The counts for the map, with the list's filters and its ZIP or county. A saved search's point may be
+     * where someone was, so it is left out and the counts cover every area.
+     */
+    fun mapCounts(query: DiscoveryQuery): MapCounts {
+        val url = try { url(query.copy(savedCenter = null, page = 1), map = true) } catch (_: Exception) {
+            throw DiscoveryFailure("INVALID_QUERY")
+        }
+        // One count for every ZIP and county can take several megabytes.
+        return MapCounts.decode(api.get(url, 8 * 1024 * 1024L))
     }
 
     fun organization(id: String): PublicCard = PublicDiscoveryDecoder.organization(api.get(

@@ -46,6 +46,17 @@ notification events and schedules retention. It logs
 `MODERATION_WORKER_CONCURRENCY` but starts no claim, acknowledgement or
 failure loop. Reviewers make policy and appeal decisions.
 
+### Two moderators and one case
+
+`POST /moderation/policy/apply` accepts an optional `expectedUpdatedAt`: the
+`updatedAt` of the case as the moderator saw it. If the case has changed since,
+the worker writes nothing and answers 409 with
+`{ "error": { "code": "MODERATION_CASE_CHANGED", ... }, "item": <current case> }`.
+A decision or a new report changes `updatedAt`. A worker lease does not. An
+unreadable value gets 400 `INVALID_CASE_VERSION`. A request without the field
+applies to whatever state the case is in; the web console works that way. A
+repeated request with the same `Idempotency-Key` returns its first answer.
+
 ### Procedure
 
 1. **Review queue** -- Open the moderation console at `/moderation`. The queue

@@ -518,6 +518,19 @@ fixture with the code that writes it.
 - Refuse a path that does not start with a single `/`, so the map cannot be sent to
   another site.
 
+## Request map (#293)
+
+`request-map` is the `GET /query/map` answer: how many requests and offers match,
+and how many are in each published ZIP or county. It takes the filters of
+`/query/feed`. `mobile-wire-contracts.test.ts` compares it with the real handler, and
+`query-service.postgres.test.ts` compares its fields with the real query.
+
+- `postalCode` and `countyId` name the published area. Draw that area. The cell's
+  own point and radius are not the place of any person.
+- A cell without a ZIP has a county only. Requests with neither are in
+  `requestCount` and not in `locatedRequestCount`.
+- `truncated` means that there are more areas than the answer holds.
+
 ## Exact-location session (#253)
 
 | Fixture | Use |

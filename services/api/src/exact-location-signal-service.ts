@@ -258,7 +258,7 @@ export class ExactLocationSignalService {
         try {
             connection = await this.authorize(actorDid, connectionId);
         } catch (error) {
-            this.revokeInternal(connectionId, new Date(), 'authorization-lost');
+            this.revokeAfterRefusal(error, connectionId, new Date());
             throw error;
         }
         this.sweep(now);
@@ -285,11 +285,7 @@ export class ExactLocationSignalService {
                 parsed.data.connectionId,
             );
         } catch (error) {
-            this.revokeInternal(
-                parsed.data.connectionId,
-                now,
-                'authorization-lost',
-            );
+            this.revokeAfterRefusal(error, parsed.data.connectionId, now);
             throw error;
         }
         this.sweep(now);
@@ -429,7 +425,16 @@ export class ExactLocationSignalService {
             actorDid === connection.requester_did ?
                 connection.helper_did
             :   connection.requester_did;
-        const session = this.sessions.get(connection.connection_id);
+        const latest = this.sessions.get(connection.connection_id);
+        // Someone who agreed again after a session ended waits for the next one.
+        const session =
+            (
+                latest &&
+                ['revoked', 'expired'].includes(latest.status) &&
+                grants?.has(actorDid)
+            ) ?
+                undefined
+            :   latest;
         const relayCredentials = session?.relayCredentials.get(actorDid);
         return {
             connectionId: connection.connection_id,
@@ -580,6 +585,24 @@ export class ExactLocationSignalService {
                 'Exact-location exchange is disabled during maintenance.',
             );
         }
+    }
+
+    /**
+     * Ends the session when its participants may no longer use it, or when that cannot
+     * be checked. Someone else asking must not end it for them.
+     */
+    private revokeAfterRefusal(
+        error: unknown,
+        connectionId: string,
+        now: Date,
+    ): void {
+        if (
+            error instanceof PublicHttpError &&
+            error.code === 'LOCATION_CONNECTION_FORBIDDEN'
+        ) {
+            return;
+        }
+        this.revokeInternal(connectionId, now, 'authorization-lost');
     }
 
     private revokeInternal(

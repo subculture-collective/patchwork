@@ -181,6 +181,28 @@ describe('exact-location sharing, played by both participants', () => {
         });
     });
 
+    it('waits for a new session when someone agrees again after the last one ended', async () => {
+        const ends: [string, () => unknown][] = [
+            ['revoked', () => call(website('helper'), '/location/revoke', {})],
+            ['expired', () => vi.setSystemTime(Date.now() + 300_000)],
+        ];
+        for (const [ended, end] of ends) {
+            use(relay);
+            await consent(app('requester'));
+            const first = (await consent(website('helper'))).body.session;
+            await end();
+            const again = await consent(website('helper'));
+            expect(again.body, ended).toMatchObject({ consent: { actorConsented: true }, session: null });
+            expect((await session(website('helper'))).body.session).toBeNull();
+            // The other person has not agreed again, so for them it is over.
+            expect((await session(app('requester'))).body.session).toMatchObject({ id: first.id, status: ended });
+            const second = (await consent(app('requester'))).body.session;
+            expect(second.status).toBe('pending');
+            expect(second.id).not.toBe(first.id);
+            expect((await session(website('helper'))).body.session.id).toBe(second.id);
+        }
+    });
+
     it('without a relay, refuses the apps before it stores consent and leaves the website as it is', async () => {
         use();
         expect(refusal(await consent(app('requester')))).toEqual(relayUnavailable);
@@ -209,6 +231,23 @@ describe('exact-location sharing, played by both participants', () => {
             expect(refusal(await consent(app('requester')))).toEqual({ status: 409, code: 'LOCATION_CONNECTION_NOT_ACTIVE' });
             status = 'active';
         }
+    });
+
+    it('does not let someone else end the session', async () => {
+        use(relay);
+        await consent(app('requester'));
+        const { id } = (await consent(app('helper'))).body.session;
+        const forbidden = { status: 403, code: 'LOCATION_CONNECTION_FORBIDDEN' };
+        expect(refusal(await session(app('outsider')))).toEqual(forbidden);
+        expect(refusal(await signal(app('outsider'), id, 'end-of-candidates', {}))).toEqual(forbidden);
+        expect(refusal(await call(app('outsider'), '/location/revoke', {}))).toEqual(forbidden);
+        expect((await session(app('requester'))).body.session).toMatchObject({ id, status: 'pending' });
+
+        // It still ends as soon as a participant may no longer use it.
+        status = 'completed';
+        expect(refusal(await session(app('requester')))).toEqual({ status: 409, code: 'LOCATION_CONNECTION_NOT_ACTIVE' });
+        status = 'active';
+        expect((await session(app('requester'))).body.session).toMatchObject({ id, status: 'revoked' });
     });
 
     it('decides by the session itself, not by what else the request says', async () => {
