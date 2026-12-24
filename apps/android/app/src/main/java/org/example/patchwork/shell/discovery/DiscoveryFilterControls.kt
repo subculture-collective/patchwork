@@ -65,7 +65,7 @@ internal fun miles(kilometers: Double, locale: Locale): String {
 }
 
 @Composable
-private fun miles(kilometers: Double) = miles(kilometers, LocalConfiguration.current.locales[0])
+internal fun miles(kilometers: Double) = miles(kilometers, LocalConfiguration.current.locales[0])
 
 @Composable
 internal fun distanceChoiceLabel(kilometers: Int) = stringResource(R.string.discovery_distance_within, miles(kilometers.toDouble()))
