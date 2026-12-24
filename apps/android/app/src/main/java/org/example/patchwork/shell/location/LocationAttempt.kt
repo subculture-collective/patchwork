@@ -93,11 +93,11 @@ class LocationState(val phase: Phase = Phase.IDLE, val secondsLeft: Long? = null
  */
 class LocationAttempt(private val server: LocationServer, private val peers: PeerFactory, private val clock: LocationClock,
     private val scope: CoroutineScope, private val used: MutableSet<String>, private val show: (LocationState) -> Unit) {
-    /** What the server knows of this person's agreement. */
-    private enum class Agreement { NONE, ASKED, GIVEN }
+    /** What the server knows of this person's agreement. While it is OPEN, [begin] is still waiting to find out. */
+    private enum class Agreement { OPEN, NONE, GIVEN }
     private val work = CoroutineScope(scope.coroutineContext + Job(scope.coroutineContext.job))
     private val settled = CompletableDeferred<Unit>()
-    private var agreement = Agreement.NONE
+    private var agreement = Agreement.OPEN
     private var phase = Phase.AGREEING
     private val over get() = phase == Phase.ENDED
     private var agreedUntil = Long.MAX_VALUE
@@ -121,8 +121,10 @@ class LocationAttempt(private val server: LocationServer, private val peers: Pee
         scope.launch {
             // The server ends whatever the connection has at that moment, which must not be this attempt.
             earlier?.settled?.await()
-            if (over) return@launch
-            agreement = Agreement.ASKED
+            if (over) {
+                settled.complete(Unit)
+                return@launch
+            }
             val asked = clock.now()
             val answer = try { server.agree() } catch (failure: MemberFailure) {
                 val ending = failure.ending ?: Ending.FAILED
@@ -160,8 +162,9 @@ class LocationAttempt(private val server: LocationServer, private val peers: Pee
         outgoing.cancel()
         show(LocationState(Phase.ENDED, ending = why))
         when {
-            // [begin] takes the agreement back when it knows whether it arrived.
-            agreement == Agreement.ASKED -> {}
+            // [begin] goes on: a later attempt must also wait for the end of an earlier one, and an agreement
+            // is taken back when it is known whether it arrived.
+            agreement == Agreement.OPEN -> {}
             tell -> takeBack()
             else -> settled.complete(Unit)
         }

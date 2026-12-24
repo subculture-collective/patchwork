@@ -165,8 +165,8 @@ limits what the proof can promise; see the security review below.
 - Treat `disconnected` as the end of the session, as the web client does. In
   one macOS test the web client had closed and only the connection state showed
   it; the channel never reported that it closed.
-- Answer only the first offer of a session and ignore later ones. The server
-  accepts one answer.
+- Answer only the first offer of a session. The server accepts one answer. A
+  second offer means that the other side has started over, so end the attempt.
 - Android: declare `ACCESS_NETWORK_STATE`. Without it, WebRTC's network monitor
   **aborts the whole app** on the first connection.
 

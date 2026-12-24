@@ -333,6 +333,21 @@ class LocationAttemptTest {
         assertEquals(3, server.calls.count { it == "agree" })
     }
 
+    @Test fun anAttemptStoppedWhileItWaitsDoesNotLetTheNextOnePass() {
+        server.revoking = CompletableDeferred()
+        val first = attempt()
+        first.end(Ending.STOPPED)
+        val second = attempt(first)
+        second.end(Ending.STOPPED)
+        attempt(second)
+        // The end of the first is still on its way and would take back a new agreement.
+        assertEquals(1, server.calls.count { it == "agree" })
+        server.revoking!!.complete(Unit)
+        assertEquals(2, server.calls.count { it == "agree" })
+        assertEquals(1, server.revokes)
+        assertEquals(Phase.WAITING, state.phase)
+    }
+
     @Test fun aSessionIsUsedOnce() {
         val first = connecting()
         first.end(Ending.STOPPED)
