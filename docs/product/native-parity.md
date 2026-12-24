@@ -32,7 +32,7 @@ check that on real phones before a store release.
 | Full listing with contact, directions, share and print | /places /resources | /query/directory-resource | #463 | done: ListingPanel.kt, ListingJourneyTest.kt | Android also has "Ask the community for help" (#267); on iOS it comes with posting (#265) |
 | Service details and eligibility check | /places /resources | /query/directory-resource | #469 | done: ServiceDetails.kt, ServiceDetailsJourneyTest.kt | Android also names the next opening and each part's confirmation date |
 | Saved listings, saved searches and daily alerts | /resources | /account/saved-discovery /account/saved-discovery/alerts | #487 | #488 | |
-| Report a wrong listing and follow the report | /resources /places | /resource-corrections /resource-corrections/status /resource-corrections/respond | #471 | #472 | |
+| Report a wrong listing and follow the report | /resources /places | /resource-corrections /resource-corrections/status /resource-corrections/respond | #471 | done: CorrectionsPanel.kt, CorrectionsJourneyTest.kt | Android also lists a member's own reports, which the web page does not |
 | Travel planner | /resources /places | /travel/plan | #493 | #494 | |
 | Provider confirms a listing from a link | /confirm-listing | /resource-corrections/links/open /resource-corrections/links/answer | web | web | The provider has no account and no app, and opens the link once |
 | **Requests and offers** | | | | | |

@@ -78,6 +78,23 @@ A deactivation screen must call `AuthViewModel.deactivated()` once the server
 confirms. A deactivation made elsewhere reaches this app as a refused session, so
 the encrypted draft stays, hidden, until it expires or someone else signs in.
 
+## Listing corrections
+
+"Report incorrect listing information" sits under a listing and works with or
+without an account. A signed-in member finds their reports under "My listing
+corrections" in the Account tab. Anyone else checks one with its receipt, on the
+listing or through "Check a listing report" below sign-in.
+
+The receipt is a secret that reads and answers its report. The app makes it, keeps
+it in memory only and never saves, logs or links it. The window is protected from
+screenshots and the recent-apps preview while a receipt is on screen, and copying
+it marks the clipboard entry sensitive. So a receipt that was not copied is gone
+when the app closes.
+
+The receipt is also what stops a repeat from making a second report. It stays
+the same until the server gives a clear answer, even if the words change in
+between; the server then says the first version had arrived.
+
 ## Adding a screen for members
 
 1. Put the feature in its own package, with its copy in

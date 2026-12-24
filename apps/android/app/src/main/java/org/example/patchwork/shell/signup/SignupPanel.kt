@@ -3,7 +3,6 @@ package org.example.patchwork.shell.signup
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.text.InputType
 import androidx.activity.compose.BackHandler
@@ -35,6 +34,7 @@ import org.example.patchwork.shell.R
 import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthState
 import org.example.patchwork.shell.ui.CheckRow
+import org.example.patchwork.shell.ui.SecureWindow
 
 /**
  * Account creation around the sign-in panel, for signed-out people only. [signIn] draws that
@@ -174,17 +174,14 @@ private fun Context.activity(): Activity? =
 @Composable
 private fun ProtectForm(signup: Signup) {
     val view = LocalView.current
+    SecureWindow()
     DisposableEffect(view, signup) {
         val activity = view.context.activity()
-        activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose {
-            activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            if (activity?.isChangingConfigurations != true) signup.clearPasswords()
-        }
+        onDispose { if (activity?.isChangingConfigurations != true) signup.clearPasswords() }
     }
 }
 
-private class PasteOnly(private val real: ClipboardManager) : ClipboardManager {
+internal class PasteOnly(private val real: ClipboardManager) : ClipboardManager {
     override fun getText() = real.getText()
     override fun hasText() = real.hasText()
     override fun setText(annotatedString: AnnotatedString) = Unit
@@ -193,7 +190,7 @@ private class PasteOnly(private val real: ClipboardManager) : ClipboardManager {
 /** Asks the keyboard not to learn from, suggest or correct anything typed inside. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun PrivateInput(content: @Composable () -> Unit) {
+internal fun PrivateInput(content: @Composable () -> Unit) {
     val interceptor = remember {
         PlatformTextInputInterceptor { request, next ->
             next.startInputMethod(PlatformTextInputMethodRequest { info ->

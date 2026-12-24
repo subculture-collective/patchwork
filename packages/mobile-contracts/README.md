@@ -230,6 +230,25 @@ The invitation token is returned once: never store or log it.
 
 Run `npm run test:integration -- organization`.
 
+## Listing corrections (#472)
+
+| Fixture | Use |
+| --- | --- |
+| `correction-requests` | Bodies for POST /resource-corrections (submit), /status and /respond (`withReceipt`, or `asMember` with the report id) |
+| `correction-submitted` | 201 response. A repeat with the same receipt and words gets the same id. |
+| `correction-status` | Response to POST /status |
+| `correction-mine` | A member's own reports, GET /resource-corrections |
+| `correction-responded` | Response to POST /respond |
+| `correction-refusals` | Status and code of each refusal |
+
+Reporting works with or without a session. A request that carries one needs
+current policy consent. No route reads an `Idempotency-Key`: the app makes the
+receipt (64 hex characters), and the same receipt with the same words creates
+one report. The same receipt with other words is `SUBMISSION_CONFLICT`. The
+receipt is a secret that reads and answers its report: never store or log it.
+`mobile-correction-contracts.test.ts` binds these to the real handler and service
+over SQL doubles.
+
 ## Client imports
 
 Web and TypeScript mobile code import wire types and browser-safe values from

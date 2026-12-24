@@ -23,6 +23,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import java.time.Instant
 import org.example.patchwork.shell.BuildConfig
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.corrections.ListingReport
 import org.example.patchwork.shell.posting.PostingDraft
 import org.example.patchwork.shell.posting.request
 import org.example.patchwork.shell.ui.displayDate
@@ -36,7 +37,7 @@ fun ListingScreen(target: ListingTarget, ask: (PostingDraft) -> Unit, model: Lis
         onDispose { model.close() }
     }
     model.state?.takeIf { it.target == target }?.let {
-        ListingPanel(it, BuildConfig.WEB_ORIGIN, { model.open(target) }, phone::perform, ask)
+        ListingPanel(it, BuildConfig.WEB_ORIGIN, { model.open(target) }, phone::perform, ask, { uri -> ListingReport(uri) })
     }
 }
 
@@ -50,10 +51,12 @@ private val categoryLabels = mapOf(
  */
 @Composable
 fun ListingPanel(state: ListingState, webOrigin: String, retry: () -> Unit, act: (ListingAction) -> Boolean,
-    ask: (PostingDraft) -> Unit, clock: () -> Instant = Instant::now) {
+    ask: (PostingDraft) -> Unit, report: @Composable (uri: String) -> Unit = {}, clock: () -> Instant = Instant::now) {
     val loaded = state.listing
     if (loaded != null) {
         ListingContent(loaded, webOrigin, saved = false, state.target.searchedZip, act, ask, clock)
+        // A demonstration listing takes no corrections, as on the web.
+        if (loaded.origin != "synthetic") report(loaded.uri)
         return
     }
     val summary = state.target.summary
