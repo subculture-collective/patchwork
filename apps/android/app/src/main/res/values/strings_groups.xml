@@ -1,5 +1,5 @@
 <resources>
-    <!-- Group membership, invitations and applications for an ordinary member (#271). -->
+    <!-- Group membership, invitations and applications (#271). -->
     <string name="groups_title">Groups</string>
     <string name="groups_loading">Loading groups…</string>
     <string name="groups_refresh">Refresh groups</string>
@@ -26,7 +26,7 @@
     <string name="groups_owner_cannot_leave">You own this group, so you cannot leave it yet. Transfer ownership to another member first.</string>
     <string name="groups_invitations">Pending invitations</string>
     <string name="groups_no_invitations">No pending invitations.</string>
-    <!-- Short account ID of the inviter, offered role, and expiry time. -->
+    <!-- Handle or short account ID of the inviter, offered role, and expiry time. -->
     <string name="groups_invited_by">Invited by %1$s as %2$s; expires %3$s.</string>
     <string name="groups_token">Invitation token</string>
     <string name="groups_token_help">Paste a single-use token received directly from a group moderator. Tokens expire after seven days.</string>
@@ -62,4 +62,55 @@
     <string name="groups_join_invalid">Write an introduction of 1–1,000 characters without control characters.</string>
     <string name="groups_link_invalid">That is not a group link or ID.</string>
     <string name="groups_account_restricted">Your account cannot use groups right now.</string>
+    <!-- Managing members, invitations and join requests as an owner or moderator (#275). %1$s is a handle. -->
+    <string name="groups_requests">Group join requests</string>
+    <string name="groups_no_requests">No join requests to decide.</string>
+    <string name="groups_approve">Approve %1$s</string>
+    <string name="groups_refuse">Decline %1$s</string>
+    <string name="groups_promote">Make %1$s a moderator</string>
+    <string name="groups_demote">Make %1$s a member</string>
+    <string name="groups_transfer">Transfer ownership to %1$s</string>
+    <string name="groups_transfer_title">Make %1$s the owner?</string>
+    <string name="groups_transfer_warning">Transfer ownership to this member? You will become a moderator. Only the new owner can give it back.</string>
+    <string name="groups_transfer_confirm">Transfer ownership</string>
+    <string name="groups_remove">Remove %1$s</string>
+    <string name="groups_remove_title">Remove %1$s?</string>
+    <string name="groups_remove_warning">Remove this member and end their room access?</string>
+    <string name="groups_remove_confirm">Remove member</string>
+    <string name="groups_cancel">Cancel</string>
+    <string name="groups_invite_heading">Invite member</string>
+    <string name="groups_invitee">Person to invite</string>
+    <string name="groups_invitee_hint">Their Bluesky handle, like alice.bsky.social.</string>
+    <string name="groups_lookup_checking">Looking up account…</string>
+    <string name="groups_lookup_found">Found %1$s.</string>
+    <string name="groups_lookup_not_found">No account found for that handle. Check the spelling.</string>
+    <string name="groups_lookup_unavailable">Account lookup isn\'t available right now. Try again shortly.</string>
+    <string name="groups_invite_role">Invitation role</string>
+    <string name="groups_invite">Create secure invitation</string>
+    <string name="groups_token_for">Invitation for %1$s</string>
+    <string name="groups_token_once">Share this token once through a trusted channel. Patchwork stores only its hash:</string>
+    <string name="groups_copy">Copy invitation token</string>
+    <string name="groups_outgoing">Outstanding invitations</string>
+    <string name="groups_no_outgoing">No outstanding invitations.</string>
+    <string name="groups_revoke">Revoke invitation for %1$s</string>
+    <string name="groups_revoke_title">Revoke the invitation for %1$s?</string>
+    <string name="groups_revoke_warning">Its token will stop working. You can create a new invitation later.</string>
+    <string name="groups_revoke_confirm">Revoke invitation</string>
+    <string name="groups_owner_required">Only the group owner can do that. Your role may have changed.</string>
+    <string name="groups_moderator_required">Only the owner or a moderator can do that. Your role may have changed.</string>
+    <string name="groups_role_forbidden">Your role does not allow that for this member.</string>
+    <string name="groups_owner_role_fixed">The owner\'s role cannot be changed. Transfer ownership instead.</string>
+    <string name="groups_member_gone">That person is no longer a member of this group.</string>
+    <string name="groups_invite_pending">An invitation is already pending for that account. Revoke it to create a new one.</string>
+    <string name="groups_invite_member_already">That account is already a member.</string>
+    <string name="groups_invite_refused">That account cannot be invited to this group.</string>
+    <string name="groups_invite_account">No invitation was made. Your account or the invited account cannot use groups right now.</string>
+    <string name="groups_invite_moderator_forbidden">Only the owner can invite another moderator.</string>
+    <string name="groups_linked_required">This group has a room for a linked request. Every member must already be authorized for it, and this person is not.</string>
+    <string name="groups_invitation_gone">That invitation is no longer pending.</string>
+    <string name="groups_request_unavailable">This request is unavailable. No decision was made.</string>
+    <plurals name="groups_requests_waiting">
+        <item quantity="one">%1$d join request to decide</item>
+        <item quantity="other">%1$d join requests to decide</item>
+    </plurals>
 </resources>

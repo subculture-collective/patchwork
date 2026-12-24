@@ -211,6 +211,12 @@ public group, and for leaving after being removed. `group-owner-departure` and
 and idempotency executor over SQL-page doubles. The PostgreSQL group suites
 remain the proof of the queries.
 
+For owners and moderators (#275), `group-admin-mine` is GET /groups for an owner,
+with `outgoingInvitations`, and `group-invitation-created` answers
+POST /groups/invitations. The invitation token is returned once: never store or
+log it. `group-admin-refusals.json` lists the status and code of each refusal an
+app explains, and the same test produces every one from the real service.
+
 ## Organizations (#466)
 
 The `organization-*`, `identity-resolve` and `identity-handles` fixtures are the
