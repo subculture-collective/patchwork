@@ -15,4 +15,5 @@
 <key>NSAppTransportSecurity</key><dict><key>NSExceptionDomains</key><dict><key>127.0.0.1</key><dict><key>NSExceptionAllowsInsecureHTTPLoads</key><true/></dict></dict></dict>
 <key>PatchworkEnvironment</key><string>$(PATCHWORK_ENVIRONMENT)</string>
 <key>PatchworkAPIBaseURL</key><string>$(PATCHWORK_API_BASE_URL)</string>
+<key>PatchworkWebOrigin</key><string>$(PATCHWORK_WEB_ORIGIN)</string>
 </dict></plist>

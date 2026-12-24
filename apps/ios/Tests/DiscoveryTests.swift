@@ -110,7 +110,6 @@ final class DiscoveryTests: XCTestCase {
         XCTAssertEqual(resource.origin, "sourced-public")
         XCTAssertEqual(resource.phone, "+1-202-555-0100")
         XCTAssertEqual(resource.sourceName, "Fictional source")
-        XCTAssertEqual(try PublicDiscoveryDecoder.resource(fixture("discovery-resources")), resource)
 
         let volunteer = try XCTUnwrap(decoded("discovery-volunteers", .volunteers).listings.first)
         XCTAssertEqual(volunteer.origin, "synthetic")
@@ -130,9 +129,6 @@ final class DiscoveryTests: XCTestCase {
         second.page = 2
         XCTAssertThrowsError(try PublicDiscoveryDecoder.page(fixture("feed-global"), for: second, fetchedAt: start))
         XCTAssertThrowsError(try decoded("error-internal", .requests))
-        XCTAssertThrowsError(try PublicDiscoveryDecoder.resource(fixture("feed-empty"))) {
-            XCTAssertEqual($0 as? DiscoveryFailure, .notFound)
-        }
     }
 
     // MARK: Searches
@@ -308,7 +304,7 @@ final class DiscoveryTests: XCTestCase {
         let profile = try await repository().organization(id: "11111111-1111-4111-8111-111111111111")
         XCTAssertEqual(profile.title, "Fictional Community Kitchen")
         try serve("discovery-resources")
-        let resource = try await repository().resource(uri: profile.resourceURIs[0], dataset: .all)
+        let resource = try await repository().listing(uri: profile.resourceURIs[0], dataset: .all)
         XCTAssertEqual(resource.category, "food-bank")
         XCTAssertEqual(PublicStub.requests.map { $0.url?.path },
                        ["/organizations/profile", "/query/directory-resource"])

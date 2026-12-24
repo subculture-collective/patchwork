@@ -16,6 +16,12 @@ permission. The ZIP and county points come from the files in
 Caches for at most 24 hours (20 lists of up to 256 KB, not backed up) and shown,
 marked as a saved copy, when the server cannot be reached.
 
+A public resource has a page of its own (#463), read from
+`/query/directory-resource` each time it opens and never saved, so an address
+is only what the server sends then. It has call, website and Apple Maps
+directions buttons, share and print. Service details (#469), reports (#471),
+saving (#487) and the trip planner (#493) are not on it yet.
+
 From a clean checkout on the Mac workstation:
 
 ```sh
@@ -28,10 +34,12 @@ xcodebuild -project apps/ios/Patchwork.xcodeproj -scheme Patchwork \
 `Debug` uses loopback development API port 4000 and the reserved test identity
 `org.example.patchwork.shell.development`. `Staging` uses a reserved `.invalid`
 API endpoint and `org.example.patchwork.shell.staging`; override
-`PATCHWORK_API_BASE_URL` for a real staging environment. `Release` has no
-identity/API defaults and fails validation unless an explicit owned
-`PATCHWORK_BUNDLE_ID` and HTTPS `PATCHWORK_API_BASE_URL` are supplied. These
-are Xcode build settings, not secrets. No Apple team or signing credentials
+`PATCHWORK_API_BASE_URL` for a real staging environment. Shared listing links
+use the web app's origin, `PATCHWORK_WEB_ORIGIN`: `http://127.0.0.1:5173` for
+`Debug` and `https://staging.patchwork.invalid` for `Staging`. `Release` has no
+identity, API or web defaults and fails validation unless an explicit owned
+`PATCHWORK_BUNDLE_ID` and HTTPS `PATCHWORK_API_BASE_URL` and
+`PATCHWORK_WEB_ORIGIN` are supplied. These are Xcode build settings, not secrets. No Apple team or signing credentials
 are checked in. Do not use the reserved test identities for store distribution.
 App/build version is 0.1.0 (1), visible with environment in About.
 

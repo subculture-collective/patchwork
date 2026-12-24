@@ -992,24 +992,6 @@
         }
       }
     },
-    "discovery.eligibility %@" : {
-      "comment" : "Who can get help, as the server wrote it.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eligibility: %1$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requisitos: %1$@"
-          }
-        }
-      }
-    },
     "discovery.empty" : {
       "comment" : "The search found nothing.",
       "extractionState" : "manual",
@@ -1078,24 +1060,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar publicaciones"
-          }
-        }
-      }
-    },
-    "discovery.hours %@" : {
-      "comment" : "Opening hours, as the server wrote them.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hours: %1$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Horario: %1$@"
           }
         }
       }
@@ -1352,24 +1316,6 @@
         }
       }
     },
-    "discovery.phone %@" : {
-      "comment" : "Public phone number.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phone: %1$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teléfono: %1$@"
-          }
-        }
-      }
-    },
     "discovery.previous" : {
       "comment" : "Button for the earlier listings.",
       "extractionState" : "manual",
@@ -1420,24 +1366,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solicitudes"
-          }
-        }
-      }
-    },
-    "discovery.resourceUnavailable" : {
-      "comment" : "A linked resource the server no longer has.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This resource is no longer listed."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este recurso ya no está en la lista."
           }
         }
       }
@@ -1558,24 +1486,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zona de servicio: %1$@"
-          }
-        }
-      }
-    },
-    "discovery.source %@" : {
-      "comment" : "Name of the public source.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Source: %1$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fuente: %1$@"
           }
         }
       }
@@ -1742,24 +1652,6 @@
         }
       }
     },
-    "discovery.website %@" : {
-      "comment" : "Public web address.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Website: %1$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sitio web: %1$@"
-          }
-        }
-      }
-    },
     "discovery.zip" : {
       "comment" : "Text field for a five-digit US postal code.",
       "extractionState" : "manual",
@@ -1774,6 +1666,474 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Código postal (opcional)"
+          }
+        }
+      }
+    },
+    "listing.approximate" : {
+      "comment" : "When the server sends no address to go to.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only an approximate service area is available. Confirm the address with the organization before traveling."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se muestra un área aproximada. Confirma la dirección con la organización antes de viajar."
+          }
+        }
+      }
+    },
+    "listing.availabilityUnknown" : {
+      "comment" : "When the source does not say whether the service is running.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Availability not confirmed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponibilidad sin confirmar"
+          }
+        }
+      }
+    },
+    "listing.beforeVisit" : {
+      "comment" : "Heading above what to know before going.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before you visit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de visitar"
+          }
+        }
+      }
+    },
+    "listing.call %@" : {
+      "comment" : "Button that calls the organization. The value is its phone number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llamar al %1$@"
+          }
+        }
+      }
+    },
+    "listing.claimed" : {
+      "comment" : "The organization has claimed its listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claimed listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurso reclamado"
+          }
+        }
+      }
+    },
+    "listing.confirmed %@" : {
+      "comment" : "The value is the date the provider confirmed the details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider confirmed these details on %1$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proveedor confirmó estos datos el %1$@."
+          }
+        }
+      }
+    },
+    "listing.contactHint" : {
+      "comment" : "Above the contact buttons.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact this organization directly to confirm hours, eligibility, and availability."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contacta directamente a esta organización para confirmar horarios, requisitos y disponibilidad."
+          }
+        }
+      }
+    },
+    "listing.demo" : {
+      "comment" : "On a made-up example resource.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is an example listing. Contact and request actions are unavailable for demo resources."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este es un anuncio de ejemplo. Los contactos y las solicitudes no están disponibles para recursos de demostración."
+          }
+        }
+      }
+    },
+    "listing.directions" : {
+      "comment" : "Button that opens directions in Maps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get directions"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo llegar"
+          }
+        }
+      }
+    },
+    "listing.disclaimer" : {
+      "comment" : "Under a listing made from public information.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listed from public information. Inclusion does not imply participation in or endorsement of Patchwork. Check the official website for current hours and service requirements."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publicado a partir de información pública. La inclusión no implica participación ni respaldo de Patchwork. Consulta el sitio oficial para confirmar horarios y requisitos."
+          }
+        }
+      }
+    },
+    "listing.failed" : {
+      "comment" : "When one public resource cannot be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This resource could not be loaded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar este recurso."
+          }
+        }
+      }
+    },
+    "listing.hoursTitle" : {
+      "comment" : "Heading above the published opening hours.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Published hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horario publicado"
+          }
+        }
+      }
+    },
+    "listing.lastChecked %@" : {
+      "comment" : "Under an address whose source is no longer current. The value is a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address last checked %1$@. Confirm it with the provider before you go."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dirección comprobada por última vez el %1$@. Confírmala con el proveedor antes de ir."
+          }
+        }
+      }
+    },
+    "listing.loading" : {
+      "comment" : "While one public resource is read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading resources…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando recursos…"
+          }
+        }
+      }
+    },
+    "listing.missing" : {
+      "comment" : "When the server says the resource is no longer listed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This listing is not available. It may have closed or been removed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recurso no está disponible. Es posible que haya cerrado o que se haya retirado."
+          }
+        }
+      }
+    },
+    "listing.noContact" : {
+      "comment" : "When there is no phone number or website that can be opened.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No usable contact details have been published for this organization."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta organización no ha publicado datos de contacto utilizables."
+          }
+        }
+      }
+    },
+    "listing.print" : {
+      "comment" : "Button that opens the print dialog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Print"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imprimir"
+          }
+        }
+      }
+    },
+    "listing.printFailed" : {
+      "comment" : "When the print dialog cannot open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Printing is not available on this phone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede imprimir en este teléfono."
+          }
+        }
+      }
+    },
+    "listing.publicSource" : {
+      "comment" : "Button that opens the page the listing came from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public source"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuente pública"
+          }
+        }
+      }
+    },
+    "listing.retry" : {
+      "comment" : "Button that reads the resource again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar"
+          }
+        }
+      }
+    },
+    "listing.saved" : {
+      "comment" : "Above the summary kept from the list, when the resource cannot be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing the saved summary from your results. It does not include an address, and details may have changed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se muestra el resumen guardado de tus resultados. No incluye una dirección y los detalles pueden haber cambiado."
+          }
+        }
+      }
+    },
+    "listing.share" : {
+      "comment" : "Button that shares the link to this listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir"
+          }
+        }
+      }
+    },
+    "listing.source %@ %@" : {
+      "comment" : "The first value is the source name, the second the date it was checked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source: %1$@, checked %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuente: %1$@, consultada el %2$@."
+          }
+        }
+      }
+    },
+    "listing.unclaimed" : {
+      "comment" : "Nobody has claimed the listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unclaimed public listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurso público sin reclamar"
+          }
+        }
+      }
+    },
+    "listing.unopened %@" : {
+      "comment" : "When no app can open a link. The value is the number or address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No app on this phone could open this. You can use it yourself: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna aplicación de este teléfono pudo abrirlo. Puedes usarlo tú: %1$@"
+          }
+        }
+      }
+    },
+    "listing.website" : {
+      "comment" : "Button that opens the organization's website.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visit website"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visitar sitio web"
           }
         }
       }

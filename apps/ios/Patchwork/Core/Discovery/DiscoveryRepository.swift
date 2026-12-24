@@ -45,9 +45,10 @@ actor DiscoveryRepository {
         return try PublicDiscoveryDecoder.organizationProfile(await api.get(url))
     }
 
-    func resource(uri: String, dataset: DiscoveryDataset) async throws -> PublicListing {
+    /// One resource's page. It always asks the server: nothing about it is saved.
+    func listing(uri: String, dataset: DiscoveryDataset, now: Date = Date()) async throws -> ResourceListing {
         let url = try DiscoveryQuery.url(base: baseURL, path: "/query/directory-resource",
                                          items: [("uri", uri), ("dataset", dataset.rawValue)])
-        return try PublicDiscoveryDecoder.resource(await api.get(url))
+        return try ResourceListing.decode(await api.get(url), uri: uri, now: now)
     }
 }

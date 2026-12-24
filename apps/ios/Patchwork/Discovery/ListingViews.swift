@@ -67,36 +67,7 @@ struct ListingDetailView: View {
     }
 }
 
-struct LinkedResourceView: View {
-    let link: LinkedResource
-    let repository: DiscoveryRepository
-    @State var listing: PublicListing?
-    @State var failure: DiscoveryFailure?
-
-    var body: some View {
-        List {
-            if let listing {
-                ListingFields(listing: listing)
-            } else if failure == .notFound {
-                Text("discovery.resourceUnavailable").accessibilityIdentifier("discovery.error")
-            } else if let failure {
-                Text(DiscoveryCopy.failure(failure)).accessibilityIdentifier("discovery.error")
-            } else {
-                ProgressView { Text("discovery.loading") }
-            }
-        }
-        .navigationTitle(Text("discovery.resources"))
-        .navigationBarTitleDisplayMode(.inline)
-        .task {
-            guard listing == nil else { return }
-            failure = nil
-            do { listing = try await repository.resource(uri: link.uri, dataset: link.dataset) }
-            catch { if !Task.isCancelled { failure = error as? DiscoveryFailure ?? .failed } }
-        }
-    }
-}
-
-/// Every public field the app reads, one row each.
+/// The public fields of a card that has no page of its own, one row each.
 private struct ListingFields: View {
     let listing: PublicListing
     @Environment(\.locale) private var locale
@@ -112,11 +83,6 @@ private struct ListingFields: View {
         if !listing.category.isEmpty { Text(LocalizedStringKey(DiscoveryCopy.category(listing.category))) }
         if !listing.summary.isEmpty { Text(listing.summary) }
         if !listing.area.isEmpty { Text("discovery.serviceArea \(listing.area)") }
-        if !listing.hours.isEmpty { Text("discovery.hours \(listing.hours)") }
-        if !listing.eligibility.isEmpty { Text("discovery.eligibility \(listing.eligibility)") }
-        if !listing.phone.isEmpty { Text("discovery.phone \(listing.phone)").textSelection(.enabled).accessibilityIdentifier("discovery.phone") }
-        if !listing.website.isEmpty { Text("discovery.website \(listing.website)").textSelection(.enabled) }
-        if !listing.sourceName.isEmpty { Text("discovery.source \(listing.sourceName)") }
         if !listing.sourceURL.isEmpty { Text("discovery.sourceAddress \(listing.sourceURL)").textSelection(.enabled) }
         if !listing.retrievedAt.isEmpty { Text("discovery.retrieved \(DiscoveryCopy.time(listing.retrievedAt, locale))") }
         if !listing.verifiedAt.isEmpty { Text("discovery.verified \(DiscoveryCopy.time(listing.verifiedAt, locale))") }

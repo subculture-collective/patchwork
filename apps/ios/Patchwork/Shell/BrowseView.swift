@@ -19,11 +19,16 @@ struct BrowseView: View {
                 NavigationLink { AboutView() } label: { Label("shell.about", systemImage: "info.circle") }
                     .accessibilityIdentifier("browse.about")
             }
-            .navigationDestination(for: ListingSelection.self) {
-                ListingDetailView(selection: $0, repository: browser.repository)
+            .navigationDestination(for: ListingSelection.self) { selection in
+                if selection.kind == .resources {
+                    ResourceListingView(uri: selection.listing.id, dataset: selection.dataset,
+                                        summary: selection.listing, repository: browser.repository)
+                } else {
+                    ListingDetailView(selection: selection, repository: browser.repository)
+                }
             }
-            .navigationDestination(for: LinkedResource.self) {
-                LinkedResourceView(link: $0, repository: browser.repository)
+            .navigationDestination(for: LinkedResource.self) { link in
+                ResourceListingView(uri: link.uri, dataset: link.dataset, repository: browser.repository)
             }
         }
         .task { browser.start() }

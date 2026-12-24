@@ -93,7 +93,7 @@ final class DiscoveryJourneyTests: XCTestCase {
 
         card.tap()
         app.reach("discovery.linked").tap()
-        XCTAssertTrue(app.reach("discovery.phone").label.contains("+1-202-555-0100"))
+        XCTAssertEqual(app.reach("listing.call").label, "Call +1-202-555-0100")
     }
 
     func testSpanishListingAndStates() {
@@ -120,7 +120,7 @@ final class DiscoveryJourneyTests: XCTestCase {
 }
 
 /// A small HTTP server on the loopback address that answers with the shared fixtures.
-private final class DiscoveryServer {
+final class DiscoveryServer {
     enum Mode { case answering, failing, maintenance }
 
     private let listener: NWListener
@@ -128,6 +128,7 @@ private final class DiscoveryServer {
     private let lock = NSLock()
     private var current = Mode.answering
     private var paths: [String] = []
+    private var replaced: [String: (Int, String)] = [:]
 
     var mode: Mode {
         get { lock.withLock { current } }
@@ -148,6 +149,11 @@ private final class DiscoveryServer {
     }
 
     func stop() { listener.cancel() }
+
+    /// Answers this path with something else from now on.
+    func serve(_ path: String, _ body: String, status: Int = 200) {
+        lock.withLock { replaced[path] = (status, body) }
+    }
 
     func requested(_ part: String) -> Bool {
         lock.withLock { paths.contains { $0.contains(part) } }
@@ -187,7 +193,9 @@ private final class DiscoveryServer {
         case .maintenance: return (503, fixture("error-maintenance"))
         case .answering: break
         }
-        switch String(path.prefix { $0 != "?" }) {
+        let route = String(path.prefix { $0 != "?" })
+        if let answer = lock.withLock({ replaced[route] }) { return answer }
+        switch route {
         case "/query/feed":
             if path.contains("searchText=nothing") { return (200, fixture("feed-empty")) }
             var page = fixture("feed-global").replacingOccurrences(of: "\"hasNextPage\": false",
@@ -202,7 +210,7 @@ private final class DiscoveryServer {
     }
 
     /// Read from the checkout: the simulator shares this machine's files.
-    private func fixture(_ name: String) -> String {
+    func fixture(_ name: String) -> String {
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .appendingPathComponent("../../../packages/mobile-contracts/fixtures/\(name).json").standardizedFileURL
         return (try? String(contentsOf: file, encoding: .utf8)) ?? ""

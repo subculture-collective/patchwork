@@ -120,12 +120,6 @@ enum PublicDiscoveryDecoder {
         return listing
     }
 
-    /// The answer for one resource has the shape of a directory page, empty when it is gone.
-    static func resource(_ data: Data) throws -> PublicListing {
-        guard let row = try decode(Results<Resource>.self, data).results.first else { throw DiscoveryFailure.notFound }
-        return directoryEntry(row)
-    }
-
     private static func decode<T: Decodable>(_ type: T.Type, _ data: Data) throws -> T {
         do { return try Readback.decode(type, from: data) }
         catch { throw DiscoveryFailure.failed }
