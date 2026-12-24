@@ -95,7 +95,13 @@ const describe = (signal: any): string => {
         : address.includes(':') ? 'ipv6'
         : 'ipv4';
     const ufrag = signal.payload.usernameFragment === null ? 'null' : 'set';
-    return `candidate: ${parts[2]} typ=${parts[7]} address=${kind} usernameFragment=${ufrag}`;
+    // raddr is where a relay candidate could give away the sender's own address.
+    const related = parts.includes('raddr') ? parts[parts.indexOf('raddr') + 1] : undefined;
+    const raddr =
+        related === undefined ? 'absent'
+        : /^(0\.0\.0\.0|::)$/.test(related) ? 'blank'
+        : 'REAL';
+    return `candidate: ${parts[2]} typ=${parts[7]} address=${kind} raddr=${raddr} usernameFragment=${ufrag}`;
 };
 
 const browsers = new Map<string, Promise<any>>();

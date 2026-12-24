@@ -13,7 +13,10 @@ for line in text.splitlines():
     web = row["web"] or {}
     print("  web pair:", json.dumps(web.get("stats")))
     for signal, count in Counter(row["signals"]).items():
+        if " offer: " in signal or " answer: " in signal:
+            continue  # SDP attribute names are recorded in run 51567762342
         print(f"  {count}x {signal}")
+sys.stdout.flush()
 bad = 0
 for report in Path(sys.argv[2]).rglob("TEST-*.xml") if len(sys.argv) > 2 else []:
     for case in ElementTree.parse(report).getroot().iter("testcase"):
