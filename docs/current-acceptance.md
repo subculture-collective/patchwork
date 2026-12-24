@@ -101,8 +101,8 @@ does not waive them or infer launch approval from an already accessible site.
 
 ## Deferred and optional scope
 
-Native client files and offline-sync primitives are scaffolding/design inputs,
-not device or offline-delivery qualification. The 2026-11-15 owner interview
+The native apps in `apps/ios` and `apps/android` have no device or
+offline-delivery qualification yet. The 2026-11-15 owner interview
 approved planning separate Swift/SwiftUI and Kotlin/Jetpack Compose apps;
 [ADR-0005](./architecture/adr/0005-separate-native-mobile-apps.md) and the
 [native delivery plan](./superpowers/plans/2026-11-15-native-mobile-apps.md)

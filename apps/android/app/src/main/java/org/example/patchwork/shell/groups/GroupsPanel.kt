@@ -1,5 +1,6 @@
 package org.example.patchwork.shell.groups
 
+import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
@@ -7,6 +8,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -26,7 +28,9 @@ import org.example.patchwork.shell.ui.displayTime
 @Composable
 fun GroupsScreen(member: Member) {
     val model = viewModel { GroupsViewModel(GroupsApi(member.api, member.did)) }
+    val activity = LocalContext.current as? Activity
     LaunchedEffect(Unit) { model.reload() }
+    DisposableEffect(model) { onDispose { if (activity?.isChangingConfigurations != true) model.forgetTokens() } }
     BackHandler(enabled = model.state.openId != null) { model.open(null) }
     GroupsPanel(model.state, member.did, model)
 }
@@ -42,10 +46,13 @@ fun GroupsPanel(state: GroupsState, did: String, actions: GroupsActions) {
         }
         Notice(state, GroupsArea.LOAD)
         Notice(state, GroupsArea.GROUPS)
-        GroupDetail(open, did, state.busy, actions)
+        GroupDetail(open, did, state, actions)
         return
     }
     Notice(state, GroupsArea.LOAD)
+    // A group that could not be read again still says what happened, and its token is only shown once.
+    groupDetailAreas.forEach { Notice(state, it) }
+    state.issued?.let { IssuedToken(state, it) }
     OutlinedButton(onClick = actions::reload, enabled = !state.busy, modifier = Modifier.testTag("groups.refresh")) {
         Text(stringResource(R.string.groups_refresh))
     }
@@ -59,6 +66,8 @@ fun GroupsPanel(state: GroupsState, did: String, actions: GroupsActions) {
                 Column(Modifier.padding(16.dp)) {
                     Text(group.name, style = MaterialTheme.typography.titleMedium)
                     Text(roleAndStatus(group))
+                    val waiting = data.requests.count { it.groupId == group.id }
+                    if (waiting > 0) Text(pluralStringResource(R.plurals.groups_requests_waiting, waiting, waiting))
                 }
             }
         }
@@ -69,7 +78,8 @@ fun GroupsPanel(state: GroupsState, did: String, actions: GroupsActions) {
 }
 
 @Composable
-private fun GroupDetail(group: Group, did: String, busy: Boolean, actions: GroupsActions) {
+private fun GroupDetail(group: Group, did: String, state: GroupsState, actions: GroupsActions) {
+    val busy = state.busy
     var confirming by remember(group.id) { mutableStateOf(false) }
     Text(group.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
     if (group.description.isNotBlank()) Text(group.description)
@@ -82,11 +92,7 @@ private fun GroupDetail(group: Group, did: String, busy: Boolean, actions: Group
             if (room.status != "active") stringResource(statusText(room.status)) else null)
         Text((listOf(room.name) + notes).joinToString(" · "))
     }
-    Heading(R.string.groups_members)
-    group.members.forEach { person ->
-        val name = if (person.did == did) stringResource(R.string.groups_you) else shortDid(person.did)
-        Text(listOf(name, stringResource(roleText(person.role))).joinToString(" · "))
-    }
+    GroupAdmin(group, did, state, actions)
     if (group.role == "owner") Text(stringResource(R.string.groups_owner_cannot_leave), Modifier.testTag("groups.owner"))
     if (group.canLeave) OutlinedButton(onClick = { confirming = true }, enabled = !busy,
         modifier = Modifier.testTag("groups.leave")) { Text(stringResource(R.string.groups_leave)) }
@@ -113,7 +119,7 @@ private fun Invitations(state: GroupsState, actions: GroupsActions) {
             OutlinedCard(Modifier.fillMaxWidth().testTag("groups.invitation.${invitation.id}")) {
                 Column(Modifier.padding(16.dp)) {
                     Text(invitation.groupName, style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.groups_invited_by, shortDid(invitation.invitedBy),
+                    Text(stringResource(R.string.groups_invited_by, state.accountName(invitation.invitedBy),
                         stringResource(roleText(invitation.role)), displayTime(invitation.expiresAt)))
                 }
             }
@@ -190,11 +196,11 @@ private fun SharedLink(state: GroupsState, actions: GroupsActions) {
 }
 
 @Composable
-private fun Heading(@StringRes text: Int) =
+internal fun Heading(@StringRes text: Int) =
     Text(stringResource(text), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
 
 @Composable
-private fun Notice(state: GroupsState, area: GroupsArea) {
+internal fun Notice(state: GroupsState, area: GroupsArea) {
     val notice = state.notice?.takeIf { it.area == area } ?: return
     Text(stringResource(notice.code?.let { failureText(area, it) } ?: R.string.groups_updated),
         Modifier.testTag("groups.notice.${area.name.lowercase()}").semantics { liveRegion = LiveRegionMode.Polite })
@@ -202,7 +208,7 @@ private fun Notice(state: GroupsState, area: GroupsArea) {
 
 /** Private, missing, closed and blocked groups get one sentence, so they cannot be told apart. */
 @StringRes
-private fun failureText(area: GroupsArea, code: String): Int = when (code) {
+private fun failureText(area: GroupsArea, code: String): Int = adminFailureText(area, code) ?: when (code) {
     // A list fails as a whole, so it must not say that "this group" is the problem.
     "GROUP_NOT_FOUND", "GROUP_CLOSED", "GROUP_MODERATED", "GROUP_PARTICIPANTS_BLOCKED", "REQUEST_NOT_VISIBLE" ->
         if (area == GroupsArea.LOAD) R.string.member_failed else R.string.groups_unavailable
@@ -223,7 +229,7 @@ private fun roleAndStatus(group: Group) =
     stringResource(R.string.groups_role_status, stringResource(roleText(group.role)), stringResource(statusText(group.status)))
 
 @StringRes
-private fun roleText(role: String) = when (role) {
+internal fun roleText(role: String) = when (role) {
     "owner" -> R.string.groups_role_owner
     "moderator" -> R.string.groups_role_moderator
     "member" -> R.string.groups_role_member
