@@ -20,6 +20,8 @@ struct AccountView: View {
                             .accessibilityIdentifier("groups.open")
                         NavigationLink("organizations.title") { OrganizationsView(member: member) }
                             .accessibilityIdentifier("organizations.open")
+                        NavigationLink("corrections.mine") { MyCorrectionsView() }
+                            .accessibilityIdentifier("corrections.mine.open")
                         NavigationLink("profile.title") { VolunteerProfileView(member: member) }
                             .accessibilityIdentifier("profile.open")
                         NavigationLink("preferences.title") { PreferencesView(member: member) }
@@ -27,6 +29,13 @@ struct AccountView: View {
                     }
                 }
                 AuthSections()
+                // Signed-in members find this with their reports.
+                if member == nil {
+                    Section {
+                        NavigationLink("corrections.checkTitle") { ReceiptCheckView() }
+                            .accessibilityIdentifier("corrections.visitor")
+                    }
+                }
             }
             .navigationTitle(Text("account.title"))
         }

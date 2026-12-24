@@ -226,7 +226,7 @@ private struct AppSwitcherCover: ViewModifier {
 }
 
 /// The label stays visible after something is typed, and wraps at large text sizes.
-private struct PostTextField: View {
+struct PostTextField: View {
     let title: LocalizedStringKey
     @Binding var text: String
     var axis: Axis = .horizontal
