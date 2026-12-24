@@ -404,6 +404,11 @@ App rules:
 
 - An outcome is allowed only on a `completed` connection, once for each
   participant. There is no route to change it.
+- A block, whoever made it, does not refuse an outcome, and
+  `GET /coordination/mine` keeps the completed connection. It leaves out blocked
+  connections in any other state, and all offers between the two.
+- Closing or deleting an account removes its connections, so an outcome for one
+  answers `missing`.
 - `GET /outcomes/mine` returns only what the caller recorded. The other
   participant never sees it.
 - A `safety-concern` tag opens a moderator case with the outcome and rating. The

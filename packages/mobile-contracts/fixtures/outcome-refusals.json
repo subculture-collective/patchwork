@@ -6,6 +6,5 @@
   "invalid": { "status": 400, "code": "INVALID_OUTCOME_FEEDBACK" },
   "keyReused": { "status": 409, "code": "IDEMPOTENCY_KEY_REUSED" },
   "alreadyRecorded": { "status": 409, "code": "OUTCOME_FEEDBACK_ALREADY_SUBMITTED" },
-  "blocked": { "status": 409, "code": "PARTICIPANTS_BLOCKED" },
-  "otherDeactivated": { "status": 409, "code": "PARTICIPANT_DEACTIVATED" }
+  "ownDeactivated": { "status": 403, "code": "ACCOUNT_DEACTIVATED" }
 }
