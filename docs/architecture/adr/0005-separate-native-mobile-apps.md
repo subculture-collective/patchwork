@@ -48,7 +48,7 @@ input to review, not a client implementation to translate mechanically.
    push remains its own supported transport.
 8. Retire the obsolete TypeScript mobile scaffold during implementation after
    auditing its consumers. This decision does not remove it or change runtime
-   behavior.
+   behavior. Done 2026-12-24 (#311): nothing outside the scaffold used it.
 9. Make localization a first-release requirement, as explicitly requested by
    the owner after the scope interview. Use native iOS String Catalogs and
    Android string/plural resources, stable semantic message identifiers and
