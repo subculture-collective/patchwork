@@ -1,5 +1,6 @@
 import {
     AtClientError,
+    isTemporaryProviderError,
     toAtClientError,
     type OAuthAdapter,
     type OAuthSessionHandle,
@@ -178,8 +179,11 @@ export class AtAuthService {
             const restored = await this.oauth.restore(current.did);
             return { ...current, did: restored.did };
         } catch (error) {
-            await this.browserSessions.revoke(sessionToken);
-            throw toAtClientError(error, 'Unable to refresh AT Protocol session.');
+            throw await this.providerFailure(
+                sessionToken,
+                error,
+                'Unable to refresh AT Protocol session.',
+            );
         }
     }
 
@@ -188,9 +192,40 @@ export class AtAuthService {
         try {
             return await this.oauth.restore(current.did);
         } catch (error) {
-            await this.browserSessions.revoke(sessionToken);
-            throw toAtClientError(error, 'Unable to restore AT Protocol session.');
+            throw await this.providerFailure(
+                sessionToken,
+                error,
+                'Unable to restore AT Protocol session.',
+            );
         }
+    }
+
+    /**
+     * Ends the Patchwork session unless the provider is only unreachable for now.
+     * A kept session is not changed, so it still ends at its original time.
+     */
+    private async providerFailure(
+        sessionToken: string,
+        error: unknown,
+        fallbackMessage: string,
+    ): Promise<AtClientError> {
+        if (isTemporaryProviderError(error)) {
+            return new AtClientError(
+                'PDS_UNAVAILABLE',
+                'The AT Protocol server is temporarily unavailable.',
+                { retryable: true, cause: error },
+            );
+        }
+        await this.browserSessions.revoke(sessionToken);
+        const failure = toAtClientError(error, fallbackMessage);
+        // "Try again" would be wrong: this session is gone.
+        return failure.code === 'PDS_UNAVAILABLE' ?
+                new AtClientError(
+                    'SESSION_EXPIRED',
+                    'The AT Protocol session has expired.',
+                    { cause: error },
+                )
+            :   failure;
     }
 
     async logout(sessionToken: string): Promise<void> {

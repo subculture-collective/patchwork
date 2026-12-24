@@ -375,13 +375,46 @@ describe('native offer and pickup HTTP contracts', () => {
         expect(after.connections.find((connection: any) => connection.id === second).status).toBe('active');
         expect(after.pickups.find((pickup: any) => pickup.requestUri === request)).toMatchObject({ active: 1, status: 'assigned' });
 
-        await pool.query(`INSERT INTO user_blocks (command_id, blocker_did, subject_did, retention_until, created_at)
-            VALUES ('fictional', $1, $2, NOW() + INTERVAL '30 days', NOW())`, [did('owner'), did('helper')]);
-        await no('blocked', record('helper'));
+        // A block by either of them, or the owner's account being marked closed, does not stop the helper.
+        const block = (blocker: string, blocked: string) => pool.query(`INSERT INTO user_blocks (command_id, blocker_did,
+            subject_did, retention_until, created_at) VALUES ('fictional', $1, $2, NOW() + INTERVAL '30 days', NOW())`,
+        [did(blocker), did(blocked)]);
+        const deactivate = (actor: string) => pool.query(`INSERT INTO account_deactivations (did_hash, command_id, result,
+            requested_at, retention_until) VALUES ($1, 'fictional', '{}', NOW(), NOW() + INTERVAL '30 days')`, [hash(did(actor))]);
+        // Everything the owner can read, and everything waiting to be sent to them.
+        const toldOwner = async () => [
+            (await call('owner', '/coordination/mine')).body, (await call('owner', '/inbox')).body,
+            (await call('owner', '/outcomes/mine')).body,
+            (await pool.query('SELECT * FROM activity_inbox_items WHERE recipient_did = $1 ORDER BY item_id', [did('owner')])).rows,
+            (await pool.query('SELECT * FROM notification_intents WHERE recipient_did = $1 ORDER BY notification_id', [did('owner')])).rows,
+        ];
+        for (const [name, leave] of [['the owner blocked', () => block('owner', 'helper')],
+            ['the helper blocked', () => block('helper', 'owner')], ['the owner deactivated', () => deactivate('owner')]] as const) {
+            await pool.query('DELETE FROM coordination_outcome_feedback WHERE submitter_did = $1', [did('helper')]);
+            await leave();
+            // Both still see the completed connection, where the apps show the outcome form.
+            for (const actor of ['helper', 'owner']) {
+                expect((await call(actor, '/coordination/mine')).body.connections, name)
+                    .toContainEqual(expect.objectContaining({ id: outcome.connectionId, status: 'completed' }));
+            }
+            const before = await toldOwner();
+            const flagged = await record('helper');
+            expect(flagged, name).toMatchObject({ status: 201, body: { safetyEscalated: true } });
+            expect(await toldOwner(), name).toEqual(before);
+            await pool.query('DELETE FROM user_blocks');
+            await pool.query('DELETE FROM account_deactivations');
+        }
+        // The owner's case from above, and one for each of the helper's three.
+        expect((await pool.query(`SELECT 1 FROM moderation_queue_items q
+            JOIN moderation_notification_events n USING (subject_uri)`)).rowCount).toBe(4);
+        // An active connection still goes away for both.
+        await block('second', 'owner');
+        for (const actor of ['second', 'owner']) {
+            expect((await call(actor, '/coordination/mine')).body.connections.map((connection: any) => connection.id)).not.toContain(second);
+        }
         await pool.query('DELETE FROM user_blocks');
-        await pool.query(`INSERT INTO account_deactivations (did_hash, command_id, result, requested_at, retention_until)
-            VALUES ($1, 'fictional', '{}', NOW(), NOW() + INTERVAL '30 days')`, [hash(did('owner'))]);
-        await no('otherDeactivated', record('helper'));
+        await deactivate('helper');
+        await no('ownDeactivated', record('helper'));
         await pool.query('DELETE FROM account_deactivations');
         await settle(second, 'cancel');
         await no('cancelled', record('owner', { ...outcome, connectionId: second }));
