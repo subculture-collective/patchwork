@@ -76,7 +76,8 @@ data class ClaimItem(override val id: String, val listing: String, val organizat
     override fun toString() = "ClaimItem(redacted)"
 }
 
-data class ServiceItem(override val id: String, val name: String, val organization: String?, val expiresAt: String,
+/** [expiresAt] is null when the service was reached from a change of its listing, which does not say it. */
+data class ServiceItem(override val id: String, val name: String, val organization: String?, val expiresAt: String?,
     val listing: String?, val listingName: String?) : Item {
     override val version get() = id
 }
@@ -133,6 +134,8 @@ fun Item.choices(did: String, now: Instant): List<Choice> = when (this) {
     is FactItem -> if (value == null || status == ReviewStatus.UNKNOWN || conflict == Conflict.UNKNOWN) emptyList()
         else FactChoice.entries.filter { refusal(it, now) == null }
     is ServiceItem -> emptyList()
+    is SourceItem -> if (status != SourceStatus.PENDING || kind == SourceKind.UNKNOWN) emptyList()
+        else SourceChoice.entries.filter { it != SourceChoice.APPLY || contact.isNotEmpty() }
 }
 
 val reasonLength = 10..2000
@@ -194,6 +197,12 @@ class Decision(val item: Item, val choice: Choice, reason: String, change: Chang
                 body = JSONObject().put("assertionId", item.id).put("decision", choice.wire)
                     .put("expectedRevision", item.version).put("reason", this.reason)
             }
+            is SourceItem -> {
+                path = "POST" to "/admin/source-refresh/candidates/${choice.wire}"
+                body = JSONObject().put("candidateId", item.id)
+                // The server compares the listing itself before it applies a change, and takes no reason for that.
+                if (choice == SourceChoice.DISMISS) body.put("expectedUpdatedAt", item.version).put("reason", this.reason)
+            }
             is ServiceItem -> error("A service is decided one fact at a time")
         }
     }
@@ -206,7 +215,7 @@ enum class Outcome { RECORDED, NOT_RECORDED, UNSURE }
 
 /** Compares this decision by [did] with the item as it is [now]. Null while the item is as it was. */
 fun Decision.outcome(now: Item?, did: String): Outcome? = when {
-    // A decided correction leaves the list, and no route says who decided it.
+    // A decided correction or source change leaves the list, and no route says who decided it.
     now == null -> Outcome.UNSURE
     now.version == item.version -> null
     item is CorrectionItem && now is CorrectionItem -> when {
@@ -277,6 +286,28 @@ class ListingReviewApi(private val api: MemberApi) {
         return Page(facts)
     }
 
+    /** One page of the changes found in public sources, the oldest first. There can be thousands. */
+    fun sources(decided: Boolean, page: Int): Page<SourceItem> = api.get("/admin/source-refresh/candidates",
+        mapOf("status" to if (decided) "resolved" else "pending", "page" to "$page")).let {
+        decoded { Page(it.getJSONArray("items").rows(::sourceItem), it.getInt("page"), it.getBoolean("hasNextPage")) }
+    }
+
+    /**
+     * Reads [seen] again. Decisions move what is pending to an earlier page than [page], and what is decided to a later
+     * one. The list is in order, so this stops where the item would be. Null when it left the list.
+     */
+    fun source(seen: SourceItem, decided: Boolean, page: Int): SourceItem? {
+        var at = page
+        while (true) {
+            val answer = sources(decided, at)
+            answer.items.find { it.id == seen.id }?.let { return it }
+            val passed = if (decided) !answer.hasNext || answer.items.lastOrNull()?.comesAfter(seen) == true
+                else at == 1 || answer.items.firstOrNull()?.comesAfter(seen) == false
+            if (passed) return null
+            at += if (decided) 1 else -1
+        }
+    }
+
     /** The listing as published now, which an applied correction has to name. */
     fun listing(uri: String): ListingVersion = listings.read(uri)
 
@@ -287,6 +318,8 @@ class ListingReviewApi(private val api: MemberApi) {
             when (decision.item) {
                 is CorrectionItem -> if (!answer.getBoolean("updated")) throw MemberFailure("INVALID_RESPONSE")
                 is ClaimItem -> answer.getString("status")
+                is SourceItem -> if (!answer.getBoolean(if (decision.choice == SourceChoice.APPLY) "applied" else "updated"))
+                    throw MemberFailure("INVALID_RESPONSE")
                 else -> answer.getJSONObject("review")
             }
         }

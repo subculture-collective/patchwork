@@ -83,7 +83,7 @@ private fun PageLink(text: String, url: String?, tag: String) {
 }
 
 @Composable
-private fun ListingLink(uri: String, tag: String, name: String = stringResource(R.string.review_view_listing)) =
+internal fun ListingLink(uri: String, tag: String, name: String = stringResource(R.string.review_view_listing)) =
     PageLink(name, shareUrl(BuildConfig.WEB_ORIGIN, uri), tag)
 
 // ---- The lists
@@ -101,11 +101,19 @@ private fun ListPanel(state: ReviewState, model: ListingReviewViewModel) {
                 stringResource(if (it) R.string.review_services_decided else R.string.review_undecided))
         }, true, "review.decided", model::showDecided)
     }
+    if (state.part == Part.SOURCES) {
+        Text(stringResource(R.string.source_help))
+        ChoiceMenu(state.decided, listOf(false, true), {
+            stringResource(R.string.moderation_filter, stringResource(R.string.source_queue),
+                stringResource(if (it) R.string.source_resolved else R.string.source_pending))
+        }, true, "review.decided", model::showDecided)
+    }
     val rows = state.list
     RowsStatus(rows, when (state.part) {
         Part.CORRECTIONS -> R.string.review_no_corrections
         Part.CLAIMS -> R.string.review_no_claims
         Part.SERVICES -> R.string.review_no_services
+        Part.SOURCES -> R.string.source_empty
     }, model)
     rows.items?.forEachIndexed { index, item ->
         Placed(rows, index) {
@@ -113,15 +121,20 @@ private fun ListPanel(state: ReviewState, model: ListingReviewViewModel) {
                 is CorrectionItem -> CorrectionBody(item)
                 is ClaimItem -> ClaimBody(item)
                 is ServiceItem -> ServiceBody(item)
+                is SourceItem -> SourceSummary(item)
                 is FactItem -> Unit
             }
             OpenButton(item, index, model)
         }
     }
     if (rows.page > 1) OutlinedButton(onClick = { model.turn(rows.page - 1) }, enabled = !rows.loading,
-        modifier = Modifier.testTag("review.previous")) { Text(stringResource(R.string.review_previous)) }
+        modifier = Modifier.testTag("review.previous")) {
+        Text(stringResource(if (state.part == Part.SOURCES) R.string.source_previous else R.string.review_previous))
+    }
     if (rows.hasNext) OutlinedButton(onClick = { model.turn(rows.page + 1) }, enabled = !rows.loading,
-        modifier = Modifier.testTag("review.next")) { Text(stringResource(R.string.review_next)) }
+        modifier = Modifier.testTag("review.next")) {
+        Text(stringResource(if (state.part == Part.SOURCES) R.string.source_next else R.string.review_next))
+    }
     if (rows.cursor != null) OutlinedButton(onClick = model::more, enabled = !rows.loading, modifier = Modifier.testTag("review.more")) {
         Text(stringResource(R.string.review_more))
     }
@@ -159,7 +172,11 @@ private fun Placed(rows: Rows, index: Int, content: @Composable ColumnScope.() -
 
 @Composable
 private fun OpenButton(item: Item, index: Int, model: ListingReviewViewModel) {
-    val text = stringResource(if (item is ServiceItem) R.string.review_inspect else R.string.review_open)
+    val text = stringResource(when {
+        item is ServiceItem -> R.string.review_inspect
+        item is SourceItem && item.status != SourceStatus.PENDING -> R.string.source_open
+        else -> R.string.review_open
+    })
     val describe = "$text: ${item.title()}"
     Button(onClick = { model.open(item) }, modifier = Modifier.testTag("review.open.$index").semantics { contentDescription = describe }) {
         Text(text)
@@ -172,6 +189,7 @@ private fun Item.title(): String = when (this) {
     is ClaimItem -> organization
     is ServiceItem -> if (organization == null) name else "$organization · $name"
     is FactItem -> stringResource(field.label)
+    is SourceItem -> name
 }
 
 @Composable
@@ -211,7 +229,7 @@ private fun ServiceBody(item: ServiceItem) {
 
 @Composable
 private fun ServiceFacts(item: ServiceItem) {
-    Text(stringResource(R.string.review_first_expiry, displayDate(item.expiresAt)))
+    item.expiresAt?.let { Text(stringResource(R.string.review_first_expiry, displayDate(it))) }
     item.listing?.let { ListingLink(it, "review.listing.${item.id}", stringResource(R.string.review_service_listing, item.listingName ?: it)) }
 }
 
@@ -220,7 +238,7 @@ private fun ServiceFacts(item: ServiceItem) {
 @Composable
 private fun ServicePanel(service: ServiceItem, rows: Rows, now: Instant, model: ListingReviewViewModel) {
     BackHandler(onBack = model::close)
-    BackToList(R.string.review_back_services, true, rows.place == null, model)
+    BackToList(if (model.state.part == Part.SERVICES) R.string.review_back_services else R.string.review_back, true, rows.place == null, model)
     Heading(service.title())
     ServiceFacts(service)
     Text(stringResource(R.string.review_facts_help))
@@ -306,6 +324,7 @@ private fun ItemPanel(open: OpenItem, state: ReviewState, did: String, now: Inst
         is CorrectionItem -> CorrectionBody(item)
         is ClaimItem -> ClaimBody(item)
         is FactItem -> FactBody(item, now)
+        is SourceItem -> SourceBody(item, !open.sending, model::inspect)
         is ServiceItem -> Unit
     }
     OutlinedButton(onClick = model::lookAgain, enabled = !open.loading && !open.sending, modifier = Modifier.testTag("review.look")) {
@@ -341,7 +360,14 @@ private fun refusalText(code: String, item: Item): Int = when (code) {
     "RESOURCE_REVISION_CONFLICT" -> R.string.review_refused_listing_changed
     "DIRECTORY_DECISION_NOT_ALLOWED" -> R.string.review_refused_not_allowed
     "INVALID_CORRECTION", "CORRECTION_EVIDENCE_REQUIRED" -> R.string.corrections_invalid
-    "CORRECTION_NOT_FOUND", "CLAIM_NOT_FOUND", "DIRECTORY_ASSERTION_NOT_FOUND" -> R.string.review_gone
+    "CORRECTION_NOT_FOUND", "CLAIM_NOT_FOUND", "DIRECTORY_ASSERTION_NOT_FOUND", "REFRESH_CANDIDATE_NOT_FOUND" -> R.string.review_gone
+    "REFRESH_RESOURCE_MISSING" -> R.string.source_refused_missing
+    "REFRESH_CONTACT_SCOPE_CHANGED" -> R.string.source_refused_scope
+    "REFRESH_EVIDENCE_MISMATCH" -> R.string.source_refused_evidence
+    "REFRESH_OWNERSHIP_CONFLICT" -> R.string.source_refused_ownership
+    "REFRESH_REVISION_CONFLICT", "REFRESH_CONTACT_CONFLICT" -> R.string.source_refused_listing
+    "REFRESH_PROFILE_CONFLICT" -> R.string.source_refused_profile
+    "REFRESH_CORRECTION_CONFLICT" -> R.string.source_refused_correction
     else -> memberFailureText(code)
 }
 
@@ -366,10 +392,12 @@ private fun DecisionForm(open: OpenItem, item: Item, choices: List<Choice>, did:
         }
     }
     if (item is CorrectionItem && !item.readable) Text(stringResource(R.string.review_change_unreadable), Modifier.testTag("review.changeUnreadable"))
+    if (item is SourceItem) SourceApplyNote(item)
     if (choices.isEmpty()) {
         Text(stringResource(when {
             item is ClaimItem && item.ownedBy(did) -> R.string.review_independent_claim
             item is ClaimItem && item.status != ClaimStatus.UNKNOWN -> R.string.review_claim_closed
+            item is SourceItem && item.status != SourceStatus.PENDING && item.status != SourceStatus.UNKNOWN -> R.string.source_closed
             else -> R.string.review_use_web
         }), Modifier.testTag("review.noChoices"))
         return
@@ -384,8 +412,13 @@ private fun DecisionForm(open: OpenItem, item: Item, choices: List<Choice>, did:
     if (choice == CorrectionChoice.APPLY && item is CorrectionItem) ChangeForm(open, item, writing, model)
     // No rememberSaveable: what is written here is private.
     val length = open.reason.trimmed().length
-    OutlinedTextField(open.reason, model::edit, enabled = writing, minLines = 2,
-        label = { Text(stringResource(if (item is CorrectionItem) R.string.review_response else R.string.review_reason)) },
+    if (choice == SourceChoice.APPLY) Text(stringResource(R.string.source_no_reason), Modifier.testTag("review.noReason"))
+    else OutlinedTextField(open.reason, model::edit, enabled = writing, minLines = 2,
+        label = { Text(stringResource(when (item) {
+            is CorrectionItem -> R.string.review_response
+            is SourceItem -> R.string.source_reason
+            else -> R.string.review_reason
+        })) },
         isError = open.reason.isNotEmpty() && length !in reasonLength,
         supportingText = { Text(stringResource(R.string.corrections_explanation_limit, reasonLength.first, reasonLength.last)) },
         modifier = Modifier.fillMaxWidth().testTag("review.reason"))
@@ -446,7 +479,8 @@ private fun ItemQuestion(open: OpenItem, item: Item, model: ListingReviewViewMod
             Text(stringResource(R.string.moderation_change, stringResource(field.reviewLabel),
                 open.change.listing?.details?.get(field).orEmpty(), open.change.values[field].orEmpty().trimmed().ifEmpty { nothing }))
         }
-        Fact(if (item is CorrectionItem) R.string.review_your_response else R.string.moderation_reason_given, open.reason.trimmed())
+        if (choice == SourceChoice.APPLY && item is SourceItem) SourceEffect(item)
+        else Fact(if (item is CorrectionItem) R.string.review_your_response else R.string.moderation_reason_given, open.reason.trimmed())
     }
 }
 
@@ -457,6 +491,7 @@ private val Part.label get() = when (this) {
     Part.CORRECTIONS -> R.string.review_corrections
     Part.CLAIMS -> R.string.review_claims
     Part.SERVICES -> R.string.review_services
+    Part.SOURCES -> R.string.source_title
 }
 
 @get:StringRes
@@ -541,6 +576,8 @@ private val Choice.label get() = when (this) {
     FactChoice.FLAG -> R.string.review_fact_flag
     FactChoice.RESOLVE -> R.string.review_fact_resolve
     FactChoice.UNKNOWN -> R.string.moderation_unknown
+    SourceChoice.APPLY -> R.string.source_apply
+    SourceChoice.DISMISS -> R.string.source_dismiss
 }
 
 @get:StringRes
@@ -552,4 +589,6 @@ private val Choice.effect get() = when (this) {
     ClaimChoice.DENY -> R.string.review_deny_effect
     ClaimChoice.REVOKE -> R.string.review_revoke_effect
     is FactChoice -> R.string.review_fact_effect
+    SourceChoice.APPLY -> R.string.source_apply_effect
+    SourceChoice.DISMISS -> R.string.source_dismiss_effect
 }
