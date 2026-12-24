@@ -361,7 +361,7 @@ jobs:
           set -euo pipefail
           changed=$(git diff --name-only "$(git merge-base origin/main HEAD)" HEAD)
           shared='packages/mobile-contracts/|\.github/workflows/mirror-ci\.yml$'
-          android="apps/android/|packages/at-lexicons/src/(.*index|geography-names)\.json$|scripts/.*android_localization\.py$|docs/localization/android|\.github/workflows/native-android\.yml$"
+          android="apps/android/|packages/at-lexicons/src/(.*index|geography-names)\.json$|packages/shared/src/resource-services\.ts$|scripts/.*android_localization\.py$|docs/localization/android|\.github/workflows/native-android\.yml$"
           ios="apps/ios/|packages/at-lexicons/src/(.*index|geography-names)\.json$|scripts/.*ios_localization\.py$|docs/localization/ios|\.github/workflows/native-ios\.yml$"
           touches() { if grep -qE "^($shared|$1)" <<<"$changed"; then echo true; else echo false; fi; }
           {
