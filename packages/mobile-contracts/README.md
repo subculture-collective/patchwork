@@ -22,6 +22,12 @@ answers, with the schedule, next opening and eligibility result each gives.
 the shared functions the web app uses, and the Android unit tests run the same
 table, so a change to the rules fails both until the apps agree.
 
+`scheduling-proposed`, `scheduling-windows`, `scheduling-confirmed`,
+`scheduling-cancelled` and `scheduling-refusals` (#298) are answers of the
+coordination scheduling handler, recorded and checked by
+`coordination-wire-contracts.postgres.test.ts`. Their window is the hour New York
+repeats on a night in 2099. `startAt` and `endAt` are compared as sent.
+
 Addresses [#247](https://github.com/subculture-collective/patchwork/issues/247).
 These bundled JSON files can be copied into Swift/Kotlin test resources without
 a JavaScript runtime or generated client SDK. This directory is fixture-only;

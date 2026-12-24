@@ -89,6 +89,22 @@ Completing or cancelling a connection asks for confirmation, reads the connectio
 from the server first and reads everything again afterwards. A retry repeats its
 idempotency key.
 
+## Time windows
+
+An active connection in the inbox has its time window: one for each connection, as
+on the web scheduling page. The member proposes it, answers it, proposes a
+replacement or cancels a confirmed one. The server allows nothing further once a
+window is declined, cancelled or expired, so declining and cancelling ask first.
+
+Times are picked in the phone's time zone and sent with their offsets and that
+zone's name. A draft keeps the zone it was picked in when the phone moves. A time
+the clocks jump over is refused on screen, and one that happens twice has to be
+chosen. A window is shown in the phone's zone and, when it differs, in the zone it
+was proposed in. There is no place, map or calendar entry.
+
+A change whose answer is lost repeats its idempotency key when pressed again, and
+a later read says whether it arrived. Drafts are in memory only.
+
 ## Account export and closure
 
 "Account privacy" saves a data export and deactivates or deletes the account. The
