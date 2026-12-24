@@ -235,10 +235,14 @@ files with the same name in one target do not compile.
    `app.tap("identifier", toSee: "next")`, because a slow simulator can lose a
    tap. `launched()` starts on the Browse tab; pass `tab: nil` for Home. Cover the
    largest text size as `PatchworkUITests/LocalizationTests.swift` does.
-5. Check the work, from the repository root on a Mac:
+5. `Patchwork/PrivacyInfo.xcprivacy` is Apple's privacy manifest. When a feature
+   sends the server something new, or uses a function that Apple asks apps to
+   explain, update it and [the page about it](../../docs/product/ios-privacy-manifest.md).
+6. Check the work, from the repository root on a Mac:
 
 ```sh
 python3 -B scripts/check_ios_localization.py
+python3 -B scripts/check_ios_privacy.py
 swift test --package-path apps/ios --jobs 2
 ```
 
