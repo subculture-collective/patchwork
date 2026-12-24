@@ -19,6 +19,7 @@ import org.example.patchwork.shell.R
 import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthState
 import org.example.patchwork.shell.groups.GroupsScreen
+import org.example.patchwork.shell.posting.postingScreen
 
 /**
  * The signed-in person. Member screens keep their view models here, so everything they
@@ -41,6 +42,7 @@ class MemberScreen(val id: String, @StringRes val title: Int, val content: @Comp
 
 /** Add a member feature by adding its screen here. */
 val memberScreens: List<MemberScreen> = listOf(
+    postingScreen,
     MemberScreen("groups", R.string.groups_title) { GroupsScreen(it) },
 )
 

@@ -1,0 +1,48 @@
+{
+  "total": 1,
+  "page": 1,
+  "pageSize": 20,
+  "hasNextPage": false,
+  "results": [
+    {
+      "uri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+      "authorDid": "did:plc:patchwork-public-catalog",
+      "cid": "fixture-cid",
+      "createdAt": "2026-11-16T12:00:00.000Z",
+      "updatedAt": "2026-11-16T12:00:00.000Z",
+      "recordOrigin": "sourced-public",
+      "name": "Fictional Community Kitchen",
+      "category": "food-bank",
+      "serviceArea": "Cook County, Illinois",
+      "status": "unverified",
+      "contact": {
+        "url": "https://resources.example.test/info",
+        "phone": "+1-202-555-0100"
+      },
+      "openHours": "Tuesdays, 10 to 2 (fictional).",
+      "eligibilityNotes": "Bring a bag. Fictional listing for native tests.",
+      "operationalStatus": "unknown",
+      "publicListing": {
+        "sourceName": "Fictional source",
+        "sourceUrl": "https://resources.example.test/source",
+        "sourceRetrievedAt": "2026-11-10T00:00:00.000Z",
+        "claimStatus": "unclaimed",
+        "providerConfirmedAt": "2026-11-12T12:00:00.000Z"
+      },
+      "exactPublicAddress": {
+        "streetAddress": "100 Example Street, Example City, IL 60000",
+        "latitude": 41,
+        "longitude": -87,
+        "kind": "sourced-public-resource",
+        "sourceUrl": "https://resources.example.test/source",
+        "sourceExpiresAt": "2027-02-08T00:00:00.000Z"
+      }
+    }
+  ],
+  "projectionFreshness": {
+    "latestCursor": null,
+    "projectedAt": "2026-11-16T12:00:00.000Z",
+    "observedAt": null,
+    "lagSeconds": null
+  }
+}
