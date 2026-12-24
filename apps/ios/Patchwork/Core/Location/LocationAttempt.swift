@@ -37,7 +37,7 @@ protocol PeerFactory {
     func connect(relays: [RelayServer], offers: Bool, report: @escaping @MainActor (PeerEvent) -> Void) -> LocationPeer
 }
 
-/// What the screen shows. It holds nothing about the session or the other person.
+/// What the screen shows. It holds nothing about the session, and a dump shows no position.
 struct LocationState: Equatable {
     enum Phase { case idle, agreeing, waiting, connecting, confirmed, ended }
     enum Ending {
@@ -54,8 +54,10 @@ struct LocationState: Equatable {
     }
     var phase = Phase.idle
     var secondsLeft: Int?
-    /// The other person sent a location. This version neither keeps nor shows it (#286).
-    var arrived = false
+    /// The other person's last position, and how many seconds old it is.
+    var received: SharedLocation?
+    var receivedAge = 0
+    var own = OwnPosition()
     var ending: Ending?
 
     var running: Bool { phase != .idle && phase != .ended }
@@ -87,7 +89,11 @@ final class LocationAttempt: CustomReflectable {
     private var agreedUntil: Duration?, connectUntil: Duration?, sessionUntil: Duration?
     private var session: LocationSession?
     private var peer: LocationPeer?
-    private var arrived = false
+    private var received: SharedLocation?
+    private var receivedAt = Duration.zero
+    /// The server's time of day when `clock` was at zero, by the answer that took the least time.
+    private var serverStart: Date?
+    private var own: PositionSharing!
     private let outgoing: AsyncStream<LocationSignal>
     private let queue: AsyncStream<LocationSignal>.Continuation
     private var early: [PeerCandidate] = []
@@ -99,14 +105,18 @@ final class LocationAttempt: CustomReflectable {
 
     private var over: Bool { phase == .ended }
 
-    init(server: LocationServer, peers: PeerFactory, clock: LocationClock, isNew: @escaping (String) -> Bool,
-         show: @escaping (LocationState) -> Void) {
+    init(server: LocationServer, peers: PeerFactory, positions: PositionSource, clock: LocationClock,
+         isNew: @escaping (String) -> Bool, show: @escaping (LocationState) -> Void) {
         self.server = server
         self.peers = peers
         self.clock = clock
         self.isNew = isNew
         self.show = show
         (outgoing, queue) = AsyncStream.makeStream()
+        own = PositionSharing(source: positions, clock: clock, authorized: { [weak self] in
+            guard let self else { return false }
+            return !late() && phase == .confirmed
+        }, send: { [weak self] in self?.send($0) }, changed: { [weak self] in self?.report() })
     }
 
     /// A dump of this object shows nothing of the session.
@@ -151,6 +161,8 @@ final class LocationAttempt: CustomReflectable {
     private func end(_ why: LocationState.Ending, telling: Bool) {
         guard !over else { return }
         phase = .ended
+        own.clear()
+        received = nil
         peer?.close()
         peer = nil
         session = nil
@@ -179,16 +191,40 @@ final class LocationAttempt: CustomReflectable {
         waiting = []
     }
 
+    // MARK: Positions
+
+    /// Starts to send this person's own position, which agreeing to the connection does not do.
+    func share() { own.start() }
+
+    /// Stops sending and keeps the connection.
+    func stopSharing() { if !over { own.stop() } }
+
+    /// Only `own` calls this, right after it has asked whether both proofs are in place and time is left.
+    private func send(_ location: SharedLocation) {
+        guard let message = try? JSONEncoder().encode(LocationMessage(location)) else { return }
+        peer?.send(String(decoding: message, as: UTF8.self))
+    }
+
+    /// By the other person's clock or by how long it has been here, whichever says that it is older.
+    private var receivedAge: Int {
+        guard let received else { return 0 }
+        let here = (clock.now - receivedAt) / .seconds(1)
+        let there = serverStart.map { $0.addingTimeInterval(clock.now / .seconds(1)).timeIntervalSince(received.capturedAt) }
+        return Int(max(here, there ?? 0))
+    }
+
     // MARK: Time
 
     private func report() {
+        guard !over else { return }
         let until: Duration? = switch phase {
         case .waiting: agreedUntil
         case .connecting, .confirmed: sessionUntil
         case .idle, .agreeing, .ended: nil
         }
         let left = until.map { max(0, Int((($0 - clock.now) / .seconds(1)).rounded(.up))) }
-        show(LocationState(phase: phase, secondsLeft: left, arrived: arrived))
+        show(LocationState(phase: phase, secondsLeft: left, received: received,
+                           receivedAge: receivedAge, own: own.state))
     }
 
     /// Ends the attempt if its time is up. Says whether it is over, for whatever reason.
@@ -202,6 +238,7 @@ final class LocationAttempt: CustomReflectable {
 
     private func countDown() async {
         while !late() {
+            own.tick()
             report()
             let ends = [phase == .waiting ? agreedUntil : nil, phase == .connecting ? connectUntil : nil, sessionUntil]
             let next = ends.compactMap { $0 }.min().map { $0 - clock.now } ?? .seconds(1)
@@ -251,6 +288,8 @@ final class LocationAttempt: CustomReflectable {
         if let session, session.id != next.id { return end(.invalidData) }
         let until = asked + min(next.life, Self.sessionTime)
         sessionUntil = min(sessionUntil ?? until, until)
+        let start = next.serverTime.addingTimeInterval(-(asked / .seconds(1)))
+        serverStart = min(serverStart ?? start, start)
         if session == nil { connect(next) }
         for (sequence, signal) in next.signals where sequence > lastSignal {
             if late() { return }
@@ -330,18 +369,32 @@ final class LocationAttempt: CustomReflectable {
         case .proof(let proof) where !peerProved && proof == session?.peerProof:
             peerProved = true
             confirm()
-        case .location where phase == .confirmed:
-            arrived = true
+        case .location(let location) where phase == .confirmed:
+            received = location
+            receivedAt = clock.now
             report()
         default: end(.invalidData)
         }
     }
 }
 
-/// A message from the other person. A location is checked and dropped: this version cannot show one yet (#286).
+/// This person's position as the other side reads it. ADR-0007 has the form.
+private struct LocationMessage: Encodable {
+    var kind = "location"
+    let latitude, longitude: Double
+    let capturedAt: String
+
+    init(_ location: SharedLocation) {
+        latitude = location.latitude
+        longitude = location.longitude
+        capturedAt = location.capturedAt.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
+    }
+}
+
+/// A message from the other person.
 private enum PeerMessage: Decodable, Unprinted {
     case proof(String)
-    case location
+    case location(SharedLocation)
 
     private struct Field: CodingKey {
         let stringValue: String
@@ -359,9 +412,10 @@ private enum PeerMessage: Decodable, Unprinted {
         case "auth" where names == ["kind", "proof"]:
             self = .proof(try text("proof"))
         case "location" where names == ["kind", "latitude", "longitude", "capturedAt"]:
-            guard try abs(number("latitude")) <= 90, try abs(number("longitude")) <= 180,
-                  try PublicTime.date(text("capturedAt")) != nil else { throw TransportError.invalidResponse }
-            self = .location
+            let latitude = try number("latitude"), longitude = try number("longitude")
+            guard abs(latitude) <= 90, abs(longitude) <= 180, let capturedAt = try PublicTime.date(text("capturedAt"))
+            else { throw TransportError.invalidResponse }
+            self = .location(SharedLocation(latitude: latitude, longitude: longitude, capturedAt: capturedAt))
         default: throw TransportError.invalidResponse
         }
     }

@@ -15042,20 +15042,38 @@
         }
       }
     },
-    "location.arrived" : {
-      "comment" : "During the connection, after the other person sent a location.",
+    "location.captured" : {
+      "comment" : "While the screen is recorded or shown on another display. The app cannot prevent screenshots, so do not promise it.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The other person sent a location. This version of the app cannot show it, and did not keep it."
+            "value" : "This screen is being recorded or shown on another display, so locations are hidden here. Your location is still sent if you turned that on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La otra persona envió una ubicación. Esta versión de la aplicación no puede mostrarla y no la guardó."
+            "value" : "Esta pantalla se está grabando o se muestra en otro dispositivo, así que aquí se ocultan las ubicaciones. Tu ubicación se sigue enviando si lo activaste."
+          }
+        }
+      }
+    },
+    "location.cleared" : {
+      "comment" : "Below the other person’s location.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is cleared from this screen when the connection ends."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se borra de esta pantalla cuando termina la conexión."
           }
         }
       }
@@ -15067,13 +15085,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encrypted peer channel active. This app does not send your location."
+            "value" : "Encrypted peer channel active. Patchwork does not save a location sent over it, and it is cleared here when either of you stops."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El canal cifrado entre pares está activo. Esta aplicación no envía tu ubicación."
+            "value" : "El canal cifrado entre pares está activo. Patchwork no guarda una ubicación enviada por él, y se borra de aquí cuando una de las dos personas detiene la conexión."
           }
         }
       }
@@ -15301,13 +15319,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No connection after 25 seconds. To try again, both of you must start again."
+            "value" : "No connection after 25 seconds. Your location was not sent. To try again, both of you must start again."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hubo conexión en 25 segundos. Para volver a intentarlo, ambas personas deben iniciar de nuevo."
+            "value" : "No hubo conexión en 25 segundos. No se envió tu ubicación. Para volver a intentarlo, ambas personas deben iniciar de nuevo."
           }
         }
       }
@@ -15330,20 +15348,20 @@
         }
       }
     },
-    "location.notYet" : {
-      "comment" : "Said before starting. This version only opens the connection.",
+    "location.looking" : {
+      "comment" : "Status of this person’s own location.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This version of the app cannot send your location yet, and it cannot show one that the other person sends. It only opens the connection."
+            "value" : "Your phone is still looking for your exact location. Nothing new is sent until it finds it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versión de la aplicación todavía no puede enviar tu ubicación ni mostrar la que envíe la otra persona. Solo abre la conexión."
+            "value" : "Tu teléfono todavía busca tu ubicación exacta. No se envía nada nuevo hasta que la encuentre."
           }
         }
       }
@@ -15362,6 +15380,204 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intercambio de ubicación exacta"
+          }
+        }
+      }
+    },
+    "location.received" : {
+      "comment" : "Heading above the other person’s location.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location received from the other person"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubicación recibida de la otra persona"
+          }
+        }
+      }
+    },
+    "location.receivedAge %@" : {
+      "comment" : "Minutes and seconds, such as 0:07.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Age: %1$@ (minutes:seconds)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigüedad: %1$@ (minutos:segundos)"
+          }
+        }
+      }
+    },
+    "location.receivedLongAgo" : {
+      "comment" : "In place of the age.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It is more than an hour old."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiene más de una hora."
+          }
+        }
+      }
+    },
+    "location.receivedOld" : {
+      "comment" : "Below the age, from one minute on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This location is no longer fresh. The other person may be somewhere else by now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta ubicación ya no es reciente. Es posible que la otra persona ya esté en otro lugar."
+          }
+        }
+      }
+    },
+    "location.sending" : {
+      "comment" : "Status of this person’s own location.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your exact location is being sent to the other person."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se está enviando tu ubicación exacta a la otra persona."
+          }
+        }
+      }
+    },
+    "location.sent %@ %@ %lld" : {
+      "comment" : "Date and time, minutes and seconds since then such as 0:07, and metres.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last location sent: %1$@, %2$@ ago (minutes:seconds). Accurate to about %3$lld m."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última ubicación enviada: %1$@, hace %2$@ (minutos:segundos). Precisión aproximada: %3$lld m."
+          }
+        }
+      }
+    },
+    "location.sentStays" : {
+      "comment" : "After sending has stopped, while the connection is still open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your location is no longer being sent. The other person can see the last one until this connection ends."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ubicación ya no se envía. La otra persona puede ver la última hasta que termine esta conexión."
+          }
+        }
+      }
+    },
+    "location.separate" : {
+      "comment" : "Said before starting.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting does not send your location. Once the connection is ready, you can send it with a separate button."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar no envía tu ubicación. Cuando la conexión esté lista, puedes enviarla con un botón aparte."
+          }
+        }
+      }
+    },
+    "location.settingsHelp" : {
+      "comment" : "Above the button that opens Settings. The name in quotes is that of the Settings app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If your phone does not ask, open Settings for this app, allow the location and turn on “Precise Location”. That leaves this screen and ends the connection, so both of you must start again afterwards."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si el teléfono no te pregunta, abre los ajustes de esta aplicación, permite la ubicación y activa «Ubicación exacta». Eso sale de esta pantalla y termina la conexión, así que después ambas personas deben iniciar de nuevo."
+          }
+        }
+      }
+    },
+    "location.share" : {
+      "comment" : "Button. Starts to send this person’s own exact location.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send my exact location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar mi ubicación exacta"
+          }
+        }
+      }
+    },
+    "location.shareAbout %@ %lld %lld" : {
+      "comment" : "Above the button location.share. The other person’s handle, seconds between two positions, and how many at most. “Stop sending my location” is the button location.stopSharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you press this button, your phone sends its exact location to %1$@, at most every %2$lld seconds and at most %3$lld times. It stops when you press “Stop sending my location” and whenever this connection ends. Your phone may first ask whether the app may use your location, and then your exact location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si pulsas este botón, tu teléfono envía su ubicación exacta a %1$@, como máximo cada %2$lld segundos y como máximo %3$lld veces. Deja de hacerlo cuando pulsas «Dejar de enviar mi ubicación» y siempre que termina esta conexión. Es posible que el teléfono te pregunte antes si la aplicación puede usar tu ubicación y, después, tu ubicación exacta."
           }
         }
       }
@@ -15398,6 +15614,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detener y limpiar"
+          }
+        }
+      }
+    },
+    "location.stopSharing" : {
+      "comment" : "Button. Stops sending and keeps the connection.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop sending my location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de enviar mi ubicación"
           }
         }
       }
@@ -15452,6 +15686,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Intercambio privado de ubicación exacta"
+          }
+        }
+      }
+    },
+    "location.troubleApproximate" : {
+      "comment" : "Why nothing is sent. location.settingsHelp follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app is only allowed to use your approximate location, so nothing is being sent. The connection stays open. Press the button to be asked again, and allow the exact location."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La aplicación solo tiene permiso para usar tu ubicación aproximada, así que no se envía nada. La conexión sigue abierta. Pulsa el botón para que el teléfono te pregunte de nuevo y permite la ubicación exacta."
+          }
+        }
+      }
+    },
+    "location.troubleEnough" : {
+      "comment" : "Why nothing is sent any more. “Stop” is the button location.stop.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your location was sent as often as one connection allows, so sending stopped. To send more, press Stop and then both start again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ubicación se envió todas las veces que permite una conexión, así que dejó de enviarse. Para enviar más, pulsa Detener y después inicien de nuevo ambas personas."
+          }
+        }
+      }
+    },
+    "location.troubleNotFound" : {
+      "comment" : "Why nothing is sent any more.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your phone found no location that was exact enough within one minute, so it stopped looking. The connection stays open. Try again, if you can outdoors or near a window."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu teléfono no encontró en un minuto una ubicación lo bastante exacta, así que dejó de buscar. La conexión sigue abierta. Vuelve a intentarlo, si puedes al aire libre o cerca de una ventana."
+          }
+        }
+      }
+    },
+    "location.troubleOff" : {
+      "comment" : "Why nothing is sent. The names in quotes are those of the Settings app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location Services are turned off on this phone, so nothing is being sent. Turn them on in Settings, under “Privacy & Security”. That leaves this screen and ends the connection, so both of you must start again afterwards."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La localización está desactivada en este teléfono, así que no se envía nada. Actívala en Ajustes, en «Privacidad y seguridad». Eso sale de esta pantalla y termina la conexión, así que después ambas personas deben iniciar de nuevo."
+          }
+        }
+      }
+    },
+    "location.troubleRefused" : {
+      "comment" : "Why nothing is sent. location.settingsHelp follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app is not allowed to use your location, so nothing is being sent. The connection stays open."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La aplicación no tiene permiso para usar tu ubicación, así que no se envía nada. La conexión sigue abierta."
+          }
+        }
+      }
+    },
+    "location.troubleTakenAway" : {
+      "comment" : "Why nothing is sent any more. location.settingsHelp follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app is no longer allowed to use your location, so it stopped sending it. The connection stays open."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La aplicación ya no tiene permiso para usar tu ubicación, así que dejó de enviarla. La conexión sigue abierta."
           }
         }
       }

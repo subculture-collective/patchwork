@@ -1,3 +1,4 @@
+import CoreLocation
 import XCTest
 @testable import PatchworkCore
 
@@ -72,6 +73,8 @@ private final class HandServer: LocationServer {
     var answer = answered(nil)
     var failure: RequestFailure?, sendFailure: RequestFailure?
     var agreeing: Gate?, revokes: Gate?
+    /// The server's time of day in each answer, when a test cares about it.
+    var time: (() -> Date)?
     private(set) var calls: [String] = []
     private(set) var sent: [LocationSignal] = []
     func count(_ call: String) -> Int { calls.filter { $0 == call }.count }
@@ -85,7 +88,9 @@ private final class HandServer: LocationServer {
     func read(after: Int) async throws -> LocationAnswer {
         calls.append("read")
         if let failure { throw failure }
-        return answer
+        guard let time, let session = answer.session else { return answer }
+        return answered(LocationSession(id: session.id, offers: session.offers, ownProof: ownProof, peerProof: peerProof,
+                                        relays: session.relays, life: session.life, serverTime: time(), signals: []))
     }
     func send(_ signal: LocationSignal, in session: String) async throws {
         XCTAssertEqual(session, sessionID)
@@ -121,13 +126,56 @@ private final class HandPeers: PeerFactory {
     }
 }
 
+/// The phone's position, set by hand. It also reports to listeners that were taken away, as a late answer would.
+@MainActor
+private final class HandPositions: PositionSource {
+    struct Listener {
+        let found: @MainActor (Position) -> Void, changed: @MainActor () -> Void
+        var removed = 0
+    }
+    private(set) var listeners: [Listener] = []
+    private(set) var asked: [String] = []
+    private(set) var questions: [@MainActor () -> Void] = []
+    var allowed = PositionPermission.exact
+    var switchedOff = false
+    var listening: Int { listeners.filter { $0.removed == 0 }.count }
+
+    func askForPermission(_ answered: @escaping @MainActor () -> Void) {
+        asked.append("permission")
+        questions.append(answered)
+    }
+    func askForExactness(_ answered: @escaping @MainActor () -> Void) {
+        asked.append("exactness")
+        questions.append(answered)
+    }
+    func isSwitchedOff(_ answer: @escaping @MainActor (Bool) -> Void) { answer(switchedOff) }
+    func listen(found: @escaping @MainActor (Position) -> Void, changed: @escaping @MainActor () -> Void) -> @MainActor () -> Void {
+        let index = listeners.count
+        listeners.append(Listener(found: found, changed: changed))
+        return { self.listeners[index].removed += 1 }
+    }
+    /// The person answers the last question so.
+    func answer(_ now: PositionPermission) {
+        allowed = now
+        questions[questions.count - 1]()
+    }
+    func find(age: Duration = .zero, accuracy: Double? = 8.2, latitude: Double = 12.3456789, longitude: Double = -98.7654321) {
+        for listener in listeners {
+            listener.found(Position(latitude: latitude, longitude: longitude, accuracy: accuracy, age: age,
+                                    time: serverStart.addingTimeInterval(1.5)))
+        }
+    }
+}
+
+private let serverStart = Date(timeIntervalSince1970: 1_798_113_600)
 private let sessionID = "83111111-1111-4111-8111-111111111111"
 private let relay = RelayServer(urls: ["turns:relay.example.org:443?transport=tcp"], username: "fictional", credential: secret)
 
 private func session(_ id: String = sessionID, offers: Bool = true, relays: [RelayServer] = [relay],
-                     life: Duration = .seconds(300), signals: [(Int, LocationSignal)] = []) -> LocationSession {
+                     life: Duration = .seconds(300), time: Date = serverStart,
+                     signals: [(Int, LocationSignal)] = []) -> LocationSession {
     LocationSession(id: id, offers: offers, ownProof: ownProof, peerProof: peerProof, relays: relays, life: life,
-                    signals: signals.map { (sequence: $0.0, signal: $0.1) })
+                    serverTime: time, signals: signals.map { (sequence: $0.0, signal: $0.1) })
 }
 private func answered(_ session: LocationSession?, agreed: Bool = true) -> LocationAnswer {
     LocationAnswer(agreed: agreed, fresh: .seconds(120), session: session)
@@ -143,7 +191,7 @@ private func place(_ latitude: String = "1.25", _ longitude: String = "-2.5", at
 /// One phone with a server and another phone that do what the test says.
 @MainActor
 private final class Rig {
-    let clock = HandClock(), server = HandServer(), peers = HandPeers()
+    let clock = HandClock(), server = HandServer(), peers = HandPeers(), positions = HandPositions()
     let sharing: LocationSharing
     var state: LocationState { sharing.state }
     var peer: HandPeer { peers.made[peers.made.count - 1] }
@@ -151,7 +199,7 @@ private final class Rig {
     init() { sharing = LocationSharing(clock: clock) }
 
     func start() async {
-        sharing.start(on: server, with: peers)
+        sharing.start(on: server, with: peers, positions: positions)
         await settle()
     }
     func connecting(offers: Bool = true, life: Duration = .seconds(300), line: UInt = #line) async {
@@ -168,6 +216,7 @@ private final class Rig {
     /// The attempt ended for this reason, and nothing goes on whatever still arrives.
     func ended(_ why: LocationState.Ending, revokes: Int = 1, _ about: String = "", line: UInt = #line) async {
         await settle()
+        XCTAssertTrue(positions.listeners.allSatisfy { $0.removed == 1 }, about, line: line)
         let end = LocationState(phase: .ended, ending: why)
         XCTAssertEqual(state, end, about, line: line)
         XCTAssertEqual(server.count("revoke"), revokes, about, line: line)
@@ -177,6 +226,7 @@ private final class Rig {
             for event in [PeerEvent.opened, .said(proof()), .said(place()), .found(candidate()), .accepted, .failed] {
                 peer.report(event)
             }
+            positions.find()
         }
         await clock.advance(.seconds(30))
         XCTAssertEqual(state, end, about, line: line)
@@ -233,10 +283,13 @@ final class LocationSharingTests: XCTestCase {
         XCTAssertEqual(rig.state.phase, .connecting)
         rig.peer.report(.said(proof()))
         XCTAssertEqual(rig.state.phase, .confirmed)
-        XCTAssertFalse(rig.state.arrived)
+        XCTAssertNil(rig.state.received)
         rig.peer.report(.said(place()))
-        XCTAssertTrue(rig.state.arrived)
-        // It keeps asking whether it is still allowed, and says nothing but the proof.
+        XCTAssertEqual(rig.state.received?.latitude, 1.25)
+        XCTAssertEqual(rig.state.received?.longitude, -2.5)
+        // It keeps asking whether it is still allowed. Agreeing to the connection sent nothing but the proof.
+        XCTAssertTrue(rig.positions.listeners.isEmpty)
+        XCTAssertTrue(rig.positions.asked.isEmpty)
         let reads = rig.server.count("read")
         await rig.clock.advance(.seconds(30))
         XCTAssertGreaterThan(rig.server.count("read"), reads)
@@ -325,7 +378,7 @@ final class LocationSharingTests: XCTestCase {
         let rig = Rig()
         await rig.confirmed()
         rig.peer.report(.said(place().padding(toLength: 2048, withPad: " ", startingAt: 0)))
-        XCTAssertTrue(rig.state.arrived)
+        XCTAssertNotNil(rig.state.received)
     }
 
     func testSignalsThatDoNotBelongEndTheAttempt() async {
@@ -495,20 +548,412 @@ final class LocationSharingTests: XCTestCase {
         let rig = Rig()
         await rig.confirmed()
         rig.peer.report(.said(place("12.3456", "65.4321")))
+        rig.sharing.share()
+        await rig.clock.advance(.seconds(1))
+        rig.positions.find()
+        XCTAssertEqual(rig.peer.said.count, 2)
+        XCTAssertNotNil(rig.state.received)
         var text = ""
         dump(rig.sharing, to: &text)
         dump(rig.state, to: &text)
         dump(answered(session(signals: [(1, .candidate(candidate()))])), to: &text)
         let held: [Any] = [session(), relay, told(true), candidate(), LocationSignal.description(told(true)),
-                           PeerEvent.said(place("12.3456")), PeerEvent.found(candidate())]
+                           PeerEvent.said(place("12.3456")), PeerEvent.found(candidate()),
+                           SharedLocation(latitude: 12.3456, longitude: 65.4321, capturedAt: serverStart),
+                           Position(latitude: 12.3456, longitude: 65.4321, accuracy: 1, age: .zero, time: serverStart)]
         for value in held {
             dump(value, to: &text)
             text += String(describing: value) + String(reflecting: value)
         }
-        for canary in [sessionID, ownProof, peerProof, secret, "192.0.2", "198.51", "12.3456", "65.4321"] {
+        for canary in [sessionID, ownProof, peerProof, secret, "192.0.2", "198.51", "12.34", "65.43", "98.76"] {
             XCTAssertFalse(text.contains(canary), canary)
         }
         rig.sharing.stop()
+    }
+}
+
+/// What this phone sends of its own position, in every order of events, without a phone.
+@MainActor
+final class PositionSharingTests: XCTestCase {
+    /// Confirmed, with the button pressed and the phone listening.
+    private func sending(line: UInt = #line) async -> Rig {
+        let rig = Rig()
+        await rig.confirmed(line: line)
+        rig.sharing.share()
+        await rig.clock.advance(.seconds(1))
+        XCTAssertEqual(rig.state.own.phase, .looking, line: line)
+        XCTAssertEqual(rig.positions.listening, 1, line: line)
+        return rig
+    }
+    private func sent(_ rig: Rig) -> Int { rig.peer.said.count - 1 }
+    /// The connection stays, and what still arrives is not sent.
+    private func stopped(_ rig: Rig, _ why: OwnPosition.Trouble?, line: UInt = #line) async {
+        XCTAssertEqual(rig.state.own.trouble, why, line: line)
+        XCTAssertEqual(rig.state.own.phase, .off, line: line)
+        XCTAssertTrue(rig.positions.listeners.allSatisfy { $0.removed == 1 }, line: line)
+        XCTAssertEqual(rig.state.phase, .confirmed, line: line)
+        let before = sent(rig)
+        await rig.clock.advance(.seconds(1))
+        rig.positions.find()
+        rig.positions.listeners.forEach { $0.changed() }
+        XCTAssertEqual(sent(rig), before, line: line)
+        XCTAssertEqual(rig.state.own.trouble, why, line: line)
+        XCTAssertEqual(rig.server.count("revoke"), 0, line: line)
+    }
+
+    func testAGoodPositionGoesOutInTheAgreedFormAndNothingElse() async throws {
+        let rig = await sending()
+        rig.positions.find(age: .milliseconds(500))
+        XCTAssertEqual(sent(rig), 1)
+        let message = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(rig.peer.said[1].utf8)) as? NSDictionary)
+        XCTAssertEqual(message, ["kind": "location", "latitude": 12.3456789, "longitude": -98.7654321,
+                                 "capturedAt": "2026-12-24T12:00:01.500Z"])
+        XCTAssertEqual(rig.state.own.phase, .sending)
+        XCTAssertEqual(rig.state.own.sent?.capturedAt, serverStart.addingTimeInterval(1.5))
+        XCTAssertEqual(rig.state.own.sent?.accuracyMeters, 9)
+        await rig.clock.advance(.seconds(5))
+        XCTAssertEqual(rig.state.own.sent?.secondsAgo, 5)
+        // The other side reads what this one writes.
+        rig.peer.report(.said(rig.peer.said[1]))
+        XCTAssertEqual(rig.state.received?.latitude, 12.3456789)
+    }
+
+    func testOnlyAPositionTakenAfterThePressAndStillFreshIsSent() async {
+        let rig = await sending()
+        // The press was a second ago. One the phone already had, and one from that very moment, do not count.
+        rig.positions.find(age: .seconds(60))
+        rig.positions.find(age: .seconds(1))
+        await rig.clock.advance(.seconds(20))
+        rig.positions.find(age: .milliseconds(10_001))
+        // From the future, by the phone's own clock.
+        rig.positions.find(age: .milliseconds(-1))
+        XCTAssertEqual(sent(rig), 0)
+        rig.positions.find(age: .seconds(10))
+        XCTAssertEqual(sent(rig), 1)
+        // The same one again is not a new one.
+        await rig.clock.advance(.seconds(10))
+        rig.positions.find(age: .seconds(20))
+        XCTAssertEqual(sent(rig), 1)
+    }
+
+    func testAPositionThatIsNotExactEnoughIsNotSent() async {
+        let rig = await sending()
+        for accuracy in [nil, 0, -1, .nan, .infinity, 50.1, 2000] as [Double?] { rig.positions.find(accuracy: accuracy) }
+        rig.positions.find(latitude: .nan)
+        rig.positions.find(longitude: 180.1)
+        XCTAssertEqual(sent(rig), 0)
+        XCTAssertEqual(rig.state.own.phase, .looking)
+        rig.positions.find(accuracy: 50)
+        XCTAssertEqual(sent(rig), 1)
+    }
+
+    func testNothingIsSentFasterThanEveryTenSecondsAlsoWhenStartedAgain() async {
+        let rig = await sending()
+        for _ in 0..<20 {
+            rig.positions.find()
+            await rig.clock.advance(.milliseconds(500))
+        }
+        XCTAssertEqual(sent(rig), 1)
+        rig.positions.find()
+        XCTAssertEqual(sent(rig), 2)
+        rig.sharing.stopSharing()
+        rig.sharing.share()
+        await rig.clock.advance(.milliseconds(9_999))
+        rig.positions.find()
+        XCTAssertEqual(sent(rig), 2)
+        XCTAssertEqual(rig.state.own.phase, .looking)
+        await rig.clock.advance(.milliseconds(1))
+        rig.positions.find()
+        XCTAssertEqual(sent(rig), 3)
+    }
+
+    func testOneConnectionSendsALimitedNumber() async {
+        let rig = await sending()
+        for _ in 0..<29 {
+            rig.positions.find()
+            await rig.clock.advance(.seconds(10))
+        }
+        // Starting again does not count from the beginning.
+        rig.sharing.stopSharing()
+        rig.sharing.share()
+        await rig.clock.advance(.milliseconds(1))
+        rig.positions.find()
+        XCTAssertEqual(sent(rig), 30)
+        await stopped(rig, .enough)
+        rig.sharing.share()
+        await stopped(rig, .enough)
+        XCTAssertEqual(rig.positions.listeners.count, 2)
+    }
+
+    func testThePhoneStopsLookingAfterAMinute() async {
+        let rig = await sending()
+        rig.positions.find(accuracy: 80)
+        await rig.clock.advance(.milliseconds(58_999))
+        XCTAssertEqual(rig.state.own.phase, .looking)
+        await rig.clock.advance(.milliseconds(1))
+        await stopped(rig, .notFound)
+        // Another press looks again.
+        rig.sharing.share()
+        XCTAssertNil(rig.state.own.trouble)
+        await rig.clock.advance(.milliseconds(1))
+        rig.positions.find()
+        XCTAssertEqual(sent(rig), 1)
+        // Also when it had found some before.
+        await rig.clock.advance(.seconds(21))
+        XCTAssertEqual(rig.state.own.phase, .looking)
+        await rig.clock.advance(.seconds(60))
+        await stopped(rig, .notFound)
+    }
+
+    func testStopSendingKeepsTheConnectionAndNeedsAnotherPress() async {
+        let rig = await sending()
+        rig.positions.find()
+        rig.sharing.stopSharing()
+        await stopped(rig, nil)
+        XCTAssertNotNil(rig.state.own.sent)
+        await rig.clock.advance(.seconds(10))
+        rig.positions.find()
+        XCTAssertEqual(sent(rig), 1)
+        XCTAssertEqual(rig.positions.listeners.count, 1)
+    }
+
+    func testEachPressAsksOnceForWhatIsMissing() async {
+        let rig = Rig()
+        await rig.confirmed()
+        rig.positions.allowed = .undecided
+        rig.sharing.share()
+        XCTAssertEqual(rig.positions.asked, ["permission"])
+        rig.positions.answer(.approximate)
+        XCTAssertEqual(rig.positions.asked, ["permission", "exactness"])
+        XCTAssertTrue(rig.positions.listeners.isEmpty)
+        // Declined: nothing is sent, and the connection stays.
+        rig.positions.answer(.approximate)
+        await stopped(rig, .approximate)
+        XCTAssertEqual(rig.positions.asked.count, 2)
+        rig.sharing.share()
+        XCTAssertNil(rig.state.own.trouble)
+        XCTAssertEqual(rig.positions.asked, ["permission", "exactness", "exactness"])
+        rig.positions.answer(.exact)
+        // The same answer twice starts nothing more.
+        rig.positions.answer(.exact)
+        XCTAssertEqual(rig.positions.listeners.count, 1)
+        await rig.clock.advance(.milliseconds(1))
+        rig.positions.find()
+        XCTAssertEqual(sent(rig), 1)
+    }
+
+    func testARefusalSendsNothingAndLocationTurnedOffIsSaid() async {
+        for (off, why) in [(false, OwnPosition.Trouble.refused), (true, .switchedOff)] {
+            let rig = Rig()
+            await rig.confirmed()
+            rig.positions.switchedOff = off
+            rig.positions.allowed = .undecided
+            rig.sharing.share()
+            rig.positions.answer(.refused)
+            await stopped(rig, why)
+            // iOS does not ask again after a refusal.
+            rig.sharing.share()
+            await stopped(rig, why)
+            XCTAssertEqual(rig.positions.asked, ["permission"])
+            XCTAssertTrue(rig.positions.listeners.isEmpty)
+        }
+    }
+
+    func testAPermissionTakenAwayStopsItAtOnce() async {
+        for (allowed, why) in [(PositionPermission.approximate, OwnPosition.Trouble.approximate), (.refused, .takenAway)] {
+            // The phone says so, the next position notices it, or the next second does.
+            let said = await sending()
+            said.positions.allowed = allowed
+            said.positions.listeners[0].changed()
+            await stopped(said, why)
+            let found = await sending()
+            found.positions.allowed = allowed
+            found.positions.find()
+            XCTAssertEqual(sent(found), 0)
+            await stopped(found, why)
+            let silent = await sending()
+            silent.positions.allowed = allowed
+            await silent.clock.advance(.seconds(1))
+            await stopped(silent, why)
+        }
+    }
+
+    func testEveryEndTakesTheListenerAwayAndDropsWhatComesLate() async {
+        func failure(_ code: String, _ status: Int = 0) -> (Rig) async -> Void {
+            { rig in
+                rig.server.failure = RequestFailure(code: code, status: status)
+                await rig.clock.advance(.seconds(2))
+            }
+        }
+        let ends: [(String, (Rig) async -> Void)] = [
+            ("stop", { $0.sharing.stop() }), ("background or lock", { $0.sharing.leave() }),
+            ("screen, sign-out or block", { $0.sharing.close() }),
+            ("other person stopped", { $0.peer.report(.closed) }), ("lost", { $0.peer.report(.lost) }),
+            ("failed", { $0.peer.report(.failed) }), ("bad data", { $0.peer.report(.said("{}")) }),
+            ("expiry", { await $0.clock.advance(.seconds(300)) }),
+            // Before the countdown has noticed, so the position itself does.
+            ("expiry, position first", { rig in
+                rig.clock.skip(.seconds(300))
+                rig.positions.find()
+            }),
+            ("not allowed", failure("LOCATION_SHARING_NOT_AUTHORIZED", 403)),
+            ("pause", failure("LOCATION_EXCHANGE_DISABLED", 503)), ("offline", failure("OFFLINE")),
+            ("session over", { rig in
+                rig.server.answer = answered(nil, agreed: false)
+                await rig.clock.advance(.seconds(2))
+            })]
+        for (name, end) in ends {
+            let rig = await sending()
+            rig.positions.find()
+            rig.peer.report(.said(place()))
+            XCTAssertNotNil(rig.state.received, name)
+            await end(rig)
+            await settle()
+            XCTAssertFalse(rig.state.running, name)
+            XCTAssertEqual(rig.positions.listeners.map(\.removed), [1], name)
+            XCTAssertNil(rig.state.received, name)
+            XCTAssertEqual(rig.state.own, OwnPosition(), name)
+            let shown = rig.state
+            await rig.clock.advance(.seconds(10))
+            rig.positions.find()
+            rig.positions.listeners[0].changed()
+            rig.sharing.stopSharing()
+            rig.sharing.share()
+            XCTAssertEqual(sent(rig), 1, name)
+            XCTAssertEqual(rig.positions.listeners.count, 1, name)
+            XCTAssertEqual(rig.state, shown, name)
+        }
+    }
+
+    func testAnAnswerToALateQuestionStartsNothing() async {
+        for end in [{ $0.leave() }, { $0.stopSharing() }] as [@MainActor (LocationSharing) -> Void] {
+            let rig = Rig()
+            await rig.confirmed()
+            rig.positions.allowed = .undecided
+            rig.sharing.share()
+            end(rig.sharing)
+            rig.positions.answer(.exact)
+            XCTAssertTrue(rig.positions.listeners.isEmpty)
+            XCTAssertEqual(sent(rig), 0)
+        }
+        // Nor before the connection is confirmed.
+        let early = Rig()
+        early.sharing.share()
+        await early.connecting()
+        early.sharing.share()
+        XCTAssertTrue(early.positions.listeners.isEmpty)
+        // A position for the last attempt does not go out over the next one.
+        let rig = await sending()
+        rig.sharing.stop()
+        await settle()
+        rig.server.answer = answered(session("84111111-1111-4111-8111-111111111111"))
+        await rig.start()
+        rig.peer.report(.opened)
+        rig.peer.report(.said(proof()))
+        XCTAssertEqual(rig.state.phase, .confirmed)
+        await rig.clock.advance(.seconds(1))
+        rig.positions.find()
+        XCTAssertEqual(rig.peers.made.map(\.said.count), [1, 1])
+    }
+
+    func testTheOtherPersonsPositionGrowsOldByAClockThatNobodySets() async {
+        let rig = Rig(), zero = rig.clock.now
+        rig.server.time = { serverStart.addingTimeInterval((rig.clock.now - zero) / .seconds(1)) }
+        await rig.confirmed()
+        rig.peer.report(.said(place(at: "2026-12-24T12:00:00Z")))
+        XCTAssertEqual(rig.state.receivedAge, 0)
+        await rig.clock.advance(.seconds(61))
+        XCTAssertEqual(rig.state.receivedAge, 61)
+        // Old when it came.
+        rig.peer.report(.said(place(at: "2026-12-24T11:50:01Z")))
+        XCTAssertEqual(rig.state.receivedAge, 660)
+        // A device whose clock is ahead cannot make it younger than its time here.
+        rig.peer.report(.said(place(at: "2036-12-24T12:00:00Z")))
+        XCTAssertEqual(rig.state.receivedAge, 0)
+        await rig.clock.advance(.seconds(7))
+        XCTAssertEqual(rig.state.receivedAge, 7)
+    }
+}
+
+/// Records what the app asks of the phone. Nothing reaches the real location service.
+private final class SpyManager: CLLocationManager {
+    var status = CLAuthorizationStatus.authorizedAlways, accuracy = CLAccuracyAuthorization.fullAccuracy
+    var calls: [String] = []
+    override var authorizationStatus: CLAuthorizationStatus { status }
+    override var accuracyAuthorization: CLAccuracyAuthorization { accuracy }
+    override func startUpdatingLocation() { calls.append("start") }
+    override func stopUpdatingLocation() { calls.append("stop") }
+    override func requestLocation() { calls.append("once") }
+    override func requestAlwaysAuthorization() { calls.append("always") }
+    override func requestWhenInUseAuthorization() { calls.append("in use") }
+    override func requestTemporaryFullAccuracyAuthorization(withPurposeKey purposeKey: String,
+                                                            completion: (((any Error)?) -> Void)? = nil) {
+        calls.append(purposeKey)
+        completion?(nil)
+    }
+}
+
+/// The adapter for Core Location, and that every end really tells the phone to stop.
+@MainActor
+final class PhonePositionsTests: XCTestCase {
+    func testEveryEndTellsThePhoneToStop() async {
+        for end in [{ $0.stop() }, { $0.leave() }, { $0.close() }, { $0.stopSharing() }] as [@MainActor (LocationSharing) -> Void] {
+            let manager = SpyManager(), rig = Rig()
+            rig.server.answer = answered(session())
+            rig.sharing.start(on: rig.server, with: rig.peers, positions: PhonePositions(manager: manager))
+            await settle()
+            rig.peer.report(.opened)
+            rig.peer.report(.said(proof()))
+            XCTAssertEqual(manager.calls, [])
+            rig.sharing.share()
+            XCTAssertEqual(manager.calls, ["start"])
+            await rig.clock.advance(.seconds(5))
+            func report(_ age: Double) {
+                let place = CLLocationCoordinate2D(latitude: 12.3456789, longitude: -98.7654321)
+                manager.delegate?.locationManager?(manager, didUpdateLocations: [CLLocation(
+                    coordinate: place, altitude: 0, horizontalAccuracy: 8, verticalAccuracy: -1,
+                    timestamp: Date(timeIntervalSinceNow: -age))])
+            }
+            // The phone begins with one it had already.
+            report(30)
+            XCTAssertEqual(rig.peer.said.count, 1)
+            report(1)
+            XCTAssertEqual(rig.peer.said.count, 2)
+            end(rig.sharing)
+            XCTAssertEqual(manager.calls, ["start", "stop"])
+            await rig.clock.advance(.seconds(10))
+            report(1)
+            XCTAssertEqual(rig.peer.said.count, 2)
+        }
+    }
+
+    func testAsksWhileInUseAndThenForTheExactPosition() async {
+        let manager = SpyManager()
+        manager.status = .notDetermined
+        let positions = PhonePositions(manager: manager)
+        XCTAssertEqual(positions.allowed, .undecided)
+        XCTAssertFalse(manager.pausesLocationUpdatesAutomatically)
+        var answers = 0
+        positions.askForPermission { answers += 1 }
+        // The phone also reports before the person has answered.
+        positions.locationManagerDidChangeAuthorization(manager)
+        XCTAssertEqual(answers, 0)
+        manager.status = .authorizedAlways
+        manager.accuracy = .reducedAccuracy
+        positions.locationManagerDidChangeAuthorization(manager)
+        positions.locationManagerDidChangeAuthorization(manager)
+        XCTAssertEqual(answers, 1)
+        XCTAssertEqual(positions.allowed, .approximate)
+        positions.askForExactness { answers += 1 }
+        await settle()
+        XCTAssertEqual(answers, 2)
+        XCTAssertEqual(manager.calls, ["in use", "ExactLocationExchange"])
+        manager.accuracy = .fullAccuracy
+        XCTAssertEqual(positions.allowed, .exact)
+        for status in [CLAuthorizationStatus.denied, .restricted] {
+            manager.status = status
+            XCTAssertEqual(positions.allowed, .refused)
+        }
     }
 }
 
@@ -536,6 +981,7 @@ final class LocationAPITests: XCTestCase {
         XCTAssertTrue(agreed.agreed)
         XCTAssertEqual(agreed.fresh, .seconds(120))
         XCTAssertEqual(session.life, .seconds(300))
+        XCTAssertEqual(session.serverTime, serverStart)
         XCTAssertTrue(session.offers)
         XCTAssertEqual([session.ownProof, session.peerProof], [ownProof, peerProof])
         XCTAssertEqual(session.relays.map(\.urls.count), [2])
@@ -559,7 +1005,7 @@ final class LocationAPITests: XCTestCase {
         XCTAssertTrue(refusal.contains("LOCATION_RELAY_UNAVAILABLE"))
         answer(#"{"error":{"code":"LOCATION_RELAY_UNAVAILABLE","message":"private canary"}}"#, 503)
         let sharing = LocationSharing()
-        sharing.start(on: api(), with: HandPeers())
+        sharing.start(on: api(), with: HandPeers(), positions: HandPositions())
         await sharing.settled()
         XCTAssertEqual(sharing.state.ending, .unavailable)
     }

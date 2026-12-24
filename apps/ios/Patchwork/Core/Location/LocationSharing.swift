@@ -22,10 +22,10 @@ final class LocationSharing: CustomReflectable {
     nonisolated var customMirror: Mirror { Mirror(self, children: [:]) }
 
     /// The person agrees, once, for this attempt.
-    func start(on server: LocationServer, with peers: PeerFactory) {
+    func start(on server: LocationServer, with peers: PeerFactory, positions: PositionSource) {
         guard !state.running else { return }
         let earlier = attempt
-        let next = LocationAttempt(server: server, peers: peers, clock: clock, isNew: { [weak self] in
+        let next = LocationAttempt(server: server, peers: peers, positions: positions, clock: clock, isNew: { [weak self] in
             self?.used.insert($0).inserted == true
         }, show: { [weak self] in self?.state = $0 })
         attempt = next
@@ -33,6 +33,12 @@ final class LocationSharing: CustomReflectable {
     }
 
     func stop() { attempt?.end(.stopped) }
+
+    /// Starts to send this person's own position over the connection there is.
+    func share() { attempt?.share() }
+
+    /// Stops sending and keeps the connection.
+    func stopSharing() { attempt?.stopSharing() }
 
     /// The app is no longer in front.
     func leave() { attempt?.end(.left) }

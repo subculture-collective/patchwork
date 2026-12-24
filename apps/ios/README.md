@@ -336,10 +336,9 @@ The code is in `Core/Outcomes/` and `Outcomes/`.
 
 ## Exact location
 
-The screen for an active connection leads to "Private exact-location exchange" (#285).
-It opens an encrypted connection to the other person and closes it again. It does not
-read, send or show a position; that is #286. If the other person's app sends one, this app
-checks it, drops it and says so. [ADR-0007](../../docs/architecture/adr/0007-native-webrtc-and-relay.md)
+The screen for an active connection leads to "Private exact-location exchange" (#285,
+#286). It opens an encrypted connection to the other person, sends this person's position
+over it after a separate press, and shows the other person's. [ADR-0007](../../docs/architecture/adr/0007-native-webrtc-and-relay.md)
 has the rules and the reasons.
 
 **Nobody can use it yet.** No server has a relay, so the app says that sharing is not
@@ -350,6 +349,8 @@ available. It never connects directly.
 | Requests and strict reading of answers | `Core/Location/LocationAPI.swift` |
 | One attempt, from the press to its end | `Core/Location/LocationAttempt.swift` |
 | The one exchange a signed-in person can have | `Core/Location/LocationSharing.swift` |
+| When a position may be sent | `Core/Location/PositionSharing.swift` |
+| The phone's position | `Core/Location/PhonePositions.swift`, the only file that asks for the exact one |
 | WebRTC | `Location/WebRtcPeer.swift`, the only file that imports it |
 | Screen | `Location/LocationView.swift` |
 
@@ -359,6 +360,21 @@ available. It never connects directly.
   out, a block and a refusal from the server each end it. The app then closes the
   connection, forgets the proofs and tells the server. A lost connection does not come
   back; both people start again.
+- Agreeing to the connection sends nothing. "Send my exact location" does, at most every
+  10 seconds and 30 times in one connection. A position goes out only if the phone took it
+  after the press, at most 10 seconds ago and to within 50 metres. The limits are the
+  Android app's. After a minute without a good position, sending stops.
+- iOS asks for location while the app is in use, and then for the exact location, each at
+  most once for a press. `NSLocationDefaultAccuracyReduced` keeps the rest of the app
+  approximate. The two reasons are in `Info.plist` and `InfoPlist.xcstrings`. With an
+  approximate location the app sends nothing and says how to change it. Changing it in
+  Settings puts the app in the background, which ends the connection.
+- Every end takes the listener away from the phone and forgets both positions. "Stop
+  sending" keeps the connection. What was sent stays on the other phone until the
+  connection ends there.
+- The other person's position is shown with its age, and marked as old after a minute. It
+  has no map and cannot be selected or copied. While the screen is recorded or mirrored,
+  the app hides the positions but goes on sending. It cannot prevent a screenshot.
 - `Member` holds the exchange, so signing out and a block end it without waiting for the
   screen. The message to the server uses the session there was at that moment and is sent
   once. If it gets lost, the server ends the exchange after five minutes at most.
@@ -368,7 +384,7 @@ available. It never connects directly.
 - `WebRTC/Package.swift` pins the exact file and its checksum. To raise the version, change
   both, and the license text in `Location/webrtc.txt` if it changed.
 
-The package tests use a fake connection and need no WebRTC. To connect two real ends inside
+The package tests use a fake connection and a fake position, and need no WebRTC. To connect two real ends inside
 one Mac process and see whether the library writes anything to a log, run
 (it downloads 46 MB the first time):
 

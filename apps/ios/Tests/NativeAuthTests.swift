@@ -84,6 +84,14 @@ private struct NoPeers: PeerFactory {
     }
 }
 
+private final class NoPositions: PositionSource {
+    var allowed: PositionPermission { .refused }
+    func askForPermission(_ answered: @escaping @MainActor () -> Void) {}
+    func askForExactness(_ answered: @escaping @MainActor () -> Void) {}
+    func isSwitchedOff(_ answer: @escaping @MainActor (Bool) -> Void) {}
+    func listen(found: @escaping @MainActor (Position) -> Void, changed: @escaping @MainActor () -> Void) -> @MainActor () -> Void { {} }
+}
+
 /// Holds an answer back until the test lets it go.
 @MainActor
 private final class Hold {
@@ -207,7 +215,8 @@ final class NativeAuthTests: XCTestCase {
         let auth = await signedIn()
         func start() async throws -> LocationSharing {
             let member = try XCTUnwrap(auth.member)
-            member.location.start(on: LocationAPI(api: member.api, connection: "fictional"), with: NoPeers())
+            member.location.start(on: LocationAPI(api: member.api, connection: "fictional"), with: NoPeers(),
+                                  positions: NoPositions())
             XCTAssertTrue(member.location.state.running)
             return member.location
         }

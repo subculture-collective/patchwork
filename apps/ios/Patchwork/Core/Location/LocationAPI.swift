@@ -34,6 +34,12 @@ struct RelayServer: Decodable, Unprinted {
     let username, credential: String
 }
 
+/// Where one of the two people was, and when.
+struct SharedLocation: Equatable, Unprinted {
+    let latitude, longitude: Double
+    let capturedAt: Date
+}
+
 /// One exchange as the server describes it to this person.
 struct LocationSession: Unprinted {
     let id: String
@@ -43,6 +49,8 @@ struct LocationSession: Unprinted {
     let relays: [RelayServer]
     /// What is left of it by the server's clock.
     let life: Duration
+    /// The server's time of day when it answered.
+    let serverTime: Date
     /// In the server's order, with the place of each.
     let signals: [(sequence: Int, signal: LocationSignal)]
 }
@@ -188,7 +196,7 @@ private struct Body: Decodable, Unprinted {
         let relays = row.iceTransportPolicy == "relay" ? row.iceServers ?? [] : []
         guard relays.allSatisfy({ !$0.urls.isEmpty }) else { return nil }
         return LocationSession(id: row.id, offers: row.role == "offerer", ownProof: own, peerProof: peer, relays: relays,
-                               life: .seconds(expires.timeIntervalSince(now)),
+                               life: .seconds(expires.timeIntervalSince(now)), serverTime: now,
                                signals: signals.sorted { $0.sequence < $1.sequence })
     }
 
