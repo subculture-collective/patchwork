@@ -58,7 +58,8 @@ final class PickedFileTests: XCTestCase {
         let data = NSMutableData()
         var box = CGRect(x: 0, y: 0, width: 10, height: 10)
         let context = try XCTUnwrap(CGContext(consumer: try XCTUnwrap(CGDataConsumer(data: data)), mediaBox: &box,
-                                              [kCGPDFContextUserPassword: "fictional"] as CFDictionary))
+                                              [kCGPDFContextOwnerPassword: "fictional-owner",
+                                               kCGPDFContextUserPassword: "fictional"] as CFDictionary))
         context.beginPDFPage(nil)
         context.endPDFPage()
         context.closePDF()
@@ -155,7 +156,7 @@ final class PostFilesTests: XCTestCase {
         StubServer.calls = []
         listed = try XCTUnwrap(object("attachment-list")["attachments"] as? [[String: Any]])
         refuse = [:]
-        StubServer.answer = { [unowned self] call in try await answer(call) }
+        StubServer.answer = { [unowned self] call in try answer(call) }
     }
 
     private func object(_ name: String) throws -> [String: Any] {

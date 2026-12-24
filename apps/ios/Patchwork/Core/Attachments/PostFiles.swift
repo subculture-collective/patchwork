@@ -187,7 +187,9 @@ final class PostFiles {
             return
         }
         if failure.code == "ATTACHMENT_UPLOAD_EXPIRED" { choice?.grant = nil }
-        choice?.step = choice?.grant == nil || 400..<500 ~= failure.status ? .chosen : .unconfirmed
+        // Read first: the choice cannot be read while its step is being set.
+        let again = choice?.grant == nil || 400..<500 ~= failure.status
+        choice?.step = again ? .chosen : .unconfirmed
     }
 
     private static func failure(_ error: Error) -> RequestFailure {
