@@ -6,6 +6,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -157,7 +159,10 @@ private fun MessageCard(message: Message, from: String, idle: Boolean, actions: 
 private fun Question(own: Boolean, cancel: () -> Unit, confirm: () -> Unit) {
     AlertDialog(onDismissRequest = cancel,
         title = { Text(stringResource(if (own) R.string.chat_remove_question else R.string.chat_report_question)) },
-        text = { Text(stringResource(if (own) R.string.chat_remove_explained else R.string.chat_report_explained)) },
+        text = {
+            Text(stringResource(if (own) R.string.chat_remove_explained else R.string.chat_report_explained),
+                Modifier.verticalScroll(rememberScrollState()))
+        },
         confirmButton = {
             TextButton(onClick = confirm, modifier = Modifier.testTag("chat.confirm")) {
                 Text(stringResource(if (own) R.string.chat_remove else R.string.chat_report))

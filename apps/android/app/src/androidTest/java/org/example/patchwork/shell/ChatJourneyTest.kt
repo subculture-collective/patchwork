@@ -354,7 +354,8 @@ class ChatJourneyTest {
         nodes("chat.message").assertCountEquals(3)
         nodes("chat.act").assertCountEquals(2)
         nodes("chat.act")[0].performScrollTo().assertIsDisplayed().performClick()
-        compose.onNodeWithText(spanish.getString(R.string.chat_remove_question)).assertIsDisplayed()
+        // A dialog is a window of its own. It has the activity's language and text size, not the ones set above.
+        compose.onNodeWithText(text(R.string.chat_remove_question)).assertIsDisplayed()
         node("chat.confirm").assertIsDisplayed()
         node("chat.keep").assertIsDisplayed().performClick()
         assertTrue(done.isEmpty())
