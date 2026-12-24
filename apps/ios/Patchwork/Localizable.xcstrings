@@ -819,13 +819,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter a ZIP code or a county and state, not both. The app does not use your location."
+            "value" : "Enter a ZIP code or a county and state, not both, or use your location."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indica un código postal o un condado y estado, no ambos. La aplicación no usa tu ubicación."
+            "value" : "Indica un código postal o un condado y estado, no ambos, o usa tu ubicación."
           }
         }
       }
@@ -1316,6 +1316,24 @@
         }
       }
     },
+    "discovery.posts" : {
+      "comment" : "Listing type: requests and offers together.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requests and offers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitudes y ofertas"
+          }
+        }
+      }
+    },
     "discovery.previous" : {
       "comment" : "Button for the earlier listings.",
       "extractionState" : "manual",
@@ -1666,6 +1684,1086 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Código postal (opcional)"
+          }
+        }
+      }
+    },
+    "filters.active" : {
+      "comment" : "Header over the filters in use.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active filters"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtros activos"
+          }
+        }
+      }
+    },
+    "filters.ageAny" : {
+      "comment" : "Choice: no limit on how old a post is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated any time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizado en cualquier momento"
+          }
+        }
+      }
+    },
+    "filters.ageDay" : {
+      "comment" : "Filter: posts updated in the last day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated in the last day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizado en el último día"
+          }
+        }
+      }
+    },
+    "filters.ageMonth" : {
+      "comment" : "Filter: posts updated in the last 30 days.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated in the last 30 days"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizado en los últimos 30 días"
+          }
+        }
+      }
+    },
+    "filters.ageWeek" : {
+      "comment" : "Filter: posts updated in the last 7 days.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated in the last 7 days"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizado en los últimos 7 días"
+          }
+        }
+      }
+    },
+    "filters.allPrograms" : {
+      "comment" : "Choice: no program filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All programs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los programas"
+          }
+        }
+      }
+    },
+    "filters.allServices" : {
+      "comment" : "Choice: no service filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All services"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los servicios"
+          }
+        }
+      }
+    },
+    "filters.anyUrgency" : {
+      "comment" : "Choice: no urgency filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any urgency"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier urgencia"
+          }
+        }
+      }
+    },
+    "filters.clearAll" : {
+      "comment" : "Button that removes every filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear all filters"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar todos los filtros"
+          }
+        }
+      }
+    },
+    "filters.clearArea" : {
+      "comment" : "Button that forgets the ZIP code, county or location.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar zona"
+          }
+        }
+      }
+    },
+    "filters.denied" : {
+      "comment" : "The person did not allow location access.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You did not allow Patchwork to use your location. You can allow it in Settings. ZIP code search still works."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No permitiste que Patchwork use tu ubicación. Puedes permitirlo en Ajustes. La búsqueda por código postal sigue funcionando."
+          }
+        }
+      }
+    },
+    "filters.distance" : {
+      "comment" : "Label of the search distance choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search distance"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distancia de búsqueda"
+          }
+        }
+      }
+    },
+    "filters.distanceCounty %@" : {
+      "comment" : "Distance from the middle of a county, in miles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %1$@ mi from the county center"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A unas %1$@ mi del centro del condado"
+          }
+        }
+      }
+    },
+    "filters.distanceYou %@" : {
+      "comment" : "Distance of a listing from the phone. The value is a number of miles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %1$@ mi from you"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A unas %1$@ mi de ti"
+          }
+        }
+      }
+    },
+    "filters.distanceZip %@ %@" : {
+      "comment" : "Distance from a ZIP code. The values are miles and the ZIP code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %1$@ mi from ZIP %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A unas %1$@ mi del código postal %2$@"
+          }
+        }
+      }
+    },
+    "filters.includeLibraries" : {
+      "comment" : "Switch and filter that adds libraries to resources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include libraries"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir bibliotecas"
+          }
+        }
+      }
+    },
+    "filters.locating" : {
+      "comment" : "Shown while the location is being read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finding your location…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando tu ubicación…"
+          }
+        }
+      }
+    },
+    "filters.more" : {
+      "comment" : "Opens the filter choices.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filters"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filtros"
+          }
+        }
+      }
+    },
+    "filters.nearYou" : {
+      "comment" : "Shown while results are near the phone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching near your approximate location. It is not saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando cerca de tu ubicación aproximada. No se guarda."
+          }
+        }
+      }
+    },
+    "filters.nearestFirst" : {
+      "comment" : "Order of resources near a place.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nearest first"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más cercanos primero"
+          }
+        }
+      }
+    },
+    "filters.off" : {
+      "comment" : "Location Services are off for the whole phone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location is turned off on this phone. Turn it on, or search by ZIP code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ubicación está desactivada en este teléfono. Actívala o busca por código postal."
+          }
+        }
+      }
+    },
+    "filters.openSettings" : {
+      "comment" : "Button that opens the Settings app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
+          }
+        }
+      }
+    },
+    "filters.program" : {
+      "comment" : "Label of the program choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program or benefit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programa o beneficio"
+          }
+        }
+      }
+    },
+    "filters.program.housingCounseling" : {
+      "comment" : "Program filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Housing counseling"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asesoramiento de vivienda"
+          }
+        }
+      }
+    },
+    "filters.program.housingVouchers" : {
+      "comment" : "Program filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Section 8 / housing vouchers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sección 8 / vales de vivienda"
+          }
+        }
+      }
+    },
+    "filters.program.medicaid" : {
+      "comment" : "Program filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medicaid application help"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda para solicitar Medicaid"
+          }
+        }
+      }
+    },
+    "filters.program.publicHousing" : {
+      "comment" : "Program filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public housing applications"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solicitudes de vivienda pública"
+          }
+        }
+      }
+    },
+    "filters.program.snap" : {
+      "comment" : "Program filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SNAP application help"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda para solicitar SNAP"
+          }
+        }
+      }
+    },
+    "filters.program.socialSecurity" : {
+      "comment" : "Program filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Social Security / SSI / SSDI"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguro Social / SSI / SSDI"
+          }
+        }
+      }
+    },
+    "filters.program.tanf" : {
+      "comment" : "Program filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TANF cash assistance"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistencia en efectivo TANF"
+          }
+        }
+      }
+    },
+    "filters.program.vaBenefits" : {
+      "comment" : "Program filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VA benefits offices"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oficinas de beneficios del VA"
+          }
+        }
+      }
+    },
+    "filters.program.vetCenter" : {
+      "comment" : "Program filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vet Center counseling"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asesoramiento en Vet Centers"
+          }
+        }
+      }
+    },
+    "filters.program.wic" : {
+      "comment" : "Program filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WIC nutrition program"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programa de nutrición WIC"
+          }
+        }
+      }
+    },
+    "filters.programHelp" : {
+      "comment" : "Explains the program filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program filters include only listings with published program information. Confirm eligibility and appointments with the provider."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los filtros de programa incluyen solo servicios con información publicada del programa. Confirme la elegibilidad y las citas con el proveedor."
+          }
+        }
+      }
+    },
+    "filters.remove %@" : {
+      "comment" : "VoiceOver label of a filter button. The value names the filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove filter: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar filtro: %1$@"
+          }
+        }
+      }
+    },
+    "filters.restricted" : {
+      "comment" : "The phone does not let the person allow location access.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone does not allow Patchwork to use your location, for example because of parental controls. ZIP code search still works."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono no permite que Patchwork use tu ubicación, por ejemplo por controles parentales. La búsqueda por código postal sigue funcionando."
+          }
+        }
+      }
+    },
+    "filters.searchResources" : {
+      "comment" : "Hint in the search field for resources.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Food pantry, doctor, help with rent…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Despensa, médico, ayuda con la renta…"
+          }
+        }
+      }
+    },
+    "filters.searchTooLong" : {
+      "comment" : "Shown when typed search text was cut at the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search text can be up to 120 characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El texto de búsqueda puede tener hasta 120 caracteres."
+          }
+        }
+      }
+    },
+    "filters.service" : {
+      "comment" : "Label of the service choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you need?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué necesitas?"
+          }
+        }
+      }
+    },
+    "filters.service.benefits" : {
+      "comment" : "Service filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benefits & bills"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beneficios y facturas"
+          }
+        }
+      }
+    },
+    "filters.service.clothing" : {
+      "comment" : "Service filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clothing & household essentials"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ropa y artículos esenciales"
+          }
+        }
+      }
+    },
+    "filters.service.community" : {
+      "comment" : "Service filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libraries & shared tools"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotecas y herramientas compartidas"
+          }
+        }
+      }
+    },
+    "filters.service.disability" : {
+      "comment" : "Service filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disability support"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoyo para discapacidades"
+          }
+        }
+      }
+    },
+    "filters.service.employment" : {
+      "comment" : "Service filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jobs & training"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empleo y capacitación"
+          }
+        }
+      }
+    },
+    "filters.service.food" : {
+      "comment" : "Service filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Food & meals"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alimentos y comidas"
+          }
+        }
+      }
+    },
+    "filters.service.health" : {
+      "comment" : "Service filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health care"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atención médica"
+          }
+        }
+      }
+    },
+    "filters.service.housing" : {
+      "comment" : "Service filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Housing & shelter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vivienda y refugio"
+          }
+        }
+      }
+    },
+    "filters.service.hygiene" : {
+      "comment" : "Service filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showers & laundry"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duchas y lavandería"
+          }
+        }
+      }
+    },
+    "filters.service.legal" : {
+      "comment" : "Service filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legal & tenant help"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda legal y para inquilinos"
+          }
+        }
+      }
+    },
+    "filters.service.reentry" : {
+      "comment" : "Service filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reentry support"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoyo para la reinserción"
+          }
+        }
+      }
+    },
+    "filters.service.transport" : {
+      "comment" : "Service filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transportation help"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda con transporte"
+          }
+        }
+      }
+    },
+    "filters.service.youth" : {
+      "comment" : "Service filter choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Youth & family support"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoyo para jóvenes y familias"
+          }
+        }
+      }
+    },
+    "filters.timedOut" : {
+      "comment" : "Finding the location took too long.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finding your location took too long. Try again, or search by ZIP code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se tardó demasiado en encontrar tu ubicación. Inténtalo de nuevo o busca por código postal."
+          }
+        }
+      }
+    },
+    "filters.unavailable" : {
+      "comment" : "The phone could not find where it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your phone could not provide a location. Search by ZIP code instead."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu teléfono no pudo proporcionar una ubicación. Busca por código postal."
+          }
+        }
+      }
+    },
+    "filters.updateLocation" : {
+      "comment" : "Button that reads the location again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar ubicación"
+          }
+        }
+      }
+    },
+    "filters.updated" : {
+      "comment" : "Label of the choice of how recently a post was updated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizado"
+          }
+        }
+      }
+    },
+    "filters.urgency" : {
+      "comment" : "Label of the urgency choice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimum urgency"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urgencia mínima"
+          }
+        }
+      }
+    },
+    "filters.urgencyAtLeast %lld" : {
+      "comment" : "Urgency filter. The value is a level from 1 to 5.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urgency %1$lld+"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urgencia %1$lld+"
+          }
+        }
+      }
+    },
+    "filters.useLocation" : {
+      "comment" : "Button that searches near the phone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use my location"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar mi ubicación"
+          }
+        }
+      }
+    },
+    "filters.within %@" : {
+      "comment" : "Search distance choice and filter, in miles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Within %1$@ mi"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A menos de %1$@ mi"
           }
         }
       }

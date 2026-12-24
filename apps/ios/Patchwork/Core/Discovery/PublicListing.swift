@@ -24,6 +24,8 @@ struct PublicListing: Codable, Hashable, Identifiable {
     var capabilities: [String] = []
     var languages: [String] = []
     var resourceURIs: [String] = []
+    /// From the searched point. The server's figure, or the web app's formula where it sends none.
+    var distanceKm: Double?
 }
 
 struct PublicPage: Codable, Equatable {
@@ -43,9 +45,12 @@ enum PublicDiscoveryDecoder {
     private struct ServiceArea: Decodable { let areaLabel: String? }
     private struct Freshness: Decodable { let projectedAt: String? }
 
+    private struct Point: Decodable { let latitude, longitude: Double? }
+
     private struct Post: Decodable {
         let uri, title: String
         let summary, recordOrigin, status, category, postType: String?
+        let distanceKm: Double?
     }
 
     private struct Resource: Decodable {
@@ -53,6 +58,8 @@ enum PublicDiscoveryDecoder {
         let recordOrigin, status, category, serviceArea, openHours, eligibilityNotes: String?
         let contact: Contact?
         let publicListing: Listing?
+        let approximateGeo: Point?
+        let distanceKm: Double?
     }
 
     private struct Volunteer: Decodable {
@@ -88,7 +95,9 @@ enum PublicDiscoveryDecoder {
         let resources: [Linked]?
     }
 
-    static func page(_ data: Data, for query: DiscoveryQuery, fetchedAt: Date) throws -> PublicPage {
+    /// `origin` is the searched point, given only where the app has to measure the distance itself.
+    static func page(_ data: Data, for query: DiscoveryQuery, fetchedAt: Date,
+                     origin: GeoPoint? = nil) throws -> PublicPage {
         func build(_ listings: [PublicListing], page: Int, total: Int, hasNextPage: Bool,
                    projectedAt: String? = nil) throws -> PublicPage {
             guard listings.count <= DiscoveryQuery.pageSize, page == query.page, total >= 0 else {
@@ -103,8 +112,8 @@ enum PublicDiscoveryDecoder {
                              hasNextPage: answer.hasNextPage, projectedAt: answer.projectionFreshness?.projectedAt)
         }
         switch query.kind {
-        case .requests, .offers: return try results(post)
-        case .resources: return try results(directoryEntry)
+        case .requests, .offers, .posts: return try results(post)
+        case .resources: return try results { directoryEntry($0, origin: origin) }
         case .volunteers: return try results(volunteer)
         case .organizations:
             let answer = try decode(Organizations.self, data)
@@ -132,10 +141,15 @@ enum PublicDiscoveryDecoder {
         listing.status = row.status ?? ""
         listing.category = row.category ?? ""
         listing.postType = row.postType ?? "request"
+        listing.distanceKm = distance(row.distanceKm)
         return listing
     }
 
-    private static func directoryEntry(_ row: Resource) -> PublicListing {
+    private static func distance(_ kilometers: Double?) -> Double? {
+        kilometers.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }
+    }
+
+    private static func directoryEntry(_ row: Resource, origin: GeoPoint?) -> PublicListing {
         var listing = PublicListing(id: row.uri, title: short(row.name))
         listing.origin = row.recordOrigin ?? listing.origin
         listing.status = row.status ?? ""
@@ -148,6 +162,11 @@ enum PublicDiscoveryDecoder {
         listing.sourceName = short(row.publicListing?.sourceName)
         listing.sourceURL = long(row.publicListing?.sourceUrl)
         listing.retrievedAt = row.publicListing?.sourceRetrievedAt ?? ""
+        listing.distanceKm = distance(row.distanceKm)
+        if listing.distanceKm == nil, let origin, let latitude = row.approximateGeo?.latitude,
+           let longitude = row.approximateGeo?.longitude {
+            listing.distanceKm = origin.kilometers(to: GeoPoint(latitude: latitude, longitude: longitude))
+        }
         return listing
     }
 

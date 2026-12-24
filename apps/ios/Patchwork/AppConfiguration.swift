@@ -7,6 +7,13 @@ struct AppConfiguration {
     let webOrigin: URL
     let version: String
 
+    /// Interface tests name a refusal here instead of driving the system's permission dialog.
+    var testLocationProblem: LocationProblem? {
+        environment == "development"
+            ? UserDefaults.standard.string(forKey: "PatchworkLocationProblem").flatMap(LocationProblem.init(rawValue:))
+            : nil
+    }
+
     static var current: AppConfiguration {
         let bundle = Bundle.main
         guard let environment = bundle.object(forInfoDictionaryKey: "PatchworkEnvironment") as? String,

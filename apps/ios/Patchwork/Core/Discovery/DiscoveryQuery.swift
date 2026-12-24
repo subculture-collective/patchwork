@@ -5,19 +5,27 @@ enum DiscoveryFailure: Error, Equatable {
 }
 
 enum DiscoveryKind: String, CaseIterable {
-    case requests, offers, resources, volunteers, organizations
+    /// `posts` is requests and offers together, as when the web app has no type filter.
+    case requests, offers, posts, resources, volunteers, organizations
 
     var path: String {
         switch self {
-        case .requests, .offers: "/query/feed"
+        case .requests, .offers, .posts: "/query/feed"
         case .resources: "/query/directory"
         case .volunteers: "/query/volunteers"
         case .organizations: "/organizations"
         }
     }
 
-    var isPosts: Bool { self == .requests || self == .offers }
-    /// Only these can be searched near a ZIP or a county, and have categories.
+    var isPosts: Bool { postType != nil || self == .posts }
+    var postType: String? {
+        switch self {
+        case .requests: "request"
+        case .offers: "offer"
+        default: nil
+        }
+    }
+    /// Only these can be searched near a ZIP, a county or the phone's position, and have categories.
     var usesArea: Bool { isPosts || self == .resources }
 
     var categories: [String] {
@@ -28,7 +36,7 @@ enum DiscoveryKind: String, CaseIterable {
 
     var statuses: [String] {
         switch self {
-        case .requests, .offers: ["open", "in-progress", "resolved", "closed"]
+        case .requests, .offers, .posts: ["open", "in-progress", "resolved", "closed"]
         case .resources: ["unverified", "community-verified", "partner-verified"]
         case .volunteers: ["immediate", "within-24h", "scheduled", "unavailable"]
         case .organizations: []
@@ -45,7 +53,7 @@ struct DiscoveryQuery: Equatable {
     static let pageSize = 20
     static let searchLimit = 120
 
-    private(set) var kind: DiscoveryKind
+    var kind: DiscoveryKind
     var search = ""
     var postalCode = ""
     /// A five-digit county code, or a county with its state.
@@ -54,6 +62,15 @@ struct DiscoveryQuery: Equatable {
     var status: String
     var dataset = DiscoveryDataset.all
     var page = 1
+    /// For resources.
+    var service = ""
+    var program = ""
+    var includeLibraries = false
+    /// How far a ZIP or position search reaches. Zero means `defaultDistanceKm`.
+    var radiusKm = 0
+    /// For requests and offers. Zero means no choice, for both.
+    var urgency = 0
+    var maxAgeHours = 0
 
     /// Requests and offers start on open ones, as the web app's do.
     init(_ kind: DiscoveryKind = .requests) {
@@ -61,38 +78,84 @@ struct DiscoveryQuery: Equatable {
         status = kind.isPosts ? "open" : ""
     }
 
-    func url(base: URL, geography: () throws -> PublicGeography) throws -> URL {
-        var trimmed = self
-        trimmed.search = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        trimmed.postalCode = postalCode.trimmingCharacters(in: .whitespacesAndNewlines)
-        trimmed.county = county.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard (1...100_000).contains(page), trimmed.search.utf16.count <= Self.searchLimit else {
+    /// The start of `text` that fits the server's limit, which counts UTF-16 units, in whole characters.
+    static func clipped(_ text: String) -> String {
+        var length = 0
+        return String(text.prefix {
+            length += $0.utf16.count
+            return length <= searchLimit
+        })
+    }
+
+    /// The public point of the ZIP or county that was entered, or nil when neither was.
+    func areaPoint(_ geography: () throws -> PublicGeography) throws -> PublicGeography.Point? {
+        let (code, name) = (trimmed.postalCode, trimmed.county)
+        if code.isEmpty && name.isEmpty { return nil }
+        guard code.isEmpty || name.isEmpty else { throw DiscoveryFailure.invalidQuery }
+        let places = try geography()
+        guard let point = name.isEmpty ? places.postalPoint(code) : places.countyPoint(name) else {
             throw DiscoveryFailure.invalidQuery
         }
-        var items = [("searchText", trimmed.search), ("page", String(page)), ("pageSize", String(Self.pageSize)),
+        return point
+    }
+
+    /// `position` is the phone's, when the person is searching by it. It is not part of the query,
+    /// so that it cannot be kept with one.
+    func url(base: URL, position: GeoPoint? = nil, geography: () throws -> PublicGeography) throws -> URL {
+        let query = trimmed
+        guard (1...100_000).contains(page), query.search.utf16.count <= Self.searchLimit,
+              (0...5).contains(urgency), (0...8760).contains(maxAgeHours), (0...250).contains(radiusKm) else {
+            throw DiscoveryFailure.invalidQuery
+        }
+        var items = [("searchText", query.search), ("page", String(page)), ("pageSize", String(Self.pageSize)),
                      ("dataset", dataset.rawValue)]
         if !status.isEmpty, kind != .organizations {
             items.append((kind == .volunteers ? "availability" : "status", status))
         }
-        if kind.isPosts { items.append(("postType", kind == .offers ? "offer" : "request")) }
+        if let type = kind.postType { items.append(("postType", type)) }
+        if kind.isPosts {
+            // The web app's five levels on the server's four.
+            if urgency > 0 { items.append(("minimumUrgency", ["low", "low", "medium", "high", "critical"][urgency - 1])) }
+            if maxAgeHours > 0 { items.append(("freshnessHours", String(maxAgeHours))) }
+        }
+        if kind == .resources {
+            if !service.isEmpty { items.append(("service", service)) }
+            if !program.isEmpty { items.append(("program", program)) }
+            if includeLibraries { items.append(("includeLibraries", "true")) }
+        }
         if kind.usesArea {
             if !category.isEmpty { items.append(("category", category)) }
-            items += try trimmed.area(geography)
+            items += try query.area(position: position, geography)
         }
         return try Self.url(base: base, path: kind.path, items: items)
     }
 
-    private func area(_ geography: () throws -> PublicGeography) throws -> [(String, String)] {
-        if postalCode.isEmpty && county.isEmpty { return [] }
-        guard postalCode.isEmpty || county.isEmpty else { throw DiscoveryFailure.invalidQuery }
-        let places = try geography()
-        let point = county.isEmpty ? places.postalPoint(postalCode) : places.countyPoint(county)
-        guard let point else { throw DiscoveryFailure.invalidQuery }
+    private var trimmed: DiscoveryQuery {
+        var query = self
+        query.search = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        query.postalCode = postalCode.trimmingCharacters(in: .whitespacesAndNewlines)
+        query.county = county.trimmingCharacters(in: .whitespacesAndNewlines)
+        return query
+    }
+
+    private func area(position: GeoPoint?, _ geography: () throws -> PublicGeography) throws -> [(String, String)] {
+        let point = try areaPoint(geography)
+        // One area at a time.
+        guard point == nil || position == nil else { throw DiscoveryFailure.invalidQuery }
         // Requests and offers for a ZIP are matched by the ZIP itself, as on the web.
         if kind.isPosts && !postalCode.isEmpty { return [("postalCode", postalCode)] }
-        // A county reaches at least across itself; a ZIP reaches as far as the web app's default.
-        let radius = county.isEmpty ? 20 : max(25, point.radiusKm)
-        return [("latitude", String(point.latitude)), ("longitude", String(point.longitude)), ("radiusKm", String(radius))]
+        let chosen = Double(radiusKm > 0 ? radiusKm : Self.defaultDistanceKm)
+        let center: (latitude: Double, longitude: Double, radius: Double)
+        if let position {
+            center = (position.latitude, position.longitude, chosen)
+        } else if let point {
+            // A county reaches at least across itself; a ZIP reaches as far as the person says.
+            center = (point.latitude, point.longitude, county.isEmpty ? chosen : max(25, point.radiusKm))
+        } else {
+            return []
+        }
+        return [("latitude", String(center.latitude)), ("longitude", String(center.longitude)),
+                ("radiusKm", String(center.radius))]
     }
 
     static func url(base: URL, path: String, items: [(String, String)]) throws -> URL {

@@ -100,7 +100,7 @@ final class DiscoveryJourneyTests: XCTestCase {
         let app = launch(language: "es", region: "es_US")
         let card = app.reach("discovery.card")
         XCTAssertTrue(card.label.contains("Datos de demostración"), card.label)
-        app.reach("discovery.zip").tap()
+        find("discovery.zip", in: app).tap()
         app.typeText("00000\n")
         XCTAssertTrue(app.reach("discovery.error").label.hasPrefix("Revisa el código postal"))
     }
@@ -154,6 +154,8 @@ final class DiscoveryServer {
     func serve(_ path: String, _ body: String, status: Int = 200) {
         lock.withLock { replaced[path] = (status, body) }
     }
+
+    var lastRequest: String { lock.withLock { paths.last ?? "" } }
 
     func requested(_ part: String) -> Bool {
         lock.withLock { paths.contains { $0.contains(part) } }

@@ -17,11 +17,36 @@ final class DiscoveryBrowser {
     private(set) var phase = Phase.loading
     /// The load in progress, so that tests can wait for it.
     private(set) var loading: Task<Void, Never>?
+    /// The phone's position while the person is searching by it. Memory only.
+    private(set) var position: GeoPoint?
+    private(set) var isLocating = false
+    /// The reading in progress, so that tests can wait for it.
+    private(set) var locating: Task<Void, Never>?
+    private(set) var locationProblem: LocationProblem?
+    /// The search text as it was last cut to the server's limit.
+    private var cutSearch: String?
 
     let repository: DiscoveryRepository
+    private let location: PositionProvider
 
-    init(repository: DiscoveryRepository) {
+    init(repository: DiscoveryRepository, location: PositionProvider) {
         self.repository = repository
+        self.location = location
+    }
+
+    var searchWasCut: Bool { draft.search == cutSearch }
+
+    /// The results are near a ZIP, a county or the phone.
+    var hasArea: Bool {
+        applied.kind.usesArea && (position != nil || !applied.postalCode.isEmpty || !applied.county.isEmpty)
+    }
+
+    /// Cuts the search text at the server's limit. The field calls this after each change.
+    func limitSearch() {
+        let clipped = DiscoveryQuery.clipped(draft.search)
+        guard clipped != draft.search else { return }
+        draft.search = clipped
+        cutSearch = clipped
     }
 
     /// Loads once, when the screen first appears.
@@ -29,16 +54,70 @@ final class DiscoveryBrowser {
         if loading == nil { load(applied) }
     }
 
-    /// Another kind of listing starts a new search.
+    /// Another kind of listing starts a new search, without the phone's position.
     func choose(_ kind: DiscoveryKind) {
         guard kind != draft.kind else { return }
         draft = DiscoveryQuery(kind)
+        position = nil
         load(draft)
     }
 
     func search() {
         draft.page = 1
+        // Spaces alone are not an area.
+        draft.postalCode = draft.postalCode.trimmingCharacters(in: .whitespacesAndNewlines)
+        draft.county = draft.county.trimmingCharacters(in: .whitespacesAndNewlines)
+        // A distance with no ZIP or position to measure from would show as a filter that does nothing.
+        if !draft.county.isEmpty || (draft.postalCode.isEmpty && position == nil) { draft.radiusKm = 0 }
         load(draft)
+    }
+
+    /// Asks for the phone's position, then searches near it. Only a button press calls this.
+    func searchNearby() {
+        stopLocating()
+        locationProblem = nil
+        isLocating = true
+        locating = Task {
+            do {
+                let point = try await location.position()
+                guard !Task.isCancelled else { return }
+                isLocating = false
+                position = point
+                draft.postalCode = ""
+                draft.county = ""
+                draft.page = 1
+                load(draft)
+            } catch {
+                guard !Task.isCancelled else { return }
+                isLocating = false
+                locationProblem = error as? LocationProblem ?? .unavailable
+            }
+        }
+    }
+
+    /// Forgets the ZIP, the county and the phone's position.
+    func clearArea() {
+        position = nil
+        draft.postalCode = ""
+        draft.county = ""
+        draft.radiusKm = 0
+        var query = applied
+        query.postalCode = ""
+        query.county = ""
+        query.radiusKm = 0
+        query.page = 1
+        load(query)
+    }
+
+    /// Takes a filter off the results and its field, and leaves other edits in the fields alone.
+    func remove(_ filter: DiscoveryFilter) {
+        draft = draft.without(filter)
+        load(applied.without(filter))
+    }
+
+    func clearFilters() {
+        draft = draft.cleared()
+        load(applied.cleared())
     }
 
     func show(page: Int) {
@@ -49,17 +128,30 @@ final class DiscoveryBrowser {
 
     /// A list left on screen for more than a day is no longer shown as it was.
     func refreshIfExpired(now: Date = Date()) {
-        guard case .loaded(let result) = phase, !DiscoveryCache.isCurrent(result.page.fetchedAt, at: now) else { return }
-        load(applied)
+        guard !isLocating, case .loaded(let result) = phase,
+              !DiscoveryCache.isCurrent(result.page.fetchedAt, at: now) else { return }
+        // A day-old position is not used again.
+        if position == nil { load(applied) } else { clearArea() }
+    }
+
+    private func stopLocating() {
+        locating?.cancel()
+        locating = nil
+        isLocating = false
     }
 
     private func load(_ query: DiscoveryQuery) {
+        stopLocating()
         loading?.cancel()
+        locationProblem = nil
+        // A ZIP or a county replaces the phone's position, which is then forgotten.
+        if !query.postalCode.isEmpty || !query.county.isEmpty { position = nil }
         applied = query
         phase = .loading
+        let position = position
         loading = Task {
             let next: Phase
-            do { next = .loaded(try await repository.load(query)) }
+            do { next = .loaded(try await repository.load(query, position: position)) }
             catch { next = .failed(error as? DiscoveryFailure ?? .failed) }
             // An answer to a search that has since been replaced is dropped.
             if !Task.isCancelled { phase = next }

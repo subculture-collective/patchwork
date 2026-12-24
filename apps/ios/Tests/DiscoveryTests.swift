@@ -12,7 +12,7 @@ private func fixture(_ name: String) throws -> Data {
 }
 
 /// Answers requests in place of the network, and remembers them.
-private final class PublicStub: URLProtocol {
+final class PublicStub: URLProtocol {
     struct Answer {
         var status = 200
         var body = Data()
@@ -319,7 +319,7 @@ final class DiscoveryTests: XCTestCase {
             let page2 = request.url?.query?.contains("&page=2&") == true
             return PublicStub.Answer(body: Data((page2 ? second : first).utf8))
         }
-        let browser = DiscoveryBrowser(repository: repository())
+        let browser = DiscoveryBrowser(repository: repository(), location: StandInLocation())
         browser.start()
         await browser.loading?.value
 

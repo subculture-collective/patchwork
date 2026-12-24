@@ -3,14 +3,16 @@ import SwiftUI
 struct BrowseView: View {
     @State private var browser = DiscoveryBrowser(repository: DiscoveryRepository(
         baseURL: AppConfiguration.current.apiBaseURL,
-        geographyDirectory: Bundle.main.resourceURL ?? Bundle.main.bundleURL))
+        geographyDirectory: Bundle.main.resourceURL ?? Bundle.main.bundleURL), location: BrowseView.location())
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.locale) private var locale
 
     var body: some View {
         NavigationStack {
             List {
                 Text("shell.welcome")
                 DiscoverySearchSection(browser: browser)
+                DiscoveryFilterSection(browser: browser)
                 DiscoveryResultsSection(browser: browser)
             }
             .scrollDismissesKeyboard(.interactively)
@@ -35,5 +37,16 @@ struct BrowseView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { browser.refreshIfExpired() }
         }
+        .onChange(of: browser.locationProblem) { _, problem in
+            guard let problem else { return }
+            // VoiceOver would not otherwise notice a line that appears further down the list.
+            let words = String.LocalizationValue(DiscoveryCopy.problem(problem))
+            AccessibilityNotification.Announcement(String(localized: LocalizedStringResource(words, locale: locale))).post()
+        }
+    }
+
+    @MainActor private static func location() -> PositionProvider {
+        if let problem = AppConfiguration.current.testLocationProblem { return RefusedPosition(problem: problem) }
+        return DeviceLocation()
     }
 }
