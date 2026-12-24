@@ -21,13 +21,11 @@ export * from './settings.js';
 export * from './lifecycle.js';
 export * from './alerting.js';
 export * from './sli.js';
-export * from './offline-sync.js';
 export * from './authorization.js';
 export * from './load-testing.js';
 export * from './staging-capacity.js';
 export * from './notifications.js';
 export * from './matching.js';
-export * from './mobile.js';
 export * from './account-onboarding.js';
 export * from './organizations.js';
 
