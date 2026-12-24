@@ -19,6 +19,7 @@ struct PatchworkApp: App {
                 .onChange(of: auth.member.map(ObjectIdentifier.init)) { corrections.keep(auth.member) }
                 .task {
                     PostDraftStore.onThisPhone.removeExpired()
+                    PickerCopies.delete()
                     await auth.restore()
                 }
         }

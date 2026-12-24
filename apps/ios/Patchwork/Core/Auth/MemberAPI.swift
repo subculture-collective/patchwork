@@ -32,6 +32,16 @@ struct MemberAPI {
         try await call { try await http.call(method, path, token: $0, idempotencyKey: idempotencyKey, body: body) }
     }
 
+    /// Sends a file as the whole body.
+    func upload<Answer: Decodable>(_ path: String, file: Data, headers: [String: String]) async throws -> Answer {
+        try await call { try await http.upload(path, file: file, headers: headers, token: $0) }
+    }
+
+    /// A private file's bytes.
+    func download(_ path: String, query: [URLQueryItem]) async throws -> Data {
+        try await call { try await http.download(path, query: query, token: $0) }
+    }
+
     /// Verified handles of these accounts. An account without one is left out.
     func handles(of dids: [String]) async throws -> [String: String] {
         struct Answer: Decodable { let handles: [String: String] }

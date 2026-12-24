@@ -282,6 +282,29 @@ server shows. When no answer comes back, trying again repeats the idempotency ke
 Messages, meeting times, outcomes and the exact location are not in the app. Each can
 add its own section to `Inbox/ConnectionView.swift`.
 
+## Private files
+
+A post's screen in "My requests and offers" leads to its private attachments (#280):
+images and PDFs that the server scans before anyone can open them. The code is in
+`Core/Attachments/` and `Attachments/`, and the rules are the Android app's.
+
+| Rule | How |
+| --- | --- |
+| Choosing | The system's photo picker and file importer, so there is no permission and no camera |
+| Checked before anything is sent | Kind by the first bytes, never the name; 10 MB; 40 million pixels; no encrypted PDF |
+| Where it was taken | Removed from JPEG, PNG, WebP and GIF before sending, with other notes; the pixels are not re-encoded. A PDF is sent as it is |
+| Five files a post | Only the apps have this limit. The server limits the account to 25 files and 50 MB |
+| Opening | Only a ready file, with a new short-lived address each time, read from this app's own server |
+| On the phone | Nothing is written: chosen, sent and opened files stay in memory and go with the screen. The temporary directory is emptied of what a system picker may leave, after a choice, on leaving the screen and at launch |
+
+The server takes no idempotency key for files. After an upload without an answer, the
+app asks the list whether the file arrived, and if not, sends it again under the same
+permission. Nothing is shown as uploaded or deleted until the server says so. The
+files screen and the open file are covered in the app switcher.
+
+Interface tests name a file with `-PatchworkChosenFile`, which **Choose a PDF or
+image file** then takes in a development build instead of opening the importer.
+
 ## Drafts of requests and offers
 
 The draft holds the text and choices on the form, never a position or an attachment.
