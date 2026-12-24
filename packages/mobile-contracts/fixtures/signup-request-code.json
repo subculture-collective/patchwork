@@ -1,0 +1,15 @@
+{
+  "handle": "maple-street.subcult.tv",
+  "email": "neighbor@example.test",
+  "password": "fictional password 1",
+  "inviteCode": "example-test-abcde-fghij",
+  "policyVersion": "2026-07-28",
+  "asserted18OrOlder": true,
+  "acceptedDocuments": [
+    "terms-of-use",
+    "privacy-notice",
+    "community-guidelines",
+    "synthetic-data-disclosure",
+    "location-sharing-consent"
+  ]
+}

@@ -65,6 +65,8 @@ export const toAtClientError = (
 
     const status = readStatus(error);
     const message = readMessage(error);
+    // XRPC names the failure in `error`; a PDS answers both of these with 400.
+    const name = (error as { error?: unknown } | null)?.error;
 
     if (
         (typeof error === 'object' &&
@@ -111,13 +113,17 @@ export const toAtClientError = (
         );
     }
 
-    if (status === 404) {
+    if (status === 404 || name === 'RecordNotFound') {
         return new AtClientError('NOT_FOUND', 'The AT record was not found.', {
             cause: error,
         });
     }
 
-    if (status === 409 || /invalid.?swap|swap.*mismatch/i.test(message)) {
+    if (
+        status === 409 ||
+        name === 'InvalidSwap' ||
+        /invalid.?swap|swap.*mismatch/i.test(message)
+    ) {
         return new AtClientError(
             'REVISION_CONFLICT',
             'The AT record changed since it was loaded.',

@@ -1,7 +1,8 @@
 # Android native sign-in
 
 Implements the code portion of #258. Provider login remains in the system
-browser; the app never collects a provider password or receives a PDS token.
+browser; sign-in never collects a provider password or receives a PDS token.
+[Creating an account](#creating-an-account) is the one place that takes one.
 The HTTP contract is [the native handoff](native-auth-handoff.md).
 
 ## Callback and environment setup
@@ -51,10 +52,43 @@ document sets require an app update, and acceptance is followed by an authority
 re-read. All acknowledgement state is keyed by account and policy version.
 The server remains the authorization authority for every later member command.
 
+Deactivating or deleting the account clears the same state once the server
+confirms. The record also says whether a closure is still waiting for an answer;
+[the Android README](../../apps/android/README.md#account-export-and-closure)
+describes what happens then.
+
 Logout clears local state before attempting server revocation. A failed remote
 logout explicitly says that only local logout was confirmed and that the old
 bounded session expires within one hour. Nothing queues a later write. The
 next account starts without the previous handle, consent selection or identity.
+
+## Creating an account
+
+Signed-out people can create an account hosted by Subcult's community server
+(#306). The app sends one `POST /auth/signup`, then starts the browser sign-in
+above with the new handle. It never signs in with the password.
+
+- The server accepts the request without `Origin` because it carries no cookie,
+  `Authorization`, `Referer` or `Sec-` header. A client that adds one gets
+  `403 CSRF_ORIGIN_INVALID`.
+- The request goes once, over HTTPS (or to a loopback address), without
+  redirects or retries. A dropped connection, an unreadable answer,
+  `PDS_UNAVAILABLE` and other 5xx answers can come after the account was
+  created. The app then says it does not know, and offers sign-in or a new attempt.
+- The password, email and invitation stay in memory. The password fields are
+  emptied on every attempt and when the form closes. Compose keeps text as
+  strings, which cannot be overwritten, so a copy can stay in memory until it
+  is garbage collected.
+- Saved state holds only the handle of an account that was created and is not
+  signed in yet. It goes when sign-in succeeds or the person dismisses it.
+- The form blocks screenshots, asks the keyboard not to learn or suggest, and
+  does not write to the clipboard while a password field has focus.
+- Password managers can fill the form. Offering to save a new password needs
+  Compose 1.8; this app uses 1.7.
+
+`POLICY_VERSION` in `signup/Signup.kt` must match `CURRENT_POLICY_VERSION` in
+`packages/shared`. A test fails when they differ. Installed apps with an older
+version ask the person to update.
 
 ## Verification and remaining gates
 

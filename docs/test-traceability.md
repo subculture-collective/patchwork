@@ -64,7 +64,6 @@ Counts can change as tests are consolidated. Readiness depends on covered bounda
 - `packages/at-lexicons/src/lexicons.test.ts`: local JSON lexicon loading and validation.
 - `packages/at-client/src/*.test.ts`: official AT SDK adapter behavior and stable error mapping.
 - `apps/web/src/*.test.ts(x)`: UX models, API client parsing, accessibility helpers, and component rendering.
-- `apps/mobile`: contract-only source is typechecked; its prototype tests were removed from the alpha gate.
 - `services/*/src/*.test.ts`: service behavior, including many fixture-backed models.
 
 ### Direct service integration

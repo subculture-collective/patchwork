@@ -100,6 +100,9 @@ export const currentExactPublicAddress = (
     return exact && Date.parse(exact.approvalExpiresAt ?? '') > nowMs ? exact : undefined;
 };
 
+/** Retrievals are recorded as UTC days; a local midnight keeps the same day in every timezone. */
+export const sourceCheckedDay = (retrievedAt: string): Date => new Date(`${retrievedAt.slice(0, 10)}T00:00:00`);
+
 /** When the publisher last confirmed an address whose evidence has expired; undefined while it is current. */
 export const addressLastChecked = (
     resource: Pick<ResourceDirectoryCard, 'exactPublicAddress' | 'publicListing'>,
@@ -108,8 +111,7 @@ export const addressLastChecked = (
     const exact = resource.exactPublicAddress;
     const retrieved = resource.publicListing?.sourceRetrievedAt;
     if (exact?.kind !== 'sourced-public-resource' || !retrieved || Date.parse(exact.sourceExpiresAt ?? '') > nowMs) return undefined;
-    // Retrievals are recorded as UTC days; a local midnight keeps the same day in every timezone.
-    return new Date(`${retrieved.slice(0, 10)}T00:00:00`);
+    return sourceCheckedDay(retrieved);
 };
 
 export interface ResourceDetailAction {

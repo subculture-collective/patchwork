@@ -1,0 +1,29 @@
+<resources>
+    <!-- One public resource's page: address, visit details, contact, share and print (#464). -->
+    <string name="listing_loading">Cargando recursos…</string>
+    <string name="listing_failed">No se pudo cargar este recurso.</string>
+    <string name="listing_missing">Este recurso no está disponible. Es posible que haya cerrado o que se haya retirado.</string>
+    <string name="listing_saved">Se muestra el resumen guardado de tus resultados. No incluye una dirección y los detalles pueden haber cambiado.</string>
+    <string name="listing_retry">Reintentar</string>
+    <string name="listing_demo">Este es un anuncio de ejemplo. Los contactos y las solicitudes no están disponibles para recursos de demostración.</string>
+    <string name="listing_last_checked">Dirección comprobada por última vez el %1$s. Confírmala con el proveedor antes de ir.</string>
+    <string name="listing_availability_unknown">Disponibilidad sin confirmar</string>
+    <string name="listing_hours">Horario publicado</string>
+    <string name="listing_before_visit">Antes de visitar</string>
+    <string name="listing_confirmed">El proveedor confirmó estos datos el %1$s.</string>
+    <string name="listing_contact_hint">Contacta directamente a esta organización para confirmar horarios, requisitos y disponibilidad.</string>
+    <string name="listing_website">Visitar sitio web</string>
+    <string name="listing_call">Llamar al %1$s</string>
+    <string name="listing_directions">Cómo llegar</string>
+    <string name="listing_share">Compartir</string>
+    <string name="listing_print">Imprimir</string>
+    <string name="listing_unopened">Ninguna aplicación de este teléfono pudo abrirlo. Puedes usarlo tú: %1$s</string>
+    <string name="listing_print_failed">No se puede imprimir en este teléfono.</string>
+    <string name="listing_no_contact">Esta organización no ha publicado datos de contacto utilizables.</string>
+    <string name="listing_approximate">Solo se muestra un área aproximada. Confirma la dirección con la organización antes de viajar.</string>
+    <string name="listing_claimed">Recurso reclamado</string>
+    <string name="listing_unclaimed">Recurso público sin reclamar</string>
+    <string name="listing_public_source">Fuente pública</string>
+    <string name="listing_disclaimer">Publicado a partir de información pública. La inclusión no implica participación ni respaldo de Patchwork. Consulta el sitio oficial para confirmar horarios y requisitos.</string>
+    <string name="listing_source">Fuente: %1$s, consultada el %2$s.</string>
+</resources>

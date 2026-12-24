@@ -1,0 +1,6 @@
+{
+  "handles": {
+    "did:plc:fictionaladmin": "admin.example.test",
+    "did:plc:fictionalsteward": "steward.example.test"
+  }
+}

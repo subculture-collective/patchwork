@@ -38,9 +38,18 @@ import org.example.patchwork.shell.discovery.NativeDiscoveryPanel
 import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthViewModel
 import org.example.patchwork.shell.auth.NativeAuthPanel
+import org.example.patchwork.shell.corrections.ReceiptCheckEntry
+import org.example.patchwork.shell.home.CrisisLines
+import org.example.patchwork.shell.home.HomeLink
+import org.example.patchwork.shell.home.NativeHome
 import org.example.patchwork.shell.member.MemberArea
 import org.example.patchwork.shell.member.MemberScreen
 import org.example.patchwork.shell.member.memberScreens
+import org.example.patchwork.shell.posting.PostingDraft
+import org.example.patchwork.shell.posting.postDrafts
+import org.example.patchwork.shell.posting.postingScreen
+import org.example.patchwork.shell.privacy.closesAccount
+import org.example.patchwork.shell.profile.volunteerProfileScreen
 
 class MainActivity : AppCompatActivity() {
     private val auth: AuthViewModel by viewModels()
@@ -73,24 +82,33 @@ class MainActivity : AppCompatActivity() {
 }
 
 private enum class Tab(val label: Int, val icon: ImageVector) {
-    BROWSE(R.string.shell_browse, Icons.Default.Home),
+    BROWSE(R.string.home_tab, Icons.Default.Home),
     ACCOUNT(R.string.auth_title, Icons.Default.AccountCircle),
     SETTINGS(R.string.shell_settings, Icons.Default.Settings)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PatchworkShell(screens: List<MemberScreen> = memberScreens, discoveryContent: @Composable () -> Unit = { NativeDiscoveryPanel() }) {
+fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
+    homeContent: @Composable (go: (HomeLink) -> Unit) -> Unit = { NativeHome(it) },
+    discoveryContent: @Composable (ask: (PostingDraft) -> Unit) -> Unit = { NativeDiscoveryPanel(it) }) {
     var tab by rememberSaveable { mutableStateOf(Tab.BROWSE) }
     var about by rememberSaveable { mutableStateOf(false) }
     var openId by rememberSaveable { mutableStateOf<String?>(null) }
+    // The first tab starts on the home screen; the directory is one step in.
+    var directory by rememberSaveable { mutableStateOf(false) }
+    val drafts = postDrafts(LocalContext.current)
     val open = screens.find { it.id == openId }.takeIf { tab == Tab.ACCOUNT && !about }
-    BackHandler(enabled = about || open != null) { if (about) about = false else openId = null }
+    val browsing = tab == Tab.BROWSE && directory && !about
+    val back = { if (about) about = false else if (open != null) openId = null else directory = false }
+    BackHandler(enabled = about || open != null || browsing) { back() }
     Scaffold(
         topBar = { TopAppBar(title = {
-            Text(stringResource(if (about) R.string.shell_about else open?.title ?: if (tab == Tab.BROWSE) R.string.app_title else tab.label))
+            Text(stringResource(if (about) R.string.shell_about else open?.title
+                ?: if (tab != Tab.BROWSE) tab.label else if (directory) R.string.shell_browse else R.string.app_title))
         }, navigationIcon = {
-            if (open != null) IconButton(onClick = { openId = null }, modifier = Modifier.testTag("member.back")) {
+            if (open != null || browsing) IconButton(onClick = back,
+                modifier = Modifier.testTag(if (open != null) "member.back" else "directory.back")) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.shell_back))
             }
         }) },
@@ -99,7 +117,7 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens, discoveryContent
                 Tab.entries.forEach { entry ->
                     // Choosing the open tab again returns to its first screen.
                     NavigationBarItem(selected = tab == entry,
-                        onClick = { if (tab == entry) openId = null; tab = entry; about = false },
+                        onClick = { if (tab == entry) { openId = null; directory = false }; tab = entry; about = false },
                         icon = { Icon(entry.icon, contentDescription = null) },
                         label = { Text(stringResource(entry.label)) },
                         modifier = Modifier.testTag("tab.${entry.name.lowercase()}"))
@@ -108,7 +126,7 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens, discoveryContent
         }
     ) { padding ->
         // Each screen starts at its top instead of where the last one was scrolled to.
-        val scroll = key(tab, about, open?.id) { rememberScrollState() }
+        val scroll = key(tab, about, open?.id, directory) { rememberScrollState() }
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(scroll).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (about) {
@@ -120,11 +138,37 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens, discoveryContent
                 }
             } else {
                 when (tab) {
-                    Tab.BROWSE -> discoveryContent()
+                    Tab.BROWSE -> {
+                        val account = { id: String -> openId = id; tab = Tab.ACCOUNT }
+                        if (directory) {
+                            discoveryContent { draft ->
+                                drafts.start(draft)
+                                account(postingScreen.id)
+                            }
+                            CrisisLines()
+                        } else homeContent { link ->
+                            when (link) {
+                                is HomeLink.Directory -> directory = true
+                                HomeLink.Ask -> account(postingScreen.id)
+                                HomeLink.Volunteer -> account(volunteerProfileScreen.id)
+                                HomeLink.Organizations -> account("organizations")
+                            }
+                        }
+                    }
                     Tab.ACCOUNT -> {
                         val auth: AuthViewModel = viewModel()
+                        // A closed account leaves its screen, so the next person does not start there.
+                        LaunchedEffect(auth.state.code) { if (closesAccount(auth.state.code)) openId = null }
                         MemberArea(auth.member, auth.state.phase == AuthPhase.READY, screens, open, { openId = it.id }) {
+                            // After sign-in the composer opens by itself.
+                            if (open != null && auth.state.phase == AuthPhase.SIGNED_OUT) {
+                                if (open.id == postingScreen.id) {
+                                    Text(stringResource(R.string.posting_sign_in), Modifier.testTag("posting.signIn"))
+                                } else Text(stringResource(R.string.home_sign_in), Modifier.testTag("home.signIn"))
+                            }
                             NativeAuthPanel(auth)
+                            // Signed-in members find this with their reports.
+                            if (auth.member == null || auth.state.phase != AuthPhase.READY) ReceiptCheckEntry(auth.member)
                         }
                     }
                     Tab.SETTINGS -> LanguagePicker()

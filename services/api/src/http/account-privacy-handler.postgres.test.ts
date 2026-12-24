@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import { once } from 'node:events';
@@ -15,6 +16,13 @@ const viewerDid = 'did:plc:privacyviewer';
 const otherDid = 'did:plc:privacyother';
 const hash = (value: string) =>
     createHash('sha256').update(value).digest('hex');
+
+// The apps test their account screens against these.
+const fixture = (name: string) => JSON.parse(readFileSync(new URL(
+    `../../../../packages/mobile-contracts/fixtures/${name}.json`, import.meta.url,
+), 'utf8'));
+const refusals = fixture('account-closure-refusals');
+const keys = (value: object) => Object.keys(value).sort();
 
 const startServer = async (pool: Pool) => {
     const idempotency = new PostgresIdempotencyExecutor(pool);
@@ -542,7 +550,7 @@ describe('authenticated account privacy HTTP boundary', () => {
         const response = await fetch(`${running.origin}/account/export`, {
             headers: { cookie: 'patchwork_session=privacy-session' },
         });
-        const body = await response.json();
+        const body = await response.json() as Record<string, object>;
         await stopServer(running.server);
 
         expect(response.status).toBe(200);
@@ -550,6 +558,11 @@ describe('authenticated account privacy HTTP boundary', () => {
         expect(response.headers.get('content-disposition')).toBe(
             'attachment; filename="patchwork-account-export.json"',
         );
+        const example = fixture('account-export');
+        expect(keys(body)).toEqual(keys(example));
+        expect(keys(body.subject!)).toEqual(keys(example.subject));
+        expect(keys(body.data!)).toEqual(keys(example.data));
+        expect(body.exclusions).toEqual(example.exclusions);
         expect(body).toMatchObject({
             formatVersion: '1.0',
             subject: { did: viewerDid, handle: 'viewer.test' },
@@ -703,10 +716,10 @@ describe('authenticated account privacy HTTP boundary', () => {
     it('requires recent authentication and explicit confirmation for the deletion caller', async () => {
         const running = await startServer(pool);
         try {
-            for (const [token, body, status] of [
-                ['', { confirmDeletion: true }, 401],
-                ['stale-session', { confirmDeletion: true }, 401],
-                ['privacy-session', {}, 400],
+            for (const [token, body, refusal] of [
+                ['', { confirmDeletion: true }, { status: 401, code: 'AUTHENTICATION_REQUIRED' }],
+                ['stale-session', { confirmDeletion: true }, refusals.signInNotRecent],
+                ['privacy-session', {}, refusals.confirmationMissing],
             ] as const) {
                 const response = await fetch(`${running.origin}/account/delete`, {
                     method: 'POST',
@@ -714,7 +727,8 @@ describe('authenticated account privacy HTTP boundary', () => {
                         'content-type': 'application/json', 'idempotency-key': 'delete-rejected' },
                     body: JSON.stringify(body),
                 });
-                expect(response.status).toBe(status);
+                expect(response.status).toBe(refusal.status);
+                expect(await response.json()).toMatchObject({ error: { code: refusal.code } });
             }
             expect((await pool.query('SELECT 1 FROM account_preferences WHERE did=$1', [viewerDid])).rowCount).toBe(1);
         } finally { await stopServer(running.server); }
@@ -749,7 +763,7 @@ describe('authenticated account privacy HTTP boundary', () => {
             },
             body: JSON.stringify({ did: otherDid, confirmDeletion: true }),
         });
-        const body = await response.json();
+        const body = await response.json() as Record<string, object>;
 
         expect(await queuedOwners()).toEqual(['private-delivery-' + otherDid]);
         expect((await pool.query('SELECT owner_did FROM notification_email_endpoints')).rows)
@@ -760,6 +774,9 @@ describe('authenticated account privacy HTTP boundary', () => {
         expect(response.headers.get('set-cookie')).toContain(
             'patchwork_session=; Path=/; HttpOnly; Max-Age=0',
         );
+        const closed = fixture('account-closed');
+        expect(keys(body)).toEqual(keys(closed));
+        for (const part of ['removed', 'revoked', 'retained']) expect(keys(body[part]!)).toEqual(keys(closed[part]));
         expect(body).toMatchObject({
             status: 'deactivated',
             removed: {
@@ -810,9 +827,9 @@ describe('authenticated account privacy HTTP boundary', () => {
             },
             body: JSON.stringify({ changed: true, confirmDeletion: true }),
         });
-        expect(reused.status).toBe(409);
+        expect(reused.status).toBe(refusals.keyReused.status);
         await expect(reused.json()).resolves.toMatchObject({
-            error: { code: 'IDEMPOTENCY_KEY_REUSED' },
+            error: { code: refusals.keyReused.code },
         });
 
         const retained = await pool.query<{

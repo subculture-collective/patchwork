@@ -1,0 +1,28 @@
+{
+  "postUri": "at://did:plc:alice/app.patchwork.aid.post/3abc",
+  "currentStatus": "open",
+  "statusLabel": "Open",
+  "timeline": [
+    {
+      "status": "open",
+      "timestamp": "2026-07-10T12:00:00.000Z",
+      "actorDid": "did:plc:alice",
+      "actorRole": "requester"
+    }
+  ],
+  "validTransitions": [
+    "open",
+    "resolved"
+  ],
+  "updatedAt": "2026-07-10T12:00:00.000Z",
+  "publicStatus": "open",
+  "publicCid": "bafy-created",
+  "publicSyncedAt": "2026-07-10T12:00:00.000Z",
+  "publicSyncState": "synced",
+  "projectionReceipt": {
+    "sourceUri": "at://did:plc:alice/app.patchwork.aid.post/3abc",
+    "sourceCid": "bafy-created",
+    "state": "pending",
+    "retryAfterSeconds": 5
+  }
+}

@@ -26,6 +26,7 @@ class FixtureAuthApi : NativeAuthApi {
     var revocations = 0
     var checks = 0
     var refreshed = false
+    var token = "s".repeat(43)
     override fun start(handle: String, callback: String, state: String, challenge: String): String {
         appState = state; this.challenge = challenge
         return "https://provider.example.test/authorize"
@@ -36,7 +37,7 @@ class FixtureAuthApi : NativeAuthApi {
             MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray())))
         assertEquals(appState, state)
         error?.let { throw AuthFailure(it) }
-        return NativeSession("s".repeat(43), time.plusSeconds(3600), baseUrl)
+        return NativeSession(token, time.plusSeconds(3600), baseUrl)
     }
     override fun current(token: String, refresh: Boolean): SessionIdentity {
         checks++; refreshed = refresh
@@ -185,5 +186,149 @@ class NativeAuthTest {
         assertEquals("SESSION_STORAGE_UNAVAILABLE", auth.state.code)
         assertNull(auth.state.did)
         assertEquals(1, api.revocations)
+    }
+
+    @Test fun workBegunByOnePersonNeverUsesTheNextPersonsSession() {
+        val auth = signedIn()
+        val first = auth.memberToken()
+        assertEquals("s".repeat(43), first())
+        auth.restore()
+        assertEquals("s".repeat(43), first())
+        auth.logout()
+        assertNull(first())
+        api.token = "t".repeat(43)
+        auth.begin("other.test"); auth.complete(callback())
+        assertNull(first())
+        assertEquals("t".repeat(43), auth.memberToken()())
+    }
+
+    @Test fun onlySigningOutOrClosingDeletesWhatIsKeptForTheAccount() {
+        signedIn()
+        val events = mutableListOf<String>()
+        val data = object : AccountData {
+            override fun forget() { events += "forget" }
+            override fun keepOnly(did: String) { events += "keep $did" }
+        }
+        fun restored(): NativeAuth {
+            api.error = null
+            store.value = NativeSession("s".repeat(43), api.time.plusSeconds(3600), api.baseUrl)
+            events.clear()
+            return NativeAuth(api, store, redirect, data) { now }.also { it.restore() }
+        }
+        // Signing in keeps only that account's data.
+        restored()
+        assertEquals(listOf("keep ${api.did}"), events)
+        // An ended, refused or unreachable session deletes nothing.
+        for (code in listOf("SESSION_EXPIRED", "UNAUTHORIZED", "FORBIDDEN", "NATIVE_AUTH_FAILED")) {
+            val auth = restored(); events.clear(); api.error = code
+            run(auth) { auth.restore() }
+            assertEquals(code, emptyList<String>(), events)
+        }
+        val expiring = restored(); events.clear(); now = api.time.plusSeconds(3600)
+        expiring.restore()
+        assertEquals(emptyList<String>(), events)
+        now = api.time
+        val leaving = restored(); events.clear()
+        leaving.logout()
+        assertEquals(listOf("forget"), events)
+        val closing = restored(); events.clear()
+        closing.close("CLOSED_FIXTURE") { Closure.CONFIRMED }
+        assertEquals(listOf("forget"), events)
+        assertEquals(AuthPhase.SIGNED_OUT, closing.state.phase)
+        assertEquals("CLOSED_FIXTURE", closing.state.code)
+        assertNull(store.value)
+        // Someone who signs in again to prove who they are finds their draft.
+        val returning = restored(); events.clear()
+        returning.signInAgain()
+        assertEquals(emptyList<String>(), events)
+        assertEquals("SIGN_IN_AGAIN", returning.state.code)
+        assertNull(store.value)
+        val refused = restored(); events.clear(); api.error = "ACCOUNT_DEACTIVATED"
+        run(refused) { refused.restore() }
+        assertEquals(listOf("forget"), events)
+        // A sign-in that the server turns down is not the account whose data is kept.
+        store.value = null; events.clear()
+        val other = NativeAuth(api, store, redirect, data) { now }
+        other.begin("member.test"); run(other) { other.complete(callback()) }
+        assertEquals(emptyList<String>(), events)
+    }
+
+    /** A ready session, and whether what is kept for its account was deleted. */
+    private inner class Closing {
+        var forgotten = false
+        private val data = object : AccountData { override fun forget() { forgotten = true } }
+        fun start() = NativeAuth(api, store, redirect, data) { now }
+        val auth: NativeAuth
+        init {
+            api.error = null
+            api.policy = api.policy.copy(required = false)
+            store.value = NativeSession("s".repeat(43), api.time.plusSeconds(3600), api.baseUrl)
+            auth = start().also { it.restore() }
+        }
+        fun ask(answer: Closure) = auth.close("CLOSED_FIXTURE") {
+            assertTrue("The mark must be saved before the request leaves", store.value!!.closing)
+            answer
+        }
+    }
+
+    @Test fun aLostAnswerToAClosureIsNeitherSuccessNorFailure() {
+        val lost = Closing()
+        lost.ask(Closure.UNANSWERED)
+        assertEquals(AuthPhase.READY, lost.auth.state.phase)
+        assertNotNull(store.value)
+        assertFalse(lost.forgotten)
+        // The server cannot be reached to ask.
+        api.error = "NATIVE_AUTH_FAILED"
+        run(lost.auth) { lost.auth.restore() }
+        assertEquals(CLOSURE_UNCONFIRMED, lost.auth.state.code)
+        assertEquals(AuthPhase.UNAVAILABLE, lost.auth.state.phase)
+        assertFalse(lost.forgotten)
+        // It refuses the session: the account may be closed, so nothing of it stays here.
+        api.error = "SESSION_EXPIRED"
+        run(lost.auth) { lost.auth.restore() }
+        assertEquals(CLOSURE_UNCONFIRMED, lost.auth.state.code)
+        assertEquals(AuthPhase.SIGNED_OUT, lost.auth.state.phase)
+        assertTrue(lost.forgotten)
+        assertNull(store.value)
+    }
+
+    @Test fun aRestartRemembersAClosureWithoutAnAnswer() {
+        for (expired in listOf(false, true)) {
+            now = api.time
+            val lost = Closing()
+            lost.ask(Closure.UNANSWERED)
+            if (expired) now = now.plusSeconds(3600) else api.error = "UNAUTHORIZED"
+            val restarted = lost.start()
+            run(restarted) { restarted.restore() }
+            assertEquals(CLOSURE_UNCONFIRMED, restarted.state.code)
+            assertTrue(lost.forgotten)
+            assertNull(store.value)
+        }
+    }
+
+    @Test fun aSessionThatStillWorksMeansTheAccountIsOpen() {
+        val lost = Closing()
+        lost.ask(Closure.UNANSWERED)
+        lost.auth.restore()
+        assertFalse(store.value!!.closing)
+        // From here on an ended session is only that.
+        api.error = "SESSION_EXPIRED"
+        run(lost.auth) { lost.auth.restore() }
+        assertEquals("SESSION_EXPIRED", lost.auth.state.code)
+        assertFalse(lost.forgotten)
+    }
+
+    @Test fun aRefusalClosesNothingButKeepsTheDoubtOfAnEarlierRequest() {
+        for (refusal in listOf(Closure.REFUSED, Closure.SESSION_ENDED)) {
+            val refused = Closing()
+            refused.ask(refusal)
+            assertFalse(store.value!!.closing)
+            assertFalse(refused.forgotten)
+            refused.ask(Closure.UNANSWERED)
+            refused.ask(refusal)
+            assertTrue(store.value!!.closing)
+        }
+        val signedOut = engine()
+        assertEquals(Closure.SESSION_ENDED, signedOut.close("CLOSED_FIXTURE") { error("Nobody is signed in") })
     }
 }

@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.auth.AccountSession
 import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthState
 
@@ -23,7 +24,7 @@ import org.example.patchwork.shell.auth.AuthState
  * The signed-in person. Member screens keep their view models here, so everything they
  * loaded or typed is cleared when that person signs out or someone else signs in.
  */
-class Member(val did: String, val api: MemberApi) : ViewModelStoreOwner {
+class Member(val did: String, val api: MemberApi, val session: AccountSession = object : AccountSession {}) : ViewModelStoreOwner {
     override val viewModelStore = ViewModelStore()
 }
 
@@ -38,8 +39,37 @@ fun Member?.after(state: AuthState, signIn: (String) -> Member): Member? {
 /** One entry in the Account tab. [id] is saved across restarts and names the test tag. */
 class MemberScreen(val id: String, @StringRes val title: Int, val content: @Composable (Member) -> Unit)
 
-/** Add a member feature by adding its screen here. */
-val memberScreens: List<MemberScreen> = emptyList()
+/**
+ * Add a member feature by putting its screen under its line below, with the package name
+ * written out. Branches that add different features then merge without a conflict.
+ */
+val memberScreens: List<MemberScreen> = listOf(
+    // Requests and offers
+    org.example.patchwork.shell.posting.postingScreen,
+    org.example.patchwork.shell.posting.myPostsScreen,
+    // Inbox
+    // Chat
+    // Groups
+    MemberScreen("groups", R.string.groups_title) { org.example.patchwork.shell.groups.GroupsScreen(it) },
+    // Organizations
+    MemberScreen("organizations", R.string.organizations_title) {
+        org.example.patchwork.shell.organizations.OrganizationsScreen(it)
+    },
+    org.example.patchwork.shell.stewardship.stewardshipScreen,
+    // Volunteer profile
+    org.example.patchwork.shell.profile.volunteerProfileScreen,
+    // Saved listings and searches
+    // Listing corrections
+    org.example.patchwork.shell.corrections.correctionsScreen,
+    // Verification
+    // Giving
+    // Notifications
+    // Preferences
+    org.example.patchwork.shell.profile.preferencesScreen,
+    // Account data
+    org.example.patchwork.shell.privacy.accountPrivacyScreen,
+    // Moderation
+)
 
 /** Shows the open screen to a signed-in member, or [account] with the list of screens. */
 @Composable

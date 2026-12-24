@@ -1,0 +1,164 @@
+{
+  "formatVersion": "1.0",
+  "generatedAt": "2026-12-01T12:00:00.000Z",
+  "subject": {
+    "did": "did:plc:fictional-export",
+    "recordOrigin": "visitor-created",
+    "handle": "fictional.example.test"
+  },
+  "data": {
+    "authentication": {
+      "tokenExpiresAt": null,
+      "revokedAt": null,
+      "createdAt": null,
+      "updatedAt": null,
+      "browserSessions": []
+    },
+    "platformRole": {
+      "role": "user",
+      "grantedAt": null
+    },
+    "publicAidPosts": [
+      {
+        "uri": "at://did:plc:fictional-export/app.patchwork.aid.post/one",
+        "cid": null,
+        "title": "Fictional soup request",
+        "description": "Fictional neighbors need soup.",
+        "category": "food",
+        "urgency": "low",
+        "status": "open",
+        "approximateGeo": {
+          "latitude": 0,
+          "longitude": 0,
+          "precisionKm": 5
+        },
+        "createdAt": "2026-12-01T12:00:00.000Z",
+        "updatedAt": "2026-12-01T12:00:00.000Z",
+        "recordOrigin": "visitor-created"
+      }
+    ],
+    "publicDirectoryResources": [],
+    "publicVolunteerProfiles": [],
+    "privateVolunteerProfile": {
+      "contactEmail": "fictional-private-canary@example.test",
+      "contactPhone": null,
+      "availabilityWindows": [
+        "weekday_evenings"
+      ],
+      "matchingPreferences": {
+        "maxDistanceKm": 10,
+        "acceptsLateNight": false,
+        "preferredUrgencies": [
+          "medium"
+        ],
+        "preferredCategories": [
+          "food"
+        ]
+      },
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "updatedAt": "2026-12-01T12:00:00.000Z"
+    },
+    "organizations": {
+      "resourceClaims": [],
+      "resourceClaimAudit": [],
+      "memberships": [],
+      "invitations": [],
+      "stewardships": []
+    },
+    "verification": {
+      "applications": [],
+      "evidence": [],
+      "appeals": [],
+      "exactAddressRequests": []
+    },
+    "attachments": [],
+    "coordination": {
+      "offers": [],
+      "connections": [],
+      "windows": [],
+      "inbox": [],
+      "feedback": []
+    },
+    "groups": {
+      "joinRequests": [],
+      "memberships": [],
+      "invitations": []
+    },
+    "chat": {
+      "trustModel": null,
+      "retentionDays": null,
+      "conversations": [],
+      "sentMessages": [],
+      "receivedMessageState": []
+    },
+    "notifications": {
+      "items": [],
+      "email": {
+        "address": null,
+        "verifiedAt": null,
+        "disabledAt": null,
+        "createdAt": null,
+        "updatedAt": null
+      },
+      "pushSubscriptions": [],
+      "installations": []
+    },
+    "workflows": [],
+    "lifecycleActions": [],
+    "assignmentActions": [],
+    "handoffActions": [],
+    "blocksCreated": [],
+    "reportsSubmitted": [],
+    "operationalActions": [],
+    "savedDiscovery": [],
+    "resourceCorrections": [],
+    "directoryEvidenceDecisions": [],
+    "authoringReceipts": [],
+    "commandMetadata": [],
+    "policyConsents": [],
+    "support": {
+      "donations": [],
+      "subscriptions": [],
+      "recognition": {
+        "badgeVisible": null,
+        "listedPublicly": null,
+        "shareNameWithRecipient": null,
+        "updatedAt": null
+      }
+    },
+    "preferences": {
+      "privacy": "private",
+      "notifications": {
+        "push": false,
+        "email": false,
+        "inApp": true
+      },
+      "visibility": "hidden",
+      "language": "es",
+      "location": {
+        "sharing": "hidden",
+        "noPermanentAddress": true
+      },
+      "createdAt": "2026-12-01T12:00:00.000Z",
+      "updatedAt": "2026-12-01T12:00:00.000Z"
+    }
+  },
+  "exclusions": [
+    {
+      "category": "at-repository",
+      "reason": "The public aid-post and directory-resource sections are Patchwork projections, not a complete AT repository export."
+    },
+    {
+      "category": "moderation-casework",
+      "reason": "Private casework may contain third-party or safety data and requires controlled review."
+    },
+    {
+      "category": "credentials",
+      "reason": "Tokens, encrypted OAuth payloads, session identifiers, and lookup hashes are never exported."
+    },
+    {
+      "category": "payment-processor",
+      "reason": "Stripe identifiers, card details and the email address used at checkout stay with Stripe. Stripe receipts and the Stripe customer portal hold those records."
+    }
+  ]
+}

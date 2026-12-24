@@ -177,6 +177,14 @@ for (const allowed of [true, false])
         const saved = await page.evaluate(() => sessionStorage.getItem('patchwork:posting-text:v1'));
         expect(saved).toContain('A ride to the pantry');
         expect(saved).not.toMatch(/latitude|longitude|precision|center|41\.88|87\.63/);
+        // Text past the limit is cut, so the draft keeps being saved.
+        const tags = page.getByRole('textbox', { name: 'Accessibility tags (comma-separated)', exact: true });
+        await tags.focus();
+        await page.keyboard.insertText('a'.repeat(1200));
+        await expect(tags).toHaveValue('a'.repeat(1000));
+        await page.reload();
+        await expect(tags).toHaveValue('a'.repeat(1000));
+        await expect(page.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('A ride to the pantry');
         await publish.click();
         await expect.poll(() => submitted).toBeTruthy();
         expect(submitted?.location).toEqual({ countryCode: 'US', postalCode: '60625' });

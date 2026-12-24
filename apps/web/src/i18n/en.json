@@ -578,7 +578,8 @@
         "publicPrecisionSummary": "Public at 1 km precision or coarser. An exact handoff location is never included.",
         "changeArea": "Change approximate area",
         "privacySummary": "Before you publish",
-        "publicSummary": "Public, and visible to other Bluesky-compatible apps: title, description, category, urgency, accessibility tags, time window and the approximate area.",
+        "publicSummary": "Public, and visible to other Bluesky-compatible apps: title, description, category, urgency and the approximate area.",
+        "notPublishedSummary": "Accessibility tags and times are not published. If neighbors need to know them, write them in the description.",
         "privateSummary": "Private to authenticated participants: attachments and later coordination details, subject to the access controls described here.",
         "neverSummary": "Never included in this public post: an exact handoff location, private evidence, or contact details.",
         "timeWindowStart": "Time window start",
@@ -612,7 +613,7 @@
         "offerZipHelp": "Choose the ZIP area for this offer. Your street address stays private.",
         "publishOffer": "Publish offer",
         "offerPublicationPending": "Offer {{id}} was saved, and a preview is in the Feed. Other people will see it once it finishes publishing.",
-        "offerPublicSummary": "Public, and visible to other Bluesky-compatible apps: title, description, category, accessibility tags, time window and the approximate area."
+        "offerPublicSummary": "Public, and visible to other Bluesky-compatible apps: title, description, category and the approximate area."
     },
     "resources": {
         "nearestFirst": "Closest to the selected area first. Distances are approximate.",
@@ -815,7 +816,8 @@
         "food-bank": "Food Bank",
         "clinic": "Clinic",
         "legal-aid": "Legal Aid",
-        "hotline": "Hotline"
+        "hotline": "Hotline",
+        "library": "Library"
     },
     "urgency": {
         "critical": "Critical",

@@ -189,7 +189,7 @@ describe('createPdsSignupService', () => {
         });
     });
 
-    it('rejects a mismatched upstream handle', async () => {
+    it('reports a mismatched upstream handle as unclear, since the account may exist', async () => {
         const fetchImpl = vi.fn().mockResolvedValue({
             ok: true,
             json: vi.fn().mockResolvedValue({
@@ -203,8 +203,8 @@ describe('createPdsSignupService', () => {
         });
 
         await expect(service.createAccount(baseInput)).rejects.toMatchObject({
-            code: 'PDS_SIGNUP_FAILED',
-            statusCode: 400,
+            code: 'PDS_UNAVAILABLE',
+            statusCode: 503,
         });
     });
 
@@ -222,7 +222,7 @@ describe('createPdsSignupService', () => {
         });
 
         await expect(service.createAccount(baseInput)).rejects.toMatchObject({
-            code: 'PDS_SIGNUP_FAILED',
+            code: 'PDS_UNAVAILABLE',
         });
         await expect(
             service.createAccount({

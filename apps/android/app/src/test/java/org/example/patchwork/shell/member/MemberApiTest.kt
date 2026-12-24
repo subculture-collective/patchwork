@@ -87,4 +87,18 @@ class MemberApiTest {
         assertEquals(2, cleared)
         assertNull(null.then(AuthState(AuthPhase.CONSENT, "did:example:one")))
     }
+
+    @Test fun aDownloadKeepsTheServersBytesAndRefusesLikeEveryOtherRequest() {
+        val large = """{"text":"${"ñ".repeat(700_000)}"}"""
+        answer(200, large)
+        answer(401, """{"error":{"code":"SESSION_EXPIRED"}}""")
+        answer(502, "<html>private canary</html>")
+        answer(200, "x".repeat(16 * 1024 * 1024 + 1))
+        assertArrayEquals(large.toByteArray(), api().download("/account/export"))
+        assertEquals("Bearer $session", server.takeRequest().getHeader("Authorization"))
+        assertEquals("SESSION_EXPIRED", failure { api().download("/account/export") }.code)
+        assertEquals(1, refusals)
+        assertEquals("REQUEST_FAILED", failure { api().download("/account/export") }.code)
+        assertEquals("INVALID_RESPONSE", failure { api().download("/account/export") }.code)
+    }
 }

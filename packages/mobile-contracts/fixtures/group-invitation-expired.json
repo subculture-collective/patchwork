@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "GROUP_INVITATION_EXPIRED",
+    "message": "The invitation has expired.",
+    "requestId": "group-invitation-expired"
+  }
+}

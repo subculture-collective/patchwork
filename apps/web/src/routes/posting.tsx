@@ -1,5 +1,5 @@
 import { isSmallPostalArea, lookupPostalArea } from '@patchwork/at-lexicons';
-import { loadPostingDraft, savePostingDraft, clearPostingDraft } from '../features/posting-draft';
+import { loadPostingDraft, savePostingDraft, clearPostingDraft, postingTagsMaxLength } from '../features/posting-draft';
 import {
     useEffect,
     useRef,
@@ -368,6 +368,7 @@ export const PostingRoute = ({
                         <Input
                             id='posting-tags'
                             name='accessibilityTags'
+                            maxLength={postingTagsMaxLength}
                             autoComplete='off'
                             value={tagsText}
                             onChange={(event) =>
@@ -402,6 +403,7 @@ export const PostingRoute = ({
                     >
                         <ul className='list-disc space-y-1 pl-5 text-sm'>
                             <li>{t(isOffer ? 'posting.offerPublicSummary' : 'posting.publicSummary')}</li>
+                            <li>{t('posting.notPublishedSummary')}</li>
                             <li>{t('posting.privateSummary')}</li>
                             <li>{t('posting.neverSummary')}</li>
                         </ul>

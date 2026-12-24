@@ -1,0 +1,58 @@
+{
+  "groups": [
+    {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "ownerDid": "did:plc:bob",
+      "name": "Fictional pantry crew",
+      "description": "A fictional group used only in tests.",
+      "purpose": "Share surplus food.",
+      "visibility": "private",
+      "status": "active",
+      "version": 1,
+      "createdAt": "2026-07-10T12:00:00.000Z",
+      "updatedAt": "2026-07-10T12:00:00.000Z",
+      "closedAt": null,
+      "actorRole": "member",
+      "rooms": [
+        {
+          "id": "55555555-5555-4555-8555-555555555555",
+          "groupId": "22222222-2222-4222-8222-222222222222",
+          "name": "General",
+          "linkedRequestUri": null,
+          "status": "active",
+          "version": 1,
+          "createdAt": "2026-07-10T12:00:00.000Z",
+          "updatedAt": "2026-07-10T12:00:00.000Z",
+          "closedAt": null
+        }
+      ],
+      "members": [
+        {
+          "did": "did:plc:bob",
+          "role": "owner",
+          "status": "active",
+          "joinedAt": "2026-07-10T12:00:00.000Z",
+          "updatedAt": "2026-07-10T12:00:00.000Z"
+        },
+        {
+          "did": "did:plc:alice",
+          "role": "member",
+          "status": "active",
+          "joinedAt": "2026-07-10T12:00:00.000Z",
+          "updatedAt": "2026-07-10T12:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "invitations": [
+    {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "groupId": "44444444-4444-4444-8444-444444444444",
+      "groupName": "Fictional tool library",
+      "invitedByDid": "did:plc:carol",
+      "role": "member",
+      "expiresAt": "2099-01-01T00:00:00.000Z"
+    }
+  ],
+  "outgoingInvitations": []
+}

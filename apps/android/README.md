@@ -2,21 +2,24 @@
 
 Independent Kotlin/Compose phone shell for #250, minimum API 29 and target API
 36. It uses native Material navigation, system text sizing, light/dark colors
-and external English/Spanish XML resources. Browse includes anonymous public
+and external English/Spanish XML resources. The directory includes anonymous public
 discovery; Account provides native sign-in and the screens that need it; Settings
-holds the language choice. Every tab links to About, and Android back dismisses it.
+holds the language choice. The first tab opens on the home screen (#486): the crisis
+lines bundled with the app, listings near a ZIP and the ways in. The public directory
+is one step in from there. Every tab links to About, and Android back dismisses it.
 
 Settings includes a persisted system-default/English/Spanish language choice.
 See [Android localization](../../docs/localization/android.md) for native
 resource validation, translator export/import and large-text pseudolocale tests.
 
-Browse includes anonymous public discovery and its bounded cache for #261.
+The directory includes anonymous public discovery and its bounded cache for #261.
 [Android public discovery](../../docs/operations/android-public-discovery.md)
 records the contract, offline limits, checks and pending device gate.
 
 Account provides the native provider-login and protected-session surface
 for #258. See [Android native sign-in](../../docs/operations/android-native-auth.md)
 for callback allowlists, storage boundaries, fixture tests and pending device/security gates.
+The same page covers creating an account (#306).
 
 Build with JDK 21 and Android SDK platform 36/build tools 35.0.0:
 
@@ -36,18 +39,83 @@ loopback `http://10.0.2.2:4000`. `staging` uses
 `https://staging.patchwork.invalid/api`. Override `-PpatchworkApiBaseUrl` for an
 authorized environment. These test identities make no ownership claim.
 
+Shared listing links use the web app's origin: `http://10.0.2.2:5173` for
+`debug` and `https://staging.patchwork.invalid` for `staging`, or
+`-PpatchworkWebOrigin`.
+
 Release tasks require an explicit owned `-PpatchworkApplicationId` and HTTPS
-`-PpatchworkApiBaseUrl`. No release signing configuration or credentials are
+`-PpatchworkApiBaseUrl` and `-PpatchworkWebOrigin`. No release signing configuration or credentials are
 included. Development permits loopback cleartext; staging/release disable it.
 App/build identity is 0.1.0 (1), visible with environment in About. The source
 namespace remains separate from a future owned distribution application ID.
+
+## Requests and offers
+
+"Write a request or offer" in the Account tab keeps one draft for the signed-in
+account. The draft is encrypted under its own Keystore key, in the no-backup
+folder, and holds the text and choices on the form, plus the publishing key below.
+It is deleted once the server confirms the post, seven days after its last change,
+on sign-out, on deactivation and when a different account signs in. A session that
+ends or is refused keeps it for the same account.
+
+Only the publish button sends a post. Before sending, the app saves an idempotency
+key, the time and a digest of the post in the draft's file. If no answer comes back,
+the app says that the post may already be public, also after a restart. Publishing
+the same text again repeats the same request, so it cannot post twice. Publishing
+changed text uses a new key. The key goes away with the draft, or when the server
+refuses the post.
+
+"Ask the community for help" on a listing opens the same form, filled in. That text
+stays in memory until its writer is signed in, and only then becomes the draft. It
+never replaces a draft without asking.
+
+"My requests and offers" lists the member's posts and edits, closes and deletes them.
+Every change names the version on screen, and the app reads the post again after
+each answer. Closing marks the post resolved in Patchwork and then updates the public
+copy, as the web page does. Edits and the keys for these changes are in memory only.
+
+## Account export and closure
+
+"Account privacy" saves a data export and deactivates or deletes the account. The
+system's file picker decides where the export goes. The app holds the export in
+memory while it writes, and keeps no copy. An export that fails, or that the person
+signs out of, is deleted from the chosen place. If that place cannot delete, the
+file is emptied and the screen says so.
+
+A closure goes through `Member.session.close()`. The session record is marked before
+the request leaves. If no answer comes back, the app keeps the session and the draft
+and says that the account may be closed. When the server next accepts the session,
+the account is still open and the mark goes. When the session ends or is refused
+first, the app deletes the session and the draft and says that the closure was not
+confirmed. The mark survives a restart.
+
+A closure made elsewhere reaches this app as a refused session without a mark, so
+the encrypted draft stays, hidden, until it expires or someone else signs in.
+
+## Listing corrections
+
+"Report incorrect listing information" sits under a listing and works with or
+without an account. A signed-in member finds their reports under "My listing
+corrections" in the Account tab. Anyone else checks one with its receipt, on the
+listing or through "Check a listing report" below sign-in.
+
+The receipt is a secret that reads and answers its report. The app makes it, keeps
+it in memory only and never saves, logs or links it. The window is protected from
+screenshots and the recent-apps preview while a receipt is on screen, and copying
+it marks the clipboard entry sensitive. So a receipt that was not copied is gone
+when the app closes.
+
+The receipt is also what stops a repeat from making a second report. It stays
+the same until the server gives a clear answer, even if the words change in
+between; the server then says the first version had arrived.
 
 ## Adding a screen for members
 
 1. Put the feature in its own package, with its copy in
    `res/values/strings_<feature>.xml` and `res/values-es/strings_<feature>.xml`.
-2. Add a `MemberScreen` to `memberScreens` in `member/MemberArea.kt`. It then
-   appears in the Account tab for signed-in members only.
+2. Add a `MemberScreen` to `memberScreens` in `member/MemberArea.kt`, under the
+   line for its feature. It then appears in the Account tab for signed-in members
+   only.
 3. Create the view model inside the screen with `viewModel { … }`. It belongs to
    the signed-in person and is cleared when they sign out or someone else signs
    in. Keep private text there, not in `rememberSaveable`, which outlives a sign-out.
@@ -101,5 +169,5 @@ unknown states and missing required fields. Invalid responses return a fixed
 result without logging the payload or parser exception. The shell has no
 member readback screen yet. These tests require no device or live session.
 
-CI runs on changes under `packages/mobile-contracts/` and checks both JUnit
-reports for missing suites and skipped cases.
+CI runs when this app or an existing shared fixture changes, and checks both
+JUnit reports for missing suites and skipped cases.
