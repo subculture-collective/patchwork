@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The messages between the two people of a connection.
+/// One conversation: between the two people of a connection, in a group's room, or about a request to join
+/// a group.
 struct ChatScreen: View {
     @State private var model: ChatModel
     /// The messages whose end is on screen.
@@ -131,11 +132,35 @@ struct ChatScreen: View {
             .accessibilityIdentifier("chat.refresh")
     }
 
+    /// A handle, or what is shown for an account without one.
+    private func person(_ did: String) -> Text {
+        model.handle(of: did).map { Text(verbatim: $0) } ?? Text("chat.account \(shortDID(did))")
+    }
+
+    private var heading: Text {
+        if model.kind == .direct, let other = model.conversation?.counterpartDid {
+            return Text("chat.with \(person(other))")
+        }
+        return Text(verbatim: model.conversation?.title ?? "")
+    }
+
+    /// Who besides the two people of a connection can read, said where a message is written.
+    private var readers: LocalizedStringKey? {
+        switch model.kind {
+        case .room: "chat.roomReaders"
+        case .application: "groups.joinPrivacy"
+        case .direct, nil: nil
+        }
+    }
+
     @ViewBuilder private var history: some View {
-        Text("chat.with \(model.name ?? "")")
+        heading
             .font(.title2).accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("chat.title")
-        Text("chat.trust").font(.footnote)
+        if model.kind == .room { Text("chat.room").accessibilityIdentifier("chat.kind") }
+        if model.kind == .application { Text("chat.application").accessibilityIdentifier("chat.kind") }
+        let kept: LocalizedStringKey = model.kind == .application ? "chat.applicationTrust" : "chat.trust"
+        Text(kept).font(.footnote)
         if model.older != nil {
             if model.loadingOlder {
                 ProgressView { Text("chat.loading") }
@@ -152,8 +177,9 @@ struct ChatScreen: View {
 
     private func row(_ message: ChatMessage) -> some View {
         let own = model.own(message)
-        let sender = own ? Text("chat.you")
-            : message.authorDid == nil ? Text("chat.someone") : Text(verbatim: model.name ?? "")
+        // The server no longer names someone who closed their account.
+        let sender = own ? Text("chat.you") : message.authorDid.map { person($0) } ?? Text("chat.someone")
+        let receipt: LocalizedStringKey = model.kind == .direct ? "chat.read" : "chat.readAll"
         let time = DiscoveryCopy.time(message.createdAt, locale)
         return VStack(alignment: .leading, spacing: 6) {
             VStack(alignment: .leading, spacing: 4) {
@@ -165,7 +191,7 @@ struct ChatScreen: View {
                     Text(why).italic()
                 }
                 time.font(.footnote)
-                if own, message.deliveryState == "read" { Text("chat.read").font(.footnote) }
+                if own, message.deliveryState == "read" { Text(receipt).font(.footnote) }
                 if own, message.deliveryState == "delivered" { Text("chat.delivered").font(.footnote) }
             }
             .accessibilityElement(children: .combine)
@@ -202,6 +228,7 @@ struct ChatScreen: View {
 
     private var composer: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if let readers { Text(readers).accessibilityIdentifier("chat.readers") }
             Text("chat.readable").accessibilityIdentifier("chat.readable")
             PostTextField(title: "chat.message", text: Binding { model.draft } set: { model.draft = $0 }, axis: .vertical)
                 .textFieldStyle(.roundedBorder)

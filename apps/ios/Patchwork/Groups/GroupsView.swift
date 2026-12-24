@@ -10,6 +10,8 @@ struct GroupsView: View {
 
     @State private var model: GroupsModel
     @State private var asking: Ask?
+    /// The conversation that was opened from here.
+    @State private var chat: ChatTarget?
     @Environment(\.locale) private var locale
     private let member: Member
 
@@ -33,6 +35,7 @@ struct GroupsView: View {
             linkSection
         }
         .scrollDismissesKeyboard(.interactively)
+        .navigationDestination(item: $chat) { ChatScreen(member: member, target: $0) }
         .navigationTitle(Text("groups.title"))
         .coveredInAppSwitcher()
         .toolbar {
@@ -201,6 +204,10 @@ struct GroupsView: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("groups.application.\(application.id)")
                     if application.status == "pending" {
+                        if let conversation = application.conversationId {
+                            Button("chat.openApplication \(application.groupName)") { chat = .conversation(conversation) }
+                                .accessibilityIdentifier("groups.requestChat.\(application.id)")
+                        }
                         Button("groups.withdraw") { Task { await model.withdraw(application) } }
                             .disabled(model.busy)
                             .accessibilityIdentifier("groups.withdraw.\(application.id)")

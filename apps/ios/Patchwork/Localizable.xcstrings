@@ -596,6 +596,60 @@
         }
       }
     },
+    "chat.account %@" : {
+      "comment" : "Stands where a name would, for an account without a handle. %1$@ is a short account identifier.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta %1$@"
+          }
+        }
+      }
+    },
+    "chat.application" : {
+      "comment" : "Says what kind of conversation this is: about a request to join a group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private group introduction"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presentación privada al grupo"
+          }
+        }
+      }
+    },
+    "chat.applicationTrust" : {
+      "comment" : "Shown in the conversation about a request to join a group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages are kept for up to 90 days. Notifications and previews leave out message text. Do not share passwords, financial details, or exact personal locations."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes se conservan hasta 90 días. Las notificaciones y vistas previas omiten el texto. No compartas contraseñas, datos financieros ni ubicaciones personales exactas."
+          }
+        }
+      }
+    },
     "chat.arrived %lld" : {
       "comment" : "Spoken and shown. The value counts new messages from the other person.",
       "extractionState" : "manual",
@@ -842,6 +896,42 @@
         }
       }
     },
+    "chat.openApplication %@" : {
+      "comment" : "Button. %1$@ is the applicant, or the group for the applicant.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open private conversation with %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir conversación privada con %1$@"
+          }
+        }
+      }
+    },
+    "chat.openRoom %@" : {
+      "comment" : "Button. %1$@ is a room's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open messages in %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir mensajes de %1$@"
+          }
+        }
+      }
+    },
     "chat.read" : {
       "comment" : "Under your own message: the other person has read it.",
       "extractionState" : "manual",
@@ -856,6 +946,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leído"
+          }
+        }
+      }
+    },
+    "chat.readAll" : {
+      "comment" : "Under one's own message in a conversation of several people.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read by everyone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leído por todas las personas"
           }
         }
       }
@@ -1162,6 +1270,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reintentar mensaje"
+          }
+        }
+      }
+    },
+    "chat.room" : {
+      "comment" : "Says what kind of conversation this is: a room of a group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group room"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sala de grupo"
+          }
+        }
+      }
+    },
+    "chat.roomReaders" : {
+      "comment" : "Says who can read a room, above the message field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone in this group can read these messages, including people who join later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las personas de este grupo pueden leer estos mensajes, también quienes se unan más adelante."
           }
         }
       }

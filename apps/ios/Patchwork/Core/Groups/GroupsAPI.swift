@@ -100,6 +100,9 @@ struct GroupApplication: Decodable, Equatable, Identifiable {
     let introduction: String?
     /// The server's answer on whether the signed-in person may approve or decline it.
     let canDecide: Bool
+    /// The private conversation about the request, while it is waiting. The server names it only to the
+    /// applicant and to the people who decide.
+    let conversationId: String?
 }
 
 /// What anyone signed in may see of a public group.

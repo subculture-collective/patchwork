@@ -21,8 +21,8 @@ final class ChatModel: CustomReflectable {
 
     /// Nil until the server has shown the conversation to this person, and again once it no longer does.
     private(set) var conversation: ChatConversation?
-    /// The other person, as this screen names them.
-    private(set) var name: String?
+    /// Verified handles of the people in it, by account. One without a handle is not here.
+    private(set) var handles: [String: String] = [:]
     /// Oldest first, with nothing missing between the first and the last.
     private(set) var messages: [ChatMessage] = []
     /// What to ask for older messages with.
@@ -49,6 +49,8 @@ final class ChatModel: CustomReflectable {
     @ObservationIgnored private var lost = false
     /// The server's answer to opening, kept while the rest of it is still being read.
     @ObservationIgnored private var id: String?
+    /// The accounts whose handle the server has answered for.
+    @ObservationIgnored private var lookedUp: Set<String> = []
     @ObservationIgnored private var sendKey: String?
     /// One key for each removal or report until the server has answered for it.
     @ObservationIgnored private var changeKeys: [String: String] = [:]
@@ -77,6 +79,7 @@ final class ChatModel: CustomReflectable {
     nonisolated var customMirror: Mirror { Mirror(self, children: [:]) }
 
     var loading: Bool { conversation == nil && loadFailure == nil }
+    var kind: ChatKind? { conversation?.known }
     var text: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
     var canSend: Bool {
         conversation != nil && !sending && !changing && !text.isEmpty && text.utf16.count <= Self.messageLimit
@@ -87,6 +90,8 @@ final class ChatModel: CustomReflectable {
     var firstUnread: String? { messages.first { $0.sequence > readThrough && !own($0) }?.id }
 
     func own(_ message: ChatMessage) -> Bool { message.authorDid == api.did }
+    /// This account's handle with its "@", or nil when the server knows none.
+    func handle(of did: String) -> String? { handles[did].map { "@\($0)" } }
 
     /// Reads now and then every 10 seconds, for `refreshSeconds`. It ends when its task is cancelled: the
     /// screen is out of sight, or the app left the foreground.
@@ -252,26 +257,27 @@ final class ChatModel: CustomReflectable {
         let ticket = asked, more = loadingOlder, oldest = messages.first?.sequence
         do {
             var opened = conversation
-            var named = name
             if opened == nil {
-                let id = try await opening()
-                let found = try await api.conversation(id)
-                if case .connection(let connection) = target, found.connectionId != connection {
-                    throw RequestFailure(code: "INVALID_RESPONSE", status: 200)
-                }
-                let other = found.counterpartDid ?? ""
-                named = try await handle(of: other).map { "@\($0)" } ?? shortDID(other)
+                let found = try await api.conversation(try await opening())
+                if !found.isAt(target) { throw RequestFailure(code: "INVALID_RESPONSE", status: 200) }
                 opened = found
             }
             guard ticket == asked, let shown = opened else { return }
             let part = try await history(of: shown.id, downTo: oldest, andOlder: more)
+            // Who wrote is named as soon as it is shown.
+            let people = part.messages.compactMap(\.authorDid) + [shown.counterpartDid].compactMap { $0 }
+            let unnamed = Set(people).subtracting(lookedUp).subtracting([api.did])
+            let found = try await names(of: unnamed)
             guard ticket == asked else { return }
+            if let found {
+                handles.merge(found) { $1 }
+                lookedUp.formUnion(unnamed)
+            }
             if conversation == nil {
                 readThrough = shown.lastReadSequence
                 openedAt = part.messages.last?.sequence ?? 0
             }
             conversation = shown
-            name = named
             messages = part.messages
             older = part.older
             if more { loadingOlder = false }
@@ -298,19 +304,17 @@ final class ChatModel: CustomReflectable {
 
     private func opening() async throws -> String {
         if let id { return id }
-        let opened: String
-        switch target {
-        case .conversation(let conversation): opened = conversation
-        case .connection(let connection): opened = try await api.open(connection: connection, key: Self.newKey())
-        }
+        let opened = try await api.open(target, key: Self.newKey())
         id = opened
         return opened
     }
 
-    /// Nil when it could not be read: the conversation works without it. A refused session is never passed over.
-    private func handle(of did: String) async throws -> String? {
+    /// Nil when there is nobody to ask about, or they could not be read: the conversation works without names.
+    /// A refused session is never passed over.
+    private func names(of dids: Set<String>) async throws -> [String: String]? {
+        guard !dids.isEmpty else { return nil }
         do {
-            return try await api.handle(of: did)
+            return try await api.handles(Array(dids))
         } catch let failure as RequestFailure where ![401, 403].contains(failure.status) {
             return nil
         }
@@ -349,7 +353,8 @@ final class ChatModel: CustomReflectable {
         asked += 1
         id = nil
         conversation = nil
-        name = nil
+        handles = [:]
+        lookedUp = []
         messages = []
         older = nil
         loadingOlder = false
@@ -379,14 +384,19 @@ final class ChatModel: CustomReflectable {
         let aboutOneMessage = ["CHAT_RATE_LIMITED", "CHAT_DUPLICATE_UNAVAILABLE", "CHAT_MESSAGE_NOT_FOUND",
                                "CHAT_MESSAGE_NOT_REDACTABLE", "CHAT_MESSAGE_NOT_REPORTABLE"]
         return [401, 403].contains(failure.status)
-            || [404, 409].contains(failure.status) && failure.code.hasPrefix("CHAT_")
+            || [404, 409].contains(failure.status) && aboutTheConversation(failure.code)
                 && !aboutOneMessage.contains(failure.code)
     }
 
+    /// The server says `GROUP_NOT_FOUND` about the conversation on a request to join.
+    private static func aboutTheConversation(_ code: String) -> Bool {
+        code.hasPrefix("CHAT_") || code == "GROUP_NOT_FOUND"
+    }
+
     /// Why the conversation cannot be shown. Every refusal of the conversation reads the same, so none of them
-    /// says what the other person did.
+    /// says what someone else did, or that there is a conversation to be kept out of.
     static func failure(_ code: String) -> String {
-        code.hasPrefix("CHAT_") ? "chat.unavailable" : OffersModel.failure(code)
+        aboutTheConversation(code) ? "chat.unavailable" : OffersModel.failure(code)
     }
 
     /// Why the server said no. Nothing was changed.

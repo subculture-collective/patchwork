@@ -56,9 +56,10 @@ struct Inbox: Equatable {
             return .post(uri)
         case "/groups": return .groups
         case "/organizations": return .organizations
-        // Only a connection's conversation is in the app.
+        // A kind of conversation this version does not know is left to the website.
         case "/chat":
-            guard entry.metadata.kind == "direct", let id = entry.metadata.conversationId else { return .website }
+            guard ChatKind(rawValue: entry.metadata.kind ?? "") != nil,
+                  let id = entry.metadata.conversationId else { return .website }
             return .chat(id)
         case "/verification": return .website
         default: return nil

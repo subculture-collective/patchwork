@@ -3,6 +3,10 @@ import XCTest
 
 private let connectionId = "00000000-0000-4000-8000-000000000002"
 private let conversationId = "11111111-1111-4111-8111-111111111111"
+/// The fixtures' room, its conversation, and the conversation about a request to join.
+private let roomId = "55555555-5555-4555-8555-555555555555"
+private let roomConversationId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+private let applicationConversationId = "88888888-8888-4888-8888-888888888888"
 /// The fixture conversation's last message, from the other person.
 private let latest = "33333333-3333-4333-8333-333333333333"
 
@@ -37,20 +41,27 @@ final class ChatTests: XCTestCase {
             var listed = try fixture("chat-conversations")
             var conversations = try XCTUnwrap(listed["conversations"] as? [[String: Any]])
             conversations[0]["lastReadSequence"] = lastRead
-            // The other kinds come in the same list, and are not opened here.
             conversations += try XCTUnwrap(fixture("chat-group-conversations")["conversations"] as? [[String: Any]])
-            listed["conversations"] = conversations
+            // A kind a newer server might have.
+            var unknown = conversations[1]
+            unknown["id"] = "unknown-kind"
+            unknown["kind"] = "broadcast"
+            listed["conversations"] = conversations + [unknown]
             return try json(listed)
         case ("GET", "/chat/messages"):
             let older = stored.filter { number($0) < value("before") ?? .max }
             let page = Array(older.suffix(try XCTUnwrap(value("limit"))))
             let more: Any = older.count > page.count ? number(page[0]) : NSNull()
             return try json(["messages": page, "nextCursor": more])
-        case ("GET", "/identity/handles"): return try json(["handles": ["did:plc:bob": "bob.example.test"]])
+        case ("GET", "/identity/handles"):
+            let asked = parts.queryItems?.first { $0.name == "dids" }?.value?.split(separator: ",").map(String.init)
+            let known = ["did:plc:bob": "bob.example.test", "did:plc:carol": "carol.example.test"]
+            return try json(["handles": known.filter { asked?.contains($0.key) == true }])
         case ("POST", "/chat/messages"):
             var sent = try fixture("chat-sent")
             var message = try XCTUnwrap(sent["message"] as? [String: Any])
             message["id"] = "sent"
+            message["conversationId"] = call.body["conversationId"]
             message["sequence"] = number(stored[stored.count - 1]) + 1
             message["body"] = call.body["body"]
             stored.append(message)
@@ -61,6 +72,7 @@ final class ChatTests: XCTestCase {
             let through = call.body["throughMessageId"] as? String
             lastRead = number(try XCTUnwrap(stored.first { $0["id"] as? String == through }))
             read["lastReadSequence"] = lastRead
+            read["conversationId"] = call.body["conversationId"]
             return try json(read)
         case ("POST", "/chat/messages/redactions"):
             let index = try XCTUnwrap(stored.firstIndex { $0["id"] as? String == call.body["messageId"] as? String })
@@ -135,7 +147,7 @@ final class ChatTests: XCTestCase {
         XCTAssertEqual(calls("/chat/conversations").first?.body as? [String: String],
                        ["kind": "direct", "connectionId": connectionId])
         XCTAssertEqual(model.conversation?.id, conversationId)
-        XCTAssertEqual(model.name, "@bob.example.test")
+        XCTAssertEqual(model.handle(of: "did:plc:bob"), "@bob.example.test")
         XCTAssertEqual(model.messages.map(\.text), ["I am home until five.", nil, "On my way."])
         XCTAssertEqual(model.messages.map { model.own($0) }, [true, false, false])
         XCTAssertNil(model.older)
@@ -153,11 +165,111 @@ final class ChatTests: XCTestCase {
         await entry.watch()
         XCTAssertEqual(entry.messages.count, 3)
         XCTAssertEqual(calls("/chat/conversations").count, 0)
-        // A room is not opened here.
-        let room = make(.conversation("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"))
-        await room.watch()
-        XCTAssertNil(room.conversation)
-        XCTAssertEqual(room.loadFailure, "chat.unavailable")
+        // A kind this version does not know is not opened.
+        let unknown = make(.conversation("unknown-kind"))
+        await unknown.watch()
+        XCTAssertNil(unknown.conversation)
+        XCTAssertEqual(unknown.loadFailure, "chat.unavailable")
+    }
+
+    /// The server holds the fixtures' messages of several people, in this conversation.
+    private func storeMessagesOfSeveral(in conversation: String) throws {
+        let messages = try XCTUnwrap(fixture("chat-room-messages")["messages"] as? [[String: Any]])
+        stored = messages.map { $0.merging(["conversationId": conversation]) { $1 } }
+    }
+
+    private var lookups: Int { StubServer.calls.filter { $0.path.hasPrefix("/api/identity/handles") }.count }
+
+    func testOpensARoomAndSaysWhoWroteEachMessage() async throws {
+        try storeMessagesOfSeveral(in: roomConversationId)
+        instead["POST /chat/conversations"] = (201, try StubServer.fixture("chat-room-opened"))
+        let model = make(.room(roomId))
+        await model.watch()
+        XCTAssertEqual(calls("/chat/conversations").first?.body as? [String: String],
+                       ["kind": "group", "roomId": roomId])
+        XCTAssertEqual(model.kind, .room)
+        XCTAssertEqual(model.conversation?.title, "Fictional pantry crew — General")
+        XCTAssertEqual(model.messages.map { message in message.authorDid.flatMap { model.handle(of: $0) } },
+                       [nil, "@carol.example.test", nil, "@bob.example.test"])
+        XCTAssertEqual(model.messages.map { model.own($0) }, [false, false, true, false])
+        XCTAssertEqual(model.firstUnread, "message-4")
+        XCTAssertEqual(lookups, 1)
+        // Someone without a handle is asked about once, and someone new is named when they write.
+        arrive(upTo: 5)
+        stored[4]["authorDid"] = "did:plc:fictionalstranger"
+        await model.watch()
+        await model.watch()
+        XCTAssertEqual(lookups, 2)
+        XCTAssertNil(model.handle(of: "did:plc:fictionalstranger"))
+        // Sending, reading and reporting work as between two people.
+        await model.saw(["message-4", "message-5"])
+        XCTAssertEqual(calls("/chat/read").last?.body["conversationId"] as? String, roomConversationId)
+        model.draft = "I will bring the list."
+        await model.send()
+        XCTAssertEqual(model.notice?.key, "chat.sent")
+        await model.report(model.messages[1])
+        XCTAssertEqual(model.notice?.key, "chat.reported")
+    }
+
+    func testNamesAreAskedForAgainAfterAFailure() async throws {
+        try storeMessagesOfSeveral(in: roomConversationId)
+        try refuse("GET /identity/handles", 503, "SERVICE_UNAVAILABLE")
+        let model = make(.conversation(roomConversationId))
+        await model.watch()
+        XCTAssertEqual(model.messages.count, 4)
+        XCTAssertEqual(model.handles, [:])
+        instead = [:]
+        await model.watch()
+        XCTAssertEqual(model.handle(of: "did:plc:carol"), "@carol.example.test")
+    }
+
+    func testARoomAndARequestThatClosedToThisPersonAreCleared() async throws {
+        let refusals = try fixture("chat-group-refusals")
+        for (scope, conversation) in [("room", roomConversationId), ("joinRequest", applicationConversationId)] {
+            let cases = try XCTUnwrap(refusals[scope] as? [String: [String: Any]])
+            for (name, refusal) in cases {
+                for method in ["GET", "POST"] {
+                    instead = [:]
+                    try storeMessagesOfSeveral(in: conversation)
+                    let model = make(.conversation(conversation))
+                    await model.watch()
+                    XCTAssertEqual(model.messages.count, stored.count, name)
+                    model.draft = "Unsent words"
+                    try refuse("\(method) /chat/messages", XCTUnwrap(refusal["status"] as? Int),
+                               XCTUnwrap(refusal["code"] as? String))
+                    if method == "POST" { await model.send() } else { await model.watch() }
+                    XCTAssertNil(model.conversation, name)
+                    XCTAssertEqual(model.messages, [], name)
+                    XCTAssertEqual(model.handles, [:], name)
+                    XCTAssertEqual(model.draft, "", name)
+                    XCTAssertEqual(model.loadFailure, "chat.unavailable", name)
+                }
+            }
+        }
+        // A room that cannot be opened reads nothing, and a conversation the server does not list reads the same.
+        instead = [:]
+        try refuse("POST /chat/conversations", 409, "CHAT_ROOM_CLOSED")
+        for target in [ChatTarget.room(roomId), .conversation("not-listed")] {
+            StubServer.calls = []
+            let model = make(target)
+            await model.watch()
+            XCTAssertEqual(model.loadFailure, "chat.unavailable")
+            XCTAssertFalse(StubServer.calls.contains { $0.path.hasPrefix("/api/chat/messages") })
+        }
+    }
+
+    func testTheConversationAboutARequestIsNamedByTheServer() async throws {
+        try storeMessagesOfSeveral(in: applicationConversationId)
+        let model = make(.conversation(applicationConversationId))
+        await model.watch()
+        XCTAssertEqual(model.kind, .application)
+        XCTAssertEqual(model.conversation?.title, "Fictional garden")
+        XCTAssertEqual(calls("/chat/conversations").count, 0)
+        // Its ID comes from the server's list of requests.
+        instead["GET /groups/join-requests"] = (200, try StubServer.fixture("group-join-requests"))
+        let api = MemberAPI(http: StubServer.http(), token: { "session" }, refused: {})
+        let requests = try await GroupsAPI(api: api, did: "did:plc:alice").applications()
+        XCTAssertEqual(requests.map(\.conversationId), [applicationConversationId])
     }
 
     func testReadsOlderMessagesAndLeavesNoGapAndNoRemovedText() async throws {
@@ -254,7 +366,7 @@ final class ChatTests: XCTestCase {
                 try refuse("\(method) /chat/messages", name)
                 if method == "POST" { await model.send() } else { await model.watch() }
                 XCTAssertNil(model.conversation, name)
-                XCTAssertNil(model.name, name)
+                XCTAssertEqual(model.handles, [:], name)
                 XCTAssertEqual(model.messages, [], name)
                 XCTAssertEqual(model.draft, "", name)
                 XCTAssertNil(model.notice, name)
