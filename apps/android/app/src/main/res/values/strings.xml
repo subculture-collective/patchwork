@@ -53,7 +53,7 @@
     <string name="discovery_sourced">Sourced public information</string>
     <string name="discovery_member">Added by a community member</string>
     <string name="discovery_origin_unknown">Origin unknown</string>
-    <string name="discovery_non_participation">Being listed does not mean this organization takes part in Patchwork or endorses it.</string>
+    <string name="discovery_non_participation">Being listed does not mean that this organization takes part in Patchwork, that Patchwork endorses it, or that help is available now.</string>
     <string name="discovery_type_unknown">Type unavailable</string>
     <string name="discovery_service_area">Service area: %1$s</string>
     <string name="discovery_hours">Hours: %1$s</string>
