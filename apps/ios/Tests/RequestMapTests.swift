@@ -277,7 +277,8 @@ final class RequestMapTests: XCTestCase {
         XCTAssertFalse(model.drawing?.counties.contains("06") ?? true)
 
         try model.open(XCTUnwrap(model.area(.counties, "17031")))
-        model.moved(MapCamera(latitude: 41.8, longitude: -87.7, zoom: 9.1), illinois)
+        model.moved(MapCamera(latitude: 41.8, longitude: -87.7, zoom: 9.1),
+                    MapBox(west: -88.2, south: 41.5, east: -87.3, north: 42.1))
         try model.arrived(XCTUnwrap(model.move))
         XCTAssertEqual(model.drawing?.zips, ["17"])
         XCTAssertEqual(Set(model.listed.map(\.id)), ["60608", "60622", "60647"])

@@ -1,7 +1,7 @@
 # Map files for the native apps
 
-The styles, fonts and licenses the Android map packages (#293). The iOS app can
-use the same files (#292). [ADR-0006](../../docs/architecture/adr/0006-native-map-rendering.md)
+The styles, fonts and licenses of the map in the Android app (#293) and the iOS
+app (#292). [ADR-0006](../../docs/architecture/adr/0006-native-map-rendering.md)
 has the reasons.
 
 | File in `assets/` | Content |

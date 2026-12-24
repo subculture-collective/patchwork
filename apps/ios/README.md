@@ -48,6 +48,28 @@ refusal without the system's dialog, start a Debug build with
 `-PatchworkLocationProblem denied` (or `restricted`, `off`, `unavailable`,
 `timedOut`).
 
+Requests and offers can also be shown on a map (#292), with the list's filters.
+The rules are the Android app's; see
+[the map](../../docs/operations/android-public-discovery.md#the-map). States open
+their counties, a county opens its ZIPs, and a ZIP filters the list. The buttons
+under the map do the same as a tap. What is different here:
+
+- MapLibre 7.1.0 draws the map, pinned to that exact version in the Xcode
+  project. [ADR-0006](../../docs/architecture/adr/0006-native-map-rendering.md) has
+  the reasons and the measurements. The styles, letters and licenses are
+  copied from `packages/mobile-map`.
+- The SDK's requests go through `MapRequests`, a `URLProtocol`. It allows only the
+  archive and the boundary files, sends `User-Agent: Patchwork` and no cookies,
+  follows no redirects, and stops an archive answer that is not a byte range.
+- The SDK keeps up to 50 MB of the map in Application Support, not backed up. The
+  app itself stores nothing about the map.
+- There are no saved searches in this app yet, so only a search by the phone's
+  position brings up the note that the map shows every area.
+- **About Patchwork** opens the licenses of the map software and data.
+
+The interface tests start a Debug build with `-PatchworkWebOrigin` and
+`-PatchworkAPIBaseURL`, both on their own loopback server.
+
 A public resource has a page of its own (#463), read from
 `/query/directory-resource` each time it opens and never saved, so an address
 is only what the server sends then. It has call, website and Apple Maps
