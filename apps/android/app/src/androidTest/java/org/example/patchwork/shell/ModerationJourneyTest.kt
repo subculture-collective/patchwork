@@ -99,7 +99,7 @@ class ModerationJourneyTest {
         click("moderation.action.DELIST")
         node("moderation.question.case").assertTextEquals("Fictional request: https://example.org/ride")
         node("moderation.question.action").assertTextEquals(text(R.string.moderation_delist))
-        node("moderation.question.effect").assertTextEquals(text(R.string.moderation_mark_effect))
+        node("moderation.question.effect").assertTextEquals(text(R.string.moderation_delist_effect))
         assertEquals(3, server.requestCount)
         answer(fixture("moderation-decided"))
         answer(fixture("moderation-decided")); answer(fixture("moderation-audit"))

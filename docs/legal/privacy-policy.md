@@ -121,7 +121,11 @@ their own independent use.
 
 Private attachments are sent to configured object-storage, malware-scanning,
 and supported file-transformation services. If you opt in, email and browser
-push providers receive the minimum delivery payload. External notification
+push providers receive the minimum delivery payload. For the Android app the
+provider is Google (Firebase Cloud Messaging), and for the iPhone app it is
+Apple (Apple Push Notification service). It receives your phone's push token, a
+notification ID, the kind of notification and a general text, and it can read
+them. External notification
 payloads exclude exact location, private evidence, private contact details,
 and attachment bodies.
 
@@ -161,13 +165,17 @@ this policy:
 | Verification evidence metadata | Through the decision/appeal period and bounded policy retention; file bodies follow attachment deletion |
 | Independently hosted AT records | Controlled by the user's PDS and AT repository, not Patchwork deactivation |
 | Moderation audit logs and resolved casework | 7 days from the policy decision |
+| Mark on content a moderator removed or hid | Until the mark is removed, the content is deleted or its owner's account is closed |
 | Server/technical logs | 30 days                                      |
 | Verification records  | Duration of verification tier validity        |
 
 The PostgreSQL moderation runtime assigns an explicit seven-day expiry to every
 policy audit and resolved case. A new report or appeal reopens the case and
 clears its case-expiry deadline. The worker enforces elapsed deadlines hourly;
-active queued casework is never removed by age alone. This retention period may
+active queued casework is never removed by age alone. When content is still
+removed from lists or hidden at that point, the worker deletes the reasons,
+reports and audit records and keeps only the content's address, type, origin,
+mark and date, so that the content stays hidden. This retention period may
 change only through a migration, runtime policy update, and documentation in
 this policy and the
 [policy changelog](./changelog.md).

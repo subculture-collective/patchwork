@@ -156,7 +156,7 @@ private fun CaseFacts(case: Case) {
     Fact(R.string.moderation_visibility, case.state.visibility.label)
     Fact(R.string.moderation_appeal, case.state.appeal.label)
     Fact(R.string.moderation_origin, case.origin.label)
-    Fact(R.string.moderation_reasons, case.reasons.joinToString())
+    if (case.reasons.isNotEmpty()) Fact(R.string.moderation_reasons, case.reasons.joinToString())
     Fact(R.string.moderation_subject, case.uri)
 }
 
@@ -485,7 +485,8 @@ private val CaseAction.label get() = when (this) {
 @get:StringRes
 private val CaseAction.effect get() = when (this) {
     CaseAction.REOPEN -> R.string.moderation_reopen_effect
-    CaseAction.SUSPEND, CaseAction.DELIST -> R.string.moderation_mark_effect
+    CaseAction.SUSPEND -> R.string.moderation_suspend_effect
+    CaseAction.DELIST -> R.string.moderation_delist_effect
     CaseAction.RESTORE -> R.string.moderation_restore_effect
     CaseAction.OPEN_APPEAL -> R.string.moderation_open_appeal_effect
     CaseAction.REVIEW_APPEAL -> R.string.moderation_review_appeal_effect

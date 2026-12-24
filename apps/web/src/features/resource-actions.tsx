@@ -4,6 +4,7 @@ import { SaveDiscoveryButton } from './saved-discovery';
 import { ShareListing } from './share-listing';
 import { PublicResourceClaim } from './public-resource-claims';
 import { ProviderLinks } from './provider-links';
+import { ModerationNotice } from '../components/ModerationNotice';
 import { useAuth } from '../auth/AuthProvider';
 import { useLocale } from '../i18n';
 import { addressLastChecked, currentExactPublicAddress, type ResourceDetail } from '../resource-directory-ux';
@@ -34,13 +35,16 @@ export function resourceContactLinks(resource: ResourceDetail) {
 /** Only current, explicitly approved public addresses can become directions. */
 export function ResourceActions({ resource }: { resource: ResourceDetail }) {
     const { t, fmt } = useLocale();
-    const role = useAuth().session?.role;
-    if (resource.recordOrigin === 'synthetic') return <p className='text-sm'>{t('handoff.demoResource')}</p>;
+    const { session } = useAuth();
+    const role = session?.role;
+    const notice = <ModerationNotice mark={resource.moderationVisibility} owner={Boolean(session) && resource.authorDid === session?.did} />;
+    if (resource.recordOrigin === 'synthetic') return <>{notice}<p className='text-sm'>{t('handoff.demoResource')}</p></>;
     const links = resourceContactLinks(resource);
     const address = currentExactPublicAddress(resource);
     const lastChecked = addressLastChecked(resource);
     const linkClass = 'mh-button inline-flex px-3 py-2 text-sm';
     return <div className='space-y-2'>
+        {notice}
         {address && <div><p className='font-bold'>{address.streetAddress}</p>
             {lastChecked && <p className='text-sm'>{t('handoff.addressLastChecked', { date: fmt.shortDate(lastChecked) })}</p>}</div>}
         {resource.operationalStatus === 'unknown' && <p className='text-sm'>{t('labels.unknown')}</p>}

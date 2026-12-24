@@ -200,6 +200,17 @@ class ModerationTest {
         assertNull(model.state.queue)
     }
 
+    @Test fun aKeptMarkWithoutItsCaseDetailsCanStillBeRemoved() {
+        val kept = JSONObject(queue.toString()).apply {
+            getJSONArray("results").getJSONObject(0).put("latestReason", "").put("reasonCodes", JSONArray()).put("needsTriage", false)
+                .put("reportCount", 0).put("queueStatus", "resolved").put("visibility", "suspended").put("appealState", "none")
+        }
+        server.answer(kept)
+        val case = ModerationApi(server.api).queue().first()
+        assertEquals(emptyList<String>(), case.reasons)
+        assertTrue(CaseAction.RESTORE in case.offered())
+    }
+
     @Test fun aDecisionSaysWhichVersionWasSeenAndNeedsAReason() {
         openPost()
         model.ask(CaseAction.DELIST)

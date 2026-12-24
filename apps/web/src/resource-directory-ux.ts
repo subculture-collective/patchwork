@@ -61,6 +61,7 @@ export interface ResourceDirectoryCard {
     };
     distanceMeters?: number;
     recordOrigin?: 'synthetic' | 'sourced-public' | 'visitor-created';
+    moderationVisibility?: import('@patchwork/shared/client').ModerationMark;
 }
 
 export type ResourceDetail = Omit<ResourceDirectoryCard, 'location'> & { location?: ResourceDirectoryCard['location'] };

@@ -108,10 +108,7 @@ final class ModerationTests: XCTestCase {
         XCTAssertFalse(table.cases.isEmpty)
         for row in table.cases {
             for (action, next) in zip(table.actions, row.next) {
-                var expected = try next.map(state)
-                // An appeal that finds the decision wrong takes its mark away.
-                if action == .rejectAppeal { expected?.mark = .visible }
-                XCTAssertEqual(try state(row.state).after(action, newEvidence: row.needsTriage), expected,
+                XCTAssertEqual(try state(row.state).after(action, newEvidence: row.needsTriage), try next.map(state),
                                "\(row.state) \(action)")
             }
         }

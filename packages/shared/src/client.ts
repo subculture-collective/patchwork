@@ -15,7 +15,7 @@ export {
     serviceScheduleStatus, eligibilityQuestionIds, type EligibilityAnswers,
     type ResourceProfile, type ResourceServiceProfile, type ResourceEvidence,
 } from './resource-profile.js';
-export type { DiscoveryMapAggregates } from './contracts.js';
+export type { DiscoveryMapAggregates, ModerationMark } from './contracts.js';
 export {
     CURRENT_POLICY_VERSION, accountPreferenceSchema, requiredPolicyDocuments,
     defaultAccountPreferences, type AccountPreferences,

@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { useLocale } from '../i18n';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
+import { ModerationNotice } from '../components/ModerationNotice';
 import { fetchAccountRequestsViaApi, type OwnedRequestReceipt } from './api-client';
 import { RequestLifecycleActions } from './request-actions';
 import { useVisiblePoll } from './use-visible-poll';
@@ -62,6 +63,7 @@ export function MyRequests() {
                     : item.publicationState === 'failed' ? 'myRequests.failed'
                     : item.publicationState === 'sync_pending' ? 'myRequests.syncPending'
                     : item.publication === 'pending' ? 'myRequests.pending' : 'myRequests.published')}</p>
+                <ModerationNotice mark={item.moderationVisibility} owner />
                 <div className='mt-3 flex flex-wrap gap-4'>
                     {item.publication === 'projected' && <a className='underline' href={`/requests/view?uri=${encodeURIComponent(item.uri)}`}>{t('myRequests.view')}</a>}
                     <a className='underline' href={`/inbox?uri=${encodeURIComponent(item.uri)}#request-offers`}>{t(item.postType === 'offer' ? 'offers.reviewAsks' : 'handoff.reviewOffers')}</a>

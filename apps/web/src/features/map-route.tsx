@@ -21,6 +21,7 @@ import { RequestLifecycleActions } from './request-actions';
 import { ResourceActions } from './resource-actions';
 import { usePaginationFocus } from './use-pagination-focus';
 import { Surface } from '../components/Surface';
+import { ModerationNotice } from '../components/ModerationNotice';
 
 const toSeverityTone = (
     status: AidStatus,
@@ -732,6 +733,7 @@ export const MapRoute = ({
                                 <Badge tone='info'>{t('feed.synthetic')}</Badge>
                             )}
                         </div>
+                        <ModerationNotice mark={selectedRecord.moderationVisibility} />
                         <a
                             className='mh-button inline-flex px-3 py-2'
                             href={`/requests/view?uri=${encodeURIComponent(selectedRecord.aidPostUri)}`}

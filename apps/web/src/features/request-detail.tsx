@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { useLocale } from '../i18n';
 import { Badge } from '../components/Badge';
 import { Button } from '../components/Button';
+import { ModerationNotice } from '../components/ModerationNotice';
 import {
     fetchAidPostViaApi,
     createCoordinationOfferViaApi,
@@ -174,6 +175,7 @@ export function RequestDetail() {
                             )}
                         </div>
                         <h1 className='mh-route-title'>{record.card.title}</h1>
+                        <ModerationNotice mark={record.moderationVisibility} owner={owner} />
                     </header>
                     <div className='grid items-start gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(260px,1fr)]'>
                         <div className='space-y-5'>
@@ -292,7 +294,7 @@ export function RequestDetail() {
                                         {t('handoff.viewActivity')}
                                     </a>
                                 </div>
-                            ) : record.card.status !== 'open' ? (
+                            ) : record.card.status !== 'open' || record.moderationVisibility ? (
                                 <p>{t(k('handoff.notAcceptingOffers', 'offers.notAccepting'))}</p>
                             ) : (
                                 <form

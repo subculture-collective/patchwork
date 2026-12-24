@@ -57,7 +57,8 @@ At minimum, verification SQL must check:
 
 - `indexer_aid_post_projections` and projection state are present;
 - `request_workflows`, blocks, reports, and audit state have expected counts;
-- `moderation_queue_items` and audit records have expected counts;
+- `moderation_queue_items` and audit records have expected counts. Without the
+  rows of delisted and suspended content, that content is public again;
 - the three session tables are empty after invalidation.
 
 Start the indexer first, then moderation, API, and web. Require deep readiness,

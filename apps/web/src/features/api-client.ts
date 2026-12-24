@@ -2,7 +2,7 @@ import { directoryAssertionReviewSchema, directoryAssertionSchema, type Director
 import { z } from 'zod';
 import { resourceMapResponseSchema, type ResourceMapViewport } from '@patchwork/shared/client';
 import { resourceProfileSchema } from '@patchwork/shared/client';
-import type { DiscoveryMapAggregates } from '@patchwork/shared/client';
+import type { DiscoveryMapAggregates, ModerationMark } from '@patchwork/shared/client';
 import {
     aidCategories,
     aidStatuses,
@@ -1047,6 +1047,8 @@ export interface VolunteerDiscoveryProfile {
     } | null;
     updatedAt: string;
     recordOrigin?: 'synthetic' | 'sourced-public' | 'visitor-created';
+    /** Only on the member's own profile; nobody else receives a marked one. */
+    moderationVisibility?: ModerationMark;
 }
 
 export const fetchVolunteerProfilePageViaApi = async (
@@ -2217,6 +2219,12 @@ const parseDirectoryOperationalStatus = (
         : undefined;
 };
 
+/** Unknown words from a newer API count as no mark: the item was sent, so it may be shown. */
+const readModerationMark = (row: Record<string, unknown>): { moderationVisibility?: ModerationMark } => {
+    const mark = row['moderationVisibility'];
+    return mark === 'delisted' || mark === 'suspended' ? { moderationVisibility: mark } : {};
+};
+
 const mapAidPayloadToRecords = (
     payload: unknown,
 ): FeedRecordEnvelope[] | undefined => {
@@ -2289,6 +2297,7 @@ const mapAidPayloadToRecords = (
                 recordOrigin === 'visitor-created' ?
                     { recordOrigin }
                 :   {}),
+                ...readModerationMark(row),
                 card: createFeedCard({
                     id: parseRecordIdFromUri(uri, `remote-${index}`),
                     postType,
@@ -2426,6 +2435,7 @@ const mapDirectoryPayloadToDetails = (
                         | 'sourced-public'
                         | 'visitor-created')
                 :   undefined,
+            ...readModerationMark(row),
             ...((exactLatitude ?? lat) !== undefined && (exactLongitude ?? lng) !== undefined ? { location: {
                 lat: (exactLatitude ?? lat)!,
                 lng: (exactLongitude ?? lng)!,
@@ -4045,6 +4055,7 @@ export interface OwnedRequestReceipt {
     sourceWrittenAt: string;
     publication: 'pending' | 'projected';
     publicationState?: 'indexing' | 'sync_pending' | 'failed' | 'conflict' | 'projected';
+    moderationVisibility?: ModerationMark;
 }
 export async function fetchAccountRequestsViaApi(page = 1, signal?: AbortSignal): Promise<ApiClientResult<PagedResult<OwnedRequestReceipt>>> {
     const result = await requestJson('/account/requests', new URLSearchParams({ page: String(page) }), signal);

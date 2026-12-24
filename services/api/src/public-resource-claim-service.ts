@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
 import { PublicHttpError } from './http/error-response.js';
+import { notSuspended } from './moderation-marks.js';
 import { editedListingSearchText } from './listing-details.js';
 
 const claimSchema = z.object({ resourceUri: z.string().max(500), organizationId: z.string().uuid(), evidence: z.string().trim().min(20).max(2000) }).strict();
@@ -38,7 +39,7 @@ export class PublicResourceClaimService {
         const parsed = claimSchema.parse(input);
         return this.transaction(executorClient, async client => {
             await this.requireManager(client,parsed.organizationId,actorDid);
-            const listing = await client.query('SELECT * FROM public_resource_listings WHERE resource_uri=$1 FOR UPDATE',[parsed.resourceUri]);
+            const listing = await client.query(`SELECT * FROM public_resource_listings WHERE resource_uri=$1 AND ${notSuspended('resource_uri')} FOR UPDATE`,[parsed.resourceUri]);
             if (!listing.rowCount) fail(404,'PUBLIC_LISTING_NOT_FOUND','This resource is not an imported public listing.');
             if (listing.rows[0].claimed_by_organization_id) fail(409,'RESOURCE_ALREADY_CLAIMED','This listing is already claimed. Contact a reviewer to dispute ownership.');
             const existing = await client.query("SELECT claim_id FROM public_resource_claims WHERE resource_uri=$1 AND organization_id=$2 AND status='pending'",[parsed.resourceUri,parsed.organizationId]);
