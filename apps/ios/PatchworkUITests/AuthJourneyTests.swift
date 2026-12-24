@@ -27,7 +27,7 @@ final class AuthJourneyTests: XCTestCase {
         XCTAssertFalse(app.reach("auth.accept").isEnabled, "Accept is enabled without the age confirmation")
         app.swipeDown(velocity: .fast)
         turnOn("consent.adult", in: app)
-        app.reach("auth.accept").tap()
+        app.tap("auth.accept", toSee: "auth.ready")
         assertSignedIn(app)
 
         // The session comes back from the Keychain.
@@ -44,10 +44,10 @@ final class AuthJourneyTests: XCTestCase {
         assertAppears("auth.unavailable", in: app)
         XCTAssertFalse(element("auth.ready", in: app).exists)
         try server.start()
-        app.reach("auth.refresh").tap()
+        app.tap("auth.refresh", toSee: "auth.ready")
         assertSignedIn(app)
 
-        app.reach("auth.logout").tap()
+        app.tap("auth.logout", toSee: "auth.start")
         assertAppears("auth.start", in: app)
         XCTAssertFalse(element("auth.message", in: app).exists)
         XCTAssertFalse(server.hasSession)
@@ -60,7 +60,7 @@ final class AuthJourneyTests: XCTestCase {
         signIn(app)
         assertSignedIn(app)
         server.revoke()
-        app.reach("auth.refresh").tap()
+        app.tap("auth.refresh", toSee: "auth.message")
         assertAppears("auth.message", label: "Your session has ended. Sign in again.", in: app)
         XCTAssertFalse(element("auth.ready", in: app).exists)
         XCTAssertEqual(server.violations, [])
@@ -96,7 +96,7 @@ final class AuthJourneyTests: XCTestCase {
     private func signedOutApp() -> XCUIApplication {
         let app = XCUIApplication.launched(options: ["-appLanguage", "system"])
         openAccount(app)
-        if !element("auth.start", in: app).waitForExistence(timeout: 10) { app.reach("auth.logout").tap() }
+        if !element("auth.start", in: app).waitForExistence(timeout: 10) { app.tap("auth.logout", toSee: "auth.start") }
         assertAppears("auth.start", in: app)
         return app
     }
