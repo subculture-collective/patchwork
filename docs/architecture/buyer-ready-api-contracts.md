@@ -77,7 +77,7 @@ exact-address approval are never accepted from these records.
 | Groups | `/groups`, invitation/response/revocation, member/role/departure/ownership/closure, room/room-closure routes |
 | Bounded chat | `/chat/conversations`, `/chat/messages`, `/chat/read`, `/chat/messages/redactions`, `/chat/reports` |
 | Activity/outcomes | `/inbox`, `/inbox/read`, `/outcomes`, `/outcomes/mine` |
-| Notifications | `/notifications`, read/read-all/archive, email confirmation, push subscription/revocation |
+| Notifications | `/notifications`, read/read-all/archive, email confirmation, push subscription/revocation, `/notifications/installations` for phones |
 | Exact exchange | `/location/session`, `/location/consent`, `/location/signal`, `/location/revoke` |
 
 Schedule proposals and decisions commit the window, participant history,
