@@ -3,7 +3,9 @@ package org.example.patchwork.shell.groups
 import android.content.ClipboardManager
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -107,11 +109,11 @@ internal fun GroupAdmin(group: Group, did: String, state: GroupsState, actions: 
 }
 
 @Composable
-private fun Confirmation(kind: String, title: String, @StringRes warning: Int, @StringRes confirm: Int, busy: Boolean,
+internal fun Confirmation(kind: String, title: String, @StringRes warning: Int, @StringRes confirm: Int, busy: Boolean,
     close: () -> Unit, apply: () -> Unit) {
     AlertDialog(onDismissRequest = close,
         title = { Text(title) },
-        text = { Text(stringResource(warning)) },
+        text = { Text(stringResource(warning), Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = {
             TextButton(onClick = { close(); apply() }, enabled = !busy,
                 modifier = Modifier.testTag("groups.$kind.confirm")) { Text(stringResource(confirm)) }

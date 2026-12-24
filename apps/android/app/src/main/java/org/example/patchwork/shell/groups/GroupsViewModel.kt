@@ -20,10 +20,12 @@ import org.example.patchwork.shell.member.MemberFailure
 import org.example.patchwork.shell.organizations.Account
 
 /** Where on the screen the outcome of a request belongs. */
-enum class GroupsArea { LOAD, GROUPS, INVITATION, APPLICATIONS, LINK, REQUESTS, MEMBERS, INVITE, OUTGOING }
+enum class GroupsArea { LOAD, GROUPS, INVITATION, APPLICATIONS, LINK, REQUESTS, MEMBERS, INVITE, OUTGOING,
+    NEW_GROUP, NEW_ROOM, ROOM_CLOSE, GROUP_CLOSE }
 
 /** Outcomes shown inside an open group. */
-val groupDetailAreas = listOf(GroupsArea.REQUESTS, GroupsArea.MEMBERS, GroupsArea.INVITE, GroupsArea.OUTGOING)
+val groupDetailAreas = listOf(GroupsArea.REQUESTS, GroupsArea.MEMBERS, GroupsArea.INVITE, GroupsArea.OUTGOING,
+    GroupsArea.NEW_ROOM, GroupsArea.ROOM_CLOSE, GroupsArea.GROUP_CLOSE)
 
 /** A null [code] means the change was made. */
 data class GroupsNotice(val area: GroupsArea, val code: String? = null)
@@ -47,7 +49,12 @@ data class GroupsState(
     val account: Account? = null,
     @StringRes val lookup: Int? = null,
     val inviteRole: String = "member",
-    val issued: IssuedInvitation? = null
+    val issued: IssuedInvitation? = null,
+    // Each form is here while it is open.
+    val newGroup: GroupForm? = null,
+    val newRoom: RoomForm? = null,
+    /** Null until the server has listed them. */
+    val linkable: List<LinkableRequest>? = null
 ) {
     // Tokens and introductions must not reach a log through this object.
     override fun toString() = "GroupsState(redacted)"
@@ -72,6 +79,14 @@ interface GroupsActions {
     fun changeRole(person: GroupPerson, role: String)
     fun remove(person: GroupPerson)
     fun transfer(person: GroupPerson)
+    /** Opens, changes or, with null, closes the form. */
+    fun editGroup(form: GroupForm?)
+    fun editRoom(form: RoomForm?)
+    fun loadLinkable()
+    fun createGroup()
+    fun createRoom()
+    fun closeRoom(room: GroupRoom)
+    fun closeGroup()
 }
 
 /** Holds private text, so it lives with the signed-in member and is never saved. */
@@ -203,6 +218,62 @@ class GroupsViewModel(
         change(GroupsArea.MEMBERS, "transfer:$id:${person.did}", { api.transfer(id, person.did, it) })
     }
 
+    // What the server's schema allows. A request is only ever one it listed, never an address.
+    override fun editGroup(form: GroupForm?) {
+        val opening = state.newGroup == null && form != null
+        state = state.copy(newGroup = form?.let {
+            it.copy(name = it.name.upTo(80), description = it.description.upTo(1000), purpose = it.purpose.upTo(300),
+                link = listed(it.link))
+        })
+        // What may be linked can have changed since the last form.
+        if (opening) loadLinkable()
+    }
+
+    override fun editRoom(form: RoomForm?) {
+        val opening = state.newRoom == null && form != null
+        state = state.copy(newRoom = form?.let { it.copy(name = it.name.upTo(80), link = listed(it.link)) })
+        if (opening) loadLinkable()
+    }
+
+    private fun String.upTo(length: Int) = take(length).dropLastWhile(Char::isHighSurrogate)
+    private fun listed(uri: String) = uri.takeIf { state.linkable.orEmpty().any { request -> request.uri == uri } }.orEmpty()
+
+    override fun loadLinkable() = work { readLinkable() }
+
+    private suspend fun readLinkable() {
+        // Without an answer the last list stays, so a chosen request is never sent without being shown.
+        val requests = try { withContext(io) { api.linkableRequests() } } catch (_: MemberFailure) { return }
+        state = state.copy(linkable = requests)
+        state = state.copy(newGroup = state.newGroup?.let { it.copy(link = listed(it.link)) },
+            newRoom = state.newRoom?.let { it.copy(link = listed(it.link)) })
+    }
+
+    override fun createGroup() {
+        val form = state.newGroup?.takeIf { it.complete } ?: return
+        val name = listOf(form.name, form.description, form.purpose, form.visibility, form.link)
+        change(GroupsArea.NEW_GROUP, "group:$name", { api.createGroup(form, it) }) { copy(newGroup = null) }
+    }
+
+    override fun createRoom() {
+        val group = openGroup?.takeIf { it.canModerate } ?: return
+        val form = state.newRoom?.takeIf { it.name.isNotBlank() } ?: return
+        change(GroupsArea.NEW_ROOM, "room:${group.id}:${listOf(form.name, form.link)}",
+            { api.createRoom(group.id, form, it) }) { copy(newRoom = null) }
+    }
+
+    override fun closeRoom(room: GroupRoom) {
+        val group = openGroup?.takeIf { it.canModerate } ?: return
+        change(GroupsArea.ROOM_CLOSE, "closeRoom:${group.id}:${room.id}", { api.closeRoom(group.id, room.id, it) })
+    }
+
+    // The closed group is not left open, and the token of a revoked invitation is not left on screen.
+    override fun closeGroup() {
+        val id = openGroup?.takeIf { it.canClose }?.id ?: return
+        change(GroupsArea.GROUP_CLOSE, "close:$id", { api.close(id, it) }) {
+            copy(openId = null, newRoom = null, issued = null, found = found?.takeIf { it.id != id })
+        }
+    }
+
     /** Leaving the screen forgets both invitation tokens, as leaving the web page does. */
     fun forgetTokens() {
         // The name of an unfinished response holds the token it was tried with.
@@ -213,7 +284,7 @@ class GroupsViewModel(
     /** What was typed or issued for one group does not follow to another. */
     private fun forgetInvitation() {
         lookup?.cancel()
-        state = state.copy(invitee = "", account = null, lookup = null, inviteRole = "member", issued = null)
+        state = state.copy(invitee = "", account = null, lookup = null, inviteRole = "member", issued = null, newRoom = null)
     }
 
     private fun <T : Any> change(area: GroupsArea, name: String, request: (String) -> T,
@@ -228,6 +299,9 @@ class GroupsViewModel(
             val code = state.notice?.code
             if (code == "OFFLINE") return@work
             if (area == GroupsArea.LINK && code == "GROUP_NOT_FOUND") state = state.copy(found = null)
+            // A refused link can mean the list of requests is out of date.
+            if ((area == GroupsArea.NEW_GROUP || area == GroupsArea.NEW_ROOM) &&
+                (code == "REQUEST_NOT_VISIBLE" || code == "GROUP_PARTICIPANTS_BLOCKED")) readLinkable()
         }
         // Whatever the server answered, what this member may do can have changed.
         refresh()
@@ -255,7 +329,8 @@ class GroupsViewModel(
             // Separate steps, so signing out stops the second request.
             val (groups, invitations, outgoing) = withContext(io) { api.memberships() }
             val (applications, requests) = withContext(io) { api.joinRequests() }
-            val open = groups.find { it.id == state.openId }
+            // A group that is no longer active does not stay open.
+            val open = groups.find { it.id == state.openId && it.status == "active" }
             if (state.openId != null && open == null) close()
             state = state.copy(data = MyGroups(groups, invitations, applications, outgoing, requests))
             val people = invitations.map { it.invitedBy } + open?.members.orEmpty().map { it.did } +
