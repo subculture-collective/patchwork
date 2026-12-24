@@ -294,9 +294,10 @@ requests are not here yet.
 
 The server can read messages; they are not end-to-end encrypted, and the screen says
 so. The app holds the messages and the unsent text in memory only. Nothing is queued
-or written to disk. Leaving the screen, switching tabs, signing out or switching
-accounts forgets them. So does a read or a change that the server refuses: a block, a
-closed or ended connection, a deactivated account. The screen is covered in the app
+or written to disk. Another tab or app keeps them, and the screen reads again when it
+comes back. Closing the screen, signing out or switching accounts forgets them. So
+does a read or a change that the server refuses: a block, a closed or ended
+connection, a deactivated account. The screen is covered in the app
 switcher, and these values print nothing in a log or a dump. When the server cannot
 be reached, the messages stay and the screen says they may be out of date.
 
@@ -310,7 +311,7 @@ past an unread message that was not on screen.
 
 A send that gets no answer is retried with the same key, so it is stored once. If the
 text was changed in the meantime and the first try had arrived, the screen says the
-new text was not sent. Leaving the screen forgets the key with the text.
+new text was not sent. Closing the screen forgets the key with the text.
 
 People remove their own messages, for 24 hours after sending, and report the other
 person's. A report names the message and does not carry its text.

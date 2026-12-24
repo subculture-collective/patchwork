@@ -8,8 +8,9 @@ struct ChatNotice: Equatable {
     var message: String?
 }
 
-/// One open conversation. Its messages and the unsent text are held here only, and go away when the screen
-/// closes, the session ends or the server no longer shows the conversation to this person.
+/// One open conversation. Its messages and the unsent text are held here only. They go when the screen is
+/// popped, which releases this object, when the session ends, or when the server no longer shows the
+/// conversation to this person. Another tab or app in front keeps them.
 @MainActor @Observable
 final class ChatModel: CustomReflectable {
     /// How long the open screen reads again by itself, before it waits for the member.
@@ -112,14 +113,6 @@ final class ChatModel: CustomReflectable {
         loadFailure = nil
         notice = nil
         restarts += 1
-    }
-
-    /// The screen closed. Nothing of the conversation stays, the unsent text included.
-    func close() {
-        forget()
-        lost = false
-        loadFailure = nil
-        paused = false
     }
 
     func loadOlder() async {
@@ -285,7 +278,7 @@ final class ChatModel: CustomReflectable {
             loadFailure = nil
             stale = false
         } catch is CancellationError {
-            // The screen closed, or the app left the foreground.
+            // The screen went out of sight, or the app left the foreground.
         } catch {
             guard ticket == asked else { return }
             let failure = Self.failed(error)

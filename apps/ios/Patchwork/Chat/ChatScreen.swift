@@ -47,7 +47,10 @@ struct ChatScreen: View {
             .coordinateSpace(.named("chat"))
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: model.conversation == nil) { _, none in
-                guard !none else { return }
+                guard !none else {
+                    onScreen = []
+                    return
+                }
                 if let unread = model.firstUnread {
                     scroll.scrollTo(unread, anchor: .top)
                 } else {
@@ -60,12 +63,12 @@ struct ChatScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .coveredInAppSwitcher()
         .onAppear { visible = true }
+        // Another tab keeps what was read and typed. A screen that is popped takes its model with it.
         .onDisappear {
             visible = false
             question = nil
-            model.close()
         }
-        // Reading stops with the task: when this screen is left, or the app is no longer in front.
+        // Reading stops with the task: when this screen is out of sight, or the app is no longer in front.
         .task(id: reading) {
             if reading != nil { await model.watch() }
         }
@@ -194,7 +197,6 @@ struct ChatScreen: View {
         } action: { shown in
             if shown { onScreen.insert(message.id) } else { onScreen.remove(message.id) }
         }
-        .onDisappear { onScreen.remove(message.id) }
         .id(message.id)
     }
 

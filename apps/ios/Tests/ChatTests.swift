@@ -299,24 +299,60 @@ final class ChatTests: XCTestCase {
         XCTAssertEqual(model.loadFailure, "member.failed")
     }
 
-    func testClosingTheScreenForgetsEverythingAndDropsALateAnswer() async throws {
-        let model = await opened()
-        model.draft = "Unsent words"
+    /// Answers nothing until the first request is let go, so a test can act while it is on its way.
+    private func holdTheNextRequest() -> (arrived: XCTestExpectation, release: () -> Void) {
         var held: CheckedContinuation<Void, Never>?
-        let waiting = expectation(description: "the message is on its way")
+        var holding = true
+        let arrived = expectation(description: "a request is on its way")
         StubServer.answer = { call in
-            if held == nil {
-                await withCheckedContinuation { held = $0; waiting.fulfill() }
+            if holding {
+                holding = false
+                await withCheckedContinuation { held = $0; arrived.fulfill() }
             }
             return try await self.answer(call)
         }
+        return (arrived, { held?.resume() })
+    }
+
+    func testLeavingForAWhileKeepsTheMessagesTheWordsAndTheKey() async throws {
+        let model = await opened()
+        model.draft = "See you at five."
+        instead["POST /chat/messages"] = .some(nil)
+        await model.send()
+        instead = [:]
+        // Out of sight, the screen cancels the reading, in the middle of a request or not.
+        let request = holdTheNextRequest()
+        let reading = Task { await model.watch() }
+        await fulfillment(of: [request.arrived], timeout: 5)
+        reading.cancel()
+        await reading.value
+        request.release()
+        XCTAssertEqual(model.messages.count, 3)
+        XCTAssertEqual(model.draft, "See you at five.")
+        XCTAssertTrue(model.unconfirmed)
+        XCTAssertFalse(model.stale)
+        XCTAssertNil(model.loadFailure)
+        // Back in sight, it reads again, and the retry is the same message.
+        arrive(upTo: 4)
+        await model.watch()
+        XCTAssertEqual(model.messages.count, 4)
+        await model.send()
+        XCTAssertEqual(Set(keys("/chat/messages")).count, 1)
+        XCTAssertEqual(model.draft, "")
+    }
+
+    func testAnAnswerThatArrivesAfterAccessEndedIsDropped() async throws {
+        let model = await opened()
+        model.draft = "Unsent words"
+        try refuse("POST /chat/read", "blocked")
+        let request = holdTheNextRequest()
         let sending = Task { await model.send() }
-        await fulfillment(of: [waiting], timeout: 5)
-        model.close()
+        await fulfillment(of: [request.arrived], timeout: 5)
+        await model.saw(["message-2", latest])
         XCTAssertNil(model.conversation)
         XCTAssertEqual(model.messages, [])
         XCTAssertEqual(model.draft, "")
-        held?.resume()
+        request.release()
         await sending.value
         XCTAssertEqual(model.messages, [])
         XCTAssertNil(model.notice)

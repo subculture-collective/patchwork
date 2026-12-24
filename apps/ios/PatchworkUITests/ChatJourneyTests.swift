@@ -35,12 +35,22 @@ final class ChatJourneyTests: XCTestCase {
         app.reach("chat.send").tap()
         XCTAssertTrue(app.reach("chat.notice").label.hasPrefix("Patchwork did not confirm"))
         XCTAssertEqual(app.reach("chat.send").label, "Retry message")
+        // Another tab keeps what was typed, and that it was not confirmed.
+        app.tabBars.buttons["Browse"].tap()
+        app.openAccount()
+        XCTAssertEqual(app.reach("chat.message").value as? String, "See you soon.")
+        XCTAssertEqual(app.reach("chat.send").label, "Retry message")
         app.reach("chat.send").tap()
         let done = app.element("chat.notice")
         let confirmed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", "Message sent."),
                                                   object: done)
         XCTAssertEqual(XCTWaiter().wait(for: [confirmed], timeout: 10), .completed)
         XCTAssertEqual(tries, 2)
+        // A screen that was closed starts empty.
+        app.type("Not sent.", into: "chat.message")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.tap("chat.open", toSee: "chat.title")
+        XCTAssertNotEqual(app.reach("chat.message").value as? String, "Not sent.")
         XCTAssertEqual(server.violations, [])
     }
 
