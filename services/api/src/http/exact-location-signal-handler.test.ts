@@ -82,6 +82,11 @@ describe('exact-location signal HTTP identity boundary', () => {
             body: JSON.stringify(body),
         });
         expect(response.status).toBe(200);
-        expect(consent).toHaveBeenCalledWith(actorDid, body);
+        expect(consent).toHaveBeenCalledWith(
+            actorDid,
+            body,
+            expect.any(Date),
+            false,
+        );
     });
 });

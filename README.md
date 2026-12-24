@@ -96,6 +96,8 @@ Copy `.env.example` to `.env`. The main groups of settings are:
   `ATTACHMENT_CLAMD_PORT`).
 - **Notifications:** email provider (`NOTIFICATION_EMAIL_*`) and web push keys
   (`NOTIFICATION_VAPID_*`).
+- **Exact-location relay:** `LOCATION_RELAY_URLS` and `LOCATION_RELAY_SECRET`;
+  see [the operator page](docs/operations/location-relay.md).
 - **Payments:** `PATCHWORK_PAYMENTS_MODE` (default `off`), `STRIPE_*` and
   `PATCHWORK_GENERAL_FUND_*`.
 - **Web app:** `VITE_API_BASE_URL`, `VITE_MAP_TILE_URL`.
