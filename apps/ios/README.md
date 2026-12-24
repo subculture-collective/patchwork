@@ -118,9 +118,11 @@ tests on a Mac, see
 `NativeAuth` in `Patchwork/Core/Auth/` holds the session. Views read it with
 `@Environment(NativeAuth.self) private var auth`.
 
-- Open a member screen only while `auth.state.phase == .ready`, and give it
-  `auth.member` and `.id(ObjectIdentifier(member))`. Someone else who signs in is
-  a new `Member`, so nothing the last person loaded or typed can stay on screen.
+- Link a member screen from `Shell/AccountView.swift` and give it that view's
+  `member`. When the session ends, cannot be checked or becomes another person's,
+  that view closes every member screen, so nothing the last person loaded or typed
+  can stay on screen. A sheet opened elsewhere needs `.id(ObjectIdentifier(member))`
+  itself, as in `Posting/AskNeighbors.swift`.
 - Make requests with `member.api`: `get(_:query:)`, and `send(_:_:body:idempotencyKey:)`
   for changes. Keep the key while a person retries the same change, and use a new
   one for a new change.
@@ -132,8 +134,6 @@ tests on a Mac, see
 - Anything a feature stores for one account must be deleted on sign-out and when
   another account signs in. `NativeAuth` tells its `AccountData` when. Today that is
   the draft below, in a `ProtectedFile`.
-- Add the screen to `MemberPage` in `Shell/AccountView.swift`. It closes when the
-  session ends or cannot be checked.
 
 ## Requests and offers
 
