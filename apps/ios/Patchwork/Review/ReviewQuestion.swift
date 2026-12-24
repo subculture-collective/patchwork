@@ -35,6 +35,46 @@ struct ReviewQuestion<Content: View>: View {
     }
 }
 
+/// What became of a decision, before anything else on the screen. `refusal` and `waiting` are catalog keys.
+struct ReviewOutcome<Other: View>: View {
+    let reading, sending: Bool
+    let notice: DecisionNotice?
+    let refusal, waiting: String?
+    /// Why nothing new could be read.
+    let failure: RequestFailure?
+    /// Nil when sending an unanswered decision again cannot help.
+    let sendAgain: (() -> Void)?
+    let canSendAgain: Bool
+    /// What someone else decided.
+    @ViewBuilder let other: Other
+
+    var body: some View {
+        if reading || sending || notice != nil || waiting != nil || failure != nil {
+            Section {
+                if reading { ProgressView { Text("moderation.loading") } }
+                if sending { ProgressView { Text("moderation.sending") } }
+                if let notice {
+                    Text(LocalizedStringKey(notice.words)).bold().accessibilityIdentifier("moderation.notice")
+                }
+                other
+                if let refusal { Text(LocalizedStringKey(refusal)).accessibilityIdentifier("review.refusal") }
+                if let waiting {
+                    Text(LocalizedStringKey(waiting)).bold().accessibilityIdentifier("moderation.unanswered")
+                    if let sendAgain {
+                        Button("moderation.sendAgain", action: sendAgain)
+                            .disabled(!canSendAgain)
+                            .accessibilityIdentifier("moderation.sendAgain")
+                    }
+                }
+                if let failure {
+                    Text(LocalizedStringKey(failure.reviewWords)).accessibilityIdentifier("moderation.failure")
+                    Text("moderation.caseOld")
+                }
+            }
+        }
+    }
+}
+
 /// A name and its value, read out together.
 struct Fact: View {
     let name: LocalizedStringKey

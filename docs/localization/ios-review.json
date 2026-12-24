@@ -1,5 +1,5 @@
 {
-  "provenance": "shell.* from #249; discovery.resultCount from the #254 web seed; the other discovery.*, category.* and status.* copy for #260, following the Android app; settings.*, account.title, auth.*, consent.* and member.* match the Android app, except auth.waiting and auth.deactivated, which are iOS copy for #257. posting.* and posts.* for #262 and #265 match the Android app, except posting.requestAbout, offerAbout, nothingMissing, kept, unreadable, retry and deleteFailed, which are iOS copy. listing.* is for #463, filters.* for #475, places.* and home.map for #305, groups.* for #269, and profile.* and preferences.* for #264. outcomes.* for #297 matches the Android app, except outcomes.yourComment. privacy.* for #302 matches it too, except for the messages about sharing the export and privacy.keptReceipt. chat.* is for #276 and #281. listingEditor.* is for #477. attachments.* is for #280. safety.* for #284, following the Android app where the behavior is the same. serviceEditor.* for #489, following the Android and web editors. verification.* and the camera texts for #479, following the Android app. moderation.* for #473 follows the Android app too, except the texts about what a decision does (written for #613), the passcode, a phone that was not unlocked, an empty audit trail, a case that could not be read again, and the labels moderation.case and moderation.decidedAt. location.* is for #285 and follows the Android app where the behavior is the same. evidence.* is for #491 and follows the Android app (#639) where the behavior is the same. The implementing agent reviewed the Spanish; an independent linguistic review is part of #308.",
+  "provenance": "shell.* from #249; discovery.resultCount from the #254 web seed; the other discovery.*, category.* and status.* copy for #260, following the Android app; settings.*, account.title, auth.*, consent.* and member.* match the Android app, except auth.waiting and auth.deactivated, which are iOS copy for #257. posting.* and posts.* for #262 and #265 match the Android app, except posting.requestAbout, offerAbout, nothingMissing, kept, unreadable, retry and deleteFailed, which are iOS copy. listing.* is for #463, filters.* for #475, places.* and home.map for #305, groups.* for #269, and profile.* and preferences.* for #264. outcomes.* for #297 matches the Android app, except outcomes.yourComment. privacy.* for #302 matches it too, except for the messages about sharing the export and privacy.keptReceipt. chat.* is for #276 and #281. listingEditor.* is for #477. attachments.* is for #280. safety.* for #284, following the Android app where the behavior is the same. serviceEditor.* for #489, following the Android and web editors. verification.* and the camera texts for #479, following the Android app. moderation.* for #473 follows the Android app too, except the texts about what a decision does (written for #613), the passcode, a phone that was not unlocked, an empty audit trail, a case that could not be read again, and the labels moderation.case and moderation.decidedAt. location.* is for #285 and follows the Android app where the behavior is the same. evidence.* is for #491 and follows the Android app (#639) where the behavior is the same. listingReview.* for #483 follows the Android app, except the texts about what a decision does, which say what the server does, and the screen titles and labels that only the iOS app has; #483 also made the moderation.* texts about a lost, outdated or refused decision fit both reviews. The implementing agent reviewed the Spanish; an independent linguistic review is part of #308.",
   "resources": {
     "en": {
       "CFBundleDisplayName": {
@@ -6967,16 +6967,16 @@
         "translation": "c0a526f12982ab0cb85101a544c652e210811dba83225adfb34e87c59856bcf7"
       },
       "moderation.caseOld": {
-        "source": "34af984d0853b11a86eda85bf5ec01d466a7a901c251c8ddbc658377dd025e60",
-        "translation": "34af984d0853b11a86eda85bf5ec01d466a7a901c251c8ddbc658377dd025e60"
+        "source": "426f8e0be18124969b836edf735c455b95c63c0f6a38ddff8ed84008a206952f",
+        "translation": "426f8e0be18124969b836edf735c455b95c63c0f6a38ddff8ed84008a206952f"
       },
       "moderation.change %@ %@": {
         "source": "8ae63cc44bcd2f6eb1575df489888bed4085dea3bf452268d4badad8e67fd421",
         "translation": "8ae63cc44bcd2f6eb1575df489888bed4085dea3bf452268d4badad8e67fd421"
       },
       "moderation.changed": {
-        "source": "cd0730f520ffafcf849e36aad39b2f97d52eb2b66e8da21931c092c522128c54",
-        "translation": "cd0730f520ffafcf849e36aad39b2f97d52eb2b66e8da21931c092c522128c54"
+        "source": "5afe2aa1368f5f7c43dfa82b3bd8ad647c2fc3bf8a8c8a1fdb582fbff4712ac6",
+        "translation": "5afe2aa1368f5f7c43dfa82b3bd8ad647c2fc3bf8a8c8a1fdb582fbff4712ac6"
       },
       "moderation.count %lld": {
         "source": "b81efc5d27ac28499b251f59326356c8e8d8bba8729bd9ba9a69d56423d1b146",
@@ -7055,8 +7055,8 @@
         "translation": "1dc07e5112d5ecd0dab50756d4b016d1f1ab0023d7a084ed117646a5745a4464"
       },
       "moderation.noPasscode": {
-        "source": "81303ff9078d51cfcf9032e7d015617ebee5070f1699abe37d4592194fbb880d",
-        "translation": "81303ff9078d51cfcf9032e7d015617ebee5070f1699abe37d4592194fbb880d"
+        "source": "68922984719446b621e3a7965b51e30dfff6dac3061a9e7f7f8b6df5e3c260ab",
+        "translation": "68922984719446b621e3a7965b51e30dfff6dac3061a9e7f7f8b6df5e3c260ab"
       },
       "moderation.normal": {
         "source": "0a53223d6bd796a5df9ad67fe99d40e6b8fd00137c039c990ab80d88afbd0404",
@@ -7223,8 +7223,8 @@
         "translation": "5661877205b0e670f5eabda4a6163b46ef11c410c9df0114dd775fa07337cf73"
       },
       "moderation.queueOld": {
-        "source": "f4b28af541b0dc4b23d4a088ae6eb663d9593d4b7974e82781a2b8ee4588ce71",
-        "translation": "f4b28af541b0dc4b23d4a088ae6eb663d9593d4b7974e82781a2b8ee4588ce71"
+        "source": "4653fbcbb1bd9de9b87b58b17da0345b61848ac6784a514782ea15636f97aa53",
+        "translation": "4653fbcbb1bd9de9b87b58b17da0345b61848ac6784a514782ea15636f97aa53"
       },
       "moderation.queued": {
         "source": "3c30edd8d5449a04814664588ba7116cab05566f76f27cf1acd68f2ea17b660a",
@@ -7375,12 +7375,12 @@
         "translation": "78bd0d640611272b31382d86da43692ffd6530663171193910c5b066367bfd9f"
       },
       "moderation.unanswered": {
-        "source": "97ad08b67ec2ecb9765825f123f475324cfdc0e66706f664fbd2cc403b0da35e",
-        "translation": "97ad08b67ec2ecb9765825f123f475324cfdc0e66706f664fbd2cc403b0da35e"
+        "source": "15db3b78bf859c239bba8724bbfa847c088e7c24db2c854a68a9ea46efb7d1c9",
+        "translation": "15db3b78bf859c239bba8724bbfa847c088e7c24db2c854a68a9ea46efb7d1c9"
       },
       "moderation.unansweredLook": {
-        "source": "f5b6a8c8b8054bd45e3838cf5e9142e68bdfb077a7d849ca76a0a5886994cf08",
-        "translation": "f5b6a8c8b8054bd45e3838cf5e9142e68bdfb077a7d849ca76a0a5886994cf08"
+        "source": "36cd05ff3d79769414bfc0ac76e91ced96403c72b4508091a44b08e3e5ddf1a1",
+        "translation": "36cd05ff3d79769414bfc0ac76e91ced96403c72b4508091a44b08e3e5ddf1a1"
       },
       "moderation.unknown": {
         "source": "7269286453390aafdf98f148deb14a5c1c26ee282e6a17bbfeb7cd7fef767274",
@@ -7829,6 +7829,414 @@
       "evidence.upholdEffect": {
         "source": "64b0b1753f8dba227ea8a12cea73a1e500c16a7bcb46117db5102e754d5bc759",
         "translation": "64b0b1753f8dba227ea8a12cea73a1e500c16a7bcb46117db5102e754d5bc759"
+      },
+      "listingReview.accept": {
+        "source": "86a962ef60da9d4622ad002a17ed8747df3be8dd064c8f6a934cf0a9b4c58890",
+        "translation": "86a962ef60da9d4622ad002a17ed8747df3be8dd064c8f6a934cf0a9b4c58890"
+      },
+      "listingReview.acceptAfterConflict": {
+        "source": "c2360307e72856d0024ee81f58d5009476545057011be14bfd979339c4deb267",
+        "translation": "c2360307e72856d0024ee81f58d5009476545057011be14bfd979339c4deb267"
+      },
+      "listingReview.acceptBlocked": {
+        "source": "1f8bbd8278642f46308c2293143545415cb2de3e89eb6c7631f3b4aabd5655ec",
+        "translation": "1f8bbd8278642f46308c2293143545415cb2de3e89eb6c7631f3b4aabd5655ec"
+      },
+      "listingReview.acceptEffect": {
+        "source": "7d1d716db831aa6c7c6b017fd3438455c1689b63f5719388a4c8c32692bdb805",
+        "translation": "7d1d716db831aa6c7c6b017fd3438455c1689b63f5719388a4c8c32692bdb805"
+      },
+      "listingReview.acceptUnlistedEffect": {
+        "source": "442236d47f18ed940b08a1c4f662696e3a53216db9c97d2dbed984733f437055",
+        "translation": "442236d47f18ed940b08a1c4f662696e3a53216db9c97d2dbed984733f437055"
+      },
+      "listingReview.afterwards %@": {
+        "source": "b9d5ee618f59f648fdd241aaa3d9da441899e7fcba4ba9eee675eaf0bfbf2cfc",
+        "translation": "b9d5ee618f59f648fdd241aaa3d9da441899e7fcba4ba9eee675eaf0bfbf2cfc"
+      },
+      "listingReview.applicant": {
+        "source": "9d7e253da1dd22789d59bdb9918460e99a4a0b0082407b40e5c9b4762bab1c1b",
+        "translation": "9d7e253da1dd22789d59bdb9918460e99a4a0b0082407b40e5c9b4762bab1c1b"
+      },
+      "listingReview.application": {
+        "source": "c1dbbecb1ed8072ed4b0330892c8d4a9e1d83f95989c1f84bc09249c40861b05",
+        "translation": "c1dbbecb1ed8072ed4b0330892c8d4a9e1d83f95989c1f84bc09249c40861b05"
+      },
+      "listingReview.applyClosureEffect": {
+        "source": "4309f25e501364ad79aac8af5c2a6f4c9b545fca62cbe12e2a813a276a96067b",
+        "translation": "4309f25e501364ad79aac8af5c2a6f4c9b545fca62cbe12e2a813a276a96067b"
+      },
+      "listingReview.applyConfirmsEffect": {
+        "source": "3c91f66d937276893ae87dd2fc54d89f0967dc204b2af416afd775eec8f07565",
+        "translation": "3c91f66d937276893ae87dd2fc54d89f0967dc204b2af416afd775eec8f07565"
+      },
+      "listingReview.applyEffect": {
+        "source": "e58af30e6085431e1a20d7420db3b11bdd9c837acff5e6364d514dbf2f4cdb62",
+        "translation": "e58af30e6085431e1a20d7420db3b11bdd9c837acff5e6364d514dbf2f4cdb62"
+      },
+      "listingReview.applyHoursEffect": {
+        "source": "3f5ff0a2be4f9828ec2170ae4ba35f01cd5c54eff3bd7375188c5b28749b26be",
+        "translation": "3f5ff0a2be4f9828ec2170ae4ba35f01cd5c54eff3bd7375188c5b28749b26be"
+      },
+      "listingReview.applyRequirementsEffect": {
+        "source": "e3fce4de50d93fd8f6201140de5a5efcb3db3f90ae212ea7fffbb56a8e5415b7",
+        "translation": "e3fce4de50d93fd8f6201140de5a5efcb3db3f90ae212ea7fffbb56a8e5415b7"
+      },
+      "listingReview.approve": {
+        "source": "7120f1b4f0f94dea90968ea3dc2e0811d0a32590b70ce8ce644b9f022d041af1",
+        "translation": "7120f1b4f0f94dea90968ea3dc2e0811d0a32590b70ce8ce644b9f022d041af1"
+      },
+      "listingReview.approveEffect": {
+        "source": "61c13d0e65f970d9688fa066ad044495449c755cf0bf7a245eb51d410ba9c79d",
+        "translation": "61c13d0e65f970d9688fa066ad044495449c755cf0bf7a245eb51d410ba9c79d"
+      },
+      "listingReview.askEffect": {
+        "source": "77ef0cf0d84c7b140ae1b3e46bacc28c0212ca544b39c4f829d42d1517d5547f",
+        "translation": "77ef0cf0d84c7b140ae1b3e46bacc28c0212ca544b39c4f829d42d1517d5547f"
+      },
+      "listingReview.changeUnreadable": {
+        "source": "7b749860f255cb516f3113fcc9141c3e9ed53f70cdd9e00e7dbc55c54ce352e0",
+        "translation": "7b749860f255cb516f3113fcc9141c3e9ed53f70cdd9e00e7dbc55c54ce352e0"
+      },
+      "listingReview.choose": {
+        "source": "e8938ea65474bb7aaf2406a0776c39d0ba0e8fc7149d751d768157ec76cea816",
+        "translation": "e8938ea65474bb7aaf2406a0776c39d0ba0e8fc7149d751d768157ec76cea816"
+      },
+      "listingReview.claim": {
+        "source": "c9294e97101c8007563991e668ea9fd41140f6795480ea172c580fdd7cf262aa",
+        "translation": "c9294e97101c8007563991e668ea9fd41140f6795480ea172c580fdd7cf262aa"
+      },
+      "listingReview.claimClosed": {
+        "source": "42aeeaf4a968505a99e3276ce534276f2dd6418fd0cb3796fd1cfe224525a669",
+        "translation": "42aeeaf4a968505a99e3276ce534276f2dd6418fd0cb3796fd1cfe224525a669"
+      },
+      "listingReview.claimReason": {
+        "source": "8ec32a6e2e3cabb1224c9b64a91e5269dca1d84e8b31995561fcaba98e1615cb",
+        "translation": "8ec32a6e2e3cabb1224c9b64a91e5269dca1d84e8b31995561fcaba98e1615cb"
+      },
+      "listingReview.claims": {
+        "source": "b9a33b77ac4927d436db6d61d588c718dd4f18b05f4a3f5cd11d57cbe03d81de",
+        "translation": "b9a33b77ac4927d436db6d61d588c718dd4f18b05f4a3f5cd11d57cbe03d81de"
+      },
+      "listingReview.closeEffect": {
+        "source": "4cbe3976caed79e0ded00ca818e4e5b9902cdd021add4bff1c921d9c1aa196ee",
+        "translation": "4cbe3976caed79e0ded00ca818e4e5b9902cdd021add4bff1c921d9c1aa196ee"
+      },
+      "listingReview.confirmed": {
+        "source": "2ecb6b2e0c20a18521b70104d8b577f358005f2ff25d4abc75c9e2a00c6316e1",
+        "translation": "2ecb6b2e0c20a18521b70104d8b577f358005f2ff25d4abc75c9e2a00c6316e1"
+      },
+      "listingReview.conflict": {
+        "source": "fdde6274edc240ca84d193fdc2f558deda7252b1ab20804792f5060d9a60b026",
+        "translation": "fdde6274edc240ca84d193fdc2f558deda7252b1ab20804792f5060d9a60b026"
+      },
+      "listingReview.conflictNone": {
+        "source": "9f628465b5268105b10a37f5b9e38345b392e0207925091574c877f985cf28b2",
+        "translation": "9f628465b5268105b10a37f5b9e38345b392e0207925091574c877f985cf28b2"
+      },
+      "listingReview.conflictOpen": {
+        "source": "99f22e246c278921291ea2deadabf0567c6fc7515543565391922afc4f4830d5",
+        "translation": "99f22e246c278921291ea2deadabf0567c6fc7515543565391922afc4f4830d5"
+      },
+      "listingReview.conflictResolved": {
+        "source": "026a9814fe9bc2972a4bc59eb3fd2f3729916ee2052ae9552af734b0f0a126b5",
+        "translation": "026a9814fe9bc2972a4bc59eb3fd2f3729916ee2052ae9552af734b0f0a126b5"
+      },
+      "listingReview.contactPage": {
+        "source": "5f96dec5ee743de952eb68b5c22ea46450ead41b9fca1de57c06ba82af6e3380",
+        "translation": "5f96dec5ee743de952eb68b5c22ea46450ead41b9fca1de57c06ba82af6e3380"
+      },
+      "listingReview.correction": {
+        "source": "4386ef781630a7406915c1c123b3ef731f21c5b4615c7485494f46d0435f6896",
+        "translation": "4386ef781630a7406915c1c123b3ef731f21c5b4615c7485494f46d0435f6896"
+      },
+      "listingReview.corrections": {
+        "source": "90f8a32bf2d8e25561a6707d575176d8b8ee71af714d6ad75aa6427d378ac89d",
+        "translation": "90f8a32bf2d8e25561a6707d575176d8b8ee71af714d6ad75aa6427d378ac89d"
+      },
+      "listingReview.current": {
+        "source": "74465b1d632a9a3abc376af288e61a38227de79e174f2ecb60d909ae003e66ad",
+        "translation": "74465b1d632a9a3abc376af288e61a38227de79e174f2ecb60d909ae003e66ad"
+      },
+      "listingReview.decide": {
+        "source": "c36b6855068540fa99b6ba429341fd05805abb91be7d17e11513c7f1867eac11",
+        "translation": "c36b6855068540fa99b6ba429341fd05805abb91be7d17e11513c7f1867eac11"
+      },
+      "listingReview.decided": {
+        "source": "d1f4f8d1ce9d21c720e5cea77c983a27a419119a534b8b456ffe71310594c52b",
+        "translation": "d1f4f8d1ce9d21c720e5cea77c983a27a419119a534b8b456ffe71310594c52b"
+      },
+      "listingReview.decision": {
+        "source": "a928d50c2722a0c0fd833e54b04bcf28fdac26a673cf2836d8de09ad6ad3e427",
+        "translation": "a928d50c2722a0c0fd833e54b04bcf28fdac26a673cf2836d8de09ad6ad3e427"
+      },
+      "listingReview.deny": {
+        "source": "7f26a4fb3617ea2e1c0569c2cfa33ff85d8b61891ae81a7f291088c7624e0417",
+        "translation": "7f26a4fb3617ea2e1c0569c2cfa33ff85d8b61891ae81a7f291088c7624e0417"
+      },
+      "listingReview.denyEffect": {
+        "source": "5030ada48a9c04218c47d63f93435d77116c05932c3f1881cefa2d0e598a5426",
+        "translation": "5030ada48a9c04218c47d63f93435d77116c05932c3f1881cefa2d0e598a5426"
+      },
+      "listingReview.earlierResponse": {
+        "source": "6f2c0ff1ce022f5a2dc2b20686663d737631c612fbca21ba5bddee32b0fcc395",
+        "translation": "6f2c0ff1ce022f5a2dc2b20686663d737631c612fbca21ba5bddee32b0fcc395"
+      },
+      "listingReview.eligibility": {
+        "source": "8f385c5f2f79c49ea43608ab88d07146e744f83292829073b7c7d368a303be95",
+        "translation": "8f385c5f2f79c49ea43608ab88d07146e744f83292829073b7c7d368a303be95"
+      },
+      "listingReview.evidence": {
+        "source": "0810d72a574d14b5b8e0c82d51c9d7bd553dcc5a230402ceac85938ddf5c5b29",
+        "translation": "0810d72a574d14b5b8e0c82d51c9d7bd553dcc5a230402ceac85938ddf5c5b29"
+      },
+      "listingReview.expires": {
+        "source": "85771aacf87e20a79a6d973ad39d4f90550d54b78a16291d3428e71cdbf6d58f",
+        "translation": "85771aacf87e20a79a6d973ad39d4f90550d54b78a16291d3428e71cdbf6d58f"
+      },
+      "listingReview.fact": {
+        "source": "4dd56df1ccb935f141d687a5804fb30712c9d64fbb8954d6ab3123ddd57c0e1c",
+        "translation": "4dd56df1ccb935f141d687a5804fb30712c9d64fbb8954d6ab3123ddd57c0e1c"
+      },
+      "listingReview.facts": {
+        "source": "3238df588fb80f28d3f28260aa016c606070e0b7969f5ce6d21ee7eea832dd7a",
+        "translation": "3238df588fb80f28d3f28260aa016c606070e0b7969f5ce6d21ee7eea832dd7a"
+      },
+      "listingReview.factsHelp": {
+        "source": "cfa28b6efa204f9afa0e337aef189e49d46099d1984401b38aea916bac2b4a4b",
+        "translation": "cfa28b6efa204f9afa0e337aef189e49d46099d1984401b38aea916bac2b4a4b"
+      },
+      "listingReview.field": {
+        "source": "7117c1ed278b3e3e583e369b0ccb6fece7d6ea5f2ed625b4e53c3653e3c43cf5",
+        "translation": "7117c1ed278b3e3e583e369b0ccb6fece7d6ea5f2ed625b4e53c3653e3c43cf5"
+      },
+      "listingReview.firstExpiry": {
+        "source": "c258aa482214bd98e91955dd6ddf836d15e649a015be6139b987e795f2111f47",
+        "translation": "c258aa482214bd98e91955dd6ddf836d15e649a015be6139b987e795f2111f47"
+      },
+      "listingReview.flag": {
+        "source": "62ad42d2b46f84f372a5b09e95ac5565c6cd6a8aed1e7c676dbaef1870a4d1b7",
+        "translation": "62ad42d2b46f84f372a5b09e95ac5565c6cd6a8aed1e7c676dbaef1870a4d1b7"
+      },
+      "listingReview.flagEffect": {
+        "source": "35262480fd48327a5bf4c73d671c500ba3acfc340e490ca98f7efec572cf55b9",
+        "translation": "35262480fd48327a5bf4c73d671c500ba3acfc340e490ca98f7efec572cf55b9"
+      },
+      "listingReview.fromLink %@": {
+        "source": "0ca037a841f73772307a7a9e55af7db5702e686cdf8e101c0fcdedfd403bdff4",
+        "translation": "0ca037a841f73772307a7a9e55af7db5702e686cdf8e101c0fcdedfd403bdff4"
+      },
+      "listingReview.gone": {
+        "source": "722ab9ab8660402e97580cd1c23f34baae2e7198166a3611ca8754df15d442b9",
+        "translation": "722ab9ab8660402e97580cd1c23f34baae2e7198166a3611ca8754df15d442b9"
+      },
+      "listingReview.independentClaim": {
+        "source": "d5a2c70eb5cb7b2af8f9b16fdbea8e9b59fca167fbd1eb30d609ecd9b8fe1d28",
+        "translation": "d5a2c70eb5cb7b2af8f9b16fdbea8e9b59fca167fbd1eb30d609ecd9b8fe1d28"
+      },
+      "listingReview.independentCorrection": {
+        "source": "5093f0fa8816941065561b81b7cc005ea1cfe3ec7fa0e2e4516c5994070d9238",
+        "translation": "5093f0fa8816941065561b81b7cc005ea1cfe3ec7fa0e2e4516c5994070d9238"
+      },
+      "listingReview.independentFact": {
+        "source": "042ae1ad216283704079e04adc331448bd284303db76a25c3044139e0648bf25",
+        "translation": "042ae1ad216283704079e04adc331448bd284303db76a25c3044139e0648bf25"
+      },
+      "listingReview.intro": {
+        "source": "a9a3815a4977fbd5ca9a14cf6263126c0c265bde800878be03bcb528028f52ff",
+        "translation": "a9a3815a4977fbd5ca9a14cf6263126c0c265bde800878be03bcb528028f52ff"
+      },
+      "listingReview.lastDecision %@": {
+        "source": "d1be1e9de52a605075d9d7b2f0bc7d8822b0b304f9742df6a882ef4bf4505405",
+        "translation": "d1be1e9de52a605075d9d7b2f0bc7d8822b0b304f9742df6a882ef4bf4505405"
+      },
+      "listingReview.listing": {
+        "source": "1b421b38a0caa51c3565f7887884ab9d986832c6956ecf36c9107fd1bfbb6927",
+        "translation": "1b421b38a0caa51c3565f7887884ab9d986832c6956ecf36c9107fd1bfbb6927"
+      },
+      "listingReview.listingChanged": {
+        "source": "01adf9ffe3e0a50a6571b409da3ec8ad221cf6bbc678985c5949686f5b3a84a7",
+        "translation": "01adf9ffe3e0a50a6571b409da3ec8ad221cf6bbc678985c5949686f5b3a84a7"
+      },
+      "listingReview.loadListing": {
+        "source": "bd5c4d46a3fd809531c498c55c4541586da2fcd40ce101954d8b264c15bc9149",
+        "translation": "bd5c4d46a3fd809531c498c55c4541586da2fcd40ce101954d8b264c15bc9149"
+      },
+      "listingReview.lookAgain": {
+        "source": "64a0740ad8dc676d4fbb1963318ad412d695ce861048b3ee794dcf0fc72da43a",
+        "translation": "64a0740ad8dc676d4fbb1963318ad412d695ce861048b3ee794dcf0fc72da43a"
+      },
+      "listingReview.managerLeft": {
+        "source": "277df3fec0f29595b5f5e18220e552d79fc431bb7f41c87d43d47ccbc50c14a4",
+        "translation": "277df3fec0f29595b5f5e18220e552d79fc431bb7f41c87d43d47ccbc50c14a4"
+      },
+      "listingReview.missing %@": {
+        "source": "724f5241ffac24d14246cb39745fcbcca54b5a231f6c17ce15eb500c76dde73b",
+        "translation": "724f5241ffac24d14246cb39745fcbcca54b5a231f6c17ce15eb500c76dde73b"
+      },
+      "listingReview.more": {
+        "source": "7356f6df3074293d007f0c39c0ae9491af47d1f0feee24a88fc400bbbc70c45a",
+        "translation": "7356f6df3074293d007f0c39c0ae9491af47d1f0feee24a88fc400bbbc70c45a"
+      },
+      "listingReview.noClaims": {
+        "source": "81e4826864ac70432a959102b879b1999b7f11d8d195b5827048d95d272e24e6",
+        "translation": "81e4826864ac70432a959102b879b1999b7f11d8d195b5827048d95d272e24e6"
+      },
+      "listingReview.noDate": {
+        "source": "70f27fbc21c32c441db79eb2ce3f911e636c861bb18c36ee8e27edbac5357b7a",
+        "translation": "70f27fbc21c32c441db79eb2ce3f911e636c861bb18c36ee8e27edbac5357b7a"
+      },
+      "listingReview.noFacts": {
+        "source": "0e12ee418fe3968bbb2695977dce1e519203ee5f9cd3e26dd070d5e2b78e35f6",
+        "translation": "0e12ee418fe3968bbb2695977dce1e519203ee5f9cd3e26dd070d5e2b78e35f6"
+      },
+      "listingReview.noServices": {
+        "source": "511e4506edae49748df6bfb74a75309d3c56e16cdd27ba4a1f6ed9fa3078ffc5",
+        "translation": "511e4506edae49748df6bfb74a75309d3c56e16cdd27ba4a1f6ed9fa3078ffc5"
+      },
+      "listingReview.notAllowed": {
+        "source": "e52216b2b3a87fc3739170568043af0128f44115836faf76242ff55ae249ba7d",
+        "translation": "e52216b2b3a87fc3739170568043af0128f44115836faf76242ff55ae249ba7d"
+      },
+      "listingReview.notCurrent": {
+        "source": "5171c11fb8c92d2653842ec4b059745a6871b870e8022d0d3608639e74e30c0b",
+        "translation": "5171c11fb8c92d2653842ec4b059745a6871b870e8022d0d3608639e74e30c0b"
+      },
+      "listingReview.nothingListed": {
+        "source": "614c7a08bec1be2145633d4220e3eca909238977c9b5116d7de63439afcd4595",
+        "translation": "614c7a08bec1be2145633d4220e3eca909238977c9b5116d7de63439afcd4595"
+      },
+      "listingReview.observed": {
+        "source": "b9c3c9ed9fd6541388fa40d932dc5620c75453cb1a17600a30104b49b8c6b708",
+        "translation": "b9c3c9ed9fd6541388fa40d932dc5620c75453cb1a17600a30104b49b8c6b708"
+      },
+      "listingReview.openConflict": {
+        "source": "648421f35c72aa634ac7732e737e4cb8efe9077a3053e6da3036977b20a38b79",
+        "translation": "648421f35c72aa634ac7732e737e4cb8efe9077a3053e6da3036977b20a38b79"
+      },
+      "listingReview.ownEvidence": {
+        "source": "52d3ec3549f37c5afe794677ee75270a705823f9c25460f765731aa446d5efbd",
+        "translation": "52d3ec3549f37c5afe794677ee75270a705823f9c25460f765731aa446d5efbd"
+      },
+      "listingReview.pending": {
+        "source": "67276017717f0a0b96f2969c04e03e9816dc5d2dea1df99b5a7eadd69196d9f8",
+        "translation": "67276017717f0a0b96f2969c04e03e9816dc5d2dea1df99b5a7eadd69196d9f8"
+      },
+      "listingReview.quote %@": {
+        "source": "8b40342c1a01f76c6171e2376baa97ce85e6d7e23e9506d1750a38c0df6bc762",
+        "translation": "8b40342c1a01f76c6171e2376baa97ce85e6d7e23e9506d1750a38c0df6bc762"
+      },
+      "listingReview.reason": {
+        "source": "20830b78a9ba005c83bcf5feb0a585d11c93fde0e625b392df6551a8235c1a02",
+        "translation": "20830b78a9ba005c83bcf5feb0a585d11c93fde0e625b392df6551a8235c1a02"
+      },
+      "listingReview.refresh": {
+        "source": "9fdcec54c7b60744d4f38633c9db1f0fdac0cc41adedb629329354a56fe6d506",
+        "translation": "9fdcec54c7b60744d4f38633c9db1f0fdac0cc41adedb629329354a56fe6d506"
+      },
+      "listingReview.reject": {
+        "source": "04ca909ff29c4222eeeacd1161113f6f2eccb7d7f8a82d7ebf5e9046b6c64b1f",
+        "translation": "04ca909ff29c4222eeeacd1161113f6f2eccb7d7f8a82d7ebf5e9046b6c64b1f"
+      },
+      "listingReview.rejectEffect": {
+        "source": "62118153cc45b44b24290eeb9311471c2cf249d3a08f9fee0d52796bd9f3bd8b",
+        "translation": "62118153cc45b44b24290eeb9311471c2cf249d3a08f9fee0d52796bd9f3bd8b"
+      },
+      "listingReview.rejected": {
+        "source": "0b434f0020c0d90808d882d4b76f240ff6a36614c697bd380c364f7aa084169c",
+        "translation": "0b434f0020c0d90808d882d4b76f240ff6a36614c697bd380c364f7aa084169c"
+      },
+      "listingReview.resolve": {
+        "source": "b8da8ca2a133aa37b3a4638ccb3ed48cba1198d0ac67e3dc0dd115ff8fc6e91f",
+        "translation": "b8da8ca2a133aa37b3a4638ccb3ed48cba1198d0ac67e3dc0dd115ff8fc6e91f"
+      },
+      "listingReview.resolveEffect": {
+        "source": "971164bdadb5dd8db8927a1faea691b846ff1bb502d51dc0eb8c54a6a2763062",
+        "translation": "971164bdadb5dd8db8927a1faea691b846ff1bb502d51dc0eb8c54a6a2763062"
+      },
+      "listingReview.response": {
+        "source": "a6bab85fb34456f94a8e274d25a52388d2b8cf828b0410195e2d43f0ba231099",
+        "translation": "a6bab85fb34456f94a8e274d25a52388d2b8cf828b0410195e2d43f0ba231099"
+      },
+      "listingReview.review": {
+        "source": "224fde510e856a905f087308430764ec6a9d4d644490508ba817318a122ec504",
+        "translation": "224fde510e856a905f087308430764ec6a9d4d644490508ba817318a122ec504"
+      },
+      "listingReview.reviewed": {
+        "source": "c01c2ec2f12be0a9e92b6dd41382bb3b827602528c83e7236444067aacfc4772",
+        "translation": "c01c2ec2f12be0a9e92b6dd41382bb3b827602528c83e7236444067aacfc4772"
+      },
+      "listingReview.revoke": {
+        "source": "1dc16d90d146662a35aac1a4d4aab67e9702a9e69562006bdd16c1cf4c9da440",
+        "translation": "1dc16d90d146662a35aac1a4d4aab67e9702a9e69562006bdd16c1cf4c9da440"
+      },
+      "listingReview.revokeEffect": {
+        "source": "c74421ac564a8b0efad3c51cd126bf2e9bb31a16af3376237dccc2146daa5004",
+        "translation": "c74421ac564a8b0efad3c51cd126bf2e9bb31a16af3376237dccc2146daa5004"
+      },
+      "listingReview.save": {
+        "source": "9a5de62e838778dabaa7eb70308b14b25b05a02b17675d39a08a768696838aaa",
+        "translation": "9a5de62e838778dabaa7eb70308b14b25b05a02b17675d39a08a768696838aaa"
+      },
+      "listingReview.sent": {
+        "source": "0ac8c3a4b670ca16024fd3796bfde4aa698e5ef76a101a29a67b750f4d480ff3",
+        "translation": "0ac8c3a4b670ca16024fd3796bfde4aa698e5ef76a101a29a67b750f4d480ff3"
+      },
+      "listingReview.services": {
+        "source": "72278ef03c63bde852a3a9a18a07cb1e1051ddb978ac49dbab1826354eff80ae",
+        "translation": "72278ef03c63bde852a3a9a18a07cb1e1051ddb978ac49dbab1826354eff80ae"
+      },
+      "listingReview.servicesHelp": {
+        "source": "e79d87b654996b514bad14d7acf4da8d239bc3383e2bc0b556204c56bfc888d7",
+        "translation": "e79d87b654996b514bad14d7acf4da8d239bc3383e2bc0b556204c56bfc888d7"
+      },
+      "listingReview.show": {
+        "source": "efc682dfa9dba69b59514d68ca1b835e7d1ea3d04d971bc7d302f9e6ac12f842",
+        "translation": "efc682dfa9dba69b59514d68ca1b835e7d1ea3d04d971bc7d302f9e6ac12f842"
+      },
+      "listingReview.sourceOptional": {
+        "source": "bdf929b7d22c0e012e22fcd2370e8f0f9626009db1720026088f238ae40e7459",
+        "translation": "bdf929b7d22c0e012e22fcd2370e8f0f9626009db1720026088f238ae40e7459"
+      },
+      "listingReview.status": {
+        "source": "71aba3d3362701f4d5de43217bec2e28b3e4a8b503894bde2c490ba723e14bed",
+        "translation": "71aba3d3362701f4d5de43217bec2e28b3e4a8b503894bde2c490ba723e14bed"
+      },
+      "listingReview.taken": {
+        "source": "fe4d3c5244485f730cdcc9f938796f7838eb8810ae49f3dd3d9ebd33a367dcc0",
+        "translation": "fe4d3c5244485f730cdcc9f938796f7838eb8810ae49f3dd3d9ebd33a367dcc0"
+      },
+      "listingReview.title": {
+        "source": "2c8d25257269ca75f9fb8549dcf9b02291d7a3e22ab5939aa749dcbc72dc4541",
+        "translation": "2c8d25257269ca75f9fb8549dcf9b02291d7a3e22ab5939aa749dcbc72dc4541"
+      },
+      "listingReview.undecided": {
+        "source": "d2c3b276cf481d254f7585aff387e2731f011a9c9e906047136c2342f447926b",
+        "translation": "d2c3b276cf481d254f7585aff387e2731f011a9c9e906047136c2342f447926b"
+      },
+      "listingReview.unlisted": {
+        "source": "0978a63d306b0a603732c9443c95cc7142502013c53b1e045115446eccd5ddf1",
+        "translation": "0978a63d306b0a603732c9443c95cc7142502013c53b1e045115446eccd5ddf1"
+      },
+      "listingReview.unreadable": {
+        "source": "89e3980a628b0893003281b1b8ee7f3076a0c5c93690f8b97c66d9f737ae0bfd",
+        "translation": "89e3980a628b0893003281b1b8ee7f3076a0c5c93690f8b97c66d9f737ae0bfd"
+      },
+      "listingReview.unverified": {
+        "source": "5cca2a223d6b7d72944610621ea03ce20a39b0b6cd8cd2d49c98e3ecad8f2ffd",
+        "translation": "5cca2a223d6b7d72944610621ea03ce20a39b0b6cd8cd2d49c98e3ecad8f2ffd"
+      },
+      "listingReview.useWebsite": {
+        "source": "55d004861c91f137b8def1c31164b240d73a7c73f05784cc469bba787a9fa0c3",
+        "translation": "55d004861c91f137b8def1c31164b240d73a7c73f05784cc469bba787a9fa0c3"
+      },
+      "listingReview.verifiedSource": {
+        "source": "ad2d9121ff9d47814b80fdb85e2f7e7df92ef621c8997b57c3515101a1d175f4",
+        "translation": "ad2d9121ff9d47814b80fdb85e2f7e7df92ef621c8997b57c3515101a1d175f4"
+      },
+      "moderation.unsure": {
+        "source": "c07f2c153f8feeccd05c7db03f8f4226b1201efb47cbec8041ec9393eb74b29b",
+        "translation": "c07f2c153f8feeccd05c7db03f8f4226b1201efb47cbec8041ec9393eb74b29b"
       }
     },
     "es": {
@@ -14797,16 +15205,16 @@
         "translation": "0c8e85b1a41b0257e3271bd06e48d159fbd634748e87f9a7e50ea42a244faf84"
       },
       "moderation.caseOld": {
-        "source": "34af984d0853b11a86eda85bf5ec01d466a7a901c251c8ddbc658377dd025e60",
-        "translation": "6b3c31a6d1a20af7cac536e5560354804041a87ffaa44c52b6c9ef3c2247a27d"
+        "source": "426f8e0be18124969b836edf735c455b95c63c0f6a38ddff8ed84008a206952f",
+        "translation": "6b0dea1278958596d561e59fa85c2633a7959a584d2b05c0310578d16ac78d75"
       },
       "moderation.change %@ %@": {
         "source": "8ae63cc44bcd2f6eb1575df489888bed4085dea3bf452268d4badad8e67fd421",
         "translation": "1d61fc9a256f64c5e7b2ba50f3d69ebbe07a6f8f4628942d5b910362d3672ca1"
       },
       "moderation.changed": {
-        "source": "cd0730f520ffafcf849e36aad39b2f97d52eb2b66e8da21931c092c522128c54",
-        "translation": "68221e021dc5ed54430c4428639919c3b1a868a786a01e28f66197367494c02c"
+        "source": "5afe2aa1368f5f7c43dfa82b3bd8ad647c2fc3bf8a8c8a1fdb582fbff4712ac6",
+        "translation": "c44a167743076d09119bd37fe8d72c2f5e8485b87bbf5467b193634e629a81ea"
       },
       "moderation.count %lld": {
         "source": "b81efc5d27ac28499b251f59326356c8e8d8bba8729bd9ba9a69d56423d1b146",
@@ -14885,8 +15293,8 @@
         "translation": "e552cc451c6edba9f3f44d8837530d346b18c594aa54ba9e3066bb0957a2edba"
       },
       "moderation.noPasscode": {
-        "source": "81303ff9078d51cfcf9032e7d015617ebee5070f1699abe37d4592194fbb880d",
-        "translation": "d53e298156fc19c8b61b2efa99cd857708777bcf1bf4096c3404868b9245dfde"
+        "source": "68922984719446b621e3a7965b51e30dfff6dac3061a9e7f7f8b6df5e3c260ab",
+        "translation": "412eac246606578774fe294ed2e6a2674b954f4115fa07f204bd6abb375ba801"
       },
       "moderation.normal": {
         "source": "0a53223d6bd796a5df9ad67fe99d40e6b8fd00137c039c990ab80d88afbd0404",
@@ -15053,8 +15461,8 @@
         "translation": "085fa647edbcb6dbdc93a8117e4694fe23f3c0d68f199159e29b0979027c0f3e"
       },
       "moderation.queueOld": {
-        "source": "f4b28af541b0dc4b23d4a088ae6eb663d9593d4b7974e82781a2b8ee4588ce71",
-        "translation": "5c615bc86babb163ca9614814dcd7907703c0c6082e55237fbcf1561ae0557be"
+        "source": "4653fbcbb1bd9de9b87b58b17da0345b61848ac6784a514782ea15636f97aa53",
+        "translation": "4ec194009beb3b32a0c9c652e0dc6be2918933c15c0cc21d54b3ea4b568f978b"
       },
       "moderation.queued": {
         "source": "3c30edd8d5449a04814664588ba7116cab05566f76f27cf1acd68f2ea17b660a",
@@ -15205,12 +15613,12 @@
         "translation": "696549ed4de8f43927105e6bb8e1e6d47e6a77c9bac789b4954b8483049b26ed"
       },
       "moderation.unanswered": {
-        "source": "97ad08b67ec2ecb9765825f123f475324cfdc0e66706f664fbd2cc403b0da35e",
-        "translation": "ed06e889672d6e09f2ebd4f8ef9f34ec389763ef852d3befc1cb0f83e8180533"
+        "source": "15db3b78bf859c239bba8724bbfa847c088e7c24db2c854a68a9ea46efb7d1c9",
+        "translation": "311c087d10e0741d09ae721755645620d2fab4d5cc411729938f65352c04b032"
       },
       "moderation.unansweredLook": {
-        "source": "f5b6a8c8b8054bd45e3838cf5e9142e68bdfb077a7d849ca76a0a5886994cf08",
-        "translation": "3553061e24026c39c14812bb1b1bb123536c65ff539e808ff64536e9b292c0c5"
+        "source": "36cd05ff3d79769414bfc0ac76e91ced96403c72b4508091a44b08e3e5ddf1a1",
+        "translation": "ca2964c16ea446c994dcdf9625c083786b85e51800faf4144fdf418ee9de2aa7"
       },
       "moderation.unknown": {
         "source": "7269286453390aafdf98f148deb14a5c1c26ee282e6a17bbfeb7cd7fef767274",
@@ -15659,6 +16067,414 @@
       "evidence.upholdEffect": {
         "source": "64b0b1753f8dba227ea8a12cea73a1e500c16a7bcb46117db5102e754d5bc759",
         "translation": "cffdbb8edb2eb60ac65e8582252cc90602c99c285216907a84fbb422903c817e"
+      },
+      "listingReview.accept": {
+        "source": "86a962ef60da9d4622ad002a17ed8747df3be8dd064c8f6a934cf0a9b4c58890",
+        "translation": "044008572153216ae6239667643da99e40133ffae7a97f0b7a8a149ac35cb259"
+      },
+      "listingReview.acceptAfterConflict": {
+        "source": "c2360307e72856d0024ee81f58d5009476545057011be14bfd979339c4deb267",
+        "translation": "0864128fc5593dd7e025732df09b71f9eeebeecacd3900b6fcfe6b897d1ba494"
+      },
+      "listingReview.acceptBlocked": {
+        "source": "1f8bbd8278642f46308c2293143545415cb2de3e89eb6c7631f3b4aabd5655ec",
+        "translation": "7cccc339a2bf5c243f5a6cd313c6b38d673111be7da118ac730f60478d78d5f6"
+      },
+      "listingReview.acceptEffect": {
+        "source": "7d1d716db831aa6c7c6b017fd3438455c1689b63f5719388a4c8c32692bdb805",
+        "translation": "a87a97db7161aa1f76eb01d947acc8af1c9f7cd9146f71a60205606a00be1bc7"
+      },
+      "listingReview.acceptUnlistedEffect": {
+        "source": "442236d47f18ed940b08a1c4f662696e3a53216db9c97d2dbed984733f437055",
+        "translation": "8951f2d3994b1067af29f1734a4b6dfc4ccd854b870376479ca9c2d9cb5c3a4c"
+      },
+      "listingReview.afterwards %@": {
+        "source": "b9d5ee618f59f648fdd241aaa3d9da441899e7fcba4ba9eee675eaf0bfbf2cfc",
+        "translation": "145fa40b2cd45fbe5be5f0b83be3b42c2a0078c72d789802131472c548e99cc4"
+      },
+      "listingReview.applicant": {
+        "source": "9d7e253da1dd22789d59bdb9918460e99a4a0b0082407b40e5c9b4762bab1c1b",
+        "translation": "dd337b7e224754b6a7085893477c3dde1d5ab65b9c8fd96507a1945fb863c98f"
+      },
+      "listingReview.application": {
+        "source": "c1dbbecb1ed8072ed4b0330892c8d4a9e1d83f95989c1f84bc09249c40861b05",
+        "translation": "a1879e8b117c99647a28f5df0a2b766ee928d8c2ad5bec42885198f531fd4811"
+      },
+      "listingReview.applyClosureEffect": {
+        "source": "4309f25e501364ad79aac8af5c2a6f4c9b545fca62cbe12e2a813a276a96067b",
+        "translation": "f01857a16c4b4bbdb260206722e67da1fd10242c085d97237cbf114737a38a03"
+      },
+      "listingReview.applyConfirmsEffect": {
+        "source": "3c91f66d937276893ae87dd2fc54d89f0967dc204b2af416afd775eec8f07565",
+        "translation": "82a57293002b1128a27a220ffea3ca28082b8071f0d10ec66d85c97886dec423"
+      },
+      "listingReview.applyEffect": {
+        "source": "e58af30e6085431e1a20d7420db3b11bdd9c837acff5e6364d514dbf2f4cdb62",
+        "translation": "50be693d9fe5a753da0c8f4679f1a313100fc649fe505752bb0e100f85bfdb07"
+      },
+      "listingReview.applyHoursEffect": {
+        "source": "3f5ff0a2be4f9828ec2170ae4ba35f01cd5c54eff3bd7375188c5b28749b26be",
+        "translation": "6d63229481e6451100f0c4bc309ebbcd374c869fcf8bee2d20be4dcea3c7c499"
+      },
+      "listingReview.applyRequirementsEffect": {
+        "source": "e3fce4de50d93fd8f6201140de5a5efcb3db3f90ae212ea7fffbb56a8e5415b7",
+        "translation": "34d9a60d9ce4cc37e7bb3c8c5e3ee5fbd06861314a9e35b1c8d498a6ef0f8640"
+      },
+      "listingReview.approve": {
+        "source": "7120f1b4f0f94dea90968ea3dc2e0811d0a32590b70ce8ce644b9f022d041af1",
+        "translation": "5304ea0cbd61804c7571b94e39dacae693404bbaf3edd6574d97b31309b96a21"
+      },
+      "listingReview.approveEffect": {
+        "source": "61c13d0e65f970d9688fa066ad044495449c755cf0bf7a245eb51d410ba9c79d",
+        "translation": "3ce14d28c8a9ebc86f7d7d9b3a2bf2648f3ce5c2354d4357b73c3db280f6dc77"
+      },
+      "listingReview.askEffect": {
+        "source": "77ef0cf0d84c7b140ae1b3e46bacc28c0212ca544b39c4f829d42d1517d5547f",
+        "translation": "21767b10db9e90cf725ca592252d98534c2a0bd5c45727bc5971d5953ace4403"
+      },
+      "listingReview.changeUnreadable": {
+        "source": "7b749860f255cb516f3113fcc9141c3e9ed53f70cdd9e00e7dbc55c54ce352e0",
+        "translation": "ba01a7830f9e9a20a75202ce15ec63e0d5e931f1045cf682a594435da80e2a2f"
+      },
+      "listingReview.choose": {
+        "source": "e8938ea65474bb7aaf2406a0776c39d0ba0e8fc7149d751d768157ec76cea816",
+        "translation": "4c424b397dc61ad74b533cf16244486884deaff7c7e9284da62f3bd8c2670d5d"
+      },
+      "listingReview.claim": {
+        "source": "c9294e97101c8007563991e668ea9fd41140f6795480ea172c580fdd7cf262aa",
+        "translation": "21d0f6bc7ca7e905dab10f6a028b1b76a31dcc792afe9cae6054ab8b91425bad"
+      },
+      "listingReview.claimClosed": {
+        "source": "42aeeaf4a968505a99e3276ce534276f2dd6418fd0cb3796fd1cfe224525a669",
+        "translation": "d34c46d0998683030cd37a1e37f2d908bed9cc531a7a34f131b5158d5c48c973"
+      },
+      "listingReview.claimReason": {
+        "source": "8ec32a6e2e3cabb1224c9b64a91e5269dca1d84e8b31995561fcaba98e1615cb",
+        "translation": "034a715058c6deb1e2b0acaba95e623767af2a4938b804275ff56a941aaee8a9"
+      },
+      "listingReview.claims": {
+        "source": "b9a33b77ac4927d436db6d61d588c718dd4f18b05f4a3f5cd11d57cbe03d81de",
+        "translation": "94d2d4fdf2d8e6129fd30a56c6f4e147e633702cd5205a0e71bb356f9069ebb5"
+      },
+      "listingReview.closeEffect": {
+        "source": "4cbe3976caed79e0ded00ca818e4e5b9902cdd021add4bff1c921d9c1aa196ee",
+        "translation": "031607da9c8961e30f6bcd418a4bfd18b01cc573196bac5e42ad2480ba515d9b"
+      },
+      "listingReview.confirmed": {
+        "source": "2ecb6b2e0c20a18521b70104d8b577f358005f2ff25d4abc75c9e2a00c6316e1",
+        "translation": "f0ed932e5e4eccbc99d362b9ba5786d9efe6ef923abeb0ff995ecaefab6bd477"
+      },
+      "listingReview.conflict": {
+        "source": "fdde6274edc240ca84d193fdc2f558deda7252b1ab20804792f5060d9a60b026",
+        "translation": "8bea964e969e07bdce3aa027c4757a3aa2413d1a1ad03978d9bfac19eea83d04"
+      },
+      "listingReview.conflictNone": {
+        "source": "9f628465b5268105b10a37f5b9e38345b392e0207925091574c877f985cf28b2",
+        "translation": "3b1d5b05bec84b4b8c94de96dc69ee12d9a0892d5ea83497904dc3f4908111f5"
+      },
+      "listingReview.conflictOpen": {
+        "source": "99f22e246c278921291ea2deadabf0567c6fc7515543565391922afc4f4830d5",
+        "translation": "5920add95c49e956521a8d49c9b13a5e85d3193e82fd4554c6c97b60674302ad"
+      },
+      "listingReview.conflictResolved": {
+        "source": "026a9814fe9bc2972a4bc59eb3fd2f3729916ee2052ae9552af734b0f0a126b5",
+        "translation": "d791b82b3acb56f09006ffa35e9eca57ba37f7c02b7acd507bbed05c798f50a6"
+      },
+      "listingReview.contactPage": {
+        "source": "5f96dec5ee743de952eb68b5c22ea46450ead41b9fca1de57c06ba82af6e3380",
+        "translation": "0f568b61123283af1017e474d367497d54c7637f5959605c371dbcc967c21d6a"
+      },
+      "listingReview.correction": {
+        "source": "4386ef781630a7406915c1c123b3ef731f21c5b4615c7485494f46d0435f6896",
+        "translation": "bd7d328b4e3463fbd7b94d2b9ff17aa116b7fecfb77e5a95da7a9bac74d72a08"
+      },
+      "listingReview.corrections": {
+        "source": "90f8a32bf2d8e25561a6707d575176d8b8ee71af714d6ad75aa6427d378ac89d",
+        "translation": "dd7a9c3111342c773cac9cea2f67016e865aab7c075efed225823868a8a5c662"
+      },
+      "listingReview.current": {
+        "source": "74465b1d632a9a3abc376af288e61a38227de79e174f2ecb60d909ae003e66ad",
+        "translation": "4ec9f110ab574f3404971620d3b4b2073847fd37a78aa0809dc8b646faa6e1ad"
+      },
+      "listingReview.decide": {
+        "source": "c36b6855068540fa99b6ba429341fd05805abb91be7d17e11513c7f1867eac11",
+        "translation": "ee7dec03a36ba9ed1f7f2f0820c360869f4180655dac14f483312cee6d77b447"
+      },
+      "listingReview.decided": {
+        "source": "d1f4f8d1ce9d21c720e5cea77c983a27a419119a534b8b456ffe71310594c52b",
+        "translation": "adc02d2b6668f4d3dca8bcc0db1e608629c559c0f8397b0e0871010f24c16beb"
+      },
+      "listingReview.decision": {
+        "source": "a928d50c2722a0c0fd833e54b04bcf28fdac26a673cf2836d8de09ad6ad3e427",
+        "translation": "5310a8ed341e08607bdcc7e086d312d5eee4246394fafe7b60c69b03f09326eb"
+      },
+      "listingReview.deny": {
+        "source": "7f26a4fb3617ea2e1c0569c2cfa33ff85d8b61891ae81a7f291088c7624e0417",
+        "translation": "75d63dc5186fc0a93ad949ab487a371ad39a2d90228b76f63b0101eac2df001c"
+      },
+      "listingReview.denyEffect": {
+        "source": "5030ada48a9c04218c47d63f93435d77116c05932c3f1881cefa2d0e598a5426",
+        "translation": "734ad90e5db6e05badf65997710056e15e4ff32fa4f473786796a735e2ffa552"
+      },
+      "listingReview.earlierResponse": {
+        "source": "6f2c0ff1ce022f5a2dc2b20686663d737631c612fbca21ba5bddee32b0fcc395",
+        "translation": "cbed95cf94a9a7621b3f354101d0be9002d65b5fec0d743e61a9a01c66b1eae3"
+      },
+      "listingReview.eligibility": {
+        "source": "8f385c5f2f79c49ea43608ab88d07146e744f83292829073b7c7d368a303be95",
+        "translation": "dec75be00070ff37e464e88de412b6d3164757adcaf0125eb7c315e7dbe96982"
+      },
+      "listingReview.evidence": {
+        "source": "0810d72a574d14b5b8e0c82d51c9d7bd553dcc5a230402ceac85938ddf5c5b29",
+        "translation": "f11a8eb1a51f3fbd1e298a7dfb45f88d97b09dc564b7562ba2a0073eb7a70487"
+      },
+      "listingReview.expires": {
+        "source": "85771aacf87e20a79a6d973ad39d4f90550d54b78a16291d3428e71cdbf6d58f",
+        "translation": "fbe6393f9f08c949cfd3cb6069647f7e94014989b285cc3d8ccc32b9111fd2c9"
+      },
+      "listingReview.fact": {
+        "source": "4dd56df1ccb935f141d687a5804fb30712c9d64fbb8954d6ab3123ddd57c0e1c",
+        "translation": "c9c9bcf03b9dcffe237316167c45592299399e0cb149c0e941374a235c249379"
+      },
+      "listingReview.facts": {
+        "source": "3238df588fb80f28d3f28260aa016c606070e0b7969f5ce6d21ee7eea832dd7a",
+        "translation": "45452ed197f5ba7186ba8e5d336655cd23175892631ce496d2cc4a51a4656025"
+      },
+      "listingReview.factsHelp": {
+        "source": "cfa28b6efa204f9afa0e337aef189e49d46099d1984401b38aea916bac2b4a4b",
+        "translation": "c1c5a4933a14cad95d4af2bb4f35650c5d533c6b3f1c8f558f3724d5e6e6e002"
+      },
+      "listingReview.field": {
+        "source": "7117c1ed278b3e3e583e369b0ccb6fece7d6ea5f2ed625b4e53c3653e3c43cf5",
+        "translation": "35214ba13a3c6ac3bfb724bb0940c3413b6c227492102203d36b35d9a0be6cee"
+      },
+      "listingReview.firstExpiry": {
+        "source": "c258aa482214bd98e91955dd6ddf836d15e649a015be6139b987e795f2111f47",
+        "translation": "8095c852a7b3b9c55e6b9f933bde9adcf7fab728f80ef6762c07b2fb47bd9cae"
+      },
+      "listingReview.flag": {
+        "source": "62ad42d2b46f84f372a5b09e95ac5565c6cd6a8aed1e7c676dbaef1870a4d1b7",
+        "translation": "98289121aa127beae322456c76e2e18767a7d586b9b7433fbddbe9b023e2f04f"
+      },
+      "listingReview.flagEffect": {
+        "source": "35262480fd48327a5bf4c73d671c500ba3acfc340e490ca98f7efec572cf55b9",
+        "translation": "a1d0ed376da9c6d12033f698d9c28ab4ba13fb290b3153c15c58cca061370c14"
+      },
+      "listingReview.fromLink %@": {
+        "source": "0ca037a841f73772307a7a9e55af7db5702e686cdf8e101c0fcdedfd403bdff4",
+        "translation": "6101432f11051252b71713bbd21d32fab6808151130614dec79ffab5d4d4ed36"
+      },
+      "listingReview.gone": {
+        "source": "722ab9ab8660402e97580cd1c23f34baae2e7198166a3611ca8754df15d442b9",
+        "translation": "46395f5a07c05f23492217c02449b7ce21a5066383bac988f81ab7ae9eb14ee4"
+      },
+      "listingReview.independentClaim": {
+        "source": "d5a2c70eb5cb7b2af8f9b16fdbea8e9b59fca167fbd1eb30d609ecd9b8fe1d28",
+        "translation": "f47cbaadd3abfef2a273d03743c838ccf283edbc1c2fdd98efa1af4db22a7135"
+      },
+      "listingReview.independentCorrection": {
+        "source": "5093f0fa8816941065561b81b7cc005ea1cfe3ec7fa0e2e4516c5994070d9238",
+        "translation": "d540c72937ec8609e5302c15d7628dfb39154b16106b63d1aacca87c20bbb29a"
+      },
+      "listingReview.independentFact": {
+        "source": "042ae1ad216283704079e04adc331448bd284303db76a25c3044139e0648bf25",
+        "translation": "8d0917deecd08e6cd7a563e9612a1a6e92a9fadfc110d5c54d4f7fa3ce18b671"
+      },
+      "listingReview.intro": {
+        "source": "a9a3815a4977fbd5ca9a14cf6263126c0c265bde800878be03bcb528028f52ff",
+        "translation": "5c25993f595b372aa0a6110e0e3cb4fd55c47684d178872fcf09d57662f225de"
+      },
+      "listingReview.lastDecision %@": {
+        "source": "d1be1e9de52a605075d9d7b2f0bc7d8822b0b304f9742df6a882ef4bf4505405",
+        "translation": "1bef0259e18dc10580c81c9e63f58d8f1f08074280f2bd62664843308335b80a"
+      },
+      "listingReview.listing": {
+        "source": "1b421b38a0caa51c3565f7887884ab9d986832c6956ecf36c9107fd1bfbb6927",
+        "translation": "370d021f85a3d4e8cbbcfa021682d8ca3ccc8cfbe4b034e400d2718545aaf64b"
+      },
+      "listingReview.listingChanged": {
+        "source": "01adf9ffe3e0a50a6571b409da3ec8ad221cf6bbc678985c5949686f5b3a84a7",
+        "translation": "9500073c5966d459b89ea959a38eeeed7424cc8347d05604e561a9f70ded12e8"
+      },
+      "listingReview.loadListing": {
+        "source": "bd5c4d46a3fd809531c498c55c4541586da2fcd40ce101954d8b264c15bc9149",
+        "translation": "3e4394205385a40037531f80624cfe228132d8530fc3d26157b7851e7da98498"
+      },
+      "listingReview.lookAgain": {
+        "source": "64a0740ad8dc676d4fbb1963318ad412d695ce861048b3ee794dcf0fc72da43a",
+        "translation": "897563e12e778cbedaaa91e79cdc1e8f6a6397db4d1466e452a8d6d8c4cafe27"
+      },
+      "listingReview.managerLeft": {
+        "source": "277df3fec0f29595b5f5e18220e552d79fc431bb7f41c87d43d47ccbc50c14a4",
+        "translation": "e662f8c3160d9d0285d9c9a3071c51d20f0d71ea1e141ea2dcb7bf822a04a414"
+      },
+      "listingReview.missing %@": {
+        "source": "724f5241ffac24d14246cb39745fcbcca54b5a231f6c17ce15eb500c76dde73b",
+        "translation": "40ea8f035dce31b58da3e65217e4448a097afd59c58705bde0a7a0c1e08e363e"
+      },
+      "listingReview.more": {
+        "source": "7356f6df3074293d007f0c39c0ae9491af47d1f0feee24a88fc400bbbc70c45a",
+        "translation": "323acf72750c5795d23325ecfad05cbb740acb39f8cbbc2439802ed37f8970ca"
+      },
+      "listingReview.noClaims": {
+        "source": "81e4826864ac70432a959102b879b1999b7f11d8d195b5827048d95d272e24e6",
+        "translation": "70c613d984f5456b8a4bce41d01b7d06815a9d128049f8aaf31c363395bf59f0"
+      },
+      "listingReview.noDate": {
+        "source": "70f27fbc21c32c441db79eb2ce3f911e636c861bb18c36ee8e27edbac5357b7a",
+        "translation": "5b2e3fe7f717f2f88120bfceca850852588ac5738aff6108d253c568a0424751"
+      },
+      "listingReview.noFacts": {
+        "source": "0e12ee418fe3968bbb2695977dce1e519203ee5f9cd3e26dd070d5e2b78e35f6",
+        "translation": "215ebd8cba8366748c39ed1509ba7d93955dd1020963d96dff87f5791b994b7a"
+      },
+      "listingReview.noServices": {
+        "source": "511e4506edae49748df6bfb74a75309d3c56e16cdd27ba4a1f6ed9fa3078ffc5",
+        "translation": "5e21d384157e9f1a90bc040a171afeb0a854c8da337ca228950953fe8e8a4550"
+      },
+      "listingReview.notAllowed": {
+        "source": "e52216b2b3a87fc3739170568043af0128f44115836faf76242ff55ae249ba7d",
+        "translation": "002b383c50e664d092acc083d559cd864e36fc551fd7cd4baee02e303a0afa73"
+      },
+      "listingReview.notCurrent": {
+        "source": "5171c11fb8c92d2653842ec4b059745a6871b870e8022d0d3608639e74e30c0b",
+        "translation": "3aef2c90eaeed77a104fd7de625bd7ec2d72e354a06448d882a387e0ec66ceb8"
+      },
+      "listingReview.nothingListed": {
+        "source": "614c7a08bec1be2145633d4220e3eca909238977c9b5116d7de63439afcd4595",
+        "translation": "e87e7b8cb416594dd267666a2a38930ccc23849143f9ae1b275c033755e6ca72"
+      },
+      "listingReview.observed": {
+        "source": "b9c3c9ed9fd6541388fa40d932dc5620c75453cb1a17600a30104b49b8c6b708",
+        "translation": "5005698c0917029ce3febe3e9804dc138e00cecdf6f0b68b2ae668205fcbab48"
+      },
+      "listingReview.openConflict": {
+        "source": "648421f35c72aa634ac7732e737e4cb8efe9077a3053e6da3036977b20a38b79",
+        "translation": "10e4319449592a3cbea6223f14994bf6ea108c25e66e2be671095f7021f9ccf4"
+      },
+      "listingReview.ownEvidence": {
+        "source": "52d3ec3549f37c5afe794677ee75270a705823f9c25460f765731aa446d5efbd",
+        "translation": "ada0fadb0f923a7cee75ad3ea73a722c592830ad2084a0ee27bea2c0edcb9b55"
+      },
+      "listingReview.pending": {
+        "source": "67276017717f0a0b96f2969c04e03e9816dc5d2dea1df99b5a7eadd69196d9f8",
+        "translation": "2299c1e4ae85e5d54618e8da29cee9025c237a9a9e4a3203a7218c652ffadf12"
+      },
+      "listingReview.quote %@": {
+        "source": "8b40342c1a01f76c6171e2376baa97ce85e6d7e23e9506d1750a38c0df6bc762",
+        "translation": "d0657172b5b8c53d64134c6b08e9eb46be908b0db6fc4a4dbdccc753a9fc1e4e"
+      },
+      "listingReview.reason": {
+        "source": "20830b78a9ba005c83bcf5feb0a585d11c93fde0e625b392df6551a8235c1a02",
+        "translation": "22253333e9f896584786c6b89bd3a00cd180e91be50c97d195ba01128b359d78"
+      },
+      "listingReview.refresh": {
+        "source": "9fdcec54c7b60744d4f38633c9db1f0fdac0cc41adedb629329354a56fe6d506",
+        "translation": "a5257401f53070d1ff394c3d365e5aa92814a344a23a72914a183130c50e6cb1"
+      },
+      "listingReview.reject": {
+        "source": "04ca909ff29c4222eeeacd1161113f6f2eccb7d7f8a82d7ebf5e9046b6c64b1f",
+        "translation": "82180578d406530c697751b20a4e7bfd466fc6ea738c5aa9662cf668a3084416"
+      },
+      "listingReview.rejectEffect": {
+        "source": "62118153cc45b44b24290eeb9311471c2cf249d3a08f9fee0d52796bd9f3bd8b",
+        "translation": "3d437691665d3ad3002f391f3e98119541a79a939ba14db91295f7cdb486b88b"
+      },
+      "listingReview.rejected": {
+        "source": "0b434f0020c0d90808d882d4b76f240ff6a36614c697bd380c364f7aa084169c",
+        "translation": "1230dd3e9bd6b803bd63f0b8d32831d76dcf6db00ecf2bd9b395b1e633697fd3"
+      },
+      "listingReview.resolve": {
+        "source": "b8da8ca2a133aa37b3a4638ccb3ed48cba1198d0ac67e3dc0dd115ff8fc6e91f",
+        "translation": "2381c581b56e38f564f3e21125ed6f77a8c47a830f3976ba22609f62b3c6ff99"
+      },
+      "listingReview.resolveEffect": {
+        "source": "971164bdadb5dd8db8927a1faea691b846ff1bb502d51dc0eb8c54a6a2763062",
+        "translation": "6e4a778f0fd27baa7c79d82db68fbed2e9d19aae1b70f44ea81dbb9a9a11e1de"
+      },
+      "listingReview.response": {
+        "source": "a6bab85fb34456f94a8e274d25a52388d2b8cf828b0410195e2d43f0ba231099",
+        "translation": "9258b8ecd3b979e7b5902a4c4759cd35da384004d8f2bc04f1c1c2adf3f7131f"
+      },
+      "listingReview.review": {
+        "source": "224fde510e856a905f087308430764ec6a9d4d644490508ba817318a122ec504",
+        "translation": "122ff9491d9ae5adead7064db059658abe3369ee718f2894c5a3c08d5cce277c"
+      },
+      "listingReview.reviewed": {
+        "source": "c01c2ec2f12be0a9e92b6dd41382bb3b827602528c83e7236444067aacfc4772",
+        "translation": "67d17ec94144a994e907880eba7d359d3dab8b70950b41c1687d42fd45aa2179"
+      },
+      "listingReview.revoke": {
+        "source": "1dc16d90d146662a35aac1a4d4aab67e9702a9e69562006bdd16c1cf4c9da440",
+        "translation": "f013e12ff8906e3c61bfecf3ed3160054fd46c21fba76b02c0c7dc23621cd96b"
+      },
+      "listingReview.revokeEffect": {
+        "source": "c74421ac564a8b0efad3c51cd126bf2e9bb31a16af3376237dccc2146daa5004",
+        "translation": "a4b9d19da82713cbfeabc0b80617bfc4129fe1641124974b0142bc61343819e0"
+      },
+      "listingReview.save": {
+        "source": "9a5de62e838778dabaa7eb70308b14b25b05a02b17675d39a08a768696838aaa",
+        "translation": "7a987d7eb29ecf7879adb261a9fc497aa2e5ed064cd9afc6a997c71fefb1ef08"
+      },
+      "listingReview.sent": {
+        "source": "0ac8c3a4b670ca16024fd3796bfde4aa698e5ef76a101a29a67b750f4d480ff3",
+        "translation": "a27afe14a4e2ec5e151fcf0d1aafdf9a1757c2ff123d767ba2e7ad15c7706d36"
+      },
+      "listingReview.services": {
+        "source": "72278ef03c63bde852a3a9a18a07cb1e1051ddb978ac49dbab1826354eff80ae",
+        "translation": "b0c3ab1c2a1558b533661cab76ae5299125397e00e1233778f369c3e9b0f1124"
+      },
+      "listingReview.servicesHelp": {
+        "source": "e79d87b654996b514bad14d7acf4da8d239bc3383e2bc0b556204c56bfc888d7",
+        "translation": "ce0d7b4c727d495ccb3f7a4c35693c6647f5ddf3272a91cf14c1ce8aa49a25bd"
+      },
+      "listingReview.show": {
+        "source": "efc682dfa9dba69b59514d68ca1b835e7d1ea3d04d971bc7d302f9e6ac12f842",
+        "translation": "c78be725390e97ab0cbcc00156fbd55e55d3b157df644295341c25bf4cb5ae41"
+      },
+      "listingReview.sourceOptional": {
+        "source": "bdf929b7d22c0e012e22fcd2370e8f0f9626009db1720026088f238ae40e7459",
+        "translation": "9c797332a680f6e7aa02c2d888f9fedb2c79da38f9d64e385e7bdd0a76bb5f0d"
+      },
+      "listingReview.status": {
+        "source": "71aba3d3362701f4d5de43217bec2e28b3e4a8b503894bde2c490ba723e14bed",
+        "translation": "4a0e944a6aadad719c1be938beb6afc60abaa35acede067495af9659cb51104c"
+      },
+      "listingReview.taken": {
+        "source": "fe4d3c5244485f730cdcc9f938796f7838eb8810ae49f3dd3d9ebd33a367dcc0",
+        "translation": "8be62cafa68bd77c0ef801300ee12a46cb1d1f53c65678d222861f85ee4c9049"
+      },
+      "listingReview.title": {
+        "source": "2c8d25257269ca75f9fb8549dcf9b02291d7a3e22ab5939aa749dcbc72dc4541",
+        "translation": "73bf663754058c9ac140ea364ac501bcaff9c07525ac2043b423e0552daa45f5"
+      },
+      "listingReview.undecided": {
+        "source": "d2c3b276cf481d254f7585aff387e2731f011a9c9e906047136c2342f447926b",
+        "translation": "337747847bbc80c3f33ac83715b3d1ae328b5661f0ba4bb5f61fc5aa0c005033"
+      },
+      "listingReview.unlisted": {
+        "source": "0978a63d306b0a603732c9443c95cc7142502013c53b1e045115446eccd5ddf1",
+        "translation": "3a58046406986d9004e1b5af6e47619b76471ec959febefd334fad5e855c971a"
+      },
+      "listingReview.unreadable": {
+        "source": "89e3980a628b0893003281b1b8ee7f3076a0c5c93690f8b97c66d9f737ae0bfd",
+        "translation": "3edcfc03d6d3463e7e0081464041d74968f9a344b81a7b1436f106623793724b"
+      },
+      "listingReview.unverified": {
+        "source": "5cca2a223d6b7d72944610621ea03ce20a39b0b6cd8cd2d49c98e3ecad8f2ffd",
+        "translation": "9093e4e36440c44d315e42e8603e6a862372c03ff7766b8cee8cd708c8c3472f"
+      },
+      "listingReview.useWebsite": {
+        "source": "55d004861c91f137b8def1c31164b240d73a7c73f05784cc469bba787a9fa0c3",
+        "translation": "01c5fc3281e4d0886f00a8cf8c8ae8c210173f368b0c46c5b9f23354e6b0adba"
+      },
+      "listingReview.verifiedSource": {
+        "source": "ad2d9121ff9d47814b80fdb85e2f7e7df92ef621c8997b57c3515101a1d175f4",
+        "translation": "3d9765a3fd38e4f65a40ce484a746c6c1951f137bf5fd0cfb585c6278b3b9f06"
+      },
+      "moderation.unsure": {
+        "source": "c07f2c153f8feeccd05c7db03f8f4226b1201efb47cbec8041ec9393eb74b29b",
+        "translation": "8d015f59389a2976b9c1aaab38cad19051aa10f2a4ad9054b1f736cb674d0400"
       }
     }
   }

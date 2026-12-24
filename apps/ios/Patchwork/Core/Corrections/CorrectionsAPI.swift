@@ -43,10 +43,10 @@ enum Receipt {
 }
 
 /// A report as the server tells its writer about it.
-struct Correction: Decodable, Equatable, Identifiable, CustomStringConvertible, CustomDebugStringConvertible,
+struct Correction: Decodable, Hashable, Identifiable, CustomStringConvertible, CustomDebugStringConvertible,
                    CustomReflectable {
     /// A listing field that a provider sent, by name.
-    struct Change: Equatable {
+    struct Change: Hashable {
         let field, value: String
     }
 

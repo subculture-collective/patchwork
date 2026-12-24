@@ -48,6 +48,8 @@ struct AccountView: View {
                         Section {
                             NavigationLink("moderation.title") { ModerationView(member: member) }
                                 .accessibilityIdentifier("moderation.open")
+                            NavigationLink("listingReview.title") { ListingReviewView(member: member) }
+                                .accessibilityIdentifier("listingReview.open")
                         }
                     }
                 }

@@ -270,7 +270,7 @@ private struct CorrectionFields: View {
 }
 
 /// The catalog key for each value the server sends.
-private enum CorrectionsCopy {
+enum CorrectionsCopy {
     static func category(_ category: String) -> LocalizedStringKey {
         switch category {
         case "contact": "corrections.categoryContact"

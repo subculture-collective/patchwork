@@ -55,18 +55,18 @@ struct ServiceFact: Equatable {
 }
 
 /// Minutes after midnight. A weekly interval that ends before it starts runs into the next day.
-struct ServiceInterval: Equatable {
+struct ServiceInterval: Hashable {
     let start, end: Int
 }
 
 /// `day` counts from Sunday, which is 0.
-struct WeeklyHours: Equatable {
+struct WeeklyHours: Hashable {
     let day: Int
     let interval: ServiceInterval
 }
 
 /// Calendar dates are counted in days since 1 January 1970. `zone` is nil for a time zone this phone does not know.
-struct ServiceHours: Equatable {
+struct ServiceHours: Hashable {
     let zoneName: String
     let zone: TimeZone?
     let weekly: [WeeklyHours]
@@ -303,7 +303,7 @@ struct ServiceProfile: Equatable {
             reviewed: json["reviewStatus"]?.text == "reviewed")
     }
 
-    private static func values(_ key: ServiceFactKey, _ value: PublishedValue?) -> [String]? {
+    static func values(_ key: ServiceFactKey, _ value: PublishedValue?) -> [String]? {
         switch key {
         case .languages, .accessibility, .documents:
             guard let items = value?.list else { return nil }
@@ -338,7 +338,7 @@ struct ServiceProfile: Equatable {
     }
 
     /// Nil for hours in a shape this app does not know, such as a new kind of repeat.
-    private static func hours(_ json: [String: PublishedValue]?) -> ServiceHours? {
+    static func hours(_ json: [String: PublishedValue]?) -> ServiceHours? {
         func only(_ row: [String: PublishedValue], _ keys: [String]) -> Bool { row.keys.allSatisfy(keys.contains) }
         func whole(_ value: PublishedValue?, in range: ClosedRange<Int>) -> Int? {
             guard let number = value?.number, number.rounded() == number,
