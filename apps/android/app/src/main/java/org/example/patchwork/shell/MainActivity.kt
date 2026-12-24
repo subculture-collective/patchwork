@@ -38,6 +38,7 @@ import org.example.patchwork.shell.discovery.NativeDiscoveryPanel
 import org.example.patchwork.shell.auth.AuthPhase
 import org.example.patchwork.shell.auth.AuthViewModel
 import org.example.patchwork.shell.auth.NativeAuthPanel
+import org.example.patchwork.shell.corrections.ReceiptCheckEntry
 import org.example.patchwork.shell.member.MemberArea
 import org.example.patchwork.shell.member.MemberScreen
 import org.example.patchwork.shell.member.memberScreens
@@ -138,6 +139,8 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens,
                                 Text(stringResource(R.string.posting_sign_in), Modifier.testTag("posting.signIn"))
                             }
                             NativeAuthPanel(auth)
+                            // Signed-in members find this with their reports.
+                            if (auth.member == null || auth.state.phase != AuthPhase.READY) ReceiptCheckEntry(auth.member)
                         }
                     }
                     Tab.SETTINGS -> LanguagePicker()

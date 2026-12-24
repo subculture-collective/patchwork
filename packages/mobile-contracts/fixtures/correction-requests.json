@@ -1,0 +1,14 @@
+{
+  "submit": {
+    "receipt": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "resourceUri": "at://did:plc:patchwork-public-catalog/app.patchwork.directory.resource/fictional-community-kitchen",
+    "category": "hours",
+    "explanation": "The fictional kitchen now opens on Saturdays.",
+    "sourceUrl": "https://example.org/fictional-hours"
+  },
+  "respond": {
+    "receipt": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "revision": 2,
+    "explanation": "Saturdays from ten until two, says the fictional notice."
+  }
+}
