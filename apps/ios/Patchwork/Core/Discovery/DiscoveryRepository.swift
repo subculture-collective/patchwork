@@ -34,12 +34,13 @@ actor DiscoveryRepository {
     func load(_ query: DiscoveryQuery, position: GeoPoint? = nil) async throws -> DiscoveryResult {
         let sent = query.kind.usesArea ? position : nil
         let saved = query.kind.usesArea ? query.savedCenter : nil
-        let url = try query.url(base: baseURL, position: sent, geography: places)
+        let url = try query.url(base: baseURL, position: sent) { try self.places() }
         let key = sent == nil && saved == nil ? url : nil
         // The server sends no distance for resources, so it is measured from the point searched, as on the web.
         var origin: GeoPoint?
         if query.kind == .resources {
-            origin = try sent ?? saved ?? query.areaPoint(places).map { GeoPoint(latitude: $0.latitude, longitude: $0.longitude) }
+            origin = try sent ?? saved ?? query.areaPoint({ try self.places() })
+                .map { GeoPoint(latitude: $0.latitude, longitude: $0.longitude) }
         }
         do {
             let page = try PublicDiscoveryDecoder.page(await api.get(url), for: query, fetchedAt: cache.now(),

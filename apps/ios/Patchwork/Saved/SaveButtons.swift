@@ -32,10 +32,11 @@ private struct SaveRows: View {
     let identifier: String
     var notes: [String] = []
     let input: @MainActor () async throws -> SaveInput
-    @Environment(NativeAuth.self) private var auth
-    @Environment(\.locale) private var locale
-    @State private var control = SaveControl()
-    @State private var asking = false
+    // Not private: that would make the memberwise initializer private too.
+    @Environment(NativeAuth.self) var auth
+    @Environment(\.locale) var locale
+    @State var control = SaveControl()
+    @State var asking = false
 
     private var member: Member? { auth.state.phase == .ready ? auth.member : nil }
 

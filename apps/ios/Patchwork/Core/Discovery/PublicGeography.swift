@@ -67,9 +67,9 @@ struct PublicGeography: @unchecked Sendable {
     /// as the county field takes it.
     func county(savedAs center: GeoPoint, meters: Int) -> String? {
         let matches = counties.filter { _, values in
-            guard let point = point(values, areaAt: 3) else { return false }
-            return GeoPoint.coarse(latitude: point.latitude, longitude: point.longitude) == center
-                && Int((point.countyRadiusKm * 1000).rounded()) == meters
+            guard let area = point(values, areaAt: 3) else { return false }
+            return GeoPoint.coarse(latitude: area.latitude, longitude: area.longitude) == center
+                && Int((area.countyRadiusKm * 1000).rounded()) == meters
         }
         guard matches.count == 1, let match = matches.first, let name = names[match.key],
               let state = match.value[2] as? String, let stateName = names[state] else { return nil }
