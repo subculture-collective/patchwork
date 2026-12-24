@@ -8,8 +8,6 @@
 - Implemented by: [#253](https://github.com/subculture-collective/patchwork/issues/253)
   (server and web), #285 (iOS), #288 (Android), #290 (real phones)
 
-Number 0006 is left free for the decision on #252, written at the same time.
-
 ## Decision
 
 1. **iOS** uses `stasel/WebRTC` 159.0.0. **Android** uses
@@ -17,15 +15,17 @@ Number 0006 is left free for the decision on #252, written at the same time.
    by version and checksum.
 2. **The signaling and proof formats stay as they are.** Both packages
    exchanged data with today's web component through today's signaling service.
-3. **All exact-location sessions go through a relay by default**, on the web as
-   well as in the apps. Without a relay, two people on different networks often
-   cannot connect, and a direct connection shows each person the other's
-   network address.
+3. **Once a relay is configured, every exact-location session goes through it**,
+   on the web as well as in the apps. Without a relay, two people on different
+   networks often cannot connect, and a direct connection shows each person the
+   other's network address.
 4. **The API hands out short-lived relay credentials** as two new fields in the
    existing session response. The relay forwards encrypted packets. It never
    gets coordinates or proofs.
-5. **If no relay is configured, the feature is unavailable** and says so. It
-   never falls back to a direct connection by itself.
+5. **Until then the apps do not offer exact-location sharing** and say so. They
+   never fall back to a direct connection. The website keeps the direct
+   connection it has today, because turning off a feature people can already use
+   is the owner's decision, not a side effect of #253.
 
 This record deploys nothing, and no relay provider has been chosen or
 contacted.
@@ -225,15 +225,17 @@ object to an authorized participant. Add two fields next to `participantProof`:
   Clients must close at revoke or expiry, as the web client does. #253 should
   also set the shortest practical allocation lifetime on the relay.
 - **Clients** keep the credentials in memory and drop them with the proofs.
-- **The web client** must pass both fields to `RTCPeerConnection`. It is the
-  only change it needs for the connection itself. #253 should also stop its
-  polling after a failure and find out why Firefox fails.
+- **The web client** passes both fields to `RTCPeerConnection` when the session
+  has them, and connects as today when it does not. It is the only change it
+  needs for the connection itself. The polling bug and the Firefox failure are
+  #579.
 
 ### When it fails
 
 | Situation | Behaviour |
 |---|---|
-| No relay configured | `/location/consent` returns `503 LOCATION_RELAY_UNAVAILABLE` before it stores consent. Clients say that sharing is unavailable |
+| No relay configured, request from an app | `/location/consent` returns `503 LOCATION_RELAY_UNAVAILABLE` before it stores consent. The app says that sharing is unavailable |
+| No relay configured, request from the website | As today: a session without the two new fields, and a direct connection |
 | Session without `iceServers` | A native client stops and shows the same state. It does not connect directly |
 | Credentials wrong or expired, or relay down | The client gets no relay candidates. Nothing else happens: the web client showed no error for 60 seconds. **Every client needs a time limit**, about 25 seconds from the start of the connection, then a clear message and a way to start again |
 | Too many signals, revoked, or no longer authorized | As today |
@@ -282,7 +284,8 @@ No person has reviewed this yet. A reviewer should look at:
    through the API unchanged.
 4. **Relay misuse.** A participant can send other traffic through the relay
    while the credentials last. Are quotas and blocked address ranges enough?
-5. **Relay-only for everyone**, including existing web users.
+5. **Relay-only for everyone** once a relay is configured, including existing
+   web users, and the direct connection on the website until then.
 6. **The two publishers.** Do we accept a one-person project on iOS, and an
    Android fork several versions behind?
 
@@ -301,10 +304,12 @@ No person has reviewed this yet. A reviewer should look at:
 ## Consequences
 
 - Exact-location sharing needs a running relay, and that costs money or upkeep.
-  Until one is approved, sharing between networks stays unavailable.
-- When #253 goes live without a relay, today's direct sharing on the web stops.
-  An operator should set up the relay first or accept that gap.
-- Web texts such as "browser-to-browser" and "sent directly to the connected
-  browser" must change with #253.
+  Until one is approved, the apps cannot share an exact location, and the
+  website can only where a direct connection works.
+- Configuring the relay moves the website to it at the same moment. Web texts
+  such as "browser-to-browser" and "sent directly to the connected browser" must
+  be true in both cases, so #253 changes them.
+- Until then, two people who share on the website can still learn each other's
+  network address. That is so today.
 - Each app grows by several megabytes, and we take on watching two packages for
   security fixes.
