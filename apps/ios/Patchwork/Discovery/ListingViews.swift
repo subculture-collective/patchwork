@@ -7,6 +7,8 @@ struct ListingSelection: Hashable {
     let dataset: DiscoveryDataset
     /// The list was a saved copy.
     let saved: Bool
+    /// The ZIP that was searched for, if any.
+    var searchedZip = ""
 }
 
 /// A public resource that an organization links to.

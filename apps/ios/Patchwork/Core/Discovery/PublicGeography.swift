@@ -1,8 +1,15 @@
 import Foundation
 
+/// A supported ZIP's county. A small one covers so little land that the ZIP may give away where someone is.
+struct PostalArea: Equatable {
+    let countyId, county, state: String
+    let isSmall: Bool
+}
+
 /// The public ZIP and county points packaged with the app, from `packages/at-lexicons`.
 /// Searching by them needs no location permission.
-struct PublicGeography {
+/// Nothing in it changes after `init`, so it can be read in the background and handed over.
+struct PublicGeography: @unchecked Sendable {
     struct Point: Equatable {
         let latitude, longitude, radiusKm: Double
     }
@@ -27,6 +34,16 @@ struct PublicGeography {
     func postalPoint(_ code: String) -> Point? {
         guard Self.isFiveDigits(code), let values = postal[code] else { return nil }
         return point(values, areaAt: 4)
+    }
+
+    /// The county of a supported five-digit ZIP.
+    func postalArea(_ code: String) -> PostalArea? {
+        guard Self.isFiveDigits(code), let values = postal[code], values.count > 4,
+              let countyId = values[2] as? String, let state = values[3] as? String,
+              let county = names[countyId], let stateName = names[state],
+              let squareMetres = values[4] as? Double else { return nil }
+        // The same threshold as SMALL_POSTAL_AREA_SQUARE_METRES in packages/at-lexicons.
+        return PostalArea(countyId: countyId, county: county, state: stateName, isSmall: squareMetres < 1_000_000)
     }
 
     /// The point of a county, named by its five-digit code or as "Cook County, Illinois".

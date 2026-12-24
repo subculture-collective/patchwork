@@ -66,6 +66,10 @@ class IosLocalizationTest(unittest.TestCase):
             self.swift(code)
             self.refuses("Key is not in the catalog: Patchwork/Extra.swift:1")
 
+    def test_record_type_is_not_a_key(self):
+        self.swift('let type = "app.patchwork.aid.post"')
+        native.inspect(self.app)
+
     def test_argument_count_is_part_of_the_key(self):
         self.swift(r'Text("discovery.resultCount \(count(of: "a)b"))")')
         native.inspect(self.app)

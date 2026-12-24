@@ -24,7 +24,8 @@ struct BrowseView: View {
             .navigationDestination(for: ListingSelection.self) { selection in
                 if selection.kind == .resources {
                     ResourceListingView(uri: selection.listing.id, dataset: selection.dataset,
-                                        summary: selection.listing, repository: browser.repository)
+                                        summary: selection.listing, searchedZip: selection.searchedZip,
+                                        repository: browser.repository)
                 } else {
                     ListingDetailView(selection: selection, repository: browser.repository)
                 }

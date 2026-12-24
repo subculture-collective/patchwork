@@ -53,7 +53,8 @@ struct DiscoveryResultsSection: View {
         }
         ForEach(page.listings) { listing in
             NavigationLink(value: ListingSelection(listing: listing, kind: browser.applied.kind,
-                                                   dataset: browser.applied.dataset, saved: result.savedBecause != nil)) {
+                                                   dataset: browser.applied.dataset, saved: result.savedBecause != nil,
+                                                   searchedZip: browser.applied.postalCode)) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(listing.title).font(.headline)
                     if browser.applied.kind == .posts {
