@@ -20,6 +20,8 @@ struct ResourceListingView: View {
     /// The eligibility answers. They live as long as this screen and go nowhere else.
     @State var check = EligibilityCheck()
     @State var reporting = false
+    /// The signed-in person's claim on this listing.
+    @State var claim: ClaimModel?
     /// The chosen trip options and the trips found. The starting point is in neither.
     @State var planner = TripPlanner(api: ResourceListingView.travel, position: devicePosition())
     private static let travel = TravelAPI(http: PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL))
@@ -31,6 +33,10 @@ struct ResourceListingView: View {
             switch phase {
             case .loaded(let listing):
                 ResourceListingSections(listing: listing, now: now, check: $check)
+                // Only an imported public listing can be claimed. The page already says when it is.
+                if !listing.isDemo, let source = listing.source, ownClaim != nil || source.claimStatus != "claimed" {
+                    ListingClaimSections(status: source.claimStatus, model: ownClaim)
+                }
                 AskNeighbors(listing: listing, searchedZip: searchedZip)
                 if let address = listing.address, let directions = listing.directions {
                     TripPlannerSections(planner: planner, uri: listing.uri, address: address, directions: directions)
@@ -61,14 +67,39 @@ struct ResourceListingView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .navigationTitle(Text("discovery.resources"))
-        .coveredInAppSwitcher(check.shown || reporting || planner.showsPosition)
+        .coveredInAppSwitcher(check.shown || reporting || planner.showsPosition
+            || ownClaim?.formOpen == true || ownClaim?.claims?.isEmpty == false)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: attempt) { await read() }
         .task { await keepTime() }
+        .task(id: claimSubject) { await readClaim() }
         // A position that arrives after the screen was left is not sent.
         .onDisappear { planner.cancel() }
         // As on the web, someone else who signs in does not see what was answered.
         .onChange(of: auth.state.identity?.did) { check = EligibilityCheck() }
+    }
+
+    private var member: Member? { auth.state.phase == .ready ? auth.member : nil }
+
+    /// Nil when nobody is signed in, and never another session's.
+    private var ownClaim: ClaimModel? { claim?.member === member ? claim : nil }
+
+    private struct ClaimSubject: Equatable {
+        let session: ObjectIdentifier?
+        let claimable: Bool
+    }
+
+    /// Who is signed in, and whether there is a public listing to claim.
+    private var claimSubject: ClaimSubject {
+        var claimable = false
+        if case .loaded(let listing) = phase { claimable = !listing.isDemo && listing.source != nil }
+        return ClaimSubject(session: member.map(ObjectIdentifier.init), claimable: claimable)
+    }
+
+    /// Another session starts with nothing of the last one's.
+    private func readClaim() async {
+        if claim?.member !== member { claim = member.map { ClaimModel(member: $0, uri: uri) } }
+        if claimSubject.claimable { await claim?.load() }
     }
 
     private func keepTime() async {
