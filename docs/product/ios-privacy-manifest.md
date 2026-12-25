@@ -55,11 +55,11 @@ Two more differences apply to several rows:
 | `PreciseLocation` otherwise | The phone's position for a search or a trip is rounded to two decimals first. The coordinates in an exact-address request are typed, describe a facility, and are counted under `PhysicalAddress` |
 | Passwords | Apple has no data type for them. A sign-in password is typed on the account server's web page, never in the app. A new password is typed in the app and passed through the API to the account server; the API does not store it |
 | `Health` | "Medical" is a category of a request, and what people write is counted as `OtherUserContent` |
-| `PaymentInfo`, `PurchaseHistory` | The app has no giving or payment screen |
+| `PaymentInfo`, `PurchaseHistory` | The app takes no payment and starts none. "Support Patchwork" opens the website in the phone's browser, and "Your gifts" only shows what the server holds from gifts made there. The app sends none of it |
 
 A person should check these judgements most carefully: `SensitiveInfo`,
-`PreciseLocation` for a typed address, `Health`, `Contacts`, `OtherUsageData` and
-`OtherDiagnosticData`.
+`PreciseLocation` for a typed address, `Health`, `PurchaseHistory`, `Contacts`,
+`OtherUsageData` and `OtherDiagnosticData`.
 
 ## System functions that need a reason
 

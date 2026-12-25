@@ -43,6 +43,9 @@ final class FixtureServer {
     /// The fixture that answers `GET /status`. Set it before `start` or inside `feature`.
     var serviceStatus = "service-status-running"
 
+    /// The fixture that answers `GET /support/tiers`. Set it before `start` or between requests.
+    var supportTiers = "support-tiers"
+
     /// A private file's contents by path, for the signed-in member only. Set it before `start`.
     var download: ((_ path: String) -> String?)?
 
@@ -209,6 +212,9 @@ final class FixtureServer {
         if request.headers["cookie"] != nil { problems.append("\(request.path) carried a cookie") }
         let bearer = request.headers["authorization"]
         switch (request.method, request.path) {
+        case ("GET", "/support/tiers"):
+            if bearer != nil { problems.append("the support tiers carried a session") }
+            return (200, Self.fixture(supportTiers))
         case ("POST", "/auth/signup"):
             if bearer != nil { problems.append("signup carried a session") }
             return (201, ["did": "did:plc:fixture", "handle": request.body["handle"] as? String ?? ""])
