@@ -2984,6 +2984,8 @@ export interface CoordinationWindow {
     timezone: string;
     status: 'proposed' | 'confirmed' | 'declined' | 'cancelled' | 'expired';
     version: number;
+    /** Whether the signed-in member may write the next proposal. */
+    canPropose: boolean;
     proposalExpiresAt: string;
     reminderEligibleAt: string;
     reminderSentAt: string | null;

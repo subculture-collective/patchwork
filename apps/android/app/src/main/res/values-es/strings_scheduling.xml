@@ -13,7 +13,7 @@
     <string name="scheduling_status_expired">Vencido</string>
     <string name="scheduling_proposed_by_you">Lo propusiste tú. La otra persona aún no ha respondido.</string>
     <string name="scheduling_proposed_by_them">Lo propuso la otra persona.</string>
-    <string name="scheduling_closed">No se puede proponer otro horario para esta conexión.</string>
+    <string name="scheduling_their_turn">La otra persona rechazó o canceló este intervalo, así que solo ella puede proponer otro horario.</string>
     <string name="scheduling_unknown">Esta versión de la aplicación no puede cambiar este intervalo. Actualiza la aplicación o usa el sitio web.</string>
     <string name="scheduling_in_phone_zone">En %1$s, la zona horaria de este teléfono:</string>
     <string name="scheduling_in_their_zone">Como se propuso, en %1$s:</string>
@@ -37,9 +37,9 @@
     <string name="scheduling_decline">Rechazar</string>
     <string name="scheduling_cancel">Cancelar intervalo confirmado</string>
     <string name="scheduling_decline_question">¿Rechazar esta propuesta?</string>
-    <string name="scheduling_decline_explained">Después de esto, nadie podrá proponer otro horario para esta conexión. Para sugerir otra hora, vuelve atrás y propón un reemplazo.</string>
+    <string name="scheduling_decline_explained">Después de esto, solo tú podrás proponer otro horario para esta conexión. Para sugerir uno ahora, vuelve atrás y propón un reemplazo.</string>
     <string name="scheduling_cancel_question">¿Cancelar el intervalo confirmado?</string>
-    <string name="scheduling_cancel_explained">Se cancela para las dos personas. Después de esto, nadie podrá proponer otro horario para esta conexión.</string>
+    <string name="scheduling_cancel_explained">Se cancela para las dos personas. Después de esto, solo tú podrás proponer otro horario para esta conexión.</string>
     <string name="scheduling_sent">Propuesta enviada.</string>
     <string name="scheduling_accepted">El intervalo está confirmado.</string>
     <string name="scheduling_declined">La propuesta está rechazada.</string>

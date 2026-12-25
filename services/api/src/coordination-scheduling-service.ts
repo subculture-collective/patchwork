@@ -46,7 +46,26 @@ interface WindowRow {
     reminder_sent_at: Date | string | null;
     created_at: Date | string;
     updated_at: Date | string;
+    cancelled_by?: string | null;
 }
+
+const windowColumns = `w.*, (SELECT e.actor_did FROM coordination_window_events e
+    WHERE e.window_id = w.window_id AND e.action = 'cancelled'
+    ORDER BY e.event_id DESC LIMIT 1) AS cancelled_by`;
+
+/**
+ * Whether this participant may write the next proposal. After a no it is only the one who said it,
+ * so nobody can keep asking a person who declined or cancelled.
+ */
+const mayPropose = (row: WindowRow, actorDid: string): boolean => {
+    switch (row.status) {
+        case 'proposed':
+        case 'declined': return row.recipient_did === actorDid;
+        case 'cancelled': return row.cancelled_by === actorDid;
+        case 'expired': return true;
+        case 'confirmed': return false;
+    }
+};
 
 const toIso = (value: Date | string | null): string | null =>
     value === null ? null : new Date(value).toISOString();
@@ -85,7 +104,7 @@ export class CoordinationSchedulingService {
 
     async list(actorDid: string): Promise<{ windows: Record<string, unknown>[] }> {
         const rows = await this.pool.query<WindowRow & ConnectionRow>(
-            `SELECT w.*, c.request_uri, c.requester_did, c.helper_did,
+            `SELECT ${windowColumns}, c.request_uri, c.requester_did, c.helper_did,
                     c.status AS connection_status, r.current_status
              FROM coordination_windows w
              JOIN coordination_connections c USING (connection_id)
@@ -110,7 +129,7 @@ export class CoordinationSchedulingService {
                 if (error instanceof PublicHttpError) continue;
                 throw error;
             }
-            visible.push(this.render(row));
+            visible.push(this.render(row, actorDid));
         }
         return { windows: visible };
     }
@@ -127,7 +146,7 @@ export class CoordinationSchedulingService {
         this.validateInterval(start, end, parsed.data.startAt, parsed.data.endAt, parsed.data.timezone, now);
         const connection = await this.loadConnection(client, parsed.data.connectionId, actorDid);
         const existingResult = await client.query<WindowRow>(
-            `SELECT * FROM coordination_windows WHERE connection_id = $1 FOR UPDATE`,
+            `SELECT ${windowColumns} FROM coordination_windows w WHERE connection_id = $1 FOR UPDATE OF w`,
             [connection.connection_id],
         );
         const existing = existingResult.rows[0];
@@ -135,20 +154,20 @@ export class CoordinationSchedulingService {
         let action: 'proposed' | 'counter-proposed' = 'proposed';
         let row: WindowRow;
         if (existing) {
-            if (existing.status !== 'proposed') {
-                throw new PublicHttpError(409, 'SCHEDULE_NOT_PROPOSABLE', 'This connection schedule cannot be replaced in its current state.');
+            if (existing.status === 'confirmed') {
+                throw new PublicHttpError(409, 'SCHEDULE_NOT_PROPOSABLE', 'Cancel the confirmed schedule before proposing another.');
             }
-            if (existing.recipient_did !== actorDid) {
-                throw new PublicHttpError(403, 'COUNTER_PROPOSAL_FORBIDDEN', 'Only the current recipient may counter-propose.');
+            if (!mayPropose(existing, actorDid)) {
+                throw new PublicHttpError(403, 'COUNTER_PROPOSAL_FORBIDDEN', 'Only the other participant may propose the next schedule.');
             }
             if (parsed.data.expectedVersion !== existing.version) {
                 throw new PublicHttpError(409, 'STALE_SCHEDULE', 'The schedule changed. Refresh before trying again.');
             }
-            action = 'counter-proposed';
+            if (existing.status === 'proposed') action = 'counter-proposed';
             const updated = await client.query<WindowRow>(
                 `UPDATE coordination_windows
                  SET proposer_did=$2, recipient_did=$3, start_at=$4, end_at=$5,
-                     originating_timezone=$6, version=version+1,
+                     originating_timezone=$6, status='proposed', version=version+1,
                      proposal_expires_at=$7, reminder_eligible_at=$8,
                      reminder_sent_at=NULL, updated_at=$9
                  WHERE window_id=$1 RETURNING *`,
@@ -176,7 +195,7 @@ export class CoordinationSchedulingService {
         }
         await this.recordEvent(client, row, actorDid, action, existing?.status ?? null, now);
         await this.notify(client, row, otherDid, action === 'proposed' ? 'schedule_proposed' : 'schedule_changed', now);
-        return { window: this.render(row) };
+        return { window: this.render(row, actorDid) };
     }
 
     async decide(actorDid: string, input: unknown, now = new Date()): Promise<{ window: Record<string, unknown> }> {
@@ -208,11 +227,11 @@ export class CoordinationSchedulingService {
              WHERE window_id=$1 RETURNING *`,
             [current.window_id, status, now],
         );
-        const row = updated.rows[0]!;
+        const row = { ...updated.rows[0]!, cancelled_by: actorDid };
         await this.recordEvent(client, row, actorDid, status, current.status, now);
         const otherDid = actorDid === connection.requester_did ? connection.helper_did : connection.requester_did;
         await this.notify(client, row, otherDid, `schedule_${status}` as 'schedule_confirmed' | 'schedule_declined' | 'schedule_cancelled', now);
-        return { window: this.render(row) };
+        return { window: this.render(row, actorDid) };
     }
 
     async runSweep(now = new Date()): Promise<{ expired: number; reminders: number }> {
@@ -327,10 +346,11 @@ export class CoordinationSchedulingService {
             [recipientDid, kind, title, body, JSON.stringify({ windowId: row.window_id, connectionId: row.connection_id, status: row.status }), key, now, actionUrl]);
     }
 
-    private render(row: WindowRow): Record<string, unknown> {
+    private render(row: WindowRow, actorDid: string): Record<string, unknown> {
         return { id: row.window_id, connectionId: row.connection_id, proposerDid: row.proposer_did,
             recipientDid: row.recipient_did, startAt: toIso(row.start_at), endAt: toIso(row.end_at),
             timezone: row.originating_timezone, status: row.status, version: row.version,
+            canPropose: mayPropose(row, actorDid),
             proposalExpiresAt: toIso(row.proposal_expires_at), reminderEligibleAt: toIso(row.reminder_eligible_at),
             reminderSentAt: toIso(row.reminder_sent_at), createdAt: toIso(row.created_at), updatedAt: toIso(row.updated_at) };
     }

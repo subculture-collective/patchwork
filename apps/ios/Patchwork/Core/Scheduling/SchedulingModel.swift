@@ -49,7 +49,7 @@ final class SchedulingModel {
     }
 
     func propose(phone: TimeZone, now: Date = .now) async {
-        guard !sending, let read, TimeWindow.canPropose(read.window, api.did) else { return }
+        guard !sending, let read, TimeWindow.mayPropose(read.window) else { return }
         let name = draft.zone ?? ScheduleTime.zoneName(phone)
         guard let zone = TimeZone(identifier: name) else { return }
         do {
@@ -146,8 +146,8 @@ final class SchedulingModel {
     /// Why the server said no. Nothing was changed.
     static func refusal(_ code: String) -> String {
         switch code {
-        case "STALE_SCHEDULE", "SCHEDULE_NOT_PENDING", "SCHEDULE_NOT_CONFIRMED", "SCHEDULE_NOT_FOUND": "offers.changed"
-        case "SCHEDULE_NOT_PROPOSABLE": "scheduling.closed"
+        case "STALE_SCHEDULE", "SCHEDULE_NOT_PENDING", "SCHEDULE_NOT_CONFIRMED", "SCHEDULE_NOT_FOUND",
+             "SCHEDULE_NOT_PROPOSABLE": "offers.changed"
         case "SCHEDULE_CONFLICT": "scheduling.refusedConflict"
         case "SCHEDULE_EXPIRED": "scheduling.refusedExpired"
         case "COUNTER_PROPOSAL_FORBIDDEN", "SCHEDULE_DECISION_FORBIDDEN": "offers.refusedForbidden"

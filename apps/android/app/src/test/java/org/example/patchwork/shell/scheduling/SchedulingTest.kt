@@ -212,11 +212,27 @@ class SchedulingTest {
         assertEquals(R.string.offers_changed, model.state.notice?.text)
         // What was picked is still there to send against the window as it now is.
         assertEquals("2099-05-01T10:00", model.state.drafts[id]?.start?.local)
-        val proposer = model(helper).show()
+        val proposer = model(helper).show(listed { put("canPropose", false) })
         proposer.pick("2099-05-01T10:00", "2099-05-01T11:00")
         proposer.propose(id)
         proposer.decide(id, Decision.ACCEPT, 1)
         assertEquals(0, requests().size)
+    }
+
+    @Test fun aWindowThatClosedLetsTheOneTheServerNamesProposeAgain() {
+        for (status in listOf("declined", "cancelled", "expired")) {
+            val waiting = model().show(listed { put("status", status).put("version", 3).put("canPropose", false) })
+            waiting.pick("2099-05-01T10:00", "2099-05-01T11:00")
+            waiting.propose(id)
+            assertEquals(status, 0, requests().size)
+            val model = model().show(listed { put("status", status).put("version", 3) })
+            model.pick("2099-05-01T10:00", "2099-05-01T11:00")
+            answer(contract("scheduling-proposed"), 201)
+            answer(contract("scheduling-windows"))
+            model.propose(id)
+            assertEquals(status, 3, sent().single().json().getInt("expectedVersion"))
+            assertEquals(status, R.string.scheduling_sent, model.state.notice?.text)
+        }
     }
 
     @Test fun aLostAnswerRepeatsItsKeyAndNeverCountsAsDone() {
@@ -287,7 +303,7 @@ class SchedulingTest {
         }
         for ((name, text) in listOf("offsetMismatch" to R.string.scheduling_refused_offset,
             "unknownZone" to R.string.scheduling_refused_zone, "past" to R.string.scheduling_refused_interval,
-            "notYourTurn" to R.string.offers_refused_forbidden, "notProposable" to R.string.scheduling_closed)) {
+            "notYourTurn" to R.string.offers_refused_forbidden, "notProposable" to R.string.offers_changed)) {
             val model = model().show()
             model.pick("2099-05-01T10:00", "2099-05-01T11:00")
             refuse(name)

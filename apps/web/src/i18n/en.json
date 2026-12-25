@@ -865,6 +865,7 @@
         "decline": "Decline",
         "cancel": "Cancel confirmed window",
         "noProposal": "No window has been proposed for this connection.",
+        "theirTurn": "They declined or cancelled this window, so only they can propose another time.",
         "status": {
             "proposed": "Proposed",
             "confirmed": "Confirmed",

@@ -865,6 +865,7 @@
         "decline": "Rechazar",
         "cancel": "Cancelar intervalo confirmado",
         "noProposal": "No se ha propuesto un intervalo para esta conexión.",
+        "theirTurn": "La otra persona rechazó o canceló este intervalo, así que solo ella puede proponer otro horario.",
         "status": {
             "proposed": "Propuesto",
             "confirmed": "Confirmado",
