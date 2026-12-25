@@ -362,6 +362,34 @@ describe('durable private attachment pipeline', () => {
         await expect(service.runOrphanReconciliation()).resolves.toEqual({ orphansDeleted: 0, missingQuarantined: 0 });
     });
 
+    it('keeps the cleaned copy when the answer to the commit is lost', async () => {
+        const attachment = await upload();
+        const losingTheAnswer = {
+            query: pool.query.bind(pool),
+            connect: async () => {
+                const client = await pool.connect();
+                let cleaned = false;
+                return {
+                    query: async (text: string, values?: unknown[]) => {
+                        const result = await client.query(text, values);
+                        if (text.includes("status = 'clean'")) cleaned = true;
+                        if (cleaned && text === 'COMMIT') throw new Error('CONNECTION_LOST');
+                        return result;
+                    },
+                    release: () => client.release(),
+                };
+            },
+        } as unknown as Pool;
+        const interrupted = new AttachmentService(
+            losingTheAnswer, objects, scanner, 'test-attachment-signing-key-that-is-long-enough', 'https://patchwork.test/api');
+        await expect(interrupted.runScanSweep()).resolves.toMatchObject({ retry: 1 });
+
+        await service.runDeletionSweep(await deletionJobsDueAt());
+        await expect(service.runScanSweep(new Date(Date.now() + 5 * 60_000))).resolves.toMatchObject({ clean: 1 });
+        await expect(service.issueAccess(ownerDid, { attachmentId: attachment.id }, false))
+            .resolves.toMatchObject({ attachment: { status: 'clean' } });
+    });
+
     it('scans the cleaned copy again once the upload is gone', async () => {
         const attachment = await upload();
         await service.runScanSweep();

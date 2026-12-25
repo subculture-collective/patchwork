@@ -882,6 +882,7 @@ export class AttachmentService {
                 detected.mime,
             );
             const finished = await this.pool.connect();
+            let committing = false;
             try {
                 await finished.query('BEGIN');
                 // The cleaned copy replaces the upload, which can hold where a photo was
@@ -919,14 +920,13 @@ export class AttachmentService {
                         now,
                     ],
                 );
+                committing = true;
                 await finished.query('COMMIT');
             } catch (error) {
-                await finished.query('ROLLBACK');
-                try {
-                    await this.objects.delete(derivativeKey);
-                } catch {
-                    // Orphan reconciliation provides the durable cleanup path.
-                }
+                await finished.query('ROLLBACK').catch(() => undefined);
+                // A commit without an answer may have succeeded, and then this is the only copy.
+                // Orphan reconciliation removes it if nothing refers to it.
+                if (!committing) await this.objects.delete(derivativeKey).catch(() => undefined);
                 throw error;
             } finally {
                 finished.release();
