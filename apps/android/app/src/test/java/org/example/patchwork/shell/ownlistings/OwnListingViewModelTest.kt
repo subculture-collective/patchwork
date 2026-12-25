@@ -146,6 +146,37 @@ class OwnListingViewModelTest {
         assertTrue(model.state.unconfirmed)
     }
 
+    /** The server names a listing after its key and keeps a held one hidden, so corrected text needs another key. */
+    @Test fun correctedTextIsNotPublishedAtTheAddressThatWasHeld() {
+        val model = filled()
+        refuse("privateDetails")
+        model.submit()
+        model.change(OwnField.ELIGIBILITY, "Walk in")
+        answer(fixtureText("own-listing-published"), 201)
+        model.submit()
+        assertNotEquals(request().getHeader("Idempotency-Key"), request().getHeader("Idempotency-Key"))
+        assertEquals(OwnDone.PUBLISHED, model.state.done)
+    }
+
+    @Test fun aLostAnswerKeepsTheKeyUntilTheSafetyCheckRefuses() {
+        val model = filled()
+        drop()
+        model.submit()
+        refuse("safetyUnavailable")
+        model.submit()
+        // Nothing says what became of the first try.
+        assertTrue(model.state.unconfirmed)
+        refuse("privateDetails")
+        model.submit()
+        // The server would have repeated the first answer if that try had published.
+        assertFalse(model.state.unconfirmed)
+        answer(fixtureText("own-listing-published"), 201)
+        model.submit()
+        val keys = List(4) { request().getHeader("Idempotency-Key") }
+        assertEquals(1, keys.take(3).toSet().size)
+        assertNotEquals(keys[0], keys[3])
+    }
+
     @Test fun nothingIsSentWhileAFieldIsWrong() {
         val model = model().apply { add("", "") }
         assertTrue(model.state.problems.isEmpty())

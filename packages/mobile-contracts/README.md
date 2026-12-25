@@ -321,7 +321,9 @@ All need a session. `own-listing-requests` holds what an app sends to
 `DELETE` answers 204 with no body. `own-listing-refusals` lists the status and code
 of each refusal an app explains. Changes need an `Idempotency-Key`: the same key
 with the same body gets the first answer again, and with another body after a
-publication it is `IDEMPOTENCY_KEY_REUSED`.
+publication it is `IDEMPOTENCY_KEY_REUSED`. A new listing's address comes from the key,
+and an address the safety check held stays hidden, so after a refusal the next try takes
+a new key.
 `services/api/src/http/mobile-own-listing-contracts.test.ts` binds them to the real
 handler, service, record client and idempotency executor.
 

@@ -21,6 +21,7 @@ import org.example.patchwork.shell.listingeditor.trimmed
 import org.example.patchwork.shell.member.MemberFailure
 import org.example.patchwork.shell.member.memberFailureText
 import org.example.patchwork.shell.posting.refused
+import org.example.patchwork.shell.posting.settlesPublishing
 
 enum class OwnTask { ADD, EDIT, DELETE }
 
@@ -91,7 +92,7 @@ class OwnListingViewModel(
     /** A retry of the same change quotes the same key and the same time, so the server applies it once. */
     private class Attempt(val key: String, val at: String)
 
-    // One for each new listing: the server names the record after the key, so it cannot be created twice.
+    // The server names the record after the key, so a try that may have gone through cannot create a second one.
     private var publishing: Attempt? = null
     private var saving: Pair<String, Attempt>? = null
     private var deleting: Pair<String, Attempt>? = null
@@ -172,7 +173,11 @@ class OwnListingViewModel(
                 // An earlier try went through, and this one changed what was to be published.
                 if (failure.code == "IDEMPOTENCY_KEY_REUSED")
                     state.copy(stuck = true, unconfirmed = false, notice = R.string.own_listings_already_published)
-                else unsent(failure)
+                else if (failure.settlesPublishing(retry = state.unconfirmed)) {
+                    // A new key next time: the server keeps a listing hidden at an address its safety check held.
+                    publishing = null
+                    state.copy(unconfirmed = false, notice = ownFailureText(failure.code))
+                } else unsent(failure)
             }
         }
     }

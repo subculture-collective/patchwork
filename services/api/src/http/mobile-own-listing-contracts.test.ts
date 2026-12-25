@@ -222,13 +222,22 @@ describe("mobile own-listing contracts", () => {
     expect(transport.putRecord).toHaveBeenCalledTimes(1);
   });
 
-  it("lets a changed request reuse the key when nothing was published", async () => {
+  // The moderation service keeps the address it held suspended, so corrected text needs another one.
+  it("reviews and publishes under an address made from the key", async () => {
     held("privateDetails");
     await refused(await send("POST", requests.publish), "privateDetails");
-    expect(
-      (await send("POST", { ...requests.publish, eligibilityNotes: "Walk in" }))
-        .status,
-    ).toBe(201);
+    const corrected = await send(
+      "POST",
+      { ...requests.publish, eligibilityNotes: "Walk in" },
+      "mobile-listing-002",
+    );
+    expect(corrected.status).toBe(201);
+    const calls: unknown[][] = reviewSubmission.mock.calls;
+    const reviewed = calls.map(
+      ([input]) => (input as { body: { subjectUri: string } }).body.subjectUri,
+    );
+    expect(reviewed[0]).not.toBe(reviewed[1]);
+    expect(((await corrected.json()) as { uri: string }).uri).toBe(reviewed[1]);
   });
 
   it("reads, saves and deletes the listing", async () => {
