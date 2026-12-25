@@ -160,13 +160,16 @@ final class SignupJourneyTests: XCTestCase {
         app.descendants(matching: .any)[identifier].firstMatch
     }
 
-    /// The button goes away once the sign-in has started, and the provider's sheet can take its time.
+    /// The provider's sheet can take its time. The button goes away once the sign-in has started, so while it is still
+    /// there after a long wait, the tap was lost.
     private func signIn(tapping identifier: String, in app: XCUIApplication, line: UInt = #line) {
-        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"),
-                                             object: element(identifier, in: app))
+        let button = element(identifier, in: app), consent = element("consent.terms-of-use", in: app)
         app.reach(identifier, line: line).tap()
-        if XCTWaiter().wait(for: [gone], timeout: 10) != .completed { app.reach(identifier, line: line).tap() }
-        XCTAssertTrue(element("consent.terms-of-use", in: app).waitForExistence(timeout: 60), line: line)
+        for _ in 0..<3 {
+            if consent.waitForExistence(timeout: 30) { return }
+            if button.exists && button.isHittable { button.tap() }
+        }
+        XCTAssertTrue(consent.waitForExistence(timeout: 30), app.debugDescription, line: line)
     }
 
     /// Types into a field and closes the keyboard, which would cover the next one. A tap can be lost.
