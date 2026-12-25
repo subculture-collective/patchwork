@@ -140,8 +140,9 @@ class SchedulingJourneyTest {
         click("scheduling.cancel")
         node("scheduling.confirm").performClick() // In a dialog, which does not scroll.
         awaitText(R.string.scheduling_cancelled)
-        node("scheduling.closed").assertExists()
-        node("scheduling.propose").assertDoesNotExist()
+        // The one who cancelled may propose another time.
+        node("scheduling.theirTurn").assertDoesNotExist()
+        node("scheduling.propose").assertTextEquals(text(R.string.scheduling_propose))
         compose.runOnIdle {
             assertEquals(listOf("accept", "accept", "cancel"), changes.map { it.getString("action") })
             assertEquals(2, changes.last().getInt("expectedVersion"))
@@ -189,7 +190,7 @@ class SchedulingJourneyTest {
 
     private val madrid = ZoneId.of("Europe/Madrid")
     private val proposed = Window(connectionId, "did:plc:fictionalhelper", me, Instant.parse("2099-11-01T05:30:00Z"),
-        Instant.parse("2099-11-01T06:30:00Z"), "America/New_York", WindowStatus.PROPOSED, 1)
+        Instant.parse("2099-11-01T06:30:00Z"), "America/New_York", WindowStatus.PROPOSED, 1, true)
     private var state by mutableStateOf(SchedulingState(madrid))
     private var active by mutableStateOf(true)
     private val done = mutableListOf<String>()
@@ -236,9 +237,13 @@ class SchedulingJourneyTest {
         node("scheduling.propose").assertIsNotEnabled()
         for (status in listOf(WindowStatus.DECLINED, WindowStatus.EXPIRED, WindowStatus.UNKNOWN)) {
             now(SchedulingState(madrid, listOf(Window(connectionId, me, "did:plc:fictionalhelper", proposed.start,
-                proposed.end, "Fiction/Nowhere", status, 2))))
-            node(if (status == WindowStatus.UNKNOWN) "scheduling.unknown" else "scheduling.closed").assertExists()
-            node("scheduling.propose").assertDoesNotExist()
+                proposed.end, "Fiction/Nowhere", status, 2, canPropose = status == WindowStatus.EXPIRED))))
+            node(when (status) {
+                WindowStatus.UNKNOWN -> "scheduling.unknown"
+                WindowStatus.EXPIRED -> "scheduling.propose"
+                else -> "scheduling.theirTurn"
+            }).assertExists()
+            if (status != WindowStatus.EXPIRED) node("scheduling.propose").assertDoesNotExist()
             node("scheduling.accept").assertDoesNotExist()
             node("scheduling.cancel").assertDoesNotExist()
             node("scheduling.proposedStartsAt").assertDoesNotExist()
@@ -280,7 +285,7 @@ class SchedulingJourneyTest {
         click("scheduling.decline")
         node("scheduling.confirm").assertExists()
         now(SchedulingState(madrid, listOf(Window(connectionId, proposed.proposer, me, proposed.start, proposed.end,
-            proposed.timezone, WindowStatus.PROPOSED, 2))))
+            proposed.timezone, WindowStatus.PROPOSED, 2, true))))
         node("scheduling.confirm").assertDoesNotExist()
         click("scheduling.decline")
         node("scheduling.confirm").performClick()

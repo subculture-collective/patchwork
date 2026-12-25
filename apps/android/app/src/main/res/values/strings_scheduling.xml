@@ -13,7 +13,7 @@
     <string name="scheduling_status_expired">Expired</string>
     <string name="scheduling_proposed_by_you">You proposed this. They have not answered yet.</string>
     <string name="scheduling_proposed_by_them">They proposed this.</string>
-    <string name="scheduling_closed">Another time cannot be proposed for this connection.</string>
+    <string name="scheduling_their_turn">They declined or cancelled this window, so only they can propose another time.</string>
     <string name="scheduling_unknown">This version of the app cannot change this window. Update the app or use the website.</string>
     <string name="scheduling_in_phone_zone">In %1$s, this phone’s time zone:</string>
     <string name="scheduling_in_their_zone">As proposed, in %1$s:</string>
@@ -37,9 +37,9 @@
     <string name="scheduling_decline">Decline</string>
     <string name="scheduling_cancel">Cancel confirmed window</string>
     <string name="scheduling_decline_question">Decline this proposal?</string>
-    <string name="scheduling_decline_explained">After this, nobody can propose another time for this connection. To suggest a different time, go back and propose a replacement.</string>
+    <string name="scheduling_decline_explained">After this, only you can propose another time for this connection. To suggest one now, go back and propose a replacement.</string>
     <string name="scheduling_cancel_question">Cancel the confirmed window?</string>
-    <string name="scheduling_cancel_explained">This cancels it for both of you. After this, nobody can propose another time for this connection.</string>
+    <string name="scheduling_cancel_explained">This cancels it for both of you. After this, only you can propose another time for this connection.</string>
     <string name="scheduling_sent">Proposal sent.</string>
     <string name="scheduling_accepted">The window is confirmed.</string>
     <string name="scheduling_declined">The proposal is declined.</string>

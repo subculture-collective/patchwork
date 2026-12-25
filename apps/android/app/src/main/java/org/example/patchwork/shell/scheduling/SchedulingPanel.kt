@@ -94,7 +94,7 @@ fun SchedulingPanel(connectionId: String, active: Boolean, did: String, state: S
         }
         val window = state.window(connectionId)
         Current(connectionId, window, did, state, actions)
-        if (window.canPropose(did)) Form(connectionId, window, state, actions, pickTime)
+        if (window.mayPropose()) Form(connectionId, window, state, actions, pickTime)
     }
 }
 
@@ -131,8 +131,8 @@ private fun Current(connectionId: String, window: Window?, did: String, state: S
         "scheduling.proposer")
     Times(window, state.zone)
     when (window.status) {
-        WindowStatus.DECLINED, WindowStatus.CANCELLED, WindowStatus.EXPIRED ->
-            Line(R.string.scheduling_closed, "scheduling.closed")
+        WindowStatus.DECLINED, WindowStatus.CANCELLED ->
+            if (!window.canPropose) Line(R.string.scheduling_their_turn, "scheduling.theirTurn")
         WindowStatus.UNKNOWN -> Line(R.string.scheduling_unknown, "scheduling.unknown")
         else -> {}
     }
@@ -202,7 +202,8 @@ private fun Form(connectionId: String, window: Window?, state: SchedulingState, 
     if (draft.zone != null) TextButton(onClick = { actions.edit(connectionId, Draft()) }, enabled = idle,
         modifier = Modifier.testTag("scheduling.clear")) { Text(stringResource(R.string.scheduling_clear)) }
     Button(onClick = { actions.propose(connectionId) }, enabled = idle, modifier = Modifier.testTag("scheduling.propose")) {
-        Text(stringResource(if (window == null) R.string.scheduling_propose else R.string.scheduling_counter))
+        Text(stringResource(if (window?.status == WindowStatus.PROPOSED) R.string.scheduling_counter
+            else R.string.scheduling_propose))
     }
 }
 
