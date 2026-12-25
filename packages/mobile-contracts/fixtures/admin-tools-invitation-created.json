@@ -1,0 +1,13 @@
+{
+  "invitation": {
+    "inviteId": "00000000-0000-4000-8000-000000000001",
+    "createdByDid": "did:plc:fictionaladmin",
+    "createdAt": "2026-11-01T12:00:00.000Z",
+    "expiresAt": "2027-12-01T12:00:00.000Z",
+    "revokedAt": null,
+    "successfulUseCount": 0,
+    "lastUsedAt": null,
+    "status": "active"
+  },
+  "url": "https://patchwork.example/signup?invite=fictional-invitation-that-opens-nothing-000"
+}

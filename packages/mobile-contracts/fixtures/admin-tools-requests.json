@@ -1,0 +1,24 @@
+{
+  "createInvitation": {
+    "validForHours": 24
+  },
+  "revokeInvitation": {
+    "inviteId": "00000000-0000-4000-8000-000000000001"
+  },
+  "createLink": {
+    "resourceUri": "at://did:plc:fictionaldirectory/app.patchwork.directory.resource/fictional-pantry",
+    "recipient": "office@pantry.example",
+    "recipientUrl": "https://pantry.example/contact"
+  },
+  "revokeLink": {
+    "id": "00000000-0000-4000-8000-000000000001"
+  },
+  "suspend": {
+    "recipientId": "00000000-0000-4000-8000-000000000022",
+    "reason": "A fictional fundraising report needs review."
+  },
+  "restore": {
+    "recipientId": "00000000-0000-4000-8000-000000000021",
+    "reason": "The fictional report was resolved."
+  }
+}

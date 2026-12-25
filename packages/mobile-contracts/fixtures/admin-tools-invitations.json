@@ -1,0 +1,44 @@
+{
+  "invitations": [
+    {
+      "inviteId": "00000000-0000-4000-8000-000000000001",
+      "createdByDid": "did:plc:fictionaladmin",
+      "createdAt": "2026-11-01T12:00:00.000Z",
+      "expiresAt": "2027-12-01T12:00:00.000Z",
+      "revokedAt": null,
+      "successfulUseCount": 0,
+      "lastUsedAt": null,
+      "status": "active"
+    },
+    {
+      "inviteId": "00000000-0000-4000-8000-000000000002",
+      "createdByDid": "did:plc:fictionaladmin",
+      "createdAt": "2026-11-01T12:00:00.000Z",
+      "expiresAt": "2027-12-01T12:00:00.000Z",
+      "revokedAt": null,
+      "successfulUseCount": 2,
+      "lastUsedAt": "2026-11-01T12:00:00.000Z",
+      "status": "active"
+    },
+    {
+      "inviteId": "00000000-0000-4000-8000-000000000003",
+      "createdByDid": "did:plc:fictionaladmin",
+      "createdAt": "2026-11-01T12:00:00.000Z",
+      "expiresAt": "2027-12-01T12:00:00.000Z",
+      "revokedAt": "2026-11-01T12:00:00.000Z",
+      "successfulUseCount": 1,
+      "lastUsedAt": "2026-11-01T12:00:00.000Z",
+      "status": "revoked"
+    },
+    {
+      "inviteId": "00000000-0000-4000-8000-000000000004",
+      "createdByDid": "did:plc:fictionaladmin",
+      "createdAt": "2026-11-01T12:00:00.000Z",
+      "expiresAt": "2026-11-02T12:00:00.000Z",
+      "revokedAt": null,
+      "successfulUseCount": 0,
+      "lastUsedAt": null,
+      "status": "expired"
+    }
+  ]
+}
