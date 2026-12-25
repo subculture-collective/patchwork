@@ -178,6 +178,21 @@ final class ListingReviewTests: XCTestCase {
         XCTAssertEqual(ReviewItem.claim(try claim(2, ["status": "revoked"])).choices(for: did, at: .now), [])
     }
 
+    func testAFactIsNotOfferedToThePersonWhoCollectedIt() throws {
+        struct Answer: Decodable { let items: [FactReview] }
+        func collected(by who: Any) throws -> FactReview {
+            let body = try rows("listing-review-evidence", "items", 0, ["collectedBy": who])
+            return try JSONDecoder().decode(Answer.self, from: Data(body.utf8)).items[0]
+        }
+        XCTAssertEqual(ReviewItem.fact(try collected(by: ["kind": "you"])).choices(for: did, at: .now), [])
+        for (who, kind) in [(["kind": "account"] as Any, FactReview.Collector.Kind.account), (["kind": "brand-new"], .unknown), (NSNull(), .unknown)] {
+            let fact = try collected(by: who)
+            XCTAssertEqual(fact.collector.kind, kind)
+            XCTAssertFalse(ReviewItem.fact(fact).choices(for: did, at: .now).isEmpty)
+        }
+        XCTAssertEqual(try fact(0).collector, .init(kind: .source, name: "fictional-import"))
+    }
+
     func testReadsWhatSourcesSay() throws {
         XCTAssertEqual(try fact(0).value, .words(["walk-in"]))
         XCTAssertEqual(try fact(3).value, .words(["Ages 18 and over"]))
