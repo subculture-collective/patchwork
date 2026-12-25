@@ -30,6 +30,7 @@ final class ChatJourneyTests: XCTestCase {
         XCTAssertTrue(app.reach("chat.notice").label.hasPrefix("Patchwork did not confirm"))
         XCTAssertEqual(app.reach("chat.send").label, "Retry message")
         // Another tab keeps what was typed, and that it was not confirmed.
+        app.closeKeyboard()
         app.tabBars.buttons["Browse"].tap()
         app.openAccount()
         XCTAssertEqual(app.reach("chat.message").value as? String, "See you soon.")

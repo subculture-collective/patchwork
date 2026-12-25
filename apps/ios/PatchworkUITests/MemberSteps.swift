@@ -49,6 +49,16 @@ extension XCUIApplication {
         XCTAssertTrue(element(link).waitForExistence(timeout: 60), debugDescription)
     }
 
+    /// Drags the page down until the keyboard goes away, as a person does. It covers the tabs.
+    func closeKeyboard() {
+        for _ in 0..<3 {
+            if !keyboards.firstMatch.exists { return }
+            coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+                .press(forDuration: 0.05, thenDragTo: coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        }
+        XCTAssertFalse(keyboards.firstMatch.exists, "The keyboard stays")
+    }
+
     /// A tap can be lost, and typing without the keyboard focus fails.
     func type(_ text: String, into identifier: String) {
         let field = reach(identifier)

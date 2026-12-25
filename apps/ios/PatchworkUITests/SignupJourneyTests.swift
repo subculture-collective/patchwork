@@ -182,7 +182,8 @@ final class SignupJourneyTests: XCTestCase {
         // A secure field shows one dot for each character. A slow simulator is still typing at first.
         let deadline = Date().addingTimeInterval(10)
         while (field.value as? String)?.count != text.count, Date() < deadline { Thread.sleep(forTimeInterval: 0.5) }
-        XCTAssertEqual((field.value as? String)?.count, text.count, "\(identifier) did not take the text", line: line)
+        XCTAssertEqual((field.value as? String)?.count, text.count,
+                       "\(identifier) did not take the text: \(app.debugDescription)", line: line)
         field.typeText("\n")
     }
 

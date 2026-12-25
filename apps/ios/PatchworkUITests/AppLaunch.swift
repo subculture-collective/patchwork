@@ -15,11 +15,39 @@ extension XCUIApplication {
     /// The element with this accessibility identifier, scrolled to where it can be tapped.
     func reach(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let element = descendants(matching: .any)[identifier].firstMatch
-        // Text twice as long makes a page of many screens. What is not further down can be above.
-        for _ in 0..<24 where !(element.waitForExistence(timeout: 1) && takesTaps(element)) { swipeUp(velocity: .slow) }
-        for _ in 0..<24 where !(element.exists && takesTaps(element)) { swipeDown(velocity: .slow) }
+        // What arrives late can push the element away while it settles.
+        for _ in 0..<3 {
+            // Text twice as long makes a page of many screens. What is not further down can be above.
+            // Stop looking once it is there: every look takes a second on GitHub's Macs.
+            for _ in 0..<24 {
+                if element.waitForExistence(timeout: 1) && takesTaps(element) { break }
+                swipeUp(velocity: .slow)
+            }
+            for _ in 0..<24 {
+                if element.exists && takesTaps(element) { break }
+                swipeDown(velocity: .slow)
+            }
+            guard element.exists && takesTaps(element) else { break }
+            settle(element)
+            if element.exists && takesTaps(element) { break }
+        }
         XCTAssertTrue(element.exists && element.isHittable, "Cannot reach \(identifier): \(debugDescription)", file: file, line: line)
         return element
+    }
+
+    /// Waits until the element neither moves nor changes for a second, because an answer can still be on its way.
+    private func settle(_ element: XCUIElement) {
+        func look() -> String? {
+            guard element.exists, let seen = try? element.snapshot() else { return nil }
+            return "\(seen.frame) \(seen.label) \(seen.value ?? "") \(seen.isEnabled)"
+        }
+        var before = look()
+        for _ in 0..<10 {
+            Thread.sleep(forTimeInterval: 1)
+            let now = look()
+            if now == before { return }
+            before = now
+        }
     }
 
     /// iOS keeps the strip along the bottom of the screen for itself, and a tap there is lost.
@@ -48,7 +76,8 @@ extension XCUIApplication {
                       line: UInt = #line) -> XCUIElement {
         let element = descendants(matching: .any)[identifier].firstMatch
         let map = descendants(matching: .any)["map.view"].firstMatch
-        for _ in 0..<12 where !(element.waitForExistence(timeout: 1) && element.isHittable) {
+        for _ in 0..<12 {
+            if element.waitForExistence(timeout: 1) && element.isHittable { break }
             let onMap = { (y: Double) in map.exists && (map.frame.minY...map.frame.maxY).contains(self.frame.height * y) }
             let starts = below ? [0.85, 0.6, 0.35] : [0.25, 0.5, 0.75]
             let start = starts.first { !onMap($0) } ?? starts[0]
@@ -63,7 +92,10 @@ extension XCUIApplication {
     /// Like `reach`, for a row that may be above what is on screen.
     func reachAbove(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let element = descendants(matching: .any)[identifier].firstMatch
-        for _ in 0..<12 where !(element.exists && element.isHittable) { swipeDown(velocity: .slow) }
+        for _ in 0..<12 {
+            if element.exists && element.isHittable { break }
+            swipeDown(velocity: .slow)
+        }
         return reach(identifier, file: file, line: line)
     }
 
