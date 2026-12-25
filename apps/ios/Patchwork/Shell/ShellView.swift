@@ -28,23 +28,24 @@ struct ShellView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // The Account tab asks for the consent itself.
-            RestrictionNotices(openAccount: page == .account ? nil : { page = .account })
+            ServiceNotice()
             TabView(selection: $page) {
-                HomeView(repository: Self.repository, browse: browse, open: open)
+                noticing { HomeView(repository: Self.repository, browse: browse, open: open) }
                     .tabItem { Label("home.tab", systemImage: "house") }
                     .tag(Page.home)
-                BrowseView(browser: browser, path: $browsePath, showsMap: $showsMap, repository: Self.repository,
-                           resources: Self.resources)
-                    .tabItem { Label("shell.browse", systemImage: "map") }
-                    .tag(Page.browse)
+                noticing {
+                    BrowseView(browser: browser, path: $browsePath, showsMap: $showsMap, repository: Self.repository,
+                               resources: Self.resources)
+                }
+                .tabItem { Label("shell.browse", systemImage: "map") }
+                .tag(Page.browse)
                 // A sign-in or sign-out gives the account view another identity. Without a container that stays, the tab
                 // bar takes that for another tab and goes back to its first one.
                 ZStack { AccountView(path: $accountPath) }
                     .tabItem { Label("account.title", systemImage: "person.crop.circle") }
                     .badge(auth.member?.unread.value ?? 0)
                     .tag(Page.account)
-                SettingsView(language: $language, languages: languages)
+                noticing { SettingsView(language: $language, languages: languages) }
                     .tabItem { Label("shell.settings", systemImage: "gearshape") }
                     .tag(Page.settings)
             }
@@ -66,6 +67,16 @@ struct ShellView: View {
         // A notification came in while the app was open.
         .onChange(of: push.arrivals) { countUnread() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { countUnread() } }
+    }
+
+    /// A tab with the notice about the policies above it. The Account tab asks for the consent itself. The notice is
+    /// not above the whole tab view, because that would then change its size while it changes tabs. The new tab
+    /// keeps the old size on iOS 26, and what is below its edge shows but takes no taps.
+    private func noticing(@ViewBuilder _ content: () -> some View) -> some View {
+        VStack(spacing: 0) {
+            ConsentNotice { page = .account }
+            content()
+        }
     }
 
     private var locale: Locale { AppLanguage.locale(for: language, available: languages, device: device) }

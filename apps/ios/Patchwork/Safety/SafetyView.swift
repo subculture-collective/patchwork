@@ -20,11 +20,8 @@ struct SafetyView: View {
     }
 }
 
-/// Above every tab: what is closed right now, and what still works.
-struct RestrictionNotices: View {
-    /// Opens the Account tab, which asks for the consent. Nil while it is on screen.
-    let openAccount: (() -> Void)?
-    @Environment(NativeAuth.self) var auth
+/// Above every tab: that the service is paused, and what still works.
+struct ServiceNotice: View {
     @Environment(ServiceMonitor.self) var service
     @Environment(\.locale) var locale
 
@@ -50,7 +47,16 @@ struct RestrictionNotices: View {
                 AccessibilityNotification.Announcement(String(localized: words)).post()
             }
         }
-        if auth.state.phase == .consent, let openAccount {
+    }
+}
+
+/// Says that the policies wait to be accepted, and leads to the Account tab, which asks for that.
+struct ConsentNotice: View {
+    let openAccount: () -> Void
+    @Environment(NativeAuth.self) var auth
+
+    var body: some View {
+        if auth.state.phase == .consent {
             VStack(alignment: .leading, spacing: 4) {
                 Text("safety.consent").font(.headline).accessibilityIdentifier("restriction.consent")
                 Button("safety.consentOpen", action: openAccount)
@@ -59,15 +65,15 @@ struct RestrictionNotices: View {
             .modifier(Bar())
         }
     }
+}
 
-    private struct Bar: ViewModifier {
-        func body(content: Content) -> some View {
-            content
-                .padding(.horizontal)
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.quaternary)
-        }
+private struct Bar: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.quaternary)
     }
 }
 
