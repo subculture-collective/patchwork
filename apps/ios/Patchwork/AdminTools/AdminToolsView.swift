@@ -93,7 +93,7 @@ struct DonationsView: View {
                 if model.denied || !allowed {
                     Text("moderation.denied").accessibilityIdentifier("donations.denied")
                 } else {
-                    Section { Text("donations.help") }
+                    Section { Text("donations.help").accessibilityIdentifier("donations.help") }
                     AdminStatus(model: model, tag: "donations")
                     if let target = model.form.target {
                         DonationDecision(model: model, target: target)

@@ -14,7 +14,7 @@ final class AdminToolsJourneyTests: XCTestCase {
         server.stop()
     }
 
-    private func start(role: String, language: String = "en", region: String = "en_US", toSee link: String,
+    private func start(role: String, language: String = "en", region: String = "en_US",
                        options: [String] = []) throws -> XCUIApplication {
         signedIn = true
         server.role = role
@@ -23,14 +23,15 @@ final class AdminToolsJourneyTests: XCTestCase {
         try server.start()
         let app = XCUIApplication.launched(language: language, region: region, options: [
             "-appLanguage", "system", "-PatchworkUnlock", "passes"] + options)
-        app.signInAfresh(toSee: link)
+        // The links of this role are further down than the screen, where the list has no rows yet.
+        app.signInAfresh()
         return app
     }
 
     private func sent(_ line: String) -> Int { server.requests.filter { $0.hasPrefix("POST \(line) ") }.count }
 
     func testAnInvitationIsShownOnceAndGoesWithTheScreen() throws {
-        let app = try start(role: "admin", toSee: "invitations.open")
+        let app = try start(role: "admin")
         app.tap("invitations.open", toSee: "invitations.refresh")
         app.tap("invitations.create", toSee: "review.cancel")
         XCTAssertEqual(sent("/admin/signup-invitations"), 0)
@@ -41,16 +42,16 @@ final class AdminToolsJourneyTests: XCTestCase {
 
         app.navigationBars.buttons.element(boundBy: 0).tap()
         app.tap("invitations.open", toSee: "invitations.refresh")
-        XCTAssertTrue(app.reach("invitations.item.0").label.contains("Works now"))
         XCTAssertFalse(app.element("invitations.secret").exists)
+        XCTAssertTrue(app.reach("invitations.item.0").label.contains("Works now"))
         XCTAssertEqual(server.violations, [])
     }
 
     func testDonationsAreSuspendedAfterTheGiftsWereShownInSpanishWithLargeText() throws {
-        let app = try start(role: "moderator", language: "es", region: "es_US", toSee: "donations.open", options: [
+        let app = try start(role: "moderator", language: "es", region: "es_US", options: [
             "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
-        XCTAssertFalse(app.element("invitations.open").exists)
-        app.tap("donations.open", toSee: "donations.refresh")
+        // The help fills more than a screen.
+        app.tap("donations.open", toSee: "donations.help")
         app.tap("donations.choose.1", toSee: "donations.back")
         XCTAssertFalse(app.reach("donations.continue").isEnabled)
         app.type("Motivo ficticio", into: "donations.reason")
@@ -64,13 +65,16 @@ final class AdminToolsJourneyTests: XCTestCase {
     }
 
     func testAModeratorMakesALinkForAProviderOnTheListingsPage() throws {
-        let app = try start(role: "moderator", toSee: "donations.open")
+        let app = try start(role: "moderator")
+        // An administrator has the invitations in the next row.
+        _ = app.reach("donations.open")
+        XCTAssertFalse(app.element("invitations.open").exists)
         app.tabBars.buttons["Browse"].tap()
         app.reach("discovery.kind").tap()
         app.buttons["Public resources"].tap()
         app.tap("discovery.card", toSee: "listing.title")
         XCTAssertFalse(server.requests.contains { $0.contains("/resource-corrections/links") })
-        app.tap("provider.open", toSee: "provider.refresh")
+        app.tap("provider.open", toSee: "provider.help")
         app.type("office@pantry.example", into: "provider.recipient")
         app.type("https://pantry.example/contact", into: "provider.page")
         app.tap("provider.create", toSee: "review.cancel")
