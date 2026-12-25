@@ -333,6 +333,10 @@ describe('native offer and pickup HTTP contracts', () => {
         const cancelled = await answer('owner', 'cancel', 2);
         expect(cancelled.status).toBe(200);
         matches('scheduling-cancelled', cancelled.body, ids);
+        // Only the one who cancelled may start again.
+        await no('notYourTurn', propose('helper', { ...window, expectedVersion: 3 }));
+        expect((await propose('owner', { ...window, expectedVersion: 3 })).body.window)
+            .toMatchObject({ status: 'proposed', version: 4, canPropose: false });
         await call('owner', '/coordination/connections', { connectionId: second, action: 'cancel' });
         await no('notActive', answer('owner', 'decline', 1, second));
     });

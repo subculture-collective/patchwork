@@ -13,9 +13,12 @@ enum class WindowStatus(val wire: String) {
     UNKNOWN("")
 }
 
-/** The one time window of a connection. [timezone] is the name of the zone it was proposed in. */
+/**
+ * The one time window of a connection. [timezone] is the name of the zone it was proposed in, and [canPropose]
+ * whether the server lets this member write the next proposal.
+ */
 class Window(val connectionId: String, val proposer: String, val recipient: String, val start: Instant, val end: Instant,
-    val timezone: String, val status: WindowStatus, val version: Int) {
+    val timezone: String, val status: WindowStatus, val version: Int, val canPropose: Boolean) {
     // It is private, and this may reach a log.
     override fun toString() = "Window(redacted)"
 }
@@ -74,10 +77,10 @@ class SchedulingApi(private val api: MemberApi, val did: String) {
         val proposer = row.getString("proposerDid")
         val recipient = row.getString("recipientDid")
         require(proposer == did || recipient == did)
-        val status = row.getString("status")
+        val status = row.getString("status").let { name -> WindowStatus.entries.find { it.wire == name } } ?: WindowStatus.UNKNOWN
         return Window(row.getString("connectionId"), proposer, recipient, Instant.parse(row.getString("startAt")),
-            Instant.parse(row.getString("endAt")), row.getString("timezone"),
-            WindowStatus.entries.find { it.wire == status } ?: WindowStatus.UNKNOWN, row.getInt("version"))
+            Instant.parse(row.getString("endAt")), row.getString("timezone"), status, row.getInt("version"),
+            row.getBoolean("canPropose") && status != WindowStatus.UNKNOWN)
     }
 
     private fun <T> decode(read: () -> T): T = try { read() } catch (_: JSONException) {

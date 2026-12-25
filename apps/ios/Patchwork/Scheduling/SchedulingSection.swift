@@ -51,7 +51,7 @@ struct SchedulingSection: View {
 
     @ViewBuilder private var content: some View {
         let read = model?.read
-        let formShown = read.map { TimeWindow.canPropose($0.window, member.did) } ?? false
+        let formShown = read.map { TimeWindow.mayPropose($0.window) } ?? false
         if let notice = model?.notice, !(notice.fromForm && formShown) { words(notice.key, identifier: "scheduling.notice") }
         if model?.sending == true { ProgressView { Text("scheduling.saving") } }
         if let model, let read {
@@ -85,8 +85,9 @@ struct SchedulingSection: View {
             }
             times(window)
             switch window.status {
-            case "proposed", "confirmed": EmptyView()
-            case "declined", "cancelled", "expired": words("scheduling.closed", identifier: "scheduling.closed")
+            case "proposed", "confirmed", "expired": EmptyView()
+            case "declined", "cancelled":
+                if !window.canPropose { words("scheduling.theirTurn", identifier: "scheduling.theirTurn") }
             default: words("scheduling.unknown", identifier: "scheduling.unknown")
             }
             if window.allows(.accept, member.did) {
@@ -101,7 +102,7 @@ struct SchedulingSection: View {
         }
     }
 
-    /// Nothing can follow a declined or cancelled window on the server, so both ask first.
+    /// Afterwards only the one who declined or cancelled can propose again, so both ask first.
     private func asking(_ model: SchedulingModel, _ decision: WindowDecision, _ version: Int) -> some View {
         let decline = decision == .decline
         let title: LocalizedStringKey = decline ? "scheduling.decline" : "scheduling.cancel"
@@ -176,7 +177,7 @@ struct SchedulingSection: View {
                 .accessibilityIdentifier("scheduling.clear")
         }
         if let notice = model.notice, notice.fromForm { words(notice.key, identifier: "scheduling.notice") }
-        let send: LocalizedStringKey = window == nil ? "scheduling.propose" : "scheduling.counter"
+        let send: LocalizedStringKey = window?.status == "proposed" ? "scheduling.counter" : "scheduling.propose"
         Button(send) {
             act(model) { await $0.propose(phone: phone) }
         }

@@ -32,7 +32,7 @@ export async function backfillResourceDirectory(pool: Pool, input: unknown = {})
         const graph = directoryFromLegacyProfile({ resourceUri: row.resource_uri,
             resourceName: row.name || 'Imported public resource', profile,
             observedAt: row.updated_at.toISOString(), sourceIdsByUrl });
-        const result = options.mode === 'persist' ? await persistResourceDirectory(pool, graph) : undefined;
+        const result = options.mode === 'persist' ? await persistResourceDirectory(pool, graph, { source: 'listing-profile-backfill' }) : undefined;
         results.push({ resourceUri: row.resource_uri, assertions: graph.assertions.length,
             ...(result ?? { preview: true }) });
     }

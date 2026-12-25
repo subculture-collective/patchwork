@@ -70,9 +70,7 @@ export const CoordinationSchedulingRoute = ({ did }: { did: string }) => {
     const current = windows.find(
         (window) => window.connectionId === connectionId,
     );
-    const canPropose =
-        !current ||
-        (current.status === 'proposed' && current.recipientDid === did);
+    const canPropose = !current || current.canPropose;
 
     const finish = async (
         operation: Promise<{ ok: boolean; error?: string }>,
@@ -184,7 +182,7 @@ export const CoordinationSchedulingRoute = ({ did }: { did: string }) => {
                             </label>
                         </div>
                         <Button type='submit' disabled={busy || !canPropose}>
-                            {current
+                            {current?.status === 'proposed'
                                 ? t('scheduling.counter')
                                 : t('scheduling.propose')}
                         </Button>
@@ -205,6 +203,13 @@ export const CoordinationSchedulingRoute = ({ did }: { did: string }) => {
                         <p className='mt-1 text-xs text-mh-textMuted'>
                             {current.timezone}
                         </p>
+                        {(current.status === 'declined' ||
+                            current.status === 'cancelled') &&
+                        !current.canPropose ? (
+                            <p className='mt-3'>
+                                {t('scheduling.theirTurn')}
+                            </p>
+                        ) : null}
                         {current.status === 'proposed' &&
                         current.recipientDid === did ? (
                             <div className='mt-3 flex flex-wrap gap-2'>

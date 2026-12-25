@@ -704,7 +704,7 @@ transitions, and the Android unit tests run the same table.
 | `listing-review-corrections` | `GET /resource-corrections/review?page=1`. The third item came through a link to a provider: `provider_answer.patch` holds what they changed, and a `contact` without `phone` removes the number. |
 | `listing-review-claims` | `GET /organizations/resource-claims` for a reviewer. Everyone else gets `reviewer: false` and only their own claims. |
 | `listing-review-services` | `GET /admin/source-refresh/directory-evidence/services` |
-| `listing-review-evidence` | `POST /admin/source-refresh/directory-evidence` for one service. `review` is the last decision, and its states count instead of those in `assertion.evidence`. |
+| `listing-review-evidence` | `POST /admin/source-refresh/directory-evidence` for one service. `review` is the last decision, and its states count instead of those in `assertion.evidence`. `collectedBy` says who collected the fact: `you`, another `account`, a `source` with its name, or `null` when nobody recorded it. The server refuses a decision on a fact the reviewer collected. |
 | `listing-review-requests` | Bodies of the decisions |
 | `listing-review-decided` | Their answers |
 | `listing-review-refusals` | Refusals of these routes |

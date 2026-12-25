@@ -20,7 +20,7 @@ test('accepted connection scheduling is responsive, keyboard operable, localized
         if (path === '/coordination/windows' && request.method() === 'POST') {
             const body = request.postDataJSON() as Record<string, unknown>;
             expect(body.connectionId).toBe(connectionId);
-            windowState = { id: 'window', connectionId, proposerDid: actor, recipientDid: peer, startAt: body.startAt, endAt: body.endAt, timezone: body.timezone, status: 'proposed', version: 1, proposalExpiresAt: '2026-08-07T00:00:00Z', reminderEligibleAt: '2026-08-06T14:00:00Z', reminderSentAt: null, createdAt: '2026-08-05T00:00:00Z', updatedAt: '2026-08-05T00:00:00Z' };
+            windowState = { id: 'window', connectionId, proposerDid: actor, recipientDid: peer, startAt: body.startAt, endAt: body.endAt, timezone: body.timezone, status: 'proposed', version: 1, canPropose: false, proposalExpiresAt: '2026-08-07T00:00:00Z', reminderEligibleAt: '2026-08-06T14:00:00Z', reminderSentAt: null, createdAt: '2026-08-05T00:00:00Z', updatedAt: '2026-08-05T00:00:00Z' };
             return fulfill({ window: windowState }, 201);
         }
         return fulfill({ error: { code: 'NOT_FOUND', message: 'Not found.' } }, 404);
@@ -37,6 +37,20 @@ test('accepted connection scheduling is responsive, keyboard operable, localized
     await page.keyboard.press('Enter');
     await expect(page.getByText('Proposed', { exact: true })).toBeVisible();
     await expect(page.locator('body')).not.toHaveCSS('overflow-x', 'scroll');
+    await expect(page.getByLabel('Starts')).toBeDisabled();
+
+    windowState = { ...windowState, status: 'declined', version: 2, canPropose: false };
+    await page.reload();
+    await expect(page.getByText('only they can propose another time')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Propose window' })).toBeDisabled();
+    windowState = { ...windowState, status: 'expired', canPropose: true };
+    await page.reload();
+    await page.getByLabel('Starts').fill('2026-08-08T10:00');
+    await page.getByLabel('Ends').fill('2026-08-08T11:00');
+    const sent = page.waitForRequest(request => request.method() === 'POST' && request.url().endsWith('/coordination/windows'));
+    await page.getByRole('button', { name: 'Propose window' }).click();
+    expect((await sent).postDataJSON()).toMatchObject({ expectedVersion: 2 });
+    await expect(page.getByText('Proposed', { exact: true })).toBeVisible();
 
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     await expect(page.getByRole('heading', { name: 'Connection scheduling' })).toBeVisible();

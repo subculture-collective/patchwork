@@ -149,6 +149,52 @@ describe('CoordinationSchedulingService PostgreSQL boundary', () => {
             .resolves.toMatchObject({ rowCount: 0 });
     });
 
+    it.each([
+        ['declined', helper, [helper]],
+        ['cancelled', requester, [requester]],
+        ['cancelled', helper, [helper]],
+        ['expired', null, [requester, helper]],
+    ] as const)('after a window is %s (by %s), lets only %j propose again', async (status, closedBy, mayPropose) => {
+        const service = new CoordinationSchedulingService(pool);
+        const times = (day: number) => ({ connectionId, startAt: `2026-07-${day}T10:00:00-05:00`,
+            endAt: `2026-07-${day}T11:00:00-05:00`, timezone: 'America/Chicago' });
+        for (const next of [requester, helper]) {
+            await pool.query('TRUNCATE coordination_windows, notification_intents CASCADE');
+            await service.propose(requester, times(10), baseline);
+            if (status === 'cancelled') {
+                await service.decide(helper, { connectionId, action: 'accept', expectedVersion: 1 }, baseline);
+                await expect(service.propose(next, { ...times(11), expectedVersion: 2 }, baseline))
+                    .rejects.toMatchObject({ code: 'SCHEDULE_NOT_PROPOSABLE' });
+                await service.decide(closedBy, { connectionId, action: 'cancel', expectedVersion: 2 }, baseline);
+            } else if (status === 'declined') {
+                await service.decide(closedBy, { connectionId, action: 'decline', expectedVersion: 1 }, baseline);
+            } else {
+                await service.runSweep(new Date('2026-07-09T12:00:00Z'));
+            }
+            const allowed = (mayPropose as readonly string[]).includes(next);
+            const closed = (await service.list(next)).windows[0]!;
+            expect(closed).toMatchObject({ status, canPropose: allowed });
+            const version = closed.version as number;
+            const again = service.propose(next, { ...times(12), expectedVersion: version }, new Date('2026-07-09T13:00:00Z'));
+            if (!allowed) {
+                await expect(again).rejects.toMatchObject({ code: 'COUNTER_PROPOSAL_FORBIDDEN' });
+                continue;
+            }
+            const other = next === requester ? helper : requester;
+            await expect(again).resolves.toMatchObject({ window: { id: closed.id, status: 'proposed', version: version + 1,
+                proposerDid: next, recipientDid: other, startAt: '2026-07-12T15:00:00.000Z', canPropose: false } });
+            await expect(service.propose(other, { ...times(13), expectedVersion: version }, new Date('2026-07-09T13:00:00Z')))
+                .rejects.toMatchObject({ code: 'STALE_SCHEDULE' });
+            const history = await pool.query('SELECT action, previous_status FROM coordination_window_events ORDER BY event_id');
+            expect(history.rows.slice(-2)).toEqual([expect.objectContaining({ action: status }),
+                { action: 'proposed', previous_status: status }]);
+            const sent = await pool.query(`SELECT 1 FROM notification_intents
+                WHERE recipient_did = $1 AND notification_type = 'schedule_proposed' AND deduplication_key LIKE $2`,
+            [other, `schedule:${String(closed.id)}:${version + 1}:%`]);
+            expect(sent.rowCount).toBe(1);
+        }
+    });
+
     it('rejects stale versions, timezone/DST mismatches, blocks, deactivation, and inactive connections', async () => {
         const service = new CoordinationSchedulingService(pool);
         await expect(service.propose(requester, {

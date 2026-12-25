@@ -9,6 +9,7 @@
     "timezone": "America/New_York",
     "status": "proposed",
     "version": 1,
+    "canPropose": false,
     "proposalExpiresAt": "2026-12-01T12:00:00.000Z",
     "reminderEligibleAt": "2026-12-01T12:00:00.000Z",
     "reminderSentAt": null,

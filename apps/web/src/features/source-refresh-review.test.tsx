@@ -25,6 +25,8 @@ const page = (id: string, subjectId = service.id) => Response.json({
     } }],
 });
 
+const options = (article: Element) => [...article.querySelectorAll('option')].map(option => option.value);
+
 it('loads only on demand, rejects unrelated evidence and retains alternatives across retries', async () => {
     const send = vi.fn().mockResolvedValueOnce(page('first'))
         .mockResolvedValueOnce(page('wrong', 'other')).mockResolvedValueOnce(page('last'));
@@ -86,7 +88,6 @@ it('offers only allowed decisions, sends the revision it saw and shows the recor
     await act(async () => root.render(<ServiceEvidence service={service} />));
     await act(async () => { loadButton(host)!.click(); });
     const [first, second] = [...host.querySelectorAll('article')];
-    const options = (article: Element) => [...article.querySelectorAll('option')].map(option => option.value);
     expect(options(first!)).toEqual(['accept', 'reject', 'flag-conflict']);
     expect(options(second!)).toEqual(['reject', 'flag-conflict']);
     expect(second!.textContent).toContain('sourceRefresh.evAcceptBlocked');
@@ -142,6 +143,32 @@ it('shows readable facts with their wording and accepts them together, except co
         ({ assertionId, decision: 'accept', expectedRevision: 0, reason: 'Compared with the provider page.' })));
     expect(host.querySelector('[role=alert]')?.textContent).toBe('sourceRefresh.evIndependent');
     expect(host.querySelectorAll('article')[0]!.textContent).toContain('sourceRefresh.ev_reviewed');
+    await act(async () => root.unmount());
+});
+
+it('says who collected a fact and leaves the reviewer their own facts to somebody else', async () => {
+    const fact = (id: string, field: string, value: unknown, collectedBy?: unknown) =>
+        ({ assertion: { ...pending, id, field, value, evidence: evidence() }, review: null, current: false, ...(collectedBy ? { collectedBy } : {}) });
+    const items = [
+        fact('mine', 'delivery', 'in-person', { kind: 'you' }),
+        fact('theirs', 'documents', ['Photo ID'], { kind: 'account' }),
+        fact('import', 'cost', 'Free', { kind: 'source', name: 'claude-agent' }),
+        fact('old', 'languages', ['English']),
+    ];
+    const send = vi.fn().mockResolvedValueOnce(Response.json({ evaluatedAt: date, nextCursor: null, items }));
+    vi.stubGlobal('fetch', send);
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const host = document.createElement('div');
+    const root = createRoot(host);
+    await act(async () => root.render(<ServiceEvidence service={service} />));
+    await act(async () => { loadButton(host)!.click(); });
+    const [mine, ...others] = [...host.querySelectorAll('article')];
+    expect(mine!.textContent).toContain('sourceRefresh.evCollected_you');
+    expect(options(mine!)).toEqual([]);
+    expect(others.map(article => [...article.querySelectorAll('p')].map(line => line.textContent).find(text => text?.startsWith('sourceRefresh.evCollected')))).toEqual(
+        ['sourceRefresh.evCollected_account', 'sourceRefresh.evCollected_source claude-agent', 'sourceRefresh.evCollectedUnknown']);
+    expect(others.every(article => options(article).includes('accept'))).toBe(true);
+    expect(host.textContent).toContain('evAcceptAll 3');
     await act(async () => root.unmount());
 });
 

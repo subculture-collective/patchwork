@@ -89,15 +89,17 @@ party's listing, and do not copy from a site whose terms or robots file forbid i
 npm run resources:directory:intake -w @patchwork/api -- --file=src/db/seed-data/<file>.json --mode=preview
 ```
 
-Use `--mode=persist` to store the evidence. Each listing must already exist. The
-import builds every service before it writes any, then stores one service per
+Use `--mode=persist --collected-by=<who>` to store the evidence. `<who>` is the
+account DID of the person who read the pages, or a short source name such as
+`claude-agent` when a program or an AI agent did. The import refuses to store
+evidence without it. Each listing must already exist. The import builds every service before it writes any, then stores one service per
 transaction. Replaying a file writes nothing. A later check uses a new
 `checkedAt` and adds evidence beside the earlier check.
 
 `checkedAt` is when the pages were read. It sets the observation and
 confirmation time, and the evidence expires 30 days later, the same period as a
 provider's own confirmation. Every assertion starts as pending. The person who
-gathered the evidence should not accept it.
+gathered the evidence cannot decide on it (see "Who collected the evidence").
 
 `eligibilityNotes` holds requirements that the eligibility questions cannot
 express, such as how often someone may visit. It never takes part in matching.
@@ -136,8 +138,8 @@ and returns a non-cacheable response. It performs no writes.
 Each page includes `evaluatedAt`, up to 25 items in assertion ID order and
 `nextCursor`. Pass a non-null cursor as `after` with the same subject to
 continue. Each item holds the assertion as recorded at intake, the latest
-reviewer decision as `review` (or null), and `current`, evaluated at the page
-timestamp against the decided review and conflict states. Inspect every page before comparing sources. A
+reviewer decision as `review` (or null), `current`, evaluated at the page
+timestamp against the decided review and conflict states, and `collectedBy`. Inspect every page before comparing sources. A
 current assertion can have competing alternatives. The endpoint neither
 selects a winner nor merges identities.
 
@@ -197,6 +199,9 @@ with its legacy prefix, or a reached place names it as `legacyResourceUri`. The
 walk errs toward refusing: a claimant cannot decide on a sibling service of the
 same publisher organization or on another site of a service they deliver.
 
+The person who collected the evidence gets the same 403, for every kind of
+decision. The form shows no choices for it, and accepting all facts leaves it out.
+
 In the moderation queue, each inspected assertion shows its decided states,
 the latest decision and its reason, and a **Record a decision** form. The form
 offers only decisions the rules above allow and explains when acceptance is
@@ -212,6 +217,40 @@ A decision does not edit a listing or profile, or merge identities. A
 reviewer's account export lists their own decisions and reasons. Account
 deactivation clears the reviewer and reason on that account's decisions and
 keeps the decision and resulting states.
+
+### Who collected the evidence
+
+Migration 0064 adds `collector_did` and `collector_source` to
+`directory_assertions`. An assertion holds one of them, or neither when nobody
+recorded it. Reviewers see `collectedBy`:
+
+| `collectedBy` | Meaning | Can this reviewer decide? |
+| --- | --- | --- |
+| `{ "kind": "you" }` | Their own account collected it | No |
+| `{ "kind": "account" }` | Another person's account collected it. The API does not name the account | Yes |
+| `{ "kind": "source", "name": "claude-agent" }` | A program or an import collected it | Yes |
+| `null` | Not recorded | Yes |
+
+- The collector is not part of the assertion or its hash. Importing the same
+  evidence again keeps the first collector, and does not fill in a missing one.
+- The legacy backfill records `listing-profile-backfill`.
+- Evidence from before migration 0064 has no collector. The migration does not
+  guess one. Whoever gathered it should still leave the decision to somebody else.
+- The person who runs an import decides what `--collected-by` says. Name the
+  person whenever a person read the pages, even if a program wrote the file.
+- An account export lists the evidence that the account collected. Deactivating
+  the account clears `collector_did` and keeps the evidence.
+
+Rollback: older code ignores the collector columns, so people can decide on
+evidence they collected, and new evidence has no collector. Keep the columns.
+After redeploying, clear the collectors whose accounts were deactivated in the
+meantime:
+
+```sql
+UPDATE directory_assertions SET collector_did=NULL
+ WHERE collector_did IS NOT NULL
+   AND encode(sha256(convert_to(collector_did,'UTF8')),'hex') IN (SELECT did_hash FROM account_deactivations);
+```
 
 ### Accepted facts on listings
 

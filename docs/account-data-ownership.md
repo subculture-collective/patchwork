@@ -20,7 +20,8 @@ This register describes AccountPrivacyService. “selected” covers selected fi
 | public_resource_claims | Directory | selected | Delete pending and rejected claims and strip approved evidence | partial | Approved stewardship record |
 | public_resource_audit_events | Directory | selected | Redact actor and details | partial | Shared listing history |
 | public_resource_listings, resource_service_profiles, resource_service_profile_history | Directory | excluded | No direct cleanup | retain | Shared service catalog and revisions. Review attribution |
-| directory_assertions, directory_organizations, directory_places, directory_service_locations, directory_services | Directory | excluded | No direct cleanup | retain | Imported service catalog |
+| directory_assertions | Directory | selected | Redact collector | partial | Imported service catalog. The export lists the evidence the account collected. The evidence remains |
+| directory_organizations, directory_places, directory_service_locations, directory_services | Directory | excluded | No direct cleanup | retain | Imported service catalog |
 | directory_assertion_reviews | Directory | selected | Redact reviewer and reason | partial | Shared evidence review history. The export holds the account's own decisions and reasons. The decision and resulting states remain |
 | source_refresh_candidates, source_refresh_operational_status, source_refresh_quarantines, source_refresh_runs | Directory | excluded | No direct cleanup | retain | Import validation and recovery |
 | showcase_record_metadata, showcase_seed_runs | Showcase | excluded | Check origin before account operations | retain | Seed provenance |

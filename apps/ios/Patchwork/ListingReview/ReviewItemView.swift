@@ -154,7 +154,16 @@ private struct FactDetails: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            Text("listingReview.ownEvidence")
+            collected.accessibilityIdentifier("listingReview.collected")
+        }
+    }
+
+    private var collected: Text {
+        switch item.collector.kind {
+        case .you: Text("listingReview.collectedYou")
+        case .account: Text("listingReview.collectedAccount")
+        case .source: Text("listingReview.collectedSource \(item.collector.name ?? "")")
+        case .unknown: Text("listingReview.collectedUnknown")
         }
     }
 }
@@ -248,6 +257,7 @@ private struct Decide: View {
             if item.concerns(did) { return "listingReview.independentClaim" }
             if ["denied", "revoked"].contains(item.claim.status) { return "listingReview.claimClosed" }
         case .fact(let item):
+            if item.own { return "listingReview.independentFact" }
             switch item.refusal(of: .accept, at: .now) {
             case .conflictOpen: return "listingReview.acceptAfterConflict"
             case .notConfirmed, .notCurrent: return "listingReview.acceptBlocked"

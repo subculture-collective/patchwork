@@ -41,7 +41,10 @@
     <string name="review_first_expiry">La primera evidencia vence el %1$s</string>
     <string name="review_service_listing">Recurso: %1$s</string>
     <string name="review_facts_help">Compara todas las fuentes antes de decidir. Los datos aceptados aparecen en el recurso público, salvo que el proveedor haya publicado sus propios detalles.</string>
-    <string name="review_own_evidence">Si tú recopilaste esta evidencia, deja que decida otra persona revisora. Patchwork no sabe quién la recopiló.</string>
+    <string name="review_collected_you">Tú recopilaste esta evidencia, así que debe decidir otra persona revisora.</string>
+    <string name="review_collected_account">Evidencia recopilada por otra persona</string>
+    <string name="review_collected_source">Evidencia recopilada automáticamente por %1$s</string>
+    <string name="review_collected_unknown">No consta quién recopiló esta evidencia. Si fuiste tú, deja la decisión a otra persona.</string>
     <string name="review_missing">Sin evidencia de: %1$s.</string>
     <string name="review_fact_title">%1$s · %2$s</string>
     <string name="review_conflict_open">Conflicto abierto</string>
@@ -83,7 +86,7 @@
     <string name="review_gone">Esto ya no está en la lista. Puede que ya se haya decidido.</string>
     <string name="review_independent_correction">Debe decidir otra persona revisora. Tú enviaste esta corrección o perteneces a la organización que reclamó este recurso.</string>
     <string name="review_independent_claim">Debe decidir una persona revisora ajena a la organización que presentó la solicitud.</string>
-    <string name="review_independent_fact">Debe decidir una persona revisora ajena a la organización que reclamó este recurso.</string>
+    <string name="review_independent_fact">Debe decidir otra persona revisora: alguien que no haya recopilado esta evidencia ni pertenezca a la organización que reclamó este recurso.</string>
     <string name="review_refused_manager">Quien presentó la solicitud ya no es propietario ni administrador de esta organización, así que no se puede aprobar.</string>
     <string name="review_refused_verification">Verifica la organización antes de aprobar su solicitud.</string>
     <string name="review_refused_claimed">Otra solicitud ya controla este recurso.</string>

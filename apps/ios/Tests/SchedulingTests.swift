@@ -161,6 +161,20 @@ final class SchedulingTests: XCTestCase {
         XCTAssertEqual(model.draft.zone, "Europe/Madrid")
     }
 
+    func testAWindowThatClosedLetsTheOneTheServerNamesProposeAgain() async throws {
+        for status in ["declined", "cancelled", "expired"] {
+            for mine in [false, true] {
+                listed = try row("scheduling-cancelled")
+                listed?["status"] = status
+                listed?["canPropose"] = mine
+                let model = await opened()
+                model.edit(draft("2030-05-01T10:00", "2030-05-01T11:00"), phone: newYork)
+                await model.propose(phone: newYork, now: now)
+                XCTAssertEqual(changes().map { $0.body["expectedVersion"] as? Int }, mine ? [3] : [], status)
+            }
+        }
+    }
+
     func testATimeThatCannotBeSentIsSaidAndSendsNothing() async {
         listed = nil
         let model = await opened()
@@ -205,7 +219,7 @@ final class SchedulingTests: XCTestCase {
         let expected = [
             "notRecipient": "offers.refusedForbidden", "notYourTurn": "offers.refusedForbidden",
             "notParticipant": "inbox.gone", "stale": "offers.changed", "notConfirmed": "offers.changed",
-            "notPending": "offers.changed", "notProposable": "scheduling.closed",
+            "notPending": "offers.changed", "notProposable": "offers.changed",
             "offsetMismatch": "scheduling.refusedOffset", "unknownZone": "scheduling.refusedZone",
             "past": "scheduling.refusedInterval", "conflict": "scheduling.refusedConflict",
             "expired": "scheduling.refusedExpired", "blocked": "offers.refusedBlocked",
@@ -285,15 +299,17 @@ final class SchedulingTests: XCTestCase {
         listed?["status"] = "paused"
         let model = await opened()
         XCTAssertEqual(model.read?.window?.status, "paused")
-        XCTAssertFalse(TimeWindow.canPropose(model.read?.window, owner))
+        XCTAssertFalse(TimeWindow.mayPropose(model.read?.window))
         await model.decide(.accept, version: 1)
         await model.decide(.cancel, version: 1)
         XCTAssertEqual(changes().count, 0)
-        // Only the recipient answers or replaces a waiting proposal.
+        // Only the recipient answers a waiting proposal, and only whom the server names replaces it.
         listed?["status"] = "proposed"
+        listed?["canPropose"] = false
         let proposer = await opened(helper)
         await proposer.decide(.accept, version: 1)
-        XCTAssertFalse(TimeWindow.canPropose(proposer.read?.window, helper))
+        proposer.edit(draft("2030-05-01T10:00", "2030-05-01T11:00"), phone: newYork)
+        await proposer.propose(phone: newYork, now: now)
         XCTAssertEqual(changes().count, 0)
     }
 }

@@ -36,8 +36,8 @@ data class SchedulingState(
     override fun toString() = "SchedulingState(redacted)"
 }
 
-/** The server lets a member write the first window, or answer a waiting one with another. */
-fun Window?.canPropose(did: String) = this == null || status == WindowStatus.PROPOSED && recipient == did
+/** Without a window, either member writes the first one. */
+fun Window?.mayPropose() = this == null || canPropose
 
 fun Window.allows(decision: Decision, did: String) = when (decision) {
     Decision.ACCEPT, Decision.DECLINE -> status == WindowStatus.PROPOSED && recipient == did
@@ -84,7 +84,7 @@ class SchedulingViewModel(
     override fun propose(connectionId: String) {
         if (state.sending != null || state.windows == null) return
         val current = state.window(connectionId)
-        if (!current.canPropose(api.did)) return
+        if (!current.mayPropose()) return
         val draft = state.drafts[connectionId] ?: Draft()
         val zone = draft.zone ?: state.zone
         val (problem, times) = draft.check(zone, now())
@@ -176,8 +176,8 @@ private fun doneText(command: Command): Int = when (command) {
 /** Why the server said no. Nothing was changed. */
 @StringRes
 internal fun schedulingRefusalText(code: String): Int = when (code) {
-    "STALE_SCHEDULE", "SCHEDULE_NOT_PENDING", "SCHEDULE_NOT_CONFIRMED", "SCHEDULE_NOT_FOUND" -> R.string.offers_changed
-    "SCHEDULE_NOT_PROPOSABLE" -> R.string.scheduling_closed
+    "STALE_SCHEDULE", "SCHEDULE_NOT_PENDING", "SCHEDULE_NOT_CONFIRMED", "SCHEDULE_NOT_FOUND",
+    "SCHEDULE_NOT_PROPOSABLE" -> R.string.offers_changed
     "SCHEDULE_CONFLICT" -> R.string.scheduling_refused_conflict
     "SCHEDULE_EXPIRED" -> R.string.scheduling_refused_expired
     "COUNTER_PROPOSAL_FORBIDDEN", "SCHEDULE_DECISION_FORBIDDEN" -> R.string.offers_refused_forbidden
