@@ -3042,6 +3042,22 @@
         "source": "4cbe3976caed79e0ded00ca818e4e5b9902cdd021add4bff1c921d9c1aa196ee",
         "translation": "4cbe3976caed79e0ded00ca818e4e5b9902cdd021add4bff1c921d9c1aa196ee"
       },
+      "listingReview.collectedAccount": {
+        "source": "6fd12c4f1aeeb19d26e940c0bc9281f82a2f88348cc49c09fff46649afdf3718",
+        "translation": "6fd12c4f1aeeb19d26e940c0bc9281f82a2f88348cc49c09fff46649afdf3718"
+      },
+      "listingReview.collectedSource %@": {
+        "source": "4dcc5ba8000c98923b8be3d434d20b4920b07531c2049ed25afe714e857671e8",
+        "translation": "4dcc5ba8000c98923b8be3d434d20b4920b07531c2049ed25afe714e857671e8"
+      },
+      "listingReview.collectedUnknown": {
+        "source": "a58b6cc856116c0fc86a390bfd1d49fedb549cda0d18c423b926938b6b19be65",
+        "translation": "a58b6cc856116c0fc86a390bfd1d49fedb549cda0d18c423b926938b6b19be65"
+      },
+      "listingReview.collectedYou": {
+        "source": "99dedb6b3d71c07a96e99ad37ee57456a12d632c35940a7c866109e06b312163",
+        "translation": "99dedb6b3d71c07a96e99ad37ee57456a12d632c35940a7c866109e06b312163"
+      },
       "listingReview.confirmed": {
         "source": "2ecb6b2e0c20a18521b70104d8b577f358005f2ff25d4abc75c9e2a00c6316e1",
         "translation": "2ecb6b2e0c20a18521b70104d8b577f358005f2ff25d4abc75c9e2a00c6316e1"
@@ -3159,8 +3175,8 @@
         "translation": "5093f0fa8816941065561b81b7cc005ea1cfe3ec7fa0e2e4516c5994070d9238"
       },
       "listingReview.independentFact": {
-        "source": "042ae1ad216283704079e04adc331448bd284303db76a25c3044139e0648bf25",
-        "translation": "042ae1ad216283704079e04adc331448bd284303db76a25c3044139e0648bf25"
+        "source": "c8c142954f8f32b49f88dbe62d20f584df44b49d351a7dc9706581bfe914d063",
+        "translation": "c8c142954f8f32b49f88dbe62d20f584df44b49d351a7dc9706581bfe914d063"
       },
       "listingReview.intro": {
         "source": "a9a3815a4977fbd5ca9a14cf6263126c0c265bde800878be03bcb528028f52ff",
@@ -3233,10 +3249,6 @@
       "listingReview.openConflict": {
         "source": "648421f35c72aa634ac7732e737e4cb8efe9077a3053e6da3036977b20a38b79",
         "translation": "648421f35c72aa634ac7732e737e4cb8efe9077a3053e6da3036977b20a38b79"
-      },
-      "listingReview.ownEvidence": {
-        "source": "52d3ec3549f37c5afe794677ee75270a705823f9c25460f765731aa446d5efbd",
-        "translation": "52d3ec3549f37c5afe794677ee75270a705823f9c25460f765731aa446d5efbd"
       },
       "listingReview.pending": {
         "source": "67276017717f0a0b96f2969c04e03e9816dc5d2dea1df99b5a7eadd69196d9f8",
@@ -12012,6 +12024,22 @@
         "source": "4cbe3976caed79e0ded00ca818e4e5b9902cdd021add4bff1c921d9c1aa196ee",
         "translation": "031607da9c8961e30f6bcd418a4bfd18b01cc573196bac5e42ad2480ba515d9b"
       },
+      "listingReview.collectedAccount": {
+        "source": "6fd12c4f1aeeb19d26e940c0bc9281f82a2f88348cc49c09fff46649afdf3718",
+        "translation": "e4acb9adbe4e9574ed62b9a4f58054837d7e5080c9efb591bff745e5dcbd55b2"
+      },
+      "listingReview.collectedSource %@": {
+        "source": "4dcc5ba8000c98923b8be3d434d20b4920b07531c2049ed25afe714e857671e8",
+        "translation": "f437692f55c041a5cef47d34b3832767e22778994a8162e0ede7e369f8e1455f"
+      },
+      "listingReview.collectedUnknown": {
+        "source": "a58b6cc856116c0fc86a390bfd1d49fedb549cda0d18c423b926938b6b19be65",
+        "translation": "196fef4d859a67c9f98f386fed95e172c9a44f99855344ec81feb102fcae7817"
+      },
+      "listingReview.collectedYou": {
+        "source": "99dedb6b3d71c07a96e99ad37ee57456a12d632c35940a7c866109e06b312163",
+        "translation": "67e2326d636934f631007ccfc58331a6cc664de5f290c8143e00d0a34294a5fe"
+      },
       "listingReview.confirmed": {
         "source": "2ecb6b2e0c20a18521b70104d8b577f358005f2ff25d4abc75c9e2a00c6316e1",
         "translation": "f0ed932e5e4eccbc99d362b9ba5786d9efe6ef923abeb0ff995ecaefab6bd477"
@@ -12129,8 +12157,8 @@
         "translation": "d540c72937ec8609e5302c15d7628dfb39154b16106b63d1aacca87c20bbb29a"
       },
       "listingReview.independentFact": {
-        "source": "042ae1ad216283704079e04adc331448bd284303db76a25c3044139e0648bf25",
-        "translation": "a2307a3c30f888e93992c82e302cf338de29dd9f4688b4a08b836bbe14bd989f"
+        "source": "c8c142954f8f32b49f88dbe62d20f584df44b49d351a7dc9706581bfe914d063",
+        "translation": "eb4b81a042753e5d3095889202596b9929586fcd2c1066671689e9454c1d902b"
       },
       "listingReview.intro": {
         "source": "a9a3815a4977fbd5ca9a14cf6263126c0c265bde800878be03bcb528028f52ff",
@@ -12203,10 +12231,6 @@
       "listingReview.openConflict": {
         "source": "648421f35c72aa634ac7732e737e4cb8efe9077a3053e6da3036977b20a38b79",
         "translation": "10e4319449592a3cbea6223f14994bf6ea108c25e66e2be671095f7021f9ccf4"
-      },
-      "listingReview.ownEvidence": {
-        "source": "52d3ec3549f37c5afe794677ee75270a705823f9c25460f765731aa446d5efbd",
-        "translation": "ada0fadb0f923a7cee75ad3ea73a722c592830ad2084a0ee27bea2c0edcb9b55"
       },
       "listingReview.pending": {
         "source": "67276017717f0a0b96f2969c04e03e9816dc5d2dea1df99b5a7eadd69196d9f8",

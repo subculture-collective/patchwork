@@ -113,6 +113,7 @@
     "savedDiscovery": [],
     "resourceCorrections": [],
     "directoryEvidenceDecisions": [],
+    "directoryEvidenceCollected": [],
     "authoringReceipts": [],
     "commandMetadata": [],
     "policyConsents": [],

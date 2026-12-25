@@ -172,7 +172,8 @@ class ListingReviewJourneyTest {
         answer(evidence)
         click("review.open.0")
         awaitTag("review.fact.fictional-meals:hours")
-        node("review.ownEvidence").performScrollTo().assertIsDisplayed()
+        node("review.collector.fictional-meals:hours").performScrollTo()
+            .assertTextEquals(app.getString(R.string.review_collected_source, "fictional-import"))
         node("review.missing").performScrollTo().assertIsDisplayed()
         node("review.source.fictional-meals:hours").performScrollTo().assertIsDisplayed()
         // Each fact has its own button, and there is none for all of them.

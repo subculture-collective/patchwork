@@ -42,7 +42,10 @@
     <string name="review_first_expiry">First evidence expires %1$s</string>
     <string name="review_service_listing">Listing: %1$s</string>
     <string name="review_facts_help">Compare all sources before deciding. Accepted facts appear on the public listing unless the provider has published its own details.</string>
-    <string name="review_own_evidence">If you collected this evidence yourself, leave it to another reviewer. Patchwork does not know who collected it.</string>
+    <string name="review_collected_you">You collected this evidence, so another reviewer must decide.</string>
+    <string name="review_collected_account">Collected by another person</string>
+    <string name="review_collected_source">Collected automatically by %1$s</string>
+    <string name="review_collected_unknown">Collector not recorded. If you collected this evidence, leave the decision to someone else.</string>
     <string name="review_missing">No evidence for: %1$s.</string>
     <string name="review_fact_title">%1$s · %2$s</string>
     <string name="review_conflict_open">Open conflict</string>
@@ -84,7 +87,7 @@
     <string name="review_gone">This is no longer in the list. It may have been decided already.</string>
     <string name="review_independent_correction">Another reviewer must decide this. You sent this correction yourself, or you belong to the organization that claimed this listing.</string>
     <string name="review_independent_claim">A reviewer outside the claiming organization must decide this claim.</string>
-    <string name="review_independent_fact">A reviewer outside the organization that claimed this listing must decide.</string>
+    <string name="review_independent_fact">Another reviewer must decide: someone who did not collect this evidence and does not belong to the organization that claimed this listing.</string>
     <string name="review_refused_manager">The applicant is no longer an owner or admin of this organization, so the claim cannot be approved.</string>
     <string name="review_refused_verification">Verify the organization before approving its claim.</string>
     <string name="review_refused_claimed">Another claim already controls this listing.</string>

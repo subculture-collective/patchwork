@@ -13728,6 +13728,78 @@
         }
       }
     },
+    "listingReview.collectedAccount" : {
+      "comment" : "Says who collected a fact about a service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collected by another person"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidencia recopilada por otra persona"
+          }
+        }
+      }
+    },
+    "listingReview.collectedSource %@" : {
+      "comment" : "Says who collected a fact about a service. The value is the name of a program or an import.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collected automatically by %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidencia recopilada automáticamente por %1$@"
+          }
+        }
+      }
+    },
+    "listingReview.collectedUnknown" : {
+      "comment" : "Says who collected a fact about a service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collector not recorded. If you collected this evidence, leave the decision to someone else."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No consta quién recopiló esta evidencia. Si fuiste tú, deja la decisión a otra persona."
+          }
+        }
+      }
+    },
+    "listingReview.collectedYou" : {
+      "comment" : "Says who collected a fact about a service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You collected this evidence, so another reviewer must decide."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú recopilaste esta evidencia, así que debe decidir otra persona revisora."
+          }
+        }
+      }
+    },
     "listingReview.confirmed" : {
       "comment" : "Reviewers’ screens for corrections, claims and service details.",
       "extractionState" : "manual",
@@ -14257,13 +14329,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A reviewer outside the organization that claimed this listing must decide."
+            "value" : "Another reviewer must decide: someone who did not collect this evidence and does not belong to the organization that claimed this listing."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Debe decidir una persona revisora ajena a la organización que reclamó este recurso."
+            "value" : "Debe decidir otra persona revisora: alguien que no haya recopilado esta evidencia ni pertenezca a la organización que reclamó este recurso."
           }
         }
       }
@@ -14588,24 +14660,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conflicto abierto"
-          }
-        }
-      }
-    },
-    "listingReview.ownEvidence" : {
-      "comment" : "Reviewers’ screens for corrections, claims and service details.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If you collected this evidence yourself, leave it to another reviewer. Patchwork does not know who collected it."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si tú recopilaste esta evidencia, deja que decida otra persona revisora. Patchwork no sabe quién la recopiló."
           }
         }
       }

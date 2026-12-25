@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from 'pg';
-import { directoryAssertionReviewSchema, directoryAssertionSchema, profileFromReviewedEvidence, resourceDirectorySchema,
+import { z } from 'zod';
+import { didSchema, directoryAssertionReviewSchema, directoryAssertionSchema, profileFromReviewedEvidence, resourceDirectorySchema,
     type DirectoryAssertion, type DirectoryAssertionReview, type ResourceProfile } from '@patchwork/shared';
 import { hashRefreshValue } from './public-resource-refresh.js';
 
@@ -22,9 +23,20 @@ async function insertImmutable(client: PoolClient, table: Table, payload: { id: 
     return inserted.rowCount ?? 0;
 }
 
-/** Additive immutable intake, never an ownership operation. Evidence reaches the public only after a reviewer accepts it. */
-export async function persistResourceDirectory(pool: Pool, input: unknown) {
+/** Who collected evidence: a person's account, who then cannot decide on it, or a named automated source. */
+export const directoryCollectorSchema = z.union([
+    z.object({ did: didSchema.max(500) }).strict(),
+    z.object({ source: z.string().regex(/^[a-z][a-z0-9-]{0,99}$/) }).strict(),
+]);
+export type DirectoryCollector = z.infer<typeof directoryCollectorSchema>;
+
+/**
+ * Additive immutable intake, never an ownership operation. Evidence reaches the public only after a reviewer accepts it.
+ * Replaying stored evidence keeps the collector recorded first, or none.
+ */
+export async function persistResourceDirectory(pool: Pool, input: unknown, collectedBy: DirectoryCollector) {
     const graph = resourceDirectorySchema.parse(input);
+    const collector = directoryCollectorSchema.parse(collectedBy);
     const client = await pool.connect();
     let inserted = 0;
     const sorted = <T extends { id: string }>(values: T[]) => [...values].sort((a, b) => a.id.localeCompare(b.id));
@@ -43,6 +55,8 @@ export async function persistResourceDirectory(pool: Pool, input: unknown) {
                 source_id: evidence.sourceId, source_url: evidence.sourceUrl, raw_sha256: evidence.rawSha256,
                 observed_at: evidence.observedAt, confirmed_at: evidence.confirmedAt, expires_at: evidence.expiresAt,
                 review_state: evidence.reviewState, conflict_state: evidence.conflictState,
+                collector_did: 'did' in collector ? collector.did : null,
+                collector_source: 'source' in collector ? collector.source : null,
             });
         }
         await client.query('COMMIT');
@@ -80,6 +94,15 @@ export async function lockDirectoryAssertion(client: PoolClient, id: string) {
     const result = await client.query<{ id: string; payload: unknown; content_sha256: string }>(
         'SELECT id,payload,content_sha256 FROM directory_assertions WHERE id=$1 FOR UPDATE', [id]);
     return result.rows[0] ? storedAssertion(result.rows[0]) : null;
+}
+
+/** Who collected each assertion. An assertion whose collector is not recorded is absent. */
+export async function readDirectoryCollectors(pool: Pick<Pool, 'query'>, ids: string[]) {
+    const result = await pool.query<{ id: string; collector_did: string | null; collector_source: string | null }>(
+        `SELECT id,collector_did,collector_source FROM directory_assertions
+          WHERE id=ANY($1::text[]) AND num_nonnulls(collector_did,collector_source)=1`, [ids]);
+    return new Map<string, DirectoryCollector>(result.rows.map(row =>
+        [row.id, row.collector_did ? { did: row.collector_did } : { source: row.collector_source! }]));
 }
 
 /** The latest decision per assertion; assertions without one are absent. */

@@ -196,6 +196,21 @@ class ListingReviewTest {
         assertEquals(emptyList<Choice>(), other.choices(other.applicant, now))
     }
 
+    @Test fun aFactOnesOwnAccountCollectedIsLeftToSomeoneElse() {
+        server.answer(copy(evidence) {
+            item(0).put("collectedBy", JSONObject().put("kind", "you"))
+            item(1).put("collectedBy", JSONObject().put("kind", "account"))
+            item(2).put("collectedBy", JSONObject.NULL)
+            // An older server does not say it.
+            item(3).remove("collectedBy")
+        })
+        val facts = api.evidence("fictional-meals").items
+        assertEquals(listOf(CollectorKind.YOU, CollectorKind.ACCOUNT, CollectorKind.UNKNOWN, CollectorKind.UNKNOWN, CollectorKind.SOURCE,
+            CollectorKind.SOURCE), facts.map { it.collector.kind })
+        assertEquals("fictional-import", facts[4].collector.name)
+        assertEquals(listOf(true, false, false, false, false, false), facts.map { it.choices(me, now).isEmpty() })
+    }
+
     /** A member without the role is sent their own claims by the same route. */
     @Test fun nothingIsShownToSomeoneWhoIsNotAReviewer() {
         server.answer(claims)

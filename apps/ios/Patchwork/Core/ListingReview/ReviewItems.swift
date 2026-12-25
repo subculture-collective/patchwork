@@ -177,6 +177,14 @@ struct FactReview: Decodable, Hashable, Unprinted {
         let decidedAt: String
     }
 
+    /// Who collected a fact. The server names a program or an import, but not another person.
+    struct Collector: Decodable, Hashable {
+        enum Kind: String, TransportState { case you, account, source, unknown }
+
+        let kind: Kind
+        let name: String?
+    }
+
     /// Why the server would refuse a decision.
     enum Refusal: String {
         case unchanged, conflictOpen = "conflict-open", notConfirmed = "confirmation-missing",
@@ -194,7 +202,11 @@ struct FactReview: Decodable, Hashable, Unprinted {
     let conflict: Conflict
     let last: Last?
     let current: Bool
+    /// Unknown when nobody recorded it.
+    let collector: Collector
 
+    /// The server refuses a decision by the person who collected the fact.
+    var own: Bool { collector.kind == .you }
     var revision: Int { last?.revision ?? 0 }
 
     private struct Evidence: Decodable {
@@ -209,13 +221,14 @@ struct FactReview: Decodable, Hashable, Unprinted {
         let value: PublishedValue?
         let evidence: Evidence
     }
-    private enum CodingKeys: String, CodingKey { case assertion, review, current }
+    private enum CodingKeys: String, CodingKey { case assertion, review, current, collectedBy }
 
     init(from decoder: Decoder) throws {
         let row = try decoder.container(keyedBy: CodingKeys.self)
         let assertion = try row.decode(Assertion.self, forKey: .assertion), evidence = assertion.evidence
         last = try row.decodeIfPresent(Last.self, forKey: .review)
         current = try row.decode(Bool.self, forKey: .current)
+        collector = try row.decodeIfPresent(Collector.self, forKey: .collectedBy) ?? Collector(kind: .unknown, name: nil)
         (id, serviceID, field) = (assertion.id, assertion.subjectId, assertion.field)
         value = Self.read(assertion.field, assertion.value)
         (sourceName, sourceURL, observedAt) = (evidence.sourceName, evidence.sourceUrl, evidence.observedAt)
@@ -290,7 +303,7 @@ enum ReviewItem: Hashable, Unprinted {
             default: []
             }
         case .fact(let item):
-            guard item.value != nil, item.status != .unknown, item.conflict != .unknown else { return [] }
+            guard !item.own, item.value != nil, item.status != .unknown, item.conflict != .unknown else { return [] }
             return [.accept, .reject, .flag, .resolve].filter { item.refusal(of: $0, at: now) == nil }
         case .source(let item):
             guard item.status == .pending, item.kind != .unknown else { return [] }

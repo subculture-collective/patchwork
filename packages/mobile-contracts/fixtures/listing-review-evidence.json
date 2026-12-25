@@ -22,7 +22,11 @@
         "value": "walk-in"
       },
       "review": null,
-      "current": false
+      "current": false,
+      "collectedBy": {
+        "kind": "source",
+        "name": "fictional-import"
+      }
     },
     {
       "assertion": {
@@ -53,7 +57,11 @@
         "reason": "Matches the fictional page.",
         "decidedAt": "2026-12-01T12:00:00.000Z"
       },
-      "current": true
+      "current": true,
+      "collectedBy": {
+        "kind": "source",
+        "name": "fictional-import"
+      }
     },
     {
       "assertion": {
@@ -77,7 +85,11 @@
         ]
       },
       "review": null,
-      "current": false
+      "current": false,
+      "collectedBy": {
+        "kind": "source",
+        "name": "fictional-import"
+      }
     },
     {
       "assertion": {
@@ -114,7 +126,11 @@
         ]
       },
       "review": null,
-      "current": false
+      "current": false,
+      "collectedBy": {
+        "kind": "source",
+        "name": "fictional-import"
+      }
     },
     {
       "assertion": {
@@ -147,7 +163,11 @@
         }
       },
       "review": null,
-      "current": false
+      "current": false,
+      "collectedBy": {
+        "kind": "source",
+        "name": "fictional-import"
+      }
     },
     {
       "assertion": {
@@ -173,7 +193,11 @@
         ]
       },
       "review": null,
-      "current": false
+      "current": false,
+      "collectedBy": {
+        "kind": "source",
+        "name": "fictional-import"
+      }
     }
   ],
   "nextCursor": null
