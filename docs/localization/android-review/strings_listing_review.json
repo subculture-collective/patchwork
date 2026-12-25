@@ -97,6 +97,22 @@
         "source": "fff41ada5b3c94952088a8599919cc7068ab7e71d2a920e00e695a6ee49768fc",
         "translation": "fff41ada5b3c94952088a8599919cc7068ab7e71d2a920e00e695a6ee49768fc"
       },
+      "review_collected_account": {
+        "source": "2f5b0b4f570fca9a8f2b85660fb11f6a20a597fbedb6b86b67b4213cdbe463df",
+        "translation": "2f5b0b4f570fca9a8f2b85660fb11f6a20a597fbedb6b86b67b4213cdbe463df"
+      },
+      "review_collected_source": {
+        "source": "79378927a5852e4120002caba7fca74e9a0ac9dc40dbb102d8002aa3568caabc",
+        "translation": "79378927a5852e4120002caba7fca74e9a0ac9dc40dbb102d8002aa3568caabc"
+      },
+      "review_collected_unknown": {
+        "source": "655a04cbfdf25bf54c15c4507ad8906448ccd707fee93b96edd5e1508a7c01f1",
+        "translation": "655a04cbfdf25bf54c15c4507ad8906448ccd707fee93b96edd5e1508a7c01f1"
+      },
+      "review_collected_you": {
+        "source": "e8389b39140a4780d941daff02917014257c70e5d24dac1486b97178370df6e5",
+        "translation": "e8389b39140a4780d941daff02917014257c70e5d24dac1486b97178370df6e5"
+      },
       "review_confirmed": {
         "source": "a5ca8b0859750a264051de9e81847ba6cb1554ec840a4b3b5fb17babaaca1117",
         "translation": "a5ca8b0859750a264051de9e81847ba6cb1554ec840a4b3b5fb17babaaca1117"
@@ -254,8 +270,8 @@
         "translation": "5814d0171f52a734d96717ce2f2587915853b4feaf762665217348dd8e523362"
       },
       "review_independent_fact": {
-        "source": "662680ce14e0c396ac281aba181a99d543702a18d9d4f76b171a034e338e7d91",
-        "translation": "662680ce14e0c396ac281aba181a99d543702a18d9d4f76b171a034e338e7d91"
+        "source": "f43eff0e3b98d469a70b784794b9aec998655da8a5933e0541ffded71eb2bd6a",
+        "translation": "f43eff0e3b98d469a70b784794b9aec998655da8a5933e0541ffded71eb2bd6a"
       },
       "review_inspect": {
         "source": "627af1a9c7284cb7a8fe3321c28eb79ca5a3af67557f8f070d5f2fbcf60869a2",
@@ -340,10 +356,6 @@
       "review_open": {
         "source": "bf86521d827718527b79c73ac753eca29563850076ebd5e2e7a619dd8e086fd1",
         "translation": "bf86521d827718527b79c73ac753eca29563850076ebd5e2e7a619dd8e086fd1"
-      },
-      "review_own_evidence": {
-        "source": "0a2d243bdbdfbcdacdbd8c05f5147bbb8402f6ec56b36c878b158c1051057f03",
-        "translation": "0a2d243bdbdfbcdacdbd8c05f5147bbb8402f6ec56b36c878b158c1051057f03"
       },
       "review_previous": {
         "source": "6577504426600a999ed9ac4b6e3d3126726bf43547bcdb9b021ce0f6476fb377",
@@ -587,6 +599,22 @@
         "source": "fff41ada5b3c94952088a8599919cc7068ab7e71d2a920e00e695a6ee49768fc",
         "translation": "e7cc1ecb22cb3b121fffe1834d0a738618bc492624a6ba8a9aea651622ba8e42"
       },
+      "review_collected_account": {
+        "source": "2f5b0b4f570fca9a8f2b85660fb11f6a20a597fbedb6b86b67b4213cdbe463df",
+        "translation": "2c2596ec5b26de67610548273de4e660adfc9bb15fe790c9f1f161ccc119f475"
+      },
+      "review_collected_source": {
+        "source": "79378927a5852e4120002caba7fca74e9a0ac9dc40dbb102d8002aa3568caabc",
+        "translation": "0edccc2eb9936ab71cd6a7c65b8d12c5b060536d0213a7a5db39697cf315691c"
+      },
+      "review_collected_unknown": {
+        "source": "655a04cbfdf25bf54c15c4507ad8906448ccd707fee93b96edd5e1508a7c01f1",
+        "translation": "64d583daf2a38a39416b2ba8f3e1fb2e912d4b1c9f25e9a1834e0a2adbf52674"
+      },
+      "review_collected_you": {
+        "source": "e8389b39140a4780d941daff02917014257c70e5d24dac1486b97178370df6e5",
+        "translation": "6ff205ab03d8a1ce5190d8cde51757601f2257434331cb02bae64d420b1780a8"
+      },
       "review_confirmed": {
         "source": "a5ca8b0859750a264051de9e81847ba6cb1554ec840a4b3b5fb17babaaca1117",
         "translation": "2307c265aa9b726b2b51a5822b293261394316997c3d63e9fffdc0fcae14db92"
@@ -744,8 +772,8 @@
         "translation": "dbd8e9cf80b7a8e3c716b7b838fd843be51fffa82e8e3a12b0bf178637a2f39d"
       },
       "review_independent_fact": {
-        "source": "662680ce14e0c396ac281aba181a99d543702a18d9d4f76b171a034e338e7d91",
-        "translation": "9b7f590286eefedccfabef320cd5d3c4dfee8683ac37fcd2dc1e73813938fd16"
+        "source": "f43eff0e3b98d469a70b784794b9aec998655da8a5933e0541ffded71eb2bd6a",
+        "translation": "462bb4b963a5ac791545299e2867f651e459be8e574c0f7a8ed14defc238e43b"
       },
       "review_inspect": {
         "source": "627af1a9c7284cb7a8fe3321c28eb79ca5a3af67557f8f070d5f2fbcf60869a2",
@@ -830,10 +858,6 @@
       "review_open": {
         "source": "bf86521d827718527b79c73ac753eca29563850076ebd5e2e7a619dd8e086fd1",
         "translation": "02c40adc4c7c12556d9e7ec5d90ab1a9b82bc62672285093b30a3d83e98ec05a"
-      },
-      "review_own_evidence": {
-        "source": "0a2d243bdbdfbcdacdbd8c05f5147bbb8402f6ec56b36c878b158c1051057f03",
-        "translation": "fa485e0377958ae2370963ffc704315e3529cf02c975c169d35cd4ad6ad9a30e"
       },
       "review_previous": {
         "source": "6577504426600a999ed9ac4b6e3d3126726bf43547bcdb9b021ce0f6476fb377",

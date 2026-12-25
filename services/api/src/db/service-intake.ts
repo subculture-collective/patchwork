@@ -5,7 +5,7 @@ import { Pool } from 'pg';
 import { z } from 'zod';
 import { directoryFromLegacyProfile, eligibilityRuleSchema, resourceDirectorySchema, resourceServiceProfileSchema,
     type ResourceDirectory, type ResourceEvidence } from '@patchwork/shared';
-import { persistResourceDirectory } from './resource-directory-store.js';
+import { directoryCollectorSchema, persistResourceDirectory, type DirectoryCollector } from './resource-directory-store.js';
 
 /** A check lasts as long as a provider's own confirmation (provider-resource-profile.ts). */
 const CONFIRMATION_DAYS = 30;
@@ -69,8 +69,8 @@ export function serviceIntakeGraph(entry: ServiceIntakeEntry, resourceName: stri
     })) });
 }
 
-/** Additive and replay-safe. Each service is atomic; nothing is published or edited. */
-export async function importServiceIntake(pool: Pool, input: unknown, mode: 'preview' | 'persist' = 'preview') {
+/** Additive and replay-safe. Each service is atomic; nothing is published or edited. Without a collector this only previews. */
+export async function importServiceIntake(pool: Pool, input: unknown, collectedBy?: DirectoryCollector) {
     const intake = serviceIntakeSchema.parse(input);
     const listings = new Map((await pool.query<{ resource_uri: string; name: string | null }>(
         `SELECT resource_uri,source_snapshot->>'name' AS name FROM public_resource_listings WHERE resource_uri=ANY($1::text[])`,
@@ -81,23 +81,27 @@ export async function importServiceIntake(pool: Pool, input: unknown, mode: 'pre
     });
     const services = [];
     for (const { entry, graph } of graphs) {
-        const result = mode === 'persist' ? await persistResourceDirectory(pool, graph) : undefined;
+        const result = collectedBy ? await persistResourceDirectory(pool, graph, collectedBy) : undefined;
         services.push({ resourceUri: entry.resourceUri, serviceId: graph.services[0]!.id, evidence: graph.assertions.length,
             notStated: entry.notStated, ...(result ?? { preview: true }) });
     }
-    return { mode, services };
+    return { mode: collectedBy ? 'persist' : 'preview', services };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
     let pool: Pool | undefined;
     try {
-        const [file, mode = '--mode=preview', ...rest] = process.argv.slice(2);
-        const parsed = /^--mode=(preview|persist)$/.exec(mode);
-        if (!file?.startsWith('--file=') || !parsed || rest.length) throw new Error('Use --file=<path> [--mode=preview|persist].');
+        const [file, mode = '--mode=preview', collector, ...rest] = process.argv.slice(2);
+        const persist = mode === '--mode=persist';
+        const who = /^--collected-by=(.+)$/.exec(collector ?? '')?.[1];
+        if (!file?.startsWith('--file=') || !(persist ? who : mode === '--mode=preview' && !collector) || rest.length)
+            throw new Error('Use --file=<path> [--mode=preview], or --file=<path> --mode=persist --collected-by=<account DID or source name>.');
+        const collectedBy = who && directoryCollectorSchema.safeParse(who.startsWith('did:') ? { did: who } : { source: who });
+        if (collectedBy && !collectedBy.success) throw new Error('--collected-by takes an account DID or a source name such as claude-agent.');
         if (!process.env.API_DATABASE_URL) throw new Error('API_DATABASE_URL is required.');
         const input: unknown = JSON.parse(await readFile(file.slice('--file='.length), 'utf8'));
         pool = new Pool({ connectionString: process.env.API_DATABASE_URL });
-        console.log(JSON.stringify(await importServiceIntake(pool, input, parsed[1] as 'preview' | 'persist'), null, 2));
+        console.log(JSON.stringify(await importServiceIntake(pool, input, collectedBy ? collectedBy.data : undefined), null, 2));
     } catch (error) {
         console.error(error instanceof Error ? error.message : 'Service intake failed.');
         process.exitCode = 1;

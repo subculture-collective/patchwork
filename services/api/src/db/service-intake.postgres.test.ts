@@ -18,6 +18,7 @@ const intake = (checkedAt: string, resourceUri = uri) => ({ version: 1, services
 const evidence = () => readDirectoryAssertions(pool, 'service', serviceId);
 
 const reviewer = 'did:example:' + randomUUID();
+const collector = { source: 'test-agent' };
 
 afterAll(async () => {
     await pool.query('DELETE FROM directory_assertion_reviews WHERE strpos(assertion_id,$1)>0', [prefix]);
@@ -30,7 +31,7 @@ afterAll(async () => {
 
 describe('service intake persistence', () => {
     it('previews without writing, persists once and keeps earlier checks', async () => {
-        await expect(importServiceIntake(pool, intake('2026-12-01T00:00:00Z'), 'persist')).rejects.toThrow('No public listing');
+        await expect(importServiceIntake(pool, intake('2026-12-01T00:00:00Z'), collector)).rejects.toThrow('No public listing');
         await pool.query(`INSERT INTO public_resource_listings(resource_uri,source_name,source_url,source_retrieved_at,
             source_snapshot,source_expires_at,street_address,postal_code,latitude,longitude,public_access)
             VALUES($1,'Publisher','https://example.org','2026-12-01','{"name":"Pantry site"}','2027-01-01','Public address','60601',41,-87,'Public')`, [uri]);
@@ -39,9 +40,9 @@ describe('service intake persistence', () => {
         expect((await importServiceIntake(pool, intake('2026-12-01T00:00:00Z'))).services).toMatchObject([{ serviceId, evidence: 1, preview: true }]);
         expect(await evidence()).toEqual([]);
 
-        expect((await importServiceIntake(pool, intake('2026-12-01T00:00:00Z'), 'persist')).services).toMatchObject([{ replayed: false }]);
-        expect((await importServiceIntake(pool, intake('2026-12-01T00:00:00Z'), 'persist')).services).toMatchObject([{ inserted: 0, replayed: true }]);
-        expect((await importServiceIntake(pool, intake('2026-12-20T00:00:00Z'), 'persist')).services).toMatchObject([{ inserted: 1 }]);
+        expect((await importServiceIntake(pool, intake('2026-12-01T00:00:00Z'), collector)).services).toMatchObject([{ replayed: false }]);
+        expect((await importServiceIntake(pool, intake('2026-12-01T00:00:00Z'), collector)).services).toMatchObject([{ inserted: 0, replayed: true }]);
+        expect((await importServiceIntake(pool, intake('2026-12-20T00:00:00Z'), collector)).services).toMatchObject([{ inserted: 1 }]);
 
         expect(await evidence()).toMatchObject([
             { value: 'Free', evidence: { confirmedAt: '2026-12-01T00:00:00Z', reviewState: 'pending', excerpt: cited.excerpt } },
@@ -53,7 +54,7 @@ describe('service intake persistence', () => {
     it('writes nothing when any listing in the file is missing', async () => {
         const input = intake('2026-12-21T00:00:00Z');
         input.services.push(...intake('2026-12-21T00:00:00Z', `${prefix}/missing`).services);
-        await expect(importServiceIntake(pool, input, 'persist')).rejects.toThrow('/missing');
+        await expect(importServiceIntake(pool, input, collector)).rejects.toThrow('/missing');
         expect((await evidence()).some(item => item.evidence.confirmedAt === '2026-12-21T00:00:00Z')).toBe(false);
     });
     it('lists the imported service for reviewers until every unexpired fact is decided', async () => {
@@ -68,8 +69,8 @@ describe('service intake persistence', () => {
             return mine;
         };
         const now = new Date();
-        await importServiceIntake(pool, intake(now.toISOString()), 'persist');
-        await importServiceIntake(pool, intake('2026-01-01T00:00:00Z'), 'persist');
+        await importServiceIntake(pool, intake(now.toISOString()), collector);
+        await importServiceIntake(pool, intake('2026-01-01T00:00:00Z'), collector);
         await expect(service.directoryReviewServices(reviewer, {})).rejects.toMatchObject({ code: 'REVIEWER_REQUIRED' });
         await pool.query("INSERT INTO platform_roles(did,role,updated_by,updated_at) VALUES($1,'moderator',$1,NOW())", [reviewer]);
 

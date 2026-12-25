@@ -4511,11 +4511,17 @@ export const moderatePaymentRecipientViaApi = async (
     return result.ok ? { ok: true, data: result.data.recipient } : result;
 };
 
+/** Null when the evidence does not say who collected it, as with an older API. */
+const evidenceCollector = z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('you') }), z.object({ kind: z.literal('account') }),
+    z.object({ kind: z.literal('source'), name: z.string().min(1) }),
+]).nullable().default(null);
 const serviceEvidencePage = z.object({
     evaluatedAt: z.string().datetime(),
     // `review` is absent from APIs released before reviewer decisions.
     items: z.array(z.object({
         assertion: directoryAssertionSchema, review: directoryAssertionReviewSchema.nullable().default(null), current: z.boolean(),
+        collectedBy: evidenceCollector,
     })).max(25),
     nextCursor: z.string().min(1).nullable(),
 });
@@ -4551,6 +4557,7 @@ export async function fetchServiceEvidence(subjectId: string, after?: string) {
 
 const serviceEvidenceDecision = z.object({
     assertion: directoryAssertionSchema, review: directoryAssertionReviewSchema, current: z.boolean(),
+    collectedBy: evidenceCollector,
 });
 export type ServiceEvidenceItem = ServiceEvidencePage['items'][number];
 

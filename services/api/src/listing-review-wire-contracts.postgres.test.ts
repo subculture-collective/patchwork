@@ -139,7 +139,7 @@ describe('native listing review HTTP contracts', () => {
                 { id: warmline.id, name: warmline.name, delivery: 'remote' }],
             serviceLocations: [{ id: 'fictional-meals-site', serviceId: meals.id, placeId: 'fictional-site' }],
             assertions: [...facts.map(item => item.assertion),
-                { ...facts[0].assertion, id: 'fictional-warmline:appointment', subjectId: warmline.id }] }));
+                { ...facts[0].assertion, id: 'fictional-warmline:appointment', subjectId: warmline.id }] }), { source: 'fictional-import' });
         for (const { assertion, review } of facts.filter(item => item.review)) {
             await pool.query(`INSERT INTO directory_assertion_reviews(assertion_id,revision,decision,review_state,
                 conflict_state,reviewer_did,reason,decided_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,

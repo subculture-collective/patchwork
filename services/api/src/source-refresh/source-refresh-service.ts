@@ -4,7 +4,7 @@ import {
 } from '@patchwork/shared';
 import {
     appendDirectoryReview, directoryReviewerAffiliated, lockDirectoryAssertion, readDirectoryAssertions,
-    readDirectoryReviewServices, readLatestDirectoryReviews,
+    readDirectoryCollectors, readDirectoryReviewServices, readLatestDirectoryReviews, type DirectoryCollector,
 } from '../db/resource-directory-store.js';
 import { isDeepStrictEqual } from 'node:util';
 import type { Pool, PoolClient } from 'pg';
@@ -62,6 +62,13 @@ const refusals: Record<DirectoryReviewRefusal, string> = {
     'no-open-conflict': 'This evidence has no open conflict to resolve.',
 };
 
+/** Who collected evidence, as this reviewer may know it. Another person's account is not named. Null means not recorded. */
+function collectorFor(did: string, collector?: DirectoryCollector) {
+    if (!collector) return null;
+    if ('source' in collector) return { kind: 'source' as const, name: collector.source };
+    return { kind: collector.did === did ? 'you' as const : 'account' as const };
+}
+
 export class SourceRefreshService {
     constructor(private readonly pool: Pool) {}
 
@@ -104,14 +111,17 @@ export class SourceRefreshService {
                 after: after ?? null, limit: pageSize + 1,
             });
             const page = rows.slice(0, pageSize);
-            const reviews = await readLatestDirectoryReviews(client, page.map(assertion => assertion.id));
+            const ids = page.map(assertion => assertion.id);
+            const reviews = await readLatestDirectoryReviews(client, ids);
+            const collectors = await readDirectoryCollectors(client, ids);
             const now = new Date();
             return {
                 evaluatedAt: now.toISOString(),
                 // `assertion` stays as recorded at intake; `review` is the latest decision that overrides its states.
                 items: page.map(assertion => {
                     const review = reviews.get(assertion.id) ?? null;
-                    return { assertion, review, current: currentDirectoryAssertion(effectiveDirectoryAssertion(assertion, review), now) };
+                    return { assertion, review, current: currentDirectoryAssertion(effectiveDirectoryAssertion(assertion, review), now),
+                        collectedBy: collectorFor(did, collectors.get(assertion.id)) };
                 }),
                 nextCursor: rows.length > pageSize ? rows[pageSize - 1]!.id : null,
             };
@@ -135,6 +145,10 @@ export class SourceRefreshService {
             if (await directoryReviewerAffiliated(client, assertion.id, did)) {
                 throw new PublicHttpError(403, 'INDEPENDENT_REVIEW_REQUIRED', 'A reviewer outside this organization must decide.');
             }
+            const collectedBy = collectorFor(did, (await readDirectoryCollectors(client, [assertion.id])).get(assertion.id));
+            if (collectedBy?.kind === 'you') {
+                throw new PublicHttpError(403, 'INDEPENDENT_REVIEW_REQUIRED', 'Someone who did not collect this evidence must decide.');
+            }
             const latest = (await readLatestDirectoryReviews(client, [assertion.id])).get(assertion.id) ?? null;
             if ((latest?.revision ?? 0) !== input.expectedRevision) {
                 throw new PublicHttpError(409, 'DIRECTORY_ASSERTION_CHANGED', 'This evidence changed. Reload it before deciding.');
@@ -146,7 +160,7 @@ export class SourceRefreshService {
                 revision: input.expectedRevision + 1, decision: input.decision, ...next, reviewerDid: did, reason: input.reason,
             });
             await client.query('COMMIT');
-            return { assertion, review, current: currentDirectoryAssertion(effectiveDirectoryAssertion(assertion, review), now) };
+            return { assertion, review, current: currentDirectoryAssertion(effectiveDirectoryAssertion(assertion, review), now), collectedBy };
         } catch (error) { await client.query('ROLLBACK'); throw error; }
         finally { client.release(); }
     }

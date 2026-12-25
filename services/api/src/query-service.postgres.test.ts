@@ -45,7 +45,7 @@ describe('PostgresProjectionQueryService', () => {
             assertionId: graph.assertions.find(item => item.field === field)!.id, decision, expectedRevision, reason: 'Compared with the provider page.' });
         await pool.query("INSERT INTO platform_roles(did,role,updated_by,updated_at) VALUES($1,'moderator',$1,NOW())", [reviewer]);
         try {
-            await persistResourceDirectory(pool, graph);
+            await persistResourceDirectory(pool, graph, { source: 'test-import' });
             expect((await listing()).reviewedServiceProfile).toBeUndefined();
             await decide('cost', 'accept', 0);
             await decide('eligibility', 'accept', 0);

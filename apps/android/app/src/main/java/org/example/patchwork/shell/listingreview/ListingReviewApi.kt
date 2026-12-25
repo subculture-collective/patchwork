@@ -30,6 +30,7 @@ enum class ClaimStatus(override val wire: String) : Wire {
 }
 enum class ReviewStatus(override val wire: String) : Wire { PENDING("pending"), REVIEWED("reviewed"), REJECTED("rejected"), UNKNOWN("") }
 enum class Conflict(override val wire: String) : Wire { NONE("none"), OPEN("open"), RESOLVED("resolved"), UNKNOWN("") }
+enum class CollectorKind(override val wire: String) : Wire { YOU("you"), ACCOUNT("account"), SOURCE("source"), UNKNOWN("") }
 
 /** What a reviewer can decide. */
 sealed interface Choice : Wire
@@ -88,13 +89,19 @@ sealed interface FactValue {
     data class Opening(val hours: Hours) : FactValue
 }
 
+/** Who collected a fact. [name] is there for a program or an import; the server does not name another person. */
+data class Collector(val kind: CollectorKind, val name: String? = null)
+
 class FactReview(val revision: Int, val choice: FactChoice, val by: String?, val reason: String?, val at: String)
 
 /** [value] is null when this app cannot show it. [review] is the last decision; its states count, not those of the intake. */
 data class FactItem(override val id: String, val field: FactField, val value: FactValue?, val sourceName: String,
     val sourceUrl: String, val excerpt: String?, val observedAt: String, val confirmedAt: String?, val expiresAt: String?,
-    val status: ReviewStatus, val conflict: Conflict, val review: FactReview?, val current: Boolean) : Item {
+    val status: ReviewStatus, val conflict: Conflict, val review: FactReview?, val current: Boolean,
+    val collector: Collector) : Item {
     override val version get() = review?.revision ?: 0
+    /** The server refuses a decision by the person who collected the fact. */
+    val own get() = collector.kind == CollectorKind.YOU
     override fun toString() = "FactItem(redacted)"
 }
 
@@ -131,7 +138,7 @@ fun Item.choices(did: String, now: Instant): List<Choice> = when (this) {
         status == ClaimStatus.APPROVED -> listOf(ClaimChoice.REVOKE)
         else -> emptyList()
     }
-    is FactItem -> if (value == null || status == ReviewStatus.UNKNOWN || conflict == Conflict.UNKNOWN) emptyList()
+    is FactItem -> if (own || value == null || status == ReviewStatus.UNKNOWN || conflict == Conflict.UNKNOWN) emptyList()
         else FactChoice.entries.filter { refusal(it, now) == null }
     is ServiceItem -> emptyList()
     is SourceItem -> if (status != SourceStatus.PENDING || kind == SourceKind.UNKNOWN) emptyList()
@@ -391,7 +398,9 @@ class ListingReviewApi(private val api: MemberApi) {
             read(states.optString("conflictState")), review?.let {
                 FactReview(it.getInt("revision"), read(it.optString("decision")), it.textOrNull("reviewerDid"), it.textOrNull("reason"),
                     it.getString("decidedAt"))
-            }, row.getBoolean("current"))
+            }, row.getBoolean("current"), row.optJSONObject("collectedBy").let {
+                Collector(read(it?.optString("kind").orEmpty()), it?.textOrNull("name"))
+            })
     }
 
     private fun factValue(field: FactField, value: Any?): FactValue? {

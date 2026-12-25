@@ -135,9 +135,10 @@ const intakeFields = ['delivery', 'hours', 'serviceArea', 'eligibility', 'eligib
 
 /** Facts that can be accepted with one reason. Competing values need a decision each. */
 function acceptableTogether(items: ServiceEvidenceItem[], now: Date) {
+    const others = new Set(items.filter(item => item.collectedBy?.kind !== 'you').map(item => item.assertion.id));
     const open = items.map(item => ({ item, ...effectiveDirectoryAssertion(item.assertion, item.review) }))
         .filter(({ evidence }) => evidence.reviewState !== 'rejected' && Date.parse(evidence.expiresAt ?? '') > now.getTime());
-    return open.filter(fact => !('refusal' in directoryReviewTransition(fact, 'accept', now))
+    return open.filter(fact => others.has(fact.id) && !('refusal' in directoryReviewTransition(fact, 'accept', now))
         && (fact.field === 'eligibility' || open.every(other => other.field !== fact.field
             || JSON.stringify(other.value) === JSON.stringify(fact.value))))
         .map(({ item }) => item);
@@ -235,12 +236,13 @@ function EvidenceItem({ item, onDecided }: { item: ServiceEvidenceItem; onDecide
     const { t } = useLocale();
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
-    const { assertion, review, current } = item;
+    const { assertion, review, current, collectedBy } = item;
     // Show the decided states; the dates and source stay as recorded at intake.
     const effective = effectiveDirectoryAssertion(assertion, review);
     const { evidence, field } = effective;
     const now = new Date();
-    const allowed = directoryReviewDecisions.filter(decision => !('refusal' in directoryReviewTransition(effective, decision, now)));
+    const own = collectedBy?.kind === 'you';
+    const allowed = own ? [] : directoryReviewDecisions.filter(decision => !('refusal' in directoryReviewTransition(effective, decision, now)));
     const accept = directoryReviewTransition(effective, 'accept', now);
     const acceptNote = 'refusal' in accept && accept.refusal !== 'unchanged'
         ? accept.refusal === 'conflict-open' ? 'sourceRefresh.evAcceptAfterConflict' : 'sourceRefresh.evAcceptBlocked'
@@ -272,13 +274,16 @@ function EvidenceItem({ item, onDecided }: { item: ServiceEvidenceItem; onDecide
                 <div><dt>{t('sourceRefresh.evConfirmed')}</dt><dd>{evidence.confirmedAt ?? '—'}</dd></div>
                 <div><dt>{t('sourceRefresh.evExpires')}</dt><dd>{evidence.expiresAt ?? '—'}</dd></div>
             </dl>
+            <p className='text-xs'>{collectedBy
+                ? t(`sourceRefresh.evCollected_${collectedBy.kind}`, collectedBy.kind === 'source' ? { name: collectedBy.name } : undefined)
+                : t('sourceRefresh.evCollectedUnknown')}</p>
             {review && (
                 <p className='text-xs'>
                     {t('sourceRefresh.evLastDecision', { decision: t(`sourceRefresh.evDecision_${review.decision}`), date: review.decidedAt })}
                     {review.reason && ` · ${review.reason}`}
                 </p>
             )}
-            {acceptNote && <p className='text-xs text-mh-textMuted'>{t(acceptNote)}</p>}
+            {!own && acceptNote && <p className='text-xs text-mh-textMuted'>{t(acceptNote)}</p>}
             {allowed.length > 0 && (
                 <details className='mt-1'>
                     <summary className='cursor-pointer'>{t('sourceRefresh.evDecide')}</summary>

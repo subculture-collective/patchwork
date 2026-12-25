@@ -205,6 +205,7 @@ export class AccountPrivacyService {
             await client.query("UPDATE public_resource_audit_events SET actor_did=NULL,details='{\"redactedForDeactivation\":true}'::jsonb WHERE actor_did=$1",[did]);
             await client.query('UPDATE resource_provider_links SET created_by=NULL WHERE created_by=$1',[did]);
             await client.query('UPDATE directory_assertion_reviews SET reviewer_did=NULL,reason=NULL WHERE reviewer_did=$1',[did]);
+            await client.query('UPDATE directory_assertions SET collector_did=NULL WHERE collector_did=$1',[did]);
             const organizationAudit = await client.query(
                 `UPDATE organization_audit_events
                  SET actor_did = NULL,
@@ -1142,6 +1143,8 @@ export class AccountPrivacyService {
         const resourceCorrections=await client.query('SELECT id,resource_uri,category,explanation,source_url,status,response,submitted_at,updated_at FROM resource_corrections WHERE reporter_did=$1 ORDER BY submitted_at,id',[did]);
         const directoryEvidenceDecisions = await client.query(`SELECT assertion_id,revision,decision,review_state,conflict_state,reason,decided_at
             FROM directory_assertion_reviews WHERE reviewer_did=$1 ORDER BY decided_at,assertion_id,revision`,[did]);
+        const directoryEvidenceCollected = await client.query(`SELECT id AS assertion_id,field,source_url,observed_at
+            FROM directory_assertions WHERE collector_did=$1 ORDER BY observed_at,id`,[did]);
         const savedDiscovery = await client.query('SELECT kind,resource_uri,search,alerts_enabled,created_at FROM saved_discovery WHERE owner_did=$1 ORDER BY created_at,id',[did]);
         const authoringReceipts = await client.query('SELECT post_uri, title, source_cid, public_status, source_written_at, deleted_at, retention_until FROM aid_authoring_receipts WHERE owner_did = $1 ORDER BY source_written_at, post_uri', [did]);
         const commandMetadata = await client.query<{
@@ -1655,6 +1658,7 @@ export class AccountPrivacyService {
                 savedDiscovery: savedDiscovery.rows,
                 resourceCorrections:resourceCorrections.rows,
                 directoryEvidenceDecisions: directoryEvidenceDecisions.rows,
+                directoryEvidenceCollected: directoryEvidenceCollected.rows,
                 authoringReceipts: authoringReceipts.rows.map(row => ({
                     uri: row.post_uri, title: row.title, sourceCid: row.source_cid,
                     publicStatus: row.public_status, sourceWrittenAt: row.source_written_at.toISOString(),

@@ -252,7 +252,6 @@ private fun ServicePanel(service: ServiceItem, rows: Rows, now: Instant, model: 
     Heading(service.title())
     ServiceFacts(service)
     Text(stringResource(R.string.review_facts_help))
-    Text(stringResource(R.string.review_own_evidence), Modifier.testTag("review.ownEvidence"))
     RowsStatus(rows, R.string.review_no_facts, model)
     val facts = rows.items.orEmpty().filterIsInstance<FactItem>()
     facts.forEachIndexed { index, fact ->
@@ -283,6 +282,12 @@ private fun FactBody(fact: FactItem, now: Instant) {
     Fact(R.string.review_expires, fact.expiresAt?.let { displayDate(it) } ?: stringResource(R.string.review_no_date))
     Fact(R.string.review_confirmed, fact.confirmedAt?.let { displayDate(it) } ?: stringResource(R.string.review_no_date))
     Fact(R.string.review_observed, displayDate(fact.observedAt))
+    Text(when (fact.collector.kind) {
+        CollectorKind.YOU -> stringResource(R.string.review_collected_you)
+        CollectorKind.ACCOUNT -> stringResource(R.string.review_collected_account)
+        CollectorKind.SOURCE -> stringResource(R.string.review_collected_source, fact.collector.name.orEmpty())
+        CollectorKind.UNKNOWN -> stringResource(R.string.review_collected_unknown)
+    }, Modifier.testTag("review.collector.${fact.id}"))
     Fact(R.string.review_review, stringResource(fact.status.label))
     Fact(R.string.review_conflict, stringResource(fact.conflict.label))
     fact.review?.let { review ->
@@ -407,8 +412,7 @@ private fun DecisionForm(open: OpenItem, item: Item, choices: List<Choice>, did:
     secure: Boolean) {
     Subheading(R.string.review_decide)
     if (item is FactItem) {
-        Text(stringResource(R.string.review_own_evidence))
-        when (item.refusal(FactChoice.ACCEPT, now)) {
+        if (!item.own) when (item.refusal(FactChoice.ACCEPT, now)) {
             FactRefusal.CONFLICT_OPEN -> Text(stringResource(R.string.review_accept_after_conflict), Modifier.testTag("review.acceptNote"))
             FactRefusal.NOT_CONFIRMED, FactRefusal.NOT_CURRENT ->
                 Text(stringResource(R.string.review_accept_blocked), Modifier.testTag("review.acceptNote"))
@@ -422,6 +426,7 @@ private fun DecisionForm(open: OpenItem, item: Item, choices: List<Choice>, did:
         Text(stringResource(when {
             item is EvidenceItem && item.applicant == did -> R.string.evidence_own
             item is ClaimItem && item.ownedBy(did) -> R.string.review_independent_claim
+            item is FactItem && item.own -> R.string.review_independent_fact
             item is ClaimItem && item.status != ClaimStatus.UNKNOWN -> R.string.review_claim_closed
             item is SourceItem && item.status != SourceStatus.PENDING && item.status != SourceStatus.UNKNOWN -> R.string.source_closed
             else -> R.string.review_use_web

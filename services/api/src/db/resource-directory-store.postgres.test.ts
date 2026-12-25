@@ -28,6 +28,7 @@ const graph = () => resourceDirectorySchema.parse({ version: 1,
         { id: entity('cost-two'), subjectType: 'service', subjectId: entity('food'), field: 'cost', value: '$5 suggested',
             evidence: { ...evidence, sourceId: 'publisher-two', conflictState: 'open' } }],
 });
+const collector = { source: 'test-import' };
 const claimingOrganization = randomUUID();
 afterAll(async () => {
     await pool.query('DELETE FROM directory_assertion_reviews WHERE strpos(assertion_id,$1)>0', [prefix]);
@@ -43,8 +44,8 @@ afterAll(async () => {
 describe('durable directory identities and field evidence', () => {
     it('persists many-to-many, remote and confidential services; replays without duplicate rows or renewed review', async () => {
         const value = graph();
-        expect(await persistResourceDirectory(pool, value)).toEqual({ inserted: 11, replayed: false });
-        expect(await persistResourceDirectory(pool, value)).toEqual({ inserted: 0, replayed: true });
+        expect(await persistResourceDirectory(pool, value, collector)).toEqual({ inserted: 11, replayed: false });
+        expect(await persistResourceDirectory(pool, value, collector)).toEqual({ inserted: 0, replayed: true });
         const claims = await readDirectoryAssertions(pool, 'service', entity('food'));
         expect(claims).toHaveLength(2);
         expect(claims.filter(item => currentDirectoryAssertion(item, new Date('2026-09-20')))).toHaveLength(1);
@@ -62,7 +63,7 @@ describe('durable directory identities and field evidence', () => {
             subjectId: input.subjectId,
             evidence: { ...value.assertions[i % 2]!.evidence, expiresAt: '2099-01-01T00:00:00Z' },
         }));
-        await persistResourceDirectory(pool, value);
+        await persistResourceDirectory(pool, value, collector);
         await expect(service.directoryEvidence(did, input)).rejects.toMatchObject({ code: 'REVIEWER_REQUIRED' });
         await pool.query("INSERT INTO platform_roles(did,role,updated_by,updated_at) VALUES($1,'moderator',$1,NOW())", [did]);
         try {
@@ -71,22 +72,23 @@ describe('durable directory identities and field evidence', () => {
             expect(first.items.filter(item => item.current)).toHaveLength(13);
             expect(first.nextCursor).toBe(entity('phone-24'));
             const last = await service.directoryEvidence(did, { ...input, after: first.nextCursor });
-            expect(last.items).toEqual([{ assertion: value.assertions[25], review: null, current: false }]);
+            expect(last.items).toEqual([{ assertion: value.assertions[25], review: null, current: false,
+                collectedBy: { kind: 'source', name: 'test-import' } }]);
             expect(last.nextCursor).toBeNull();
             await expect(service.directoryEvidence(did, { ...input, did })).rejects.toThrow();
         } finally { await pool.query('DELETE FROM platform_roles WHERE did=$1', [did]); }
     });
     it('rolls back the entire graph on a changed assertion and preserves its original confirmation', async () => {
         const value = graph();
-        await persistResourceDirectory(pool, value);
+        await persistResourceDirectory(pool, value, collector);
         value.organizations.push({ id: entity('rolled-back-org'), name: 'Must roll back' });
         value.assertions[0]!.evidence.confirmedAt = '2026-09-21T00:00:00Z';
-        await expect(persistResourceDirectory(pool, value)).rejects.toThrow('explicit review');
+        await expect(persistResourceDirectory(pool, value, collector)).rejects.toThrow('explicit review');
         expect((await pool.query('SELECT 1 FROM directory_organizations WHERE id=$1', [entity('rolled-back-org')])).rowCount).toBe(0);
         expect((await readDirectoryAssertions(pool, 'service', entity('food')))[0]!.evidence.confirmedAt).toBe(evidence.confirmedAt);
     });
     it('enforces typed relationship foreign keys and detects corrupt evidence on readback', async () => {
-        await persistResourceDirectory(pool, graph());
+        await persistResourceDirectory(pool, graph(), collector);
         await expect(pool.query(`INSERT INTO directory_service_locations(id,service_id,place_id,payload,content_sha256)
             VALUES($1,$2,$3,'{}',$4)`, [entity('bad-link'), entity('phone'), entity('missing-place'), 'a'.repeat(64)]))
             .rejects.toThrow('foreign key');
@@ -159,7 +161,7 @@ describe('reviewer decisions on directory evidence', () => {
                 claim('advice-b', entity('advice-line'), { sourceId: 'publisher-two', conflictState: 'open' }),
                 claim('advice-old', entity('advice-line'), { expiresAt: '2026-10-01T00:00:00Z' }),
                 claim('advice-undated', entity('advice-line'), { confirmedAt: null, expiresAt: null })],
-        }));
+        }), collector);
         await expect(decide(reviewer, 'advice-a', 'accept', 0)).rejects.toMatchObject({ code: 'REVIEWER_REQUIRED' });
         await expect(service.decideDirectoryEvidence(reviewer, { assertionId: entity('advice-a'), decision: 'reject',
             expectedRevision: 0, reason: 'A body cannot name the reviewer.', reviewerDid: affiliated })).rejects.toBeInstanceOf(ZodError);
@@ -237,7 +239,7 @@ describe('reviewer decisions on directory evidence', () => {
             assertions: [named('org-name', 'organization', org), named('claimed-site-name', 'place', entity('claimed-site')),
                 named('other-site-name', 'place', entity('other-site')), named('pantry-other-name', 'service-location', entity('pantry-other')),
                 named('hotline-name', 'service', entity('hotline')), named('legacy-org-line-name', 'service', entity('legacy-org-line'))],
-        }));
+        }), collector);
         // Every shape reaches the claimed listing: through a place reference, a legacy identity, the
         // organization's other services, or a service's other sites.
         for (const assertion of ['meals-cost', 'phone-cost', 'org-name', 'claimed-site-name', 'other-site-name',
@@ -255,24 +257,49 @@ describe('reviewer decisions on directory evidence', () => {
         expect((await decide(reviewer, 'meals-cost', 'accept', 0)).current).toBe(true);
     });
 
+    it('refuses a decision by the person who collected the evidence, and names nobody else', async () => {
+        const mine = (name: string) => ({ version: 1, organizations: [], places: [], serviceLocations: [],
+            services: [{ id: entity('walk-in'), name: 'Walk-in help', delivery: 'in-person' }], assertions: [claim(name, entity('walk-in'))] });
+        await persistResourceDirectory(pool, mine('walk-in-cost'), { did: reviewer });
+        // Importing the same evidence again does not change who collected it.
+        expect(await persistResourceDirectory(pool, mine('walk-in-cost'), collector)).toEqual({ inserted: 0, replayed: true });
+        await persistResourceDirectory(pool, mine('walk-in-old'), collector);
+        await pool.query('UPDATE directory_assertions SET collector_source=NULL WHERE id=$1', [entity('walk-in-old')]);
+        await expect(persistResourceDirectory(pool, mine('walk-in-new'), { did: 'nobody' })).rejects.toBeInstanceOf(ZodError);
+
+        for (const decision of ['accept', 'reject', 'flag-conflict'])
+            await expect(decide(reviewer, 'walk-in-cost', decision, 0), decision).rejects.toMatchObject({ code: 'INDEPENDENT_REVIEW_REQUIRED' });
+        const seenBy = async (did: string) => Object.fromEntries((await service.directoryEvidence(did,
+            { subjectType: 'service', subjectId: entity('walk-in') })).items.map(item => [item.assertion.id, item.collectedBy]));
+        expect(await seenBy(reviewer)).toEqual({ [entity('walk-in-cost')]: { kind: 'you' }, [entity('walk-in-old')]: null });
+        expect(await seenBy(affiliated)).toEqual({ [entity('walk-in-cost')]: { kind: 'account' }, [entity('walk-in-old')]: null });
+        expect(await decide(affiliated, 'walk-in-cost', 'accept', 0)).toMatchObject({ current: true, collectedBy: { kind: 'account' } });
+        expect(await decide(reviewer, 'walk-in-old', 'reject', 0)).toMatchObject({ collectedBy: null });
+    });
+
     it("exports a reviewer's own decisions and reasons, and no one else's", async () => {
         const exported = async (did: string) => (await new AccountPrivacyService(pool).exportFor(did)) as
-            { data: { directoryEvidenceDecisions: { assertion_id: string; decision: string; reason: string }[] } };
+            { data: { directoryEvidenceDecisions: { assertion_id: string; decision: string; reason: string }[]; directoryEvidenceCollected: unknown[] } };
         const own = (await exported(reviewer)).data.directoryEvidenceDecisions;
         expect(own.filter(row => row.assertion_id === entity('advice-a'))).toMatchObject([
             { revision: 1, decision: 'resolve-conflict', conflict_state: 'resolved', reason: expect.any(String) },
             { revision: 2, decision: 'accept', review_state: 'reviewed', reason: expect.any(String) }]);
         expect(JSON.stringify(own)).not.toContain(affiliated);
         expect((await exported(affiliated)).data.directoryEvidenceDecisions).toMatchObject([
-            { assertion_id: entity('advice-undated'), decision: 'reject' }]);
+            { assertion_id: entity('advice-undated'), decision: 'reject' }, { assertion_id: entity('walk-in-cost'), decision: 'accept' }]);
+        expect((await exported(reviewer)).data.directoryEvidenceCollected).toEqual([{ assertion_id: entity('walk-in-cost'), field: 'cost',
+            source_url: evidence.sourceUrl, observed_at: new Date(evidence.observedAt) }]);
+        expect((await exported(affiliated)).data.directoryEvidenceCollected).toEqual([]);
     });
 
-    it('clears the reviewer and reason on account deactivation and keeps the decision', async () => {
+    it('clears the reviewer, reason and collector on account deactivation and keeps the decision', async () => {
         await new AccountPrivacyService(pool).deactivate(reviewer, randomUUID());
         expect(await history('advice-a')).toMatchObject([
             { revision: 1, reviewer_did: null, reason: null, conflict_state: 'resolved' },
             { revision: 2, reviewer_did: null, reason: null, review_state: 'reviewed' }]);
         expect((await history('advice-undated'))[0]).toMatchObject({ reviewer_did: affiliated });
+        expect((await pool.query('SELECT collector_did,collector_source FROM directory_assertions WHERE id=$1', [entity('walk-in-cost')])).rows)
+            .toEqual([{ collector_did: null, collector_source: null }]);
         await pool.query('DELETE FROM platform_roles WHERE did=ANY($1::text[])', [[reviewer, affiliated]]);
     });
 });
