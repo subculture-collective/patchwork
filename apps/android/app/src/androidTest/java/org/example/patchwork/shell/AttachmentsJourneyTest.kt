@@ -3,9 +3,11 @@ package org.example.patchwork.shell
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
+import android.media.ExifInterface
 import android.net.Uri
 import android.os.LocaleList
 import androidx.compose.foundation.layout.*
@@ -247,5 +249,37 @@ class AttachmentsJourneyTest {
         compose.runOnIdle { state = AttachmentsState(shown = ShownFile(file.name, opened, 0, opened.page(0))) }
         for (name in listOf("close", "page", "next", "larger", "image")) tag(name).performScrollTo().assertIsDisplayed()
         opened.close()
+    }
+
+    /** A photo with a place in it, read back with the phone's own decoder. */
+    @Test fun aPictureIsSentWithoutItsPlaceAndLooksTheSame() {
+        val drawn = Bitmap.createBitmap(40, 20, Bitmap.Config.ARGB_8888).apply {
+            eraseColor(Color.GREEN)
+            for (x in 0 until 20) setPixel(x, x, Color.RED)
+        }
+        val file = File.createTempFile("fictional", null, context.cacheDir)
+        fun sent() = Buffer().also { PickedFile.inspect(null) { file.inputStream() }.Body().writeTo(it) }.readByteArray()
+        fun shown(bytes: ByteArray) = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        try {
+            @Suppress("DEPRECATION")
+            for (format in listOf(Bitmap.CompressFormat.PNG, Bitmap.CompressFormat.WEBP, Bitmap.CompressFormat.JPEG)) {
+                file.outputStream().use { drawn.compress(format, 90, it) }
+                assertTrue("$format", shown(file.readBytes()).sameAs(shown(sent())))
+            }
+            ExifInterface(file).apply {
+                setAttribute(ExifInterface.TAG_ORIENTATION, "6")
+                setAttribute(ExifInterface.TAG_GPS_LATITUDE, "41/1,30/1,0/1")
+                setAttribute(ExifInterface.TAG_GPS_LATITUDE_REF, "N")
+                setAttribute(ExifInterface.TAG_GPS_LONGITUDE, "87/1,30/1,0/1")
+                setAttribute(ExifInterface.TAG_GPS_LONGITUDE_REF, "W")
+                saveAttributes()
+            }
+            assertTrue(ExifInterface(file).getLatLong(FloatArray(2)))
+            val sent = sent()
+            val left = ExifInterface(sent.inputStream())
+            assertFalse(left.getLatLong(FloatArray(2)))
+            assertEquals(6, left.getAttributeInt(ExifInterface.TAG_ORIENTATION, 0))
+            assertTrue(shown(file.readBytes()).sameAs(shown(sent)))
+        } finally { file.delete() }
     }
 }
