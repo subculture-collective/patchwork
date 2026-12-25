@@ -335,6 +335,7 @@ fun PatchworkShell(screens: List<MemberScreen> = memberScreens, arrivals: Arriva
         }
     }
     org.example.patchwork.shell.listingeditor.ListingEditorHost()
+    org.example.patchwork.shell.ownlistings.OwnListingHost()
     SafetyHost()
 }
 

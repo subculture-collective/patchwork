@@ -24,6 +24,7 @@ import java.time.Instant
 import org.example.patchwork.shell.BuildConfig
 import org.example.patchwork.shell.R
 import org.example.patchwork.shell.corrections.ListingReport
+import org.example.patchwork.shell.ownlistings.OwnListingEntry
 import org.example.patchwork.shell.posting.PostingDraft
 import org.example.patchwork.shell.posting.request
 import org.example.patchwork.shell.saved.SaveListing
@@ -41,7 +42,7 @@ fun ListingScreen(target: ListingTarget, ask: (PostingDraft) -> Unit, model: Lis
     model.state?.takeIf { it.target == target }?.let {
         ListingPanel(it, BuildConfig.WEB_ORIGIN, { model.open(target) }, phone::perform, ask, { uri -> ListingReport(uri) },
             claim = { listing -> ListingClaim(listing.uri, listing.source?.claimStatus.orEmpty()) { model.open(target) } },
-            save = { SaveListing(target.uri) })
+            save = { SaveListing(target.uri) }, own = { OwnListingEntry(it.uri) })
     }
 }
 
@@ -56,10 +57,11 @@ private val categoryLabels = mapOf(
 @Composable
 fun ListingPanel(state: ListingState, webOrigin: String, retry: () -> Unit, act: (ListingAction) -> Boolean,
     ask: (PostingDraft) -> Unit, report: @Composable (uri: String) -> Unit = {},
-    claim: @Composable (Listing) -> Unit = {}, save: @Composable () -> Unit = {}, clock: () -> Instant = Instant::now) {
+    claim: @Composable (Listing) -> Unit = {}, save: @Composable () -> Unit = {}, own: @Composable (Listing) -> Unit = {},
+    clock: () -> Instant = Instant::now) {
     val loaded = state.listing
     if (loaded != null) {
-        ListingContent(loaded, webOrigin, saved = false, state.target.searchedZip, act, ask, claim, save, clock)
+        ListingContent(loaded, webOrigin, saved = false, state.target.searchedZip, act, ask, claim, save, clock, own)
         // A demonstration listing takes no corrections, as on the web.
         if (loaded.origin != "synthetic") report(loaded.uri)
         return
@@ -72,7 +74,7 @@ fun ListingPanel(state: ListingState, webOrigin: String, retry: () -> Unit, act:
             Modifier.testTag("listing.error"))
         if (summary != null) Text(stringResource(R.string.listing_saved), Modifier.testTag("listing.saved"))
         OutlinedButton(onClick = retry, modifier = Modifier.testTag("listing.retry")) { Text(stringResource(R.string.listing_retry)) }
-        summary?.let { ListingContent(it.savedListing(), webOrigin, saved = true, state.target.searchedZip, act, ask, claim, save, clock) }
+        summary?.let { ListingContent(it.savedListing(), webOrigin, saved = true, state.target.searchedZip, act, ask, claim, save, clock, own) }
         return
     }
     summary?.let { Heading(it.title) }
@@ -95,7 +97,7 @@ private fun Section(title: String, text: String) {
 @Composable
 private fun ListingContent(listing: Listing, webOrigin: String, saved: Boolean, searchedZip: String,
     act: (ListingAction) -> Boolean, ask: (PostingDraft) -> Unit, claimPart: @Composable (Listing) -> Unit,
-    save: @Composable () -> Unit, clock: () -> Instant) {
+    save: @Composable () -> Unit, clock: () -> Instant, own: @Composable (Listing) -> Unit) {
     var unopened by remember(listing) { mutableStateOf<String?>(null) }
     var printFailed by remember(listing) { mutableStateOf(false) }
     fun open(link: String, text: String) { unopened = text.takeUnless { act(ListingAction.Open(link)) } }
@@ -199,6 +201,7 @@ private fun ListingContent(listing: Listing, webOrigin: String, saved: Boolean, 
             modifier = Modifier.fillMaxWidth().testTag("listing.print")) { Text(stringResource(R.string.listing_print)) }
     }
     save()
+    own(listing)
     val request = listing.request(stringResource(R.string.posting_listing_title, listing.name), searchedZip)
     OutlinedButton(onClick = { ask(request) },
         modifier = Modifier.fillMaxWidth().testTag("listing.ask")) { Text(stringResource(R.string.posting_ask_community)) }

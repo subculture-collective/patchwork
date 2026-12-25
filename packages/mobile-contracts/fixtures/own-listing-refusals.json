@@ -1,0 +1,42 @@
+{
+  "privateDetails": {
+    "status": 422,
+    "code": "SENSITIVE_DATA_REVIEW"
+  },
+  "emergency": {
+    "status": 422,
+    "code": "EMERGENCY_INTENT_REVIEW"
+  },
+  "outsideUnitedStates": {
+    "status": 422,
+    "code": "US_LOCATION_REQUIRED"
+  },
+  "safetyUnavailable": {
+    "status": 503,
+    "code": "SUBMISSION_SAFETY_UNAVAILABLE"
+  },
+  "accountServerUnavailable": {
+    "status": 503,
+    "code": "PDS_UNAVAILABLE"
+  },
+  "changedElsewhere": {
+    "status": 400,
+    "code": "REVISION_CONFLICT"
+  },
+  "gone": {
+    "status": 400,
+    "code": "NOT_FOUND"
+  },
+  "notTheOwner": {
+    "status": 403,
+    "code": "UNAUTHORIZED"
+  },
+  "invalid": {
+    "status": 400,
+    "code": "INVALID_COMMAND"
+  },
+  "earlierTryPublished": {
+    "status": 409,
+    "code": "IDEMPOTENCY_KEY_REUSED"
+  }
+}
