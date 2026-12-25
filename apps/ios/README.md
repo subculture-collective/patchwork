@@ -68,6 +68,13 @@ editing. A problem in the list leads to its entry, removing an entry that has
 text asks first, and after a conflict each service that both sides changed is
 taken whole from one of them.
 
+The list of places has **Add a listing**, and the page of a listing that the
+signed-in account published has **Edit listing** and **Delete listing** (#668).
+A form covers the tabs like the listing editor. It publishes the position rounded
+to about 1 km, never the phone's, and what is typed is only held in memory. A
+publish that gets no answer is sent again with the same key, so it cannot create
+a second listing. After the server has refused one, the next try gets a new key.
+
 Browse reads the public API without a session (#260): requests, offers,
 resources, volunteers and organizations, with search, ZIP or county, category,
 status, demo or community data and pages. The ZIP and county points come from
