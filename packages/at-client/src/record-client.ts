@@ -65,6 +65,10 @@ const validateAidPost = (input: unknown): AidPostRecord => {
     return record;
 };
 
+/** The record as it is written, with its position rounded. */
+const asPublished = (input: unknown): AidPostRecord =>
+    decodeAidPostFromAt(encodeAidPostForAt(validateAidPost(input)));
+
 const parseAidPostUri = (
     uri: string,
 ): { repo: string; collection: typeof COLLECTION; rkey: string } => {
@@ -89,7 +93,7 @@ export class AidPostRecordClient {
 
     async create(input: unknown, rkey?: string): Promise<AidPostRecordResult> {
         try {
-            const record = validateAidPost(input);
+            const record = asPublished(input);
             const createInput = {
                 repo: this.transport.did,
                 collection: COLLECTION,
@@ -129,7 +133,7 @@ export class AidPostRecordClient {
     ): Promise<AidPostRecordResult> {
         try {
             const parsed = this.parseOwnedUri(uri);
-            const record = validateAidPost(input);
+            const record = asPublished(input);
             const result = await this.transport.putRecord({
                 ...parsed,
                 record,

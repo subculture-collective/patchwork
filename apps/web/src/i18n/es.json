@@ -1336,7 +1336,7 @@
         "latitude": "Latitud",
         "longitude": "Longitud",
         "precision": "Precisión en km",
-        "locationHelp": "Las coordenadas solo se publican con una precisión de un kilómetro o más amplia.",
+        "locationHelp": "Las coordenadas se redondean a esta precisión antes de publicarse, así que nadie ve el punto exacto.",
         "hours": "Horario",
         "eligibility": "Notas de elegibilidad",
         "operationalStatus": "Estado operativo",

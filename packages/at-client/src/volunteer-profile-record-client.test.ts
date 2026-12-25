@@ -18,8 +18,8 @@ const record: VolunteerProfileRecord = {
     serviceArea: {
         areaLabel: 'Near North Side',
         noPermanentAddress: true,
-        latitude: 41.9,
-        longitude: -87.64,
+        latitude: 41.8919,
+        longitude: -87.6447,
         precisionKm: 2,
     },
     createdAt: '2026-07-28T12:00:00.000Z',
