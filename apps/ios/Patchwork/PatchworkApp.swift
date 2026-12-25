@@ -2,21 +2,43 @@ import SwiftUI
 
 @main
 struct PatchworkApp: App {
+    @UIApplicationDelegateAdaptor private var app: AppDelegate
     @Environment(\.scenePhase) private var scenePhase
     @State private var auth = NativeAuth(
         http: PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL), store: PatchworkApp.sessions,
         browser: WebSignInBrowser(), bundleIdentifier: Bundle.main.bundleIdentifier ?? "",
-        data: PostDraftStore.onThisPhone)
+        data: [PostDraftStore.onThisPhone, AccountExportFile.onThisPhone, SavedListings(cache: .onThisPhone),
+               PushInstallation.onThisPhone])
+    @State private var corrections = CorrectionsKeeper(http: PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL))
+    @State private var service = ServiceMonitor(http: PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL))
     @State private var left = false
+    /// Goes up to close everything that is open and start with fresh screens.
+    @State private var shell = 0
 
     var body: some Scene {
         WindowGroup {
-            ShellView()
+            ZStack { ShellView { shell += 1 }.id(shell) }
                 .environment(auth)
+                .environment(corrections)
+                .environment(service)
+                .environment(Arrivals.onThisPhone)
+                .environment(PushInstallation.onThisPhone)
+                .onOpenURL(perform: open)
+                // A member's reports leave memory as soon as they sign out.
+                .onChange(of: auth.member.map(ObjectIdentifier.init)) { corrections.keep(auth.member) }
                 .task {
+                    if let link = AppConfiguration.current.testLink { open(link) }
+                    // What an app that stopped while sharing left behind.
+                    AccountExportFile.onThisPhone.remove()
                     PostDraftStore.onThisPhone.removeExpired()
+                    PickerCopies.delete()
+                    // A photo that was in memory when the app stopped is gone, and the person is told.
+                    CameraNote.onThisPhone.launched()
                     await auth.restore()
                 }
+                .task { await service.check() }
+                // A refused change may be the first sign of a pause.
+                .onChange(of: auth.pauses) { Task { await service.check() } }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { left = true }
@@ -24,7 +46,16 @@ struct PatchworkApp: App {
                 left = false
                 PostDraftStore.onThisPhone.removeExpired()
                 Task { await auth.recheck() }
+                Task { await service.check() }
             }
+        }
+    }
+
+    /// A link of the website. What is no screen of the app goes on to the browser. iOS does not send it back here then.
+    private func open(_ url: URL) {
+        let origin = AppConfiguration.current.webOrigin
+        if let page = Arrivals.onThisPhone.opened(url, on: origin, member: auth.member?.did) {
+            UIApplication.shared.open(page)
         }
     }
 

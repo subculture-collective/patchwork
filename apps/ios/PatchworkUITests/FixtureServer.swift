@@ -26,10 +26,25 @@ final class FixtureServer {
     private var post: [String: Any]?
     private var losesAnswer = false
     private var refusesDelete = false
+    private var log: [String] = []
+    private var startIsOff = false
+    private var losesSignup = false
     private let postURI = "at://did:plc:fixture/app.patchwork.aid.post/one"
 
     /// Answers a feature's own requests from the signed-in member. Set it before `start`.
     var feature: ((_ method: String, _ path: String, _ body: [String: Any]) -> (Int, [String: Any])?)?
+
+    /// The fixture that the public reads answer with. Set it before `start`.
+    var listingFixture = "listing-detail"
+
+    /// The signed-in member's role, as the server names it. Set it before `start`.
+    var role = "user"
+
+    /// The fixture that answers `GET /status`. Set it before `start` or inside `feature`.
+    var serviceStatus = "service-status-running"
+
+    /// A private file's contents by path, for the signed-in member only. Set it before `start`.
+    var download: ((_ path: String) -> String?)?
 
     /// The session of a member who signed in before the test, for `signInAfresh`.
     static let memberSession = "fictional-member-session"
@@ -37,9 +52,12 @@ final class FixtureServer {
     static let memberSessionEnd = (Date().timeIntervalSince1970 + 4 * 3600).rounded()
 
     /// Has a signed-in member who has answered the policy questions, for journeys that are about something else.
-    func skipConsent() {
+    func skipConsent() { haveMember(consented: true) }
+
+    /// Has a signed-in member, for `signInAfresh`.
+    func haveMember(consented answered: Bool) {
         queue.sync {
-            consented = true
+            consented = answered
             session = (Self.memberSession, Self.time(Date(timeIntervalSince1970: Self.memberSessionEnd)))
         }
     }
@@ -69,6 +87,21 @@ final class FixtureServer {
         var text = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
         for (old, new) in replacing { text = text.replacingOccurrences(of: old, with: new) }
         return (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any] ?? [:]
+    }
+
+    /// Every API request as it arrived, with its headers and body.
+    var requests: [String] { queue.sync { log } }
+
+    /// Whether a sign-in can start.
+    var nativeSignIn: Bool {
+        get { queue.sync { !startIsOff } }
+        set { queue.sync { startIsOff = !newValue } }
+    }
+
+    /// Creates the account but closes the connection instead of answering.
+    var losesSignupAnswer: Bool {
+        get { queue.sync { losesSignup } }
+        set { queue.sync { losesSignup = newValue } }
     }
 
     func start() throws {
@@ -121,6 +154,8 @@ final class FixtureServer {
             guard let self else { return connection.cancel() }
             let all = received + (data ?? Data())
             if let request = Self.parse(all) {
+                log.append(String(decoding: all, as: UTF8.self))
+                if losesSignup, request.path == "/auth/signup" { return connection.cancel() }
                 let (status, type, extra, body) = answer(request)
                 let head = "HTTP/1.1 \(status) Fixture\r\nContent-Type: \(type)\r\nContent-Length: \(body.utf8.count)\r\n"
                     + "Set-Cookie: patchwork_session=fictional; Path=/\r\nConnection: close\r\n\(extra)\r\n"
@@ -153,6 +188,10 @@ final class FixtureServer {
     private func answer(_ request: Request) -> (Int, String, String, String) {
         if request.path == "/authorize" { return providerPage(request) }
         if request.path == "/favicon.ico" { return (404, "text/plain", "", "") }
+        if let session, request.headers["authorization"] == "Bearer \(session.token)",
+           let file = download?(request.path) {
+            return (200, "application/pdf", "", file)
+        }
         let (status, answer) = apiAnswer(request)
         let body = (try? JSONSerialization.data(withJSONObject: answer)) ?? Data()
         return (status, "application/json", "", String(decoding: body, as: UTF8.self))
@@ -170,6 +209,11 @@ final class FixtureServer {
         if request.headers["cookie"] != nil { problems.append("\(request.path) carried a cookie") }
         let bearer = request.headers["authorization"]
         switch (request.method, request.path) {
+        case ("POST", "/auth/signup"):
+            if bearer != nil { problems.append("signup carried a session") }
+            return (201, ["did": "did:plc:fixture", "handle": request.body["handle"] as? String ?? ""])
+        case ("POST", "/auth/native/start") where startIsOff:
+            return refusal(503, "NATIVE_AUTH_UNAVAILABLE")
         case ("POST", "/auth/native/start"):
             if bearer != nil { problems.append("start carried a session") }
             login = request.body.compactMapValues { $0 as? String }
@@ -189,9 +233,12 @@ final class FixtureServer {
             }
             session = (Self.random(), Self.time(Date().addingTimeInterval(3600)))
             return (200, ["tokenType": "Bearer", "sessionToken": session!.token, "expiresAt": session!.expiresAt])
+        case ("GET", "/status"):
+            if bearer != nil { problems.append("the service status carried a session") }
+            return (200, Self.fixture(serviceStatus))
         case ("GET", "/query/directory"), ("GET", "/query/directory-resource"):
             if bearer != nil { problems.append("a public read carried a session") }
-            return (200, Self.fixture("listing-detail"))
+            return (200, Self.fixture(listingFixture))
         default:
             guard let session, bearer == "Bearer \(session.token)" else { return refusal(401, "SESSION_EXPIRED") }
             return memberAnswer(request, expiresAt: session.expiresAt)
@@ -203,7 +250,8 @@ final class FixtureServer {
                          "location-sharing-consent"]
         switch (request.method, request.path) {
         case ("GET", "/auth/session"), ("POST", "/auth/refresh"):
-            return (200, ["session": ["did": "did:plc:fixture", "handle": "member.example.test", "expiresAt": expiresAt]])
+            return (200, ["session": ["did": "did:plc:fixture", "handle": "member.example.test", "expiresAt": expiresAt,
+                                      "authenticatedAt": Self.time(Date()), "role": role]])
         case ("DELETE", "/auth/session"):
             session = nil
             return (200, ["deleted": true])

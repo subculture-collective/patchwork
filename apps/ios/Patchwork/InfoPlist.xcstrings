@@ -39,6 +39,60 @@
       },
       "shouldTranslate" : false
     },
+    "ExactLocationExchange" : {
+      "comment" : "Reason shown when the system asks whether Patchwork may use the exact location this once.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork sends your exact location to the person you are connected with, only until you stop or the connection ends. An approximate location is not sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork envía tu ubicación exacta a la persona con la que tienes una conexión, solo hasta que la detengas o termine la conexión. No se envía una ubicación aproximada."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "comment" : "Reason shown when the system asks for the camera permission.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork uses the camera only when you choose to photograph evidence for your verification. The photo is not added to your photo library."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork usa la cámara solo cuando eliges fotografiar evidencia para tu verificación. La foto no se añade a tu fototeca."
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription" : {
+      "comment" : "Reason shown when the system asks to use Face ID. Only moderators see it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork asks for Face ID before a moderator records a decision or pauses the service."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork pide Face ID antes de que un moderador registre una decisión o pause el servicio."
+          }
+        }
+      }
+    },
     "NSLocationWhenInUseUsageDescription" : {
       "comment" : "Reason shown when the system asks for the location permission.",
       "extractionState" : "manual",
@@ -46,13 +100,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patchwork reads your approximate location only when you ask, to search near you. It is not saved."
+            "value" : "Patchwork reads your location only when you ask. It uses the approximate location to search near you or plan a trip, and the exact one to send it to a person you are connected with. Patchwork does not save it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patchwork lee tu ubicación aproximada solo cuando la pides, para buscar cerca de ti. No se guarda."
+            "value" : "Patchwork lee tu ubicación solo cuando lo pides. Usa la aproximada para buscar cerca de ti o planificar un viaje, y la exacta para enviarla a una persona con la que tienes una conexión. Patchwork no la guarda."
           }
         }
       }

@@ -9,3 +9,13 @@ let package = Package(
         .testTarget(name: "CoreTests", dependencies: ["PatchworkCore"], path: "Tests")
     ]
 )
+
+// Two real WebRTC connections in one process. It downloads 46 MB, so only a person who asks for it runs it.
+if Context.environment["PATCHWORK_WEBRTC"] != nil {
+    package.dependencies.append(.package(path: "WebRTC"))
+    package.targets += [
+        .target(name: "PatchworkPeer", dependencies: ["PatchworkCore", .product(name: "WebRTC", package: "WebRTC")],
+                path: "Patchwork/Location", exclude: ["LocationView.swift", "webrtc.txt"]),
+        .testTarget(name: "PeerTests", dependencies: ["PatchworkCore", "PatchworkPeer"], path: "PeerTests")
+    ]
+}

@@ -20,6 +20,8 @@ struct PublicListing: Codable, Hashable, Identifiable {
     var sourceURL = ""
     var retrievedAt = ""
     var verifiedAt = ""
+    /// When a request or offer last changed.
+    var updatedAt = ""
     var nonEndorsement = ""
     var capabilities: [String] = []
     var languages: [String] = []
@@ -49,7 +51,7 @@ enum PublicDiscoveryDecoder {
 
     private struct Post: Decodable {
         let uri, title: String
-        let summary, recordOrigin, status, category, postType: String?
+        let summary, recordOrigin, status, category, postType, updatedAt: String?
         let distanceKm: Double?
     }
 
@@ -122,6 +124,15 @@ enum PublicDiscoveryDecoder {
         }
     }
 
+    /// The one request or offer at `uri`. Anything else in the answer is no match.
+    static func post(_ data: Data, uri: String) throws -> PublicListing {
+        struct Found: Decodable { let results: [Post] }
+        guard let row = try decode(Found.self, data).results.first(where: { $0.uri == uri }) else {
+            throw DiscoveryFailure.notFound
+        }
+        return post(row)
+    }
+
     static func organizationProfile(_ data: Data) throws -> PublicListing {
         let answer = try decode(Profile.self, data)
         var listing = organization(answer.organization)
@@ -141,6 +152,7 @@ enum PublicDiscoveryDecoder {
         listing.status = row.status ?? ""
         listing.category = row.category ?? ""
         listing.postType = row.postType ?? "request"
+        listing.updatedAt = row.updatedAt ?? ""
         listing.distanceKm = distance(row.distanceKm)
         return listing
     }

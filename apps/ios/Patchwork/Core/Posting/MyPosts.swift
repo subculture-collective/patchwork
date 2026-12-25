@@ -10,6 +10,12 @@ final class MyPosts {
         var row: PublicationPage.Request
         var post: OwnPost?
         var lifecycle: PostLifecycle?
+
+        /// The server takes new files only for a post that is still open.
+        var canAddFiles: Bool {
+            guard let post, let lifecycle else { return false }
+            return !post.closed && !["resolved", "archived"].contains(lifecycle.status)
+        }
     }
 
     /// Unsaved changes to a public post. They are only in memory.

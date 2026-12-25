@@ -48,6 +48,12 @@ enum DiscoveryDataset: String, CaseIterable {
     case all, community, demo
 }
 
+/// The area someone chose on the map of places: its middle, rounded to about 1 km, and how far it reaches.
+struct MapCircle: Equatable {
+    let center: GeoPoint
+    let radiusKm: Int
+}
+
 /// One public search. Empty text means no choice.
 struct DiscoveryQuery: Equatable {
     static let pageSize = 20
@@ -68,9 +74,13 @@ struct DiscoveryQuery: Equatable {
     var includeLibraries = false
     /// How far a ZIP or position search reaches. Zero means `defaultDistanceKm`.
     var radiusKm = 0
+    /// The point of an opened saved search that names no ZIP or county, already rounded to about 1 km.
+    var savedCenter: GeoPoint?
     /// For requests and offers. Zero means no choice, for both.
     var urgency = 0
     var maxAgeHours = 0
+    /// In place of a ZIP or a county. For resources.
+    var mapCircle: MapCircle?
 
     /// Requests and offers start on open ones, as the web app's do.
     init(_ kind: DiscoveryKind = .requests) {
@@ -101,13 +111,15 @@ struct DiscoveryQuery: Equatable {
 
     /// `position` is the phone's, when the person is searching by it. It is not part of the query,
     /// so that it cannot be kept with one.
-    func url(base: URL, position: GeoPoint? = nil, geography: () throws -> PublicGeography) throws -> URL {
+    /// `map` asks for the map of the whole search in place of a page of it: counts, or places.
+    func url(base: URL, position: GeoPoint? = nil, map: Bool = false, adding more: [(String, String)] = [],
+             geography: () throws -> PublicGeography) throws -> URL {
         let query = trimmed
         guard (1...100_000).contains(page), query.search.utf16.count <= Self.searchLimit,
               (0...5).contains(urgency), (0...8760).contains(maxAgeHours), (0...250).contains(radiusKm) else {
             throw DiscoveryFailure.invalidQuery
         }
-        var items = [("searchText", query.search), ("page", String(page)), ("pageSize", String(Self.pageSize)),
+        var items = [("searchText", query.search), ("page", String(page)), ("pageSize", String(map ? 1 : Self.pageSize)),
                      ("dataset", dataset.rawValue)]
         if !status.isEmpty, kind != .organizations {
             items.append((kind == .volunteers ? "availability" : "status", status))
@@ -127,8 +139,21 @@ struct DiscoveryQuery: Equatable {
             if !category.isEmpty { items.append(("category", category)) }
             items += try query.area(position: position, geography)
         }
-        return try Self.url(base: base, path: kind.path, items: items)
+        return try Self.url(base: base, path: path(map: map), items: items + more)
     }
+
+    private func path(map: Bool) -> String {
+        if !map { return kind.path }
+        return kind == .resources ? "/query/resource-map" : "/query/map"
+    }
+
+    /// How far the search reaches around its ZIP or county.
+    func reachKm(around point: PublicGeography.Point) -> Double {
+        // A county reaches at least across itself; a ZIP reaches as far as the person says.
+        trimmed.county.isEmpty ? chosenKm : point.countyRadiusKm
+    }
+
+    private var chosenKm: Double { Double(radiusKm > 0 ? radiusKm : Self.defaultDistanceKm) }
 
     private var trimmed: DiscoveryQuery {
         var query = self
@@ -141,16 +166,18 @@ struct DiscoveryQuery: Equatable {
     private func area(position: GeoPoint?, _ geography: () throws -> PublicGeography) throws -> [(String, String)] {
         let point = try areaPoint(geography)
         // One area at a time.
-        guard point == nil || position == nil else { throw DiscoveryFailure.invalidQuery }
+        guard [point != nil, position != nil, savedCenter != nil, mapCircle != nil].filter({ $0 }).count <= 1 else {
+            throw DiscoveryFailure.invalidQuery
+        }
         // Requests and offers for a ZIP are matched by the ZIP itself, as on the web.
         if kind.isPosts && !postalCode.isEmpty { return [("postalCode", postalCode)] }
-        let chosen = Double(radiusKm > 0 ? radiusKm : Self.defaultDistanceKm)
         let center: (latitude: Double, longitude: Double, radius: Double)
-        if let position {
-            center = (position.latitude, position.longitude, chosen)
+        if let near = position ?? savedCenter {
+            center = (near.latitude, near.longitude, chosenKm)
+        } else if let mapCircle {
+            center = (mapCircle.center.latitude, mapCircle.center.longitude, Double(mapCircle.radiusKm))
         } else if let point {
-            // A county reaches at least across itself; a ZIP reaches as far as the person says.
-            center = (point.latitude, point.longitude, county.isEmpty ? chosen : max(25, point.radiusKm))
+            center = (point.latitude, point.longitude, reachKm(around: point))
         } else {
             return []
         }

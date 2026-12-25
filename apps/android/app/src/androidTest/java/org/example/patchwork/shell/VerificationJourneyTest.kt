@@ -256,7 +256,7 @@ class VerificationJourneyTest {
         assertFalse(provider.exported)
         assertTrue(provider.grantUriPermissions)
         fun address(name: String) = Uri.parse("${ContentResolver.SCHEME_CONTENT}://${context.packageName}.photos/$name")
-        fun write(name: String) = context.contentResolver.openOutputStream(address(name))!!.use { it.write("\u00ff\u00d8\u00ff".toByteArray(Charsets.ISO_8859_1)) }
+        fun write(name: String) = context.contentResolver.openOutputStream(address(name))!!.use { it.write("\u00ff\u00d8\u00ff\u00d9".toByteArray(Charsets.ISO_8859_1)) }
         inbox.clear()
         for (name in listOf("photo.jpg", "%2E%2E%2Fphoto.jpg", "camera/photo.jpg")) {
             assertThrows(FileNotFoundException::class.java) { write(name) }

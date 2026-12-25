@@ -78,6 +78,33 @@ private final class FixtureAPI: SignInBrowser {
     }
 }
 
+private struct NoPeers: PeerFactory {
+    func connect(relays: [RelayServer], offers: Bool, report: @escaping @MainActor (PeerEvent) -> Void) -> LocationPeer {
+        fatalError("Nothing connects without a session")
+    }
+}
+
+private final class NoPositions: PositionSource {
+    var allowed: PositionPermission { .refused }
+    func askForPermission(_ answered: @escaping @MainActor () -> Void) {}
+    func askForExactness(_ answered: @escaping @MainActor () -> Void) {}
+    func isSwitchedOff(_ answer: @escaping @MainActor (Bool) -> Void) {}
+    func listen(found: @escaping @MainActor (Position) -> Void, changed: @escaping @MainActor () -> Void) -> @MainActor () -> Void { {} }
+}
+
+/// Holds an answer back until the test lets it go.
+@MainActor
+private final class Hold {
+    private var waiting: CheckedContinuation<Void, Never>?
+    private var released = false
+    func wait() async { if !released { await withCheckedContinuation { waiting = $0 } } }
+    func release() {
+        released = true
+        waiting?.resume()
+        waiting = nil
+    }
+}
+
 @MainActor
 final class NativeAuthTests: XCTestCase {
     private var api: FixtureAPI!
@@ -99,7 +126,7 @@ final class NativeAuthTests: XCTestCase {
 
     private func app(_ base: String = "https://api.example.test/api") -> NativeAuth {
         NativeAuth(http: StubServer.http(base), store: store, browser: api,
-                   bundleIdentifier: "org.example.patchwork.shell.Development", data: drafts, now: { [api] in api!.time })
+                   bundleIdentifier: "org.example.patchwork.shell.Development", data: [drafts], now: { [api] in api!.time })
     }
 
     /// Signed in, with the policies accepted.
@@ -153,6 +180,74 @@ final class NativeAuthTests: XCTestCase {
         api.token = String(repeating: "t", count: 43)
         await relaunched.signIn(handle: "other.example.test")
         XCTAssertEqual(relaunched.member?.did, "did:plc:other")
+    }
+
+    func testABlockReplacesTheMemberButKeepsTheSessionAndTheQuestion() async throws {
+        let auth = await signedIn()
+        let member = try XCTUnwrap(auth.member), safety = try XCTUnwrap(auth.safety)
+        safety.startBlock("did:plc:fictionalhelper", name: nil)
+        // The fixture server answers "{}", which confirms nothing.
+        await safety.confirmBlock()
+        XCTAssertEqual(auth.state.phase, .ready)
+        XCTAssertFalse(auth.member === member)
+        XCTAssertEqual(auth.member?.did, member.did)
+        XCTAssertTrue(auth.safety === safety)
+        XCTAssertEqual(auth.safety?.progress.unconfirmed, true)
+
+        api.failures["/blocks"] = (503, "MAINTENANCE_MODE_ACTIVE")
+        await safety.confirmBlock()
+        XCTAssertEqual(auth.pauses, 1)
+
+        await auth.signOut()
+        XCTAssertNil(auth.safety)
+        api.token = String(repeating: "t", count: 43)
+        await auth.signIn(handle: "member.example.test")
+        XCTAssertFalse(auth.safety === safety)
+        XCTAssertNil(auth.safety?.block)
+        // A late answer to the last session does not touch the next one.
+        let next = auth.member
+        await safety.confirmBlock()
+        XCTAssertTrue(auth.member === next)
+    }
+
+    /// Nothing waits for the screen to close.
+    func testSignOutAndABlockEndAnExactLocationExchange() async throws {
+        let auth = await signedIn()
+        func start() async throws -> LocationSharing {
+            let member = try XCTUnwrap(auth.member)
+            member.location.start(on: LocationAPI(api: member.api, connection: "fictional"), with: NoPeers(),
+                                  positions: NoPositions())
+            XCTAssertTrue(member.location.state.running)
+            return member.location
+        }
+        // "{}" is no answer to an agreement, so the exchange ends by itself unless it is held here.
+        let api = self.api!, held = Hold()
+        StubServer.answer = { call in
+            if call.path == "/api/location/consent" { await held.wait() }
+            return try api.respond(to: call)
+        }
+        let blocked = try await start()
+        let safety = try XCTUnwrap(auth.safety)
+        safety.startBlock("did:plc:fictionalhelper", name: nil)
+        await safety.confirmBlock()
+        XCTAssertEqual(blocked.state, LocationState())
+        held.release()
+        await blocked.settled()
+        XCTAssertEqual(self.api.paths().filter { $0 == "POST /location/revoke" }.count, 1)
+
+        StubServer.answer = { call in
+            if call.path != "/api/location/consent" { return try api.respond(to: call) }
+            return (200, #"{"connectionId":"fictional","serverTime":"2026-12-24T12:00:00.000Z","session":null,"#
+                + #""consent":{"actorConsented":true,"peerConsented":false,"freshForSeconds":120}}"#)
+        }
+        let left = try await start()
+        while left.state.phase == .agreeing { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertEqual(left.state.phase, .waiting)
+        await auth.signOut()
+        XCTAssertEqual(left.state, LocationState())
+        // The fixture server checks that this still carried the session.
+        await left.settled()
+        XCTAssertEqual(self.api.paths().filter { $0 == "POST /location/revoke" }.count, 2)
     }
 
     func testEverySignInHasItsOwnSecrets() async {
@@ -404,6 +499,70 @@ final class NativeAuthTests: XCTestCase {
             if path == "/auth/session" { await closed.recheck() } else { await closed.signIn(handle: "member.example.test") }
             XCTAssertEqual(closed.state, AuthState(phase: .signedOut, code: "ACCOUNT_DEACTIVATED"))
             XCTAssertNil(draftFile.content, path)
+        }
+    }
+
+    /// What the account's data on the phone is told, and one last request.
+    @MainActor
+    private final class Recorder: AccountData {
+        var log: [String] = []
+        var last: ((MemberAPI) async -> Void)?
+        func keepOnly(_ did: String) { log.append("keep \(did)") }
+        func forget() { log.append("forget") }
+        func sessionRefused() { log.append("refused") }
+        func farewell() -> ((MemberAPI) async -> Void)? {
+            log.append("farewell")
+            return last
+        }
+    }
+
+    private func recorded(_ patience: Duration = .seconds(5)) async -> (NativeAuth, Recorder) {
+        api.consented = true
+        let recorder = Recorder()
+        let auth = NativeAuth(http: StubServer.http(), store: store, browser: api,
+                              bundleIdentifier: "org.example.patchwork.shell.Development", data: [recorder],
+                              patience: patience, now: { [api] in api!.time })
+        await auth.signIn(handle: "member.example.test")
+        XCTAssertEqual(auth.state.phase, .ready)
+        recorder.log = []
+        StubServer.calls = []
+        return (auth, recorder)
+    }
+
+    func testTheLastRequestsUseTheSessionBeforeItEnds() async {
+        let (auth, recorder) = await recorded()
+        recorder.last = { api in let _: NoAnswer? = try? await api.get("/last") }
+        await auth.signOut()
+        XCTAssertEqual(recorder.log, ["farewell", "forget"])
+        XCTAssertEqual(api.paths(), ["GET /last", "DELETE /auth/session"])
+        XCTAssertEqual(auth.state, AuthState(phase: .signedOut))
+    }
+
+    func testAServerThatDoesNotAnswerDoesNotHoldUpTheSignOut() async {
+        let (auth, recorder) = await recorded(.milliseconds(50))
+        recorder.last = { _ in
+            // The phone is cleared before anything is sent.
+            XCTAssertNil(auth.member)
+            try? await Task.sleep(for: .seconds(60))
+        }
+        let began = ContinuousClock.now
+        await auth.signOut()
+        XCTAssertLessThan(ContinuousClock.now - began, .seconds(5))
+        XCTAssertEqual(api.paths(), ["DELETE /auth/session"])
+        XCTAssertNil(store.value)
+    }
+
+    func testASessionThatRanOutIsNoRefusal() async {
+        for (later, told) in [(TimeInterval(60), ["refused"]), (60 * 60 * 24, [])] {
+            let (auth, recorder) = await recorded()
+            for path in ["/last", "/auth/session"] { api.failures[path] = (401, "SESSION_EXPIRED") }
+            api.time.addTimeInterval(later)
+            let _: NoAnswer? = try? await auth.member?.api.get("/last")
+            for _ in 0..<100 where auth.state.phase != .signedOut { try? await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertEqual(auth.state.code, "SESSION_EXPIRED")
+            XCTAssertEqual(recorder.log.filter { $0 == "refused" }, told)
+            XCTAssertFalse(recorder.log.contains("forget"))
+            api.failures = [:]
         }
     }
 

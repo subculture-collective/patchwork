@@ -24,9 +24,10 @@ struct ProvenanceLabels: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(DiscoveryCopy.provenance(listing.origin)).bold()
-            if listing.origin == "sourced-public" { Text("discovery.nonParticipation") }
-            // The server's own wording, shown as it is.
-            if !listing.nonEndorsement.isEmpty { Text(listing.nonEndorsement) }
+            // The server's sentence says the same, in English only.
+            if listing.origin == "sourced-public" || !listing.nonEndorsement.isEmpty {
+                Text("discovery.nonParticipation")
+            }
         }
         .font(.footnote)
     }
@@ -44,6 +45,11 @@ struct ListingDetailView: View {
         List {
             if selection.saved && profile == nil { Text("discovery.cached") }
             ListingFields(listing: profile ?? selection.listing)
+            // Only requests and offers have a post type.
+            if !selection.listing.postType.isEmpty { RespondEntry(listing: selection.listing) }
+            if selection.kind == .volunteers || !selection.listing.postType.isEmpty {
+                RecordSafety(uri: selection.listing.id, profile: selection.kind == .volunteers)
+            }
             if selection.kind == .organizations {
                 if failed {
                     Text("discovery.detailUnavailable").accessibilityIdentifier("discovery.error")

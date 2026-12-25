@@ -9,6 +9,7 @@ struct AboutView: View {
             // The environment and version are build values, the same in every language.
             LabeledContent("shell.environment", value: configuration.environment)
             LabeledContent("shell.version", value: configuration.version)
+            NavigationLink("licenses.title") { LicensesView() }.accessibilityIdentifier("about.licenses")
         }
         .screenTitle("shell.about")
         .accessibilityIdentifier("about.content")

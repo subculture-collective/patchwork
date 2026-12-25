@@ -1,6 +1,7 @@
 <resources>
     <string name="attachments_title">Archivos adjuntos (opcionales)</string>
     <string name="attachments_help">Hasta cinco imágenes o PDF de 10 MB cada uno. Patchwork analiza cada archivo y guarda una copia limpia. La publicación no muestra los archivos, pero no son secretos: otras personas con sesión iniciada podrían abrirlos.</string>
+    <string name="attachments_privacy">Antes de enviar una imagen, la aplicación quita el lugar donde se tomó y otras notas guardadas en ella. Un PDF se envía tal como está, con todo lo que contiene.</string>
     <string name="attachments_removed_with_post">Patchwork elimina estos archivos cuando cierras o eliminas la publicación.</string>
     <string name="attachments_after_publishing">Puedes añadir imágenes o PDF después de publicar.</string>
     <string name="attachments_choose_image">Elegir una imagen</string>

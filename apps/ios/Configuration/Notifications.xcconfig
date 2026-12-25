@@ -1,0 +1,9 @@
+// Phone notifications and website links need an Apple team, so both are off until a build sets both of them.
+// development for a build that Xcode installs, production for TestFlight and the App Store.
+PATCHWORK_PUSH_ENVIRONMENT =
+// The host of PATCHWORK_WEB_ORIGIN, such as patchwork.example.
+PATCHWORK_LINK_HOST =
+// Without an environment there is no entitlements file, so an unsigned build needs nothing.
+PATCHWORK_ENTITLEMENTS_development = Configuration/Patchwork.entitlements
+PATCHWORK_ENTITLEMENTS_production = Configuration/Patchwork.entitlements
+CODE_SIGN_ENTITLEMENTS = $(PATCHWORK_ENTITLEMENTS_$(PATCHWORK_PUSH_ENVIRONMENT))

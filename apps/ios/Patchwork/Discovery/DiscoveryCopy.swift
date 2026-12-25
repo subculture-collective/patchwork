@@ -16,6 +16,63 @@ enum DiscoveryCopy {
         }
     }
 
+    static func mapLevel(_ level: MapLevel) -> String {
+        switch level {
+        case .states: "map.states"
+        case .counties: "map.counties"
+        case .zips: "map.zips"
+        }
+    }
+
+    /// Whose areas the list beside the map shows.
+    @MainActor static func mapHeading(_ map: RequestMapModel, _ locale: Locale) -> String {
+        let words: String.LocalizationValue
+        switch (map.level, map.focus) {
+        case (.states, _): words = "map.byState"
+        case (.counties, nil): words = "map.byCounty"
+        // A county's label ends with its state.
+        case (.counties, let focus?): words = "map.countiesIn \(focus.label.components(separatedBy: ", ").last ?? "")"
+        case (.zips, nil): words = "map.byZip"
+        case (.zips, let focus?): words = "map.zipsIn \(focus.label)"
+        }
+        return String(localized: LocalizedStringResource(words, locale: locale))
+    }
+
+    static func mapCount(_ area: MapArea, _ kind: DiscoveryKind, _ locale: Locale) -> String {
+        let words: String.LocalizationValue
+        switch kind {
+        case .requests: words = "map.requests \(area.count) \(area.label)"
+        case .offers: words = "map.offers \(area.count) \(area.label)"
+        default: words = "map.posts \(area.count) \(area.label)"
+        }
+        return String(localized: LocalizedStringResource(words, locale: locale))
+    }
+
+    /// What VoiceOver says for the map: the level on screen and the places with the most in it.
+    static func mapDescription(_ level: MapLevel, _ areas: [MapArea], _ kind: DiscoveryKind, _ locale: Locale) -> String {
+        let name = String(localized: LocalizedStringResource(String.LocalizationValue(mapLevel(level)), locale: locale))
+        let most = areas.prefix(3).map { mapCount($0, kind, locale) }.joined(separator: "; ")
+        let words: String.LocalizationValue = areas.isEmpty ? "map.descriptionEmpty \(name)" : "map.description \(name) \(most)"
+        return String(localized: LocalizedStringResource(words, locale: locale))
+    }
+
+    /// What VoiceOver announces for the map of places: how many are in view, or at the opened address.
+    @MainActor static func placesHeading(_ map: PlaceMapModel, _ locale: Locale) -> String? {
+        if let address = map.address {
+            return String(localized: LocalizedStringResource("places.atAddress \(address.count)", locale: locale))
+        }
+        return map.found.map { mapped($0, locale) }
+    }
+
+    static func placesDescription(_ found: PlaceMap?, _ locale: Locale) -> String {
+        let count = found.map { mapped($0, locale) } ?? ""
+        return String(localized: LocalizedStringResource("places.description \(count)", locale: locale))
+    }
+
+    private static func mapped(_ found: PlaceMap, _ locale: Locale) -> String {
+        String(localized: LocalizedStringResource("places.mapped \(found.mapped)", locale: locale))
+    }
+
     static func dataset(_ dataset: DiscoveryDataset) -> LocalizedStringKey {
         switch dataset {
         case .all: "discovery.allData"

@@ -4,6 +4,7 @@ import android.content.ContentResolver
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.annotation.StringRes
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.InterruptedIOException
@@ -35,7 +36,10 @@ fun contentType(bytes: ByteArray): String? {
 /** Why a picked file was not taken. Carries no name, address or cause. */
 class PickRefused(@StringRes val reason: Int) : Exception("File refused")
 
-/** A file the person picked. Only its description is kept; [open] reads it again from where it is. */
+/**
+ * A file the person picked. A picture is kept in memory without its [PictureNotes]. Of a PDF only the description
+ * is kept, and [open] reads it again from where it is.
+ */
 class PickedFile private constructor(val name: String, val type: String, val size: Long, private val open: () -> InputStream) {
     override fun toString() = "PickedFile(redacted)"
 
@@ -73,27 +77,31 @@ class PickedFile private constructor(val name: String, val type: String, val siz
     }
 
     companion object {
-        /** Reads the file once to learn its type and exact size. Apps that provide files often misstate both. */
+        /**
+         * Reads the file to learn its type and exact size, because apps that provide files often misstate both, and
+         * takes the notes out of a picture.
+         */
         fun inspect(name: String?, open: () -> InputStream): PickedFile {
-            var size = 0L
-            var start = ByteArray(0)
+            val read = ByteArrayOutputStream()
             try {
                 open().use { input ->
                     val buffer = ByteArray(64 * 1024)
-                    while (size <= MAX_FILE_BYTES) {
+                    while (read.size() <= MAX_FILE_BYTES) {
                         val count = input.read(buffer)
                         if (count < 0) break
-                        if (start.size < 16) start += buffer.copyOf(minOf(count, 16))
-                        size += count
+                        read.write(buffer, 0, count)
                     }
                 }
             } catch (_: Exception) { throw PickRefused(R.string.attachments_unreadable) }
-            if (size == 0L) throw PickRefused(R.string.attachments_empty_file)
-            val type = contentType(start) ?: throw PickRefused(R.string.attachments_wrong_type)
-            if (size > MAX_FILE_BYTES) throw PickRefused(R.string.attachments_too_large)
+            val bytes = read.toByteArray()
+            if (bytes.isEmpty()) throw PickRefused(R.string.attachments_empty_file)
+            val type = contentType(bytes) ?: throw PickRefused(R.string.attachments_wrong_type)
+            if (bytes.size > MAX_FILE_BYTES) throw PickRefused(R.string.attachments_too_large)
             // The server refuses control characters and longer names.
             val clean = name.orEmpty().filterNot { it < ' ' || it == '\u007f' }.trim().take(MAX_NAME).trim()
-            return PickedFile(clean.ifEmpty { if (type == PDF) "file.pdf" else "image" }, type, size, open)
+            if (type == PDF) return PickedFile(clean.ifEmpty { "file.pdf" }, type, bytes.size.toLong(), open)
+            val picture = PictureNotes.removed(bytes, type) ?: throw PickRefused(R.string.attachments_unreadable)
+            return PickedFile(clean.ifEmpty { "image" }, type, picture.size.toLong()) { picture.inputStream() }
         }
     }
 }

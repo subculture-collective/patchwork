@@ -52,6 +52,8 @@ struct DiscoveryCache {
         trim()
     }
 
+    func removeAll() { try? FileManager.default.removeItem(at: directory) }
+
     /// Removes expired lists, then the oldest ones over the limit. A file's date is its fetch time.
     private func trim() {
         let files = FileManager.default

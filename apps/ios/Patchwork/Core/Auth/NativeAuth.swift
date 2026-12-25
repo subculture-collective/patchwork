@@ -6,6 +6,12 @@ struct SessionIdentity: Equatable {
     let did: String
     let handle: String?
     let expiresAt: Date
+    var role: String?
+    /// When this person last proved to the sign-in provider who they are.
+    var signedInAt: Date?
+
+    /// Whether the app shows the moderators' screens. The server checks every action.
+    var moderates: Bool { ["moderator", "admin", "super_admin"].contains(role) }
 }
 
 struct PolicyStatus: Decodable, Equatable {
@@ -35,8 +41,35 @@ protocol SignInBrowser {
 protocol AccountData {
     /// This account is signed in: delete anything that belongs to someone else.
     func keepOnly(_ did: String)
-    /// The person signed out, or the account is deactivated: delete it.
+    /// The person signed out, or the account is or may be closed: delete it.
     func forget()
+    /// The session is gone, whatever ended it. What waits for the same person's next sign-in may stay.
+    func sessionEnded()
+    /// Someone signed in on the provider's page. It may be another person than the last one.
+    func signedInAfresh()
+    /// The server no longer accepts the session, or the person ended it to sign in again. It did not just run out.
+    func sessionRefused()
+    /// The person is about to leave. What it returns is asked of the server while their session still works.
+    func farewell() -> ((MemberAPI) async -> Void)?
+}
+
+extension AccountData {
+    func sessionEnded() {}
+    func signedInAfresh() {}
+    func sessionRefused() {}
+    func farewell() -> ((MemberAPI) async -> Void)? { nil }
+}
+
+/// What came back from a request to close the account.
+enum Closure: Equatable {
+    case confirmed
+    /// The server says that the account was closed before.
+    case alreadyClosed
+    /// The server named why it did not close the account.
+    case refused(String)
+    case sessionEnded(String)
+    /// Nothing that says what happened. The account may be closed.
+    case unanswered
 }
 
 /// Signs one person in and out. Steps run one after another, in the order they were asked for.
@@ -46,13 +79,20 @@ final class NativeAuth {
     private(set) var state = AuthState(phase: .checking)
     private(set) var busy = false
     /// The person whose policies are accepted. Kept while their session cannot be checked.
-    private(set) var member: Member?
+    private(set) var member: Member? {
+        // Does not wait for the screen to close.
+        didSet { if oldValue !== member { oldValue?.location.close() } }
+    }
+    /// Goes up when the server refuses this person's change because Patchwork is paused.
+    private(set) var pauses = 0
 
     private let http: PrivateHTTP
     private let api: AuthAPI
     private let store: SessionStore
     private let browser: SignInBrowser
-    private let data: AccountData?
+    private let data: [AccountData]
+    /// How long the server may take over the last requests of someone who signs out.
+    private let patience: Duration
     /// The exact address in the server's `API_NATIVE_CALLBACK_URLS`.
     private let callback: String
     private let callbackScheme: String
@@ -62,12 +102,13 @@ final class NativeAuth {
     @ObservationIgnored private var lastStep: Task<Void, Never>?
 
     init(http: PrivateHTTP, store: SessionStore, browser: SignInBrowser, bundleIdentifier: String,
-         data: AccountData? = nil, now: @escaping () -> Date = { Date() }) {
+         data: [AccountData] = [], patience: Duration = .seconds(5), now: @escaping () -> Date = { Date() }) {
         self.http = http
         api = AuthAPI(http: http)
         self.store = store
         self.browser = browser
         self.data = data
+        self.patience = patience
         // Addresses come back with a lower-case scheme.
         callbackScheme = bundleIdentifier.lowercased() + ".oauth"
         callback = callbackScheme + "://callback"
@@ -115,17 +156,49 @@ final class NativeAuth {
     /// Forgets the session on this phone first, whatever the server answers.
     func signOut() async {
         await perform { auth in
-            let token = auth.session?.token, unreadable = auth.state.phase == .unavailable
-            auth.clear()
-            auth.data?.forget()
-            guard let token else {
-                if unreadable { auth.state.code = "LOCAL_LOGOUT_ONLY" }
-                return
-            }
-            do { try await auth.api.revoke(token: token) } catch let failure as RequestFailure where failure.status == 401 {
-                // It had already ended.
-            } catch { auth.state.code = "LOCAL_LOGOUT_ONLY" }
+            let last = auth.data.compactMap { $0.farewell() }
+            auth.data.forEach { $0.forget() }
+            await auth.leave(last)
         }
+    }
+
+    /// Ends the session so that the same person can prove again who they are. Their draft waits for them.
+    /// `notice` is the code of what the sign-in then says.
+    func signInAgain(notice: String = "SIGN_IN_AGAIN") async {
+        await perform { auth in
+            let last = auth.data.compactMap { $0.farewell() }
+            auth.data.forEach { $0.sessionRefused() }
+            await auth.leave(last, code: notice)
+        }
+    }
+
+    /// Runs `request`, which asks the server to close the account. The session is marked before the request
+    /// leaves, so an answer lost to a crash or a dead connection is still handled when the session next ends.
+    /// Once the server confirms, everything of this person is gone from the phone and `notice` is shown.
+    func close(notice: String, _ request: @escaping @MainActor () async -> Closure) async -> Closure {
+        var answer = Closure.unanswered
+        await perform { auth in
+            let before = auth.session?.closing == true
+            auth.mark(closing: true)
+            answer = await request()
+            switch answer {
+            case .confirmed:
+                auth.data.forEach { $0.forget() }
+                auth.clear()
+                auth.state.code = notice
+            case .alreadyClosed: throw RequestFailure(code: "ACCOUNT_DEACTIVATED")
+            // This request closed nothing, but an earlier one without an answer may have.
+            case .refused, .sessionEnded: auth.mark(closing: before)
+            case .unanswered: break
+            }
+        }
+        return answer
+    }
+
+    /// Asks the server about the session. True when it still works, so the account is still open.
+    func isStillOpen() async -> Bool {
+        await perform { try await $0.check(refresh: false) }
+        return state.phase == .ready
     }
 
     private func perform(_ step: @escaping @MainActor (NativeAuth) async throws -> Void) async {
@@ -168,6 +241,7 @@ final class NativeAuth {
             throw RequestFailure(code: "SESSION_STORAGE_UNAVAILABLE")
         }
         session = obtained
+        data.forEach { $0.signedInAfresh() }
         try await validate(obtained, refresh: false)
     }
 
@@ -193,7 +267,9 @@ final class NativeAuth {
         guard abs(identity.expiresAt.timeIntervalSince(session.expiresAt)) < 1, now() < identity.expiresAt else {
             throw RequestFailure(code: "SESSION_EXPIRED", status: 401)
         }
-        data?.keepOnly(identity.did)
+        // The server still accepts the session, so the account was not closed.
+        mark(closing: false)
+        data.forEach { $0.keepOnly(identity.did) }
         let policy = try await api.policy(token: session.token)
         if policy != state.policy { consentKey = UUID().uuidString }
         state = AuthState(phase: policy.consentRequired ? .consent : .ready, identity: identity, policy: policy)
@@ -202,22 +278,59 @@ final class NativeAuth {
     private func failed(_ error: Error) {
         let failure = error as? RequestFailure ?? RequestFailure(code: "REQUEST_FAILED")
         // At sign-in the server says this only after the provider confirmed who it is, so the draft here is
-        // this account's or the last person's. A session that only ended keeps it for the next sign-in.
-        if failure.code == "ACCOUNT_DEACTIVATED" { data?.forget() }
-        if session != nil, failure.endsSession {
+        // this account's or the last person's. A session that only ended keeps it for the next sign-in,
+        // unless the person had asked to close the account and never got an answer.
+        let deactivated = failure.code == "ACCOUNT_DEACTIVATED", closing = session?.closing == true
+        if deactivated || (closing && failure.endsSession) { data.forEach { $0.forget() } }
+        if let session, failure.endsSession {
+            // A session that ran out after its hour is no refusal. The person did not leave.
+            if now() < session.expiresAt { data.forEach { $0.sessionRefused() } }
             clear()
-            state.code = failure.code == "ACCOUNT_DEACTIVATED" ? failure.code : "SESSION_EXPIRED"
+            state.code = deactivated ? failure.code : closing ? "CLOSURE_UNCONFIRMED" : "SESSION_EXPIRED"
         } else {
             // A session that could not be checked stays stored, but shows no account and allows nothing.
-            state = AuthState(phase: session == nil ? .signedOut : .unavailable, code: failure.code)
+            state = AuthState(phase: session == nil ? .signedOut : .unavailable,
+                              code: closing ? "CLOSURE_UNCONFIRMED" : failure.code)
         }
     }
 
+    /// Forgets the session here, sends the last requests, then ends it on the server.
+    private func leave(_ last: [(MemberAPI) async -> Void], code: String? = nil) async {
+        let token = session?.token, unreadable = state.phase == .unavailable
+        clear()
+        state.code = code
+        guard let token else {
+            if unreadable { state.code = "LOCAL_LOGOUT_ONLY" }
+            return
+        }
+        let own = MemberAPI(http: http, token: { token }, refused: {}), patience = patience
+        await withTaskGroup(of: Void.self) { group in
+            guard !last.isEmpty else { return }
+            group.addTask { for request in last { await request(own) } }
+            group.addTask { try? await Task.sleep(for: patience) }
+            await group.next()
+            group.cancelAll()
+        }
+        do { try await api.revoke(token: token) } catch let failure as RequestFailure where failure.status == 401 {
+            // It had already ended.
+        } catch { state.code = "LOCAL_LOGOUT_ONLY" }
+    }
+
+    private func mark(closing: Bool) {
+        guard var marked = session, (marked.closing == true) != closing else { return }
+        marked.closing = closing ? true : nil
+        session = marked
+        // When the phone refuses, the mark still holds until the app stops.
+        try? store.write(marked)
+    }
+
     private func clear() {
-        session = nil
+        // Before the session goes, so that the end of an exact-location exchange can still use it.
         member = nil
+        session = nil
         state = AuthState(phase: .signedOut)
         store.clear()
+        data.forEach { $0.sessionEnded() }
     }
 
     // MARK: The signed-in person
@@ -229,7 +342,18 @@ final class NativeAuth {
             return
         }
         member = Member(did: did, api: MemberAPI(http: http, token: { [weak self] in self?.current(token) },
-                                                 refused: { [weak self] in self?.refused(token) }))
+                                                 refused: { [weak self] in self?.refused(token) },
+                                                 paused: { [weak self] in self?.pauses += 1 }),
+                        startOver: { [weak self] in self?.startOver(token) })
+    }
+
+    /// Reports and blocks, while this person's session is ready.
+    var safety: SafetyModel? { state.phase == .ready ? member?.safety : nil }
+
+    /// Closes every screen of the signed-in person and what it held, without ending the session.
+    private func startOver(_ token: String) {
+        guard let member, session?.token == token else { return }
+        self.member = Member(did: member.did, api: member.api, safety: member.safety, location: member.location)
     }
 
     /// `token` while it is still the active session, so work begun by one person never continues as the next.

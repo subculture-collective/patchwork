@@ -18,6 +18,7 @@ struct FileCalls {
 /// own, which backups leave out. The mark is on the directory because each write replaces the file.
 struct ProtectedFile: ProtectedBytes {
     let directory: URL
+    var name = "record"
     var calls = FileCalls()
 
     /// In Application Support, which the system never empties.
@@ -26,7 +27,7 @@ struct ProtectedFile: ProtectedBytes {
         return ProtectedFile(directory: support.appendingPathComponent(name, isDirectory: true))
     }
 
-    private var file: URL { directory.appendingPathComponent("record") }
+    var file: URL { directory.appendingPathComponent(name) }
 
     func read() throws -> Data? {
         do { return try calls.read(file) } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
