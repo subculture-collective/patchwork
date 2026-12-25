@@ -173,17 +173,31 @@ final class SignupJourneyTests: XCTestCase {
     private func fill(_ identifier: String, _ text: String, in app: XCUIApplication, line: UInt = #line) {
         let field = app.reach(identifier, line: line)
         let focused = NSPredicate(format: "hasKeyboardFocus == true")
-        for _ in 0..<3 {
-            field.tap()
-            let focus = XCTNSPredicateExpectation(predicate: focused, object: field)
-            if XCTWaiter().wait(for: [focus], timeout: 5) == .completed { break }
-        }
-        field.typeText(text)
         // A secure field shows one dot for each character. A slow simulator is still typing at first.
-        let deadline = Date().addingTimeInterval(10)
-        while (field.value as? String)?.count != text.count, Date() < deadline { Thread.sleep(forTimeInterval: 0.5) }
-        XCTAssertEqual((field.value as? String)?.count, text.count,
-                       "\(identifier) did not take the text: \(app.debugDescription)", line: line)
+        func took(_ text: String, within seconds: TimeInterval) -> Bool {
+            let deadline = Date().addingTimeInterval(seconds)
+            while Date() < deadline {
+                if (field.value as? String)?.count == text.count { return true }
+                Thread.sleep(forTimeInterval: 0.5)
+            }
+            return false
+        }
+        for _ in 0..<3 {
+            for _ in 0..<3 {
+                field.tap()
+                let focus = XCTNSPredicateExpectation(predicate: focused, object: field)
+                if XCTWaiter().wait(for: [focus], timeout: 5) == .completed { break }
+            }
+            guard field.elementType == .secureTextField else { field.typeText(text); break }
+            // Where a new password is asked for, iOS can offer a strong one in place of the keyboard, which loses the typing.
+            if app.buttons["GenerateStrongPasswordButton"].waitForExistence(timeout: 5) { app.buttons["xmark"].firstMatch.tap() }
+            if let left = field.value as? String, !left.isEmpty, left != field.placeholderValue {
+                field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: left.count))
+            }
+            field.typeText(text)
+            if took(text, within: 5) { break }
+        }
+        XCTAssertTrue(took(text, within: 10), "\(identifier) did not take the text: \(app.debugDescription)", line: line)
         field.typeText("\n")
     }
 
