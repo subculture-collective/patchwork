@@ -1461,7 +1461,7 @@
         "chooseFileError": "Choose an image or PDF to upload.",
         "uploading": "Uploading private verification evidence…",
         "uploaded": "Evidence uploaded privately and queued for scanning. Refresh until it is clean before submitting.",
-        "deletionQueued": "Attachment deletion queued for original and derivative bytes.",
+        "deletionQueued": "The file is being deleted.",
         "accessReady": "Short-lived authenticated access is ready for 60 seconds.",
         "attachmentAction": "Attachment {{action}} action recorded.",
         "submittingAppeal": "Submitting appeal…",

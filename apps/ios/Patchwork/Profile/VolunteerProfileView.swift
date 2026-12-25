@@ -265,7 +265,8 @@ struct VolunteerProfileView: View {
 
     private func binding<Value>(_ form: VolunteerForm,
                                 _ path: WritableKeyPath<VolunteerForm, Value>) -> Binding<Value> {
-        Binding { form[keyPath: path] } set: { value in
+        // Read from the model: `form` is from the last redraw, and a field that falls back to it loses fast typing.
+        Binding { (model.form ?? form)[keyPath: path] } set: { value in
             guard var next = model.form else { return }
             next[keyPath: path] = value
             model.edit(next)

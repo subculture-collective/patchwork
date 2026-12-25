@@ -1,0 +1,53 @@
+{
+  "invitationRevoked": {
+    "invitation": {
+      "inviteId": "00000000-0000-4000-8000-000000000001",
+      "createdByDid": "did:plc:fictionaladmin",
+      "createdAt": "2026-11-01T12:00:00.000Z",
+      "expiresAt": "2027-12-01T12:00:00.000Z",
+      "revokedAt": "2026-11-01T12:00:00.000Z",
+      "successfulUseCount": 0,
+      "lastUsedAt": null,
+      "status": "revoked"
+    }
+  },
+  "linkRevoked": {
+    "revoked": true
+  },
+  "suspended": {
+    "recipient": {
+      "recipientId": "00000000-0000-4000-8000-000000000022",
+      "organizationId": "00000000-0000-4000-8000-000000000032",
+      "displayName": "Fictional Kitchen",
+      "status": "suspended",
+      "chargesEnabled": true,
+      "suspensionReason": "A fictional fundraising report needs review.",
+      "activeMonthlyGifts": 2,
+      "updatedAt": "2026-11-01T12:00:00.000Z"
+    }
+  },
+  "alreadySuspended": {
+    "recipient": {
+      "recipientId": "00000000-0000-4000-8000-000000000021",
+      "organizationId": "00000000-0000-4000-8000-000000000031",
+      "displayName": "Fictional Pantry",
+      "status": "suspended",
+      "chargesEnabled": true,
+      "suspensionReason": "A fictional report needs review.",
+      "activeMonthlyGifts": 1,
+      "updatedAt": "2026-11-01T12:00:00.000Z"
+    }
+  },
+  "restored": {
+    "recipient": {
+      "recipientId": "00000000-0000-4000-8000-000000000021",
+      "organizationId": "00000000-0000-4000-8000-000000000031",
+      "displayName": "Fictional Pantry",
+      "status": "active",
+      "chargesEnabled": true,
+      "suspensionReason": null,
+      "activeMonthlyGifts": 1,
+      "updatedAt": "2026-11-01T12:00:00.000Z"
+    }
+  }
+}

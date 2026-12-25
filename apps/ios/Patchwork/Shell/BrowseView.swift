@@ -38,6 +38,7 @@ struct BrowseView: View {
                 } else if showsMap && browser.applied.kind == .resources {
                     PlaceMapSections(browser: browser, model: places, showList: { showsMap = false }, open: { path.append($0) })
                 } else {
+                    if browser.applied.kind == .resources { AddListing(browser: browser) }
                     DiscoveryResultsSection(browser: browser)
                 }
                 // Below the listings, as on the web's directory.

@@ -30,6 +30,11 @@ import org.example.patchwork.shell.chat.*
 // The shell has a Message too.
 import org.example.patchwork.shell.chat.Message
 import org.example.patchwork.shell.discovery.*
+import org.example.patchwork.shell.giving.Gift
+import org.example.patchwork.shell.giving.GiftHistory
+import org.example.patchwork.shell.giving.GiftsPanel
+import org.example.patchwork.shell.giving.GiftsState
+import org.example.patchwork.shell.giving.MonthlyGift
 import org.example.patchwork.shell.home.*
 import org.example.patchwork.shell.inbox.*
 import org.example.patchwork.shell.listing.*
@@ -125,8 +130,14 @@ class CriticalScreensLayoutTest {
 
     @Test fun homeWithItsHelpLines() = check("crisis.911", "crisis.988", "crisis.211", "home.ask", "home.nearby", "home.zip",
         "home.find", "home.count", "home.directory", "home.map", "home.needs", "home.offer", "home.service", "home.terms",
-        "home.privacy", "home.guidelines", "home.support") {
+        "home.privacy", "home.guidelines", "home.support", "home.give") {
         HomePanel(HomeState(listings = NearbyListings(listOf(place), 1, listOf(request), now, stale = true)), {}, {}, {}, { true })
+    }
+
+    @Test fun yourGifts() = check("gifts.gift", "gifts.manage") {
+        val history = GiftHistory(listOf(Gift("Fictional Tool Library", 1_000_000, "incomplete_expired", time)),
+            listOf(MonthlyGift("Patchwork general fund", 1_000_000, "past_due", time, false)), true)
+        GiftsPanel(GiftsState(history), {}, "https://web.example.test/settings") { true }
     }
 
     @Test fun browse() = check("discovery.search", "discovery.zip", "discovery.apply", "discovery.stale", "discovery.card",

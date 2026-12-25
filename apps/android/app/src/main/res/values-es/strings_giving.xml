@@ -1,0 +1,34 @@
+<resources>
+    <!-- Donaciones (#482): la entrada en Inicio y las donaciones propias. -->
+    <string name="giving_entry_title">Apoya a Patchwork</string>
+    <string name="giving_entry_use">Tu donación paga el funcionamiento de Patchwork: alojamiento, mapas, moderación y desarrollo.</string>
+    <string name="giving_entry_boundary">Donar no organiza ayuda, no adelanta una solicitud ni cambia lo que puedes hacer en Patchwork. Todo sigue siendo gratuito.</string>
+    <string name="giving_entry_charity">Patchwork no es una organización benéfica registrada, así que las donaciones al fondo general no son deducibles de impuestos.</string>
+    <string name="giving_entry_action">Donar a Patchwork</string>
+    <string name="giving_unavailable">Por ahora no se puede donar a través de Patchwork.</string>
+    <string name="giving_gifts_title">Tus donaciones</string>
+    <string name="giving_loading">Cargando tus donaciones…</string>
+    <string name="giving_load_failed">No se pudo cargar tu historial de donaciones.</string>
+    <string name="giving_empty">No has donado a través de Patchwork con tu sesión iniciada.</string>
+    <string name="giving_monthly">Donaciones mensuales</string>
+    <string name="giving_past">Donaciones</string>
+    <string name="giving_per_month">%1$s al mes</string>
+    <string name="giving_renews">Se renueva el %1$s</string>
+    <string name="giving_ends">Termina el %1$s</string>
+    <string name="giving_manage">Administrar</string>
+    <string name="giving_manage_help">Administrar abre Configuración en el sitio web con tu navegador, donde puedes cambiar tu tarjeta o tu plan, cancelar o descargar recibos en Stripe.</string>
+    <string name="giving_status_pending">Pendiente</string>
+    <string name="giving_status_succeeded">Recibida</string>
+    <string name="giving_status_failed">Fallida</string>
+    <string name="giving_status_refunded">Reembolsada</string>
+    <string name="giving_status_disputed">En disputa</string>
+    <string name="giving_status_incomplete">Esperando el pago</string>
+    <string name="giving_status_incomplete_expired">No iniciada</string>
+    <string name="giving_status_trialing">Prueba</string>
+    <string name="giving_status_active">Activa</string>
+    <string name="giving_status_past_due">Pago vencido</string>
+    <string name="giving_status_canceled">Cancelada</string>
+    <string name="giving_status_unpaid">Sin pagar</string>
+    <string name="giving_status_paused">En pausa</string>
+    <string name="giving_status_unknown">Estado desconocido</string>
+</resources>
