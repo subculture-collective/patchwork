@@ -279,6 +279,9 @@ tests on a Mac, see
   itself, as in `Posting/AskNeighbors.swift`.
 - Put `.coveredInAppSwitcher()` on a screen that shows private text or a code, so
   the picture in the app switcher does not show it.
+- A text field reads its text from the model each time: `Binding { model.draft.name }`.
+  With a copy taken in `body`, the field falls back to the text of the last redraw, and
+  letters typed quickly are lost.
 - Make requests with `member.api`: `get(_:query:)`, and `send(_:_:body:idempotencyKey:)`
   for changes. Keep the key while a person retries the same change, and use a new
   one for a new change.

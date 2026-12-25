@@ -124,7 +124,7 @@ struct ListingEditorView: View {
 
     private func field(_ field: ListingField) -> some View {
         let value = model.draft[field] ?? ""
-        let text = Binding { value } set: { model.edit(field, $0) }
+        let text = Binding { model.draft[field] ?? "" } set: { model.edit(field, $0) }
         let problem = field.problem(value)
         let long = field == .hours || field == .requirements
         return VStack(alignment: .leading, spacing: 4) {
