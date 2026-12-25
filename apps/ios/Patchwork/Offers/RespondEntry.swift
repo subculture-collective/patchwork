@@ -49,8 +49,9 @@ private struct RespondSheet: View {
                 }
             }
         }
-        // A suggested listing opens in this sheet, and only the sheet can put the editor over itself.
+        // A suggested listing opens in this sheet, and only the sheet can put an editor over itself.
         .listingEditorHost()
+        .ownListingHost()
         // The app's own questions cannot open above this sheet.
         .safetyQuestions(.sheet)
     }

@@ -50,7 +50,7 @@ struct ServiceSections: View {
     }
 
     @ViewBuilder private func organization(_ services: ServicesDraft) -> some View {
-        let text = Binding { services.organization } set: { value in
+        let text = Binding { model.services?.organization ?? services.organization } set: { value in
             model.editServices { $0.organization = value }
         }
         VStack(alignment: .leading, spacing: 4) {

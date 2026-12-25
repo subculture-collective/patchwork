@@ -41,8 +41,8 @@ struct ListingReport: View {
                 }
                 .disabled(report.busy)
                 .accessibilityIdentifier("corrections.category")
-                CorrectionFields(text: Binding { report.text } set: {
-                    model.edit(uri, category: report.category, text: $0)
+                CorrectionFields(text: Binding { model.report(uri).text } set: {
+                    model.edit(uri, category: model.report(uri).category, text: $0)
                 }, label: "corrections.explanation", identifier: "corrections", disabled: report.busy)
                 if let message = report.message {
                     Text(LocalizedStringKey(message)).accessibilityIdentifier("corrections.message")
@@ -150,7 +150,8 @@ private struct ReceiptCheck: View {
         let lookup = model.lookup(place)
         let valid = Receipt.isValid(lookup.receipt)
         // A secure field: the keyboard does not learn or suggest the receipt, which works like a password.
-        SecureField("corrections.receipt", text: Binding { lookup.receipt } set: { model.edit(receipt: $0, at: place) })
+        SecureField("corrections.receipt",
+                    text: Binding { model.lookup(place).receipt } set: { model.edit(receipt: $0, at: place) })
             .textContentType(.oneTimeCode)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
@@ -203,7 +204,8 @@ private struct CorrectionRows: View {
         Link("corrections.viewListing", destination: ResourceListing.shareURL(
             web: AppConfiguration.current.webOrigin, uri: correction.resourceURI))
         if correction.status == "needs-information" {
-            CorrectionFields(text: Binding { followUp.text } set: { model.edit(followUp: correction.id, text: $0) },
+            CorrectionFields(text: Binding { model.followUp(correction.id).text }
+                                set: { model.edit(followUp: correction.id, text: $0) },
                              label: "corrections.followup", identifier: "corrections.followup", disabled: followUp.busy)
             Button(followUp.busy ? LocalizedStringKey("corrections.sending") : "corrections.followupSend") {
                 Task {
