@@ -23,6 +23,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import java.time.Instant
 import org.example.patchwork.shell.BuildConfig
 import org.example.patchwork.shell.R
+import org.example.patchwork.shell.admintools.ProviderLinks
 import org.example.patchwork.shell.corrections.ListingReport
 import org.example.patchwork.shell.ownlistings.OwnListingEntry
 import org.example.patchwork.shell.posting.PostingDraft
@@ -41,7 +42,10 @@ fun ListingScreen(target: ListingTarget, ask: (PostingDraft) -> Unit, model: Lis
     }
     model.state?.takeIf { it.target == target }?.let {
         ListingPanel(it, BuildConfig.WEB_ORIGIN, { model.open(target) }, phone::perform, ask, { uri -> ListingReport(uri) },
-            claim = { listing -> ListingClaim(listing.uri, listing.source?.claimStatus.orEmpty()) { model.open(target) } },
+            claim = { listing ->
+                ListingClaim(listing.uri, listing.source?.claimStatus.orEmpty()) { model.open(target) }
+                ProviderLinks(listing.uri, listing.source?.claimStatus.orEmpty())
+            },
             save = { SaveListing(target.uri) }, own = { OwnListingEntry(it.uri) })
     }
 }

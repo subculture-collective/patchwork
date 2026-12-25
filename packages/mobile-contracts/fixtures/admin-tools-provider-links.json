@@ -1,0 +1,44 @@
+{
+  "links": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "recipient": "office@pantry.example",
+      "recipientUrl": "https://pantry.example/contact",
+      "createdAt": "2026-11-01T12:00:00.000Z",
+      "expiresAt": "2027-12-01T12:00:00.000Z",
+      "status": "waiting"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "recipient": "office@pantry.example",
+      "recipientUrl": "https://pantry.example/contact",
+      "createdAt": "2026-11-01T12:00:00.000Z",
+      "expiresAt": "2027-12-01T12:00:00.000Z",
+      "status": "confirmed"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "recipient": "office@pantry.example",
+      "recipientUrl": "https://pantry.example/contact",
+      "createdAt": "2026-11-01T12:00:00.000Z",
+      "expiresAt": "2027-12-01T12:00:00.000Z",
+      "status": "corrected"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "recipient": "office@pantry.example",
+      "recipientUrl": "https://pantry.example/contact",
+      "createdAt": "2026-11-01T12:00:00.000Z",
+      "expiresAt": "2027-12-01T12:00:00.000Z",
+      "status": "revoked"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "recipient": "office@pantry.example",
+      "recipientUrl": "https://pantry.example/contact",
+      "createdAt": "2026-11-01T12:00:00.000Z",
+      "expiresAt": "2026-11-02T12:00:00.000Z",
+      "status": "expired"
+    }
+  ]
+}
