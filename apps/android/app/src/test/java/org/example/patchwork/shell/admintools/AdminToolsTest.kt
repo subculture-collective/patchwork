@@ -157,9 +157,14 @@ class AdminToolsTest {
     /** The server made it, but this app cannot read the address. */
     @Test fun anUnreadableAnswerCountsAsLost() {
         val model = invites()
+        server.answer(fixture("admin-tools-invitation-created"), 201); server.answer(invitations)
+        model.go(CreateInvitation(24))
+        assertNotNull(model.state.secret)
         server.answer(JSONObject(), 201); server.answer(invitations)
         model.go(CreateInvitation(24))
         assertEquals(AdminNotice.MAYBE_MADE, model.state.notice)
+        // The earlier address must not look like the lost one.
+        assertNull(model.state.secret)
         assertEquals(emptySet<String>(), model.state.fresh)
     }
 

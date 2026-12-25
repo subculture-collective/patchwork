@@ -183,6 +183,8 @@ final class AdminToolModel<Item: AdminItem>: CustomReflectable {
             if act.revokes(secret?.id) { secret = nil }
         case .failure(let failure) where failure.unclear && !AdminToolsAPI.off.contains(failure.code):
             (notice, lost) = (.unanswered, act)
+            // An earlier address may be for somebody else, and must not be taken for the one that is lost.
+            if act.creates { secret = nil }
         case .failure(let failure):
             (notice, refusal) = (.refused, failure)
         }

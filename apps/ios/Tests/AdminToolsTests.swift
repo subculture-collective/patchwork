@@ -264,8 +264,12 @@ final class AdminToolsTests: XCTestCase {
     /// The server made it, but this app cannot read the address.
     func testAnUnreadableAnswerCountsAsLost() async throws {
         let model = try await invites()
+        await go(model, .createInvitation(hours: 24), (201, try fixture("invitation-created")),
+                 ok(try fixture("invitations")))
+        XCTAssertNotNil(model.secret)
         await go(model, .createInvitation(hours: 24), (201, [:]), ok(try fixture("invitations")))
         XCTAssertEqual(model.notice, .maybeMade)
+        XCTAssertNil(model.secret, "The earlier address must not look like the lost one")
         XCTAssertEqual(model.fresh, [])
     }
 
