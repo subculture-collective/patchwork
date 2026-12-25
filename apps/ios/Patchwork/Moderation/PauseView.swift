@@ -142,7 +142,8 @@ private struct PauseForm: View {
     @Environment(\.locale) var locale
 
     var body: some View {
-        let message = model.message ?? reviewWords("moderation.pauseMessageDefault", locale)
+        let standard = reviewWords("moderation.pauseMessageDefault", locale)
+        let message = model.message ?? standard
         Group {
             Section { PauseEffects() }
             Section("moderation.pauseReasons") {
@@ -154,7 +155,7 @@ private struct PauseForm: View {
             }
             Section {
                 PostTextField(title: "moderation.pauseMessage", identifier: "pause.message",
-                              text: Binding { message } set: { model.edit($0) },
+                              text: Binding { model.message ?? standard } set: { model.edit($0) },
                               axis: .vertical)
             } footer: {
                 Text("moderation.pauseMessageHelp \(PauseModel.written(message).utf16.count) \(ModerationAPI.messageLimit)")

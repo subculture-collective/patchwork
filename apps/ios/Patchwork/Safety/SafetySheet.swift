@@ -85,8 +85,8 @@ private struct ReportForm: View {
                 Section {
                     // Held in memory only: what is written here is private.
                     PostTextField(title: "safety.details", identifier: "safety.details",
-                                  text: Binding { report.details } set: {
-                        model.edit(reason: report.reason, details: $0)
+                                  text: Binding { (model.report ?? report).details } set: {
+                        model.edit(reason: (model.report ?? report).reason, details: $0)
                     }, axis: .vertical)
                 } footer: {
                     VStack(alignment: .leading) {
