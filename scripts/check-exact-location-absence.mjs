@@ -173,6 +173,131 @@ if (
     findings.push('the Android app does not limit WebRTC to the relay');
 }
 
+// The same rules for the iOS app. Its two folders hold the exchange and the
+// screen for it.
+const iosRoot = 'apps/ios/Patchwork';
+const iosLocation = [join(iosRoot, 'Core/Location'), join(iosRoot, 'Location')];
+const iosAdapter = join(iosRoot, 'Location/WebRtcPeer.swift');
+const iosForbidden = {
+    log: /\b(print|debugPrint|dump|NSLog|os_log|Logger|OSLog\w*|OSSignposter|fputs|stderr|stdout|RTCLog\w*|RTCFileLogger|RTCCallbackLogger)\b/,
+    store: /\b(UserDefaults|FileManager|FileHandle|ProtectedFile|Keychain\w*|SecItem\w*|URLCache|ModelContext|NSManagedObject\w*|OutputStream)\b|\.write\(\s*to\w*:/,
+    save: /\b(AppStorage|SceneStorage|NSUserActivity|userActivity|restorationIdentifier)\b/,
+    'pass on':
+        /\b(UIPasteboard|openURL|ShareLink|UIActivityViewController|NotificationCenter|UN\w*Notification\w*|textSelection|Link|AppIntent)\b|\.open\(\s*URL/,
+    // No map and no search, in this app or another.
+    'look up': /\b(MapKit|MK[A-Z]\w*|MapLibre|MLN\w*|CLGeocoder|URLComponents|Map|Marker)\b/,
+    // Only a position taken after the person's press may be sent.
+    'mix old positions into': /\b(requestLocation\b|startMonitoring\w*)|\bmanager\??\.location\b/,
+};
+// What would let the app follow the person after they have left the screen.
+const iosBackground =
+    /\b(allowsBackgroundLocationUpdates|showsBackgroundLocationIndicator|requestAlwaysAuthorization|CLBackgroundActivitySession|CLServiceSession|startMonitoring\w*|ActivityKit|UIBackgroundModes|NSLocationAlways\w*)\b/;
+const iosPositions = join(iosRoot, 'Core/Location/PhonePositions.swift');
+const iosCoarse = join(iosRoot, 'Discovery/DeviceLocation.swift');
+const iosFiles = collect(iosRoot).filter(path => path.endsWith('.swift'));
+const iosLocationFiles = iosFiles.filter(path =>
+    iosLocation.some(folder => path.startsWith(`${folder}/`)),
+);
+for (const folder of iosLocation) {
+    if (!iosLocationFiles.some(path => path.startsWith(`${folder}/`))) {
+        findings.push(`${folder} has no sources to check`);
+    }
+}
+for (const path of iosLocationFiles) {
+    const source = withoutComments(read(path));
+    for (const [what, pattern] of Object.entries(iosForbidden)) {
+        const match = pattern.exec(source);
+        if (match) {
+            findings.push(`${path} could ${what} what it holds: ${match[0]}`);
+        }
+    }
+}
+// Who may start or end an exchange: the connection's screen opens it, and the
+// signed-in person holds it, so that it ends with them.
+const iosUsers = [
+    'Core/Auth/MemberAPI.swift',
+    'Core/Auth/NativeAuth.swift',
+    'Inbox/ConnectionView.swift',
+].map(path => join(iosRoot, path));
+for (const path of iosFiles) {
+    const source = withoutComments(read(path));
+    if (/\bimport\s+WebRTC\b|\bRTC[A-Z]\w+/.test(source) && path !== iosAdapter) {
+        findings.push(`${path} uses WebRTC outside its adapter`);
+    }
+    if (
+        /\b(CLLocationManager|CLLocationUpdate|requestTemporaryFullAccuracy\w*)\b/.test(
+            source,
+        ) &&
+        path !== iosPositions &&
+        path !== iosCoarse
+    ) {
+        findings.push(`${path} asks for the phone's position`);
+    }
+    const background = iosBackground.exec(source);
+    if (background) {
+        findings.push(
+            `${path} could read the position in the background: ${background[0]}`,
+        );
+    }
+    if (
+        /\b(Location(Sharing|Attempt|API|Server|Session|View|Signal)|SharedLocation|PhonePositions|PositionSharing|WebRtcPeers?|member\??\.location)\b/.test(
+            source,
+        ) &&
+        !iosLocationFiles.includes(path) &&
+        !iosUsers.includes(path)
+    ) {
+        findings.push(`${path} uses the exact-location exchange`);
+    }
+}
+// Search and travel ask for the approximate position only.
+if (
+    /\b(requestTemporaryFullAccuracy\w*|kCLLocationAccuracy(?!Reduced\b)\w*)/.test(
+        withoutComments(read(iosCoarse)),
+    )
+) {
+    findings.push(`${iosCoarse} asks for the exact position`);
+}
+const iosPlist = read(join(iosRoot, 'Info.plist'));
+const plistMatch = iosBackground.exec(iosPlist);
+if (plistMatch) {
+    findings.push(
+        `the iOS app could read the position in the background: ${plistMatch[0]}`,
+    );
+}
+if (!/<key>NSLocationDefaultAccuracyReduced<\/key>\s*<true\/>/.test(iosPlist)) {
+    findings.push('the iOS app asks for the exact position by default');
+}
+// The screen may open this app's page in Settings, through a button that takes
+// nothing, as on Android.
+const iosSettings = join(iosRoot, 'Shell/AppSettingsButton.swift');
+const iosSettingsSource = withoutComments(read(iosSettings));
+if (
+    (iosSettingsSource.match(/\bopenURL\(/g) ?? []).length !== 1 ||
+    (iosSettingsSource.match(/\bURL\(/g) ?? []).length !== 1 ||
+    !iosSettingsSource.includes(
+        'if let settings = URL(string: UIApplication.openSettingsURLString) { openURL(settings) }',
+    ) ||
+    (iosSettingsSource.match(/\b(var|let)\b/g) ?? []).length !== 3
+) {
+    findings.push(
+        `${iosSettings} may only open this app's page in Settings, and take nothing`,
+    );
+}
+const iosPeer = withoutComments(read(iosAdapter));
+const iosPolicies = [...iosPeer.matchAll(/iceTransportPolicy\s*=\s*\.(\w+)/g)];
+if (iosPolicies.length !== 1 || iosPolicies[0][1] !== 'relay') {
+    findings.push('the iOS app does not limit WebRTC to the relay');
+}
+if ((iosPeer.match(/\bRTCConfiguration\(\)/g) ?? []).length !== 1) {
+    findings.push('the iOS app makes more than one kind of connection');
+}
+if (
+    !/RTCSetMinDebugLogLevel\(\.none\)/.test(iosPeer) ||
+    (iosPeer.match(/RTCSetMinDebugLogLevel/g) ?? []).length !== 1
+) {
+    findings.push('the iOS app lets WebRTC write its own log');
+}
+
 if (findings.length > 0) {
     throw new Error(
         `Exact-location absence check failed:\n${findings.join('\n')}`,
@@ -180,5 +305,5 @@ if (findings.length > 0) {
 }
 
 console.log(
-    `Exact-location absence check passed (${durableFiles.length} durable schema/export/backup surfaces, HTTP logging and ${androidLocationFiles.length} Android sources).`,
+    `Exact-location absence check passed (${durableFiles.length} durable schema/export/backup surfaces, HTTP logging, ${androidLocationFiles.length} Android sources and ${iosLocationFiles.length} iOS sources).`,
 );

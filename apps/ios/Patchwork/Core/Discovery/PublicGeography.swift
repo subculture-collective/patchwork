@@ -12,6 +12,8 @@ struct PostalArea: Equatable {
 struct PublicGeography: @unchecked Sendable {
     struct Point: Equatable {
         let latitude, longitude, radiusKm: Double
+        /// How far a search for a county reaches: at least across the county.
+        var countyRadiusKm: Double { max(25, radiusKm) }
     }
 
     private let postal, counties: [String: [Any]]
@@ -56,18 +58,37 @@ struct PublicGeography: @unchecked Sendable {
     func area(_ value: String) -> (label: String, point: Point)? {
         let zip = Self.isFiveDigits(value)
         guard let point = zip ? postalPoint(value) : countyPoint(value),
-              let county = zip ? postal[value]?[2] as? String : countyID(value), let name = names[county],
-              let state = counties[county]?[2] as? String, let stateName = names[state] else { return nil }
-        return ("\(name), \(stateName)", point)
+              let county = zip ? postal[value]?[2] as? String : countyID(value),
+              let label = countyLabel(county) else { return nil }
+        return (label, point)
     }
 
-    private func countyID(_ county: String) -> String? {
-        if Self.isFiveDigits(county) { return county }
-        let matches = counties.keys.filter { key in
-            guard let name = names[key], let state = counties[key]?[2] as? String, let stateName = names[state]
-            else { return false }
-            return "\(name), \(stateName)".caseInsensitiveCompare(county) == .orderedSame
+    var countyIDs: [String] { Array(counties.keys) }
+
+    /// The name of a state's two-digit code or a county's five-digit one.
+    func name(_ id: String) -> String? { names[id] }
+
+    /// "Cook County, Illinois" for a five-digit code.
+    func countyLabel(_ id: String) -> String? {
+        guard let name = names[id], let state = counties[id]?[2] as? String, let stateName = names[state] else { return nil }
+        return "\(name), \(stateName)"
+    }
+
+    /// The one county that a saved search for a county would keep as this point and distance, written
+    /// as the county field takes it.
+    func county(savedAs center: GeoPoint, meters: Int) -> String? {
+        let matches = counties.filter { _, values in
+            guard let area = point(values, areaAt: 3) else { return false }
+            return GeoPoint.coarse(latitude: area.latitude, longitude: area.longitude) == center
+                && Int((area.countyRadiusKm * 1000).rounded()) == meters
         }
+        guard matches.count == 1, let id = matches.first?.key, let label = countyLabel(id) else { return nil }
+        return countyID(label) == id ? label : id
+    }
+
+    func countyID(_ county: String) -> String? {
+        if Self.isFiveDigits(county) { return county }
+        let matches = counties.keys.filter { countyLabel($0)?.caseInsensitiveCompare(county) == .orderedSame }
         return matches.count == 1 ? matches[0] : nil
     }
 

@@ -123,8 +123,8 @@ enum LocalTime {
     }
 }
 
-private extension String {
-    /// Never splits a character in two.
+extension String {
+    /// Cut to the server's limit, which counts UTF-16 units. Never splits a character in two.
     func limited(to limit: Int) -> String {
         guard utf16.count > limit else { return self }
         var used = 0

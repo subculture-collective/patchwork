@@ -8,7 +8,7 @@ extension XCUIApplication {
 
     /// By position, because the tab's name depends on the language.
     func openAccount() {
-        let account = tabBars.buttons.element(boundBy: 1)
+        let account = tabBars.buttons.element(boundBy: 2)
         XCTAssertTrue(account.waitForExistence(timeout: 30))
         account.tap()
     }
@@ -47,6 +47,16 @@ extension XCUIApplication {
             while !started && Date() < deadline { started = (try? start.snapshot())?.isEnabled != true }
         }
         XCTAssertTrue(element(link).waitForExistence(timeout: 60), debugDescription)
+    }
+
+    /// Drags the page down until the keyboard goes away, as a person does. It covers the tabs.
+    func closeKeyboard() {
+        for _ in 0..<3 {
+            if !keyboards.firstMatch.exists { return }
+            coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+                .press(forDuration: 0.05, thenDragTo: coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        }
+        XCTAssertFalse(keyboards.firstMatch.exists, "The keyboard stays")
     }
 
     /// A tap can be lost, and typing without the keyboard focus fails.

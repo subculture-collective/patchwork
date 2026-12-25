@@ -24,7 +24,7 @@ struct PublicAPI {
         return URLSession(configuration: configuration, delegate: NoRedirects(), delegateQueue: nil)
     }
 
-    func get(_ url: URL) async throws -> Data {
+    func get(_ url: URL, limit: Int = responseLimit) async throws -> Data {
         var request = URLRequest(url: url)
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         let body: Data
@@ -32,11 +32,11 @@ struct PublicAPI {
         do {
             let (bytes, response) = try await session.bytes(for: request)
             guard let http = response as? HTTPURLResponse,
-                  http.expectedContentLength <= Int64(Self.responseLimit) else { throw DiscoveryFailure.failed }
+                  http.expectedContentLength <= Int64(limit) else { throw DiscoveryFailure.failed }
             var read = Data()
             for try await byte in bytes {
                 read.append(byte)
-                if read.count > Self.responseLimit { throw DiscoveryFailure.failed }
+                if read.count > limit { throw DiscoveryFailure.failed }
             }
             (body, status) = (read, http.statusCode)
         } catch {

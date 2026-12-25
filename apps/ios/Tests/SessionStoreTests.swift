@@ -49,6 +49,19 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertNil(stored)
     }
 
+    func testRecordsOfAReinstalledAppAreGoneAndEachHasItsOwnMarker() throws {
+        let keychain = Keychain(add: { self.stored = $0; return errSecSuccess }, delete: { _ in self.stored = nil; return errSecSuccess },
+                                copy: { _ in (errSecSuccess, self.stored?[kSecValueData] as? Data) })
+        let record = KeychainRecord(service: "fictional", marker: "fictionalStored", keychain: keychain, defaults: defaults)
+        try record.write(Data("fictional".utf8))
+        XCTAssertEqual(stored?[kSecAttrService] as? String, "fictional")
+        XCTAssertEqual(try record.read(), Data("fictional".utf8))
+        XCTAssertFalse(defaults.bool(forKey: KeychainSessionStore.marker))
+        defaults.removePersistentDomain(forName: suite)
+        XCTAssertNil(try record.read())
+        XCTAssertNil(stored)
+    }
+
     func testLockedPhoneIsNotTheSameAsSignedOut() throws {
         try store().write(session)
         let before = deletions

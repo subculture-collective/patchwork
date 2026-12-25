@@ -1,2 +1,3 @@
+#include "Notifications.xcconfig"
 // Supply PATCHWORK_BUNDLE_ID, PATCHWORK_API_BASE_URL and PATCHWORK_WEB_ORIGIN explicitly at build time.
 PATCHWORK_ENVIRONMENT = release

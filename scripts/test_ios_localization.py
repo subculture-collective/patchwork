@@ -150,11 +150,15 @@ class IosLocalizationTest(unittest.TestCase):
         info = self.app / "Patchwork/Info.plist"
         info.write_text(info.read_text().replace(
             "<key>LSRequiresIPhoneOS</key>",
-            "<key>NSCameraUsageDescription</key><string>Fixture</string><key>LSRequiresIPhoneOS</key>"))
-        self.refuses("InfoPlist.xcstrings differ.*NSCamera")
+            "<key>NSContactsUsageDescription</key><string>Fixture</string><key>LSRequiresIPhoneOS</key>").replace(
+            "<key>NSLocationTemporaryUsageDescriptionDictionary</key><dict>",
+            "<key>NSLocationTemporaryUsageDescriptionDictionary</key><dict><key>Exact</key><string>Fixture</string>"))
+        self.refuses("InfoPlist.xcstrings differ.*NSContacts")
         path = self.app / "Patchwork/InfoPlist.xcstrings"
-        self.mutate(lambda strings: strings.update(NSCameraUsageDescription=self.entry("Photos", "Fotos")), path)
-        self.assertIn("NSCameraUsageDescription", native.inspect(self.app)["es"])
+        self.mutate(lambda strings: strings.update(NSContactsUsageDescription=self.entry("Photos", "Fotos")), path)
+        self.refuses("InfoPlist.xcstrings differ.*Exact")
+        self.mutate(lambda strings: strings.update(Exact=self.entry("Place", "Lugar")), path)
+        self.assertIn("NSContactsUsageDescription", native.inspect(self.app)["es"])
 
     def test_unsorted_catalog_fails(self):
         self.catalog.write_text(json.dumps(json.loads(self.catalog.read_text())))
