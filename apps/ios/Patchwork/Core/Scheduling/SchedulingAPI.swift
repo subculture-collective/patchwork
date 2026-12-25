@@ -8,12 +8,11 @@ struct TimeWindow: Equatable {
     /// As the server sent it. One this version of the app does not know allows nothing.
     let status: String
     let version: Int
+    /// Whether the server lets this member write the next proposal.
+    let canPropose: Bool
 
-    /// The server lets a member write the first window, or answer a waiting one with another.
-    static func canPropose(_ window: TimeWindow?, _ did: String) -> Bool {
-        guard let window else { return true }
-        return window.status == "proposed" && window.recipientDid == did
-    }
+    /// Without a window, either member writes the first one.
+    static func mayPropose(_ window: TimeWindow?) -> Bool { window?.canPropose ?? true }
 
     func allows(_ decision: WindowDecision, _ did: String) -> Bool {
         switch decision {
@@ -64,6 +63,7 @@ struct SchedulingAPI {
     private struct Row: Decodable {
         let connectionId, proposerDid, recipientDid, startAt, endAt, timezone, status: String
         let version: Int
+        let canPropose: Bool
     }
     private struct Listed: Decodable { let windows: [Row] }
     private struct Answer: Decodable { let window: Row }
@@ -105,9 +105,10 @@ struct SchedulingAPI {
         guard let start = PublicTime.date(row.startAt), let end = PublicTime.date(row.endAt) else {
             throw RequestFailure(code: "INVALID_RESPONSE", status: 200)
         }
+        let known = ["proposed", "confirmed", "declined", "cancelled", "expired"].contains(row.status)
         return TimeWindow(connectionId: row.connectionId, proposerDid: row.proposerDid,
                           recipientDid: row.recipientDid, start: start, end: end, timezone: row.timezone,
-                          status: row.status, version: row.version)
+                          status: row.status, version: row.version, canPropose: known && row.canPropose)
     }
 
     private func confirm(_ matches: Bool) throws {

@@ -37,7 +37,8 @@ final class SchedulingJourneyTests: XCTestCase {
         XCTAssertTrue(question.waitForExistence(timeout: 10))
         question.buttons["Cancel confirmed window"].tap()
         expectNotice("The confirmed window is cancelled.")
-        XCTAssertFalse(app.element("scheduling.propose").exists)
+        // The one who cancelled may propose another time.
+        XCTAssertEqual(app.reach("scheduling.propose").label, "Propose window")
         XCTAssertEqual(changes.compactMap { $0["action"] as? String }, ["accept", "accept", "cancel"])
         XCTAssertEqual(server.violations, [])
     }
