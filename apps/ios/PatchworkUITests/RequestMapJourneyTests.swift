@@ -48,12 +48,12 @@ final class RequestMapJourneyTests: XCTestCase {
         find("map.area.60647", in: app).tap()
 
         XCTAssertTrue(app.reach("discovery.card").exists)
-        XCTAssertTrue(server.requested("/query/feed?"))
-        XCTAssertTrue(server.lastRequest.contains("postalCode=60647"), server.lastRequest)
+        XCTAssertTrue(server.requested("/query/feed?", with: "postalCode=60647"), server.lastRequest)
 
         // The map comes back where it was, with the list's ZIP.
         app.reachAbove("discovery.map").tap()
-        waitFor("counts for the ZIP") { self.server.lastRequest.contains("postalCode=60647") && self.server.requested("/query/map?") }
+        // Parts of the base map are read after the counts, so this is not the last request.
+        waitFor("counts for the ZIP") { self.server.requested("/query/map?", with: "postalCode=60647") }
         XCTAssertEqual(find("map.heading", in: app).label, "ZIP areas in Cook County, Illinois")
         XCTAssertFalse(server.requested("latitude="))
     }

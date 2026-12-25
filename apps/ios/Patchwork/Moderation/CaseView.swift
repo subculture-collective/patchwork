@@ -108,8 +108,8 @@ private struct Decide: View {
                         closeKeyboard()
                         model.ask(action)
                     }
-                        .disabled(!model.canDecide)
-                        .accessibilityIdentifier("moderation.action.\(action.rawValue)")
+                    .disabled(!model.canDecide)
+                    .accessibilityIdentifier("moderation.action.\(action.rawValue)")
                 }
             } else {
                 Text("moderation.unknownState").accessibilityIdentifier("moderation.unknownState")

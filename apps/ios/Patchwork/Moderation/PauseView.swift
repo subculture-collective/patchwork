@@ -165,8 +165,8 @@ private struct PauseForm: View {
                     closeKeyboard()
                     model.ask(.pause, message: message)
                 }
-                    .disabled(!model.canPause(message))
-                    .accessibilityIdentifier("pause.ask")
+                .disabled(!model.canPause(message))
+                .accessibilityIdentifier("pause.ask")
             }
         }
         .disabled(model.working)

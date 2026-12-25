@@ -111,9 +111,12 @@ private struct ResponderSections: View {
                 NavigationLink("offers.openProfile") { VolunteerProfileView(member: member) }
                     .accessibilityIdentifier("offers.profile")
             }
-            Button(send) { Task { await model.respond() } }
-                .disabled(model.busy)
-                .accessibilityIdentifier("offers.respond")
+            Button(send) {
+                closeKeyboard()
+                Task { await model.respond() }
+            }
+            .disabled(model.busy)
+            .accessibilityIdentifier("offers.respond")
         }
     }
 }

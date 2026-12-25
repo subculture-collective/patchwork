@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Puts the keyboard away. iOS gives a text field the keyboard back when a question over the screen closes,
-/// and scrolls to that field, so a button that asks first calls this.
+/// Puts the keyboard away. iOS gives a text field the keyboard back when a question over the screen closes or
+/// the field is no longer disabled, and scrolls to that field. A button that asks or sends calls this first.
 @MainActor func closeKeyboard() {
     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
 }

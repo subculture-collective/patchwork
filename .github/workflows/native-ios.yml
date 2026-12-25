@@ -15,7 +15,7 @@ permissions:
 jobs:
   test:
     runs-on: macos-15
-    timeout-minutes: 120
+    timeout-minutes: 180
     # The interface tests are slow on these Macs, so eight jobs share them. The first also does the other checks.
     # GitHub lends five Macs at once and cancels a job that waits 15 minutes for one.
     strategy:

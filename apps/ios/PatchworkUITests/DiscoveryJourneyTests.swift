@@ -181,8 +181,8 @@ final class DiscoveryServer {
     var lastRequest: String { lock.withLock { paths.last ?? "" } }
     var requestCount: Int { lock.withLock { paths.count } }
 
-    func requested(_ part: String) -> Bool {
-        lock.withLock { paths.contains { $0.contains(part) } }
+    func requested(_ part: String, with other: String? = nil) -> Bool {
+        lock.withLock { paths.contains { $0.contains(part) && $0.contains(other ?? part) } }
     }
 
     private func accept(_ connection: NWConnection) {

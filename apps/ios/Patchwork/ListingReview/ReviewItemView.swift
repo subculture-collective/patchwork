@@ -225,8 +225,8 @@ private struct Decide: View {
                     closeKeyboard()
                     Task { await model.ask() }
                 }
-                    .disabled(!model.canDecide)
-                    .accessibilityIdentifier("listingReview.save")
+                .disabled(!model.canDecide)
+                .accessibilityIdentifier("listingReview.save")
             }
         }
     }

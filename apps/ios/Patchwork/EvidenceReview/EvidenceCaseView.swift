@@ -203,8 +203,8 @@ private struct Evidence: View {
                                 closeKeyboard()
                                 Task { await model.ask(choice, file: piece) }
                             }
-                                .disabled(!model.canDecide)
-                                .accessibilityIdentifier("evidence.file.\(index).\(choice.action)")
+                            .disabled(!model.canDecide)
+                            .accessibilityIdentifier("evidence.file.\(index).\(choice.action)")
                         }
                     }
                 }
@@ -227,8 +227,8 @@ private struct Decide: View {
                     closeKeyboard()
                     Task { await model.ask(choice) }
                 }
-                    .disabled(!model.canDecide)
-                    .accessibilityIdentifier("evidence.choice.\(choice)")
+                .disabled(!model.canDecide)
+                .accessibilityIdentifier("evidence.choice.\(choice)")
             }
         }
     }
