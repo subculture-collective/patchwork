@@ -138,11 +138,14 @@ evidence directory is operational state and must stay outside the source tree.
 ## Persistent candidates and contact application
 
 Migration `0036_source_refresh_candidates.sql` adds append-only source runs and
-candidate state. It changes no existing table and requires no backfill. Runs are
-deduplicated by source ID and exact raw SHA-256; replaying identical evidence
-returns the original run instead of creating duplicate work. A later fetch of the
-same bytes has a different catalog hash because of its date; it replays only if
-its normalized resources match the original run's. Unchanged rows are
+candidate state. It changes no existing table and requires no backfill. A reading
+with the same raw SHA-256 as the newest run of its source is a replay: it returns
+that run and creates no work. If the source said something else in between, the
+same bytes are a new reading with a run of its own (since migration
+`0063_repeated_source_readings`), so a change that the source took back is
+superseded. An older reading that arrives late is a replay. A later fetch of the
+same bytes has a different catalog hash because of its date; it is accepted only
+if its normalized resources match the earlier run's. Unchanged rows are
 retained in the run preview but do not create queue entries.
 
 After producing a read-only preview, persist it with its retained manifest:
@@ -162,8 +165,8 @@ npm run resources:refresh:apply-contact -w @patchwork/api -- \
 
 Application runs in one transaction and locks the candidate and resource. It
 rechecks the source/raw hash, changed-field set, import origin, listed and claim
-state, listing and projection timestamps, canonical source snapshot hash,
-service-profile revision, pending corrections, and current contact baseline.
+state, listing and projection timestamps, the hash of the last applied change (or
+of the imported snapshot while there is none), service-profile revision, pending corrections, and current contact baseline.
 Only `phone` and same-host HTTPS `website` candidates can reach this point. A
 failed guard rolls back and leaves the candidate pending. A successful update
 changes only projection contact data, appends a public-resource audit event,

@@ -253,8 +253,11 @@ export class SourceRefreshService {
         const client = await this.pool.connect();
         try {
             await client.query('BEGIN');
-            await client.query("SELECT pg_advisory_xact_lock(hashtext('source-refresh:' || $1 || ':' || $2))", [sourceId, manifest.rawSha256]);
-            const previous = await client.query('SELECT run_id,normalized_sha256,candidate_count,preview FROM source_refresh_runs WHERE source_id=$1 AND raw_sha256=$2', [sourceId,manifest.rawSha256]);
+            // One reading of a source at a time. The refresh job itself holds 'source-refresh:<source>' meanwhile.
+            await client.query("SELECT pg_advisory_xact_lock(hashtext('source-refresh-reading:' || $1))", [sourceId]);
+            const previous = await client.query(`SELECT run_id,normalized_sha256,candidate_count,preview
+                FROM source_refresh_runs WHERE source_id=$1 AND raw_sha256=$2
+                ORDER BY retrieved_at DESC,created_at DESC LIMIT 1`, [sourceId,manifest.rawSha256]);
             if (previous.rowCount) {
                 // A later fetch of the same bytes carries its own retrieval date, so only the resources must match.
                 const resources = (value: { candidates: { after: unknown }[] }) =>
@@ -263,8 +266,14 @@ export class SourceRefreshService {
                     && resources(previous.rows[0].preview) !== resources(preview)) {
                     fail('REFRESH_REPLAY_MISMATCH', 'The same raw evidence produced a different normalized catalog.');
                 }
-                await client.query('COMMIT');
-                return { runId: previous.rows[0].run_id as string, candidates: previous.rows[0].candidate_count as number, replayed: true };
+                // The source may have gone back to these bytes after saying something else. That is a new reading.
+                const newest = (await client.query<{run_id:string; retrieved_at:Date}>(`SELECT run_id,retrieved_at
+                    FROM source_refresh_runs WHERE source_id=$1
+                    ORDER BY retrieved_at DESC,created_at DESC LIMIT 1`, [sourceId])).rows[0]!;
+                if (newest.run_id === previous.rows[0].run_id || Date.parse(manifest.retrievedAt) <= newest.retrieved_at.getTime()) {
+                    await client.query('COMMIT');
+                    return { runId: previous.rows[0].run_id as string, candidates: previous.rows[0].candidate_count as number, replayed: true };
+                }
             }
             const run = await client.query<{run_id:string}>(`INSERT INTO source_refresh_runs
                 (source_id,raw_sha256,normalized_sha256,catalog_sha256,retrieved_at,evidence,preview,candidate_count)
@@ -358,9 +367,12 @@ export class SourceRefreshService {
             if (projection.record_origin !== 'sourced-public' || !listing.listed || listing.claimed_by_organization_id) {
                 fail('REFRESH_OWNERSHIP_CONFLICT','The listing is no longer eligible for source automation.');
             }
+            // The preview compared with the last applied change, or with the import while there is none.
+            const applied = await client.query(`SELECT after_value FROM source_refresh_candidates
+                WHERE resource_uri=$1 AND status='applied' ORDER BY applied_at DESC,candidate_id DESC LIMIT 1`,[candidate.resource_uri]);
             if (iso(projection.record_updated_at) !== iso(base.recordUpdatedAt)
                 || iso(listing.updated_at) !== iso(base.listingUpdatedAt)
-                || hashRefreshValue(listing.source_snapshot) !== base.snapshotSha256) {
+                || hashRefreshValue(applied.rows[0]?.after_value ?? listing.source_snapshot) !== base.snapshotSha256) {
                 fail('REFRESH_REVISION_CONFLICT','The listing changed after the refresh preview.');
             }
             const profile = await client.query('SELECT revision FROM resource_service_profiles WHERE resource_uri=$1 FOR UPDATE',[candidate.resource_uri]);

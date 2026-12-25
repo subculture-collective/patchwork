@@ -1,8 +1,8 @@
 import { Pool } from 'pg';
-import { afterAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import snapshot from '../db/seed-data/chicago-metro-public-resources.json' with { type: 'json' };
 import { hashRefreshValue, planPublicResourceRefresh, type RefreshListing } from '../db/public-resource-refresh.js';
-import { previewPublicResourceRefresh } from '../db/public-resource-refresh-preview.js';
+import { previewPublicResourceRefresh, refreshListingsQuery } from '../db/public-resource-refresh-preview.js';
 import { SourceRefreshError, SourceRefreshService } from './source-refresh-service.js';
 import { recordSourceRefreshAttempt, runCplSourceRefresh } from './chicago-public-library-run.js';
 
@@ -27,6 +27,8 @@ const cleanup = async () => {
     await pool.query('DELETE FROM organizations WHERE organization_id=$1',[claimedOrganization]);
     await pool.query('DELETE FROM platform_roles WHERE did=$1',[reviewer]);
 };
+// Runs of one source follow each other, so a test must not see the runs of another.
+beforeEach(cleanup);
 afterAll(async () => { await cleanup(); await pool.end(); });
 
 async function seed(key: string) {
@@ -44,25 +46,30 @@ async function seed(key: string) {
     return { uri, resource };
 }
 
-async function liveListing(uri: string): Promise<RefreshListing> {
-    const state = (await pool.query(`SELECT l.source_snapshot,l.source_url,l.source_retrieved_at,l.claimed_by_organization_id,l.listed,l.updated_at,
-        p.record_origin,p.contact,p.record_updated_at FROM public_resource_listings l
-        JOIN indexer_directory_resource_projections p ON p.uri=l.resource_uri WHERE l.resource_uri=$1`,[uri])).rows[0];
-    return { resourceUri:uri,sourceSnapshot:state.source_snapshot,sourceUrl:state.source_url,
-        sourceRetrievedAt:state.source_retrieved_at.toISOString(),recordOrigin:state.record_origin,contact:state.contact,
-        claimed:Boolean(state.claimed_by_organization_id),listed:state.listed,profileRevision:null,pendingCorrection:false,
-        recordUpdatedAt:state.record_updated_at.toISOString(),listingUpdatedAt:state.updated_at.toISOString() };
+/** The listing as the real preview reads it, without the rest of the catalog. */
+async function liveListing(uri: string) {
+    return (await pool.query<RefreshListing>(`${refreshListingsQuery} WHERE l.resource_uri=$1`,[uri])).rows[0]!;
 }
 
-function fixtureRun(resources: unknown[], rawSha256: string) {
+function fixtureRun(resources: unknown[], rawSha256: string, day = '2026-09-19') {
     const catalog = { scope:{name:'CPL fixture',countyIds:['17031'],sourceUrl:source.url},
-        sources:{cpl:{...source,retrievedAt:'2026-09-19',sha256:rawSha256}}, resources };
-    const now = new Date('2026-09-19T18:00:00.000Z');
+        sources:{cpl:{...source,retrievedAt:day,sha256:rawSha256}}, resources };
+    const now = new Date(`${day}T18:00:00.000Z`);
     const manifest = { version:1 as const,publisher:'City of Chicago',datasetId:'integration-fixture',
         requestUrl:source.apiUrl,responseUrl:source.apiUrl,retrievedAt:now.toISOString(),contentType:'application/json' as const,
         etag:null,lastModified:null,rawSha256,rawBytes:100,rowCount:resources.length,normalizedSha256:hashRefreshValue(catalog) };
     return { catalog, now, manifest };
 }
+
+/** One reading of the source, compared with the listing as it is now. */
+async function read(uri: string, resource: unknown, hashCharacter: string, day: string) {
+    const { catalog, now, manifest } = fixtureRun([resource], hashCharacter.repeat(64), day);
+    return service.persistPreview('cpl',manifest,planPublicResourceRefresh(catalog,[await liveListing(uri)],now));
+}
+
+const changesOf = async (uri: string) => (await pool.query<{ candidate_id: string; run_id: string; status: string; phone: string; decision_details: unknown }>(
+    `SELECT candidate_id,run_id,c.status,after_value->>'phone' AS phone,decision_details
+     FROM source_refresh_candidates c JOIN source_refresh_runs r USING(run_id) WHERE resource_uri=$1 ORDER BY r.retrieved_at`,[uri])).rows;
 
 async function prepare(key: string, hashCharacter: string) {
     const { uri, resource } = await seed(key);
@@ -164,6 +171,50 @@ describe('persistent source-refresh candidates and guarded contact application',
         expect(small.candidates).toBe(0);
         const rows = await pool.query('SELECT run_id,status,decision_details FROM source_refresh_candidates WHERE resource_uri=$1',[uri]);
         expect(rows.rows).toEqual([{ run_id:large.runId, status:'superseded', decision_details:{ action:'superseded', supersededByRun:small.runId } }]);
+    });
+
+    it('closes a change that the source took back', async () => {
+        const { uri, resource } = await seed('taken-back');
+        const other = { ...resource, phone:'(312) 555-0199' };
+        const first = await read(uri,resource,'a','2026-09-19');
+        await read(uri,other,'b','2026-09-20');
+        const back = await read(uri,resource,'a','2026-09-21');
+        expect(back).toMatchObject({ candidates:0, replayed:false });
+        expect(back.runId).not.toBe(first.runId);
+        const [change] = await changesOf(uri);
+        expect(change).toMatchObject({ phone:other.phone, status:'superseded', decision_details:{ action:'superseded', supersededByRun:back.runId } });
+        await expect(service.applyContactCandidate(change!.candidate_id)).rejects.toMatchObject({code:'REFRESH_CANDIDATE_NOT_APPLICABLE'});
+        await expect(read(uri,resource,'a','2026-09-22')).resolves.toEqual({ ...back, replayed:true });
+    });
+
+    it('offers a change again when the source returns to it, and ignores an older reading that arrives late', async () => {
+        const { uri, resource } = await seed('returned-to');
+        const change = { ...resource, phone:'(312) 555-0199' }, other = { ...resource, phone:'(312) 555-0142' };
+        await read(uri,change,'a','2026-09-19');
+        const between = await read(uri,other,'b','2026-09-20');
+        await read(uri,change,'a','2026-09-21');
+        const expected = [
+            { phone:change.phone, status:'superseded' }, { phone:other.phone, status:'superseded' }, { phone:change.phone, status:'pending' },
+        ];
+        expect(await changesOf(uri)).toMatchObject(expected);
+        await expect(read(uri,other,'b','2026-09-20')).resolves.toEqual({ ...between, replayed:true });
+        expect(await changesOf(uri)).toMatchObject(expected);
+        await expect(service.applyContactCandidate((await changesOf(uri))[2]!.candidate_id)).resolves.toMatchObject({ contact:{ phone:change.phone } });
+    });
+
+    it('applies a second contact change after the first, but not when the listing changed in between', async () => {
+        const { uri, resource } = await seed('second-change');
+        const phones = ['(312) 555-0199', '(312) 555-0142', '(312) 555-0177'];
+        const pending = async (index: number) => {
+            await read(uri,{ ...resource, phone:phones[index] },'abc'[index]!,`2026-09-${19 + index}`);
+            return (await changesOf(uri))[index]!.candidate_id;
+        };
+        await service.applyContactCandidate(await pending(0));
+        await expect(service.applyContactCandidate(await pending(1))).resolves.toMatchObject({ contact:{ phone:phones[1] } });
+        const third = await pending(2);
+        await pool.query("UPDATE public_resource_listings SET updated_at=updated_at+INTERVAL '1 second' WHERE resource_uri=$1",[uri]);
+        await expect(service.applyContactCandidate(third)).rejects.toMatchObject({code:'REFRESH_REVISION_CONFLICT'});
+        expect((await liveListing(uri)).contact).toMatchObject({ phone:phones[1] });
     });
 
     it('replays identical raw bytes fetched on a later date, but not a different normalization', async () => {
