@@ -1,0 +1,576 @@
+{
+  "resources": {
+    "en": {
+      "own_listings_add": {
+        "source": "70e3a58a7949a8aa4f042d82aa6bfa7b38b9ec6c55e71d73ed5a033b62d08a5d",
+        "translation": "70e3a58a7949a8aa4f042d82aa6bfa7b38b9ec6c55e71d73ed5a033b62d08a5d"
+      },
+      "own_listings_already_published": {
+        "source": "079e73888ecd7f4c789048260a87102c7342427d9504dae53f6a7f91499d7307",
+        "translation": "079e73888ecd7f4c789048260a87102c7342427d9504dae53f6a7f91499d7307"
+      },
+      "own_listings_area": {
+        "source": "8ec351d2dab02006dcefdde4af760a2cb5592f3b85992a08b06ae927d180033f",
+        "translation": "8ec351d2dab02006dcefdde4af760a2cb5592f3b85992a08b06ae927d180033f"
+      },
+      "own_listings_cancel": {
+        "source": "4aec2b3e31a0ce6a0004778299f6325218d40f70394cdddbece620df071aea1f",
+        "translation": "4aec2b3e31a0ce6a0004778299f6325218d40f70394cdddbece620df071aea1f"
+      },
+      "own_listings_category": {
+        "source": "7561835ea86520b3926f2d683885460fd06604a028ecd6e07f80d7a97888f431",
+        "translation": "7561835ea86520b3926f2d683885460fd06604a028ecd6e07f80d7a97888f431"
+      },
+      "own_listings_check": {
+        "source": "2d17208e6fb1cce3e8ab14fe2e7781f963bfa28caed1c71cd8e3284a73095c58",
+        "translation": "2d17208e6fb1cce3e8ab14fe2e7781f963bfa28caed1c71cd8e3284a73095c58"
+      },
+      "own_listings_close": {
+        "source": "c42e4967c6703a40efef14ebf5d2ef0e8f522718eeaddbe9038ab3a74ff9c2ba",
+        "translation": "c42e4967c6703a40efef14ebf5d2ef0e8f522718eeaddbe9038ab3a74ff9c2ba"
+      },
+      "own_listings_conflict": {
+        "source": "f01d1a9d34514c4c8f613f7d7f3eddc75d90a72621e7a6aee3b11c1f2c9baaa8",
+        "translation": "f01d1a9d34514c4c8f613f7d7f3eddc75d90a72621e7a6aee3b11c1f2c9baaa8"
+      },
+      "own_listings_contact_help": {
+        "source": "aa603a170a1d357c98545aec8345c849c89207f9c3df503daf1086e891bab82b",
+        "translation": "aa603a170a1d357c98545aec8345c849c89207f9c3df503daf1086e891bab82b"
+      },
+      "own_listings_delete": {
+        "source": "41901b0e9b8cca1e7444945c93818e90783cc2d2ec7172cd558daeba2221d67a",
+        "translation": "41901b0e9b8cca1e7444945c93818e90783cc2d2ec7172cd558daeba2221d67a"
+      },
+      "own_listings_delete_changed": {
+        "source": "f69a2812f4c9498921ac8f9b72d0b23182f3d73c625a4674770b3e6feeffc012",
+        "translation": "f69a2812f4c9498921ac8f9b72d0b23182f3d73c625a4674770b3e6feeffc012"
+      },
+      "own_listings_delete_title": {
+        "source": "fddef4cf7462ddf40d8ea9ad065082920ae16107fb8b564c703875112ac13661",
+        "translation": "fddef4cf7462ddf40d8ea9ad065082920ae16107fb8b564c703875112ac13661"
+      },
+      "own_listings_deleted": {
+        "source": "e0d683b06cb835347e1afc7ea571f4cbbd64bba4f97a68657ad2144d704068fe",
+        "translation": "e0d683b06cb835347e1afc7ea571f4cbbd64bba4f97a68657ad2144d704068fe"
+      },
+      "own_listings_deleting": {
+        "source": "932b25319a373a87e6d5ec9e925d83b2855b86cc9191df99a3f22ab08f7bee5f",
+        "translation": "932b25319a373a87e6d5ec9e925d83b2855b86cc9191df99a3f22ab08f7bee5f"
+      },
+      "own_listings_discard": {
+        "source": "365fc72aa30f3b0aef956a906ca5fbd0d24be023086718a1d84b51dfd917fa54",
+        "translation": "365fc72aa30f3b0aef956a906ca5fbd0d24be023086718a1d84b51dfd917fa54"
+      },
+      "own_listings_discard_add": {
+        "source": "067c371f540d2d5e70d77ee1572691e628016c80b07122d1e0868093b4223ff7",
+        "translation": "067c371f540d2d5e70d77ee1572691e628016c80b07122d1e0868093b4223ff7"
+      },
+      "own_listings_discard_edit": {
+        "source": "64ef340ff257454de7805c5051cd357f6c2193881359cf9ca1289249bdb826ba",
+        "translation": "64ef340ff257454de7805c5051cd357f6c2193881359cf9ca1289249bdb826ba"
+      },
+      "own_listings_discard_title": {
+        "source": "cf5f2ddcf5f59d5f63fee8c3b544edf239ee1dcd6ee2b9b1170e474a1c1b174b",
+        "translation": "cf5f2ddcf5f59d5f63fee8c3b544edf239ee1dcd6ee2b9b1170e474a1c1b174b"
+      },
+      "own_listings_discard_unconfirmed": {
+        "source": "85a07ade57b848b5276c4114adeab9617ec7570038b819491244f9893c7ac7e8",
+        "translation": "85a07ade57b848b5276c4114adeab9617ec7570038b819491244f9893c7ac7e8"
+      },
+      "own_listings_edit": {
+        "source": "c2650c5f94e3c9971e29014d713fde9c9439abece920ed5bf5e18e5b27b08416",
+        "translation": "c2650c5f94e3c9971e29014d713fde9c9439abece920ed5bf5e18e5b27b08416"
+      },
+      "own_listings_eligibility": {
+        "source": "38ca86f909b1745e212f724083aa4f57355c7106b97cead233d440e75deb3587",
+        "translation": "38ca86f909b1745e212f724083aa4f57355c7106b97cead233d440e75deb3587"
+      },
+      "own_listings_from_search": {
+        "source": "09653b9eb8d5c1a85a610e4d3ce89b0b2b82447c95e53cb2b91add46e0b9c75f",
+        "translation": "09653b9eb8d5c1a85a610e4d3ce89b0b2b82447c95e53cb2b91add46e0b9c75f"
+      },
+      "own_listings_gone": {
+        "source": "6db4199fcaa3e739d1cb4b094b4e4a983c72a812d192771f13c92fc3c790c757",
+        "translation": "6db4199fcaa3e739d1cb4b094b4e4a983c72a812d192771f13c92fc3c790c757"
+      },
+      "own_listings_hours": {
+        "source": "e44dedb05d1a6a72009d1f41bfc8a473bd0dbecc7499fd3a4865055251e76e7f",
+        "translation": "e44dedb05d1a6a72009d1f41bfc8a473bd0dbecc7499fd3a4865055251e76e7f"
+      },
+      "own_listings_keep": {
+        "source": "e76a22c6fbcadec99393404d43f61a24c24ccb76f3f9d727fcaa284140bbc0a0",
+        "translation": "e76a22c6fbcadec99393404d43f61a24c24ccb76f3f9d727fcaa284140bbc0a0"
+      },
+      "own_listings_keep_editing": {
+        "source": "98a19e18f49a10f03ac69918601e9043d0bdc312381de9a587f59e283a053f69",
+        "translation": "98a19e18f49a10f03ac69918601e9043d0bdc312381de9a587f59e283a053f69"
+      },
+      "own_listings_latitude": {
+        "source": "48e821bcaeece25b01d7ed0dbe241962a27413547858754bd0dac1568d2b95fa",
+        "translation": "48e821bcaeece25b01d7ed0dbe241962a27413547858754bd0dac1568d2b95fa"
+      },
+      "own_listings_latitude_range": {
+        "source": "19e68b37456bef9d3ebb83d795945cf4b9662b24aa548515257983e0d5448043",
+        "translation": "19e68b37456bef9d3ebb83d795945cf4b9662b24aa548515257983e0d5448043"
+      },
+      "own_listings_length": {
+        "source": "c3c5977c2a73e9993abfdb1c5fa170d4150c924c2e796534c244ed5abe93ff75",
+        "translation": "c3c5977c2a73e9993abfdb1c5fa170d4150c924c2e796534c244ed5abe93ff75"
+      },
+      "own_listings_load_failed": {
+        "source": "e6dbd044a1697fa3f4376e29ee807c0ea5aac2c567f249d204ad77439f6a8da9",
+        "translation": "e6dbd044a1697fa3f4376e29ee807c0ea5aac2c567f249d204ad77439f6a8da9"
+      },
+      "own_listings_loading": {
+        "source": "c7d39e9509455d15030abdbfa09ed0c1ff912e2ae726ecdd19942b1e84dff557",
+        "translation": "c7d39e9509455d15030abdbfa09ed0c1ff912e2ae726ecdd19942b1e84dff557"
+      },
+      "own_listings_location_help": {
+        "source": "20bce61338e18a8cdf203c5b669b83b0f5cb8f09b223e7b517ac6c520e9da064",
+        "translation": "20bce61338e18a8cdf203c5b669b83b0f5cb8f09b223e7b517ac6c520e9da064"
+      },
+      "own_listings_longitude": {
+        "source": "086c6806ef06dc4fd0c1e6e4a04bd376008dd43fb5bd25c1e7d664655749ff43",
+        "translation": "086c6806ef06dc4fd0c1e6e4a04bd376008dd43fb5bd25c1e7d664655749ff43"
+      },
+      "own_listings_longitude_range": {
+        "source": "ebec71b6ca3b4c1fff4061f9a7117098a6166dfaac51d4f961243cbb3f9214ed",
+        "translation": "ebec71b6ca3b4c1fff4061f9a7117098a6166dfaac51d4f961243cbb3f9214ed"
+      },
+      "own_listings_missing": {
+        "source": "247b6dfea2c1e24b56a522dcde783739f44981f76f83bc33c9ef8c3a1863d4b7",
+        "translation": "247b6dfea2c1e24b56a522dcde783739f44981f76f83bc33c9ef8c3a1863d4b7"
+      },
+      "own_listings_name": {
+        "source": "2f6c84d69249f9738a5528603ce6f5d47052c6e05c3c9be7379a76b24d92e978",
+        "translation": "2f6c84d69249f9738a5528603ce6f5d47052c6e05c3c9be7379a76b24d92e978"
+      },
+      "own_listings_not_a_link": {
+        "source": "2e800404e345bf60a4d546a5b817df016b9240eee8f39f13b406344dfde7049d",
+        "translation": "2e800404e345bf60a4d546a5b817df016b9240eee8f39f13b406344dfde7049d"
+      },
+      "own_listings_not_allowed": {
+        "source": "3d5a85324d03ef8751296bd49253a1b8bf5ef7a2aea6b1293aa29df000a88f29",
+        "translation": "3d5a85324d03ef8751296bd49253a1b8bf5ef7a2aea6b1293aa29df000a88f29"
+      },
+      "own_listings_nothing": {
+        "source": "5e6e7d0e3ef282903ac874deed0e3ec732d7a479d3073f31ee82dd6698bf3fbb",
+        "translation": "5e6e7d0e3ef282903ac874deed0e3ec732d7a479d3073f31ee82dd6698bf3fbb"
+      },
+      "own_listings_phone": {
+        "source": "88dd51f1190bf321eda0cb98118ae9bf1ed271d1f7e1c29eae74999addb89e87",
+        "translation": "88dd51f1190bf321eda0cb98118ae9bf1ed271d1f7e1c29eae74999addb89e87"
+      },
+      "own_listings_precision": {
+        "source": "2cc57072aa56644dcbbf0dd43340543f7b226c9e0c21c6ce965ab8358790be39",
+        "translation": "2cc57072aa56644dcbbf0dd43340543f7b226c9e0c21c6ce965ab8358790be39"
+      },
+      "own_listings_precision_range": {
+        "source": "4511fb53dd35fa0a2dcead2466a6f7463cc40722add427fb18851bd714236ed6",
+        "translation": "4511fb53dd35fa0a2dcead2466a6f7463cc40722add427fb18851bd714236ed6"
+      },
+      "own_listings_public_note": {
+        "source": "c8bb36c6588b137bcfb5a56b8d060333c10b70e17e30a86be668f9299b16b96d",
+        "translation": "c8bb36c6588b137bcfb5a56b8d060333c10b70e17e30a86be668f9299b16b96d"
+      },
+      "own_listings_publish": {
+        "source": "79354380948d0bc87409faf73015b487fb3b8c4cd70a82551c7733a6b444b521",
+        "translation": "79354380948d0bc87409faf73015b487fb3b8c4cd70a82551c7733a6b444b521"
+      },
+      "own_listings_published": {
+        "source": "57895f89434ebf52f6506509dd3b785475025f007fb5e4ed9db5aae02829d5f7",
+        "translation": "57895f89434ebf52f6506509dd3b785475025f007fb5e4ed9db5aae02829d5f7"
+      },
+      "own_listings_published_now": {
+        "source": "350174d9d4b0af5b134fa22c1e44d4b3d71327acb25f14fbcf21c0fe9425c6bf",
+        "translation": "350174d9d4b0af5b134fa22c1e44d4b3d71327acb25f14fbcf21c0fe9425c6bf"
+      },
+      "own_listings_publishing": {
+        "source": "84bed070a8a562fd66482ed9b76b63592c358a2838dfd8d6220485cf3603488d",
+        "translation": "84bed070a8a562fd66482ed9b76b63592c358a2838dfd8d6220485cf3603488d"
+      },
+      "own_listings_refused_emergency": {
+        "source": "1975649f10b89b2e9690a764248efdc340cf7237af58ecd072821ae803391ae0",
+        "translation": "1975649f10b89b2e9690a764248efdc340cf7237af58ecd072821ae803391ae0"
+      },
+      "own_listings_refused_invalid": {
+        "source": "1add5ed981f6e795cd9acbc1aaeda1085cfc2f86552e5022c708ac635c14c22e",
+        "translation": "1add5ed981f6e795cd9acbc1aaeda1085cfc2f86552e5022c708ac635c14c22e"
+      },
+      "own_listings_refused_outside_us": {
+        "source": "cd65b1cd2d4014bced59eaf4575429b2b71db7d1bbc756d0058cf18d14747097",
+        "translation": "cd65b1cd2d4014bced59eaf4575429b2b71db7d1bbc756d0058cf18d14747097"
+      },
+      "own_listings_refused_private": {
+        "source": "d3dd482a37ac353daac63a76431f80013c8af9398a289c08d0c17ff3d8b9c631",
+        "translation": "d3dd482a37ac353daac63a76431f80013c8af9398a289c08d0c17ff3d8b9c631"
+      },
+      "own_listings_refused_review": {
+        "source": "c57d3d8dba0cc797fce9dbb70002e19355de96ec2ad257c247816468e88b2388",
+        "translation": "c57d3d8dba0cc797fce9dbb70002e19355de96ec2ad257c247816468e88b2388"
+      },
+      "own_listings_refused_safety_down": {
+        "source": "b0ba670c91a75464385daf9895614e8b5389db0b17b236cb011e672b8e43a1ee",
+        "translation": "b0ba670c91a75464385daf9895614e8b5389db0b17b236cb011e672b8e43a1ee"
+      },
+      "own_listings_retry": {
+        "source": "56dd13d9b22f6532ebc76621b3fe098a4d0c51257a269e471e2909c22f15808f",
+        "translation": "56dd13d9b22f6532ebc76621b3fe098a4d0c51257a269e471e2909c22f15808f"
+      },
+      "own_listings_save": {
+        "source": "dc8499a065949f0e8737713a0081977249685ebcc93b8d0ee55affd104dcde5b",
+        "translation": "dc8499a065949f0e8737713a0081977249685ebcc93b8d0ee55affd104dcde5b"
+      },
+      "own_listings_saved": {
+        "source": "a617767d0232633dd7ed582f3fb4cf35cec665425d170b3784ae7019f19bded1",
+        "translation": "a617767d0232633dd7ed582f3fb4cf35cec665425d170b3784ae7019f19bded1"
+      },
+      "own_listings_saving": {
+        "source": "f82aa1d805d5f4832d37105675bbd71fc04ae2d3e1e430c58ca95c0a395b313d",
+        "translation": "f82aa1d805d5f4832d37105675bbd71fc04ae2d3e1e430c58ca95c0a395b313d"
+      },
+      "own_listings_server_down": {
+        "source": "850be3089fd045b0712d72b18772a49b510af05c4d5e4d48334b5696a96dc9fa",
+        "translation": "850be3089fd045b0712d72b18772a49b510af05c4d5e4d48334b5696a96dc9fa"
+      },
+      "own_listings_sign_in": {
+        "source": "1638da1fde043b785dfd0b0ccc80630861e11df2b490486a0a820eca05c6cac7",
+        "translation": "1638da1fde043b785dfd0b0ccc80630861e11df2b490486a0a820eca05c6cac7"
+      },
+      "own_listings_status": {
+        "source": "1525bdc393c1b7e2affbcd238c5653f7e35b8923fb8ded22f92d8b08b4c94e6c",
+        "translation": "1525bdc393c1b7e2affbcd238c5653f7e35b8923fb8ded22f92d8b08b4c94e6c"
+      },
+      "own_listings_status_closed": {
+        "source": "4c16e43a080522194d3b1eafdec9c986786b498eee140c39a4f893ceb8c9c97a",
+        "translation": "4c16e43a080522194d3b1eafdec9c986786b498eee140c39a4f893ceb8c9c97a"
+      },
+      "own_listings_status_limited": {
+        "source": "48f0c62095956919ee4e3eeb32287f61f17bdc5329f40a174f822305ebb1ef6f",
+        "translation": "48f0c62095956919ee4e3eeb32287f61f17bdc5329f40a174f822305ebb1ef6f"
+      },
+      "own_listings_status_open": {
+        "source": "bb6363375725fdc6c38e723f6770149de0b837c7f5e67a7d43e0d055ae73f63d",
+        "translation": "bb6363375725fdc6c38e723f6770149de0b837c7f5e67a7d43e0d055ae73f63d"
+      },
+      "own_listings_status_unknown": {
+        "source": "3010bd3b6dc2f478da47535a3f8ea6cd38f65cf7babda3b402f24b0c5b7fb843",
+        "translation": "3010bd3b6dc2f478da47535a3f8ea6cd38f65cf7babda3b402f24b0c5b7fb843"
+      },
+      "own_listings_too_long": {
+        "source": "6aa4d4910db76f13ce1ced5a309cff1322f9da42e6655355eb600bd1329b6b2f",
+        "translation": "6aa4d4910db76f13ce1ced5a309cff1322f9da42e6655355eb600bd1329b6b2f"
+      },
+      "own_listings_unconfirmed_delete": {
+        "source": "6c5099116c1eb81988f8eed12356604cf60a3bd814585ff3535152226b79ea39",
+        "translation": "6c5099116c1eb81988f8eed12356604cf60a3bd814585ff3535152226b79ea39"
+      },
+      "own_listings_unconfirmed_publish": {
+        "source": "0db61dde8aebb9834364cd82520387a2933104b70662a5458f71d884928fed04",
+        "translation": "0db61dde8aebb9834364cd82520387a2933104b70662a5458f71d884928fed04"
+      },
+      "own_listings_unconfirmed_save": {
+        "source": "7965ef784b5afb2bb1c7d0500f7cad31cfd28f8d56dc38b49da8bb1d04e94e11",
+        "translation": "7965ef784b5afb2bb1c7d0500f7cad31cfd28f8d56dc38b49da8bb1d04e94e11"
+      },
+      "own_listings_unknown": {
+        "source": "23d45bc92f63afbb596432ee21fe95006b21135bd87b94c50b2139c3daae306b",
+        "translation": "23d45bc92f63afbb596432ee21fe95006b21135bd87b94c50b2139c3daae306b"
+      },
+      "own_listings_website": {
+        "source": "fcb7254fd9d93f049e029da09f9c2d92f5421563c8de3e710fa91239d1bc352e",
+        "translation": "fcb7254fd9d93f049e029da09f9c2d92f5421563c8de3e710fa91239d1bc352e"
+      },
+      "own_listings_yours": {
+        "source": "83966b00d55a75144e8d526cadcf26d90e5fbcbc4ffd22c9fa3b57d0e0279db5",
+        "translation": "83966b00d55a75144e8d526cadcf26d90e5fbcbc4ffd22c9fa3b57d0e0279db5"
+      }
+    },
+    "es": {
+      "own_listings_add": {
+        "source": "70e3a58a7949a8aa4f042d82aa6bfa7b38b9ec6c55e71d73ed5a033b62d08a5d",
+        "translation": "198dfb95b759bd854e360779078cf9cac70d91205953b2254fb9a9f727293eeb"
+      },
+      "own_listings_already_published": {
+        "source": "079e73888ecd7f4c789048260a87102c7342427d9504dae53f6a7f91499d7307",
+        "translation": "19c5ee7fdb612e8e5e5798e779816a81c091a7dec221ba5f1338174eeefe3ebf"
+      },
+      "own_listings_area": {
+        "source": "8ec351d2dab02006dcefdde4af760a2cb5592f3b85992a08b06ae927d180033f",
+        "translation": "0ef8da6c41b3815d5d7bad9719313e709052652a8d69209fa3cdb9e1f717639b"
+      },
+      "own_listings_cancel": {
+        "source": "4aec2b3e31a0ce6a0004778299f6325218d40f70394cdddbece620df071aea1f",
+        "translation": "06e55f5e06525c61ee29bf791925e26fe7a79adaf7a82e61654769041df987b3"
+      },
+      "own_listings_category": {
+        "source": "7561835ea86520b3926f2d683885460fd06604a028ecd6e07f80d7a97888f431",
+        "translation": "ad44960982be4812e159734d62bd7cd67a4ae1c7f47146a7f5575be92f792816"
+      },
+      "own_listings_check": {
+        "source": "2d17208e6fb1cce3e8ab14fe2e7781f963bfa28caed1c71cd8e3284a73095c58",
+        "translation": "c7b06bc7a91ee8b2c565d973c20fbb05feba0d3335b4a90507e59037fcd448e9"
+      },
+      "own_listings_close": {
+        "source": "c42e4967c6703a40efef14ebf5d2ef0e8f522718eeaddbe9038ab3a74ff9c2ba",
+        "translation": "345199323fbc050850ee27f4e0e225de16ef090d1770d06b54bd93d38a9d1070"
+      },
+      "own_listings_conflict": {
+        "source": "f01d1a9d34514c4c8f613f7d7f3eddc75d90a72621e7a6aee3b11c1f2c9baaa8",
+        "translation": "59e258b7d768f3fad3cb1cf91d459c75eea46b152bd2e40c3e567131c6e4cb03"
+      },
+      "own_listings_contact_help": {
+        "source": "aa603a170a1d357c98545aec8345c849c89207f9c3df503daf1086e891bab82b",
+        "translation": "503272f0979695123aac8542f8a843fe131d36d0dedef9e1c0bc74da56fb90f6"
+      },
+      "own_listings_delete": {
+        "source": "41901b0e9b8cca1e7444945c93818e90783cc2d2ec7172cd558daeba2221d67a",
+        "translation": "20cfb68f4cfd1fb71c0b02c07eeffebb97c64999705eae16d9d8616ee2afcf54"
+      },
+      "own_listings_delete_changed": {
+        "source": "f69a2812f4c9498921ac8f9b72d0b23182f3d73c625a4674770b3e6feeffc012",
+        "translation": "e03fe8340cc534cf95efeec1110fa2ab5424c3e5a35421a3e15b361f34239bc6"
+      },
+      "own_listings_delete_title": {
+        "source": "fddef4cf7462ddf40d8ea9ad065082920ae16107fb8b564c703875112ac13661",
+        "translation": "0059c12daad4746dbcf48e7c75a8c0890edf008cdc642140d0152419e56d6a01"
+      },
+      "own_listings_deleted": {
+        "source": "e0d683b06cb835347e1afc7ea571f4cbbd64bba4f97a68657ad2144d704068fe",
+        "translation": "121ae4be5b954a25bca12981e613cab95ff84485df0e82f44bf5325b275509d4"
+      },
+      "own_listings_deleting": {
+        "source": "932b25319a373a87e6d5ec9e925d83b2855b86cc9191df99a3f22ab08f7bee5f",
+        "translation": "289d14a39cbec9e5f40c4a58713377c510d1d909bff7d84f448d52716c44deab"
+      },
+      "own_listings_discard": {
+        "source": "365fc72aa30f3b0aef956a906ca5fbd0d24be023086718a1d84b51dfd917fa54",
+        "translation": "dded9e5eaf8d15e4a80084f38c596005be718cc6b6d001fbc0add7f4c21bdda5"
+      },
+      "own_listings_discard_add": {
+        "source": "067c371f540d2d5e70d77ee1572691e628016c80b07122d1e0868093b4223ff7",
+        "translation": "ef7827f915659552c23b7db28d5f5f52482d57fbcacf095dba0dfaf17f0195b7"
+      },
+      "own_listings_discard_edit": {
+        "source": "64ef340ff257454de7805c5051cd357f6c2193881359cf9ca1289249bdb826ba",
+        "translation": "de14dd61852b9eb5d9336cda3782841dde2d0c39094d48e2b8675c80faee05b4"
+      },
+      "own_listings_discard_title": {
+        "source": "cf5f2ddcf5f59d5f63fee8c3b544edf239ee1dcd6ee2b9b1170e474a1c1b174b",
+        "translation": "c78ea248958c6faaa415b36b0a5e71c88b0b4b6245d298cd6d12717427bad7d9"
+      },
+      "own_listings_discard_unconfirmed": {
+        "source": "85a07ade57b848b5276c4114adeab9617ec7570038b819491244f9893c7ac7e8",
+        "translation": "ab9c04ac596b25b896f81123c797cfebd3608561a3d875511c8cafecf3c93594"
+      },
+      "own_listings_edit": {
+        "source": "c2650c5f94e3c9971e29014d713fde9c9439abece920ed5bf5e18e5b27b08416",
+        "translation": "f8c14df9de187b5857a51ea26c96174ada8f29574477ad63b5c3b5d00883dc40"
+      },
+      "own_listings_eligibility": {
+        "source": "38ca86f909b1745e212f724083aa4f57355c7106b97cead233d440e75deb3587",
+        "translation": "e23d23ecb2221e5040059b3c12b5e0ce184fb810c4d210461c0887594649c806"
+      },
+      "own_listings_from_search": {
+        "source": "09653b9eb8d5c1a85a610e4d3ce89b0b2b82447c95e53cb2b91add46e0b9c75f",
+        "translation": "7b08b0d5ec51fca6d606e57615987975775d17aa6a21a231193492b1834f6ba0"
+      },
+      "own_listings_gone": {
+        "source": "6db4199fcaa3e739d1cb4b094b4e4a983c72a812d192771f13c92fc3c790c757",
+        "translation": "89ca5f6226ca5015d3e0c153206e7ca33137a41655f89f13a8e3aa9122f84cac"
+      },
+      "own_listings_hours": {
+        "source": "e44dedb05d1a6a72009d1f41bfc8a473bd0dbecc7499fd3a4865055251e76e7f",
+        "translation": "067675a929284e3d3b39d52ad3ffedba489f4ee73990408efc3b5ce6587059e4"
+      },
+      "own_listings_keep": {
+        "source": "e76a22c6fbcadec99393404d43f61a24c24ccb76f3f9d727fcaa284140bbc0a0",
+        "translation": "71c7660703c459bd5b65f47d283b3b80359250040a3b245236883beb0cc1fac5"
+      },
+      "own_listings_keep_editing": {
+        "source": "98a19e18f49a10f03ac69918601e9043d0bdc312381de9a587f59e283a053f69",
+        "translation": "3f657a45816b0c60e5c467e1c7ed0f4e97719aa8b60bee2d00690308c17f1beb"
+      },
+      "own_listings_latitude": {
+        "source": "48e821bcaeece25b01d7ed0dbe241962a27413547858754bd0dac1568d2b95fa",
+        "translation": "9d802329191ceb83f77b465c7063af40dc7da56ee79988e7228ece5b983a33e2"
+      },
+      "own_listings_latitude_range": {
+        "source": "19e68b37456bef9d3ebb83d795945cf4b9662b24aa548515257983e0d5448043",
+        "translation": "e1ec50a147f220f3cc2621a889c90ead990fb9249aa628d066a003a4e86087c9"
+      },
+      "own_listings_length": {
+        "source": "c3c5977c2a73e9993abfdb1c5fa170d4150c924c2e796534c244ed5abe93ff75",
+        "translation": "2c6bb1c85c46e3273b56484f1feec66f35bdefab921089ae52c3e461b953698d"
+      },
+      "own_listings_load_failed": {
+        "source": "e6dbd044a1697fa3f4376e29ee807c0ea5aac2c567f249d204ad77439f6a8da9",
+        "translation": "ecd03aee95b5bcca3cf034948bc5c093187f6510b69522e9203594ace055e00c"
+      },
+      "own_listings_loading": {
+        "source": "c7d39e9509455d15030abdbfa09ed0c1ff912e2ae726ecdd19942b1e84dff557",
+        "translation": "ddbed088e6f55d74978e6ea4f74430927a6ab99e260a461b8908d3a423488e8a"
+      },
+      "own_listings_location_help": {
+        "source": "20bce61338e18a8cdf203c5b669b83b0f5cb8f09b223e7b517ac6c520e9da064",
+        "translation": "c862481ba5dfab7e7d2ddf3d3759bca7d72b68a15362249f5a027e198d520287"
+      },
+      "own_listings_longitude": {
+        "source": "086c6806ef06dc4fd0c1e6e4a04bd376008dd43fb5bd25c1e7d664655749ff43",
+        "translation": "7ebc8491949efe6129e79070480fab952c5b8e7b308d7da4c376a9802e046fa7"
+      },
+      "own_listings_longitude_range": {
+        "source": "ebec71b6ca3b4c1fff4061f9a7117098a6166dfaac51d4f961243cbb3f9214ed",
+        "translation": "053218d7345efa64208fc8d341f650fb8f9b5fe886f831d17c929c1253d326e9"
+      },
+      "own_listings_missing": {
+        "source": "247b6dfea2c1e24b56a522dcde783739f44981f76f83bc33c9ef8c3a1863d4b7",
+        "translation": "8cf5ebfe348115d6c7fe6367e70bd7c025fa68f944c7977736adf58205c7502d"
+      },
+      "own_listings_name": {
+        "source": "2f6c84d69249f9738a5528603ce6f5d47052c6e05c3c9be7379a76b24d92e978",
+        "translation": "474e7fc8bd386e22ed6b280d00963407e711222c6ff906e8f8f379602914b771"
+      },
+      "own_listings_not_a_link": {
+        "source": "2e800404e345bf60a4d546a5b817df016b9240eee8f39f13b406344dfde7049d",
+        "translation": "670c22aed7eae2eb86e637bf44d1df90d6b9a3a8b0c44b4ed1a916a98f93a11d"
+      },
+      "own_listings_not_allowed": {
+        "source": "3d5a85324d03ef8751296bd49253a1b8bf5ef7a2aea6b1293aa29df000a88f29",
+        "translation": "9d839e9875e9135c1933d1e8b44d3ca406f2fc32f66dc0dc99a36789f0afe464"
+      },
+      "own_listings_nothing": {
+        "source": "5e6e7d0e3ef282903ac874deed0e3ec732d7a479d3073f31ee82dd6698bf3fbb",
+        "translation": "72e3ad2a82f3417f3ebffd754da0b00f0b23940797a862fa2807ca1870c080ab"
+      },
+      "own_listings_phone": {
+        "source": "88dd51f1190bf321eda0cb98118ae9bf1ed271d1f7e1c29eae74999addb89e87",
+        "translation": "9ceecfcd5f7b947294b1b0aedb37e2a63763db1352f25d64bc9dd4960dd41024"
+      },
+      "own_listings_precision": {
+        "source": "2cc57072aa56644dcbbf0dd43340543f7b226c9e0c21c6ce965ab8358790be39",
+        "translation": "7f3db415169a9bdd091f16caf755c9bfbb6ff26b5e64c02537b1b55b24a896f8"
+      },
+      "own_listings_precision_range": {
+        "source": "4511fb53dd35fa0a2dcead2466a6f7463cc40722add427fb18851bd714236ed6",
+        "translation": "4c4ea8c10c5f96b1cc0fed77617496e478cba6768ae4d76c6dfc48e0d7a4ce00"
+      },
+      "own_listings_public_note": {
+        "source": "c8bb36c6588b137bcfb5a56b8d060333c10b70e17e30a86be668f9299b16b96d",
+        "translation": "e471292b086276ca66a38012d9470b8faecf1eda85cea250720d7c652bb5407c"
+      },
+      "own_listings_publish": {
+        "source": "79354380948d0bc87409faf73015b487fb3b8c4cd70a82551c7733a6b444b521",
+        "translation": "7d387e36b0ba1ce3c8f0b293d05e1e0bd17046f826594ee3c53883a5acbfd3e7"
+      },
+      "own_listings_published": {
+        "source": "57895f89434ebf52f6506509dd3b785475025f007fb5e4ed9db5aae02829d5f7",
+        "translation": "3e99592b08436c765cd8637510723493f319a1715153396db9c56c611f047210"
+      },
+      "own_listings_published_now": {
+        "source": "350174d9d4b0af5b134fa22c1e44d4b3d71327acb25f14fbcf21c0fe9425c6bf",
+        "translation": "7f1ad3c7df768ad9c5ac5f4f589b6e4ab248d0e9228f66c2f6fb3c7ead12e297"
+      },
+      "own_listings_publishing": {
+        "source": "84bed070a8a562fd66482ed9b76b63592c358a2838dfd8d6220485cf3603488d",
+        "translation": "722ba3ceaa6f8f2b09702a86ef05a1b06ee420031a19720df05fe8cac58e4df0"
+      },
+      "own_listings_refused_emergency": {
+        "source": "1975649f10b89b2e9690a764248efdc340cf7237af58ecd072821ae803391ae0",
+        "translation": "2ac3da575f0fa79538745fae323e46dc546f01df8fb7ac5ff176a8fe861db20d"
+      },
+      "own_listings_refused_invalid": {
+        "source": "1add5ed981f6e795cd9acbc1aaeda1085cfc2f86552e5022c708ac635c14c22e",
+        "translation": "18cc55f56db9e38f70651b0cc7445367c5c49408ff88af33e17fed759538e0b7"
+      },
+      "own_listings_refused_outside_us": {
+        "source": "cd65b1cd2d4014bced59eaf4575429b2b71db7d1bbc756d0058cf18d14747097",
+        "translation": "6457e975ab0082b12329f05bd532e6d74673255c9662d79322224cb89be57296"
+      },
+      "own_listings_refused_private": {
+        "source": "d3dd482a37ac353daac63a76431f80013c8af9398a289c08d0c17ff3d8b9c631",
+        "translation": "81484d91054a1d7ebc2b4ba1431e1ee5ceaf6084d9ecfefeef294d99da203d0b"
+      },
+      "own_listings_refused_review": {
+        "source": "c57d3d8dba0cc797fce9dbb70002e19355de96ec2ad257c247816468e88b2388",
+        "translation": "76219202dd292908dee4a3e67a2c49887813c9a90d05ee5ff683b030c1a497d6"
+      },
+      "own_listings_refused_safety_down": {
+        "source": "b0ba670c91a75464385daf9895614e8b5389db0b17b236cb011e672b8e43a1ee",
+        "translation": "4d11ecc388aa2faf8e12dfa31651632017a3268aa81c7dc83e64437112907a65"
+      },
+      "own_listings_retry": {
+        "source": "56dd13d9b22f6532ebc76621b3fe098a4d0c51257a269e471e2909c22f15808f",
+        "translation": "c326a13f1c7f64da150f3630a3da98102e1871c9514c02674bb4e9227b94f15b"
+      },
+      "own_listings_save": {
+        "source": "dc8499a065949f0e8737713a0081977249685ebcc93b8d0ee55affd104dcde5b",
+        "translation": "08b1bb9c2358935f5b1fd184fea572454924903bf9e4cd1b6c5f7a260de2458a"
+      },
+      "own_listings_saved": {
+        "source": "a617767d0232633dd7ed582f3fb4cf35cec665425d170b3784ae7019f19bded1",
+        "translation": "9bee80c57a7fb2941ae1adadf287845d0f2c418694b3cee15676c7b8f7519d81"
+      },
+      "own_listings_saving": {
+        "source": "f82aa1d805d5f4832d37105675bbd71fc04ae2d3e1e430c58ca95c0a395b313d",
+        "translation": "0cf4d12482e86a680ae5442e817f7b3f220741d41a9c9460a6b9e6d97b3a1e98"
+      },
+      "own_listings_server_down": {
+        "source": "850be3089fd045b0712d72b18772a49b510af05c4d5e4d48334b5696a96dc9fa",
+        "translation": "af697260800e4ccb42f0edbe44f416f6d889cdf13706302a20d6ff3488117e26"
+      },
+      "own_listings_sign_in": {
+        "source": "1638da1fde043b785dfd0b0ccc80630861e11df2b490486a0a820eca05c6cac7",
+        "translation": "382356dfee73a6fd11457cab4581e276bccad0f247b27833b5cd9ab37777be6a"
+      },
+      "own_listings_status": {
+        "source": "1525bdc393c1b7e2affbcd238c5653f7e35b8923fb8ded22f92d8b08b4c94e6c",
+        "translation": "64cc984812da4c4c4da44746eb998e39592ee7cd156436b13d208731e013e41c"
+      },
+      "own_listings_status_closed": {
+        "source": "4c16e43a080522194d3b1eafdec9c986786b498eee140c39a4f893ceb8c9c97a",
+        "translation": "86aab86fc46de7118cb4fc533a3425efe8425540c0b7b645d6503240ebe3b1c6"
+      },
+      "own_listings_status_limited": {
+        "source": "48f0c62095956919ee4e3eeb32287f61f17bdc5329f40a174f822305ebb1ef6f",
+        "translation": "72062376e0d7f99f9ef431d13fc9e9478ce28f2be9d1bbea5e4c70569078d470"
+      },
+      "own_listings_status_open": {
+        "source": "bb6363375725fdc6c38e723f6770149de0b837c7f5e67a7d43e0d055ae73f63d",
+        "translation": "570cf1bac67ebf1f4393a141fb9867e630578f8d86f1d49f761054986d583f28"
+      },
+      "own_listings_status_unknown": {
+        "source": "3010bd3b6dc2f478da47535a3f8ea6cd38f65cf7babda3b402f24b0c5b7fb843",
+        "translation": "b5db59238e51ecc8a4819f08d2ae164dbdc0a6100c783763fccd0a4d623b3d10"
+      },
+      "own_listings_too_long": {
+        "source": "6aa4d4910db76f13ce1ced5a309cff1322f9da42e6655355eb600bd1329b6b2f",
+        "translation": "a73f0bc25cf51cbcc51c25210a09a11e4b45a54b77f853351ef7a9104e0594a8"
+      },
+      "own_listings_unconfirmed_delete": {
+        "source": "6c5099116c1eb81988f8eed12356604cf60a3bd814585ff3535152226b79ea39",
+        "translation": "8b4440be11d0ea88528f1bb4f76494e248ac3e79e98a6a2251965ee2f88d22c3"
+      },
+      "own_listings_unconfirmed_publish": {
+        "source": "0db61dde8aebb9834364cd82520387a2933104b70662a5458f71d884928fed04",
+        "translation": "025b3fc3e625e73b5cc293ff638d7d8516bb5da792dc77036a3f7c7bb6f09a9e"
+      },
+      "own_listings_unconfirmed_save": {
+        "source": "7965ef784b5afb2bb1c7d0500f7cad31cfd28f8d56dc38b49da8bb1d04e94e11",
+        "translation": "a30fca7fae348cb4fd886647526860838cef81bc2c163dc40354d401bbdace59"
+      },
+      "own_listings_unknown": {
+        "source": "23d45bc92f63afbb596432ee21fe95006b21135bd87b94c50b2139c3daae306b",
+        "translation": "9d96e4fc0619d0e8d29dd601ee23b3b57c0553656b591825f4c520f8ab8a4b16"
+      },
+      "own_listings_website": {
+        "source": "fcb7254fd9d93f049e029da09f9c2d92f5421563c8de3e710fa91239d1bc352e",
+        "translation": "c60778e3c0405b0bf1428a7e063ba77b5cf80937bf2867231f7f416c6cca0d54"
+      },
+      "own_listings_yours": {
+        "source": "83966b00d55a75144e8d526cadcf26d90e5fbcbc4ffd22c9fa3b57d0e0279db5",
+        "translation": "315591145bb2359e30d0edabdfc5d334901b5b3f188113a26bcf7401f896a5d5"
+      }
+    }
+  }
+}

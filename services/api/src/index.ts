@@ -281,6 +281,147 @@ const writeAidPostCommandError = (
 
 import { idempotencyKeyFromRequest } from './http/idempotent-request.js';
 
+const writeDirectoryResourceCommandError = (
+    response: ServerResponse,
+    error: unknown,
+): void => {
+    if (
+        error instanceof IdempotencyError ||
+        error instanceof PublicHttpError
+    ) {
+        writeRouteError(response, error);
+        return;
+    }
+    if (error instanceof AtClientError) {
+        writeAtAuthError(response, error);
+        return;
+    }
+    if (error instanceof ZodError) {
+        writeJson(response, 400, {
+            error: {
+                code: 'INVALID_COMMAND',
+                message: 'The directory-resource command payload is invalid.',
+            },
+        });
+        return;
+    }
+    writeJson(response, 500, {
+        error: {
+            code: 'DIRECTORY_RESOURCE_COMMAND_ERROR',
+            message: 'The directory-resource command failed.',
+        },
+    });
+};
+
+export const createDirectoryResourceCommandHandler = (
+    authenticate: (request: IncomingMessage) => ReturnType<typeof authenticateRequest>,
+    createService: (sessionToken: string) => Promise<DirectoryResourceCommandService>,
+    executeProvider: ReturnType<typeof createProviderMutation>,
+) => (
+    request: IncomingMessage,
+    response: ServerResponse,
+    requestUrl: URL,
+): boolean => {
+    if (requestUrl.pathname !== '/at/directory-resources') return false;
+
+    void (async () => {
+        try {
+            const authenticated = await authenticate(request);
+            const sessionToken = authenticated.sessionToken;
+            const directoryResourceCommandService =
+                await createService(sessionToken);
+
+            if (request.method === 'GET') {
+                const uri = requestUrl.searchParams.get('uri');
+                if (!uri) {
+                    writeJson(response, 400, {
+                        error: {
+                            code: 'INVALID_COMMAND',
+                            message: 'uri is required.',
+                        },
+                    });
+                    return;
+                }
+                const result = await directoryResourceCommandService.get(
+                    sessionToken,
+                    uri,
+                );
+                writeJson(response, 200, result);
+                return;
+            }
+
+            if (request.method === 'POST') {
+                const body = await readJsonBody(request);
+                const result = await executeProvider(
+                    request,
+                    authenticated.principal.did,
+                    body,
+                    async (commandBody, idempotencyKey) => ({
+                        statusCode: 201,
+                        body: await directoryResourceCommandService.create(
+                            sessionToken,
+                            commandBody,
+                            idempotencyKey,
+                            authenticated.principal.did,
+                        ),
+                    }),
+                    null,
+                );
+                writeJson(response, result.statusCode, result.body);
+                return;
+            }
+
+            if (request.method === 'PUT') {
+                const body = await readJsonBody(request);
+                const result = await executeProvider(
+                    request,
+                    authenticated.principal.did,
+                    body,
+                    async (commandBody, idempotencyKey) => ({
+                        statusCode: 200,
+                        body: await directoryResourceCommandService.update(
+                            sessionToken,
+                            commandBody,
+                            idempotencyKey,
+                        ),
+                    }),
+                    null,
+                );
+                writeJson(response, result.statusCode, result.body);
+                return;
+            }
+
+            if (request.method === 'DELETE') {
+                const body = await readJsonBody(request);
+                const result = await executeProvider(
+                    request,
+                    authenticated.principal.did,
+                    body,
+                    async commandBody => {
+                        await directoryResourceCommandService.delete(
+                            sessionToken,
+                            commandBody,
+                        );
+                        return { statusCode: 204, body: null };
+                    },
+                    null,
+                );
+                response.writeHead(result.statusCode);
+                response.end();
+                return;
+            }
+
+            response.writeHead(405, {
+                allow: 'GET, POST, PUT, DELETE',
+            });
+            response.end();
+        } catch (error) {
+            writeDirectoryResourceCommandError(response, error);
+        }
+    })();
+    return true;
+};
+
 export const createAidPostHandler = (
     authenticate: (request: IncomingMessage) => ReturnType<typeof authenticateRequest>,
     createService: (sessionToken: string) => Promise<AidPostCommandService>,
@@ -1622,38 +1763,6 @@ const buildHttpServer = async (
         return true;
     };
 
-    const writeDirectoryResourceCommandError = (
-        response: ServerResponse,
-        error: unknown,
-    ): void => {
-        if (
-            error instanceof IdempotencyError ||
-            error instanceof PublicHttpError
-        ) {
-            writeRouteError(response, error);
-            return;
-        }
-        if (error instanceof AtClientError) {
-            writeAtAuthError(response, error);
-            return;
-        }
-        if (error instanceof ZodError) {
-            writeJson(response, 400, {
-                error: {
-                    code: 'INVALID_COMMAND',
-                    message: 'The directory-resource command payload is invalid.',
-                },
-            });
-            return;
-        }
-        writeJson(response, 500, {
-            error: {
-                code: 'DIRECTORY_RESOURCE_COMMAND_ERROR',
-                message: 'The directory-resource command failed.',
-            },
-        });
-    };
-
     const handleDurableSafetyRoute = (
         request: IncomingMessage,
         response: ServerResponse,
@@ -1676,111 +1785,14 @@ const buildHttpServer = async (
         ? createAidPostHandler(authenticateApiRequest, createAidPostCommandService, executeProvider, idempotencyExecutor)
         : undefined;
 
-    const handleDirectoryResourceCommandRoute = (
-        request: IncomingMessage,
-        response: ServerResponse,
-        requestUrl: URL,
-    ): boolean => {
-        if (!createDirectoryResourceCommandService) return false;
-        if (requestUrl.pathname !== '/at/directory-resources') return false;
-
-        void (async () => {
-            try {
-                const authenticated = await authenticateApiRequest!(request);
-                const sessionToken = authenticated.sessionToken;
-                const directoryResourceCommandService =
-                    await createDirectoryResourceCommandService(sessionToken);
-
-                if (request.method === 'GET') {
-                    const uri = requestUrl.searchParams.get('uri');
-                    if (!uri) {
-                        writeJson(response, 400, {
-                            error: {
-                                code: 'INVALID_COMMAND',
-                                message: 'uri is required.',
-                            },
-                        });
-                        return;
-                    }
-                    const result = await directoryResourceCommandService.get(
-                        sessionToken,
-                        uri,
-                    );
-                    writeJson(response, 200, result);
-                    return;
-                }
-
-                if (request.method === 'POST') {
-                    const body = await readJsonBody(request);
-                    const result = await executeProvider(
-                        request,
-                        authenticated.principal.did,
-                        body,
-                        async (commandBody, idempotencyKey) => ({
-                            statusCode: 201,
-                            body: await directoryResourceCommandService.create(
-                                sessionToken,
-                                commandBody,
-                                idempotencyKey,
-                                authenticated.principal.did,
-                            ),
-                        }),
-                        null,
-                    );
-                    writeJson(response, result.statusCode, result.body);
-                    return;
-                }
-
-                if (request.method === 'PUT') {
-                    const body = await readJsonBody(request);
-                    const result = await executeProvider(
-                        request,
-                        authenticated.principal.did,
-                        body,
-                        async (commandBody, idempotencyKey) => ({
-                            statusCode: 200,
-                            body: await directoryResourceCommandService.update(
-                                sessionToken,
-                                commandBody,
-                                idempotencyKey,
-                            ),
-                        }),
-                        null,
-                    );
-                    writeJson(response, result.statusCode, result.body);
-                    return;
-                }
-
-                if (request.method === 'DELETE') {
-                    const body = await readJsonBody(request);
-                    const result = await executeProvider(
-                        request,
-                        authenticated.principal.did,
-                        body,
-                        async commandBody => {
-                            await directoryResourceCommandService.delete(
-                                sessionToken,
-                                commandBody,
-                            );
-                            return { statusCode: 204, body: null };
-                        },
-                        null,
-                    );
-                    response.writeHead(result.statusCode);
-                    response.end();
-                    return;
-                }
-
-                response.writeHead(405, {
-                    allow: 'GET, POST, PUT, DELETE',
-                });
-                response.end();
-            } catch (error) {
-                writeDirectoryResourceCommandError(response, error);
-            }
-        })();
-        return true;
-    };
+    const handleDirectoryResourceCommandRoute =
+        createDirectoryResourceCommandService ?
+            createDirectoryResourceCommandHandler(
+                authenticateApiRequest!,
+                createDirectoryResourceCommandService,
+                executeProvider,
+            )
+        :   undefined;
 
     const handleVolunteerProfileCommandRoute = (
         request: IncomingMessage,
@@ -2336,7 +2348,7 @@ const buildHttpServer = async (
         }
 
         if (
-            handleDirectoryResourceCommandRoute(request, response, requestUrl)
+            handleDirectoryResourceCommandRoute?.(request, response, requestUrl)
         ) {
             return;
         }

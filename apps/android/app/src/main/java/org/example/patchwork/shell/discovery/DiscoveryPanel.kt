@@ -39,6 +39,7 @@ import org.example.patchwork.shell.member.LocalMemberLinks
 import org.example.patchwork.shell.offers.RespondEntry
 import org.example.patchwork.shell.organizations.OrganizationProfile
 import org.example.patchwork.shell.organizations.OrganizationProfileInfo
+import org.example.patchwork.shell.ownlistings.AddListing
 import org.example.patchwork.shell.posting.PostingDraft
 import org.example.patchwork.shell.safety.RecordSafety
 import org.example.patchwork.shell.saved.SaveSearch
@@ -207,7 +208,8 @@ fun NativeDiscoveryPanel(ask: (PostingDraft) -> Unit, model: DiscoveryViewModel 
         { showList ->
             if (model.state.query.kind.isPosts) RequestMap(model.state, model::load, showList)
             else PlacesOnMap(model.state, model::load, showList, model::resource)
-        }, model.mapFirst, { model.mapFirst = false }, model::post) { ListingScreen(it, ask) }
+        }, model.mapFirst, { model.mapFirst = false }, model::post,
+        { AddListing(it.postalCode, it.countyId) }) { ListingScreen(it, ask) }
 }
 
 private fun Context.activity(): Activity? = this as? Activity ?: (this as? ContextWrapper)?.baseContext?.activity()
@@ -218,7 +220,7 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
     back: () -> Unit, resource: (String) -> Unit, near: (DiscoveryQuery) -> Unit = {}, clearArea: () -> Unit = {},
     respond: (String) -> Unit = {}, saveSearch: @Composable () -> Unit = {},
     map: (@Composable (showList: () -> Unit) -> Unit)? = null, mapFirst: Boolean = false, mapTurned: () -> Unit = {}, post: (String) -> Unit = {},
-    listing: @Composable (ListingTarget) -> Unit = {}) {
+    addListing: @Composable (DiscoveryQuery) -> Unit = {}, listing: @Composable (ListingTarget) -> Unit = {}) {
     var mapChosen by rememberSaveable { mutableStateOf(false) }
     // An area was chosen on the map, so the page goes to its results below the filters.
     var toResults by remember { mutableStateOf(false) }
@@ -338,6 +340,7 @@ fun DiscoveryPanel(state: DiscoveryState, load: (DiscoveryQuery) -> Unit, select
             Text(stringResource(R.string.discovery_find))
         }
     }
+    if (state.query.kind == DiscoveryKind.RESOURCES) addListing(state.query)
     if (state.busy) {
         Text(stringResource(R.string.discovery_loading), Modifier.testTag("discovery.loading"))
         return

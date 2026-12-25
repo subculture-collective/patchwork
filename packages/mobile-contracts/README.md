@@ -312,6 +312,19 @@ with `PUT` to the same path; a search keeps a ZIP, or a point with two decimals.
 `services/api/src/http/mobile-saved-contracts.test.ts` binds them to the real
 handler and service over SQL-row doubles.
 
+## Your own directory listings (#667)
+
+All need a session. `own-listing-requests` holds what an app sends to
+`/at/directory-resources`: `publish` is the `POST` body, `save` the `PUT` body and
+`remove` the `DELETE` body. `own-listing-published` answers the `POST` (201),
+`own-listing` answers `GET ?uri=` and `own-listing-saved` answers the `PUT`.
+`DELETE` answers 204 with no body. `own-listing-refusals` lists the status and code
+of each refusal an app explains. Changes need an `Idempotency-Key`: the same key
+with the same body gets the first answer again, and with another body after a
+publication it is `IDEMPOTENCY_KEY_REUSED`.
+`services/api/src/http/mobile-own-listing-contracts.test.ts` binds them to the real
+handler, service, record client and idempotency executor.
+
 ## Client imports
 
 Web and TypeScript mobile code import wire types and browser-safe values from

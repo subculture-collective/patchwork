@@ -1,0 +1,55 @@
+{
+  "publish": {
+    "$type": "app.patchwork.directory.resource",
+    "version": "1.1.0",
+    "name": "Fictional Corner Pantry",
+    "category": "food-bank",
+    "serviceArea": "Fictional North Side",
+    "contact": {
+      "url": "https://pantry.example.org",
+      "phone": "312-555-0100"
+    },
+    "verificationStatus": "unverified",
+    "location": {
+      "latitude": 41.9,
+      "longitude": -87.64,
+      "precisionKm": 2,
+      "areaLabel": "Fictional North Side"
+    },
+    "openHours": "Saturdays 9 to 12",
+    "eligibilityNotes": "No documents needed",
+    "operationalStatus": "open",
+    "createdAt": "2026-07-10T12:00:00.000Z"
+  },
+  "save": {
+    "uri": "at://did:plc:alice/app.patchwork.directory.resource/fictional-pantry",
+    "expectedCid": "bafy-listing",
+    "record": {
+      "$type": "app.patchwork.directory.resource",
+      "version": "1.1.0",
+      "name": "Fictional Corner Pantry and Library",
+      "category": "food-bank",
+      "serviceArea": "Fictional North Side",
+      "contact": {
+        "url": "https://pantry.example.org",
+        "phone": "312-555-0100"
+      },
+      "verificationStatus": "community-verified",
+      "location": {
+        "latitude": 41.9,
+        "longitude": -87.64,
+        "precisionKm": 2,
+        "areaLabel": "Fictional North Side"
+      },
+      "openHours": "Saturdays 9 to 12",
+      "eligibilityNotes": "No documents needed",
+      "operationalStatus": "open",
+      "createdAt": "2026-07-10T12:00:00.000Z",
+      "updatedAt": "2026-07-11T09:00:00.000Z"
+    }
+  },
+  "remove": {
+    "uri": "at://did:plc:alice/app.patchwork.directory.resource/fictional-pantry",
+    "expectedCid": "bafy-listing"
+  }
+}
