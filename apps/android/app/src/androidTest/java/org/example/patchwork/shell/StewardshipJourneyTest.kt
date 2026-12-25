@@ -61,7 +61,8 @@ class StewardshipJourneyTest {
         override fun retry() { done += "retry" }
         override fun start() { done += "start" }
         override fun chooseOrganization(id: String) { done += "organization" }
-        override fun editEvidence(value: String) { done += "evidence" }
+        // The field gets its text back, as in the app. Without that the keyboard can send the same text twice.
+        override fun editEvidence(value: String) { done += "evidence"; claim = claim.copy(evidence = value) }
         override fun submit() { done += "submit" }
         override fun cancel() { done += "cancel" }
     }
