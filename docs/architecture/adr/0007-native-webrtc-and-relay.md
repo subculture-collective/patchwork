@@ -115,7 +115,7 @@ a temporary coturn on the runner. All data was made up.
 | Native refuses a wrong proof | Yes | Yes |
 | Expired relay credentials | No connection | No connection |
 | Direct, browser hides its address | Channel opened | No connection |
-| Relay only, web client in Firefox | Not run | **Failed**, see below |
+| Relay only, web client in Firefox | Not run | Failed because of the test's address, see below |
 
 "Works" means that both sides accepted the other's proof and a made-up location
 arrived in both directions. In the relay checks, both ends used the relay, and
@@ -132,14 +132,34 @@ their candidates did not carry the sender's own address.
 - iOS: iPhone 17 simulator, iOS 26.2, Xcode 16.4. Android: API 35, x86_64.
 - Every connection whose details were recorded used DTLS 1.3.
 
-**Firefox.** In this test setup the web client's own connection failed in
-Firefox. A local repeat against Chromium, with no native code, failed too,
-before any answer arrived. Two plain Firefox connections worked, so the cause is
-in the web client or the test setup, and we did not find it. The failure exposed
-a bug that reading the code confirms: when the connection fails while the web
-client is polling, the polling goes on, opens a new connection and sends another
-offer in the same session. The helper's second answer then gets
-`409 LOCATION_SESSION_ALREADY_USED`.
+**Firefox.** The web client failed in Firefox because the test served the page
+from `localhost`. A page without camera or microphone access gets only one local
+address from Firefox: the one it uses to reach the page's own server. For
+`localhost` that is a loopback address, which Firefox does not offer, so it has
+nothing to connect with and reports a failure within a few milliseconds. The
+preference `media.peerconnection.ice.loopback` did not change that. Real visitors
+are not affected, because the website is not on their own computer.
+
+On 24 December 2026 the page connected and a made-up location arrived when
+Firefox 146 loaded it from another address of the same computer (#579):
+
+| Requester | Helper | Result |
+|---|---|---|
+| Firefox | Firefox | Works |
+| Firefox | Chromium | Works |
+| Chromium | Firefox | Works |
+| Firefox on `localhost` | Firefox on `localhost` | No connection |
+
+Both browsers ran on one computer without a relay, with
+`apps/web/e2e/exact-location.spec.ts` and its stand-in for the server. To test in
+Firefox, serve the page from an address that is not loopback, and add that
+address to the preference `dom.securecontext.allowlist`. Firefox with a native
+app and Firefox through a relay are still untested.
+
+The failure in the test for #251 also exposed a bug: when the connection failed
+while the web client was polling, the polling went on, opened a new connection
+and sent another offer in the same session. The helper's second answer then got
+`409 LOCATION_SESSION_ALREADY_USED`. #580 fixed it.
 
 ### What a native client must do
 
@@ -227,8 +247,7 @@ object to an authorized participant. Add two fields next to `participantProof`:
 - **Clients** keep the credentials in memory and drop them with the proofs.
 - **The web client** passes both fields to `RTCPeerConnection` when the session
   has them, and connects as today when it does not. It is the only change it
-  needs for the connection itself. The polling bug and the Firefox failure are
-  #579.
+  needs for the connection itself.
 
 ### When it fails
 
@@ -299,7 +318,8 @@ No person has reviewed this yet. A reviewer should look at:
 
 - Real phones, mobile networks, and two networks that are really separate. Both
   clients and the relay ran on one machine.
-- iOS with Android, iOS with iOS, Android with Android, Safari, and Firefox.
+- iOS with Android, iOS with iOS, Android with Android, Safari, and Firefox with
+  a native app or through a relay.
 - A relay over TCP or TLS. Only UDP was tested.
 - iOS's local-network prompt, switching between Wi-Fi and mobile data, and
   battery use.
