@@ -58,7 +58,9 @@ class AttachmentsTest {
     private val authorized = contract("attachment-authorized")
     private val grantId = authorized.getJSONObject("attachment").getString("id")
     private val ready = contract("attachment-access").getJSONObject("attachment").getString("id")
-    private val png = "\u0089PNG\r\n\u001a\nfictional".toByteArray(Charsets.ISO_8859_1)
+    private val png = ("\u0089PNG\r\n\u001a\n" + "\u0000\u0000\u0000\u0009IDATfictionalCRC.\u0000\u0000\u0000\u0000IENDCRC.")
+        .toByteArray(Charsets.ISO_8859_1)
+    private val pdf = "%PDF-fictional".toByteArray()
 
     @After fun stop() = server.shutdown()
 
@@ -96,7 +98,9 @@ class AttachmentsTest {
             "MZ fictional program".toByteArray() to R.string.attachments_wrong_type,
             "\u0000\u0000\u0000\u0018ftypheic".toByteArray(Charsets.ISO_8859_1) to R.string.attachments_wrong_type,
             ByteArray(0) to R.string.attachments_empty_file,
-            png + ByteArray(MAX_FILE_BYTES.toInt()) to R.string.attachments_too_large)) {
+            png + ByteArray(MAX_FILE_BYTES.toInt()) to R.string.attachments_too_large,
+            // A picture whose notes cannot be found is not sent with them.
+            png.copyOf(20) to R.string.attachments_unreadable)) {
             choose(bytes, "photo.png")
             assertEquals(reason, model.state.notice)
             assertNull(model.state.upload)
@@ -108,7 +112,7 @@ class AttachmentsTest {
         choose(name = "notes\u0000\n.exe")
         val picked = model.state.upload!!.file
         assertEquals(listOf("notes.exe", "image/png", png.size.toLong()), listOf(picked.name, picked.type, picked.size))
-        assertEquals(MAX_FILE_BYTES, PickedFile.inspect(null) { (png + ByteArray(MAX_FILE_BYTES.toInt() - png.size)).inputStream() }.size)
+        assertEquals(MAX_FILE_BYTES, PickedFile.inspect(null) { (pdf + ByteArray(MAX_FILE_BYTES.toInt() - pdf.size)).inputStream() }.size)
     }
 
     @Test fun aPickNobodyHereAskedForIsDropped() {
@@ -246,9 +250,9 @@ class AttachmentsTest {
     }
 
     @Test fun aFileThatChangedOrWentAwayIsNotSent() {
-        for (later in listOf<() -> InputStream>({ (png + 1).inputStream() }, { png.copyOf(9).inputStream() }, { throw IOException("private canary") })) {
+        for (later in listOf<() -> InputStream>({ (pdf + 1).inputStream() }, { pdf.copyOf(9).inputStream() }, { throw IOException("private canary") })) {
             var reads = 0
-            choose { if (reads++ == 0) png.inputStream() else later() }
+            choose(name = "fictional.pdf") { if (reads++ == 0) pdf.inputStream() else later() }
             answer(authorized, 201)
             server.enqueue(MockResponse())
             model.upload()
@@ -388,8 +392,8 @@ class AttachmentsTest {
         var opened = 0
         model.choosing()
         model.chosen {
-            PickedFile.inspect("fictional.png") {
-                if (opened++ == 0) png.inputStream() else object : InputStream() {
+            PickedFile.inspect("fictional.pdf") {
+                if (opened++ == 0) pdf.inputStream() else object : InputStream() {
                     override fun read() = error("unused")
                     override fun read(buffer: ByteArray): Int {
                         started.countDown()

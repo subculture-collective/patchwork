@@ -95,6 +95,8 @@ fun AttachmentsPanel(state: AttachmentsState, actions: AttachmentsActions, canAd
     val idle = !state.busy
     Text(stringResource(text.title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
     Text(stringResource(text.help), style = MaterialTheme.typography.bodySmall)
+    if (canAdd) Text(stringResource(R.string.attachments_privacy), Modifier.testTag("attachments.privacy"),
+        style = MaterialTheme.typography.bodySmall)
     Text(stringResource(text.removal), style = MaterialTheme.typography.bodySmall)
     state.notice?.let { Announced(it, "attachments.notice") }
     state.shown?.let {
