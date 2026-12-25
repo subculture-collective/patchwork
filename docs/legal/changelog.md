@@ -26,6 +26,8 @@ the change.
 - 2026-12-24: Documented that the mark on removed or hidden content outlives the
   case, without reasons, reports or audit records, and what delisting and
   suspension do.
+- 2026-12-25: Documented that the uploaded file is deleted once its cleaned copy
+  exists.
 
 ### v1.0.0 -- [DATE]
 
