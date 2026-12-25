@@ -752,3 +752,17 @@ The exact address must not reach a list, a log or saved state.
 
 `evidence-review-wire-contracts.postgres.test.ts` binds these to the real handlers
 and services.
+
+## Gifts (#481, #482)
+
+| Fixture | Use |
+| --- | --- |
+| `support-tiers` | `GET /support/tiers` with giving switched on. The apps read only `paymentsEnabled`. |
+| `support-tiers-off` | The same with giving switched off |
+| `account-support` | `GET /account/support`: past gifts, monthly gifts and one recipient that can be managed |
+| `account-support-empty` | The same for a member who has not given |
+
+The apps show no tier name or recognition setting, and they never call
+`/support/checkout` or `/support/portal`. A status they do not know is shown as
+unknown. `mobile-support-contracts.test.ts` binds these to the real handler and
+service. All gifts are fictional.

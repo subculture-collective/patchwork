@@ -106,6 +106,7 @@ val memberScreens: List<MemberScreen> = listOf(
     // Verification
     org.example.patchwork.shell.verification.verificationScreen,
     // Giving
+    org.example.patchwork.shell.giving.giftsScreen,
     // Notifications
     org.example.patchwork.shell.notifications.notificationsScreen,
     // Preferences

@@ -1,0 +1,34 @@
+<resources>
+    <!-- Giving (#482): the entry on Home and a member's own gifts. Wording follows the web catalog. -->
+    <string name="giving_entry_title">Support Patchwork</string>
+    <string name="giving_entry_use">Your gift pays for running Patchwork: hosting, maps, moderation and development.</string>
+    <string name="giving_entry_boundary">Giving does not arrange help, move a request up, or change what you can do on Patchwork. Everything stays free to use.</string>
+    <string name="giving_entry_charity">Patchwork is not a registered charity, so gifts to the general fund are not tax-deductible.</string>
+    <string name="giving_entry_action">Give to Patchwork</string>
+    <string name="giving_unavailable">Giving through Patchwork is not available right now.</string>
+    <string name="giving_gifts_title">Your gifts</string>
+    <string name="giving_loading">Loading your gifts…</string>
+    <string name="giving_load_failed">Your giving history could not be loaded.</string>
+    <string name="giving_empty">You have not given through Patchwork while signed in.</string>
+    <string name="giving_monthly">Monthly giving</string>
+    <string name="giving_past">Gifts</string>
+    <string name="giving_per_month">%1$s a month</string>
+    <string name="giving_renews">Renews %1$s</string>
+    <string name="giving_ends">Ends %1$s</string>
+    <string name="giving_manage">Manage</string>
+    <string name="giving_manage_help">Manage opens Settings on the website in your browser, where you can change your card, switch plans, cancel, or download receipts on Stripe.</string>
+    <string name="giving_status_pending">Pending</string>
+    <string name="giving_status_succeeded">Received</string>
+    <string name="giving_status_failed">Failed</string>
+    <string name="giving_status_refunded">Refunded</string>
+    <string name="giving_status_disputed">Disputed</string>
+    <string name="giving_status_incomplete">Waiting for payment</string>
+    <string name="giving_status_incomplete_expired">Not started</string>
+    <string name="giving_status_trialing">Trial</string>
+    <string name="giving_status_active">Active</string>
+    <string name="giving_status_past_due">Payment overdue</string>
+    <string name="giving_status_canceled">Cancelled</string>
+    <string name="giving_status_unpaid">Unpaid</string>
+    <string name="giving_status_paused">Paused</string>
+    <string name="giving_status_unknown">Unknown status</string>
+</resources>
