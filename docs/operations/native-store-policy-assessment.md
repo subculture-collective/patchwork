@@ -101,6 +101,43 @@ post-deletion replay. Use isolated identities and data only. Existing account
 privacy PostgreSQL, retention and attachment suites are the starting harnesses;
 the spike did not run those destructive integration journeys against live data.
 
+## Gifts in the apps
+
+The project owner confirmed this on 2026-12-25
+([#461](https://github.com/subculture-collective/patchwork/issues/461)).
+Patchwork is not a registered charity, which decides most of it. No lawyer and no
+store has reviewed it.
+
+What the apps do:
+
+1. Both apps are free and have one entry, "Support Patchwork", next to the legal
+   links on Home. It opens the web page in the phone's own browser, never in a web
+   view inside the app.
+2. The entry says that gifts pay for running Patchwork, that giving changes nothing
+   in the app, and that Patchwork is not a registered charity. It shows no amounts,
+   tiers, badge or recognition.
+3. The apps show no supporter badges, list of supporters or recognition settings.
+4. A signed-in member sees their own past gifts and monthly gifts. "Manage" opens the
+   web page in the browser.
+5. The apps do not offer gifts to listed organizations. Organizations set up donations
+   on the web.
+
+What the rules said on 2026-12-23:
+
+| Case | Apple, [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (updated 2026-10-16) | Google, [Payments policy](https://support.google.com/googleplay/android-developer/answer/9858738?hl=en) and [its explanation](https://support.google.com/googleplay/android-developer/answer/10281818?hl=en) |
+| --- | --- | --- |
+| One-time gift to Patchwork | 3.2.2(iv): without approved nonprofit status, an app that raises money must be free and "may only collect funds outside of the app, such as via Safari or SMS" | Play billing is for "access to in-app features or services" and must not be used for "tax exempt donations". Gifts to an organization that is not a charity are not mentioned |
+| Monthly support with a badge | 3.2.1(vii), written for gifts between people: a gift connected with "receiving digital content or services must use in-app purchase" | A contribution is exempt only if it "does not grant access to any digital content or services (including stickers, badges, special emojis etc.)" |
+| Gift to a listed organization | 3.2.1(vi): every nonprofit listed must have Apple's approval. Otherwise 3.2.2(iv) applies | Not mentioned separately |
+
+Google leaves one doubt: the web page that opens still offers monthly support with a
+badge. If Google objects, remove the entry from the Android app; nothing else depends
+on it. Read both rules again before the first submission.
+
+If Patchwork gets charity status, Apple would allow gifts inside the app with Apple Pay
+after its nonprofit approval, and Google's exclusion for tax-exempt donations would
+apply. Point 5 could then be looked at again for approved nonprofits.
+
 ## UGC, SDK and review package
 
 Native reports/blocks and moderated/quarantined states must be implemented in
