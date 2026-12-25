@@ -884,9 +884,12 @@ export class AttachmentService {
             const finished = await this.pool.connect();
             try {
                 await finished.query('BEGIN');
+                // The cleaned copy replaces the upload, which can hold where a photo was
+                // taken. A later rescan reads the cleaned copy.
                 const updated = await finished.query(
                     `UPDATE private_attachments
-                     SET status = 'clean', derivative_object_key = $2,
+                     SET status = 'clean', object_key = $2,
+                         derivative_object_key = $2,
                          clean_at = $3, next_scan_at = NULL,
                          last_scan_error_code = NULL,
                          quarantine_reason_code = NULL, updated_at = $3
@@ -896,6 +899,14 @@ export class AttachmentService {
                 if (!updated.rowCount) {
                     throw new Error('ATTACHMENT_SCAN_CLAIM_LOST');
                 }
+                await finished.query(
+                    `INSERT INTO attachment_deletion_jobs (
+                        job_id, attachment_id, object_key, reason,
+                        next_attempt_at, created_at
+                     ) VALUES ($1, $2, $3, 'replaced-by-clean-copy', $4, $4)
+                     ON CONFLICT (object_key) DO NOTHING`,
+                    [randomUUID(), row.attachment_id, row.object_key, now],
+                );
                 await finished.query(
                     `UPDATE attachment_scan_attempts
                      SET verdict = 'clean', detected_mime = $2,
