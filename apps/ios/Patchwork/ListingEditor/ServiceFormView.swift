@@ -88,7 +88,7 @@ struct ServiceFormView: View {
 
     private func heading(_ service: ServiceDraft) -> some View {
         Section {
-            input("name", "serviceEditor.name", service.name) { $0.name = $1 }
+            input("name", "serviceEditor.name", read: { $0.name }) { $0.name = $1 }
             if !service.isNew {
                 if service.partlyUnread {
                     Text("serviceEditor.noReconfirm").font(.footnote)
@@ -102,13 +102,15 @@ struct ServiceFormView: View {
         }
     }
 
-    /// A text field with what is wrong with it, or how to fill it in.
-    private func input(_ key: String, _ title: LocalizedStringKey, _ value: String, axis: Axis = .horizontal,
-                       keyboard: UIKeyboardType = .default, help: LocalizedStringKey? = nil,
+    /// A text field with what is wrong with it, or how to fill it in. `read` gets the service as it is now: a field
+    /// that falls back to the text of the last redraw loses fast typing.
+    private func input(_ key: String, _ title: LocalizedStringKey, read: @escaping (ServiceDraft) -> String?,
+                       axis: Axis = .horizontal, keyboard: UIKeyboardType = .default, help: LocalizedStringKey? = nil,
                        set: @escaping (inout ServiceDraft, String) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             PostTextField(title: title, identifier: "serviceEditor.\(key)",
-                          text: Binding { value } set: { new in change { set(&$0, new) } }, axis: axis)
+                          text: Binding { service.flatMap(read) ?? "" } set: { new in change { set(&$0, new) } },
+                          axis: axis)
                 .keyboardType(keyboard)
                 .autocorrectionDisabled(keyboard != .default)
                 .textInputAutocapitalization(keyboard == .default ? .sentences : .never)
@@ -125,7 +127,7 @@ struct ServiceFormView: View {
 
     @ViewBuilder private func part(_ part: ServicePart, _ service: ServiceDraft) -> some View {
         let label = title(part)
-        let value = service.values[part] ?? ""
+        let read: (ServiceDraft) -> String? = { $0.values[part] }
         let set: (inout ServiceDraft, String) -> Void = { $0.values[part] = $1.isEmpty ? nil : $1 }
         if service.locked.contains(part) {
             VStack(alignment: .leading, spacing: 4) {
@@ -136,17 +138,17 @@ struct ServiceFormView: View {
         } else {
             switch part.kind {
             case .choice:
-                Picker(label, selection: Binding { value } set: { new in change { set(&$0, new) } }) {
+                Picker(label, selection: Binding { read(service) ?? "" } set: { new in change { set(&$0, new) } }) {
                     Text("serviceEditor.unknown").tag("")
                     ForEach(part.choices, id: \.self) { Text(words.choice($0, of: part)).tag($0) }
                 }
                 .accessibilityIdentifier("serviceEditor.\(part.rawValue)")
             case .list:
-                input(part.rawValue, label, value, axis: .vertical, help: "serviceEditor.lines", set: set)
+                input(part.rawValue, label, read: read, axis: .vertical, help: "serviceEditor.lines", set: set)
             case .text:
-                input(part.rawValue, label, value, axis: .vertical, set: set)
+                input(part.rawValue, label, read: read, axis: .vertical, set: set)
             case .link:
-                input(part.rawValue, label, value, keyboard: .URL, set: set)
+                input(part.rawValue, label, read: read, keyboard: .URL, set: set)
             }
         }
     }
@@ -172,7 +174,7 @@ struct ServiceFormView: View {
             Section("serviceEditor.hours") { Text("serviceEditor.kept") }
         } else if let hours = service.hours {
             Section("serviceEditor.hours") {
-                input("zone", "serviceEditor.timezone", hours.zone, keyboard: .asciiCapable,
+                input("zone", "serviceEditor.timezone", read: { $0.hours?.zone }, keyboard: .asciiCapable,
                       help: "serviceEditor.timezoneHelp") { $0.hours?.zone = $1 }
                 Text("serviceEditor.timeHelp").font(.footnote)
                 Text("serviceEditor.overnight").font(.footnote)
@@ -232,13 +234,15 @@ struct ServiceFormView: View {
                 ForEach(0..<7, id: \.self) { Text(words.day($0)).tag($0) }
             }
             .accessibilityIdentifier("serviceEditor.weekly.\(index).day")
-            input("weekly.\(index).start", "serviceEditor.opens \(name)", row.start,
+            input("weekly.\(index).start", "serviceEditor.opens \(name)",
+                  read: { $0.hours?.weekly.first { $0.id == row.id }?.start },
                   keyboard: .numbersAndPunctuation) { service, value in
                 if let at = service.hours?.weekly.firstIndex(where: { $0.id == row.id }) {
                     service.hours?.weekly[at].start = value
                 }
             }
-            input("weekly.\(index).end", "serviceEditor.closes \(name)", row.end,
+            input("weekly.\(index).end", "serviceEditor.closes \(name)",
+                  read: { $0.hours?.weekly.first { $0.id == row.id }?.end },
                   keyboard: .numbersAndPunctuation) { service, value in
                 if let at = service.hours?.weekly.firstIndex(where: { $0.id == row.id }) {
                     service.hours?.weekly[at].end = value
@@ -265,7 +269,8 @@ struct ServiceFormView: View {
         }
         return Section {
             Text(dateHeading(row)).font(.headline).accessibilityAddTraits(.isHeader)
-            input("date.\(index).date", "serviceEditor.dateNumber \(index + 1)", row.date, keyboard: .numbersAndPunctuation,
+            input("date.\(index).date", "serviceEditor.dateNumber \(index + 1)",
+                  read: { $0.hours?.dates.first { $0.id == row.id }?.date }, keyboard: .numbersAndPunctuation,
                   help: "serviceEditor.dateHelp") { service, value in
                 if let at = service.hours?.dates.firstIndex(where: { $0.id == row.id }) {
                     service.hours?.dates[at].date = value
@@ -273,11 +278,13 @@ struct ServiceFormView: View {
             }
             ForEach(Array(row.intervals.enumerated()), id: \.element.id) { at, times in
                 let opening = words.line("serviceEditor.opening \(at + 1) \(name)")
-                input("date.\(index).\(at).start", "serviceEditor.opens \(opening)", times.start,
+                input("date.\(index).\(at).start", "serviceEditor.opens \(opening)",
+                      read: { Self.interval($0, date: row.id, times.id)?.start },
                       keyboard: .numbersAndPunctuation) { service, value in
                     Self.set(&service, date: row.id, interval: times.id) { $0.start = value }
                 }
-                input("date.\(index).\(at).end", "serviceEditor.closes \(opening)", times.end,
+                input("date.\(index).\(at).end", "serviceEditor.closes \(opening)",
+                      read: { Self.interval($0, date: row.id, times.id)?.end },
                       keyboard: .numbersAndPunctuation) { service, value in
                     Self.set(&service, date: row.id, interval: times.id) { $0.end = value }
                 }
@@ -309,6 +316,10 @@ struct ServiceFormView: View {
 
     private func dateHeading(_ row: DateDraft) -> LocalizedStringKey {
         row.intervals.isEmpty ? "serviceEditor.closedOn" : "serviceEditor.specialOn"
+    }
+
+    private static func interval(_ service: ServiceDraft, date: Int, _ interval: Int) -> IntervalDraft? {
+        service.hours?.dates.first { $0.id == date }?.intervals.first { $0.id == interval }
     }
 
     private static func set(_ service: inout ServiceDraft, date: Int, interval: Int,
@@ -375,7 +386,8 @@ struct ServiceFormView: View {
                 }
                 .accessibilityIdentifier("serviceEditor.rule.\(index).operator")
                 value(rule, entry: entry, at: index, changeRule)
-                input("rule.\(index).description", "serviceEditor.description \(number)", rule.description,
+                input("rule.\(index).description", "serviceEditor.description \(number)",
+                      read: { $0.rules.first { $0.id == entry.id }?.draft?.description },
                       axis: .vertical) { service, text in
                     if let at = service.rules.firstIndex(where: { $0.id == entry.id }) {
                         service.rules[at].draft?.description = text
@@ -402,7 +414,7 @@ struct ServiceFormView: View {
             }
             .accessibilityIdentifier("serviceEditor.rule.\(index).value")
         } else {
-            input("rule.\(index).value", title, rule.value,
+            input("rule.\(index).value", title, read: { $0.rules.first { $0.id == entry.id }?.draft?.value },
                   keyboard: rule.question.kind == .number ? .decimalPad : .asciiCapable) { service, text in
                 if let at = service.rules.firstIndex(where: { $0.id == entry.id }) {
                     service.rules[at].draft?.value = text

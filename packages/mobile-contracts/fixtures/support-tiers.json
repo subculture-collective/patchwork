@@ -1,0 +1,27 @@
+{
+  "paymentsEnabled": true,
+  "mode": "test",
+  "currency": "usd",
+  "receipt": {
+    "mode": "non-deductible"
+  },
+  "oneTime": {
+    "minMinor": 100,
+    "maxMinor": 1000000,
+    "suggestedMinor": [
+      1000,
+      2500,
+      5000
+    ]
+  },
+  "tiers": [
+    {
+      "key": "tier1",
+      "version": 1,
+      "nameKey": "support.tiers.tier1.name",
+      "descriptionKey": "support.tiers.tier1.description",
+      "amountMinor": 300,
+      "currency": "usd"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "donations": [],
+  "subscriptions": [],
+  "manageable": [],
+  "isSupporter": false,
+  "recognition": {
+    "badgeVisible": false,
+    "listedPublicly": false,
+    "shareNameWithRecipient": false
+  }
+}

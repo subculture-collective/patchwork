@@ -25494,6 +25494,1284 @@
         }
       }
     },
+    "ownListings.add" : {
+      "comment" : "Button above the places, and title of the form for a new directory listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar un recurso"
+          }
+        }
+      }
+    },
+    "ownListings.alreadyPublished" : {
+      "comment" : "An earlier try had published the listing, so this one was refused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An earlier try had already published this listing, so your later changes were not sent. Once it appears in the directory, open it there to change it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un intento anterior ya había publicado este recurso, así que tus cambios posteriores no se enviaron. Cuando aparezca en el directorio, ábrelo allí para cambiarlo."
+          }
+        }
+      }
+    },
+    "ownListings.area" : {
+      "comment" : "Field of a listing: the area it serves, in words.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public service area"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Área pública de servicio"
+          }
+        }
+      }
+    },
+    "ownListings.cancel" : {
+      "comment" : "Leaves the form, which has unsaved text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar"
+          }
+        }
+      }
+    },
+    "ownListings.category" : {
+      "comment" : "Field of a listing: the kind of service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Category"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Categoría"
+          }
+        }
+      }
+    },
+    "ownListings.check" : {
+      "comment" : "The form cannot be sent until the marked fields are fixed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the marked fields, then try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa los campos marcados y vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "ownListings.close" : {
+      "comment" : "Leaves the form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar"
+          }
+        }
+      }
+    },
+    "ownListings.conflict" : {
+      "comment" : "The listing changed elsewhere, so nothing was saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This listing changed after you opened it. Nothing was saved and your text is still here. Where the published text differs, it is shown under the field. Check those, then save again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recurso cambió después de que lo abriste. No se guardó nada y tu texto sigue aquí. Donde el texto publicado es distinto, aparece debajo del campo. Revisa esos campos y vuelve a guardar."
+          }
+        }
+      }
+    },
+    "ownListings.contactHelp" : {
+      "comment" : "A listing needs a website or a phone number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a public website or phone number."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega un sitio web público o un número de teléfono."
+          }
+        }
+      }
+    },
+    "ownListings.delete" : {
+      "comment" : "Button that deletes a listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar recurso"
+          }
+        }
+      }
+    },
+    "ownListings.deleteChanged" : {
+      "comment" : "The listing changed between reading and deleting it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This listing changed just now. Press Delete listing again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recurso acaba de cambiar. Vuelve a presionar Eliminar recurso."
+          }
+        }
+      }
+    },
+    "ownListings.deleteTitle" : {
+      "comment" : "Question before a listing is deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this public listing?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar este recurso público?"
+          }
+        }
+      }
+    },
+    "ownListings.deleted" : {
+      "comment" : "After a listing was deleted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listing deleted from your account. The directory may take a moment to remove it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurso eliminado de tu cuenta. El directorio puede tardar un momento en quitarlo."
+          }
+        }
+      }
+    },
+    "ownListings.deleting" : {
+      "comment" : "Progress text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminando…"
+          }
+        }
+      }
+    },
+    "ownListings.discard" : {
+      "comment" : "Throws the typed text away.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard changes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar cambios"
+          }
+        }
+      }
+    },
+    "ownListings.discardAdd" : {
+      "comment" : "Under the discard question, for a new listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you typed has not been published."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que escribiste no se ha publicado."
+          }
+        }
+      }
+    },
+    "ownListings.discardEdit" : {
+      "comment" : "Under the discard question, for changes to a listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you typed has not been saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que escribiste no se ha guardado."
+          }
+        }
+      }
+    },
+    "ownListings.discardTitle" : {
+      "comment" : "Question before unsaved text is thrown away.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard your changes?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Descartar tus cambios?"
+          }
+        }
+      }
+    },
+    "ownListings.discardUnconfirmed" : {
+      "comment" : "Under the discard question, when the listing may already be public.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm an earlier try, so the listing may already be public. Check the directory before you add it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó un intento anterior, así que es posible que el recurso ya sea público. Revisa el directorio antes de agregarlo otra vez."
+          }
+        }
+      }
+    },
+    "ownListings.edit" : {
+      "comment" : "Button on a listing's own page, and title of the form that changes it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar recurso"
+          }
+        }
+      }
+    },
+    "ownListings.eligibility" : {
+      "comment" : "Field of a listing: who can use the service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eligibility notes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas de elegibilidad"
+          }
+        }
+      }
+    },
+    "ownListings.fromSearch" : {
+      "comment" : "The coordinates came from the searched ZIP code or county.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These coordinates are the middle of the area you searched. Change them to where the service is."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas coordenadas son el centro del área que buscaste. Cámbialas por las del lugar donde está el servicio."
+          }
+        }
+      }
+    },
+    "ownListings.gone" : {
+      "comment" : "The listing was deleted elsewhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This listing is no longer on your account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recurso ya no está en tu cuenta."
+          }
+        }
+      }
+    },
+    "ownListings.hours" : {
+      "comment" : "Field of a listing: when the service is open.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Horario"
+          }
+        }
+      }
+    },
+    "ownListings.keep" : {
+      "comment" : "Answers the delete question with no.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservar recurso"
+          }
+        }
+      }
+    },
+    "ownListings.keepEditing" : {
+      "comment" : "Goes back to the form.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep editing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir editando"
+          }
+        }
+      }
+    },
+    "ownListings.latitude" : {
+      "comment" : "Field of a listing's approximate position.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latitude"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latitud"
+          }
+        }
+      }
+    },
+    "ownListings.latitudeRange" : {
+      "comment" : "Under the latitude field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Latitude must be between -90 and 90."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La latitud debe estar entre -90 y 90."
+          }
+        }
+      }
+    },
+    "ownListings.length %lld %lld" : {
+      "comment" : "Under a field whose text has the wrong length. The numbers are the shortest and the longest.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %1$lld to %2$lld characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa de %1$lld a %2$lld caracteres."
+          }
+        }
+      }
+    },
+    "ownListings.loadFailed" : {
+      "comment" : "The listing to edit could not be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The listing could not be loaded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar el recurso."
+          }
+        }
+      }
+    },
+    "ownListings.loading" : {
+      "comment" : "Progress text while the listing is read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading the listing…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando el recurso…"
+          }
+        }
+      }
+    },
+    "ownListings.locationHelp" : {
+      "comment" : "How exact a listing's published position is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coordinates are published only at a precision of one kilometre or broader. The app rounds latitude and longitude to two decimals, about 1 km, and never fills in your phone’s position."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las coordenadas se publican solo con una precisión de un kilómetro o más amplia. La aplicación redondea la latitud y la longitud a dos decimales, alrededor de 1 km, y nunca pone la ubicación de tu teléfono."
+          }
+        }
+      }
+    },
+    "ownListings.longitude" : {
+      "comment" : "Field of a listing's approximate position.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longitude"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longitud"
+          }
+        }
+      }
+    },
+    "ownListings.longitudeRange" : {
+      "comment" : "Under the longitude field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longitude must be between -180 and 180."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La longitud debe estar entre -180 y 180."
+          }
+        }
+      }
+    },
+    "ownListings.missing" : {
+      "comment" : "Under a required field that is empty.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill this in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completa este campo."
+          }
+        }
+      }
+    },
+    "ownListings.name" : {
+      "comment" : "Field of a listing: the service's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre"
+          }
+        }
+      }
+    },
+    "ownListings.notALink" : {
+      "comment" : "Under the website field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a web address that starts with http:// or https://."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe una dirección web que empiece con http:// o https://."
+          }
+        }
+      }
+    },
+    "ownListings.notAllowed" : {
+      "comment" : "The account server refused the change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account server would not allow this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor de tu cuenta no permitió esto."
+          }
+        }
+      }
+    },
+    "ownListings.nothing" : {
+      "comment" : "Stands for an empty published field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada"
+          }
+        }
+      }
+    },
+    "ownListings.phone" : {
+      "comment" : "Field of a listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public phone"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teléfono público"
+          }
+        }
+      }
+    },
+    "ownListings.precision" : {
+      "comment" : "Field of a listing: how broad the published position is, in kilometres.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precision km"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precisión en km"
+          }
+        }
+      }
+    },
+    "ownListings.precisionRange" : {
+      "comment" : "Under the precision field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public location precision must be between 1 and 50 kilometres."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La precisión de la ubicación pública debe estar entre 1 y 50 kilómetros."
+          }
+        }
+      }
+    },
+    "ownListings.publicNote" : {
+      "comment" : "Above the form for a new listing: it will be public.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone can see a listing. Publish only public details about a service. New listings start unverified; verification is a separate review."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquiera puede ver un recurso. Publica solo datos públicos de un servicio. Los recursos nuevos empiezan sin verificar; la verificación es una revisión aparte."
+          }
+        }
+      }
+    },
+    "ownListings.publish" : {
+      "comment" : "Button that publishes a new listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publish listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publicar recurso"
+          }
+        }
+      }
+    },
+    "ownListings.published" : {
+      "comment" : "After a new listing was published.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listing published. It will appear once the directory picks it up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurso publicado. Aparecerá cuando el directorio lo incorpore."
+          }
+        }
+      }
+    },
+    "ownListings.publishedNow %@" : {
+      "comment" : "Under a field whose published text differs. The argument is the published text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Published now: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publicado ahora: %1$@"
+          }
+        }
+      }
+    },
+    "ownListings.publishing" : {
+      "comment" : "Progress text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publishing…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Publicando…"
+          }
+        }
+      }
+    },
+    "ownListings.refusedEmergency" : {
+      "comment" : "The safety check found words about an emergency. Keep the emergency numbers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was published. This may describe an emergency, and Patchwork is not an emergency service. If someone is in danger, call 911. In a mental health crisis, call or text 988."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se publicó nada. Esto puede describir una emergencia, y Patchwork no es un servicio de emergencias. Si alguien está en peligro, llama al 911. En una crisis de salud mental, llama al 988 y presiona 2, o envía AYUDA por mensaje de texto al 988."
+          }
+        }
+      }
+    },
+    "ownListings.refusedInvalid" : {
+      "comment" : "The server did not accept a field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was published. Patchwork could not accept this listing. Check every field and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se publicó nada. Patchwork no pudo aceptar este recurso. Revisa todos los campos y vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "ownListings.refusedOutsideUs" : {
+      "comment" : "The position is outside the United States.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was published. The latitude and longitude must be in the United States."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se publicó nada. La latitud y la longitud deben estar en Estados Unidos."
+          }
+        }
+      }
+    },
+    "ownListings.refusedPrivate" : {
+      "comment" : "The safety check found private details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was published. A field seems to include an email address, a street address, or a card or Social Security number. Anyone can read a listing, so take it out and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se publicó nada. Un campo parece incluir un correo electrónico, una dirección, o un número de tarjeta o de Seguro Social. Cualquiera puede leer un recurso, así que quítalo y vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "ownListings.refusedReview" : {
+      "comment" : "The safety check did not accept the listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was published. The safety check did not accept this listing. Change the text before you try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se publicó nada. La revisión de seguridad no aceptó este recurso. Cambia el texto antes de volver a intentarlo."
+          }
+        }
+      }
+    },
+    "ownListings.refusedSafetyDown" : {
+      "comment" : "The safety check is unavailable.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was published. The safety check is not available right now. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se publicó nada. La revisión de seguridad no está disponible en este momento. Inténtalo más tarde."
+          }
+        }
+      }
+    },
+    "ownListings.retry" : {
+      "comment" : "Button that reads the listing again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intentar de nuevo"
+          }
+        }
+      }
+    },
+    "ownListings.save" : {
+      "comment" : "Button that saves changes to a listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar recurso"
+          }
+        }
+      }
+    },
+    "ownListings.saved" : {
+      "comment" : "After changes were saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listing updated. The directory may take a moment to show the change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recurso actualizado. El directorio puede tardar un momento en mostrar el cambio."
+          }
+        }
+      }
+    },
+    "ownListings.saving" : {
+      "comment" : "Progress text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando…"
+          }
+        }
+      }
+    },
+    "ownListings.serverDown" : {
+      "comment" : "The account server does not answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server that holds your account is not answering. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servidor donde está tu cuenta no responde. Inténtalo más tarde."
+          }
+        }
+      }
+    },
+    "ownListings.signIn" : {
+      "comment" : "Above the places, for someone who is signed out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone can browse places. Sign in from the Account tab to add or manage a listing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquiera puede explorar lugares. Inicia sesión desde la pestaña Cuenta para agregar o administrar un recurso."
+          }
+        }
+      }
+    },
+    "ownListings.status" : {
+      "comment" : "Field of a listing: whether the service is running.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Operational status"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado operativo"
+          }
+        }
+      }
+    },
+    "ownListings.statusClosed" : {
+      "comment" : "Operational status of a service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrado"
+          }
+        }
+      }
+    },
+    "ownListings.statusLimited" : {
+      "comment" : "Operational status of a service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limited"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limitado"
+          }
+        }
+      }
+    },
+    "ownListings.statusOpen" : {
+      "comment" : "Operational status of a service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abierto"
+          }
+        }
+      }
+    },
+    "ownListings.statusUnknown" : {
+      "comment" : "Operational status of a service.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconocido"
+          }
+        }
+      }
+    },
+    "ownListings.tooLong %lld" : {
+      "comment" : "Under a field with too much text. The number is the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %1$lld characters or fewer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa %1$lld caracteres o menos."
+          }
+        }
+      }
+    },
+    "ownListings.unconfirmedDelete" : {
+      "comment" : "No answer settled a try to delete. Delete listing is the button's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm that try. Pressing Delete listing again is safe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó ese intento. Puedes volver a presionar Eliminar recurso sin riesgo."
+          }
+        }
+      }
+    },
+    "ownListings.unconfirmedPublish" : {
+      "comment" : "No answer settled a try to publish. Publish listing is the button's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm an earlier try, so the listing may already be public. Pressing Publish listing again will not publish it twice."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó un intento anterior, así que es posible que el recurso ya sea público. Si vuelves a presionar Publicar recurso, no se publicará dos veces."
+          }
+        }
+      }
+    },
+    "ownListings.unconfirmedSave" : {
+      "comment" : "No answer settled a try to save. Save listing is the button's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork did not confirm an earlier try. Pressing Save listing again will not make the change twice."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no confirmó un intento anterior. Si vuelves a presionar Guardar recurso, el cambio no se hará dos veces."
+          }
+        }
+      }
+    },
+    "ownListings.unknown" : {
+      "comment" : "The listing holds a value that this version of the app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of the app cannot edit this listing. Update the app, then try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de la aplicación no puede editar este recurso. Actualiza la aplicación y vuelve a intentarlo."
+          }
+        }
+      }
+    },
+    "ownListings.website" : {
+      "comment" : "Field of a listing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public website"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitio web público"
+          }
+        }
+      }
+    },
+    "ownListings.yours" : {
+      "comment" : "On a listing's page, for the account that published it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You published this listing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú publicaste este recurso."
+          }
+        }
+      }
+    },
     "places.all" : {
       "comment" : "Button that moves the map to the whole country.",
       "extractionState" : "manual",

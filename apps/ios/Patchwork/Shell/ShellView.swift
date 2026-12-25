@@ -51,6 +51,7 @@ struct ShellView: View {
             }
         }
         .listingEditorHost()
+        .ownListingHost()
         .safetyQuestions(.shell)
         .tint(Color("PatchworkAccent"))
         .environment(\.locale, locale)

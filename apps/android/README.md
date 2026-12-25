@@ -217,6 +217,17 @@ inside one process without a relay. `PhonePositionsTest` checks on the emulator'
 service that the listener is really taken away.
 No test uses a relay, two phones or two networks.
 
+## Giving
+
+Home has one "Support Patchwork" entry under the legal links, for everyone. It opens
+the website's `/support` page in the browser. The app takes no payment and shows no
+amounts, tiers or badge there; see [Gifts in the apps](../../docs/operations/native-store-policy-assessment.md#gifts-in-the-apps).
+The button goes away only while `GET /support/tiers` says that giving is off.
+
+"Your gifts" in the Account tab shows the member's own past and monthly gifts from
+`GET /account/support`, held in memory only. "Manage" opens the website's Settings in
+the browser. The app calls neither `/support/checkout` nor `/support/portal`.
+
 ## Account export and closure
 
 "Account privacy" saves a data export and deactivates or deletes the account. The

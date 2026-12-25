@@ -26,7 +26,8 @@ final class ProfileJourneyTests: XCTestCase {
     func testAVolunteerProfileIsSavedThroughAConflict() {
         let app = signedIn(options: ["-appLanguage", "system"])
         app.tap("profile.open", toSee: "profile.name")
-        app.type(" Jr\n", into: "profile.name")
+        app.type(" of the Fictional Garden", into: "profile.name")
+        app.element("profile.name").typeText("\n")
 
         // Another device changed the bio first.
         app.tap("profile.save", toSee: "profile.conflict")
@@ -43,7 +44,8 @@ final class ProfileJourneyTests: XCTestCase {
         XCTAssertEqual(sent?["expectedCid"] as? String, "bafy-fictional-profile-2")
         let record = sent?["profile"] as? [String: Any]
         XCTAssertEqual(record?["bio"] as? String, "Changed on another device.")
-        XCTAssertTrue((record?["displayName"] as? String)?.contains("Jr") == true)
+        let name = record?["displayName"] as? String ?? ""
+        XCTAssertTrue(name.contains(" of the Fictional Garden"), name)
         XCTAssertEqual(server.violations, [])
     }
 

@@ -1,0 +1,75 @@
+{
+  "donations": [
+    {
+      "donationId": "d0000000-0000-4000-8000-000000000001",
+      "recipientName": "Patchwork general fund",
+      "amountMinor": 2500,
+      "currency": "usd",
+      "status": "succeeded",
+      "createdAt": "2026-11-20T16:00:00.000Z"
+    },
+    {
+      "donationId": "d0000000-0000-4000-8000-000000000002",
+      "recipientName": "Fictional Tool Library",
+      "amountMinor": 1050,
+      "currency": "usd",
+      "status": "refunded",
+      "createdAt": "2026-10-05T16:00:00.000Z"
+    },
+    {
+      "donationId": "d0000000-0000-4000-8000-000000000003",
+      "recipientName": "Patchwork general fund",
+      "amountMinor": 500,
+      "currency": "usd",
+      "status": "pending",
+      "createdAt": "2026-09-01T16:00:00.000Z"
+    }
+  ],
+  "subscriptions": [
+    {
+      "subscriptionId": "50000000-0000-4000-8000-000000000001",
+      "recipientName": "Patchwork general fund",
+      "tierKey": "tier1",
+      "nameKey": "support.tiers.tier1.name",
+      "amountMinor": 300,
+      "currency": "usd",
+      "status": "active",
+      "currentPeriodEnd": "2099-01-15T16:00:00.000Z",
+      "cancelAtPeriodEnd": false
+    },
+    {
+      "subscriptionId": "50000000-0000-4000-8000-000000000002",
+      "recipientName": "Fictional Tool Library",
+      "tierKey": "tier2",
+      "nameKey": "support.tiers.tier2.name",
+      "amountMinor": 1000,
+      "currency": "usd",
+      "status": "active",
+      "currentPeriodEnd": "2099-02-20T16:00:00.000Z",
+      "cancelAtPeriodEnd": true
+    },
+    {
+      "subscriptionId": "50000000-0000-4000-8000-000000000003",
+      "recipientName": "Fictional Tool Library",
+      "tierKey": "tier1",
+      "nameKey": "support.tiers.tier1.name",
+      "amountMinor": 300,
+      "currency": "usd",
+      "status": "canceled",
+      "currentPeriodEnd": "2026-08-10T16:00:00.000Z",
+      "cancelAtPeriodEnd": false
+    }
+  ],
+  "manageable": [
+    {
+      "recipientId": "00000000-0000-4000-8000-000000000001",
+      "recipientName": "Patchwork general fund"
+    }
+  ],
+  "isSupporter": true,
+  "recognition": {
+    "badgeVisible": false,
+    "listedPublicly": false,
+    "shareNameWithRecipient": false
+  }
+}

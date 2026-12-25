@@ -318,8 +318,13 @@ protection authority.
 [Acceptable Use Policy](./acceptable-use-policy.md) |
 [Policy Changelog](./changelog.md)*
 
-Attachment metadata removal enqueues durable object-deletion jobs. Original and
-derived objects are removed asynchronously with retries. Backup copies expire
-under the deployment backup policy rather than being rewritten immediately.
+When a private file passes the malware scan, Patchwork keeps a cleaned copy and
+deletes the uploaded file, usually within minutes. The cleaned copy of an image
+holds no location or camera details. A PDF is kept as it was sent, with any
+details inside it. A file that has not passed the scan is kept as uploaded until
+it passes, is deleted or expires. Attachment metadata removal enqueues durable
+object-deletion jobs, and the stored files are removed asynchronously with
+retries. Backup copies expire under the deployment backup policy rather than
+being rewritten immediately.
 Existing recurring gifts are queued for cancellation; accounting records remain
 pseudonymized under their applicable retention requirements.

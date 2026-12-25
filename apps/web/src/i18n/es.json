@@ -1461,7 +1461,7 @@
         "chooseFileError": "Elige una imagen o PDF para cargar.",
         "uploading": "Cargando evidencia privada de verificación…",
         "uploaded": "La evidencia se cargó de forma privada y está en cola para análisis. Actualiza hasta que esté limpia antes de enviarla.",
-        "deletionQueued": "La eliminación del adjunto está en cola para los bytes originales y derivados.",
+        "deletionQueued": "El archivo se está eliminando.",
         "accessReady": "El acceso autenticado de corta duración está listo durante 60 segundos.",
         "attachmentAction": "Acción {{action}} del adjunto registrada.",
         "submittingAppeal": "Enviando apelación…",
