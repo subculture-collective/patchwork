@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import { PDFDocument } from 'pdf-lib';
 import sharp from 'sharp';
@@ -328,6 +328,84 @@ describe('durable private attachment pipeline', () => {
         ).resolves.toMatchObject({
             attachment: { status: 'clean' },
         });
+    });
+
+    it('keeps only the cleaned copy of a photo that says where it was taken', async () => {
+        const gpsPointer = Buffer.from([0x88, 0x25]);
+        const holdsPosition = async (body: Buffer) => {
+            const exif = (await sharp(body).metadata()).exif;
+            return exif !== undefined && (exif.includes(gpsPointer) || exif.includes(Buffer.from(gpsPointer).reverse()));
+        };
+        image = await sharp(image)
+            .withExif({ IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '12/1 34/1 0/1' } })
+            .png()
+            .toBuffer();
+        expect(await holdsPosition(image)).toBe(true);
+        const attachment = await upload();
+
+        // Until the scan has succeeded, it still needs the upload.
+        scanner.results.push(new Error('CLAMD_UNAVAILABLE'));
+        await service.runScanSweep();
+        await expect(service.runDeletionSweep()).resolves.toMatchObject({ deleted: 0 });
+        expect([...objects.objects.keys()]).toEqual([expect.stringMatching(/^private\/original\//u)]);
+
+        await service.runScanSweep(new Date(Date.now() + 5 * 60_000));
+        await expect(service.runDeletionSweep(await deletionJobsDueAt())).resolves.toMatchObject({ deleted: 1 });
+        const stored = [...objects.objects.entries()];
+        expect(stored.map(([key]) => key)).toEqual([expect.stringMatching(/^private\/clean\//u)]);
+        expect(await holdsPosition(stored[0]![1].body)).toBe(false);
+        const row = await pool.query(
+            'SELECT content_sha256 FROM private_attachments WHERE attachment_id = $1', [attachment.id]);
+        expect(row.rows[0]?.content_sha256).toBe(createHash('sha256').update(image).digest('hex'));
+
+        // Neither cleanup mistakes the missing upload for a fault.
+        await expect(service.runOrphanReconciliation()).resolves.toEqual({ orphansDeleted: 0, missingQuarantined: 0 });
+    });
+
+    it('keeps the cleaned copy when the answer to the commit is lost', async () => {
+        const attachment = await upload();
+        const losingTheAnswer = {
+            query: pool.query.bind(pool),
+            connect: async () => {
+                const client = await pool.connect();
+                let cleaned = false;
+                return {
+                    query: async (text: string, values?: unknown[]) => {
+                        const result = await client.query(text, values);
+                        if (text.includes("status = 'clean'")) cleaned = true;
+                        if (cleaned && text === 'COMMIT') throw new Error('CONNECTION_LOST');
+                        return result;
+                    },
+                    release: () => client.release(),
+                };
+            },
+        } as unknown as Pool;
+        const interrupted = new AttachmentService(
+            losingTheAnswer, objects, scanner, 'test-attachment-signing-key-that-is-long-enough', 'https://patchwork.test/api');
+        await expect(interrupted.runScanSweep()).resolves.toMatchObject({ retry: 1 });
+
+        await service.runDeletionSweep(await deletionJobsDueAt());
+        await expect(service.runScanSweep(new Date(Date.now() + 5 * 60_000))).resolves.toMatchObject({ clean: 1 });
+        await expect(service.issueAccess(ownerDid, { attachmentId: attachment.id }, false))
+            .resolves.toMatchObject({ attachment: { status: 'clean' } });
+    });
+
+    it('scans the cleaned copy again once the upload is gone', async () => {
+        const attachment = await upload();
+        await service.runScanSweep();
+        await service.runDeletionSweep(await deletionJobsDueAt());
+        for (const action of ['quarantine', 'release-for-rescan'] as const) {
+            await service.review('did:plc:attachment-moderator', { attachmentId: attachment.id, action, reason: 'Look again.' });
+        }
+        await expect(service.runScanSweep(new Date(Date.now() + 1_000))).resolves.toMatchObject({ clean: 1 });
+        await service.runDeletionSweep(new Date(Date.now() + 60_000));
+        expect(objects.objects.size).toBe(1);
+        await expect(service.issueAccess(ownerDid, { attachmentId: attachment.id }, false))
+            .resolves.toMatchObject({ attachment: { status: 'clean' } });
+
+        await service.deleteOwn(ownerDid, { attachmentId: attachment.id });
+        await service.runDeletionSweep(await deletionJobsDueAt());
+        expect(objects.objects.size).toBe(0);
     });
 
     it('validates PDFs and quarantines an uncertain zero-page document after durable retries', async () => {

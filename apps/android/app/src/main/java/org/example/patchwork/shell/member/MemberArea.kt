@@ -38,6 +38,7 @@ class Member(val did: String, val api: MemberApi, val session: AccountSession = 
     var signedInAt by mutableStateOf<Instant?>(null)
         private set
     val moderates get() = role in setOf("moderator", "admin", "super_admin")
+    val administers get() = role in setOf("admin", "super_admin")
 
     internal fun told(role: String?, signedInAt: Instant?): Member {
         this.role = role
@@ -119,6 +120,8 @@ val memberScreens: List<MemberScreen> = listOf(
     org.example.patchwork.shell.moderation.moderationScreen,
     org.example.patchwork.shell.listingreview.listingReviewScreen,
     org.example.patchwork.shell.listingreview.evidenceReviewScreen,
+    org.example.patchwork.shell.admintools.donationsScreen,
+    org.example.patchwork.shell.admintools.invitationsScreen,
 )
 
 /** Shows the open screen to a signed-in member, or [account] with the list of screens. */

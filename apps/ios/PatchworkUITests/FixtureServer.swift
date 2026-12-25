@@ -36,6 +36,8 @@ final class FixtureServer {
 
     /// The fixture that the public reads answer with. Set it before `start`.
     var listingFixture = "listing-detail"
+    /// Names in that fixture to replace, as `fixture(_:replacing:)` does. Set it before `start`.
+    var listingReplacing: [String: String] = [:]
 
     /// The signed-in member's role, as the server names it. Set it before `start`.
     var role = "user"
@@ -238,7 +240,7 @@ final class FixtureServer {
             return (200, Self.fixture(serviceStatus))
         case ("GET", "/query/directory"), ("GET", "/query/directory-resource"):
             if bearer != nil { problems.append("a public read carried a session") }
-            return (200, Self.fixture(listingFixture))
+            return (200, Self.fixture(listingFixture, replacing: listingReplacing))
         default:
             guard let session, bearer == "Bearer \(session.token)" else { return refusal(401, "SESSION_EXPIRED") }
             return memberAnswer(request, expiresAt: session.expiresAt)

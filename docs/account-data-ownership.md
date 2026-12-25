@@ -32,7 +32,7 @@ This register describes AccountPrivacyService. “selected” covers selected fi
 | organization_audit_events, verification_audit_events | Trust | excluded | Redact identifying fields | partial | Internal review trail |
 | verification_applications, verification_evidence_metadata, verification_appeals, exact_public_address_requests | Trust | selected | Delete applicant data and redact reviewer references where applicable | partial | Other applicants keep their cases |
 | verification_decisions | Trust | excluded | Cascade or redact reviewer | partial | Internal case history |
-| private_attachments | Attachments | selected | Delete owner metadata | delete | Private uploads |
+| private_attachments | Attachments | selected | Delete owner metadata | delete | Private uploads; after a clean scan only the cleaned copy is stored |
 | attachment_scan_attempts | Attachments | excluded | Cascade with attachment | delete | Internal scan history |
 | attachment_moderator_actions | Attachments | excluded | No direct cleanup | retain | Safety record. Review moderator references |
 | attachment_deletion_jobs | Attachments | excluded | Leave cleanup queue intact | retain | Object removal retries |

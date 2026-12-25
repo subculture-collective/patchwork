@@ -766,3 +766,24 @@ The apps show no tier name or recognition setting, and they never call
 `/support/checkout` or `/support/portal`. A status they do not know is shown as
 unknown. `mobile-support-contracts.test.ts` binds these to the real handler and
 service. All gifts are fictional.
+
+## Invitations, provider links and donations (#497, #498)
+
+| Fixture | Use |
+| --- | --- |
+| `admin-tools-invitations` | `GET /admin/signup-invitations`: a new, a used, a revoked and an expired invitation |
+| `admin-tools-invitation-created` | The answer (201) to a new invitation. `url` appears only here. |
+| `admin-tools-provider-links` | `GET /resource-corrections/links`, one link of each status |
+| `admin-tools-provider-link-created` | The answer to a new link. `token` appears only here, and the app builds `/confirm-listing#token=…` from it. |
+| `admin-tools-payment-recipients` | `GET /moderation/payment-recipients`: suspended, active and in setup |
+| `admin-tools-requests` | Bodies of the changes |
+| `admin-tools-decided` | Their answers. `alreadySuspended` answers a second suspension: status 200, but the first reason stays and nothing is recorded. |
+| `admin-tools-refusals` | Refusals of these routes. `invitationsOff` and `paymentsOff` come from a server without the service. |
+
+No route here reads `Idempotency-Key`. A repeated create makes a second
+invitation or link. The codes are secrets: they must not reach a log or saved
+state.
+
+`admin-tools-wire-contracts.postgres.test.ts` binds these to the real handlers and
+services. It compares the two answers for a missing service with the source of the
+entry point.

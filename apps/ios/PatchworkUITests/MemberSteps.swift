@@ -59,8 +59,9 @@ extension XCUIApplication {
         XCTAssertFalse(keyboards.firstMatch.exists, "The keyboard stays")
     }
 
-    /// A tap can be lost, and typing without the keyboard focus fails.
-    func type(_ text: String, into identifier: String) {
+    /// A tap can be lost, and typing without the keyboard focus fails. The field must then hold every letter: one that
+    /// shows older text while it is typed into loses some. After a return the screen may have moved on.
+    func type(_ text: String, into identifier: String, file: StaticString = #filePath, line: UInt = #line) {
         let field = reach(identifier)
         for _ in 0..<3 {
             field.tap()
@@ -69,5 +70,8 @@ extension XCUIApplication {
             pull(identifier)
         }
         field.typeText(text)
+        if text.hasSuffix("\n") || text.contains(XCUIKeyboardKey.delete.rawValue) { return }
+        let value = field.value as? String ?? ""
+        XCTAssertTrue(value.contains(text), "\(identifier) holds: \(value)", file: file, line: line)
     }
 }

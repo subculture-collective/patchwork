@@ -1,0 +1,58 @@
+{
+  "notAnAdmin": {
+    "status": 403,
+    "code": "FORBIDDEN"
+  },
+  "notAModerator": {
+    "status": 403,
+    "code": "FORBIDDEN"
+  },
+  "notAReviewer": {
+    "status": 403,
+    "code": "REVIEWER_REQUIRED"
+  },
+  "invalidInvitation": {
+    "status": 400,
+    "code": "SIGNUP_INVITATION_COMMAND_INVALID"
+  },
+  "invitationNotFound": {
+    "status": 404,
+    "code": "SIGNUP_INVITATION_NOT_FOUND"
+  },
+  "invalidLink": {
+    "status": 400,
+    "code": "INVALID_LISTING_DETAILS"
+  },
+  "listingNotFound": {
+    "status": 404,
+    "code": "RESOURCE_NOT_FOUND"
+  },
+  "listingClaimed": {
+    "status": 409,
+    "code": "RESOURCE_ALREADY_CLAIMED"
+  },
+  "invalidDecision": {
+    "status": 400,
+    "code": "INVALID_MODERATION_REQUEST"
+  },
+  "recipientNotFound": {
+    "status": 404,
+    "code": "PAYMENT_RECIPIENT_NOT_FOUND"
+  },
+  "recipientClosed": {
+    "status": 409,
+    "code": "PAYMENT_RECIPIENT_CLOSED"
+  },
+  "notSuspended": {
+    "status": 409,
+    "code": "PAYMENT_RECIPIENT_NOT_SUSPENDED"
+  },
+  "invitationsOff": {
+    "status": 503,
+    "code": "SIGNUP_INVITATIONS_UNAVAILABLE"
+  },
+  "paymentsOff": {
+    "status": 503,
+    "code": "PAYMENTS_UNAVAILABLE"
+  }
+}
