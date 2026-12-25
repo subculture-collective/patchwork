@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -21,18 +22,30 @@ import org.example.patchwork.shell.discovery.PublicDiscoveryRepository
 data class HomeState(val zip: String = "", val listings: NearbyListings? = null, val failure: String? = null,
     val unknownZip: Boolean = false)
 
-/** The ZIP is kept in memory only, as the directory keeps its search. Both functions block. */
+/** The ZIP is kept in memory only, as the directory keeps its search. The functions it is given block. */
 class HomeViewModel(
     private val repository: () -> PublicDiscoveryRepository,
     private val knows: (String) -> Boolean,
     scope: CoroutineScope = MainScope(),
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val givingEnabled: () -> Boolean = { true },
 ) : ViewModel(scope) {
     var state by mutableStateOf(HomeState())
         private set
+    /** True only while the server says that it takes no gifts. */
+    var givingOff by mutableStateOf(false)
+        private set
     private var generation = 0
+    private var givingCheck: Job? = null
 
-    fun refresh() = load(state.zip)
+    fun refresh() {
+        load(state.zip)
+        givingCheck?.cancel()
+        // When it cannot be checked, the link to give stays.
+        givingCheck = viewModelScope.launch {
+            givingOff = withContext(io) { runCatching { !givingEnabled() }.getOrDefault(false) }
+        }
+    }
 
     fun find(typed: String) {
         val zip = typed.trim()

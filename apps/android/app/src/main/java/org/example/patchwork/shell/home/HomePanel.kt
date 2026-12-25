@@ -26,11 +26,14 @@ import org.example.patchwork.shell.R
 import org.example.patchwork.shell.discovery.DEFAULT_DISTANCE_KM
 import org.example.patchwork.shell.discovery.DiscoveryQuery
 import org.example.patchwork.shell.discovery.DiscoveryViewModel
+import org.example.patchwork.shell.discovery.PublicApi
 import org.example.patchwork.shell.discovery.PublicCard
 import org.example.patchwork.shell.discovery.bundledGeography
 import org.example.patchwork.shell.discovery.categoryLabels
 import org.example.patchwork.shell.discovery.miles
 import org.example.patchwork.shell.discovery.publicRepository
+import org.example.patchwork.shell.giving.SupportEntry
+import org.example.patchwork.shell.giving.givingEnabled
 import org.example.patchwork.shell.listing.ListingAction
 import org.example.patchwork.shell.ui.displayDate
 import org.example.patchwork.shell.ui.displayTime
@@ -50,7 +53,8 @@ fun NativeHome(go: (HomeLink) -> Unit) {
     val model: HomeViewModel = viewModel {
         val geography = lazy { bundledGeography(context.assets) }
         val repository = lazy { publicRepository(context, geography.value) }
-        HomeViewModel({ repository.value }, { geography.value.postalArea(it) != null })
+        HomeViewModel({ repository.value }, { geography.value.postalArea(it) != null },
+            givingEnabled = { givingEnabled(PublicApi(BuildConfig.API_BASE_URL)) })
     }
     // Read again each time the screen is opened, as the web page does.
     LaunchedEffect(model) { model.refresh() }
@@ -59,13 +63,13 @@ fun NativeHome(go: (HomeLink) -> Unit) {
         // The directory's own view model, which its screen then picks up.
         if (link is HomeLink.Directory) ViewModelProvider(owner)[DiscoveryViewModel::class.java].show(link.query, link.card, link.map)
         go(link)
-    })
+    }, givingOff = model.givingOff)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomePanel(state: HomeState, find: (String) -> Unit, retry: () -> Unit, open: (HomeLink) -> Unit,
-    act: (ListingAction) -> Boolean = phoneApps()) {
+    act: (ListingAction) -> Boolean = phoneApps(), givingOff: Boolean = false) {
     CrisisLines(act)
     HorizontalDivider()
     Heading(stringResource(R.string.home_heading), MaterialTheme.typography.headlineSmall)
@@ -99,6 +103,7 @@ fun HomePanel(state: HomeState, find: (String) -> Unit, retry: () -> Unit, open:
     TextButton(onClick = { unopened = SUPPORT_LINK.removePrefix("mailto:").takeUnless { act(ListingAction.Open(SUPPORT_LINK)) } },
         modifier = Modifier.testTag("home.support")) { Text(stringResource(R.string.home_support)) }
     unopened?.let { Text(stringResource(R.string.listing_unopened, it), Modifier.testTag("home.unopened")) }
+    SupportEntry(givingOff, act)
 }
 
 @Composable
