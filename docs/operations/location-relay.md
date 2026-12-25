@@ -15,7 +15,7 @@ random username. It does not get locations, proofs or account names.
 | --- | --- | --- |
 | No relay | Direct connection. It often fails between two networks, and each person can learn the other's network address | `503 LOCATION_RELAY_UNAVAILABLE`, before consent is stored |
 | Relay configured | Every connection goes through the relay | Every connection goes through the relay |
-| Relay configured but down, or secrets do not match | Nobody connects. After 25 seconds the page says so and offers to start again | The same, once the apps have this feature (#285, #288) |
+| Relay configured but down, or secrets do not match | Nobody connects. After 25 seconds the page says so and offers to start again | The same |
 
 The API does not check whether the relay answers, so test after every change.
 

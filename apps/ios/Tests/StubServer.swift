@@ -8,6 +8,7 @@ final class StubServer: URLProtocol {
         let method, path: String
         let headers: [String: String]
         let body: [String: Any]
+        let bytes: Data
     }
     static var calls: [Call] = []
     static var answer: (Call) async throws -> (Int, String) = { _ in throw URLError(.notConnectedToInternet) }
@@ -30,8 +31,10 @@ final class StubServer: URLProtocol {
 
     override func startLoading() {
         let url = request.url!
+        let bytes = Self.read(request.httpBodyStream)
         let sent = Call(method: request.httpMethod ?? "", path: url.path + (url.query(percentEncoded: true).map { "?" + $0 } ?? ""),
-                        headers: request.allHTTPHeaderFields ?? [:], body: Self.json(request.httpBodyStream))
+                        headers: request.allHTTPHeaderFields ?? [:],
+                        body: (try? JSONSerialization.jsonObject(with: bytes)) as? [String: Any] ?? [:], bytes: bytes)
         Task { @MainActor in
             Self.calls.append(sent)
             do {
@@ -48,10 +51,12 @@ final class StubServer: URLProtocol {
         }
     }
 
-    private static func json(_ stream: InputStream?) -> [String: Any] {
-        guard let stream else { return [:] }
+    private static func read(_ stream: InputStream?) -> Data {
+        guard let stream else { return Data() }
         stream.open()
         defer { stream.close() }
-        return (try? JSONSerialization.jsonObject(with: stream)) as? [String: Any] ?? [:]
+        var data = Data(), buffer = [UInt8](repeating: 0, count: 65_536)
+        while case let count = stream.read(&buffer, maxLength: buffer.count), count > 0 { data.append(contentsOf: buffer[..<count]) }
+        return data
     }
 }

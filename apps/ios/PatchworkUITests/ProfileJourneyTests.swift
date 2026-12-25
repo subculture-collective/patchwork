@@ -18,7 +18,7 @@ final class ProfileJourneyTests: XCTestCase {
     override func tearDown() {
         // The stored language outlives the app, and the other tests do not expect it.
         let app = XCUIApplication.launched()
-        openTab(2, app)
+        openTab(3, app)
         app.reach("language.system").tap()
         server.stop()
     }

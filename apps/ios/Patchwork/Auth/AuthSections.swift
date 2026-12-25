@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The Account tab's sign-in, policy and session controls.
+/// The Account tab's sign-in, policy and session controls. Without `signup` it says where to create an account.
 struct AuthSections: View {
+    var signup: Signup?
     @Environment(NativeAuth.self) private var auth
 
     var body: some View {
@@ -13,8 +14,25 @@ struct AuthSections: View {
         case .checking:
             ProgressView("auth.loading").accessibilityIdentifier("auth.loading")
         case .signedOut, .signingIn:
-            SignInForm(waiting: state.phase == .signingIn)
+            let waiting = state.phase == .signingIn
+            if signup?.step == .sending {
+                // Tapping the tab closes the form's screen, even while it waits for the answer.
+                ProgressView("signup.sending")
+            } else if let signup, signup.step == .account, let handle = signup.handle {
+                UnfinishedSignup(signup: signup, handle: handle, waiting: waiting)
+            } else {
+                SignInForm()
+                if let signup {
+                    if !waiting { SignupInvitation(signup: signup) }
+                } else {
+                    Text("auth.noAccount").accessibilityIdentifier("auth.noAccount")
+                }
+            }
+            if waiting {
+                ProgressView("auth.waiting").accessibilityIdentifier("auth.waiting")
+            }
         case .consent:
+            Text("safety.consentHelp").accessibilityIdentifier("auth.consentHelp")
             if let policy = state.policy {
                 // Another account or policy version starts with nothing accepted.
                 ConsentForm(policy: policy).id([state.identity?.did ?? "", policy.policyVersion])
@@ -46,6 +64,11 @@ struct AuthSections: View {
         case "ACCOUNT_DEACTIVATED": return "auth.deactivated"
         case "NATIVE_AUTH_UNAVAILABLE": return "auth.unavailable"
         case "LOCAL_LOGOUT_ONLY": return "auth.localLogout"
+        case "SIGN_IN_AGAIN": return "privacy.signInAgain"
+        case "SIGN_IN_AGAIN_SERVICE": return "moderation.signInAgain"
+        case "CLOSURE_UNCONFIRMED": return "privacy.unconfirmed"
+        case CloseAccount.deactivate.notice: return "privacy.deactivated"
+        case CloseAccount.delete.notice: return "privacy.deleted"
         case "INVALID_HANDLE": return "auth.invalidHandle"
         case "OFFLINE": return "member.offline"
         case "MAINTENANCE_MODE_ACTIVE": return "member.maintenance"
@@ -59,8 +82,8 @@ struct AuthSections: View {
 }
 
 private struct SignInForm: View {
-    let waiting: Bool
     @Environment(NativeAuth.self) private var auth
+    @Environment(PushInstallation.self) private var push
     // Kept in memory only, and gone once someone is signed in.
     @State private var handle = ""
 
@@ -78,8 +101,13 @@ private struct SignInForm: View {
                 .accessibilityIdentifier("auth.start")
         }
         .disabled(auth.busy)
-        if waiting {
-            ProgressView("auth.waiting").accessibilityIdentifier("auth.waiting")
+        // A session that ran out does not stop notifications, so the person can do it here.
+        if push.listening {
+            Section {
+                Text("notifications.stillOn").accessibilityIdentifier("notifications.stillOn")
+                Button("notifications.phoneTurnOff") { push.forget() }
+                    .accessibilityIdentifier("notifications.stop")
+            }
         }
     }
 

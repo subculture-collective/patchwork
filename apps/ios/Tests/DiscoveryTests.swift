@@ -310,6 +310,24 @@ final class DiscoveryTests: XCTestCase {
                        ["/organizations/profile", "/query/directory-resource"])
     }
 
+    func testRepositoryReadsTheOnePostALinkNames() async throws {
+        try serve("feed-global")
+        let uri = try firstPost()
+        let post = try await repository().post(uri: uri)
+        XCTAssertEqual(post.id, uri)
+        XCTAssertFalse(post.postType.isEmpty)
+        XCTAssertEqual(PublicStub.requests.first?.url?.path, "/query/aid-post")
+        do {
+            _ = try await repository().post(uri: uri + "x")
+            XCTFail("Another post was taken for it")
+        } catch { XCTAssertEqual(error as? DiscoveryFailure, .notFound) }
+    }
+
+    private func firstPost() throws -> String {
+        let feed = try JSONSerialization.jsonObject(with: fixture("feed-global")) as? [String: Any]
+        return try XCTUnwrap((feed?["results"] as? [[String: Any]])?.first?["uri"] as? String)
+    }
+
     @MainActor
     func testScreenStatePagesAndDropsReplacedAnswers() async throws {
         let first = String(decoding: try fixture("feed-global"), as: UTF8.self)

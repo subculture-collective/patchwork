@@ -27,14 +27,16 @@ struct AuthAPI {
 
     /// Whose session this is. `refresh` also makes the server check with the sign-in provider.
     func identity(token: String, refresh: Bool) async throws -> SessionIdentity {
-        struct Session: Decodable { let did, expiresAt: String; let handle: String? }
+        struct Session: Decodable { let did, expiresAt: String; let handle, role, authenticatedAt: String? }
         struct Answer: Decodable { let session: Session }
         let answer: Answer = try await refresh ? http.call("POST", "/auth/refresh", token: token)
             : http.call("GET", "/auth/session", token: token)
         guard let expiresAt = Date(server: answer.session.expiresAt) else {
             throw RequestFailure(code: "INVALID_RESPONSE")
         }
-        return SessionIdentity(did: answer.session.did, handle: answer.session.handle, expiresAt: expiresAt)
+        return SessionIdentity(did: answer.session.did, handle: answer.session.handle, expiresAt: expiresAt,
+                               role: answer.session.role,
+                               signedInAt: answer.session.authenticatedAt.flatMap(Date.init(server:)))
     }
 
     func policy(token: String) async throws -> PolicyStatus {

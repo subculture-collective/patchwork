@@ -5,7 +5,7 @@ import Observation
 /// know is kept until the person chooses another.
 struct AccountPreferences: Codable, Equatable {
     struct Channels: Codable, Equatable {
-        let inApp, email, push: Bool
+        var inApp, email, push: Bool
     }
 
     struct Place: Codable, Equatable {
@@ -24,7 +24,7 @@ struct AccountPreferences: Codable, Equatable {
     var location: Place
 }
 
-private struct PreferencesEnvelope: Codable, Equatable {
+struct PreferencesEnvelope: Codable, Equatable {
     let preferences: AccountPreferences
 }
 

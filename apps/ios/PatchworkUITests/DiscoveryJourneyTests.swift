@@ -18,7 +18,7 @@ final class DiscoveryJourneyTests: XCTestCase {
         let app = launch()
         let card = app.reach("discovery.card")
         XCTAssertTrue(card.label.contains("Share spare groceries"), card.label)
-        XCTAssertTrue(card.label.contains("Demo data"), card.label)
+        XCTAssertTrue(card.label.contains("Fictional demo listing"), card.label)
         XCTAssertTrue(app.reach("discovery.next").exists)
 
         app.reach("discovery.next").tap()
@@ -29,7 +29,7 @@ final class DiscoveryJourneyTests: XCTestCase {
 
         find("discovery.card", in: app).tap()
         XCTAssertEqual(app.reach("discovery.detailTitle").label, "Share spare groceries")
-        XCTAssertTrue(app.reach("discovery.provenance").label.contains("Demo data"))
+        XCTAssertTrue(app.reach("discovery.provenance").label.contains("Fictional demo listing"))
     }
 
     func testZipAndCountySearchesNeedNoLocationPermission() {
@@ -97,7 +97,7 @@ final class DiscoveryJourneyTests: XCTestCase {
     func testSpanishListingAndStates() {
         let app = launch(language: "es", region: "es_US")
         let card = app.reach("discovery.card")
-        XCTAssertTrue(card.label.contains("Datos de demostración"), card.label)
+        XCTAssertTrue(card.label.contains("Ejemplo de demostración ficticio"), card.label)
         _ = find("discovery.zip", in: app)
         app.type("00000\n", into: "discovery.zip")
         XCTAssertTrue(app.reach("discovery.error").label.hasPrefix("Revisa el código postal"))
@@ -133,7 +133,8 @@ final class DiscoveryJourneyTests: XCTestCase {
 
 /// A small HTTP server on the loopback address that answers with the shared fixtures.
 final class DiscoveryServer {
-    enum Mode { case answering, failing, maintenance }
+    /// `silent` takes the request and never answers it.
+    enum Mode { case answering, failing, maintenance, silent }
 
     private let listener: NWListener
     private let queue = DispatchQueue(label: "discovery-fixtures")
@@ -141,6 +142,8 @@ final class DiscoveryServer {
     private var current = Mode.answering
     private var paths: [String] = []
     private var replaced: [String: (Int, String)] = [:]
+    private var files: [String: (body: Data, ranges: Bool)] = [:]
+    private var unanswered: [NWConnection] = []
 
     var mode: Mode {
         get { lock.withLock { current } }
@@ -160,18 +163,26 @@ final class DiscoveryServer {
         guard ready.wait(timeout: .now() + 10) == .success else { throw URLError(.cannotConnectToHost) }
     }
 
-    func stop() { listener.cancel() }
+    func stop() {
+        listener.cancel()
+        lock.withLock { unanswered }.forEach { $0.cancel() }
+    }
 
     /// Answers this path with something else from now on.
     func serve(_ path: String, _ body: String, status: Int = 200) {
         lock.withLock { replaced[path] = (status, body) }
     }
 
+    /// Answers this path with a file, in the parts that are asked for or always whole.
+    func serve(_ path: String, _ file: Data, ranges: Bool) {
+        lock.withLock { files[path] = (file, ranges) }
+    }
+
     var lastRequest: String { lock.withLock { paths.last ?? "" } }
     var requestCount: Int { lock.withLock { paths.count } }
 
-    func requested(_ part: String) -> Bool {
-        lock.withLock { paths.contains { $0.contains(part) } }
+    func requested(_ part: String, with other: String? = nil) -> Bool {
+        lock.withLock { paths.contains { $0.contains(part) && $0.contains(other ?? part) } }
     }
 
     private func accept(_ connection: NWConnection) {
@@ -183,8 +194,10 @@ final class DiscoveryServer {
         connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [weak self] data, _, complete, error in
             let request = received + (data ?? Data())
             let text = String(decoding: request, as: UTF8.self)
-            if text.contains("\r\n\r\n") {
-                self?.answer(connection, path: text.split(separator: " ").dropFirst().first.map(String.init) ?? "")
+            // The whole body too: closing on unread bytes can lose the answer.
+            let declared = text.firstMatch(of: #/(?i)content-length: ([0-9]+)/#).flatMap { Int($0.1) } ?? 0
+            if let end = request.range(of: Data("\r\n\r\n".utf8)), request.count - end.upperBound >= declared {
+                self?.answer(connection, path: text.split(separator: " ").dropFirst().first.map(String.init) ?? "", request: text)
             } else if error == nil && !complete {
                 self?.read(connection, request)
             } else {
@@ -193,12 +206,25 @@ final class DiscoveryServer {
         }
     }
 
-    private func answer(_ connection: NWConnection, path: String) {
+    private func answer(_ connection: NWConnection, path: String, request: String) {
         lock.withLock { paths.append(path) }
-        let (status, body) = response(to: path)
-        var reply = Data(("HTTP/1.1 \(status) Fixture\r\nContent-Type: application/json\r\n"
-            + "Content-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n").utf8)
-        reply.append(Data(body.utf8))
+        if mode == .silent { return lock.withLock { unanswered.append(connection) } }
+        var (status, extra, body) = (200, "", Data())
+        if let file = lock.withLock({ files[path] }) {
+            body = file.body
+            if file.ranges, let range = request.firstMatch(of: #/(?i)range: bytes=(\d+)-(\d+)/#),
+               let from = Int(range.1), let to = Int(range.2), from < body.count {
+                let last = min(to, body.count - 1)
+                (status, extra) = (206, "Content-Range: bytes \(from)-\(last)/\(body.count)\r\n")
+                body = body.subdata(in: from..<last + 1)
+            }
+        } else {
+            let answer = response(to: path)
+            (status, body) = (answer.0, Data(answer.1.utf8))
+        }
+        var reply = Data(("HTTP/1.1 \(status) Fixture\r\nContent-Type: application/json\r\n\(extra)"
+            + "Content-Length: \(body.count)\r\nConnection: close\r\n\r\n").utf8)
+        reply.append(body)
         connection.send(content: reply, isComplete: true, completion: .contentProcessed { _ in connection.cancel() })
     }
 
@@ -206,7 +232,7 @@ final class DiscoveryServer {
         switch mode {
         case .failing: return (500, fixture("error-internal"))
         case .maintenance: return (503, fixture("error-maintenance"))
-        case .answering: break
+        case .answering, .silent: break
         }
         let route = String(path.prefix { $0 != "?" })
         if let answer = lock.withLock({ replaced[route] }) { return answer }
@@ -217,9 +243,13 @@ final class DiscoveryServer {
                                                                   with: "\"hasNextPage\": true")
             if path.contains("&page=2&") { page = page.replacingOccurrences(of: "\"page\": 1,", with: "\"page\": 2,") }
             return (200, page)
+        case "/status": return (200, fixture("service-status-running"))
         case "/organizations": return (200, fixture("discovery-organizations-page"))
         case "/organizations/profile": return (200, fixture("discovery-organization-profile"))
         case "/query/directory-resource": return (200, fixture("discovery-resources"))
+        case "/query/map": return (200, fixture("request-map"))
+        case "/map-files.json": return (200, fixture("map-files"))
+        case let file where file.hasPrefix("/geography/"): return (200, #"{"type":"FeatureCollection","features":[]}"#)
         default: return (404, fixture("error-internal"))
         }
     }

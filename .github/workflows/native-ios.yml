@@ -15,12 +15,14 @@ permissions:
 jobs:
   test:
     runs-on: macos-15
-    timeout-minutes: 90
-    # The interface tests are slow on these Macs, so three share them. The first also does the other checks.
+    timeout-minutes: 180
+    # The interface tests are slow on these Macs, so eight jobs share them. The first also does the other checks.
+    # GitHub lends five Macs at once and cancels a job that waits 15 minutes for one.
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
-        part: ${{ fromJSON(inputs.compile_only && '[1]' || '[1, 2, 3]') }}
+        part: ${{ fromJSON(inputs.compile_only && '[1]' || '[1, 2, 3, 4, 5, 6, 7, 8]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -30,6 +32,11 @@ jobs:
         run: |
           python3 -B scripts/check_ios_localization.py
           python3 -B -m unittest discover -s scripts -p 'test_ios_localization.py'
+      - name: Check the privacy manifest
+        if: matrix.part == 1
+        run: |
+          python3 -B scripts/check_ios_privacy.py
+          python3 -B -m unittest discover -s scripts -p 'test_ios_privacy.py'
       - name: Test plain Swift and shared fixtures
         if: matrix.part == 1
         run: swift test --package-path apps/ios --jobs 2
@@ -70,29 +77,41 @@ jobs:
           PY
       # The Keychain refuses an app without a signature, so this one is signed ad hoc, without an account.
       # A simulator here can stall for a minute, so a test that fails is tried once more. The check below names it.
-      - name: Run a third of the interface tests in the simulator
+      - name: Run an eighth of the interface tests in the simulator
         if: ${{ !inputs.compile_only }}
         run: |
           set -o pipefail
-          python3 -I apps/ios/scripts/interface_tests.py ${{ matrix.part }} 3 | tee "$RUNNER_TEMP/tests.txt"
+          python3 -I apps/ios/scripts/interface_tests.py ${{ matrix.part }} 8 | tee "$RUNNER_TEMP/tests.txt"
           xcrun simctl boot "$SIMULATOR_UDID"
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
-          xcodebuild -project apps/ios/Patchwork.xcodeproj \
-            -scheme Patchwork -configuration Debug \
-            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
-            -derivedDataPath "$RUNNER_TEMP/patchwork-ios" \
-            -resultBundlePath "$RUNNER_TEMP/patchwork-ios.xcresult" \
-            -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- \
-            -retry-tests-on-failure -test-iterations 2 \
-            $(sed 's/^/-only-testing:/' "$RUNNER_TEMP/tests.txt") test |
-            tee "$RUNNER_TEMP/interface-tests.log" |
-            grep --line-buffered -E '^(Test (Suite|Case)|\*\*|Testing failed|.*: error:|.*: warning: .*[Tt]est)|Executed '
+          run_tests() {
+            rm -rf "$RUNNER_TEMP/patchwork-ios.xcresult"
+            xcodebuild -project apps/ios/Patchwork.xcodeproj \
+              -scheme Patchwork -configuration Debug \
+              -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+              -derivedDataPath "$RUNNER_TEMP/patchwork-ios" \
+              -resultBundlePath "$RUNNER_TEMP/patchwork-ios.xcresult" \
+              -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- \
+              -retry-tests-on-failure -test-iterations 2 \
+              $(sed 's/^/-only-testing:/' "$RUNNER_TEMP/tests.txt") test |
+              tee "$RUNNER_TEMP/interface-tests.log" |
+              grep --line-buffered -E '^(Test (Suite|Case)|\*\*|Testing failed|.*: error:|.*: warning: .*[Tt]est)|Executed '
+          }
+          # Now and then a simulator cannot start any test. Another Mac can take hours to get, so this one tries again.
+          run_tests || { ! grep -q "^Test Case .*' started" "$RUNNER_TEMP/interface-tests.log" && run_tests; }
       - name: Show what a failed test did last
         # Also after the time limit, which counts as cancelled.
         if: ${{ (failure() || cancelled()) && !inputs.compile_only }}
         run: |
-          grep -B 40 ': error: ' "$RUNNER_TEMP/interface-tests.log" |
-            grep -E '^ +t = |: error: ' | cut -c 1-220
+          # Each step of a test that did not pass, without what XCTest did for that step.
+          awk '
+            function show() { for (i = 0; i < n; i++) print substr(step[i], 1, 220); n = 0 }
+            /^Test Case .* started/ { n = 0 }
+            /^ +t = +[0-9.]+s [^ ]/ || /: error: / { step[n++] = $0 }
+            /^Test Case .* failed/ { print; show() }
+            /^Test Case .* passed/ { n = 0 }
+            END { show() }
+          ' "$RUNNER_TEMP/interface-tests.log"
       - name: Check that every interface test ran
         if: ${{ always() && !inputs.compile_only }}
         run: |

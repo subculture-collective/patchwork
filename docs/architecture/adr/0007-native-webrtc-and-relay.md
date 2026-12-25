@@ -6,7 +6,7 @@
   [#251](https://github.com/subculture-collective/patchwork/issues/251)
 - Builds on: [ADR-0005](0005-separate-native-mobile-apps.md)
 - Implemented by: [#253](https://github.com/subculture-collective/patchwork/issues/253)
-  (server and web), #285 (iOS), #288 (Android), #290 (real phones)
+  (server and web), #285 and #286 (iOS), #288 (Android), #290 (real phones)
 
 ## Decision
 
@@ -46,7 +46,7 @@ contacted.
 | Package | `stasel/WebRTC` 159.0.0, a Swift package | `io.github.webrtc-sdk:android-prefixed-stripped:150.7871.10`, Maven Central |
 | Publisher | One maintainer; the README says it is unmodified Google source built in public GitHub Actions | The webrtc-sdk project, a maintained fork that LiveKit also uses |
 | WebRTC version | M159, the same as Chrome stable on this date | M150, nine versions behind |
-| Licence | BSD-3-Clause | BSD-3-Clause for WebRTC, MIT for the fork's additions |
+| Licence | BSD-3-Clause | BSD-3-Clause for WebRTC, Apache 2.0 for the LiveKit and Shiguredo code the fork adds, MIT for its packaging |
 | Download | 46,324,141 bytes | 14,340,236 bytes |
 | SHA-256 | `34c3be7fbb40818e1f56215d58998811771692c8324d4583a1237ecc6fbaffa7` | `9032a662101426b384b2a24c4badb2a6706cf53486591c6de00e0e2f033d21a6` |
 | Size added per phone (arm64) | 12.5 MB, about 5.8 MB compressed | 7.7 MB library plus 0.5 MB code; the library is about 3.5 MB compressed |
@@ -115,7 +115,7 @@ a temporary coturn on the runner. All data was made up.
 | Native refuses a wrong proof | Yes | Yes |
 | Expired relay credentials | No connection | No connection |
 | Direct, browser hides its address | Channel opened | No connection |
-| Relay only, web client in Firefox | Not run | **Failed**, see below |
+| Relay only, web client in Firefox | Not run | Failed because of the test's address, see below |
 
 "Works" means that both sides accepted the other's proof and a made-up location
 arrived in both directions. In the relay checks, both ends used the relay, and
@@ -132,14 +132,34 @@ their candidates did not carry the sender's own address.
 - iOS: iPhone 17 simulator, iOS 26.2, Xcode 16.4. Android: API 35, x86_64.
 - Every connection whose details were recorded used DTLS 1.3.
 
-**Firefox.** In this test setup the web client's own connection failed in
-Firefox. A local repeat against Chromium, with no native code, failed too,
-before any answer arrived. Two plain Firefox connections worked, so the cause is
-in the web client or the test setup, and we did not find it. The failure exposed
-a bug that reading the code confirms: when the connection fails while the web
-client is polling, the polling goes on, opens a new connection and sends another
-offer in the same session. The helper's second answer then gets
-`409 LOCATION_SESSION_ALREADY_USED`.
+**Firefox.** The web client failed in Firefox because the test served the page
+from `localhost`. A page without camera or microphone access gets only one local
+address from Firefox: the one it uses to reach the page's own server. For
+`localhost` that is a loopback address, which Firefox does not offer, so it has
+nothing to connect with and reports a failure within a few milliseconds. The
+preference `media.peerconnection.ice.loopback` did not change that. Real visitors
+are not affected, because the website is not on their own computer.
+
+On 24 December 2026 the page connected and a made-up location arrived when
+Firefox 146 loaded it from another address of the same computer (#579):
+
+| Requester | Helper | Result |
+|---|---|---|
+| Firefox | Firefox | Works |
+| Firefox | Chromium | Works |
+| Chromium | Firefox | Works |
+| Firefox on `localhost` | Firefox on `localhost` | No connection |
+
+Both browsers ran on one computer without a relay, with
+`apps/web/e2e/exact-location.spec.ts` and its stand-in for the server. To test in
+Firefox, serve the page from an address that is not loopback, and add that
+address to the preference `dom.securecontext.allowlist`. Firefox with a native
+app and Firefox through a relay are still untested.
+
+The failure in the test for #251 also exposed a bug: when the connection failed
+while the web client was polling, the polling went on, opened a new connection
+and sent another offer in the same session. The helper's second answer then got
+`409 LOCATION_SESSION_ALREADY_USED`. #580 fixed it.
 
 ### What a native client must do
 
@@ -227,8 +247,7 @@ object to an authorized participant. Add two fields next to `participantProof`:
 - **Clients** keep the credentials in memory and drop them with the proofs.
 - **The web client** passes both fields to `RTCPeerConnection` when the session
   has them, and connects as today when it does not. It is the only change it
-  needs for the connection itself. The polling bug and the Firefox failure are
-  #579.
+  needs for the connection itself.
 
 ### When it fails
 
@@ -266,8 +285,13 @@ together with any of these.
 
 **Not met on Android yet:** WebRTC writes shortened network addresses to the
 phone's own log. The Java interface could still switch that off in WebRTC 144, but
-no longer in 150, nor in Jitsi's 155. #599 has the details and the options. On iOS,
-#285 checks it.
+no longer in 150, nor in Jitsi's 155. #599 has the details and the options.
+
+**On iOS** the app switches the library's own log off before it does anything else
+(#285). Two real connections inside one process on a Mac then wrote nothing to the
+error output and nothing telling to the system log. With the log switched on, the same
+test finds connection details. `apps/ios/README.md` has the command. The Mac build of
+the library is not the iOS build, which has not been checked on a phone or a simulator.
 
 The server stays free of coordinates: this change adds no field that could hold
 one. `node scripts/check-exact-location-absence.mjs` must still pass in #253.
@@ -299,12 +323,13 @@ No person has reviewed this yet. A reviewer should look at:
 
 - Real phones, mobile networks, and two networks that are really separate. Both
   clients and the relay ran on one machine.
-- iOS with Android, iOS with iOS, Android with Android, Safari, and Firefox.
+- iOS with Android, iOS with iOS, Android with Android, Safari, and Firefox with
+  a native app or through a relay.
 - A relay over TCP or TLS. Only UDP was tested.
 - iOS's local-network prompt, switching between Wi-Fi and mobile data, and
   battery use.
-- The iOS framework inside the real app. It ran in a test package. The Android
-  library did run inside the app's debug build.
+- The iOS framework inside the running app. The app builds with it, but it only
+  ran in test packages. The Android library did run inside the app's debug build.
 - That an active connection ends when its relay credentials expire.
 
 ## Consequences

@@ -1,3 +1,4 @@
+#include "Notifications.xcconfig"
 // Reserved test identity; makes no claim to a store bundle identifier.
 PATCHWORK_BUNDLE_ID = org.example.patchwork.shell.development
 PATCHWORK_ENVIRONMENT = development

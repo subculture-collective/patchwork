@@ -4,6 +4,7 @@ import SwiftUI
 struct PostingView: View {
     @State private var composer: PostComposer
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(ServiceMonitor.self) private var service
     @AccessibilityFocusState private var resultFocused: Bool
     @AccessibilityFocusState private var outcomeFocused: Bool
 
@@ -115,6 +116,7 @@ struct PostingView: View {
 
     private var publication: some View {
         Section {
+            if service.paused { Text("safety.postingPaused").accessibilityIdentifier("posting.paused") }
             if composer.published || composer.unconfirmed || composer.refusal != nil {
                 VStack(alignment: .leading, spacing: 8) {
                     if composer.published { Text("posting.published") }
@@ -132,8 +134,9 @@ struct PostingView: View {
                 Text(composer.publishing ? "posting.publishing"
                      : copy(request: "posting.publishRequest", offer: "posting.publishOffer"))
             }
-            .disabled(composer.publishing || composer.offered != nil)
+            .disabled(composer.publishing || composer.offered != nil || service.paused)
             .accessibilityIdentifier("posting.publish")
+            Text("attachments.afterPublishing").font(.footnote)
         } footer: {
             Text("posting.onlineOnly")
         }
@@ -208,22 +211,26 @@ struct PostIssues: View {
 }
 
 extension View {
-    /// Keeps what was typed out of the picture that iOS takes for the app switcher.
-    func coveredInAppSwitcher() -> some View { modifier(AppSwitcherCover()) }
+    /// Keeps what was typed out of the picture that iOS takes for the app switcher. Unless `typed` is false, a link or
+    /// notification also asks before it takes the person away from here.
+    func coveredInAppSwitcher(_ covered: Bool = true, typed: Bool = true) -> some View {
+        modifier(AppSwitcherCover(covered: covered)).modifier(HoldsWriting(typed: covered && typed))
+    }
 }
 
 private struct AppSwitcherCover: ViewModifier {
+    let covered: Bool
     @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
         content.overlay {
-            if scenePhase != .active { Color(.systemBackground).ignoresSafeArea() }
+            if covered && scenePhase != .active { Color(.systemBackground).ignoresSafeArea() }
         }
     }
 }
 
 /// The label stays visible after something is typed, and wraps at large text sizes.
-private struct PostTextField: View {
+struct PostTextField: View {
     let title: LocalizedStringKey
     /// Belongs to the field alone. On the whole view it would also name the label, which cannot be tapped.
     let identifier: String

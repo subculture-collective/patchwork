@@ -22,7 +22,7 @@ class PhotoInboxTest {
     @get:Rule val temporary = TemporaryFolder()
     private val folder by lazy { File(temporary.root, "camera") }
     private val inbox by lazy { PhotoInbox(folder) }
-    private val jpeg = "\u00ff\u00d8\u00ff\u00e0fictional".toByteArray(Charsets.ISO_8859_1)
+    private val jpeg = "\u00ff\u00d8\u00ff\u00da\u0000\u0002fictional\u00ff\u00d9".toByteArray(Charsets.ISO_8859_1)
     private val server = MockWebServer()
     private val model by lazy {
         AttachmentsViewModel(AttachmentsApi(MemberApi("http://127.0.0.1:${server.port}/api", { "s".repeat(43) }, {})), null,
