@@ -56,6 +56,12 @@ struct AccountView: View {
                                 .accessibilityIdentifier("moderation.open")
                             NavigationLink("listingReview.title") { ListingReviewView(member: member) }
                                 .accessibilityIdentifier("listingReview.open")
+                            NavigationLink("donations.title") { DonationsView(member: member) }
+                                .accessibilityIdentifier("donations.open")
+                            if auth.state.identity?.administers == true {
+                                NavigationLink("invites.title") { InvitationsView(member: member) }
+                                    .accessibilityIdentifier("invitations.open")
+                            }
                         }
                     }
                 }
