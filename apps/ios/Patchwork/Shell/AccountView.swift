@@ -41,6 +41,8 @@ struct AccountView: View {
                             .accessibilityIdentifier("stewardship.open")
                         NavigationLink("verification.title") { VerificationView(member: member) }
                             .accessibilityIdentifier("verification.open")
+                        NavigationLink("giving.giftsTitle") { GiftsView(member: member) }
+                            .accessibilityIdentifier("gifts.open")
                         NavigationLink("corrections.mine") { MyCorrectionsView() }
                             .accessibilityIdentifier("corrections.mine.open")
                         NavigationLink("profile.title") { VolunteerProfileView(member: member) }

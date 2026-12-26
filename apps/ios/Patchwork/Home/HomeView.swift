@@ -11,7 +11,9 @@ struct HomeView: View {
 
     init(repository: DiscoveryRepository, browse: @escaping (DiscoveryQuery, ListingSelection?, Bool) -> Void,
          open: @escaping (MemberPage) -> Void) {
-        _model = State(initialValue: HomeModel(repository: repository))
+        let http = PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL)
+        _model = State(initialValue: HomeModel(repository: repository,
+                                               givingEnabled: { try await GivingAPI.enabled(over: http) }))
         self.browse = browse
         self.open = open
     }
@@ -40,6 +42,7 @@ struct HomeView: View {
                     }
                 }
                 PolicySection()
+                SupportSection(off: model.givingOff)
             }
             .scrollDismissesKeyboard(.interactively)
             .screenTitle("app.title")
