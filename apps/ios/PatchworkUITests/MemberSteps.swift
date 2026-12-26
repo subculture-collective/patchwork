@@ -71,7 +71,13 @@ extension XCUIApplication {
         }
         field.typeText(text)
         if text.hasSuffix("\n") || text.contains(XCUIKeyboardKey.delete.rawValue) { return }
-        let value = field.value as? String ?? ""
+        // On a slow simulator the last letters arrive after typing ends.
+        let deadline = Date().addingTimeInterval(10)
+        var value = field.value as? String ?? ""
+        while !value.contains(text) && Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.5)
+            value = field.value as? String ?? ""
+        }
         XCTAssertTrue(value.contains(text), "\(identifier) holds: \(value)", file: file, line: line)
     }
 }

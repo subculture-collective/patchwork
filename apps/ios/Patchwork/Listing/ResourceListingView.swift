@@ -23,6 +23,8 @@ struct ResourceListingView: View {
     @State var reporting = false
     /// The signed-in person's claim on this listing.
     @State var claim: ClaimModel?
+    /// A moderator's links for the provider, once they were opened.
+    @State var links: AdminToolModel<ProviderLink>?
     /// The chosen trip options and the trips found. The starting point is in neither.
     @State var planner = TripPlanner(api: ResourceListingView.travel, position: devicePosition())
     private static let travel = TravelAPI(http: PrivateHTTP(baseURL: AppConfiguration.current.apiBaseURL))
@@ -30,6 +32,10 @@ struct ResourceListingView: View {
     @State var now = Date()
 
     var body: some View {
+        ScrollViewReader { list in page(list) }
+    }
+
+    private func page(_ list: ScrollViewProxy) -> some View {
         List {
             switch phase {
             case .loaded(let listing):
@@ -43,6 +49,16 @@ struct ResourceListingView: View {
                 // Only an imported public listing can be claimed. The page already says when it is.
                 if !listing.isDemo, let source = listing.source, ownClaim != nil || source.claimStatus != "claimed" {
                     ListingClaimSections(status: source.claimStatus, model: ownClaim)
+                }
+                if takesProviderLinks(listing), let reviewer {
+                    if let ownLinks {
+                        ProviderLinkSections(model: ownLinks, listing: listing.uri)
+                    } else {
+                        Section {
+                            Button("provider.title") { openLinks(reviewer, listing) }
+                                .accessibilityIdentifier("provider.open")
+                        }
+                    }
                 }
                 // A demonstration listing takes no reports, as on the web.
                 if !listing.isDemo { ListingReport(uri: listing.uri, open: $reporting) }
@@ -72,7 +88,10 @@ struct ResourceListingView: View {
         .scrollDismissesKeyboard(.immediately)
         .screenTitle("discovery.resources")
         .coveredInAppSwitcher(check.shown || reporting || planner.showsPosition
-            || ownClaim?.formOpen == true || ownClaim?.claims?.isEmpty == false)
+            || ownClaim?.formOpen == true || ownClaim?.claims?.isEmpty == false
+            || links != nil)
+        .modifier(AdminTool(model: ownLinks, allowed: reviewer != nil, tag: "provider",
+                            created: "provider.created", list: list))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: attempt) { await read() }
         // What was saved, or refused, in the editor is read again.
@@ -80,7 +99,15 @@ struct ResourceListingView: View {
         .task { await keepTime() }
         .task(id: claimSubject) { await readClaim() }
         // A position that arrives after the screen was left is not sent.
-        .onDisappear { planner.cancel() }
+        .onDisappear {
+            planner.cancel()
+            closeLinks()
+        }
+        .task(id: ownLinks.map(ObjectIdentifier.init)) { await ownLinks?.start() }
+        .onChange(of: reviewer.map(ObjectIdentifier.init)) { closeLinks() }
+        .onChange(of: phase) {
+            if case .loaded(let listing) = phase, !takesProviderLinks(listing) { closeLinks() }
+        }
         // As on the web, someone else who signs in does not see what was answered.
         .onChange(of: auth.state.identity?.did) { check = EligibilityCheck() }
     }
@@ -89,6 +116,29 @@ struct ResourceListingView: View {
 
     /// Nil when nobody is signed in, and never another session's.
     private var ownClaim: ClaimModel? { claim?.member === member ? claim : nil }
+
+    /// The signed-in person when the app offers them links for a provider.
+    private var reviewer: Member? { auth.state.identity?.moderates == true ? member : nil }
+
+    /// Nil until they were opened, and never another session's.
+    private var ownLinks: AdminToolModel<ProviderLink>? { links?.member === reviewer ? links : nil }
+
+    /// An organization that manages a listing keeps it right itself.
+    private func takesProviderLinks(_ listing: ResourceListing) -> Bool {
+        !listing.isDemo && listing.source?.claimStatus == "unclaimed"
+    }
+
+    private func openLinks(_ reviewer: Member, _ listing: ResourceListing) {
+        links = AdminToolModel(member: reviewer, web: AppConfiguration.current.webOrigin,
+                               gate: UnlockGate(lock: PhoneLock.standard())) { [uri = listing.uri] in
+            try await $0.links(uri)
+        }
+    }
+
+    private func closeLinks() {
+        links?.leave()
+        links = nil
+    }
 
     private struct ClaimSubject: Equatable {
         let session: ObjectIdentifier?

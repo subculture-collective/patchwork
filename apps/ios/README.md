@@ -716,6 +716,30 @@ server's fields, kinds and reasons that this version does not know are shown as 
 change that no longer fits the listing is refused by the server. It stays in the list, the
 app reads it again and keeps the written reason.
 
+## Invitations, provider links and donations
+
+`Core/AdminTools/` and `AdminTools/` hold the other tools of the web's administrators (#497).
+One `AdminToolModel` serves all three lists, with the unlock, the confirmation and the memory
+rules of the moderators' screens.
+
+- Signup invitations are offered to `admin` and `super_admin`. Donations and the link for a
+  provider are offered to moderators as well. The link is on the page of a listing that no
+  organization manages, and is read only after it is opened.
+- The server shows a new address once. The app holds it in memory, and drops it when the
+  screen closes, the person signs out, or its entry in the list no longer works. It leaves the
+  app only through the Copy and Share buttons. A copy stays on this phone and iOS removes it
+  after 10 minutes. The address is shared as text, because iOS opens a URL to make a preview.
+  The app sends nothing to a provider.
+- None of these routes replays a change by its key. A second request to make an address makes a
+  second one, so the app never sends one again by itself. After a lost answer it reads the
+  list, marks new entries, and says that the address is lost.
+- The server accepts a second suspension but keeps the first reason and records nothing. The
+  app sees that from the reason in the answer and says so.
+- Opening a decision about donations reads the number of monthly gifts again. The request names
+  no version, so the server cannot notice a change made after that.
+- `PAYMENTS_UNAVAILABLE` and `SIGNUP_INVITATIONS_UNAVAILABLE` mean that the server runs without
+  the service. That is not shown as an empty list.
+
 ## Drafts of requests and offers
 
 The draft holds the text and choices on the form, never a position or an attachment.

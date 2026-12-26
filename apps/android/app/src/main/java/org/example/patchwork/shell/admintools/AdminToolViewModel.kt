@@ -186,7 +186,9 @@ class AdminToolViewModel(private val api: AdminToolsApi, scope: CoroutineScope =
             state = when {
                 failure == null -> state.copy(notice = AdminNotice.DONE, form = AdminForm(), secret = answer.getOrNull() ?: state.secret)
                 code == ALREADY_SUSPENDED -> state.copy(notice = AdminNotice.ALREADY, form = AdminForm())
-                failure.unclear() && code !in offCodes -> state.copy(notice = AdminNotice.UNANSWERED, lost = act)
+                // An earlier address may be for somebody else, and must not be taken for the one that is lost.
+                failure.unclear() && code !in offCodes -> state.copy(notice = AdminNotice.UNANSWERED, lost = act,
+                    secret = state.secret.takeUnless { act is Create })
                 else -> state.copy(notice = AdminNotice.REFUSED, refusal = code)
             }
             load()

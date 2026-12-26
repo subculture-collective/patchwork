@@ -47,7 +47,9 @@ final class StewardshipJourneyTests: XCTestCase {
         XCTAssertFalse(app.element("stewardship.reconfirm.\(stewardships)1").exists)
 
         reconfirm("\(stewardships)2", in: app)
-        XCTAssertEqual(app.reachAbove("stewardship.notice").label, "Resource reconfirmed for 90 days.")
+        // The message about the first one can still be there for a moment.
+        let notice = app.reachAbove("stewardship.notice")
+        wait(for: [expect(notice, "exists == true AND label == 'Resource reconfirmed for 90 days.'")], timeout: 30)
         let confirmed = app.reachAbove("stewardship.standing.\(stewardships)2")
         wait(for: [expect(confirmed, "label BEGINSWITH 'Confirmed.'")], timeout: 30)
 

@@ -12,6 +12,9 @@ struct SessionIdentity: Equatable {
 
     /// Whether the app shows the moderators' screens. The server checks every action.
     var moderates: Bool { ["moderator", "admin", "super_admin"].contains(role) }
+
+    /// Whether the app also shows what only administrators may do.
+    var administers: Bool { ["admin", "super_admin"].contains(role) }
 }
 
 struct PolicyStatus: Decodable, Equatable {

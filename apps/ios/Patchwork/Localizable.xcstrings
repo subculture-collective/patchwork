@@ -19,6 +19,150 @@
         }
       }
     },
+    "admin.copy" : {
+      "comment" : "Shared by the screens for signup invitations, provider links and donations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy link"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar enlace"
+          }
+        }
+      }
+    },
+    "admin.copyLimits" : {
+      "comment" : "Shared by the screens for signup invitations, provider links and donations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The copy stays on this phone and is removed after 10 minutes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La copia se queda en este teléfono y se elimina a los 10 minutos."
+          }
+        }
+      }
+    },
+    "admin.maybeMade" : {
+      "comment" : "Shared by the screens for signup invitations, provider links and donations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No clear answer came, so a link may have been made. If so, it is lost, because it is shown only once. If the list shows a link marked as new that you do not know, take it back. Making another adds a second link."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No llegó una respuesta clara, así que puede que se haya creado un enlace. Si es así, se perdió, porque solo se muestra una vez. Si la lista muestra un enlace marcado como nuevo que no conoces, anúlalo. Crear otro añade un segundo enlace."
+          }
+        }
+      }
+    },
+    "admin.new" : {
+      "comment" : "Shared by the screens for signup invitations, provider links and donations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New since your last request"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo desde tu última solicitud"
+          }
+        }
+      }
+    },
+    "admin.notYet" : {
+      "comment" : "Shared by the screens for signup invitations, provider links and donations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So far this has not been done. The list shows no change, so you can try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta ahora esto no se ha hecho. La lista no muestra cambios, así que puedes intentarlo de nuevo."
+          }
+        }
+      }
+    },
+    "admin.share" : {
+      "comment" : "Shared by the screens for signup invitations, provider links and donations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share link…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir enlace…"
+          }
+        }
+      }
+    },
+    "admin.unanswered" : {
+      "comment" : "Shared by the screens for signup invitations, provider links and donations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No clear answer came, so this may or may not have been done. Load the list again to find out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No llegó una respuesta clara, así que puede que se haya hecho o no. Carga la lista de nuevo para averiguarlo."
+          }
+        }
+      }
+    },
+    "admin.unsure" : {
+      "comment" : "Shared by the screens for signup invitations, provider links and donations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No clear answer came, and the list has changed since. The app cannot tell whether that was your request. Look at the list before you decide again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No llegó una respuesta clara y la lista ha cambiado. La aplicación no puede saber si fue por tu solicitud. Mira la lista antes de decidir de nuevo."
+          }
+        }
+      }
+    },
     "app.title" : {
       "comment" : "Product name. Do not translate.",
       "extractionState" : "manual",
@@ -4774,6 +4918,528 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Código postal (opcional)"
+          }
+        }
+      }
+    },
+    "donations.active" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepting gifts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibe donaciones"
+          }
+        }
+      }
+    },
+    "donations.already %@" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization. The value is the organization’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donations to %1$@ were already suspended with another reason. That decision stays, and yours was not recorded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las donaciones a %1$@ ya estaban suspendidas por otro motivo. Esa decisión se mantiene y la tuya no se registró."
+          }
+        }
+      }
+    },
+    "donations.back" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to the organizations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a las organizaciones"
+          }
+        }
+      }
+    },
+    "donations.changed" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This organization’s donations changed since you loaded the list, so your decision was cleared. Look at the list, then decide again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las donaciones de esta organización cambiaron desde que cargaste la lista, así que se borró tu decisión. Mira la lista y decide de nuevo."
+          }
+        }
+      }
+    },
+    "donations.closed" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrada"
+          }
+        }
+      }
+    },
+    "donations.continue" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar"
+          }
+        }
+      }
+    },
+    "donations.gifts" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active monthly gifts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donaciones mensuales activas"
+          }
+        }
+      }
+    },
+    "donations.help" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspend an organization’s donations when a fundraising report needs review. New gifts stop immediately. Monthly gifts pause at the next check, and their donors are told. Restoring does not restart paused gifts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspende las donaciones de una organización cuando un reporte sobre su recaudación necesite revisión. Las donaciones nuevas se detienen de inmediato. Las mensuales se pausan en la siguiente revisión y se avisa a quienes donan. Restaurar no reactiva las donaciones pausadas."
+          }
+        }
+      }
+    },
+    "donations.missing" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was changed. This organization can no longer receive donations here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se cambió nada. Esta organización ya no puede recibir donaciones aquí."
+          }
+        }
+      }
+    },
+    "donations.none" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No organization has set up donations."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna organización ha configurado donaciones."
+          }
+        }
+      }
+    },
+    "donations.notSuspended" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was changed, because these donations are not suspended."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se cambió nada, porque estas donaciones no están suspendidas."
+          }
+        }
+      }
+    },
+    "donations.off" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donations are not configured on this server."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las donaciones no están configuradas en este servidor."
+          }
+        }
+      }
+    },
+    "donations.onboarding" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stripe setup not finished"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuración de Stripe sin terminar"
+          }
+        }
+      }
+    },
+    "donations.reason" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reason, kept in the payment audit log"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo, guardado en el registro de auditoría de pagos"
+          }
+        }
+      }
+    },
+    "donations.reasonLimit %lld" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization. The value is the longest length.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required, up to %1$lld characters."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obligatorio, hasta %1$lld caracteres."
+          }
+        }
+      }
+    },
+    "donations.reasonNow" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspension reason"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motivo de la suspensión"
+          }
+        }
+      }
+    },
+    "donations.restore %@" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization. The value is the organization’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore donations to %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar donaciones a %1$@"
+          }
+        }
+      }
+    },
+    "donations.restoreDone %@" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization. The value is the organization’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donations to %1$@ are restored."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se restauraron las donaciones a %1$@."
+          }
+        }
+      }
+    },
+    "donations.restoreEffect" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The organization can receive new gifts again once its Stripe setup is complete. Restoring does not restart paused gifts."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La organización puede volver a recibir donaciones nuevas cuando su configuración de Stripe esté completa. Restaurar no reactiva las donaciones pausadas."
+          }
+        }
+      }
+    },
+    "donations.restoreQuestion" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore these donations?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restaurar estas donaciones?"
+          }
+        }
+      }
+    },
+    "donations.restoreYes" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar"
+          }
+        }
+      }
+    },
+    "donations.suspend %@" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization. The value is the organization’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspend donations to %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspender donaciones a %1$@"
+          }
+        }
+      }
+    },
+    "donations.suspendDone %@" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization. The value is the organization’s name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donations to %1$@ are suspended."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se suspendieron las donaciones a %1$@."
+          }
+        }
+      }
+    },
+    "donations.suspendEffect" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New gifts stop immediately. The active monthly gifts pause at the next check, and their donors are told."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las donaciones nuevas se detienen de inmediato. Las donaciones mensuales activas se pausan en la siguiente revisión y se avisa a quienes donan."
+          }
+        }
+      }
+    },
+    "donations.suspendQuestion" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspend these donations?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Suspender estas donaciones?"
+          }
+        }
+      }
+    },
+    "donations.suspendYes" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspend"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspender"
+          }
+        }
+      }
+    },
+    "donations.suspended" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspended"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspendida"
+          }
+        }
+      }
+    },
+    "donations.title" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organization donations"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donaciones a organizaciones"
+          }
+        }
+      }
+    },
+    "donations.updated" : {
+      "comment" : "Moderators’ screen for suspending or restoring donations to an organization.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizado"
           }
         }
       }
@@ -12388,6 +13054,522 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu solicitud"
+          }
+        }
+      }
+    },
+    "invites.active" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona ahora"
+          }
+        }
+      }
+    },
+    "invites.create" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create invitation link"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear enlace de invitación"
+          }
+        }
+      }
+    },
+    "invites.createEffect" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link is shown only once, on this phone. The app sends it to nobody."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El enlace se muestra una sola vez, en este teléfono. La aplicación no se lo envía a nadie."
+          }
+        }
+      }
+    },
+    "invites.createHeading" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a link"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear un enlace"
+          }
+        }
+      }
+    },
+    "invites.createQuestion" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create an invitation link?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Crear un enlace de invitación?"
+          }
+        }
+      }
+    },
+    "invites.created" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitation created. Copy or share it now; the full link is shown only once and goes when you leave this screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitación creada. Cópiala o compártela ahora; el enlace completo se muestra una sola vez y desaparece al salir de esta pantalla."
+          }
+        }
+      }
+    },
+    "invites.day" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 hours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 horas"
+          }
+        }
+      }
+    },
+    "invites.denied" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need administrator access to use this screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesitas acceso de administración para usar esta pantalla."
+          }
+        }
+      }
+    },
+    "invites.expired" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vencido"
+          }
+        }
+      }
+    },
+    "invites.expires %@" : {
+      "comment" : "Administrators’ screen for signup invitation links. The value is when the link expires.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expires %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vence el %1$@"
+          }
+        }
+      }
+    },
+    "invites.help" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a sign-up link that expires. Share it with people you trust, and revoke it whenever you need to. Anyone who has the link can sign up with it, and it works more than once."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un enlace de registro con vencimiento. Compártelo con personas de tu confianza y revócalo cuando haga falta. Cualquiera que tenga el enlace puede registrarse, y funciona más de una vez."
+          }
+        }
+      }
+    },
+    "invites.hour" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 hour"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 hora"
+          }
+        }
+      }
+    },
+    "invites.missing" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no longer has this invitation."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork ya no tiene esta invitación."
+          }
+        }
+      }
+    },
+    "invites.month" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 days"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 días"
+          }
+        }
+      }
+    },
+    "invites.none" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No invitation links yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay enlaces de invitación."
+          }
+        }
+      }
+    },
+    "invites.off" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signup invitations are not available on this server right now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las invitaciones para registrarse no están disponibles en este servidor ahora."
+          }
+        }
+      }
+    },
+    "invites.recent" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent links"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlaces recientes"
+          }
+        }
+      }
+    },
+    "invites.revoke" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revocar"
+          }
+        }
+      }
+    },
+    "invites.revokeDone" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitation revoked."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitación revocada."
+          }
+        }
+      }
+    },
+    "invites.revokeEffect" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody can sign up with it any more. Accounts that were made with it stay. This cannot be undone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie podrá registrarse con él. Las cuentas que se crearon con él se conservan. No se puede deshacer."
+          }
+        }
+      }
+    },
+    "invites.revokeNamed %@" : {
+      "comment" : "Administrators’ screen for signup invitation links. The value is when the link expires.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke the link that expires %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revocar el enlace que vence el %1$@"
+          }
+        }
+      }
+    },
+    "invites.revokeQuestion" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke this invitation link?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Revocar este enlace de invitación?"
+          }
+        }
+      }
+    },
+    "invites.revoked" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoked"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revocado"
+          }
+        }
+      }
+    },
+    "invites.signups %lld" : {
+      "comment" : "Administrators’ screen for signup invitation links. The value is how many people signed up.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld successful signup"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld successful signups"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld registros exitosos"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld registro exitoso"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld registros exitosos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "invites.title" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signup invitation links"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlaces de invitación para registrarse"
+          }
+        }
+      }
+    },
+    "invites.validFor" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valid for"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Válido durante"
+          }
+        }
+      }
+    },
+    "invites.week" : {
+      "comment" : "Administrators’ screen for signup invitation links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 days"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 días"
           }
         }
       }
@@ -31292,6 +32474,474 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Procesando…"
+          }
+        }
+      }
+    },
+    "provider.claimed" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No link was made, because an organization manages this listing itself."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se creó ningún enlace, porque una organización gestiona este recurso."
+          }
+        }
+      }
+    },
+    "provider.confirmed" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provider confirmed the listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proveedor confirmó el recurso"
+          }
+        }
+      }
+    },
+    "provider.corrected" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provider sent changes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proveedor envió cambios"
+          }
+        }
+      }
+    },
+    "provider.create" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make link"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear enlace"
+          }
+        }
+      }
+    },
+    "provider.createEffect" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link is shown only once, on this phone. The app sends nothing to the provider."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El enlace se muestra una sola vez, en este teléfono. La aplicación no envía nada al proveedor."
+          }
+        }
+      }
+    },
+    "provider.createQuestion" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a link for the provider?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Crear un enlace para el proveedor?"
+          }
+        }
+      }
+    },
+    "provider.created" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link for the provider. It is shown only now, and goes when you leave this page."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlace para el proveedor. Solo se muestra ahora y desaparece al salir de esta página."
+          }
+        }
+      }
+    },
+    "provider.dates %@ %@" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it. The values are the day it was made and the day it expires.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made %1$@, works until %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creado el %1$@, funciona hasta el %2$@"
+          }
+        }
+      }
+    },
+    "provider.expired" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired without an answer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caducó sin respuesta"
+          }
+        }
+      }
+    },
+    "provider.help" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This makes a link that lets the provider confirm or correct the listing without an account. Patchwork does not send it. Send it yourself, only to a contact the provider publishes, because whoever has the link can answer. It works for 30 days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto crea un enlace para que el proveedor confirme o corrija el recurso sin tener una cuenta. Patchwork no lo envía. Envíalo tú, solo a un contacto que el proveedor publique, porque cualquiera que tenga el enlace puede responder. Funciona durante 30 días."
+          }
+        }
+      }
+    },
+    "provider.invalid" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No link was made. Check the contact and the page address."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se creó ningún enlace. Revisa el contacto y la dirección de la página."
+          }
+        }
+      }
+    },
+    "provider.made" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links made for this listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enlaces creados para este recurso"
+          }
+        }
+      }
+    },
+    "provider.none" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No links have been made for this listing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se han creado enlaces para este recurso."
+          }
+        }
+      }
+    },
+    "provider.page" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public page that shows this contact"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Página pública que muestra ese contacto"
+          }
+        }
+      }
+    },
+    "provider.pageInvalid" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a full address that starts with https:// or http://."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe una dirección completa que empiece por https:// o http://."
+          }
+        }
+      }
+    },
+    "provider.recipient" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email or phone you will send it to"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correo o teléfono al que lo enviarás"
+          }
+        }
+      }
+    },
+    "provider.recipientLimit" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Between 3 and 200 characters. This is only a note for reviewers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre 3 y 200 caracteres. Es solo una nota para quienes revisan."
+          }
+        }
+      }
+    },
+    "provider.revoke" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw link"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirar enlace"
+          }
+        }
+      }
+    },
+    "provider.revokeDone" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link was withdrawn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El enlace se retiró."
+          }
+        }
+      }
+    },
+    "provider.revokeEffect" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The provider can no longer open it. This cannot be undone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El proveedor ya no podrá abrirlo. No se puede deshacer."
+          }
+        }
+      }
+    },
+    "provider.revokeNamed %@" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it. The value is the contact it was made for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw the link for %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirar el enlace para %1$@"
+          }
+        }
+      }
+    },
+    "provider.revokeQuestion" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw this link?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Retirar este enlace?"
+          }
+        }
+      }
+    },
+    "provider.revoked" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdrawn"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirado"
+          }
+        }
+      }
+    },
+    "provider.title" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask the provider to check this listing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedir al proveedor que revise este recurso"
+          }
+        }
+      }
+    },
+    "provider.unlisted" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No link was made, because this listing is no longer public."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se creó ningún enlace, porque este recurso ya no es público."
+          }
+        }
+      }
+    },
+    "provider.waiting" : {
+      "comment" : "Moderators’ section on a listing’s page: links that let its provider confirm it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No answer yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin respuesta"
           }
         }
       }
