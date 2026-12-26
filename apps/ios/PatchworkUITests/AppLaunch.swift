@@ -50,10 +50,17 @@ extension XCUIApplication {
         }
     }
 
+    /// Where a finger can reach the element. A row that is just leaving can still exist without a place on screen,
+    /// and asking whether that one can be hit fails the test.
+    private func place(of element: XCUIElement) -> CGRect? {
+        guard let row = try? element.snapshot().frame, !row.isEmpty, frame.intersects(row),
+              element.isHittable else { return nil }
+        return row
+    }
+
     /// iOS keeps the strip along the bottom of the screen for itself, and a tap there is lost.
     private func takesTaps(_ element: XCUIElement) -> Bool {
-        guard element.isHittable else { return false }
-        let row = element.frame
+        guard let row = place(of: element) else { return false }
         return row.minY + min(row.height / 2, 22) < frame.maxY - 34
     }
 
@@ -93,7 +100,7 @@ extension XCUIApplication {
     func reachAbove(_ identifier: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let element = descendants(matching: .any)[identifier].firstMatch
         for _ in 0..<12 {
-            if element.exists && element.isHittable { break }
+            if element.exists && place(of: element) != nil { break }
             swipeDown(velocity: .slow)
         }
         return reach(identifier, file: file, line: line)
