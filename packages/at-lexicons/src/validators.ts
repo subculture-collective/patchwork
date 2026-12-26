@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { approximatePosition } from './approximate-position.js';
 import { lookupCountyArea, countyLocationSchema, lookupPostalArea, postalLocationSchema } from './postal-geography.js';
 
 export const recordNsid = {
@@ -298,22 +299,20 @@ type AtVolunteerProfileRecord = Omit<
               AtLocation);
 };
 
+/** The author's repository is public, so a record never holds a position finer than the precision it states. */
 const encodeLocation = (
     location: AidPostRecord['location'],
-): AtLocation => ({
-    latitudeE6: Math.round(
-        location.latitude * MICRODEGREES_PER_DEGREE,
-    ),
-    longitudeE6: Math.round(
-        location.longitude * MICRODEGREES_PER_DEGREE,
-    ),
-    precisionMeters: Math.round(
-        location.precisionKm * METRES_PER_KILOMETRE,
-    ),
-    ...(location.areaLabel === undefined
-        ? {}
-        : { areaLabel: location.areaLabel }),
-});
+): AtLocation => {
+    const position = approximatePosition(location.latitude, location.longitude, location.precisionKm);
+    return {
+        latitudeE6: Math.round(position.latitude * MICRODEGREES_PER_DEGREE),
+        longitudeE6: Math.round(position.longitude * MICRODEGREES_PER_DEGREE),
+        precisionMeters: Math.round(position.precisionKm * METRES_PER_KILOMETRE),
+        ...(location.areaLabel === undefined
+            ? {}
+            : { areaLabel: location.areaLabel }),
+    };
+};
 
 const decodeLocation = (input: unknown): AidPostRecord['location'] | unknown => {
     if (typeof input !== 'object' || input === null) return input;

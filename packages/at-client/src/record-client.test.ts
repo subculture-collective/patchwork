@@ -16,8 +16,8 @@ const validRecord: AidPostRecord = {
     urgency: 'medium',
     status: 'open',
     location: {
-        latitude: 41.88,
-        longitude: -87.63,
+        latitude: 41.8829,
+        longitude: -87.6324,
         precisionKm: 1,
     },
     createdAt: '2026-07-10T12:00:00.000Z',
@@ -46,8 +46,8 @@ describe('AidPostRecordClient', () => {
         const encoded = encodeAidPostForAt(validRecord);
 
         expect(encoded.location).toEqual({
-            latitudeE6: 41_880_000,
-            longitudeE6: -87_630_000,
+            latitudeE6: 41_882_900,
+            longitudeE6: -87_632_400,
             precisionMeters: 1_000,
         });
         expect(decodeAidPostFromAt(encoded)).toEqual(validRecord);

@@ -47,7 +47,7 @@ describe('public ZIP locations', () => {
     });
 
     it('enforces ZIP for the new version while preserving legacy readers', () => {
-        const location = { latitude: 41.9, longitude: -87.7, precisionKm: 5 };
+        const location = { latitude: 41.8919, longitude: -87.681, precisionKm: 5 };
         expect(aidPostSchema.safeParse({ ...record, location }).success).toBe(false);
         expect(aidPostSchema.safeParse({ ...record, version: '1.0.0' }).success).toBe(false);
         const legacy = aidPostSchema.parse({ ...record, version: '1.0.0', location });

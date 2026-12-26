@@ -106,8 +106,8 @@ describe('P2.1 lexicon schemas', () => {
         expect(encoded.serviceArea).toEqual({
             areaLabel: 'Near North Side',
             noPermanentAddress: false,
-            latitudeE6: 41_900_000,
-            longitudeE6: -87_640_000,
+            latitudeE6: 41_891_900,
+            longitudeE6: -87_644_700,
             precisionMeters: 2_000,
         });
         expect(decodeVolunteerProfileFromAt(encoded)).toEqual(record);
