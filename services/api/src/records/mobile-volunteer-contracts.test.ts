@@ -42,10 +42,12 @@ describe('mobile volunteer profile contracts', () => {
     it('accepts the body the native apps send and refuses it once stale', async () => {
         const commands = service();
         const now = new Date('2026-07-10T13:00:00.000Z');
+        // The server rounds the position to the stated 28 km before it writes the public record.
+        const serviceArea = { ...save.profile.serviceArea, latitude: 41.8739, longitude: -87.741 };
         expect(await commands.update('session', actor, save, now)).toEqual({
             uri: loaded.uri,
             cid: 'bafy-fictional-profile-2',
-            record: { ...loaded.record, ...save.profile, updatedAt: now.toISOString() },
+            record: { ...loaded.record, ...save.profile, serviceArea, updatedAt: now.toISOString() },
             privateProfile: save.privateProfile,
         });
         const { code, message, retryable } = fixture('volunteer-profile-conflict').error;

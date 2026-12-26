@@ -182,6 +182,16 @@ clock readings, so a time the clocks jump over is refused on screen and one that
 happens twice has to be chosen. A change whose answer is lost repeats its key.
 Drafts are in memory only, and there is no place, map or calendar entry.
 
+Home has one "Support Patchwork" entry under the legal links, for everyone (#481).
+It opens the website's `/support` page in the phone's browser; the app takes no
+payment and shows no amounts, tiers or badge there (see
+[Gifts in the apps](../../docs/operations/native-store-policy-assessment.md#gifts-in-the-apps)).
+The button goes away only while `GET /support/tiers` says that giving is off.
+"Your gifts" on the Account tab shows the member's own monthly and past gifts from
+`GET /account/support`, held in memory only, and "Manage" opens the website's
+Settings in the browser. The app calls neither `/support/checkout` nor
+`/support/portal`.
+
 From a clean checkout on the Mac workstation:
 
 ```sh

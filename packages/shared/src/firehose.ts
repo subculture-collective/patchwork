@@ -8,6 +8,7 @@ import {
     type RecordByNsid,
     recordNsid,
     type RecordNsid,
+    approximatePosition,
     decodeRecordFromAt,
     validateRecordPayload,
 } from '@patchwork/at-lexicons';
@@ -191,33 +192,12 @@ const normalizeSearchableText = (...parts: string[]): string => {
         .trim();
 };
 
-const round = (value: number, decimals = 4): number =>
-    Number(value.toFixed(decimals));
-
 const quantizeCoordinate = (
     latitude: number,
     longitude: number,
     precisionKm: number,
-): ApproximateGeoPoint => {
-    const safePrecisionKm = enforceMinimumGeoPrecisionKm(precisionKm);
-
-    const latitudeStep = safePrecisionKm / 111;
-    const latitudeBucket = Math.round(latitude / latitudeStep) * latitudeStep;
-
-    const longitudeDenominator = Math.max(
-        Math.cos((latitude * Math.PI) / 180) * 111,
-        20,
-    );
-    const longitudeStep = safePrecisionKm / longitudeDenominator;
-    const longitudeBucket =
-        Math.round(longitude / longitudeStep) * longitudeStep;
-
-    return {
-        latitude: round(latitudeBucket),
-        longitude: round(longitudeBucket),
-        precisionKm: round(safePrecisionKm, 2),
-    };
-};
+): ApproximateGeoPoint =>
+    approximatePosition(latitude, longitude, enforceMinimumGeoPrecisionKm(precisionKm));
 
 const parseAuthorDidFromUri = (uri: string): string | null => {
     const parsed = /^at:\/\/([^/]+)\//.exec(uri);

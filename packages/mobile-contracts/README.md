@@ -318,7 +318,9 @@ All need a session. `own-listing-requests` holds what an app sends to
 `/at/directory-resources`: `publish` is the `POST` body, `save` the `PUT` body and
 `remove` the `DELETE` body. `own-listing-published` answers the `POST` (201),
 `own-listing` answers `GET ?uri=` and `own-listing-saved` answers the `PUT`.
-`DELETE` answers 204 with no body. `own-listing-refusals` lists the status and code
+`DELETE` answers 204 with no body. The server rounds the position to the stated
+precision before it writes the public record, so an answer can hold another position than
+the request. `own-listing-refusals` lists the status and code
 of each refusal an app explains. Changes need an `Idempotency-Key`: the same key
 with the same body gets the first answer again, and with another body after a
 publication it is `IDEMPOTENCY_KEY_REUSED`. A new listing's address comes from the key,
@@ -356,7 +358,8 @@ varies per response. Clear the thread, cursor, draft and pending retry on loss o
 its owner. `volunteer-profile-save` is the matching `PUT` body, and
 `volunteer-profile-conflict` is the HTTP 400 body for a save whose
 `expectedCid` is no longer current. `mobile-volunteer-contracts.test.ts` binds
-all three to the profile record client and command service.
+all three to the profile record client and command service. The server rounds the
+position of the service area to its stated precision.
 
 A save replaces the whole record. Read the current profile, change what the
 member edited and send back the fields the app does not show. No route returns

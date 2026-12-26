@@ -1762,6 +1762,130 @@
         "source": "28d4ba9125fb25cc07aebb03cf8152a8ed0cedcf3d6abae14b3956fb4c879256",
         "translation": "28d4ba9125fb25cc07aebb03cf8152a8ed0cedcf3d6abae14b3956fb4c879256"
       },
+      "giving.empty": {
+        "source": "a37a72786db1d664623cc597438fc4827f2d4487ab431ebbd2fd2bb2a561d68b",
+        "translation": "a37a72786db1d664623cc597438fc4827f2d4487ab431ebbd2fd2bb2a561d68b"
+      },
+      "giving.ends %@": {
+        "source": "d17029edc904b0aba68ab6a6ad8d3799a4e7fef4f9a2668c215a0d9b3b1a8c7d",
+        "translation": "d17029edc904b0aba68ab6a6ad8d3799a4e7fef4f9a2668c215a0d9b3b1a8c7d"
+      },
+      "giving.entryAction": {
+        "source": "4b746977f32176be097a7728857a749bdfdbebd0c9a28f4a2b5c971925c0baf2",
+        "translation": "4b746977f32176be097a7728857a749bdfdbebd0c9a28f4a2b5c971925c0baf2"
+      },
+      "giving.entryBoundary": {
+        "source": "4e9dc45399f9ef6fdaaf06bbf88b1367fe6a22b665d1de0f8aa1f5da08d43143",
+        "translation": "4e9dc45399f9ef6fdaaf06bbf88b1367fe6a22b665d1de0f8aa1f5da08d43143"
+      },
+      "giving.entryCharity": {
+        "source": "e19e575e3522714c685c2310eed0b31ab191151283589df15b834bebef311adb",
+        "translation": "e19e575e3522714c685c2310eed0b31ab191151283589df15b834bebef311adb"
+      },
+      "giving.entryTitle": {
+        "source": "9609c94e3659991f62c47e92c10de5c31f15a7ff25da0d333403a48e49d44740",
+        "translation": "9609c94e3659991f62c47e92c10de5c31f15a7ff25da0d333403a48e49d44740"
+      },
+      "giving.entryUse": {
+        "source": "1b76ab3210e7b70ae03c5b0c23dbb133ccef6f2a8d898d55dcf9ab13860cc392",
+        "translation": "1b76ab3210e7b70ae03c5b0c23dbb133ccef6f2a8d898d55dcf9ab13860cc392"
+      },
+      "giving.giftsTitle": {
+        "source": "a140b601c48595c337c0b4c139689ba1cbf9c31f36a7e52930914878809053af",
+        "translation": "a140b601c48595c337c0b4c139689ba1cbf9c31f36a7e52930914878809053af"
+      },
+      "giving.loadFailed": {
+        "source": "2200e8183782ea5b4322ed16b2ff978c4fb9f3c0d90e5c2cb92eb8ca114b259b",
+        "translation": "2200e8183782ea5b4322ed16b2ff978c4fb9f3c0d90e5c2cb92eb8ca114b259b"
+      },
+      "giving.loading": {
+        "source": "758297e64004f2bf4638877d9f6bc5c0374032273db053096121bc42cd39b9c6",
+        "translation": "758297e64004f2bf4638877d9f6bc5c0374032273db053096121bc42cd39b9c6"
+      },
+      "giving.manage": {
+        "source": "4d57c6e2bec611367829f544f712bdb2a92ce85dff79a8e6f1faac347396fcf7",
+        "translation": "4d57c6e2bec611367829f544f712bdb2a92ce85dff79a8e6f1faac347396fcf7"
+      },
+      "giving.manageHelp": {
+        "source": "1a0aaf92f36d09c4b769b45ccc7c136a4dc2c508f52caf92926c940f5167e1e6",
+        "translation": "1a0aaf92f36d09c4b769b45ccc7c136a4dc2c508f52caf92926c940f5167e1e6"
+      },
+      "giving.monthly": {
+        "source": "c3961da4890108871c51537d120a1254f124701f9896f3e9884d098d62d2f5ba",
+        "translation": "c3961da4890108871c51537d120a1254f124701f9896f3e9884d098d62d2f5ba"
+      },
+      "giving.past": {
+        "source": "3b99c0e9f7b9d6b35dc791477b286a1868ece77e65e5e8c1a488b8ae3791cebd",
+        "translation": "3b99c0e9f7b9d6b35dc791477b286a1868ece77e65e5e8c1a488b8ae3791cebd"
+      },
+      "giving.perMonth %@": {
+        "source": "631562521068252fc2e7b4ae9a4a7ef0371ed90bd8aafeb6a503f6e5a9c1c867",
+        "translation": "631562521068252fc2e7b4ae9a4a7ef0371ed90bd8aafeb6a503f6e5a9c1c867"
+      },
+      "giving.renews %@": {
+        "source": "365f3746b1e20010748b5cc6b080fd34b93dba402031575f9f027721fc539e2e",
+        "translation": "365f3746b1e20010748b5cc6b080fd34b93dba402031575f9f027721fc539e2e"
+      },
+      "giving.statusActive": {
+        "source": "3e68bc4644f18c0150b64cc8f73a8d29d04652052475eb8a914004456934d322",
+        "translation": "3e68bc4644f18c0150b64cc8f73a8d29d04652052475eb8a914004456934d322"
+      },
+      "giving.statusCanceled": {
+        "source": "8262f544df170d00b1370d53dddb63919b81d53e7ee3bfcace25b6b3a50f385a",
+        "translation": "8262f544df170d00b1370d53dddb63919b81d53e7ee3bfcace25b6b3a50f385a"
+      },
+      "giving.statusDisputed": {
+        "source": "8c076d0661b5bdaec8f75b504e45448fc2b3fa856184754837ddf3a08064e6d5",
+        "translation": "8c076d0661b5bdaec8f75b504e45448fc2b3fa856184754837ddf3a08064e6d5"
+      },
+      "giving.statusFailed": {
+        "source": "ca225e70f87196c54a165f10ca432e8924253e755ffade26de5f3afaad849c13",
+        "translation": "ca225e70f87196c54a165f10ca432e8924253e755ffade26de5f3afaad849c13"
+      },
+      "giving.statusIncomplete": {
+        "source": "9fa4832600bc74aa09f336d0c51b02c043fa0d79e181e21f776e6ca7a72da358",
+        "translation": "9fa4832600bc74aa09f336d0c51b02c043fa0d79e181e21f776e6ca7a72da358"
+      },
+      "giving.statusIncompleteExpired": {
+        "source": "19a1690246f3a701cd13809f128831f6ffde66cb321bdd16787fd3b860e21f3c",
+        "translation": "19a1690246f3a701cd13809f128831f6ffde66cb321bdd16787fd3b860e21f3c"
+      },
+      "giving.statusPastDue": {
+        "source": "1f29ac411329a0d79e1a14c1b032ac4253461b36cf8ff52577841eb685e6c7e3",
+        "translation": "1f29ac411329a0d79e1a14c1b032ac4253461b36cf8ff52577841eb685e6c7e3"
+      },
+      "giving.statusPaused": {
+        "source": "110cab48378126674eceff9bf6f1b36f7b192922d0fb6974a3532e57c4b0590d",
+        "translation": "110cab48378126674eceff9bf6f1b36f7b192922d0fb6974a3532e57c4b0590d"
+      },
+      "giving.statusPending": {
+        "source": "67276017717f0a0b96f2969c04e03e9816dc5d2dea1df99b5a7eadd69196d9f8",
+        "translation": "67276017717f0a0b96f2969c04e03e9816dc5d2dea1df99b5a7eadd69196d9f8"
+      },
+      "giving.statusRefunded": {
+        "source": "4ff54c32027b1365e0b4b1482f0b28920237f1c7681ec8083ae428ee60c32d76",
+        "translation": "4ff54c32027b1365e0b4b1482f0b28920237f1c7681ec8083ae428ee60c32d76"
+      },
+      "giving.statusSucceeded": {
+        "source": "98b6170a70b7c4d2f807a600ea0afa88fd822480b390e541dbde774709e64dc8",
+        "translation": "98b6170a70b7c4d2f807a600ea0afa88fd822480b390e541dbde774709e64dc8"
+      },
+      "giving.statusTrialing": {
+        "source": "2de1ee9d13d22948de0d547e95dc554b5a84fcff1ace877b71b7694930edc3ca",
+        "translation": "2de1ee9d13d22948de0d547e95dc554b5a84fcff1ace877b71b7694930edc3ca"
+      },
+      "giving.statusUnknown": {
+        "source": "4bdc1b3e72d639ea94b9c3e8ab2daecffa23dbe82a552936a3f62b3bb4418da3",
+        "translation": "4bdc1b3e72d639ea94b9c3e8ab2daecffa23dbe82a552936a3f62b3bb4418da3"
+      },
+      "giving.statusUnpaid": {
+        "source": "64e22e62088ab31cedabe69a1000a1f0411fe128e12eff3d4325068cffeb486a",
+        "translation": "64e22e62088ab31cedabe69a1000a1f0411fe128e12eff3d4325068cffeb486a"
+      },
+      "giving.unavailable": {
+        "source": "3af71d77da1d3c836614c3ef18353ebd189139b057a2f21f15e4eab9a0a35d53",
+        "translation": "3af71d77da1d3c836614c3ef18353ebd189139b057a2f21f15e4eab9a0a35d53"
+      },
       "groups.accept": {
         "source": "b5ffe65bea5951d8ce79dde6e8aacc5cb283c521b349225e0c06c2eee3285b77",
         "translation": "b5ffe65bea5951d8ce79dde6e8aacc5cb283c521b349225e0c06c2eee3285b77"
@@ -11387,6 +11511,130 @@
       "filters.within %@": {
         "source": "28d4ba9125fb25cc07aebb03cf8152a8ed0cedcf3d6abae14b3956fb4c879256",
         "translation": "da56b23779c1d2c1188ba7da09e06428eabbf4601973cd96db3c29b532549f5c"
+      },
+      "giving.empty": {
+        "source": "a37a72786db1d664623cc597438fc4827f2d4487ab431ebbd2fd2bb2a561d68b",
+        "translation": "c36bc43ec3b6b26cacbb02a0f5d1a6e1781ecdef38c340264bd8b7a69eefb5f6"
+      },
+      "giving.ends %@": {
+        "source": "d17029edc904b0aba68ab6a6ad8d3799a4e7fef4f9a2668c215a0d9b3b1a8c7d",
+        "translation": "96177f86f8e20d5b4f7573873bcfe5c3068a7b5d504d59a9317d5630ba64d81b"
+      },
+      "giving.entryAction": {
+        "source": "4b746977f32176be097a7728857a749bdfdbebd0c9a28f4a2b5c971925c0baf2",
+        "translation": "b15bd914545a1eb2ac0c91990e034aed5235052e61b4758371a95068b0eec612"
+      },
+      "giving.entryBoundary": {
+        "source": "4e9dc45399f9ef6fdaaf06bbf88b1367fe6a22b665d1de0f8aa1f5da08d43143",
+        "translation": "000552a0fb92424786decc03f3ade2f9447d5c70b00508adbca569bb80c538c2"
+      },
+      "giving.entryCharity": {
+        "source": "e19e575e3522714c685c2310eed0b31ab191151283589df15b834bebef311adb",
+        "translation": "e0a981dfc014bd7b9b7f1b98876ca9989eeb74ad821134398cc521b75a263864"
+      },
+      "giving.entryTitle": {
+        "source": "9609c94e3659991f62c47e92c10de5c31f15a7ff25da0d333403a48e49d44740",
+        "translation": "ffffacfeb3c41c80775e050e20e94c36b1f7fc25189c40394633087ea84983f9"
+      },
+      "giving.entryUse": {
+        "source": "1b76ab3210e7b70ae03c5b0c23dbb133ccef6f2a8d898d55dcf9ab13860cc392",
+        "translation": "0595619d3aca304e4a0f87147f8fb25cbed594b9982d2344f398ced920b7813a"
+      },
+      "giving.giftsTitle": {
+        "source": "a140b601c48595c337c0b4c139689ba1cbf9c31f36a7e52930914878809053af",
+        "translation": "3b5114747034d7f49a88b97cc04ddf0d8a794df7d11b06bb7f8a16171bf4052e"
+      },
+      "giving.loadFailed": {
+        "source": "2200e8183782ea5b4322ed16b2ff978c4fb9f3c0d90e5c2cb92eb8ca114b259b",
+        "translation": "14d844da9b514b8dd128d31e4215bab146fa64a3b42b82b2998e7a94ed0862fb"
+      },
+      "giving.loading": {
+        "source": "758297e64004f2bf4638877d9f6bc5c0374032273db053096121bc42cd39b9c6",
+        "translation": "f31652cce8543f928471f12abdf5f7671078bbb6b1628502c3f45432c25d5163"
+      },
+      "giving.manage": {
+        "source": "4d57c6e2bec611367829f544f712bdb2a92ce85dff79a8e6f1faac347396fcf7",
+        "translation": "a20cc18bc30ab18c9d2df637929e2448cffd8e73aa9830ca02aa1baff025c2c7"
+      },
+      "giving.manageHelp": {
+        "source": "1a0aaf92f36d09c4b769b45ccc7c136a4dc2c508f52caf92926c940f5167e1e6",
+        "translation": "c51b2e446d5da56f391141161c5842bd9bfd953b10a3c84ee0df3eb25ed381db"
+      },
+      "giving.monthly": {
+        "source": "c3961da4890108871c51537d120a1254f124701f9896f3e9884d098d62d2f5ba",
+        "translation": "d5483decfe6c999d9c8005ef5294e2a02c858f423732d8c92c246bcf0ea2ab25"
+      },
+      "giving.past": {
+        "source": "3b99c0e9f7b9d6b35dc791477b286a1868ece77e65e5e8c1a488b8ae3791cebd",
+        "translation": "493b66a4fe54dadf218685f8030ff009c307a466fbeaa0ab185e32f0d57f07fa"
+      },
+      "giving.perMonth %@": {
+        "source": "631562521068252fc2e7b4ae9a4a7ef0371ed90bd8aafeb6a503f6e5a9c1c867",
+        "translation": "08cf3e66d1aaf7f35ebf344c693d3abb0ce53896f9bc0d78a0b3df9aeae5010a"
+      },
+      "giving.renews %@": {
+        "source": "365f3746b1e20010748b5cc6b080fd34b93dba402031575f9f027721fc539e2e",
+        "translation": "a94b6de20336cfd41e996b3b440b2b873850d46e06c3811bddab29771fd300a7"
+      },
+      "giving.statusActive": {
+        "source": "3e68bc4644f18c0150b64cc8f73a8d29d04652052475eb8a914004456934d322",
+        "translation": "81a47281f0cd752eed7a3ff3e7092bf35014d68096bddcb974d62be752231df3"
+      },
+      "giving.statusCanceled": {
+        "source": "8262f544df170d00b1370d53dddb63919b81d53e7ee3bfcace25b6b3a50f385a",
+        "translation": "361e0ab09ffe7910f228cd4bb92d7b3bb11cb8dd65bccf628a39f1d229619d99"
+      },
+      "giving.statusDisputed": {
+        "source": "8c076d0661b5bdaec8f75b504e45448fc2b3fa856184754837ddf3a08064e6d5",
+        "translation": "299b6bfeab8be61781c36c7bbde2eaa5e5620bc2e22612d65c50fc4fd9265549"
+      },
+      "giving.statusFailed": {
+        "source": "ca225e70f87196c54a165f10ca432e8924253e755ffade26de5f3afaad849c13",
+        "translation": "a4b89307402002ffd96dfdf6067c69048ac214c1320a388c5f58133770485135"
+      },
+      "giving.statusIncomplete": {
+        "source": "9fa4832600bc74aa09f336d0c51b02c043fa0d79e181e21f776e6ca7a72da358",
+        "translation": "878a7d45b98a060d7cb58d9e20aef932cb5b033150bd711625c71193de102544"
+      },
+      "giving.statusIncompleteExpired": {
+        "source": "19a1690246f3a701cd13809f128831f6ffde66cb321bdd16787fd3b860e21f3c",
+        "translation": "bb1e86771993196ce51bf1794c5bf926fa3cdcda6ffce1d07fcfd46983b281da"
+      },
+      "giving.statusPastDue": {
+        "source": "1f29ac411329a0d79e1a14c1b032ac4253461b36cf8ff52577841eb685e6c7e3",
+        "translation": "0caf760ad24cdad817b2ad96d7b8ce5a2fe412e2a7580bc4dcbbb551a2b57fe9"
+      },
+      "giving.statusPaused": {
+        "source": "110cab48378126674eceff9bf6f1b36f7b192922d0fb6974a3532e57c4b0590d",
+        "translation": "4c2aa5686dfdd66ec7631c0148370c62e824fb5f845e546fa767330029830a97"
+      },
+      "giving.statusPending": {
+        "source": "67276017717f0a0b96f2969c04e03e9816dc5d2dea1df99b5a7eadd69196d9f8",
+        "translation": "2299c1e4ae85e5d54618e8da29cee9025c237a9a9e4a3203a7218c652ffadf12"
+      },
+      "giving.statusRefunded": {
+        "source": "4ff54c32027b1365e0b4b1482f0b28920237f1c7681ec8083ae428ee60c32d76",
+        "translation": "6bbce9764377fc2774ce95a19b27bbe3237423de230050b905bf677939591718"
+      },
+      "giving.statusSucceeded": {
+        "source": "98b6170a70b7c4d2f807a600ea0afa88fd822480b390e541dbde774709e64dc8",
+        "translation": "8212d525838c466be1171c16658e4800354740b04714792fa7a4779a2cbc4dcd"
+      },
+      "giving.statusTrialing": {
+        "source": "2de1ee9d13d22948de0d547e95dc554b5a84fcff1ace877b71b7694930edc3ca",
+        "translation": "0e76f675ca5ba8e0486b36d4cd170039e06d5480085aa89dc66ef7423c2d5379"
+      },
+      "giving.statusUnknown": {
+        "source": "4bdc1b3e72d639ea94b9c3e8ab2daecffa23dbe82a552936a3f62b3bb4418da3",
+        "translation": "e9504ea48bc94ee8b5e237794b316afdac1c16e6e99d832e71cfeccfa3ce0f8d"
+      },
+      "giving.statusUnpaid": {
+        "source": "64e22e62088ab31cedabe69a1000a1f0411fe128e12eff3d4325068cffeb486a",
+        "translation": "5a269ebba7941b663428776daf7d94cda03b63be3b4d2f6b355d95d0813a1e43"
+      },
+      "giving.unavailable": {
+        "source": "3af71d77da1d3c836614c3ef18353ebd189139b057a2f21f15e4eab9a0a35d53",
+        "translation": "79efdfffaf9defc533ce521129820164d54c27663a7174688bc8f88e34cd40c9"
       },
       "groups.accept": {
         "source": "b5ffe65bea5951d8ce79dde6e8aacc5cb283c521b349225e0c06c2eee3285b77",

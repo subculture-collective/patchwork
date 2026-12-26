@@ -56,6 +56,10 @@ export interface VolunteerProfileRecordResult {
     record: VolunteerProfileRecord;
 }
 
+/** The record as it is written, with its position rounded. */
+const asPublished = (input: unknown): VolunteerProfileRecord =>
+    decodeVolunteerProfileFromAt(encodeVolunteerProfileForAt(volunteerProfileSchema.parse(input)));
+
 const parseVolunteerProfileUri = (
     uri: string,
 ): VolunteerProfileGetRecordInput => {
@@ -84,7 +88,7 @@ export class VolunteerProfileRecordClient {
         rkey?: string,
     ): Promise<VolunteerProfileRecordResult> {
         try {
-            const record = volunteerProfileSchema.parse(input);
+            const record = asPublished(input);
             const createInput = {
                 repo: this.transport.did,
                 collection: COLLECTION,
@@ -130,7 +134,7 @@ export class VolunteerProfileRecordClient {
     ): Promise<VolunteerProfileRecordResult> {
         try {
             const parsed = this.parseOwnedUri(uri);
-            const record = volunteerProfileSchema.parse(input);
+            const record = asPublished(input);
             const result = await this.transport.putRecord({
                 ...parsed,
                 record,

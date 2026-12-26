@@ -72,6 +72,10 @@ const validateDirectoryResource = (
     return record;
 };
 
+/** The record as it is written, with its position rounded. */
+const asPublished = (input: unknown): DirectoryResourceRecord =>
+    decodeDirectoryResourceFromAt(encodeDirectoryResourceForAt(validateDirectoryResource(input)));
+
 const parseDirectoryResourceUri = (
     uri: string,
 ): DirectoryGetRecordInput => {
@@ -100,7 +104,7 @@ export class DirectoryResourceRecordClient {
         rkey?: string,
     ): Promise<DirectoryResourceRecordResult> {
         try {
-            const record = validateDirectoryResource(input);
+            const record = asPublished(input);
             const createInput = {
                 repo: this.transport.did,
                 collection: COLLECTION,
@@ -146,7 +150,7 @@ export class DirectoryResourceRecordClient {
     ): Promise<DirectoryResourceRecordResult> {
         try {
             const parsed = this.parseOwnedUri(uri);
-            const record = validateDirectoryResource(input);
+            const record = asPublished(input);
             const result = await this.transport.putRecord({
                 ...parsed,
                 record,

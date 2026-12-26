@@ -7874,6 +7874,564 @@
         }
       }
     },
+    "giving.empty" : {
+      "comment" : "The person has no gifts on record. Gifts made while signed out are not listed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have not given through Patchwork while signed in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No has donado a través de Patchwork con tu sesión iniciada."
+          }
+        }
+      }
+    },
+    "giving.ends %@" : {
+      "comment" : "When a monthly gift stops. The value is a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina el %1$@"
+          }
+        }
+      }
+    },
+    "giving.entryAction" : {
+      "comment" : "Button that opens the website's page for giving in the phone's browser.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give to Patchwork"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donar a Patchwork"
+          }
+        }
+      }
+    },
+    "giving.entryBoundary" : {
+      "comment" : "Giving buys nothing. A request is a post asking for help.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giving does not arrange help, move a request up, or change what you can do on Patchwork. Everything stays free to use."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donar no organiza ayuda, no adelanta una solicitud ni cambia lo que puedes hacer en Patchwork. Todo sigue siendo gratuito."
+          }
+        }
+      }
+    },
+    "giving.entryCharity" : {
+      "comment" : "Tax note: Patchwork is not a registered charity. The general fund is Patchwork's own money, not an organization's.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork is not a registered charity, so gifts to the general fund are not tax-deductible."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patchwork no es una organización benéfica registrada, así que las donaciones al fondo general no son deducibles de impuestos."
+          }
+        }
+      }
+    },
+    "giving.entryTitle" : {
+      "comment" : "Heading of the entry on Home that leads to the website's page for giving.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Support Patchwork"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apoya a Patchwork"
+          }
+        }
+      }
+    },
+    "giving.entryUse" : {
+      "comment" : "What gifts to Patchwork pay for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your gift pays for running Patchwork: hosting, maps, moderation and development."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu donación paga el funcionamiento de Patchwork: alojamiento, mapas, moderación y desarrollo."
+          }
+        }
+      }
+    },
+    "giving.giftsTitle" : {
+      "comment" : "Link and screen title for the signed-in person's own gifts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your gifts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus donaciones"
+          }
+        }
+      }
+    },
+    "giving.loadFailed" : {
+      "comment" : "The person's gifts could not be read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your giving history could not be loaded."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar tu historial de donaciones."
+          }
+        }
+      }
+    },
+    "giving.loading" : {
+      "comment" : "While the person's gifts are being read.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading your gifts…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando tus donaciones…"
+          }
+        }
+      }
+    },
+    "giving.manage" : {
+      "comment" : "Button that opens the website's settings in the browser to change monthly giving.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrar"
+          }
+        }
+      }
+    },
+    "giving.manageHelp" : {
+      "comment" : "Above the Manage button. Stripe is the payment company.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage opens Settings on the website in your browser, where you can change your card, switch plans, cancel, or download receipts on Stripe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrar abre Configuración en el sitio web con tu navegador, donde puedes cambiar tu tarjeta o tu plan, cancelar o descargar recibos en Stripe."
+          }
+        }
+      }
+    },
+    "giving.monthly" : {
+      "comment" : "Heading above gifts that repeat every month.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly giving"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donaciones mensuales"
+          }
+        }
+      }
+    },
+    "giving.past" : {
+      "comment" : "Heading above gifts that were made once.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gifts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donaciones"
+          }
+        }
+      }
+    },
+    "giving.perMonth %@" : {
+      "comment" : "A monthly gift's amount. The value is the amount of money.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a month"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ al mes"
+          }
+        }
+      }
+    },
+    "giving.renews %@" : {
+      "comment" : "When a monthly gift is charged again. The value is a date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renews %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se renueva el %1$@"
+          }
+        }
+      }
+    },
+    "giving.statusActive" : {
+      "comment" : "Status of a monthly gift that is running.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa"
+          }
+        }
+      }
+    },
+    "giving.statusCanceled" : {
+      "comment" : "Status of a monthly gift that was stopped.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelled"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelada"
+          }
+        }
+      }
+    },
+    "giving.statusDisputed" : {
+      "comment" : "Status of a gift made once: the payment is contested with the bank.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disputed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En disputa"
+          }
+        }
+      }
+    },
+    "giving.statusFailed" : {
+      "comment" : "Status of a gift made once: the payment did not go through.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fallida"
+          }
+        }
+      }
+    },
+    "giving.statusIncomplete" : {
+      "comment" : "Status of a monthly gift whose first payment has not finished.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for payment"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando el pago"
+          }
+        }
+      }
+    },
+    "giving.statusIncompleteExpired" : {
+      "comment" : "Status of a monthly gift whose first payment never finished.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not started"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No iniciada"
+          }
+        }
+      }
+    },
+    "giving.statusPastDue" : {
+      "comment" : "Status of a monthly gift whose latest payment is late.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payment overdue"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pago vencido"
+          }
+        }
+      }
+    },
+    "giving.statusPaused" : {
+      "comment" : "Status of a monthly gift that is on hold.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa"
+          }
+        }
+      }
+    },
+    "giving.statusPending" : {
+      "comment" : "Status of a gift made once: the payment has not finished.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pending"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendiente"
+          }
+        }
+      }
+    },
+    "giving.statusRefunded" : {
+      "comment" : "Status of a gift made once: the money was returned.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refunded"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reembolsada"
+          }
+        }
+      }
+    },
+    "giving.statusSucceeded" : {
+      "comment" : "Status of a gift made once: the money arrived.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Received"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibida"
+          }
+        }
+      }
+    },
+    "giving.statusTrialing" : {
+      "comment" : "Status of a monthly gift in a trial period.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trial"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba"
+          }
+        }
+      }
+    },
+    "giving.statusUnknown" : {
+      "comment" : "Status of a gift that this version of the app does not know.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown status"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estado desconocido"
+          }
+        }
+      }
+    },
+    "giving.statusUnpaid" : {
+      "comment" : "Status of a monthly gift whose payments failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unpaid"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin pagar"
+          }
+        }
+      }
+    },
+    "giving.unavailable" : {
+      "comment" : "The server takes no gifts at the moment.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giving through Patchwork is not available right now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por ahora no se puede donar a través de Patchwork."
+          }
+        }
+      }
+    },
     "groups.accept" : {
       "comment" : "Button that accepts an invitation",
       "extractionState" : "manual",

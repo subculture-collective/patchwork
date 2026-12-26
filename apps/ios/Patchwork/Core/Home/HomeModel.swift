@@ -35,11 +35,16 @@ final class HomeModel {
     private(set) var unknownZIP = false
     /// The load in progress, so that tests can wait for it.
     private(set) var loading: Task<Void, Never>?
+    /// True only while the server says that it takes no gifts.
+    private(set) var givingOff = false
+    private(set) var checkingGiving: Task<Void, Never>?
 
     private let repository: DiscoveryRepository
+    private let givingEnabled: () async throws -> Bool
 
-    init(repository: DiscoveryRepository) {
+    init(repository: DiscoveryRepository, givingEnabled: @escaping () async throws -> Bool = { true }) {
         self.repository = repository
+        self.givingEnabled = givingEnabled
     }
 
     /// The directory search for places in an area.
@@ -67,6 +72,12 @@ final class HomeModel {
             catch { next = .failed(error as? DiscoveryFailure ?? .failed) }
             // An answer for an area that has since been replaced is dropped.
             if !Task.isCancelled { phase = next }
+        }
+        checkingGiving?.cancel()
+        checkingGiving = Task {
+            // When it cannot be checked, the link to give stays.
+            let enabled = (try? await givingEnabled()) ?? true
+            if !Task.isCancelled { givingOff = !enabled }
         }
     }
 
